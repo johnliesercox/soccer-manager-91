@@ -221,6 +221,8 @@ You asked that the ratings be honest about what the data can support. These are 
 
 About 25 K of that is the players' seasons: some 1,000 players carry a record of about 45 to 65 characters each, and numbers do not pack well. The rest is the managers' reports, about 550 characters a match.
 
+**This is more than the proposal led you to expect, and I should say so.** The proposal estimated about 7% of a save before it is packed. As text that was about right (8% to 11% for one manager). But a saved game is stored packed, the old content packs to about a seventh of its size, and the new numbers pack much less well, so the share of the packed save is three times the share of the text. Shots, shots on target and assists, which were not in that estimate, are a small part of it (about 2.4 K of the 25 K).
+
 **Whether it fits.** The game keeps up to nine saves in the browser's storage (the autosave and eight named saves). I played the heaviest case I could construct, eight managers to the tenth season, and saved it to all nine through the game's own Saves screen in a phone-size browser:
 
 * All nine were really stored: **2.38 million characters**. That browser (Chromium, which is what Chrome and Samsung Internet are built on) then had room for about 2.8 million more.
