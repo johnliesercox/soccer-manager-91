@@ -22,7 +22,10 @@ const EB = require('./legacy/engine.training2.js'), E180 = require('./legacy/eng
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };
 const sig = m => [m.home.id, m.away.id, m.gH, m.gA, m.extra, m.att, m.xgH, m.xgA, m.poss, m.scorers.map(s => s.side + s.p.id + '@' + s.min + (s.et? 'e' : '')).join(','), m.cards.map(c => c.side + c.p.id + c.type + c.min).join(','), m.injuries.map(p => p.id + ':' + p.injury).join(',')].join('|');
 const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } };
-const whole = s => JSON.stringify(s, (k, v) => k === 'gameId'? 'x' : v);
+// (Milestone 3 adds three more records that no older engine writes and nothing decides by: a player's season record, p.perf; each
+// manager's stored match reports, state.reports; and the statistics written on a settled match, match.stats. They are left out here
+// by name AND by place, so a field of the same name anywhere else is still compared. test-match-records.js proves that this leaves out those records and nothing else.)
+const whole = s => JSON.stringify(s, function(k, v){ return (k === 'reports' && this === s) || (k === 'perf' && this && this.pos !== undefined && this.skill !== undefined) || (k === 'stats' && this && this.xiH !== undefined && this.scorers !== undefined)? undefined : k === 'gameId'? 'x' : v; });
 const outfield = (E, st, c) => E.squadOf(st, c).filter(p => p.pos !== 'GK');
 const WEEKS = { near: { 20: [17, 10, 8, 7], 26: [20, 12, 10, 8], 31: [25, 15, 12, 10] }, far: { 20: [28, 17, 13, 11], 26: [34, 20, 16, 13], 31: [42, 25, 20, 16] } };   // the approved table: weeks on Normal, by the coach's grade
 
@@ -39,7 +42,7 @@ const WEEKS = { near: { 20: [17, 10, 8, 7], 26: [20, 12, 10, 8], 31: [25, 15, 12
   ok(differ === 0, `nobody retrained: ${differ} of ${matches} matches differ from the game before this slice`); ok(states === worlds, `nobody retrained: the whole saved game is identical after two seasons in ${states} of ${worlds} worlds`);
   // and with training left alone too, it is still 1.8.0 (the record of training gains apart)
   { const a = E.newGame({ seed: 44, userClub: 20 }), b = E180.newGame({ seed: 44, userClub: 20 }); let d = 0, n = 0; for (let w = 0; w < 84; w++){ const ra = E.advanceWeek(a), rb = E180.advanceWeek(b); unsack(a); unsack(b); for (let i = 0; i < ra.length; i++){ n++; if (sig(ra[i]) !== sig(rb[i])) d++; } }
-    const noLog = s => JSON.stringify(s, (k, v) => k === 'trainLog'? undefined : k === 'gameId'? 'x' : v); ok(d === 0 && noLog(a) === noLog(b), `nothing chosen at all: ${n} matches and the saved game identical to 1.8.0`); matches += n; }
+    const noLog = s => JSON.stringify(s, function(k, v){ return k === 'trainLog' || (k === 'reports' && this === s) || (k === 'perf' && this && this.pos !== undefined && this.skill !== undefined) || (k === 'stats' && this && this.xiH !== undefined && this.scorers !== undefined)? undefined : k === 'gameId'? 'x' : v; }); ok(d === 0 && noLog(a) === noLog(b), `nothing chosen at all: ${n} matches and the saved game identical to 1.8.0`); matches += n; }
   console.log(`nobody retrained: ${matches} matches over ${worlds + 1} two-season worlds identical to the game before this slice (and to 1.8.0 with nothing chosen), with the whole saved game`);
 }
 

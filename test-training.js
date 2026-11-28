@@ -19,7 +19,10 @@ let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; co
 const sig = m => [m.home.id, m.away.id, m.gH, m.gA, m.extra, m.att, m.xgH, m.xgA, m.poss, m.scorers.map(s => s.side + s.p.id + '@' + s.min + (s.et? 'e' : '')).join(','), m.cards.map(c => c.side + c.p.id + c.type + c.min).join(','), m.injuries.map(p => p.id + ':' + p.injury).join(',')].join('|');
 const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } };
 // the whole game state, but for the game's random id and the record of training gains (a record only: part 1b holds it to the truth)
-const strip = s => JSON.stringify(s, (k, v) => k === 'trainLog'? undefined : k === 'gameId'? 'x' : v);
+// (Milestone 3 adds three more records that no older engine writes and nothing decides by: a player's season record, p.perf; each
+// manager's stored match reports, state.reports; and the statistics written on a settled match, match.stats. They are left out here
+// by name AND by place, so a field of the same name anywhere else is still compared. test-match-records.js proves that this leaves out those records and nothing else.)
+const strip = s => JSON.stringify(s, function(k, v){ return k === 'trainLog' || (k === 'reports' && this === s) || (k === 'perf' && this && this.pos !== undefined && this.skill !== undefined) || (k === 'stats' && this && this.xiH !== undefined && this.scorers !== undefined)? undefined : k === 'gameId'? 'x' : v; });
 const same = (a, b) => strip(a) === strip(b);
 const young = (E, st, c) => E.squadOf(st, c).filter(p => E.canImprove(p));
 
@@ -84,7 +87,7 @@ const young = (E, st, c) => E.squadOf(st, c).filter(p => E.canImprove(p));
     const a = E.newGame({ seed, userClub: 20 }), b = E180.newGame({ seed, userClub: 20 }); const pr = young(E, a, a.clubs[20])[0];
     E.setFocus(a, 'DEF'); E.setPriority(a, pr.id); ok(a.clubs[20].focus === 'DEF' && a.clubs[20].priority === pr.id && E.focusOf(a.clubs[20]) === null && E.priorityOf(a, a.clubs[20]) === null && E.trainingShare(a, a.clubs[20]) === null, 'rules off: the choices are kept but count for nothing');
     for (let w = 0; w < 84; w++){ const ra = E.advanceWeek(a), rb = E180.advanceWeek(b); unsack(a); unsack(b); for (let i = 0; i < Math.max(ra.length, rb.length); i++){ matches++; if (!ra[i] || !rb[i] || sig(ra[i]) !== sig(rb[i])) differ++; } }
-    ok(!a.clubs.some(c => c.trainLog), 'rules off: no record of training gains is written'); delete a.clubs[20].focus; delete a.clubs[20].priority; { const x = a.gameId; a.gameId = b.gameId; if (JSON.stringify(a) === JSON.stringify(b)) states++; a.gameId = x; }
+    ok(!a.clubs.some(c => c.trainLog), 'rules off: no record of training gains is written'); delete a.clubs[20].focus; delete a.clubs[20].priority; if (same(a, b)) states++;   // the whole game, but for the game's random id and the records no older engine writes (none of training is written here: the line above)
   }
   ok(differ === 0, `rules off: ${differ} of ${matches} matches differ from the 1.8.0 engine`); ok(states === 2, `rules off: the game state is identical to 1.8.0 but for the two unused fields in ${states} of 2 worlds`);
   console.log(`rules off: ${matches} matches with a focus and a priority player set and ignored, identical to the 1.8.0 engine`);

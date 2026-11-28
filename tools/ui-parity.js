@@ -41,9 +41,15 @@ if (process.argv[2] === '--compare'){
       if (lost.length || added.length || gone.length || come.length || ca.length !== cb.length){ bad++; console.log('FAIL', v, stop + ':', lost.length? 'words lost ' + JSON.stringify(lost.slice(0, 12)) : '', added.length? 'words added ' + JSON.stringify(added.slice(0, 12)) : '', gone.length? 'controls gone ' + JSON.stringify(gone.slice(0, 4)) : '', come.length? 'controls new ' + JSON.stringify(come.slice(0, 4)) : '', ca.length !== cb.length? 'controls ' + ca.length + ' -> ' + cb.length : ''); }
     }
     for (const stop of Object.keys(b.stops)) if (!a.stops[stop]){ console.log('FAIL', v, stop, 'is only in the second record'); bad++; }
-    for (const j of Object.keys(a.state)){ if (a.state[j] !== b.state[j]){ bad++; console.log('FAIL', v, j, 'the saved game after the journey differs:', a.state[j], b.state[j]); } }
+    // The saved game after each journey. Milestone 3 adds three records that no earlier build writes and nothing decides by (a player's
+    // season record, the managers' stored match reports, the statistics on a settled match). A build that writes them cannot have the
+    // same whole fingerprint as one that does not, so each recording also carries a fingerprint taken without them (left out by name
+    // and by place, as in the engine tests). If the whole fingerprints differ, the ones without the records must be the same.
+    const bare = (x, j) => x.bare && x.bare[j]? x.bare[j] : x.state[j]; let recordsOnly = 0;
+    for (const j of Object.keys(a.state)){ if (a.state[j] !== b.state[j]){ if (bare(a, j) === bare(b, j)) recordsOnly++; else { bad++; console.log('FAIL', v, j, 'the saved game after the journey differs:', a.state[j], b.state[j], '| without the match records:', bare(a, j), bare(b, j)); } } }
+    if (recordsOnly) console.log('ok  ', v + ':', recordsOnly, 'saved game' + (recordsOnly > 1? 's differ' : ' differs'), 'only by the match records; without them the two are the same (' + Object.keys(a.state).map(j => j + ' ' + bare(b, j)).join(', ') + ')');
     if (JSON.stringify(a.skipped) !== JSON.stringify(b.skipped)){ bad++; console.log('FAIL', v, 'the two runs skipped different steps:', JSON.stringify(a.skipped), JSON.stringify(b.skipped)); }
-    if (bad === was) console.log('ok  ', v + ':', Object.keys(a.stops).length, 'stops say the same and offer the same controls; the saved games after the journeys are the same (' + Object.keys(a.state).map(j => j + ' ' + a.state[j]).join(', ') + ')');
+    if (bad === was) console.log('ok  ', v + ':', Object.keys(a.stops).length, 'stops say the same and offer the same controls' + (recordsOnly? '' : '; the saved games after the journeys are the same (' + Object.keys(a.state).map(j => j + ' ' + a.state[j]).join(', ') + ')'));
   }
   console.log(bad? bad + ' differences' : 'no differences in ' + stops + ' stops' + (asMeant? ', apart from the ' + asMeant + ' changed on purpose' : '')); process.exit(bad? 1 : 0);
 }
@@ -266,6 +272,8 @@ else if (what === 'season'){ for (let i = 0; i < 900; i++){ const n = await at()
       if (LAYOUT){ await ctx.close(); continue; }
       if (process.env.DUMP) fs.writeFileSync(path.join(OUT, V.name + '-' + J + '-state.json'), await page.evaluate(() => JSON.stringify(window.__sm91.S.state)));
       view.state[J] = await page.evaluate(() => { const t = JSON.stringify(Object.assign({}, window.__sm91.S.state, { gameId: '' })); let h = 0x811c9dc5; for (let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16) + ':' + t.length; });
+      // the same without the three match records of milestone 3 (by name and by place: perf on a player, reports at the top, stats on a settled match)
+      (view.bare = view.bare || {})[J] = await page.evaluate(() => { const s0 = Object.assign({}, window.__sm91.S.state, { gameId: '' }); const t = JSON.stringify(s0, function(k, v){ return (k === 'reports' && this === s0) || (k === 'perf' && this && this.pos !== undefined && this.skill !== undefined) || (k === 'stats' && this && this.xiH !== undefined && this.scorers !== undefined)? undefined : v; }); let h = 0x811c9dc5; for (let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16) + ':' + t.length; });
       const end = await at(); console.log(V.name, J + ':', Object.keys(view.stops).filter(k => k.indexOf(J + '/') === 0).length, 'stops, ends at', end.screen, 'season', end.season, 'week', end.week, '| saved game', view.state[J]);
       await ctx.close();
     }

@@ -19,7 +19,10 @@ let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; co
 // A whole saved game as text, leaving out one thing only: the record of training gains (club.trainLog, the training milestone), which no
 // older engine writes. It is a record: nothing decides by it. Every player's skill, every result and every other field is compared.
 // test-training.js proves that this leaves out the record and nothing else, and holds the record itself to the truth.
-const noLog = s => JSON.stringify(s, (k, v) => k === 'trainLog'? undefined : v);
+// (Milestone 3 adds three more records that no older engine writes and nothing decides by: a player's season record, p.perf; each
+// manager's stored match reports, state.reports; and the statistics written on a settled match, match.stats. They are left out here
+// by name AND by place, so a field of the same name anywhere else is still compared. test-match-records.js proves that this leaves out those records and nothing else.)
+const noLog = s => JSON.stringify(s, function(k, v){ return k === 'trainLog' || (k === 'reports' && this === s) || (k === 'perf' && this && this.pos !== undefined && this.skill !== undefined) || (k === 'stats' && this && this.xiH !== undefined && this.scorers !== undefined)? undefined : v; });
 const sig = m => [m.home.id, m.away.id, m.gH, m.gA, m.extra, m.att, m.xgH, m.xgA, m.scorers.map(s => s.side + s.p.id + '@' + s.min + (s.et? 'e' : '')).join(','), m.cards.map(c => c.side + c.p.id + c.type + c.min).join(','), m.injuries.map(p => p.id + ':' + p.injury).join(',')].join('|');
 const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } };
 

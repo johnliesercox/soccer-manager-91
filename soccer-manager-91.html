@@ -602,6 +602,39 @@ const CFG = {
     COACH: [0.6, 1, 1.3, 1.6],             // the pace by the coach's grade
     AGE: [[23, 1.2], [29, 1], [99, 0.8]],  // the pace by age: 23 and under, 24 to 29, 30 and over
     PACE: { light: 0.75, normal: 1, hard: 1.25 } },   // the pace by training intensity
+  // ---- Match statistics, ratings and player records (milestone 3, stage 1). A RECORD ONLY. ----
+  // After the week's matches are settled the engine writes down, once, for every match: what each side's play was worth before
+  // luck; shots and shots on target; who made each goal; a rating from 1 to 10 for every player who started; the player of the
+  // match. And it keeps each first-team player's season: matches, goals, assists, shots, his ratings and his last five.
+  // Nothing reads any of it to decide anything (not morale, value, wages, transfers, selection or the computer managers), and it
+  // never draws from the game's own run of luck: shots and assists come from a separate source seeded by the match itself. So a
+  // game plays exactly as it did, result for result. on:false writes nothing at all.
+  // The figures below are the ones put to John at the stage 1 checkpoint with their measurements (RATINGS-STAGE-1.md and
+  // tools/records-balance.js). They are proposed, not yet approved.
+  //
+  // What is what. The rating's team figures (chances made and held against what was expected, goals against chances faced, the
+  // result against what was expected) are the simulation's own: they are what the match was decided by. Goals, cards and who
+  // played where are its own too. SHOTS AND ASSISTS ARE NOT: the simulation does not play out a shot or a pass. They are
+  // supplementary statistics, drawn once from the match's chances and its goals by the fixed rules below, so that they always
+  // agree with the score (shots on target are never fewer than goals nor more than shots; nobody makes his own goal).
+  RECORDS: { on: true,
+    // shots: a side has its goals plus the shots that were not goals. All told they average BASE + PER_XG for each goal its
+    // chances were worth on the day (so shots follow the chances, not the luck of the finishing); chances worth more than KNEE
+    // goals add shots at only OVER of that rate (a one-sided tie brings better chances more than many more of them); more when
+    // the side shoots on sight and fewer when it works the ball in (STYLE); and EXTRA more over extra time.
+    // TARGET of the shots that were not goals were on target (a little fewer when shooting on sight).
+    SHOTS: { BASE: 5.6, PER_XG: 5.5, KNEE: 2.5, OVER: 0.4, STYLE: 0.15, TARGET: 0.27, TARGET_STYLE: 0.15, EXTRA: 0.3 },
+    // assists: NONE of goals have no assist (a penalty, a rebound, a run on his own). Otherwise a team-mate on the pitch is
+    // drawn, by his line's weight (W) and his effective skill raised to POWER; a direct passing game brings more from the back.
+    ASSIST: { NONE: 0.28, W: { GK: 0.03, DEF: 0.85, MID: 3.0, FWD: 3.8 }, POWER: 2, DIRECT_DEF: 0.3, DIRECT_GK: 1.0 },
+    // the rating: BASE (and the line's own start), moved by the parts below (see rateMatch). LINE is how much of each team
+    // figure reaches each line. A forward starts lower because goals are expected of him: a blank day is a poorer day for a
+    // forward than for a defender. The starts are set so that every line averages the same over a season.
+    RATING: { BASE: 6.0, MAKE: 4.0, HOLD: 4.0, CLIP: 0.5, KEEP_CLIP: 2.5, RESULT: 0.18,
+      LINE: { GK: { base: 0.04, make: 0, hold: 0.5, keep: 0.35 }, DEF: { base: 0.01, make: 0.1, hold: 0.8, keep: 0.1 }, MID: { base: 0.01, make: 0.5, hold: 0.5, keep: 0 }, FWD: { base: -0.17, make: 0.9, hold: 0.1, keep: 0 } },
+      GOAL: [0.75, 0.6], GOAL_MAX: 2.55, ASSIST: [0.7, 0.4], ASSIST_MAX: 1.5, CLEAN: { GK: 0.45, DEF: 0.5, MID: 0, FWD: 0 },
+      YELLOW: 0.3, RED: 1.5, CONDITION: 6.0, CONDITION_CLIP: 0.5 },
+    FORM: 5 },
   SEAT_COST: 120,
   BUILD_WEEKS: 10,
   SAFETY_COST_PER_SEAT: 0.4,
@@ -860,6 +893,7 @@ function playMatch(state, home, away, opts={}){
   const xiH = opts.xiH || autoSelect(state, home);
   const xiA = opts.xiA || autoSelect(state, away);
   const T = CFG.TACTICS, M = matchModel(state, home, away, xiH, xiA, opts), tH = M.tH, tA = M.tA;
+  const pre = CFG.RECORDS.on? matchPre(M, xiH, xiA) : null;   // for the match statistics: read here, before the match spends anybody's fitness. No random number.
   const xgH = M.muH*Math.exp(rNorm(0,M.sdH));
   const xgA = M.muA*Math.exp(rNorm(0,M.sdA));
   let gH = poisson(xgH), gA = poisson(xgA);
@@ -908,6 +942,7 @@ function playMatch(state, home, away, opts={}){
   const att = opts.neutral? opts.finalAtt : attendanceFor(state, home, away, leaguePos, opts.demandMult||1);
   const rec = { home, away, gH, gA, scorers, extra, att, injuries, cards, bans, xiH, xiA, xgH, xgA };
   if (T.on){ rec.tH = tH; rec.tA = tA; rec.poss = M.pH; }      // the two plans and the home side's share of the ball: what the result was drawn from
+  if (pre) Object.defineProperty(rec, '_pre', { value: pre, enumerable: false, configurable: true, writable: true });   // carried to matchStats; it is not listed among the match's fields and is never part of a saved game
   return rec;
 }
 
@@ -934,6 +969,112 @@ function reconcileRecord(scorers, cards){
   }
   scorers.sort((a,b)=>a.min-b.min); cards.sort((a,b)=>a.min-b.min);
 }
+
+// ---------- Match statistics, ratings and records (milestone 3, stage 1). See CFG.RECORDS. ----------
+// what the record needs from before the match: what each side's play was worth before luck, and each starter's effective skill
+// and condition (the share of his own skill he brought: fitness, morale and whether he knew the position)
+function matchPre(M, xiH, xiA){ const e = {}, c = {}; for (const x of [...xiH, ...xiA]){ const v = effSkill(x.p, x.slot); e[x.p.id] = v; c[x.p.id] = x.p.skill>0? v/x.p.skill : 1; } return { muH: M.muH, muA: M.muA, e, c }; }
+// a seed for the match's own source of luck, from what is already settled about it: who played whom and when, the score, the
+// chances, and who scored in which minute. The same match always gives the same statistics; the game's own luck is not touched.
+function matchSeed(state, m){
+  let h = 0x811C9DC5; const mix = v => { h ^= (v|0); h = Math.imul(h, 0x01000193); h ^= h>>>13; };
+  mix(state.season); mix(state.week); mix(m.home.id); mix(m.away.id); mix(m.gH); mix(m.gA); mix(Math.round(m.xgH*10000)); mix(Math.round(m.xgA*10000)); mix(m.att||0);
+  for (const s of m.scorers){ mix(s.p.id); mix(s.min); } for (const c of m.cards){ mix(c.p.id); mix(c.min); }
+  return h>>>0; }
+function poissonFrom(rnd, lambda){ const L = Math.exp(-lambda); let k = 0, p = 1; do { k++; p *= rnd(); } while (p>L); return k-1; }
+// the chance of a win, a draw and a loss for a side whose play is worth f goals against one whose play is worth a (goals up to 10)
+function expectedPoints(f, a){ const P = l => { const o = [Math.exp(-l)]; for (let k=1;k<=10;k++) o.push(o[k-1]*l/k); return o; }, pf = P(f), pa = P(a); let w = 0, d = 0;
+  for (let i=0;i<=10;i++) for (let j=0;j<=10;j++){ const q = pf[i]*pa[j]; if (i>j) w += q; else if (i===j) d += q; } return 3*w + d; }
+// The rating of every starter, from 1 to 10 to one decimal place. No random number: the same match always rates the same.
+//   make    the chances his side made against what its play was worth before luck   (the simulation's own figures)
+//   hold    the chances the other side was held to against what its play was worth  (the simulation's own)
+//   keep    goals conceded against the worth of the chances faced: the goalkeeper's day (the simulation's own)
+//   result  the points taken against the points expected of this side in this match  (the simulation's own)
+//   goals, bookings, dismissals, a clean sheet                                       (the simulation's own events)
+//   assists                                                                          (supplementary: see CFG.RECORDS)
+//   condition  the share of his own skill he brought, beside the rest of his eleven: tired legs, low spirits, a strange position
+// His skill itself is not in it: a rating says how the day went, not how good he is.
+function rateMatch(m, pre, assists){
+  const R = CFG.RECORDS.RATING, out = {}, exact = {}, first = (a, n) => n<=0? 0 : a[0] + a[1]*(n-1);
+  const redMin = {}, booked = {}, scored = {}, made = {}; for (const c of m.cards){ if (c.type==='R') redMin[c.p.id] = c.min; else if (c.type==='Y') booked[c.p.id] = (booked[c.p.id]||0)+1; }
+  for (const k of m.scorers) scored[k.side+k.p.id] = (scored[k.side+k.p.id]||0)+1; for (const a of assists) if (a) made[a] = (made[a]||0)+1;
+  for (const side of ['H','A']){ const xi = side==='H'? m.xiH : m.xiA, gF = side==='H'? m.gH : m.gA, gA = side==='H'? m.gA : m.gH, xF = side==='H'? m.xgH : m.xgA, xA = side==='H'? m.xgA : m.xgH, muF = side==='H'? pre.muH : pre.muA, muA = side==='H'? pre.muA : pre.muH;
+    const make = R.MAKE*clamp(Math.log(xF/muF), -R.CLIP, R.CLIP), hold = R.HOLD*clamp(-Math.log(xA/muA), -R.CLIP, R.CLIP), keep = clamp(xA-gA, -R.KEEP_CLIP, R.KEEP_CLIP);
+    const pts = gF>gA? 3 : gF===gA? 1 : 0, result = R.RESULT*(pts - expectedPoints(muF, muA));
+    const cond = xi.length? xi.reduce((a, x) => a + (pre.c[x.p.id]||1), 0)/xi.length : 1;
+    for (const x of xi){ const id = x.p.id, L = R.LINE[x.slot] || R.LINE.MID;
+      const goals = scored[side+id]||0, assisted = made[id]||0, yellows = booked[id]||0, red = redMin[id]!==undefined;
+      let v = R.BASE + (L.base||0) + L.make*make + L.hold*hold + L.keep*keep + result;
+      v += Math.min(R.GOAL_MAX, first(R.GOAL, goals)) + Math.min(R.ASSIST_MAX, first(R.ASSIST, assisted));
+      if (gA===0) v += R.CLEAN[x.slot]||0;
+      v -= R.YELLOW*yellows + (red? R.RED : 0);
+      v += clamp(R.CONDITION*((pre.c[id]||1) - cond), -R.CONDITION_CLIP, R.CONDITION_CLIP);
+      exact[id] = clamp(v, 1, 10); out[id] = Math.round(10*exact[id]); } }   // kept in tenths, as a whole number
+  Object.defineProperty(out, 'exact', { value: exact, enumerable: false });   // before rounding: only to settle who was best when two round to the same tenth
+  return out; }
+// The record of one match, made once when the week's matches are settled. Returns it (and leaves it on the match as m.stats).
+//   mu   what each side's play was worth before luck [home, away]      sh, so   shots and shots on target [home, away]
+//   as   for each goal in m.scorers, in order: the id of the player who made it, or 0 for none
+//   r    one row a starter, the home eleven first (nh of them): [id, line (0 GK, 1 DEF, 2 MID, 3 FWD), rating in tenths, shots,
+//        shots on target]. statRows() reads them back with names on.      motm   the player of the match
+// Kept short on purpose: a manager's own matches are stored for the season in his saved game.
+function matchStats(state, m){
+  const C = CFG.RECORDS; if (!C.on || !m || !m._pre || m.stats) return m? m.stats || null : null;
+  const pre = m._pre, rnd = mulberry32(matchSeed(state, m)), S = C.SHOTS, A = C.ASSIST, extra = m.extra? 1+S.EXTRA : 1;
+  const redMin = {}; for (const c of m.cards) if (c.type==='R') redMin[c.p.id] = c.min;
+  const shots = {}, target = {}, team = { sh: [0, 0], so: [0, 0] }, as = [];
+  const W = plan => { const T = CFG.TACTICS, s = plan? plan.s : 0; return { FWD: 5*(1-T.SHOOT_FWD*s), MID: 2.5*(1+T.SHOOT_MID*s), DEF: 0.7, GK: 0.02 }; };   // who shoots: the weights that decide who scores
+  const pick = (xi, weight) => { const w = xi.map(x => Math.max(0, weight(x))); let t = rnd()*w.reduce((a, b) => a + b, 0); for (let i=0;i<xi.length;i++){ t -= w[i]; if (t<=0) return xi[i]; } return xi[xi.length-1]; };
+  ['H','A'].forEach((side, i) => { const xi = side==='H'? m.xiH : m.xiA, g = side==='H'? m.gH : m.gA, xg = side==='H'? m.xgH : m.xgA, plan = (side==='H'? m.tH : m.tA) || BALANCED, w = W(plan);
+    for (const x of xi){ shots[x.p.id] = 0; target[x.p.id] = 0; }
+    for (const k of m.scorers) if (k.side===side && shots[k.p.id]!==undefined){ shots[k.p.id]++; target[k.p.id]++; }   // every goal is a shot on target, and its scorer's
+    const worth = xg<=S.KNEE? xg : S.KNEE + S.OVER*(xg-S.KNEE);
+    const others = poissonFrom(rnd, Math.max(0.5, ((S.BASE + S.PER_XG*worth)*(1+S.STYLE*plan.s) - Math.min(xg, S.BASE + S.PER_XG*worth - 1))*extra)), pT = S.TARGET*(1-S.TARGET_STYLE*plan.s);
+    const wt = xi.map(x => Math.max(0, pre.e[x.p.id]*w[x.slot]*(redMin[x.p.id]!==undefined? redMin[x.p.id]/90 : 1))), all = wt.reduce((a, b) => a + b, 0);   // who shoots: a player sent off only for the minutes he was on
+    let on = 0; for (let n=0;n<others;n++){ let t = rnd()*all, i = 0; while (i<xi.length-1 && (t -= wt[i])>0) i++; const id = xi[i].p.id, hit = rnd()<pT; shots[id]++; if (hit){ target[id]++; on++; } }
+    team.sh[i] = g + others; team.so[i] = g + on; });
+  for (const k of m.scorers){ const xi = k.side==='H'? m.xiH : m.xiA, plan = (k.side==='H'? m.tH : m.tA) || BALANCED;
+    const mates = xi.filter(x => x.p!==k.p && !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min));   // on the pitch when it was scored, and not the scorer
+    const none = rnd()<A.NONE; if (none || !mates.length){ as.push(0); continue; }
+    as.push(pick(mates, x => Math.pow(pre.e[x.p.id], A.POWER)*A.W[x.slot]*(x.slot==='DEF'? 1+A.DIRECT_DEF*plan.p : x.slot==='GK'? 1+A.DIRECT_GK*plan.p : 1)).p.id); }
+  const rating = rateMatch(m, pre, as), rows = [];
+  for (const side of ['H','A']) for (const x of (side==='H'? m.xiH : m.xiA)) rows.push([x.p.id, Math.max(0, LINES.indexOf(x.slot)), rating[x.p.id], shots[x.p.id], target[x.p.id]]);
+  const scored = {}, made = {}; for (const k of m.scorers) scored[k.p.id] = (scored[k.p.id]||0)+1; for (const a of as) if (a) made[a] = (made[a]||0)+1;
+  const nh = m.xiH.length, goalsOf = id => scored[id]||0, madeOf = id => made[id]||0, won = i => (i<nh? m.gH>m.gA : m.gA>m.gH)? 1 : 0;
+  let bi = -1; const better = (a, b) => rows[a][2]-rows[b][2] || rating.exact[rows[a][0]]-rating.exact[rows[b][0]] || won(a)-won(b) || rows[b][0]-rows[a][0];
+  for (let i=0;i<rows.length;i++) if (bi<0 || better(i, bi)>0) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side
+  const r2 = v => Math.round(100*v)/100;
+  m.stats = { mu: [r2(pre.muH), r2(pre.muA)], sh: team.sh, so: team.so, as, nh, r: rows, motm: best? best[0] : 0 };
+  // each first-team player's season (clubs of the four divisions only)
+  rows.forEach((row, i) => { const p = state.players[row[0]], club = p && state.clubs[p.club]; if (!p || !club || !(club.div>=1)) return;
+    const P = perfOf(state, p), gA = i<nh? m.gA : m.gH;
+    P[PF.N]++; P[PF.T] += row[2]; if (row[2]>P[PF.BEST]) P[PF.BEST] = row[2]; P[PF.FORM].push(row[2]); while (P[PF.FORM].length>C.FORM) P[PF.FORM].shift();
+    P[PF.G] += goalsOf(p.id); P[PF.A] += madeOf(p.id); P[PF.SH] += row[3]; P[PF.SO] += row[4]; if (m.stats.motm===p.id) P[PF.MOTM]++; if (gA===0 && row[1]<=1) P[PF.CS]++; });
+  return m.stats; }
+const LINES = ['GK', 'DEF', 'MID', 'FWD'];
+// the rows of a match record with names on: { id, side, slot, rating (tenths), shots, onTarget }
+function statRows(stats){ return stats? stats.r.map((r, i) => ({ id: r[0], side: i<stats.nh? 'H' : 'A', slot: LINES[r[1]], rating: r[2], shots: r[3], onTarget: r[4] })) : []; }
+// A player's record, kept on him as p.perf: a short list, because some 1,000 players carry one in every saved game.
+//   [season, matches, goals, assists, shots, shots on target, the sum of his ratings (tenths), his best (tenths), player-of-the-match
+//    awards, clean sheets (goalkeepers and defenders), his last five ratings, last season's line: matches, goals, assists, sum]
+// It is begun (and last season's set aside as one line) the first time it is written to in a season. playerRecord() reads it.
+const PF = { SEASON: 0, N: 1, G: 2, A: 3, SH: 4, SO: 5, T: 6, BEST: 7, MOTM: 8, CS: 9, FORM: 10, PREV: 11 };
+function perfOf(state, p){ let r = p.perf;
+  if (!r || r[PF.SEASON]!==state.season){ const prev = r && r[PF.SEASON]===state.season-1 && r[PF.N]? [r[PF.N], r[PF.G], r[PF.A], r[PF.T]] : null; r = p.perf = [state.season, 0, 0, 0, 0, 0, 0, 0, 0, 0, []]; if (prev) r.push(prev); }
+  return r; }
+// what the record says, read without changing it. now: this season; last: one line for last season, if it is known.
+function playerRecord(state, p){
+  const r = CFG.RECORDS.on && p? p.perf : null, none = { now: null, last: null }; if (!r) return none;
+  const line = (season, n, g, a, t) => n? { season, matches: n, goals: g, assists: a, average: Math.round(t/n)/10 } : null;
+  if (r[PF.SEASON]===state.season) return { now: r[PF.N]? Object.assign(line(r[PF.SEASON], r[PF.N], r[PF.G], r[PF.A], r[PF.T]), { shots: r[PF.SH], onTarget: r[PF.SO], best: r[PF.BEST]/10, awards: r[PF.MOTM], cleanSheets: r[PF.CS], form: r[PF.FORM].map(v => v/10) }) : null, last: r[PF.PREV]? line(state.season-1, ...r[PF.PREV]) : null };
+  return r[PF.SEASON]===state.season-1? { now: null, last: line(r[PF.SEASON], r[PF.N], r[PF.G], r[PF.A], r[PF.T]) } : none; }
+// Each manager's own matches of the season in hand, kept so that a report can be read again later: state.reports[his number] =
+// { s: season, l: { week: record }, e: { week: record of a European match } }. One copy a manager, begun again each season.
+function reportStore(state){ const all = state.reports || (state.reports = {}), i = state.cur||0; let R = all[i]; if (!R || R.s!==state.season) R = all[i] = { s: state.season, l: {}, e: {} }; return R; }
+// the record of one of the current manager's own matches this season, as it was written when the match was settled (null if there is none)
+function matchReport(state, week, euro){ const R = CFG.RECORDS.on && state.reports? state.reports[state.cur||0] : null; return R && R.s===state.season? (euro? R.e : R.l)[week] || null : null; }
+// what a manager's own copy of the record carries besides: the scorers and the cards, so that the report can be read again later in the season
+function reportOf(m){ return m.stats? Object.assign({}, m.stats, { sc: m.scorers.map(k => [k.side==='H'? 0 : 1, k.p.id, k.min]), cd: m.cards.map(c => [c.side==='H'? 0 : 1, c.p.id, c.min, c.type==='R'? 1 : 0]) }) : null; }   // side: 0 home, 1 away; a card: 1 a dismissal
 
 function pickScorer(xi, plan){
   const T = CFG.TACTICS, s = plan? plan.s : 0;
@@ -1260,6 +1401,7 @@ function advanceWeek(state){
     cup.history.push(results.map(m=>({h:m.home.id,a:m.away.id,gH:m.gH,gA:m.gA,extra:m.extra})));
   }
   playEuroWeek(state, results);
+  if (CFG.RECORDS.on) for (const m of results) matchStats(state, m);   // the week's matches are settled: their statistics, ratings and records, once (a record only: no random number of the game's is drawn)
   // recovery + finance for all clubs
   const fresh = new Set(); for (const m of results) for (const p of m.injuries) fresh.add(p.id);
   for (const c of state.clubs){
@@ -1296,6 +1438,7 @@ function advanceWeek(state){
         const home = userMatch.home.id===u.id;
         st.userResults[st.week] = { opp: home? userMatch.away.id : userMatch.home.id, home, gF: home? userMatch.gH : userMatch.gA, gA: home? userMatch.gA : userMatch.gH, extra: userMatch.extra, cup: userMatch.cupKey||null, round: userMatch.cup, club: u.id };
         if (CFG.TACTICS.on && userMatch.poss!==undefined){ const r = st.userResults[st.week]; r.poss = Math.round(100*(home? userMatch.poss : 1-userMatch.poss)); r.xg = [Math.round(100*(home? userMatch.xgH : userMatch.xgA))/100, Math.round(100*(home? userMatch.xgA : userMatch.xgH))/100]; r.plan = home? userMatch.tH : userMatch.tA; r.oppPlan = home? userMatch.tA : userMatch.tH; }
+        if (CFG.RECORDS.on && userMatch.stats) reportStore(st).l[st.week] = reportOf(userMatch);
       }
       const euroMatch = results.find(m=>m.euro && (m.home.id===u.id||m.away.id===u.id));
       if (euroMatch){
@@ -1305,6 +1448,7 @@ function advanceWeek(state){
         st.userEuro[st.week] = { opp: home? euroMatch.away.id : euroMatch.home.id, home, gF: home? euroMatch.gH : euroMatch.gA, gA: home? euroMatch.gA : euroMatch.gH, extra: euroMatch.extra, comp: euroMatch.euro.comp, round: euroMatch.euro.round, leg: euroMatch.euro.leg, final: !!euroMatch.euro.final, agg: euroMatch.agg? (euroMatch.home.id===u.id? [euroMatch.agg.b, euroMatch.agg.a] : [euroMatch.agg.a, euroMatch.agg.b]) : null, club: u.id };
         if (euroMatch.agg && u.id===euroMatch.away.id){ /* away side is A in leg 2 */ st.userEuro[st.week].agg = [euroMatch.agg.a, euroMatch.agg.b]; }
         if (euroMatch.agg && u.id===euroMatch.home.id){ st.userEuro[st.week].agg = [euroMatch.agg.b, euroMatch.agg.a]; }
+        if (CFG.RECORDS.on && euroMatch.stats) reportStore(st).e[st.week] = reportOf(euroMatch);
       }
       transferWeek(st);
       u.confidence = clamp(u.confidence + CFG.CONF_REVERT*(50-u.confidence), 0, 100);
@@ -2427,7 +2571,7 @@ function restore(state){ let m=0; for (const id in state.players) m=Math.max(m, 
 const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, autoSelect, tableFor, squadOf, divClubs, expectedPos,
   buyFromList, bidForPlayer, acceptOffer, acceptJob, teamStrength, effSkill, fmt, seedRng, CUP_ROUND_NAMES, refreshValues, wageFor, valueFor,
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
-  setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages,
+  setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, matchStats, statRows, rateMatch, matchSeed, expectedPoints, playerRecord, matchReport, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages,
   chooseSponsor, setSeasonTickets, seasonTicketForecast, takeLoan, repayLoan, loanMax, sponsorBase,
   takeSackOffer, resign, bottomClub, updatePositions,
   isHuman, managerOf, activeManagers, setCurrent, saveCurrent, withManager, retireManager, standings, humanListings, renameClub, renamePlayer, scoutSearch, topScorers, gateSummary, supportOf, demandTarget, turnover, ticketOf, setTicketPrice, ticketAdvice, renameAnyClub,
@@ -2436,8 +2580,8 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   contractAsk, offerContract, releasePlayer, freeAgentsList, signFreeAgent, playerStatus, moraleWord, moraleFactor, available, wantsYears, letGo,
   reservesOf, upgradeAcademy, promoteReserve, releaseReserve,
   clubRecords, topClubScorers, careerOf, careerScore, careerSummary, SCORE, MODES };
-if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; }   // a test switch for the comparison tools: the rules of 1.7.1
-if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
+if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; }   // a test switch for the comparison tools: the rules of 1.7.1
+if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
 if (typeof module!=='undefined') module.exports = Engine;
 
 </script>
@@ -8159,7 +8303,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-training5';   // a development build: the training milestone (milestone 2) as John approved it complete on 28 November 2026. Training focus, a priority player, and learning a second position. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-ratings1';   // a development build: milestone 3, stage 1 (match statistics, player ratings and records in the engine; no new screens yet), on top of the training milestone as John approved it complete on 28 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',

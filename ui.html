@@ -477,7 +477,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-training5';   // a development build: the training milestone (milestone 2) as John approved it complete on 28 November 2026. Training focus, a priority player, and learning a second position. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-ratings1';   // a development build: milestone 3, stage 1 (match statistics, player ratings and records in the engine; no new screens yet), on top of the training milestone as John approved it complete on 28 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',

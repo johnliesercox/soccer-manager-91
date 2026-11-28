@@ -2,6 +2,19 @@
 
 ## Scope and feasibility proposal
 
+> **John's decisions on this proposal (28 November 2026, 17:16). Approved, in four stages, with one change to what was recommended.**
+>
+> 1. **Ratings: approved as a record of the existing simulation, not a new mechanic.** "I don't want to disturb the match engine, tactics balance or training systems we've already approved." They must be "informative and not simply a reflection of the player's existing skill, or whether his team won", and "honest about what the underlying data can support".
+> 2. **Shots, shots on target and assists: included from Stage 1** (the proposal had recommended leaving shots out or deciding later). His conditions: generated consistently from the simulation's existing chances and results; assists from eligible team-mates, with sensible rules for goals that would have none; never an impossible figure (more on target than shots, fewer on target than goals, a player assisting his own goal); recorded once at match completion and never recalculated when a report is opened; a separate deterministic random source, so that the new statistics cannot alter existing results or the random-number sequence; the same figures in match reports, player records and season summaries; the matchday highlights stay illustrative, with no need for every generated shot to appear on screen. "I understand that these will be supplementary statistics generated from the existing simulation, rather than individually simulated passes and shots. Please document that distinction clearly."
+> 3. **Also asked for:** an investigation of how assists might contribute to ratings, particularly for midfielders, without unfairly weighting ratings towards goalscorers; and the realism and distribution of the generated statistics measured against sensible football benchmarks "before we consider the mechanics approved".
+> 4. **Distance covered, tackles, pass completion and the like: out of scope.** "I don't want to invent unnecessary data."
+> 5. **As recommended:** ratings from 1 to 10 shown to one decimal place; recorded for first-team players in all four divisions; this season's records and a summary of the previous season; a manager's own earlier match reports can be reopened during the season; scouting through the scout already employed, with no weekly administration; scouting reports describe and do not tell the manager which tactics to choose.
+> 6. **Four stages, each stopping for his approval.** Stage 1: rating rules, shots, shots on target, assists and the underlying records, with a full measurement and balancing report; no new screens. Stage 2: match reports, player ratings, form and season statistics screens. Stage 3: opposition-scouting mechanics and balancing. Stage 4: scouting screens.
+> 7. **Testing:** proof that the new records and statistics cannot change existing match results, player development, finances, team selection or approved tactics; statistical consistency; save compatibility; hot-seat; offline operation; mobile performance. "Existing saved games must remain compatible. Older matches should not be given invented historical statistics."
+> 8. **Branch and production:** a new development branch from the completed training milestone (`milestone-3-ratings`). Live 1.7.0 untouched, `main` unchanged, the 1.8.0 candidate frozen at `6baa8d0`, the training milestone preserved. No merge to `main`, no public deployment and no release tag without his explicit approval.
+>
+> **Stage 1 is reported in `RATINGS-STAGE-1.md`.** Where that report and this proposal differ (the rating rule as measured, shots and assists in Stage 1), the report is the later word.
+
 28 November 2026. **A proposal only. Nothing is built, and nothing will be until you have approved a scope.** It follows your approval of the Training and Player Development milestone and your request for "the proposed scope, mechanics and development plan for review before any coding begins".
 
 ## The outcome

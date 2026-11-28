@@ -1,0 +1,350 @@
+Soccer Manager '91: match statistics, ratings and records, measured (20 worlds of 3 seasons from seed 81000; 72300 matches, 1590496 ratings; 35 s)
+
+0. What must never happen
+   ok     more on target than shots (side): 0
+   ok     fewer on target than goals (side): 0
+   ok     fewer shots than goals (side): 0
+   ok     more on target than shots (player): 0
+   ok     fewer on target than goals (player): 0
+   ok     a player assisting his own goal: 0
+   ok     an assist from outside the scorer's eleven: 0
+   ok     an assist from a player already sent off: 0
+   ok     assists not one for each goal: 0
+   ok     players' shots do not add up to the side's: 0
+   ok     players' shots on target do not add up to the side's: 0
+   ok     a rating outside 1 to 10: 0
+   ok     a match without a record: 0
+   ok     a player with matches and no record: 0
+   ok     a player's record with fewer matches than he played: 0
+
+1. Shots, shots on target and assists against football benchmarks (matches of ninety minutes)
+   ok     S1  shots a side in a match (benchmark 12.5 to 14.5: the Premier League's 25 to 29 a match): 12.86  (range 12 to 14.5)
+   ok     S2  shots on target a side (benchmark about 4 to 5): 4.48  (range 3.9 to 5)
+   ok     S3  share of all shots on target (benchmark about a third; 45% of unblocked shots): 34.8%  (range 30 to 38%)
+   ok     S4  goals for every 100 shots (benchmark 10.3 on average, 11.9 at most in a season): 10.8  (range 9.5 to 12)
+   ok     S5  goals for every 100 shots on target (benchmark about 30): 30.9  (range 27 to 36)
+   ok     S6  home side's shots for each of the away side's (benchmark about 1.2): 1.23  (range 1.08 to 1.4)
+          home 14.19, away 11.52
+   ok     S7  the side with more shots wins (benchmark roughly half the time): 54.6%  (range 40 to 58%)
+          draws 25.1%, loses 20.3%
+   ok     S8  the quietest one side in twenty has at least this many shots: 6  (range 4 to 9)
+   ok     S9  the busiest one side in twenty has at most this many shots: 21  (range 16 to 24)
+          spread of a side's shots: fewest 0, one in twenty under 6, middle 12, one in twenty over 21, most 50; on target: middle 4, most 23
+          shots follow the chances, not only the goals: correlation of a side's shots with the worth of its chances 0.57, with its goals 0.47
+          by shooting plan: on sight 14.91 shots (30.1% on target), mixed 13.01 (34.7%), work it in 11.07 (39.7%)
+          by division: Division 1 12.83, Division 2 12.66, Division 3 12.77, Division 4 12.95; ties that went to extra time: 16.38 (1942 ties)
+          a player's shots in a match: GK 0.011, DEF 0.39, MID 1.38, FWD 2.93; share of all shots: GK 0.1%, DEF 12.0%, MID 42.6%, FWD 45.3%
+   ok     S10 goalkeepers' shots in 100 matches each (they almost never shoot): 1.13  (range 0 to 2)
+   ok     S11 goals with an assist (benchmark about 70%): 71.9%  (range 65 to 76%)
+   ok     S12 assists from midfielders (benchmark about half): 52.7%  (range 42 to 60%)
+   ok     S13 assists from forwards (benchmark about three in ten): 30.9%  (range 20 to 36%)
+   ok     S14 assists from defenders (benchmark about one in six): 16.2%  (range 10 to 24%)
+   ok     S15 assists from goalkeepers (benchmark under one in a hundred): 0.16%  (range 0 to 1.5%)
+          who makes whose goals: a FWD's goal: MID 44% FWD 15% DEF 13% GK 0% none 28%; a MID's goal: MID 31% FWD 29% DEF 12% GK 0% none 28%; a DEF's goal: MID 38% FWD 26% DEF 8% GK 0% none 28%
+          a player's assists in a match: GK 0.002, DEF 0.040, MID 0.131, FWD 0.154; goals: GK 0.001, DEF 0.042, MID 0.146, FWD 0.317
+   ok     S16 a division's leading maker of goals in a league season (benchmark about 10 to 18): 10.7  (range 9 to 18)
+          range 8 to 20; its leading scorer 17.2 (range 12 to 27; the scoring is the game's own and is not changed); most shots by one player 115 (range 87 to 161); the leading scorer scores with 17.5% of his shots
+
+2. The rating against its targets
+   ok     R1  average rating: 6.15  (range 6 to 6.4)
+   ok     R2  spread (standard deviation): 0.77  (range 0.6 to 0.95)
+   ok     R3  ratings of 8.0 and over: 1.50%  (range 1 to 5%)
+   ok     R4  ratings of 9.0 and over: 0.08%  (range 0.02 to 0.6%)
+   ok     R5  ratings under 5.0: 4.40%  (range 2 to 8%)
+   ok     R6  ratings stopped at 10.0 or at 1.0: 0.003%  (range 0 to 0.05%)
+          one in twenty under 5.0, one in four under 5.6, middle 6.1, one in four over 6.6, one in twenty over 7.5; lowest 2.0, highest 10.0; between 5.5 and 7.5: 79.0%
+   ok     R7  GK: average within 0.15 of everyone's: 0.01  (range -0.15 to 0.15)
+   ok     R7  DEF: average within 0.15 of everyone's: -0.00  (range -0.15 to 0.15)
+   ok     R7  MID: average within 0.15 of everyone's: 0.00  (range -0.15 to 0.15)
+   ok     R7  FWD: average within 0.15 of everyone's: -0.01  (range -0.15 to 0.15)
+          spread by line: GK 0.78, DEF 0.77, MID 0.70, FWD 0.87
+   ok     R8  how much of a rating the result alone explains: 31.2%  (range 0 to 35%)
+          average on a winning side 6.68, drawing 6.07, losing 5.69; players on a losing side rated 6.5 or more: 8.3%; on a winning side rated under 6.0: 13.8%
+   ok     R9  a match rating and the player's skill, inside a division (correlation): 0.03  (range -0.1 to 0.2)
+   ok     R10 a season's average rating and the player's skill, inside a division (correlation; the trial rule gave 0.63): 0.15  (range -0.1 to 0.4)
+          season averages (15 league matches or more): lowest 5.42, one in twenty under 5.89, middle 6.15, one in twenty over 6.43, highest 6.93
+   ok     R11 how much one player's rating moves from match to match (standard deviation): 0.75  (range 0.5 to 0.95)
+   ok     R12 best to worst inside one eleven, on average: 1.47  (range 1 to 2.6)
+          best to worst inside one line of an eleven 0.55; lines whose players all rate within 0.1 of each other: 24.9%
+   ok     R13 the player of the match scored (the trial rule gave 72%): 59.5%  (range 30 to 62%)
+          he scored or made a goal 77.1%; he was on the winning side 68.2%, drew 26.1%, lost 5.7%
+   ok     R14 GK: player of the match, for each of its share of the players (1 is an even share): 1.67  (range 0.5 to 2.2)
+   ok     R14 DEF: player of the match, for each of its share of the players (1 is an even share): 0.67  (range 0.45 to 1.5)
+   ok     R14 MID: player of the match, for each of its share of the players (1 is an even share): 0.84  (range 0.6 to 1.5)
+   ok     R14 FWD: player of the match, for each of its share of the players (1 is an even share): 1.64  (range 0.8 to 2.2)
+          awards: GK 15.2% (of players 9.1%), DEF 24.3% (of players 36.4%), MID 30.6% (of players 36.4%), FWD 29.9% (of players 18.2%)
+   ok     R15 decided matches in which the losing eleven out-rates the winning eleven on average: 11.1%  (range 3 to 12%)
+          when the margin was two goals or more: 8.1%; a defender on a side that won with a clean sheet averages 6.98, and 3.5% of them rate under 6.0
+          average rating: scored 6.99, made a goal and did not score 6.81, neither 5.99; booked 5.90, sent off 4.55; goalkeeper with a clean sheet 7.10, who let in four or more 4.85
+          the twenty best season averages in a division, by natural position: GK 9.9%, DEF 36.1%, MID 33.4%, FWD 20.6% (of players 9%, 36%, 36%, 18%)
+
+3. What an assist is worth in the rating: five rules on the same matches
+   no credit        (first assist 0.00, each further 0.00; a goal is 0.75 and 0.60)
+      average by line: GK 6.16, DEF 6.13, MID 6.07, FWD 6.04; spread 0.73; 8.0 and over: GK 0.3%, DEF 1.0%, MID 0.5%, FWD 1.6%
+      player of the match by line, against an even share: GK 2.10, DEF 0.63, MID 0.78, FWD 1.64; he scored 70.1%, made a goal without scoring 0.4%, neither 29.5%
+      a midfielder who made a goal and did not score rates 6.09; a forward who scored 6.84; a midfielder with neither 5.92
+   half a goal      (first assist 0.40, each further 0.25; a goal is 0.75 and 0.60)
+      average by line: GK 6.16, DEF 6.14, MID 6.12, FWD 6.10; spread 0.74; 8.0 and over: GK 0.3%, DEF 1.1%, MID 0.8%, FWD 2.2%
+      player of the match by line, against an even share: GK 1.86, DEF 0.65, MID 0.79, FWD 1.68; he scored 68.7%, made a goal without scoring 5.7%, neither 25.6%
+      a midfielder who made a goal and did not score rates 6.51; a forward who scored 6.90; a midfielder with neither 5.92
+   three quarters   (first assist 0.55, each further 0.35; a goal is 0.75 and 0.60)
+      average by line: GK 6.16, DEF 6.15, MID 6.14, FWD 6.12; spread 0.76; 8.0 and over: GK 0.3%, DEF 1.2%, MID 1.0%, FWD 2.5%
+      player of the match by line, against an even share: GK 1.77, DEF 0.66, MID 0.81, FWD 1.67; he scored 65.4%, made a goal without scoring 10.3%, neither 24.2%
+      a midfielder who made a goal and did not score rates 6.67; a forward who scored 6.93; a midfielder with neither 5.92
+   as proposed      (first assist 0.70, each further 0.40; a goal is 0.75 and 0.60)
+      average by line: GK 6.16, DEF 6.15, MID 6.16, FWD 6.15; spread 0.77; 8.0 and over: GK 0.3%, DEF 1.3%, MID 1.3%, FWD 3.0%
+      player of the match by line, against an even share: GK 1.67, DEF 0.67, MID 0.84, FWD 1.64; he scored 59.5%, made a goal without scoring 17.7%, neither 22.9%
+      a midfielder who made a goal and did not score rates 6.82; a forward who scored 6.95; a midfielder with neither 5.92
+   more than a goal (first assist 1.00, each further 0.60; a goal is 0.75 and 0.60)
+      average by line: GK 6.16, DEF 6.17, MID 6.20, FWD 6.19; spread 0.80; 8.0 and over: GK 0.4%, DEF 1.7%, MID 2.1%, FWD 4.1%
+      player of the match by line, against an even share: GK 1.38, DEF 0.64, MID 0.98, FWD 1.58; he scored 44.1%, made a goal without scoring 37.2%, neither 18.7%
+      a midfielder who made a goal and did not score rates 7.13; a forward who scored 7.00; a midfielder with neither 5.92
+
+4. How far the rating follows the play or the result: three rules on the same matches
+   the play more    (chances made and held count 4.50, the result 0.08, a clean sheet 0.40 to a defender)
+      the result alone explains 18.2% of a rating; average on a winning side 6.54, drawing 6.11, losing 5.80; spread 0.74
+      the losing eleven out-rates the winning eleven in 19.9% of decided matches (15.0% when the margin was two or more); a defender who won with a clean sheet averages 6.78, under 6.0 in 7.8%
+      players on a side that lost by two or more rated 6.5 or over: 10.9%; on a side that won by two or more rated under 6.0: 16.8%; the player of the match scored 59.6%, was on the winning side 63.7%
+   as proposed      (chances made and held count 4.00, the result 0.18, a clean sheet 0.50 to a defender)
+      the result alone explains 31.2% of a rating; average on a winning side 6.68, drawing 6.07, losing 5.69; spread 0.77
+      the losing eleven out-rates the winning eleven in 11.1% of decided matches (8.1% when the margin was two or more); a defender who won with a clean sheet averages 6.98, under 6.0 in 3.5%
+      players on a side that lost by two or more rated 6.5 or over: 7.0%; on a side that won by two or more rated under 6.0: 11.7%; the player of the match scored 59.5%, was on the winning side 68.2%
+   the result more  (chances made and held count 3.00, the result 0.32, a clean sheet 0.55 to a defender)
+      the result alone explains 50.6% of a rating; average on a winning side 6.89, drawing 6.03, losing 5.54; spread 0.82
+      the losing eleven out-rates the winning eleven in 3.0% of decided matches (2.1% when the margin was two or more); a defender who won with a clean sheet averages 7.18, under 6.0 in 1.2%
+      players on a side that lost by two or more rated 6.5 or over: 3.3%; on a side that won by two or more rated under 6.0: 5.4%; the player of the match scored 61.0%, was on the winning side 72.0%
+
+5. Records of real matches from the first world, as the engine wrote them
+
+   a league match in Division One (Division 1, season 1, week 1)
+   Manchester United 3  Tottenham Hotspur 0
+     worth before luck 1.66 : 1.17    chances on the day 1.54 : 1.44    shots 14 : 12    on target 5 : 5    possession 50% : 50%
+       6'  Manchester United: Alan Smith  (no assist)
+      60'  Manchester United: Gerry Yates  (no assist)
+      71'  Manchester United: Alan Smith  (made by Gerry Yates)
+       6'  booked: Trevor Reid
+      21'  booked: Iain Hodges
+      70'  booked: Dave Jones
+     Manchester United
+       GK  Billy Burrows        6.9    shots 0, on target 0
+       DEF Geoff Morgan         6.2    shots 0, on target 0
+       DEF Matt Kerr            6.2    shots 2, on target 0
+       DEF Stuart Davies        6.2    shots 1, on target 1
+       DEF Dave Jones           5.9    shots 0, on target 0
+       MID Iain Hodges          5.3    shots 1, on target 1
+       MID Graham Parker        5.8    shots 1, on target 0
+       MID Gerry Yates          7.1 *  shots 1, on target 1, goals 1, assists 1
+       MID Scott McDonald       5.6    shots 0, on target 0
+       FWD Alan Smith           7.0    shots 5, on target 2, goals 2
+       FWD Fraser Thomas        5.7    shots 3, on target 0
+     Tottenham Hotspur
+       GK  Simon Gibson         5.5    shots 0, on target 0
+       DEF Rhys Dwyer           6.0    shots 2, on target 0
+       DEF Ian Hanlon           5.9    shots 0, on target 0
+       DEF Kenny Hughes         6.1    shots 0, on target 0
+       DEF Owen Murphy          6.0    shots 1, on target 1
+       MID Paul Slater          6.4    shots 2, on target 1
+       MID Kerry Stevens        6.3    shots 1, on target 1
+       MID Chris Harrison       6.4    shots 2, on target 1
+       MID Ray Fox              6.4    shots 1, on target 0
+       FWD Gerry McDonald       6.4    shots 2, on target 0
+       FWD Trevor Reid          6.2    shots 1, on target 1
+     * player of the match
+
+   a goalless draw (Division 2, season 1, week 1)
+   Ipswich Town 0  Port Vale 0
+     worth before luck 1.40 : 1.28    chances on the day 1.13 : 1.24    shots 17 : 6    on target 6 : 2    possession 49% : 51%
+      25'  booked: Chris Phillips
+      51'  booked: Tony Johnson
+      57'  booked: Martin Walker
+      90'  booked: Eamonn Cook
+     Ipswich Town
+       GK  Brian Vaughan        6.9    shots 0, on target 0
+       DEF Gareth Parker        6.5    shots 0, on target 0
+       DEF Nicky Thornton       6.6    shots 1, on target 1
+       DEF Steve Bradshaw       6.6    shots 0, on target 0
+       DEF Barry Speakman       6.6    shots 0, on target 0
+       MID Peter Hodges         5.6    shots 3, on target 0
+       MID Tony Taylor          5.5    shots 4, on target 2
+       MID Warren Mason         5.5    shots 0, on target 0
+       MID Stuart Walker        5.6    shots 2, on target 2
+       FWD Kenny Thomas         5.0    shots 3, on target 0
+       FWD Gerry Miller         4.9    shots 4, on target 1
+     Port Vale
+       GK  Jon Whitworth        7.2 *  shots 0, on target 0
+       DEF Billy Sutton         7.2    shots 0, on target 0
+       DEF Martin Walker        7.1    shots 0, on target 0
+       DEF Eamonn Cook          7.1    shots 0, on target 0
+       DEF Chris Phillips       6.9    shots 0, on target 0
+       MID Rhys Ellis           6.4    shots 0, on target 0
+       MID Robbie Simpson       6.2    shots 0, on target 0
+       MID Jimmy Ferguson       6.4    shots 1, on target 0
+       MID Roy Adams            6.3    shots 0, on target 0
+       FWD Graham Mitchell      5.7    shots 4, on target 1
+       FWD Tony Johnson         5.4    shots 1, on target 1
+     * player of the match
+
+   a cup tie that went to extra time (League Cup, season 1, week 3)
+   Northampton Town 3  Blackpool 2  (after extra time)
+     worth before luck 1.44 : 1.39    chances on the day 1.68 : 1.53    shots 17 : 23    on target 10 : 10    possession 49% : 51%
+       1'  Northampton Town: Paul Turner  (made by Matt Fletcher)
+      57'  Northampton Town: Steve Miller  (no assist)
+      65'  Blackpool: Dennis Anderson  (no assist)
+      68'  Blackpool: Simon Knight  (no assist)
+     106'  Northampton Town: Dennis Hill  (made by Frank Adams)
+      41'  booked: Steve Miller
+     Northampton Town
+       GK  Stuart Dixon         6.0    shots 0, on target 0
+       DEF Gary Rudd            5.9    shots 0, on target 0
+       DEF Matt Fletcher        6.7    shots 1, on target 0, assists 1
+       DEF Darren Nixon         6.1    shots 0, on target 0
+       DEF Martin Lewis         6.1    shots 1, on target 0
+       MID Frank Adams          7.1    shots 2, on target 2, assists 1
+       MID Stuart Bailey        6.4    shots 2, on target 0
+       MID Dennis Hill          7.2    shots 3, on target 3, goals 1
+       MID John Walker          6.3    shots 1, on target 1
+       FWD Paul Turner          7.3 *  shots 4, on target 2, goals 1
+       FWD Steve Miller         7.0    shots 3, on target 2, goals 1
+     Blackpool
+       GK  Owen Ellis           5.0    shots 0, on target 0
+       DEF Vince Allen          5.2    shots 0, on target 0
+       DEF Liam Williams        5.1    shots 0, on target 0
+       DEF Neil Shaw            5.2    shots 0, on target 0
+       DEF Ronnie Campbell      5.2    shots 1, on target 0
+       MID Alan Hunt            5.7    shots 3, on target 1
+       MID Clive Elliott        5.6    shots 2, on target 0
+       MID Dennis Anderson      6.4    shots 3, on target 1, goals 1
+       MID Adrian Johnson       5.7    shots 2, on target 2
+       FWD Rhys Whelan          5.9    shots 7, on target 3
+       FWD Simon Knight         6.6    shots 5, on target 3, goals 1
+     * player of the match
+
+   a heavy defeat (Division 1, season 1, week 2)
+   Queens Park Rangers 8  Coventry City 2
+     worth before luck 1.75 : 0.92    chances on the day 2.16 : 1.02    shots 24 : 19    on target 12 : 5    possession 53% : 47%
+       1'  Queens Park Rangers: Barry Taylor  (made by Les Stevens)
+      19'  Queens Park Rangers: Vince Hill  (made by Fraser Williams)
+      24'  Coventry City: Dennis Collins  (no assist)
+      54'  Queens Park Rangers: Les Stevens  (no assist)
+      63'  Queens Park Rangers: Les Stevens  (made by Paul Pearson)
+      73'  Queens Park Rangers: Barry Taylor  (no assist)
+      79'  Queens Park Rangers: Trevor Wallace  (made by Fraser Williams)
+      82'  Queens Park Rangers: Paul Pearson  (made by Barry Taylor)
+      87'  Queens Park Rangers: Barry Taylor  (made by Fraser Williams)
+      87'  Coventry City: Tommy Stevens  (no assist)
+      43'  booked: Barry Taylor
+      46'  booked: Carl Foster
+      69'  sent off: Carl Foster
+      74'  booked: Les Stevens
+      80'  booked: Micky Barton
+     Queens Park Rangers
+       GK  Kenny Evans          5.7    shots 0, on target 0
+       DEF Shaun Anderson       5.8    shots 0, on target 0
+       DEF Graham Carter        5.9    shots 0, on target 0
+       DEF Glenn White          5.9    shots 1, on target 0
+       DEF Carl Foster          4.0    shots 1, on target 0
+       MID Les Stevens          8.2    shots 4, on target 3, goals 2, assists 1
+       MID Paul Pearson         7.9    shots 4, on target 2, goals 1, assists 1
+       MID Fraser Williams      7.9    shots 1, on target 1, assists 3
+       MID Vince Hill           7.2    shots 4, on target 1, goals 1
+       FWD Barry Taylor         9.1 *  shots 6, on target 4, goals 3, assists 1
+       FWD Trevor Wallace       7.4    shots 3, on target 1, goals 1
+     Coventry City
+       GK  Jimmy Burrows        4.6    shots 0, on target 0
+       DEF Jimmy Hill           5.0    shots 1, on target 0
+       DEF Les Musgrove         5.0    shots 0, on target 0
+       DEF Glenn Kendrick       5.0    shots 0, on target 0
+       DEF Micky Barton         4.6    shots 1, on target 0
+       MID Gordon Moore         5.7    shots 3, on target 0
+       MID Tommy Stevens        6.3    shots 3, on target 1, goals 1
+       MID Danny Wallace        5.7    shots 1, on target 0
+       MID Dennis Collins       6.4    shots 3, on target 1, goals 1
+       FWD Steve Brown          6.0    shots 2, on target 1
+       FWD Billy Anderson       5.9    shots 5, on target 2
+     * player of the match
+
+   a win against the run of play (League Cup, season 1, week 3)
+   Stockport County 1  Brighton & Hove Albion 0
+     worth before luck 0.80 : 2.25    chances on the day 0.76 : 2.31    shots 11 : 13    on target 3 : 2    possession 34% : 66%
+      68'  Stockport County: Billy Wilson  (made by Craig Baker)
+     Stockport County
+       GK  Malcolm Whelan       7.7    shots 0, on target 0
+       DEF Ian Cook             7.0    shots 0, on target 0
+       DEF Paul Holmes          7.0    shots 0, on target 0
+       DEF Ian Tierney          7.2    shots 1, on target 1
+       DEF Craig Baker          7.8 *  shots 0, on target 0, assists 1
+       MID Simon Hanlon         6.2    shots 2, on target 0
+       MID Niall Campbell       6.3    shots 1, on target 0
+       MID Fraser Jackson       6.3    shots 0, on target 0
+       MID Neil Brown           6.3    shots 4, on target 1
+       FWD Billy Wilson         6.9    shots 2, on target 1, goals 1
+       FWD Stuart Jones         6.1    shots 1, on target 0
+     Brighton & Hove Albion
+       GK  Dave Harris          5.6    shots 0, on target 0
+       DEF Paul Rudd            5.7    shots 2, on target 1
+       DEF Dave Fox             5.6    shots 0, on target 0
+       DEF Andy Cook            5.7    shots 0, on target 0
+       DEF Alun Chapman         5.7    shots 0, on target 0
+       MID Duncan Slater        5.7    shots 0, on target 0
+       MID Stuart Lowe          5.8    shots 4, on target 0
+       MID Jimmy Clarke         5.7    shots 2, on target 0
+       MID Kerry Bradshaw       5.7    shots 0, on target 0
+       FWD Fraser Marsden       5.6    shots 3, on target 1
+       FWD Trevor Pearson       5.6    shots 2, on target 0
+     * player of the match
+
+   a match with a dismissal (Division 2, season 1, week 1)
+   Newcastle United 2  Sheffield Wednesday 1
+     worth before luck 1.25 : 1.08    chances on the day 1.26 : 1.13    shots 11 : 12    on target 3 : 2    possession 46% : 54%
+      39'  Sheffield Wednesday: Geoff Rudd  (no assist)
+      70'  Newcastle United: Danny Pearson  (made by Colin Mitchell)
+      86'  Newcastle United: Robbie Ward  (no assist)
+       6'  booked: Robbie Ward
+      49'  booked: Perry Parker
+      61'  booked: Micky Wright
+      76'  booked: Russell Dwyer
+      78'  sent off: Perry Parker
+     Newcastle United
+       GK  Ashley Nolan         6.2    shots 0, on target 0
+       DEF Russell Nolan        6.1    shots 0, on target 0
+       DEF Brendan Thomas       6.2    shots 0, on target 0
+       DEF Carlton James        6.2    shots 0, on target 0
+       DEF Phil Haynes          6.1    shots 0, on target 0
+       MID Danny Pearson        6.9    shots 1, on target 1, goals 1
+       MID Derek Pritchard      6.2    shots 0, on target 0
+       MID Robbie Ward          6.7    shots 6, on target 1, goals 1
+       MID Colin Mitchell       7.0 *  shots 0, on target 0, assists 1
+       FWD Scott Holmes         6.1    shots 2, on target 1
+       FWD Keith Taylor         6.1    shots 2, on target 0
+     Sheffield Wednesday
+       GK  Kerry Speakman       5.5    shots 0, on target 0
+       DEF Geoff Rudd           6.5    shots 1, on target 1, goals 1
+       DEF Steve Cox            5.8    shots 0, on target 0
+       DEF Russell Dwyer        5.4    shots 2, on target 0
+       DEF Tommy Edwards        5.7    shots 0, on target 0
+       MID Perry Quinn          5.8    shots 0, on target 0
+       MID Jason Blackmore      5.9    shots 1, on target 0
+       MID Perry Parker         4.1    shots 0, on target 0
+       MID Micky Wright         5.6    shots 1, on target 0
+       FWD Mark Hudson          5.8    shots 4, on target 1
+       FWD Martin Holmes        5.7    shots 3, on target 0
+     * player of the match
+
+6. What the record costs in a saved game: the same game with the record and as it was before it
+   (the time it takes is measured where it can be measured fairly: test-match-records.js, part 12, and tools/records-probe.js on a slowed processor)
+   one manager:
+      season 1 week 20: saved game 677 K as text, 104 K packed; before the record 625 K and 85 K; the record adds 52 K as text (8.4%), 19 K packed (21.9%)
+      season 1 week 40: saved game 718 K as text, 116 K packed; before the record 653 K and 92 K; the record adds 64 K as text (9.9%), 24 K packed (25.6%)
+      season 2 week 20: saved game 773 K as text, 125 K packed; before the record 706 K and 99 K; the record adds 67 K as text (9.5%), 26 K packed (26.0%)
+      season 2 week 40: saved game 799 K as text, 134 K packed; before the record 720 K and 103 K; the record adds 79 K as text (11.0%), 30 K packed (29.3%)
+   four managers at one machine:
+      season 1 week 20: saved game 727 K as text, 114 K packed; before the record 653 K and 89 K; the record adds 75 K as text (11.5%), 24 K packed (27.2%)
+      season 1 week 40: saved game 821 K as text, 133 K packed; before the record 710 K and 99 K; the record adds 111 K as text (15.6%), 35 K packed (35.2%)
+      season 2 week 20: saved game 864 K as text, 136 K packed; before the record 775 K and 105 K; the record adds 88 K as text (11.4%), 31 K packed (29.1%)
+      season 2 week 40: saved game 921 K as text, 150 K packed; before the record 798 K and 110 K; the record adds 123 K as text (15.4%), 40 K packed (36.0%)
+   the heaviest saved game in ten seasons (looked at in weeks 30 and 44 of each), and nine of them (the autosave and eight named saves) as the browser stores them:
+      one manager: 157 K packed (season 10, week 30); without the records 127 K; nine saves 1.93 million characters against 1.55 million without
+      4 managers: 175 K packed (season 10, week 30); without the records 134 K; nine saves 2.15 million characters against 1.65 million without
+      8 managers: 196 K packed (season 10, week 30); without the records 143 K; nine saves 2.41 million characters against 1.76 million without
+
+every line inside its range
