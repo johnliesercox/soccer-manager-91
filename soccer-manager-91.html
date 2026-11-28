@@ -54,6 +54,27 @@ body:not(.pd) .plan .plan-d .pro::after,body:not(.pd) .plan .plan-d .con::after,
 body.pd .tplan{border-top-color:var(--line)}
 body.pd .trn{color:var(--tx)}
 body.pd .pill.pri{color:var(--sky);border-color:var(--sky)}
+/* position retraining (slice 3b): the second position under or beside his own, the mark for a man picked in it, the course's bar, the confirmation */
+td.ps .p2{display:block;font-size:11px;font-weight:600;line-height:1.15;white-space:nowrap;opacity:.85}
+td.ps .pb{font-size:12px;letter-spacing:-.3px;white-space:nowrap}
+td.ps .p2.inl{display:inline;font-size:10.5px;font-weight:600;opacity:1;letter-spacing:-.3px}
+.in2{white-space:nowrap;color:var(--white)}
+body.pd td.ps .p2{color:var(--sky);opacity:1}
+body.pd .in2{color:var(--sky);font-weight:600}
+.tplan .pmode{margin:2px 0 4px}
+.tplan .lbar{height:8px;background:var(--deep);margin:6px 0 8px;overflow:hidden}
+.tplan .lbar i{display:block;height:100%;background:var(--white)}
+body.pd .tplan .lbar{background:var(--line);border-radius:999px}
+body.pd .tplan .lbar i{background:var(--sky);border-radius:999px}
+.tplan .lopt{text-align:left}
+.tplan .lopt .dim{display:block;font-weight:400}
+.tplan .ask{border:2px solid var(--orange);padding:10px;margin:6px 0}
+.tplan .ask .plab{margin-top:0}
+body.pd .tplan .ask{border:1.5px solid var(--amber);border-radius:12px;padding:12px}
+.pv{border-top:1px dashed var(--deep);padding-top:8px}
+.pv .b{display:inline-block;width:auto;margin:4px 6px 0 0}
+.pv table{margin:6px 0}
+body.pd .pv{border-top-color:var(--line)}
 .figs{margin-top:4px}.figs .src{display:block;font-size:12.5px;opacity:.85}
 .figs2{margin:2px 0 6px;font-size:13px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
@@ -1664,8 +1685,24 @@ function retrainWeek(state, club){
   if (!L.working) return null;                                                     // injured, or rested under 70 fitness: the week does not count
   const done = L.done + L.pace;
   if (done >= L.need - 1e-9){ const p = L.p, had = p.pos2; p.pos2 = L.to; delete p.learn; delete club.retrain; delete club.priority;
-    news(state, `${p.name} can now play in ${ {DEF:'defence', MID:'midfield', FWD:'attack'}[L.to] }${had? ' (and no longer in '+{DEF:'defence', MID:'midfield', FWD:'attack'}[had]+')' : ''}. His place with the coach is free.`, 'good'); return p; }
-  L.p.learn = { to: L.to, done }; return null; }
+    news(state, `${p.name} can now play in ${POS_WORD[L.to]}${had? ' (and no longer in '+POS_WORD[had]+')' : ''}. His place with the coach is free.`, 'good'); return p; }
+  L.p.learn = { to: L.to, done, w: learnWeeks(L.p.learn && L.p.learn.to===L.to? L.p.learn : null)+1 }; return null; }   // done: the work, which decides; w: the weeks he really worked, for the screens
+const POS_WORD = { DEF: 'defence', MID: 'midfield', FWD: 'attack' };
+function learnWeeks(l){ return l? (l.w!==undefined? l.w : Math.round(l.done)) : 0; }
+// ---- for the screens (slice 3b): everything about a man's second position and his course, read without changing anything.
+// pos2/as2: what he has learned and what it is worth. learning: the position the coach is teaching him now. paused: why this
+// week does not count ('injured', 'tired'), or null. kept: an unfinished course of his that is not running (its weeks are kept).
+// options: each position he could learn: weeks (the whole course from nothing at today's pace), done (weeks he really worked
+// towards it), left (weeks to go at today's pace), share (of the work done), as (what it will be worth), current, and what
+// choosing it would cost: loses (weeks of work towards another position, discarded) and replaces (a learned position, replaced
+// when the course is finished).
+function retrainInfo(state, club, p){
+  if (!CFG.RETRAIN.on || !club || !p) return null; const R = CFG.RETRAIN, L = learnerOf(state, club), mine = L && L.p===p? L : null;
+  const options = OUTFIELD.filter(to => canLearn(p, to)).map(to => { const kind = retrainKind(p, to), need = R.WORK[kind], pace = retrainPace(club, p), has = p.learn && p.learn.to===to? p.learn : null, done = has? has.done : 0;
+    return { to, kind, as: R.AS[kind], weeks: Math.ceil(need/pace - 1e-9), done: learnWeeks(has), left: Math.max(0, Math.ceil((need-done)/pace - 1e-9)), share: done/need, current: !!mine && mine.to===to,
+      loses: p.learn && p.learn.to!==to && learnWeeks(p.learn)>0? { to: p.learn.to, weeks: learnWeeks(p.learn) } : null, replaces: p.pos2 && p.pos2!==to? p.pos2 : null }; });
+  return { pos2: p.pos2 && OUTFIELD.includes(p.pos) && OUTFIELD.includes(p.pos2)? p.pos2 : null, as2: p.pos2? slotWorth(p, p.pos2) : null, learning: mine? mine.to : null, paused: mine && !mine.working? (p.injury>0? 'injured' : 'tired') : null,
+    kept: !mine && p.learn && learnWeeks(p.learn)>0 && canLearn(p, p.learn.to)? { to: p.learn.to, weeks: learnWeeks(p.learn) } : null, options }; }
 function canImprove(p){ return !(p.injury>0) && p.age<30 && p.skill<p.pot; }   // who weekly training can do anything for
 // each man's chance of a point this week when a focus or a priority player is set; null when neither is, and the old line applies
 function trainingShare(state, club){
@@ -2396,7 +2433,7 @@ function restore(state){ let m=0; for (const id in state.players) m=Math.max(m, 
 const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, autoSelect, tableFor, squadOf, divClubs, expectedPos,
   buyFromList, bidForPlayer, acceptOffer, acceptJob, teamStrength, effSkill, fmt, seedRng, CUP_ROUND_NAMES, refreshValues, wageFor, valueFor,
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
-  setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages,
+  setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages,
   chooseSponsor, setSeasonTickets, seasonTicketForecast, takeLoan, repayLoan, loanMax, sponsorBase,
   takeSackOffer, resign, bottomClub, updatePositions,
   isHuman, managerOf, activeManagers, setCurrent, saveCurrent, withManager, retireManager, standings, humanListings, renameClub, renamePlayer, scoutSearch, topScorers, gateSummary, supportOf, demandTarget, turnover, ticketOf, setTicketPrice, ticketAdvice, renameAnyClub,
@@ -8128,7 +8165,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-training3.1';   // a development build on the way to the training milestone (milestone 2, slice 3a with the value John approved: a learned position is worth 95% in the next line and 90% in the far line. The rules only, with no screen for them yet; the screens are those of slice 2). Not a release: 1.8.0 is frozen on the branch release-1.8.0-rc1. Only a label carrying "-dev" shows the style preview
+const APP_VERSION = '1.8.0-training4';   // a development build on the way to the training milestone (milestone 2, slice 3b: the screens for learning a second position, in the training card of slice 2. A build whose name has a suffix, like this one, also offers three ways of showing a second position in the squad list, for John's review).
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -8338,7 +8375,7 @@ function fmtEuroTie(t){ if (!t) return ''; if (t.final) return `${euroComp(t.com
 function toast(msg){ const t = $('#toast'); t.textContent = msg; toastPlace(t); t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('show'), 2200); }
 /* Where the toast shows (presentation only). The old look, and the match screen in either look, keep it where it was, low on the screen. In the new look it sits over the club's name in the header, or at the top of a screen that has no header, so it never covers a figure, a row or a button. */
 function toastPlace(t){ const b = document.body.classList; if (!b.contains('pd') || b.contains('md-wide')){ t.classList.remove('top'); t.style.top = ''; return; } const c = $('.clubbar'); const r = c && c.getBoundingClientRect(); t.classList.add('top'); t.style.top = Math.round(r && r.height? r.top + 3 : 10)+'px'; }
-function go(screen){ if (S.md && S.md.viewer && screen!=='matchview') Matchday.ui.closeViewer(); S.screen = screen; document.body.classList.toggle('md-wide', screen==='matchview'); render(); $('#main').scrollTop = 0; }
+function go(screen){ if (S.md && S.md.viewer && screen!=='matchview') Matchday.ui.closeViewer(); S.retrainAsk = null; S.screen = screen; document.body.classList.toggle('md-wide', screen==='matchview'); render(); $('#main').scrollTop = 0; }
 
 // ---------- Premium Dark (the management reskin; presentation only) ----------
 // Checkpoint B: every screen wears the new look, the match screen's surround included (its pitch, its overlays and
@@ -8508,7 +8545,11 @@ const SCREENS = {
       <h2>Pre-season</h2><p>Each season starts with a sponsor to choose (safe money, per-win money, or a bigger cheque with a relegation clause) and a season ticket price. Cheap season tickets bring cash now but most of those fans would have paid on the gate anyway.</p>
       <h2>Players</h2><p>Skill is what he is now; the ▲ is how far he could go, and you only see that with a scout. Players improve in training up to the age of 27 (faster with a better coach), then decline. Fitness under 70 doubles the injury risk.</p>${trainingOn()? `
       <h2>Training focus and the priority player</h2><p>Under Light, Normal and Hard on the Squad screen you can point the coach at one group (goalkeepers, defenders, midfielders or attackers) and at one priority player. Neither adds any training: the chosen players improve faster and the rest of the squad a little more slowly, and a focus costs the squad a little as a whole. So they decide who improves, not how much. The priority player also recovers a point of fitness less each week, and is rested when he falls under 70.</p>
-      <p>Extra coaching does nothing for a player of 28 or over, or one who has reached his potential, and the game tells you when you pick one. The card keeps a count of the skill your players have really gained in training this season, by group and by player. Balanced with no priority player is the default, and you can leave it there for good.</p>` : ''}
+      <p>Extra coaching does nothing for a player of 28 or over, or one who has reached his potential, and the game tells you when you pick one. The card keeps a count of the skill your players have really gained in training this season, by group and by player. Balanced with no priority player is the default, and you can leave it there for good.</p>${retrainOn()? `
+      <h2>Learning a second position</h2><p>The priority player's place can be used another way: to teach an outfield player one more position. A defender can learn midfield or attack, a midfielder defence or attack, an attacker midfield or defence. Goalkeepers cannot, and nobody can learn to keep goal. Choose the player as your priority player, then Learn a position on the Squad screen.</p>
+      <p>It takes a set number of weeks, which the card counts down: about 12 for a neighbouring position (defence and midfield, midfield and attack) and 20 for a distant one (defence and attack), quicker with a better coach, a younger player or Hard training. When it is finished he can play there for good at 95% of his skill in a neighbouring position or 90% in a distant one, against 85% and 70% for a player who has not learned it. His own position is always his best. Nothing changes until the course is finished, and it does not raise his skill, his value or his wage.</p>
+      <p>While he learns he trains as an ordinary player, without the doubled coaching. Weeks when he is injured or under 70 fitness do not count. Giving the place to someone else, or back to extra coaching, pauses the course and keeps the weeks done. Choosing a different position for him discards them, and the game asks first. A player keeps one learned position: learning another replaces it when the new course is finished, and the game asks first there too. When a course finishes it is in the news and the place is left empty for you to decide.</p>
+      <p>On the Squad screen a learned position is shown with his own, and a mark such as MID 95% shows when the game is playing him in it. You pick the eleven and the game places them, as it always has: natural players first, the most skilful keeping their own line, and anyone left over filling the gaps. So a player is played in his learned position when his own line is full, which is how a spare defender covers a midfield that is a man short.</p>` : ''}` : ''}
       <h2>Contracts</h2><p>Every player is on a deal of one to four years at a fixed wage. Renew early and you lock a cheap wage before he improves; leave it late and he asks for what he is worth now. Players in their last year start to worry from week 20. If you do nothing, your assistant re-signs them at about 10% over the odds, provided they are happy to stay; the ones who are not leave for nothing. Out-of-contract players from every club appear under Free in the market each summer. You can release a player at any time by paying off half his remaining contract.</p>
       <h2>Mood</h2><p>Playing, winning and a fair wage keep a player happy; sitting on the bench, losing, being listed for sale, or a bigger club sniffing around do the opposite. Unhappy players play a little worse and eventually ask for a transfer, and a player who has asked to leave will not talk about a new deal until he cheers up.</p>
       <h2>Bookings</h2><p>Five yellow cards in a season is a one-match ban, ten is two, a red card is one to three. Bans apply to the next game in any competition and the squad screen shows who is one booking away.</p>
@@ -8627,9 +8668,9 @@ const SCREENS = {
     const rows = sq.map(p=>{
       const on = ids.includes(p.id) && p.injury===0;
       const inXI = slotOf[p.id];
-      const oop = inXI && inXI!==p.pos? `<span class="mark">@${inXI}</span>` : '';
+      const oop = slotMark(p, inXI);
       const tags = [`${p.years<=1? '<span class="mark">expires</span>' : p.years+'y'}`, moodTag(p), p.yellows>=4? `<span class="mark">${p.yellows}Y</span>` : p.yellows? p.yellows+'Y' : '', trainedTag(p)].filter(Boolean).join(' · ');
-      return `<tr class="tap ${on?'sel':''}" data-a="toggle" data-id="${p.id}"><td class="tk"><span class="tick ${on?'on':''}">${on?'<span class="mark">■</span>':'□'}</span></td><td class="ps">${p.pos}</td><td class="wrap">${esc(p.name)} ${oop}${p.listed!==null?'<span class="pill">sale</span>':''}${p.requested?'<span class="pill">wants out</span>':''}${isPriority(p)?'<span class="pill pri">priority</span>':''}<br><span class="dim" style="font-size:12px">${tags}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${p.ban>0? `<span class="mark">ban ${p.ban}</span>` : p.injury>0?`<span class="mark">inj ${p.injury}</span>`:p.fitness}</td><td><button class="b small" data-a="player" data-id="${p.id}">›</button></td></tr>`;
+      return `<tr class="tap ${on?'sel':''}" data-a="toggle" data-id="${p.id}"><td class="tk"><span class="tick ${on?'on':''}">${on?'<span class="mark">■</span>':'□'}</span></td><td class="ps">${posCell(p)}</td><td class="wrap">${esc(p.name)} ${oop}${p.listed!==null?'<span class="pill">sale</span>':''}${p.requested?'<span class="pill">wants out</span>':''}${isPriority(p)?'<span class="pill pri">priority</span>':''}<br><span class="dim" style="font-size:12px">${tags}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${p.ban>0? `<span class="mark">ban ${p.ban}</span>` : p.injury>0?`<span class="mark">inj ${p.injury}</span>`:p.fitness}</td><td><button class="b small" data-a="player" data-id="${p.id}">›</button></td></tr>`;
     }).join('');
     const modeBar = inEurope(u)? `<div class="grid2"><button class="b ${!euroMode?'on':''}" data-a="ximode" data-m="league">League XI</button><button class="b ${euroMode?'on':''}" data-a="ximode" data-m="euro">European XI</button></div><p class="dim">${euroMode? 'This side plays your '+euroComp(u.euro.comp).name+' ties. Leave it empty and the league XI is used.' : 'This side plays league and domestic cup games.'}</p>` : '';
     return { main: `<div class="cols wide2"><div>
@@ -8643,17 +8684,18 @@ const SCREENS = {
       <p class="dim team card">${ic('pitch')}<span>Team: defence <b class="num">${Math.round(str.defEff)}</b>, midfield <b class="num">${Math.round(str.mid)}</b>, attack <b class="num">${Math.round(str.att)}</b>. ${xi.length}/11 picked${ids.length>11?', extras sit out':''}.</span></p>
       </div><div>
       <section class="card tb"><table><tr><th></th><th>Pos</th><th>Player</th><th class="n">Sk</th><th class="n">Age</th><th class="n">Fit</th><th></th></tr>${rows}</table></section>
-      <p class="dim note" style="margin-top:10px">Tap a row to pick or drop. ■ picked, @ playing out of position. Fitness under 70 doubles the injury risk. Five bookings is a one-match ban, ten is two. Contract years and mood under each name${trainingOn()? ', and any skill gained in training this season' : ''}.</p>
+      <p class="dim note" style="margin-top:10px">Tap a row to pick or drop. ■ picked, @ playing out of position. Fitness under 70 doubles the injury risk. Five bookings is a one-match ban, ten is two. Contract years and mood under each name${trainingOn()? ', and any skill gained in training this season' : ''}.${pos2Legend(sq)}</p>${pos2Chooser()}
       </div></div>` };
   },
   trainpick(){
     const st = S.state, u = user(); if (!trainingOn()) return SCREENS.squad();
     const pri = E.priorityOf(st, u), sq = E.squadOf(st,u).slice().sort((a,b)=>posOrder(a.pos)-posOrder(b.pos)||b.skill-a.skill);
-    const rows = sq.map(p=>{ const on = pri && pri.id===p.id, why = COACH_SHORT[E.coachingNote(p)], g = trainedTag(p);
-      return `<tr class="${on?'sel':''}"><td class="ps">${p.pos}</td><td class="wrap">${esc(p.name)}${on?'<span class="pill pri">priority</span>':''}<br><span class="dim" style="font-size:12px">${[why? `<span class="mark">${why}</span>` : '', g].filter(Boolean).join(' · ')}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${p.injury>0?`<span class="mark">inj ${p.injury}</span>`:p.fitness}</td><td><button class="b small" data-a="priority" data-id="${p.id}" aria-label="${on? esc(p.name)+' is the priority player' : 'Make '+esc(p.name)+' the priority player'}" ${on?'aria-pressed="true"':''}>${on?'Chosen':'Choose'}</button></td></tr>`; }).join('');
-    return { main: `<section class="card"><h1>Priority player</h1><p class="dim">One player can have extra coaching. He improves twice as fast in training. The rest of the squad pay for it by improving a little more slowly, and the extra sessions cost him a point of fitness each week. Under 70 fitness he is rested until he recovers. He stays your priority player until you change it.</p></section>
+    const rows = sq.map(p=>{ const on = pri && pri.id===p.id, why = COACH_SHORT[E.coachingNote(p)], g = trainedTag(p), R = retrainOf(p), lc = R && R.learning? R.options.find(o=>o.current) : null;
+      const course = lc? `learning ${POSW[lc.to]}: ${courseLine(lc)}${R.paused? ' (paused)' : ''}` : R && R.kept? `${wk(R.kept.weeks)} towards ${POSW[R.kept.to]} kept` : '';
+      return `<tr class="${on?'sel':''}"><td class="ps">${posCell(p, 'A')}</td><td class="wrap">${esc(p.name)}${on?'<span class="pill pri">priority</span>':''}<br><span class="dim" style="font-size:12px">${[why? `<span class="mark">${why}</span>` : '', course, g].filter(Boolean).join(' · ')}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${p.injury>0?`<span class="mark">inj ${p.injury}</span>`:p.fitness}</td><td><button class="b small" data-a="priority" data-id="${p.id}" aria-label="${on? esc(p.name)+' is the priority player' : 'Make '+esc(p.name)+' the priority player'}" ${on?'aria-pressed="true"':''}>${on?'Chosen':'Choose'}</button></td></tr>`; }).join('');
+    return { main: `<section class="card"><h1>Priority player</h1><p class="dim">One player can have extra coaching. He improves twice as fast in training. The rest of the squad pay for it by improving a little more slowly, and the extra sessions cost him a point of fitness each week. Under 70 fitness he is rested until he recovers. He stays your priority player until you change it.</p>${retrainOn()? `<p class="dim">Or the same place can teach an outfield player a second position, at any age. Choose the player here, then choose Learn a position on the Squad screen. A course that is under way is paused, with its weeks kept, if you give the place to someone else.</p>` : ''}</section>
       <section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n">Sk</th><th class="n">Age</th><th class="n">Fit</th><th></th></tr>${rows}</table></section>
-      <p class="dim note" style="margin-top:10px">Training raises a player's skill up to the age of 27 and no further than his potential. Extra coaching does nothing for a player past either.</p>`,
+      <p class="dim note" style="margin-top:10px">Training raises a player's skill up to the age of 27 and no further than his potential. Extra coaching does nothing for a player past either.${retrainOn()? ' Learning a position is open to any outfield player.' : ''}</p>`,
       action: `${pri? `<button class="b" data-a="nopriority">No priority player</button>` : ''}<button class="b quiet" data-a="back">Back</button>` };
   },
   player(){
@@ -8694,7 +8736,7 @@ const SCREENS = {
     }
     return { main: cards(`<h1>${esc(p.name)}</h1>
       <div class="kv"><span>Club</span><span>${esc(club? club.name : 'Abroad')}${club && club.div===0? ' <span class="dim">(Europe)</span>':''}</span></div>
-      <div class="kv"><span>Position</span><span>${p.pos}</span></div>
+      <div class="kv"><span>Position</span><span class="wrap">${p.pos}${pos2Of(p)? ` <span class="dim">and ${pos2Of(p)}, learned (${pct(E.slotWorth(p, p.pos2))} of his skill there)</span>` : ''}</span></div>
       <div class="kv"><span>Skill</span><span>${p.skill}${potTag(p)}</span></div>
       ${E.canSeePot(st,p)? `<div class="kv"><span>Potential</span><span>${p.pot>p.skill? `could reach ${p.pot}` : p.age>=30? 'past his best' : 'as good as he gets'}</span></div>` : ''}
       <div class="kv"><span>Age</span><span>${p.age}</span></div>
@@ -9068,7 +9110,7 @@ function reservePage(p){
   const wage = Math.max(60, Math.round(E.wageFor(p.skill)*0.7/5)*5);
   return { main: cards(`<h1>${esc(p.name)}</h1>
       <div class="kv"><span>Status</span><span>youth team</span></div>
-      <div class="kv"><span>Position</span><span>${p.pos}</span></div>
+      <div class="kv"><span>Position</span><span class="wrap">${p.pos}${pos2Of(p)? ` <span class="dim">and ${pos2Of(p)}, learned (${pct(E.slotWorth(p, p.pos2))} of his skill there)</span>` : ''}</span></div>
       <div class="kv"><span>Skill</span><span>${p.skill}${potTag(p)}</span></div>
       ${E.canSeePot(st,p)? `<div class="kv"><span>Potential</span><span>${p.pot>p.skill? `could reach ${p.pot}` : 'as good as he gets'}</span></div>` : ''}
       <div class="kv"><span>Age</span><span>${p.age}</span></div>
@@ -9083,7 +9125,7 @@ function freeAgentPage(p){
   const st = S.state, u = user(); const ask = E.contractAsk(st, p); const fee = Math.max(2000, Math.round(p.value*0.1/500)*500);
   return { main: cards(`<h1>${esc(p.name)}</h1>
       <div class="kv"><span>Status</span><span>free agent${p.lastClubName? ', last at '+esc(p.lastClubName) : ''}</span></div>
-      <div class="kv"><span>Position</span><span>${p.pos}</span></div>
+      <div class="kv"><span>Position</span><span class="wrap">${p.pos}${pos2Of(p)? ` <span class="dim">and ${pos2Of(p)}, learned (${pct(E.slotWorth(p, p.pos2))} of his skill there)</span>` : ''}</span></div>
       <div class="kv"><span>Skill</span><span>${p.skill}${potTag(p)}</span></div>
       ${E.canSeePot(st,p)? `<div class="kv"><span>Potential</span><span>${p.pot>p.skill? `could reach ${p.pot}` : p.age>=30? 'past his best' : 'as good as he gets'}</span></div>` : ''}
       <div class="kv"><span>Age</span><span>${p.age}</span></div>
@@ -9149,6 +9191,54 @@ function reputeLine(opp){
 // Everything shown about improvement is the engine's own record of points really gained in weekly training (E.trainingRecord);
 // nothing here is a forecast. With the 1.8.0 training rules switched on by the tests none of this is drawn and the Squad screen is as it was.
 function trainingOn(){ return !!(E.CFG.TRAINING && E.CFG.TRAINING.on); }
+// position retraining (slice 3b). The engine decides everything; these only read it (E.retrainInfo) and word it.
+function retrainOn(){ return trainingOn() && !!(E.CFG.RETRAIN && E.CFG.RETRAIN.on); }
+const POSW = { DEF:'defence', MID:'midfield', FWD:'attack' };
+function wk(n){ return n===1? '1 week' : n+' weeks'; }
+function pct(x){ return Math.round(x*100)+'%'; }
+function cap(w){ return w.charAt(0).toUpperCase()+w.slice(1); }
+function pos2Of(p){ return retrainOn() && p && p.pos2 && p.pos2!==p.pos && p.pos!=='GK' && p.pos2!=='GK'? p.pos2 : null; }
+function retrainOf(p){ return retrainOn()? E.retrainInfo(S.state, user(), p) : null; }
+// How a second position is shown in a squad list. Three ways, for John to choose between at the slice 3b checkpoint:
+//   A  his own position with the learned one beneath it
+//   B  both on one line (DEF/MID)
+//   C  the learned one beneath it with his skill there (MID 63), to set beside the skill of the natural players
+// In all three, a player the game is playing in his learned position carries a mark with the share of his skill (MID 95%).
+// A is what the game does. The chooser is in development builds only (a build whose name has a suffix) and remembers nothing.
+const POS2_PREVIEW = /-/.test(APP_VERSION);
+function pos2Style(){ return POS2_PREVIEW && 'ABC'.includes(S.pos2Style||'')? (S.pos2Style||'A') : 'A'; }
+function skillIn(p, slot){ return Math.round(p.skill*E.slotWorth(p, slot)); }
+function posCell(p, style){ const p2 = pos2Of(p); if (!p2) return p.pos; style = style || pos2Style();
+  return style==='B'? `<span class="pb">${p.pos}<span class="p2 inl">/${p2}</span></span>` : style==='C'? `${p.pos}<span class="p2">${p2} ${skillIn(p, p2)}</span>` : `${p.pos}<span class="p2">${p2}</span>`; }
+function posWords(p){ const p2 = pos2Of(p); return p2? `${p.pos}, and ${p2} learned` : p.pos; }
+// the mark beside a picked man's name when the game plays him out of his own position: as it always was if he has not learned the place
+function slotMark(p, slot){ if (!slot || slot===p.pos) return ''; return pos2Of(p)!==slot? `<span class="mark">@${slot}</span>` : `<span class="in2">${slot} ${pct(E.slotWorth(p, slot))}</span>`; }
+function pos2Legend(sq){ if (!sq.some(pos2Of)) return ''; const st = pos2Style();
+  return ' A position a player has learned is shown '+(st==='B'? 'after' : 'under')+' his own'+(st==='C'? ', with his skill there' : '')+'. When the game plays him in it the mark says so, with the share of his skill he plays at: 95% in a neighbouring position, 90% in a distant one. The game places the players you pick: if you pick more for a line than the formation has places, the most skilful stay there and the others fill the gaps, where a learned position counts.'; }
+function pos2Chooser(){ if (!POS2_PREVIEW || !retrainOn()) return ''; const cur = pos2Style(), eg = { name:'J. Example', pos:'DEF', pos2:'MID', skill:66 };
+  const row = k => `<tr><td class="ps">${k}</td><td class="ps">${posCell(eg, k)}</td><td class="wrap">${eg.name} ${slotMark(eg, 'MID')}</td><td class="n"><span class="sk">${eg.skill}</span></td></tr>`;
+  return `<div class="dim note pv"><p style="margin:0"><b>Preview only.</b> Three ways to show a second position, for review. The example is a defender of skill 66 who has learned midfield and is picked there.</p>
+    <table><tr><th></th><th>Pos</th><th>Player</th><th class="n">Sk</th></tr>${['A','B','C'].map(row).join('')}</table>
+    <div role="group" aria-label="How second positions are shown in this preview">${['A','B','C'].map(k=>`<button class="b small ${cur===k?'on':''}" data-a="pos2style" data-k="${k}" aria-pressed="${cur===k}">Use ${k}</button>`).join('')}</div></div>`; }
+function courseLine(o){ return `${wk(o.done)} done, ${wk(o.left)} to go`; }
+function pauseWords(R){ return R.paused==='injured'? 'Paused: he is injured. The weeks he has done are kept, and the course carries on when he is fit.' : R.paused==='tired'? 'Paused: his fitness is under 70, so he is being rested. The weeks he has done are kept, and the course carries on when he recovers.' : ''; }
+// the part of the training card for a priority player who is learning, or about to learn, a position
+function learnBlock(p, R){
+  const a = S.retrainAsk && S.retrainAsk.id===p.id? R.options.find(o=>o.to===S.retrainAsk.to) : null;
+  if (a){ const lose = a.loses, rep = a.replaces && !a.done;
+    return `<div class="ask" role="group" aria-labelledby="ask-h"><p class="plab" id="ask-h">Learn ${POSW[a.to]}?</p>
+      ${lose? `<p class="plan-d"><span class="mark">This discards work.</span> ${esc(p.name)} has done <b>${wk(lose.weeks)}</b> towards ${POSW[lose.to]}. ${lose.weeks===1? 'It' : 'They'} will be lost for good: work counts only towards the position it was done for.</p>` : ''}
+      ${rep? `<p class="plan-d"><span class="mark">This replaces a position.</span> He can play in ${POSW[a.replaces]} now, at ${pct(E.slotWorth(p, a.replaces))}. A player keeps one learned position, so when this course is finished <b>${POSW[a.to]} will replace ${POSW[a.replaces]}</b>. Until then ${POSW[a.replaces]} stays his.</p>` : ''}
+      <div class="grid2"><button class="b" data-a="retrainyes">${lose? `Discard ${wk(lose.weeks)}, learn ${POSW[a.to]}` : `Yes, learn ${POSW[a.to]}`}</button><button class="b" data-a="retrainno">No, keep things as they are</button></div></div>`; }
+  const cur = R.options.find(o=>o.current), rest = R.options.filter(o=>!o.current); let h = '';
+  if (cur){ const pc = Math.round(cur.share*100);
+    h += `<p class="plan-d"><b>Learning ${POSW[cur.to]}.</b> ${courseLine(cur)}.</p><div class="lbar" role="progressbar" aria-label="${esc(p.name)}: learning ${POSW[cur.to]}, ${courseLine(cur)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div>
+      ${R.paused? `<p class="dim plan-d twarn"><span class="mark">Note</span> ${pauseWords(R)}</p>` : ''}
+      <p class="dim plan-d">When it is finished he can play in ${POSW[cur.to]} at ${pct(cur.as)} of his skill, for good. His own position stays his best.${cur.replaces? ` ${cap(POSW[cur.to])} will then replace ${POSW[cur.replaces]}, which stays his until then.` : ''}</p>`; }
+  else h += `<p class="dim plan-d">Choose what he learns. He keeps his own position, and plays the new one at the share of his skill shown.${R.pos2? ` He can already play in ${POSW[R.pos2]}; a player keeps one learned position.` : ''}</p>`;
+  h += rest.map(o=>`<button class="b lopt" data-a="retrain" data-id="${p.id}" data-to="${o.to}">${cur? 'Change to' : 'Learn'} ${POSW[o.to]}<span class="dim">${o.done? `${courseLine(o)} (kept)` : wk(o.weeks)}, then ${pct(o.as)} of his skill there</span></button>`).join('');
+  h += `<p class="dim plan-d src">While he learns he trains as an ordinary member of the squad, and the sessions cost him a point of fitness a week. Light or Hard training, or a different coach, changes the weeks to go from then on. Giving the place to another player or to extra coaching pauses the course and keeps the weeks done. Choosing a different position discards them.</p>`;
+  return h; }
 function trainIsOpen(){ return S.trainOpen===undefined? (typeof window!=='undefined' && window.innerWidth>=900) : !!S.trainOpen; }
 const FOCUS = [
   { k:'', name:'Balanced' },
@@ -9162,24 +9252,32 @@ function isPriority(p){ if (!trainingOn()) return false; const pr = E.priorityOf
 function trainedOf(p){ return trainingOn()? (E.trainingRecord(S.state, user()).now.g[p.id] || 0) : 0; }
 function trainedTag(p){ const n = trainedOf(p); return n? `<span class="trn">+${n} trained</span>` : ''; }
 function groupGains(pos){ return FOCUS.slice(1).map(f=>`${f.name} +${pos[f.k]||0}`).join(', '); }
+// what to add to a message when a change to the priority place stops a course that is under way: its weeks are kept
+function pausedBy(newId, same){ if (!retrainOn()) return ''; const pri = E.priorityOf(S.state, user()), R = pri? retrainOf(pri) : null, o = R && R.learning? R.options.find(x=>x.current) : null;
+  if (!o || (!same && newId===pri.id)) return ''; return ` ${same? 'His' : pri.name+"'s"} course in ${POSW[o.to]} is paused${o.done? `, and the ${wk(o.done)} he has done ${o.done===1? 'is' : 'are'} kept` : ''}.`; }
+function startCourse(p, o){ const lost = o.loses, ok = E.setRetrain(S.state, p.id, o.to); S.retrainAsk = null; S.learnOpen = null; render();
+  toast(ok? `${p.name} is learning ${POSW[o.to]}: ${o.done? courseLine(o) : wk(o.left)+' to go'}.${lost? ` ${cap(wk(lost.weeks))} towards ${POSW[lost.to]} discarded.` : ''}` : 'He cannot learn that position.'); }
 function trainingDefault(u){ return u.training==='normal' && !E.focusOf(u) && !E.priorityOf(S.state, u); }
 function trainingPanel(){
   if (!trainingOn()) return '';
   const st = S.state, u = user(), focus = E.focusOf(u) || '', F = FOCUS.find(f=>f.k===focus), pri = E.priorityOf(st, u), open = trainIsOpen(), rec = E.trainingRecord(st, u);
-  const sum = `<b>${F.name}${focus? ' first' : ''}. ${pri? 'Priority player: '+esc(pri.name) : 'No priority player'}.</b> <span class="dim">${focus || pri? 'Stays this way until you change it.' : 'Every player has an equal share of the coach.'}</span>`;
+  const lr = pri? retrainOf(pri) : null, lc = lr && lr.learning? lr.options.find(o=>o.current) : null;
+  const sum = `<b>${F.name}${focus? ' first' : ''}. ${pri? 'Priority player: '+esc(pri.name)+(lc? `, learning ${POSW[lc.to]} (${wk(lc.left)} to go${lr.paused? ', paused' : ''})` : '') : 'No priority player'}.</b> <span class="dim">${focus || pri? 'Stays this way until you change it.' : 'Every player has an equal share of the coach.'}</span>`;
   let body = '';
   if (open){
     const none = focus && E.focusCount(st, u, focus)===0;
     body += `<p class="plab" id="tlab-focus">Training focus</p><div class="grid3 focusg" role="group" aria-labelledby="tlab-focus">${FOCUS.map(f=>`<button class="b ${focus===f.k?'on':''}" data-a="focus" data-g="${f.k}" aria-pressed="${focus===f.k}">${f.name}</button>`).join('')}</div>
       <p class="dim plan-d">${focus? `<span class="pro">For</span> Your ${F.men} who can still improve do so ${F.fast}.<br><span class="con">Against</span> The rest of the squad improve more slowly to pay for it, and the squad as a whole gains a little less.<br><span class="sut">Suits</span> ${F.suits}` : 'Every player who can still improve has an equal share of the coach. Nothing gained and nothing given up.'}</p>
       ${none? `<p class="dim plan-d twarn"><span class="mark">Note</span> None of your ${F.men} can improve any further, so this focus gives nothing and costs the others a little.</p>` : ''}
-      <p class="plab">Priority player</p>`;
-    if (pri){ const why = coachWords(pri), g = trainedOf(pri), never = ['age','potential'].includes(E.coachingNote(pri));
-      body += `<p class="plan-d"><b>${esc(pri.name)}</b> <span class="dim">${pri.pos}, ${pri.age}. ${g? `+${g} in training this season.` : 'No gain in training yet this season.'}</span></p>
-        ${why? `<p class="dim plan-d twarn"><span class="mark">Note</span> ${why}</p>` : ''}
+      <p class="plab" id="tlab-pri">Priority player</p>`;
+    if (pri){ const why = coachWords(pri), g = trainedOf(pri), never = ['age','potential'].includes(E.coachingNote(pri)), R = retrainOf(pri), canL = !!R && R.options.length>0, learn = canL && (!!R.learning || S.learnOpen===pri.id);
+      body += `<p class="plan-d"><b>${esc(pri.name)}</b> <span class="dim">${posWords(pri)}, ${pri.age}. ${g? `+${g} in training this season.` : 'No gain in training yet this season.'}</span></p>
+        ${canL? `<div class="grid2 pmode" role="group" aria-labelledby="tlab-pri"><button class="b ${learn?'':'on'}" data-a="primode" data-m="coach" aria-pressed="${!learn}">Extra coaching</button><button class="b ${learn?'on':''}" data-a="primode" data-m="learn" aria-pressed="${learn}">Learn a position</button></div>` : ''}
+        ${learn? learnBlock(pri, R) : `${why? `<p class="dim plan-d twarn"><span class="mark">Note</span> ${why}${canL && never? ' He can still learn a second position.' : ''}</p>` : ''}
         ${never? '' : `<p class="dim plan-d">He improves twice as fast; the rest pay for it, and the extra sessions cost him a point of fitness each week.</p>`}
+        ${R && R.kept? `<p class="dim plan-d">He has done ${wk(R.kept.weeks)} towards ${POSW[R.kept.to]}. ${R.kept.weeks===1? 'It is' : 'They are'} kept: choose Learn a position to carry on.</p>` : ''}`}
         <div class="grid2"><button class="b" data-a="trainpick">Change player</button><button class="b" data-a="nopriority">No priority player</button></div>`; }
-    else body += `<p class="dim plan-d">Nobody. One player can have extra coaching: he improves twice as fast, the rest of the squad a little more slowly, and the extra sessions cost him a point of fitness each week.</p><button class="b" data-a="trainpick">Choose a player</button>`;
+    else body += `<p class="dim plan-d">Nobody. One player can have extra coaching: he improves twice as fast, the rest of the squad a little more slowly, and the extra sessions cost him a point of fitness each week.${retrainOn()? ' Or he can learn a second position instead.' : ''}</p><button class="b" data-a="trainpick">Choose a player</button>`;
     const top = Object.keys(rec.now.g).map(id=>[st.players[id], rec.now.g[id]]).filter(x=>x[0] && x[0].club===u.id).sort((a,b)=>b[1]-a[1]||a[0].name.localeCompare(b[0].name)).slice(0,3);
     body += `<p class="plab">This season in training</p><p class="plan-d tgain">${rec.now.n? `<b>Squad +${rec.now.n}.</b> ${groupGains(rec.now.pos)}.${top.length? `<br><span class="dim">Most improved: ${top.map(x=>`${esc(x[0].name)} +${x[1]}`).join(', ')}.</span>` : ''}` : '<span class="dim">Nobody has gained a point of skill in training yet this season.</span>'}</p>
       ${rec.last? `<p class="dim plan-d">Last season: squad +${rec.last.n}. ${groupGains(rec.last.pos)}.</p>` : ''}
@@ -9193,8 +9291,9 @@ function reviewTraining(club, season){
   return `<div class="kv"><span>Training</span><span class="wrap">${last.n? `Squad +${last.n} skill: ${FOCUS.slice(1).map(f=>`${f.k==='FWD'?'ATT':f.k} +${last.pos[f.k]||0}`).join(', ')}` : 'No skill gained'}</span></div>`; }
 function playerTraining(p){
   if (!trainingOn() || p.reserve) return '';
-  const on = isPriority(p), g = trainedOf(p), why = coachWords(p), cur = E.priorityOf(S.state, user());
-  return `<h2>Training</h2><p class="dim">${g? `+${g} in training this season.` : 'No gain in training yet this season.'} ${on? (['age','potential'].includes(E.coachingNote(p))? 'He is your priority player.' : 'He is your priority player: twice the coaching, and a point of fitness a week.') : cur? `Your priority player is ${esc(cur.name)}; choosing this player replaces him.` : 'One player can have extra coaching.'}</p>${why? `<p class="dim"><span class="mark">Note</span> ${why}</p>` : ''}<button class="b" data-a="${on?'nopriority':'priority'}" data-id="${p.id}">${on? 'Stop his extra coaching' : 'Make him the priority player'}</button>`;
+  const on = isPriority(p), g = trainedOf(p), why = coachWords(p), cur = E.priorityOf(S.state, user()), R = retrainOf(p), lc = R && R.learning? R.options.find(o=>o.current) : null, curR = cur && !on? retrainOf(cur) : null, canL = !!R && R.options.length>0;
+  const course = lc? `<p class="dim">He is learning ${POSW[lc.to]}: ${courseLine(lc)}. ${R.paused? pauseWords(R) : `He will play there at ${pct(lc.as)} of his skill.`} The course is run from Training on the Squad screen.</p>` : R && R.kept? `<p class="dim">He has done ${wk(R.kept.weeks)} towards ${POSW[R.kept.to]}. ${R.kept.weeks===1? 'It is' : 'They are'} kept until he carries on, or learns something else.</p>` : '';
+  return `<h2>Training</h2><p class="dim">${g? `+${g} in training this season.` : 'No gain in training yet this season.'} ${on? (lc? 'He is your priority player, learning a position: ordinary coaching, and a point of fitness a week.' : ['age','potential'].includes(E.coachingNote(p))? 'He is your priority player.' : 'He is your priority player: twice the coaching, and a point of fitness a week.') : cur? `Your priority player is ${esc(cur.name)}; choosing this player replaces him${curR && curR.learning? ' and pauses his course, with its weeks kept' : ''}.` : canL? 'One player can have extra coaching, or learn a second position.' : 'One player can have extra coaching.'}</p>${why && !lc? `<p class="dim"><span class="mark">Note</span> ${why}${canL && ['age','potential'].includes(E.coachingNote(p))? ' He can still learn a second position.' : ''}</p>` : ''}${course}<button class="b" data-a="${on?'nopriority':'priority'}" data-id="${p.id}">${on? (lc? 'Take him out of the priority place' : 'Stop his extra coaching') : 'Make him the priority player'}</button>`;
 }
 function planCard(){
   if (!tacticsOn()) return '';
@@ -9339,8 +9438,18 @@ async function act(a, d){
     case 'trainopen': S.trainOpen = !trainIsOpen(); render(); break;
     case 'trainreset': if (trainingOn()){ E.resetTraining(st); render(); toast('Training reset to the default: Normal, balanced, no priority player.'); } break;
     case 'trainpick': if (trainingOn()){ S.from = S.screen==='trainpick'? S.from : S.screen; go('trainpick'); } break;
-    case 'priority': if (trainingOn()){ E.setPriority(st, +d.id); const p = st.players[+d.id], ok = p && user().priority===p.id; toast(ok? `${p.name} is the priority player.${coachWords(p)? ' Note: '+coachWords(p) : ''}` : 'He cannot be the priority player.'); if (S.screen==='trainpick') go(S.from||'squad'); else render(); } break;
-    case 'nopriority': if (trainingOn()){ E.setPriority(st, null); toast('No priority player.'); if (S.screen==='trainpick') go(S.from||'squad'); else render(); } break;
+    case 'priority': if (trainingOn()){ const was = pausedBy(+d.id); E.setPriority(st, +d.id); S.retrainAsk = null; S.learnOpen = null; const p = st.players[+d.id], ok = p && user().priority===p.id; toast(ok? `${p.name} is the priority player.${coachWords(p)? ' Note: '+coachWords(p) : ''}${was}` : 'He cannot be the priority player.'); if (S.screen==='trainpick') go(S.from||'squad'); else render(); } break;
+    case 'nopriority': if (trainingOn()){ const was = pausedBy(null); E.setPriority(st, null); S.retrainAsk = null; S.learnOpen = null; toast('No priority player.'+was); if (S.screen==='trainpick') go(S.from||'squad'); else render(); } break;
+    // position retraining: the two uses of the priority place, the choice of a position, and the confirmation before anything is lost
+    case 'primode': if (retrainOn()){ const pri = E.priorityOf(st, user()); if (!pri) break; S.retrainAsk = null;
+      if (d.m==='learn'){ S.learnOpen = pri.id; render(); }
+      else { const was = pausedBy(pri.id, true); S.learnOpen = null; if (was){ E.setPriority(st, pri.id); toast(`${pri.name} is on extra coaching.${was}`); } render(); } } break;
+    case 'retrain': if (retrainOn()){ const p = st.players[+d.id], R = p && retrainOf(p), o = R && R.options.find(x=>x.to===d.to); if (!o) break;
+      if (o.loses || (o.replaces && !o.done)){ S.retrainAsk = { id: p.id, to: o.to }; S.learnOpen = p.id; render(); const no = document.querySelector('[data-a="retrainno"]'); if (no){ try { no.focus({ preventScroll: true }); no.scrollIntoView({ block: 'nearest' }); } catch(e){} } break; }
+      startCourse(p, o); } break;
+    case 'retrainyes': if (retrainOn() && S.retrainAsk){ const p = st.players[S.retrainAsk.id], R = p && retrainOf(p), o = R && R.options.find(x=>x.to===S.retrainAsk.to); S.retrainAsk = null; if (o) startCourse(p, o); else render(); } break;
+    case 'retrainno': S.retrainAsk = null; render(); toast('Nothing changed.'); break;
+    case 'pos2style': if (POS2_PREVIEW){ S.pos2Style = d.k; render(); } break;
     case 'tactic': E.setTactics(st, d.k, +d.v); render(); break;
     case 'planreset': E.resetTactics(st); render(); toast('Match plan reset to the default.'); break;
     case 'planopen': S.planOpen = !planIsOpen(); render(); break;

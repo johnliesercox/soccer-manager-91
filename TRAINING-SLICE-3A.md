@@ -2,6 +2,8 @@
 
 **Checkpoint for John, 27 November 2026.** Milestone 2 (training and player development), slice 3a, as you approved it on 27 November: the rules for learning a second position, and the measurements. There are no screens for it; that is slice 3b, which is not started. Your decisions are at the head of `TRAINING-SLICE-3-PROPOSAL.md`.
 
+> **Formally approved by John on 28 November 2026: "I formally approve Training Slice 3a as complete."** The final values stand: natural 100%, learned neighbouring 95%, learned distant 90%, untrained neighbouring 85%, untrained distant 70%. No further balancing adjustment or restriction. The two accepted exceptions remain accepted, with the original targets preserved in the bench. Slice 3b (the screens) was authorised the same day; its checkpoint is `TRAINING-SLICE-3B.md`.
+>
 > **Reviewed by John on 27 November 2026 (evening). The overall Slice 3a approach is approved, with one adjustment to positional effectiveness, which is now made:**
 >
 > * **95% in a neighbouring position** (defender to midfielder, for example), **90% in a distant position** (defender to attacker), **100% in the natural position.** His reasons: 90% everywhere would make some retraining too weak, 95% everywhere gives slightly too much in the long-term 5-4-1 case, and the split is a sensible distinction between an adjacent role and a different area of the pitch.
@@ -27,7 +29,7 @@
 >
 > Section 10 is the revised balance checkpoint. Sections 1 to 9 are the report as he read it, when the game still used 95% for both.
 
-**Status (28 November 2026).** Built and tested on the branch `milestone-2-training`, with the final values in the game: 95% neighbouring, 90% distant. **Nothing has gone to production.** The live site is 1.7.0, `main` has not moved, and the 1.8.0 candidate is still frozen at `6baa8d0`. **This stops at the revised balance checkpoint (section 10) for your formal approval of the final values. Slice 3b is not started.**
+**Status.** Complete and approved (28 November 2026). On the branch `milestone-2-training` only; nothing has gone to production.
 
 ## 1. In short
 
@@ -376,4 +378,4 @@ Not started. This is your brief as I have it, so that your approval can also con
 6. **Secondary positions during squad selection,** which you are particularly interested in: how a completed secondary position is displayed, and whether it is obvious at a glance when a retrained player would be a better choice than a natural one. I will bring you options for this at the checkpoint and not settle it silently, because it is the one part that touches a screen you already know well.
 7. **The same safeguards as every slice:** saves and hot-seat preserved, the default game unchanged, phone and desktop layout checked, a playable preview, and a stop for your review.
 
-**Waiting for you:** your formal approval of the final values, and with it the go-ahead for Slice 3b.
+**Approved on 28 November 2026;** slice 3b followed (`TRAINING-SLICE-3B.md`).

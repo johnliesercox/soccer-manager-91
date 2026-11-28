@@ -1212,8 +1212,24 @@ function retrainWeek(state, club){
   if (!L.working) return null;                                                     // injured, or rested under 70 fitness: the week does not count
   const done = L.done + L.pace;
   if (done >= L.need - 1e-9){ const p = L.p, had = p.pos2; p.pos2 = L.to; delete p.learn; delete club.retrain; delete club.priority;
-    news(state, `${p.name} can now play in ${ {DEF:'defence', MID:'midfield', FWD:'attack'}[L.to] }${had? ' (and no longer in '+{DEF:'defence', MID:'midfield', FWD:'attack'}[had]+')' : ''}. His place with the coach is free.`, 'good'); return p; }
-  L.p.learn = { to: L.to, done }; return null; }
+    news(state, `${p.name} can now play in ${POS_WORD[L.to]}${had? ' (and no longer in '+POS_WORD[had]+')' : ''}. His place with the coach is free.`, 'good'); return p; }
+  L.p.learn = { to: L.to, done, w: learnWeeks(L.p.learn && L.p.learn.to===L.to? L.p.learn : null)+1 }; return null; }   // done: the work, which decides; w: the weeks he really worked, for the screens
+const POS_WORD = { DEF: 'defence', MID: 'midfield', FWD: 'attack' };
+function learnWeeks(l){ return l? (l.w!==undefined? l.w : Math.round(l.done)) : 0; }
+// ---- for the screens (slice 3b): everything about a man's second position and his course, read without changing anything.
+// pos2/as2: what he has learned and what it is worth. learning: the position the coach is teaching him now. paused: why this
+// week does not count ('injured', 'tired'), or null. kept: an unfinished course of his that is not running (its weeks are kept).
+// options: each position he could learn: weeks (the whole course from nothing at today's pace), done (weeks he really worked
+// towards it), left (weeks to go at today's pace), share (of the work done), as (what it will be worth), current, and what
+// choosing it would cost: loses (weeks of work towards another position, discarded) and replaces (a learned position, replaced
+// when the course is finished).
+function retrainInfo(state, club, p){
+  if (!CFG.RETRAIN.on || !club || !p) return null; const R = CFG.RETRAIN, L = learnerOf(state, club), mine = L && L.p===p? L : null;
+  const options = OUTFIELD.filter(to => canLearn(p, to)).map(to => { const kind = retrainKind(p, to), need = R.WORK[kind], pace = retrainPace(club, p), has = p.learn && p.learn.to===to? p.learn : null, done = has? has.done : 0;
+    return { to, kind, as: R.AS[kind], weeks: Math.ceil(need/pace - 1e-9), done: learnWeeks(has), left: Math.max(0, Math.ceil((need-done)/pace - 1e-9)), share: done/need, current: !!mine && mine.to===to,
+      loses: p.learn && p.learn.to!==to && learnWeeks(p.learn)>0? { to: p.learn.to, weeks: learnWeeks(p.learn) } : null, replaces: p.pos2 && p.pos2!==to? p.pos2 : null }; });
+  return { pos2: p.pos2 && OUTFIELD.includes(p.pos) && OUTFIELD.includes(p.pos2)? p.pos2 : null, as2: p.pos2? slotWorth(p, p.pos2) : null, learning: mine? mine.to : null, paused: mine && !mine.working? (p.injury>0? 'injured' : 'tired') : null,
+    kept: !mine && p.learn && learnWeeks(p.learn)>0 && canLearn(p, p.learn.to)? { to: p.learn.to, weeks: learnWeeks(p.learn) } : null, options }; }
 function canImprove(p){ return !(p.injury>0) && p.age<30 && p.skill<p.pot; }   // who weekly training can do anything for
 // each man's chance of a point this week when a focus or a priority player is set; null when neither is, and the old line applies
 function trainingShare(state, club){
@@ -1944,7 +1960,7 @@ function restore(state){ let m=0; for (const id in state.players) m=Math.max(m, 
 const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, autoSelect, tableFor, squadOf, divClubs, expectedPos,
   buyFromList, bidForPlayer, acceptOffer, acceptJob, teamStrength, effSkill, fmt, seedRng, CUP_ROUND_NAMES, refreshValues, wageFor, valueFor,
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
-  setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages,
+  setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages,
   chooseSponsor, setSeasonTickets, seasonTicketForecast, takeLoan, repayLoan, loanMax, sponsorBase,
   takeSackOffer, resign, bottomClub, updatePositions,
   isHuman, managerOf, activeManagers, setCurrent, saveCurrent, withManager, retireManager, standings, humanListings, renameClub, renamePlayer, scoutSearch, topScorers, gateSummary, supportOf, demandTarget, turnover, ticketOf, setTicketPrice, ticketAdvice, renameAnyClub,

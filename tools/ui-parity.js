@@ -92,7 +92,16 @@ const PLAN_STEPS = [['eval:planopen', 'squad-plan-open'], ['a:tactic[data-k="r"]
   ['a:tactic[data-k="m"][data-v="1"]', null], ['a:tactic[data-k="p"][data-v="-1"]', null], ['a:tactic[data-k="r"][data-v="1"]', null], ['a:tactic[data-k="s"][data-v="1"]', 'squad-plan-all'], ['a:planopen', 'squad-plan-shut']];
 // the training focus and the priority player (milestone 2, slice 2): opened, a focus chosen, a player picked from the list, both put
 // back. No week passes, so the game in hand is left as it was. On a build without them every step is skipped and the journey is the old one.
-const TRAIN_STEPS = [['eval:trainopen', 'squad-train-open'], ['a:focus[data-g="GK"]', 'squad-train-focus'], ['a:trainpick', 'train-pick'], ['a:priority', 'squad-train-priority'], ['a:trainpick', 'train-pick-chosen'], ['a:nopriority', 'squad-train-none'], ['a:focus[data-g=""]', null], ['a:trainopen', 'squad-train-shut']];
+// position retraining (milestone 2, slice 3b): a defender put in the priority place, the choice of a position, a course started,
+// five weeks into it, paused by an injury, the confirmation before work is discarded, the squad list with second positions, the
+// confirmation before a learned position is replaced, the picker and the player's own page; then everything put back as it was.
+// No week passes and no random number is drawn. On a build without retraining, or with it switched off, the taps are skipped and
+// nothing is set, so the stops show the Squad screen as it was.
+// (The two extra squad stops try the other two ways of showing a second position; a build without the chooser shows the first way in all three.)
+const RETRAIN_STEPS = [['eval:rtlearner', null], ['a:primode[data-m="learn"]', 'retrain-choose'], ['a:retrain[data-to="MID"]', 'retrain-started'], ['eval:rtweeks', 'retrain-progress'], ['eval:rtinjured', 'retrain-paused'], ['eval:rtfit', null],
+  ['a:retrain[data-to="FWD"]', 'retrain-confirm-discard'], ['a:retrainno', null], ['eval:rtdone', 'retrain-squad-labels'], ['a:pos2style[data-k="B"]', 'retrain-squad-labels-b'], ['a:pos2style[data-k="C"]', 'retrain-squad-labels-c'], ['a:pos2style[data-k="A"]', null], ['eval:rtsecond', null], ['a:retrain[data-to="FWD"]', 'retrain-confirm-replace'], ['a:retrainno', null],
+  ['a:trainpick', 'retrain-pick'], ['a:back', null], ['eval:rtplayer', 'retrain-player-page'], ['eval:rtclean', null]];
+const TRAIN_STEPS = [['eval:trainopen', 'squad-train-open'], ['a:focus[data-g="GK"]', 'squad-train-focus'], ['a:trainpick', 'train-pick'], ['a:priority', 'squad-train-priority'], ['a:trainpick', 'train-pick-chosen'], ['a:nopriority', 'squad-train-none'], ...RETRAIN_STEPS, ['a:focus[data-g=""]', null], ['a:trainopen', 'squad-train-shut']];
 const SQUAD = [['nav:squad', 'squad'], ['a:formation[data-f="4-3-3"]', 'squad-433'], ['a:autopick', null], ['a:training[data-t="hard"]', 'squad-hard'], ['a:toggle', 'squad-dropped'], ['a:autopick', null], ...PLAN_STEPS, ...TRAIN_STEPS];
 // the style preview of development builds (the tactics milestone, slice 3): opened from Home, a setting chosen for each side, the two
 // swapped, and Back. The friendly itself is not played here: it would draw on the journey's random numbers. On a build without the
@@ -152,6 +161,15 @@ const JOURNEYS = {
 const EVALS = {
   trainopen: () => { if (!document.querySelector('[data-a="focus"]')){ const b = document.querySelector('[data-a="trainopen"]'); if (b) b.click(); } },   // open the focus and priority player part if it is shut; nothing on a build without one
   planopen: () => { if (!document.querySelector('[data-a="tactic"]')){ const b = document.querySelector('[data-a="planopen"]'); if (b) b.click(); } },   // open the match plan card if it is shut; nothing on a build without one
+  // position retraining: the first defender and the first attacker of the squad by number, the same in whatever build is recorded
+  rtlearner: () => { const { S, E, render } = window.__sm91; if (!(E.retrainInfo && E.CFG.RETRAIN && E.CFG.RETRAIN.on)) return; const st = S.state, u = st.clubs[st.userClub], first = pos => E.squadOf(st, u).filter(p => p.pos === pos).sort((a, b) => a.id - b.id)[0], d = first('DEF'), f = first('FWD'); S.__k = Object.assign(S.__k || {}, { rtd: d.id, rtf: f.id, rtInj: d.injury, rtFit: d.fitness }); d.injury = 0; d.fitness = Math.max(d.fitness, 80); E.setPriority(st, d.id); render(); },
+  rtweeks: () => { const { S, E, render } = window.__sm91; if (!(E.retrainInfo && E.CFG.RETRAIN && E.CFG.RETRAIN.on)) return; S.state.players[S.__k.rtd].learn = { to: 'MID', done: 5, w: 5 }; render(); },
+  rtinjured: () => { const { S, E, render } = window.__sm91; if (!(E.retrainInfo && E.CFG.RETRAIN && E.CFG.RETRAIN.on)) return; S.state.players[S.__k.rtd].injury = 3; render(); },
+  rtfit: () => { const { S, E, render } = window.__sm91; if (!(E.retrainInfo && E.CFG.RETRAIN && E.CFG.RETRAIN.on)) return; S.state.players[S.__k.rtd].injury = 0; render(); },
+  rtdone: () => { const { S, E, render } = window.__sm91; if (!(E.retrainInfo && E.CFG.RETRAIN && E.CFG.RETRAIN.on)) return; const st = S.state, u = st.clubs[st.userClub], d = st.players[S.__k.rtd], f = st.players[S.__k.rtf]; delete d.learn; delete u.retrain; delete u.priority; d.pos2 = 'MID'; f.pos2 = 'DEF'; S.learnOpen = null; render(); },
+  rtsecond: () => { const { S, E, render } = window.__sm91; if (!(E.retrainInfo && E.CFG.RETRAIN && E.CFG.RETRAIN.on)) return; E.setPriority(S.state, S.__k.rtd); S.learnOpen = S.__k.rtd; render(); },
+  rtplayer: () => { const { S, E, go } = window.__sm91; if (!(E.retrainInfo && E.CFG.RETRAIN && E.CFG.RETRAIN.on)) return; S.pid = S.__k.rtd; S.from = 'squad'; go('player'); },
+  rtclean: () => { const { S, E, go } = window.__sm91; if (!(E.retrainInfo && E.CFG.RETRAIN && E.CFG.RETRAIN.on)) return; const st = S.state, u = st.clubs[st.userClub], d = st.players[S.__k.rtd], f = st.players[S.__k.rtf]; delete d.pos2; delete f.pos2; delete d.learn; delete u.retrain; delete u.priority; d.injury = S.__k.rtInj; d.fitness = S.__k.rtFit; S.learnOpen = null; S.retrainAsk = null; S.pos2Style = undefined; go('squad'); },
   job: () => { const { S, render } = window.__sm91, st = S.state; S.__k = Object.assign(S.__k || {}, { job: st.jobOffer, exp: st.jobOfferExpires }); st.jobOffer = st.clubs.filter(c => c.div >= 1 && c.id !== st.userClub).sort((a, b) => a.id - b.id)[5].id; st.jobOfferExpires = st.week + 2; render(); },
   nojob: () => { const { S, render } = window.__sm91, st = S.state; st.jobOffer = S.__k.job; st.jobOfferExpires = S.__k.exp; render(); },
   unsafe: () => { const { S, render } = window.__sm91, st = S.state, u = st.clubs[st.userClub]; S.__k = Object.assign(S.__k || {}, { safety: u.safety }); u.safety = 20; render(); },

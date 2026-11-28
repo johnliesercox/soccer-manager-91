@@ -15,6 +15,7 @@
 //  10. Computer clubs never retrain; one fields a retrained man at what he has learned.
 //  11. Hot-seat, a new job, the same seed; saves in format 4 both ways with the 1.8.0 and 1.7.1 engines.
 //  12. The quick balance bench (tools/retraining-balance.js).
+//  13. What the screens are told (slice 3b): the weeks really worked, and the engine's summary of a course, read without changing anything.
 const path = require('path'), cp = require('child_process');
 const fresh = f => { delete require.cache[require.resolve(f)]; return require(f); };
 const EB = require('./legacy/engine.training2.js'), E180 = require('./legacy/engine.v180.js'), E171 = require('./legacy/engine.v171.js');   // the game before this slice, 1.8.0, 1.7.1
@@ -206,6 +207,25 @@ const WEEKS = { near: { 20: [17, 10, 8, 7], 26: [20, 12, 10, 8], 31: [25, 15, 12
   const out = (r.stdout || '') + (r.stderr || ''), miss = out.split('\n').filter(l => /^MISS/.test(l));
   ok(r.status === 0 && miss.length === 0, 'the quick balance bench meets its targets: ' + (miss.join(' | ') || out.split('\n').slice(-3).join(' ')));
   console.log('the quick balance bench: ' + (out.trim().split('\n').pop() || ''));
+}
+
+// ---- 13. what the screens are told ----
+{
+  const E = fresh('./engine.js'); const st = E.newGame({ seed: 131, userClub: 20 }), c = st.clubs[20], p = E.squadOf(st, c).find(x => x.pos === 'DEF'); p.age = 26; p.fitness = 100; p.injury = 0; E.setStaff(st, 'coach', 2);
+  const info = () => E.retrainInfo(st, c, p), frozen = () => JSON.stringify(st, (k, v) => k === 'gameId'? 'x' : v);
+  let I = info(); ok(I.pos2 === null && I.learning === null && I.kept === null && I.paused === null && I.options.map(o => o.to).join() === 'MID,FWD' && I.options[0].weeks === 10 && I.options[1].weeks === 16 && I.options[0].as === 0.95 && I.options[1].as === 0.9 && I.options.every(o => o.done === 0 && o.left === o.weeks && !o.loses && !o.replaces && !o.current), 'before anything: both positions, the weeks at today\'s pace (a Good coach: 10 and 16) and what each will be worth');
+  const b0 = frozen(); info(); E.retrainInfo(st, c, E.squadOf(st, c).find(x => x.pos === 'GK')); ok(frozen() === b0, 'asking changes nothing in the game');
+  ok(E.retrainInfo(st, c, E.squadOf(st, c).find(x => x.pos === 'GK')).options.length === 0, 'a goalkeeper has no positions to learn');
+  E.setRetrain(st, p.id, 'MID'); for (let i = 0; i < 4; i++) E.retrainWeek(st, c); I = info();
+  ok(p.learn.w === 4 && Math.abs(p.learn.done - 5.2) < 1e-9 && I.learning === 'MID' && I.options[0].current && I.options[0].done === 4 && I.options[0].left === 6 && Math.abs(I.options[0].share - 5.2/12) < 1e-9, 'four weeks with a Good coach: four weeks worked (5.2 weeks of work), six to go: ten in all, as promised');
+  ok(I.options[1].loses && I.options[1].loses.to === 'MID' && I.options[1].loses.weeks === 4 && !I.options[0].loses, 'changing to attack would lose exactly those four weeks; carrying on loses nothing');
+  p.injury = 2; E.retrainWeek(st, c); ok(p.learn.w === 4 && info().paused === 'injured', 'a week injured is not a week worked'); p.injury = 0; p.fitness = 60; E.retrainWeek(st, c); ok(p.learn.w === 4 && info().paused === 'tired', 'nor a week rested'); p.fitness = 100;
+  E.setTraining(st, 'hard'); ok(info().options[0].left === 5 && info().options[0].done === 4, 'Hard training: the weeks to go are worked out again (five), the weeks worked are what they were'); E.setTraining(st, 'normal');
+  E.setPriority(st, null); I = info(); ok(I.learning === null && I.kept && I.kept.to === 'MID' && I.kept.weeks === 4 && I.options[0].done === 4 && I.options[0].left === 6, 'paused by emptying the place: the four weeks are reported as kept');
+  E.setRetrain(st, p.id, 'MID'); for (let i = 0; i < 6; i++) E.retrainWeek(st, c); I = info(); ok(p.pos2 === 'MID' && I.pos2 === 'MID' && I.as2 === 0.95 && I.options.length === 1 && I.options[0].to === 'FWD' && I.options[0].replaces === 'MID' && !I.options[0].loses, 'finished in the ten weeks; the one position left to learn would replace the one he has');
+  delete p.pos2; p.learn = { to: 'MID', done: 6.5 }; ok(info().options[0].done === 7 && info().options[1].loses.weeks === 7, 'a course written by the slice 3a build, with no count of weeks, is read as its work to the nearest week');
+  E.CFG.RETRAIN.on = false; ok(E.retrainInfo(st, c, p) === null, 'with the rules off there is nothing to tell');
+  console.log('what the screens are told: the weeks really worked, the weeks to go at today\'s pace, what a change would lose or replace, read without changing the game');
 }
 
 console.log(`${checks} checks, ${fails} failures`);
