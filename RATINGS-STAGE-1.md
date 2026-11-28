@@ -75,7 +75,7 @@ The match pictures are untouched and remain illustration: nothing in the record 
 
 | | Benchmark | Measured |
 |---|---|---|
-| Shots a side | 12.5 to 14.5 (the Premier League's own count since 2003/04 is 24.9 to 29.1 a match between the two sides) | **12.86** |
+| Shots a side | 12.5 to 14.5 (the Premier League's own count has stayed between 25 and 29 a match between the two sides since 2003/04) | **12.86** |
 | Shots on target a side | about 4 to 5 | **4.48** |
 | Share of all shots on target | about a third (the Premier League counts 45% of unblocked shots on target; with blocked shots counted as shots that is about a third) | **34.8%** |
 | Goals for every 100 shots | 10.3 on average since 2003/04, 11.9 in the best season | **10.8** |
@@ -118,7 +118,7 @@ These benchmarks are round figures from general knowledge; I did not find a publ
 
 **From 1 to 10, kept to one decimal place, for each of the twenty-two starters. No luck in it: the same match always rates the same. The player's skill is not in it.**
 
-A rating starts at about 6 and is moved by eight things.
+A rating starts at about 6 and is moved by nine things.
 
 | Part | The rule | Whose figures |
 |---|---|---|
@@ -175,7 +175,7 @@ You asked me to investigate this, particularly for midfielders, without weightin
 
 **What it shows.** Without credit for assists a midfielder who lays on a goal rates almost exactly as one who did nothing (6.09 against 5.92), and seven awards in ten go to a scorer. An assist is the main thing in the data that separates one midfielder's day from another's. At 0.70 the maker of a goal rates a little below its scorer, a goalscorer takes the award six times in ten and the maker of a goal about one time in six. At 1.00 a midfielder's assist outranks a forward's goal, which I do not think is right.
 
-**The caution.** An assist is a generated statistic. The more it is worth, the more of a rating rests on a draw and the less on the simulation's own figures. At 0.70 that is one of the eight parts, for the one or two players a match who made a goal.
+**The caution.** An assist is a generated statistic. The more it is worth, the more of a rating rests on a draw and the less on the simulation's own figures. At 0.70 that is one of the nine parts, for the one or two players a match who made a goal.
 
 **My recommendation is 0.70.** If you would prefer a goal to count clearly more than an assist, 0.55 is the alternative: it misses the target I set for goalscorers taking the award (65.4% against a ceiling of 62%), and that target was mine, not yours.
 
@@ -189,7 +189,7 @@ This is the choice I would most like your view on. The simulation holds two kind
 | **As built** | **31.2%** | **6.68, 5.69** | **11.1%** | **8.1%** | **6.98 (3.5% under 6.0)** | **7.0%** |
 | Follows the result more | 50.6% | 6.89, 5.54 | 3.0% | 2.1% | 7.18 (1.2% under 6.0) | 3.3% |
 
-**Reading it.** Your instruction was that a rating should not simply reflect whether the team won. "Follows the play more" honours that most completely, and it is the version I built first; but then one decided match in five has the losers rated above the winners, and in the example above United's back four rated 5.9 after winning 3 to 0 with a clean sheet. "Follows the result more" never looks odd, and half of every rating is then just the result. I have built the middle: the result explains under a third, and the winners out-rate the losers in eight decided matches out of nine.
+**Reading it.** Your instruction was that a rating should not simply reflect whether the team won. "Follows the play more" honours that most completely, and it is the version I built first; but then one decided match in five has the losers rated above the winners, and under that setting Manchester United's back four (the match in section 5) rated 5.9 and below after winning 3 to 0 with a clean sheet. "Follows the result more" never looks odd, and half of every rating is then just the result. I have built the middle: the result explains under a third, and the winners out-rate the losers in eight decided matches out of nine.
 
 The numbers behind the three: chances made and held count 4.5, 4.0 or 3.0; the result against expectation 0.08, 0.18 or 0.32; a defender's clean sheet 0.40, 0.50 or 0.55.
 

@@ -13,8 +13,8 @@
 //
 // What is measured against what. Shots, shots on target and assists are supplementary statistics drawn from the match's chances
 // and goals (see CFG.RECORDS in engine.js); part 1 holds them to football benchmarks. Where the benchmark is a published one it is
-// the Premier League's own count since 2003/04 (premierleague.com, "Shot conversion rates and accuracy", 2024; The Analyst): 24.9 to
-// 29.1 shots a match, so about 12.5 to 14.5 a side; 10.3% of shots scored on average, 11.9% in the best season; 45% of unblocked
+// the Premier League's own count since 2003/04 (premierleague.com, "Shot conversion rates and accuracy", 2024; The Analyst): 25 to
+// 29 shots a match, so about 12.5 to 14.5 a side; 10.3% of shots scored on average, 11.9% in the best season; 45% of unblocked
 // shots on target, which is about a third of all shots once blocked ones are counted. The rest (home against away, assists by
 // line, a season's leaders) are round figures from general knowledge of the game and are marked "about". Part 2 holds the rating
 // to its targets. A line marked MISSED is outside its range; nothing is "approved" by this tool, it only measures.
