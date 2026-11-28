@@ -25,3 +25,28 @@ Opened 27 November 2026 at John's request. Things known about the balance of the
 * saved-game compatibility: a save made before the change must carry on sensibly after it, and the format should stay at 4.
 
 **How it would start.** With a proposal and a measuring bench, as tactics and training did, and with a switch that plays the present rules so that "nothing else moved" can be proved.
+
+## 2. Whether the game should place a retrained player in his learned position when that makes a stronger eleven
+
+**John's decision, 28 November 2026:** the existing team-selection behaviour is kept for the training milestone. This is recorded "as a specific item" for the future gameplay backlog: "to investigate whether the game should preferentially place retrained players in their learned positions when that would produce a stronger eleven". It "should be investigated separately, with appropriate regression and balancing tests, rather than implemented now."
+
+**What is known** (`TRAINING-SLICE-3B.md`, section 5; `TRAINING-SLICE-3A.md`, section 3).
+
+* A manager picks eleven players and the game places them (`buildXI` in `engine.js`). It has always worked the same way: in each line the natural players who were picked take the places, the most skilful first; anyone left over fills the gaps, each gap going to whoever of those left over is worth most there.
+* So a retrained player is played in his learned position only when he is left over, that is, when more players of his own position are picked than the formation has places and he is among the least skilful of them. A retrained player who is among the best of his own line stays in it, and it is a less skilful team-mate who is moved, whether or not he has learned the place.
+* The manager cannot put a particular player in a particular position by hand.
+* The automatic picker ("Pick the best XI", and every computer club) chooses natural players first and fills gaps with whoever is worth most there, so it already prefers a retrained player among the spare ones. It never leaves a weak natural player out for a stronger retrained one.
+* The approved balance of retraining was measured on exactly this behaviour. The bench's "best pick" is a manager choosing, by hand each week, the eleven with the highest total that these placing rules allow. Its figures (0.83 of a league point a season at most on the ten-season average, in 5-4-1) are therefore the worth of retraining as the game now places players.
+
+**What a change would be.** When more players are picked for a line than it has places, move the one whose move costs the team least (usually the one who has learned the place), instead of always the least skilful. Possibly also let the automatic picker leave out a weak natural player for a stronger retrained one.
+
+**What must be shown before anything is changed.**
+
+* With nobody retrained, every eleven, every match and every saved game is identical to the game before the change. (The change must not alter how today's games pick a team.)
+* The retraining bench run again with the new placing: the worth of one retraining and of continuous retraining in all six formations, against the approved figures and the two accepted exceptions. A better placing makes retraining more useful, so the approved limits may no longer hold.
+* The tactics bench: no formation gains an edge it did not have.
+* Computer clubs: whether they should use the new placing too, and what that does to the league.
+* Save compatibility and format 4; hot-seat.
+
+**How it would start.** With a proposal and the two benches, and with the present placing kept behind a switch so that "nothing else moved" can be proved. Nothing here is authorised for work.
+

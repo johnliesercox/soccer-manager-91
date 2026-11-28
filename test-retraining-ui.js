@@ -9,7 +9,7 @@
 //   7. replacing a learned position: the confirmation names it; it stays his until the new course is finished
 //   8. completion: in the news, the place empty, nothing chosen for the manager
 //   9. the squad list: the second position by his own, the mark when the game plays him in it (95% and 90%), the old mark untouched
-//  10. the three ways of showing it, in a development build only; a release shows the first and has no chooser
+//  10. one way of showing it (John's choice of three, 28 November 2026): no chooser is left in any build
 //  11. a goalkeeper; a phone-width screen; the names and states a screen reader is given
 //  12. hot-seat: each manager's course is his own
 //  13. the 1.8.0 rules switch: nothing of it is shown, even with second positions written into the game
@@ -144,15 +144,13 @@ const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } 
     await H.click('[data-a="autopick"]'); ok(q(H, 'tr[data-a="toggle"]').length === sq().length && !H.errors.length, 'Pick the best XI still works as it did');
     u.formation = '4-4-2'; A.render();
 
-    // ---- 10. the three ways of showing it ----
-    const pv = H.d.querySelector('.pv'); ok(pv && /Preview only\. Three ways to show a second position, for review/.test(pv.textContent) && q(H, '[data-a="pos2style"]').length === 3 && q(H, '[data-a="pos2style"].on')[0].dataset.k === 'A', 'a development build offers the three ways under the squad list, the first chosen');
-    ok(q(H, '.pv td.ps').filter((x, i) => i % 2 === 1).map(x => x.textContent).join('|') === 'DEFMID|DEF/MID|DEFMID 63' && q(H, '.pv .in2').every(x => x.textContent === 'MID 95%'), 'with an example of each: under, beside, and under with his skill there; the same mark in all three');
-    await H.click('[data-a="pos2style"][data-k="B"]'); ok(cell(d).textContent === 'DEF/MID' && cell(d).querySelector('.p2.inl') && /shown after his own\./.test(H.text()), 'B: both on one line');
-    await H.click('[data-a="pos2style"][data-k="C"]'); ok(cell(d).textContent === 'DEFMID ' + Math.round(d.skill*0.95) && cell(f).textContent === 'FWDDEF ' + Math.round(f.skill*0.9) && /shown under his own, with his skill there\./.test(H.text()), 'C: under his own with his skill there (95% and 90% of it)');
-    await H.click('[data-a="pos2style"][data-k="A"]'); ok(cell(d).textContent === 'DEFMID' && !('pos2Style' in st) && !JSON.stringify(st).includes('pos2Style'), 'A again; the choice is not part of the game and is saved nowhere');
-    { const src = fs.readFileSync(path.join(__dirname, 'soccer-manager-91.html'), 'utf8'), ver = /const APP_VERSION = '([^']+)'/.exec(src)[1], tmp = path.join(os.tmpdir(), 'sm91-release-label-' + process.pid + '.html'); fs.writeFileSync(tmp, src.replace(`const APP_VERSION = '${ver}'`, `const APP_VERSION = '${ver.replace(/-.*/, '')}'`));
-      const R = boot({ file: tmp }); await R.start(['John']); const g = await seeded(R, 19911127, 50), RA = R.app(), ru = g.clubs[g.userClub], rd = RA.E.squadOf(g, ru).find(p => p.pos === 'DEF'); rd.pos2 = 'MID'; RA.S.pos2Style = 'C'; await R.click('[data-nav="squad"]');
-      ok(/-/.test(ver) && !/-/.test(RA.version) && !R.has('.pv') && !R.has('[data-a="pos2style"]') && R.d.querySelector(`tr[data-id="${rd.id}"] td.ps`).textContent === 'DEFMID', 'a build with a release name has no chooser and shows the first way, whatever is asked of it'); fs.unlinkSync(tmp); R.w.close(); }
+    // ---- 10. one way of showing it ----
+    ok(!H.has('.pv') && !H.has('[data-a="pos2style"]') && !/Preview only/.test(H.text()), 'the chooser between three ways of showing it is gone: no preview block and no buttons');
+    S.pos2Style = 'C'; A.render(); ok(cell(d).textContent === 'DEFMID' && cell(f).textContent === 'FWDDEF' && !cell(d).querySelector('.inl') && !/with his skill there/.test(H.text()), 'and nothing can ask for another: the learned position under his own, and no more'); delete S.pos2Style;
+    { const src = fs.readFileSync(path.join(__dirname, 'soccer-manager-91.html'), 'utf8'); ok(!/pos2style|pos2Style|POS2_PREVIEW|pos2Chooser/.test(src), 'no trace of the chooser is left in the built game');
+      const ver = /const APP_VERSION = '([^']+)'/.exec(src)[1], tmp = path.join(os.tmpdir(), 'sm91-release-label-' + process.pid + '.html'); fs.writeFileSync(tmp, src.replace(`const APP_VERSION = '${ver}'`, `const APP_VERSION = '${ver.replace(/-.*/, '')}'`));
+      const R = boot({ file: tmp }); await R.start(['John']); const g = await seeded(R, 19911127, 50), RA = R.app(), ru = g.clubs[g.userClub], rd = RA.E.squadOf(g, ru).find(p => p.pos === 'DEF'); rd.pos2 = 'MID'; await R.click('[data-nav="squad"]');
+      ok(!/-/.test(RA.version) && R.d.querySelector(`tr[data-id="${rd.id}"] td.ps`).textContent === 'DEFMID' && R.d.querySelector(`tr[data-id="${rd.id}"] td.ps .p2`).textContent === 'MID', 'a build with a release name shows it the same way'); fs.unlinkSync(tmp); R.w.close(); }
 
     // ---- 11. a goalkeeper, and what a screen reader is given ----
     E.setPriority(st, gk.id); A.render(); ok(u.priority === gk.id && !H.has('[data-a="primode"]') && !H.has('[data-a="retrain"]') && E.retrainInfo(st, u, gk).options.length === 0, 'a goalkeeper in the place has extra coaching only: no second use is offered');
@@ -160,7 +158,7 @@ const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } 
     const old = sq().filter(p => p.pos === 'MID').sort((a, b) => b.age - a.age)[0]; old.age = 31; old.fitness = 100; old.injury = 0; delete old.pos2; E.setPriority(st, old.id); A.render();
     ok(/Training does not raise a player's skill from the age of 28, so extra coaching does nothing for him\. He can still learn a second position\./.test(panel(H)) && E.retrainWeeks(u, old, 'DEF') === 15, 'a player of 31: extra coaching does nothing, and the card says he can still learn a position (15 weeks for a neighbouring one)');
     ok(H.errors.length === 0, 'no errors on the page: ' + H.errors.slice(0, 2).join(' | '));
-    console.log(`one manager: the two uses, progress through ${weeks + 25} real weeks, pauses, both confirmations, completion, the squad list and the three ways of showing it`);
+    console.log(`one manager: the two uses, progress through ${weeks + 25} real weeks, pauses, both confirmations, completion, the squad list`);
     H.w.close();
   }
 

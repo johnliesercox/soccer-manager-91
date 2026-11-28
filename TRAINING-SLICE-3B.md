@@ -2,7 +2,18 @@
 
 **Checkpoint for John, 28 November 2026.** Milestone 2 (training and player development), slice 3b, as you authorised it on 28 November: position retraining brought into the existing Premium Dark training screens. Slice 3a (the rules and the final values) is approved and unchanged.
 
-**Status.** Built and tested on the branch `milestone-2-training`. **Nothing has gone to production.** The live site is 1.7.0, `main` has not moved, and the 1.8.0 candidate is still frozen at `6baa8d0`. **This stops here for your review on your Galaxy.** The preview file is `soccer-manager-91-1.8.0-training4.html`.
+> **Approved by John on 28 November 2026, and with it the whole Training and Player Development milestone: "With Slices 1, 2, 3a and 3b now approved, I'm happy to consider the Training and Player Development milestone complete."** His decisions:
+>
+> 1. **Squad display: Option A, final.** The natural position with the learned one in smaller text beneath. "I prefer the cleaner, quieter appearance, particularly on mobile." The mark "MID 95%" or "DEF 90%" when a player is used in his learned position stays. The development-only selector is to be removed. No further squad-display adjustment.
+> 2. **Team selection: unchanged.** The game goes on placing the players picked by its existing rules. Whether it should prefer to place a retrained player in his learned position when that makes a stronger eleven is recorded for separate investigation, with its own regression and balancing tests: `BALANCE-BACKLOG.md`, item 2.
+> 3. **Slice 3b approved as built.** "Please preserve the approved implementation without further feature changes."
+> 4. **The milestone is complete.** The approved training mechanics and balancing decisions are not to be reopened "unless we discover a genuine defect".
+> 5. **Production:** nothing deployed; live 1.7.0 and `main` untouched; the 1.8.0 candidate frozen at `6baa8d0`; training stays on `milestone-2-training`; no merges, deployment or tags without his explicit approval; no release preparation authorised.
+> 6. **Next:** a scope and feasibility proposal for player ratings, match reports and opposition scouting (`MILESTONE-3-PROPOSAL.md`). A proposal only.
+>
+> Section 11 is what was done to close the milestone. Sections 1 to 10 are the report as he read it, when the preview still offered three ways of showing a second position.
+
+**Status.** Complete and approved (28 November 2026). On the branch `milestone-2-training` only; nothing has gone to production. The final build calls itself `1.8.0-training5`.
 
 ## 1. In short
 
@@ -127,3 +138,26 @@ Then, when you are ready: planning for player ratings, match reports and opposit
 * The build calls itself `1.8.0-training4`. Training is still not part of the 1.8.0 candidate, and there is no "What's new" entry for it until you give it a version.
 * No work was done on the testing backlog, the matchday or the balance.
 * New in the repository: `test-retraining-ui.js` (the 29th suite) and this report.
+
+## 11. Closing the milestone (28 November 2026)
+
+**What was done after your approval.** One thing in the game: the selector between the three ways of showing a second position was removed, with options B and C, so that Option A is the only presentation in every build. Nothing else in the approved implementation was touched. The engine is byte for byte the engine of the approved slice 3b build.
+
+**How I know nothing else moved.** A build with a release name was recorded at every stop of the audit journey before and after the removal: **no differences in 378 stops.** So what a player would see in a release is exactly what you approved.
+
+| Check, on the final build (`index.html` md5 `611419420f1b1ce23701b83c70bea231`, labelled 1.8.0-training5) | Result |
+|---|---|
+| The 29 test suites | All pass. The screens test now holds the game to one presentation and to no trace of the selector. |
+| The screens against the approved slice 3b build | No differences in 378 stops. |
+| The screens against the candidate, with the 1.8.0 rules switch | 374 of 378 identical; the four are the Help sentence about age, as before. |
+| Match frames, player pictures, ground tiles (1.7.1 rules switch); the approved football | 198, 61,248 and 1,717 identical to the pixel; all 36 matches identical in every event and position. |
+| Layout at five sizes | Every stop passes at every size. The one item to look at in section 8 was option B, which is gone. |
+| Keyboard; viewport; the match screen's boxes | All pass (4,003 and 4,166 controls reached by keyboard). |
+| Saves, both ways, against the candidate, 1.7.0 and 1.6.0 | Six runs, no failures. |
+| Soak; the hair audit; the converter's test; speed | All pass (59 frames a second). |
+| The three balance benches | Not run again: the engine has not changed by a byte since they reproduced their records on the approved build. |
+
+**Recorded for later, not started:** whether the game should place a retrained player in his learned position when that makes a stronger eleven. `BALANCE-BACKLOG.md`, item 2, with what would have to be shown before any change.
+
+**Where the milestone is kept.** On `milestone-2-training` only, as build `1.8.0-training5`. Not merged, not deployed, not tagged, and no part of the 1.8.0 candidate.
+
