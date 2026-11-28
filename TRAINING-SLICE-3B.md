@@ -53,7 +53,7 @@ All three keep the squad list as it is. They differ only in the Pos column. In a
 
 **I recommend C,** with A as the alternative if you find C too busy. The reason is the one you gave: a manager should see the benefit of playing him there, and not only that he can. With C, a defender of skill 66 who has learned midfield reads "MID 63", and a natural midfielder of skill 60 on the row below reads 60. With A or B that comparison takes a sum in the head.
 
-All three fit at 360 pixels wide with every outfield player given a second position, which I measured. The chooser is in development builds only. It is saved nowhere and goes when you have chosen. A build with a release name shows one way and has no chooser, and a test holds it to that.
+A and C fit at 360 pixels wide in every squad tried, including one with every outfield player given a second position. B fitted in that test and is 3 pixels too wide in one of the audit's squads (section 8). The chooser is in development builds only. It is saved nowhere and goes when you have chosen. A build with a release name shows one way and has no chooser, and a test holds it to that.
 
 ## 5. For your decision: where the game plays a retrained player
 
