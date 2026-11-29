@@ -2,6 +2,21 @@
 
 ## Checkpoint report
 
+> **John's decisions on this report (29 November 2026, 08:42). Stage 1 is approved, and Stage 2 is approved to begin.**
+>
+> 1. **Player ratings: approved.** "I'm happy with the rating formula as built... Please retain the existing formula."
+> 2. **Play versus result: keep the middle setting.** "I'm comfortable with the occasional losing team receiving higher average ratings than the winners. That can happen in football when one side dominates the match but loses. No further adjustments are necessary at this stage."
+> 3. **Assists: keep 0.70** beside a goal's 0.75. "Please retain the existing values."
+> 4. **Shots, shots on target and assists: approved.** "Please retain the existing generation rules." They "remain supplementary records generated from the match simulation. They must never change match results or influence the underlying gameplay."
+> 5. **Save size: accepted, with one safeguard.** "I don't want to remove useful statistics or season history simply to reduce storage requirements." A failed save must be clearly reported and never presented as successful; ideally with a practical way to preserve or export the game when browser storage is unavailable; verified under simulated storage failures and, where possible, on the relevant mobile browsers; confirmed behaviour distinguished from assumptions (the iPhone limit is not a measured figure). Narrowly scoped: no wider rewrite of the save system; anything larger needs a separate proposal.
+> 6. **The extra-time goal defect: a targeted correction is approved**, with its own commit and regression tests, verifying that each extra-time goal is credited once to the correct player; that results, scorers, minutes and league or cup outcomes are unchanged; that only the affected season-goals counter changes; that existing saves work; and that nothing unrelated changes. To be documented "as a deliberate exception to the usual requirement for identical player statistics against the previous engine". "I don't want the new match reports displaying inconsistent goal totals."
+> 7. **The limits of the rating system: accepted.** "I'd rather keep those honest limitations than introduce arbitrary randomness purely to create more varied numbers." The Stage 2 interface must treat average rating as one piece of performance information alongside goals, assists and appearances.
+> 8. **Stage 2 approved to begin:** ratings and player of the match; shots, shots on target and assists; possession, chances worth and the pre-match expectation; both teams' ratings and relevant match events; form over the last five appearances; current-season statistics and the previous-season summary; reopening the manager's own earlier reports. Premium Dark, clear and compact, no clutter on mobile. The recorded assists are the authoritative statistical record; the matchday renderer is not to be changed in this stage, and any visible inconsistency is to be documented with a recommendation. Older saved games show no historical ratings or statistics.
+> 9. **Testing and checkpoint:** all existing regression checks kept, with tests for the two corrections; a playable preview and a checkpoint report; he will review the presentation on his Galaxy.
+> 10. **Production and branches unchanged:** live 1.7.0 untouched, `main` unchanged, the 1.8.0 candidate at `6baa8d0`, the training milestone at `37e642f`, milestone 3 on `milestone-3-ratings`; no merge to `main`, deployment or release tag without his explicit approval.
+>
+> Stage 2 is reported in `RATINGS-STAGE-2.md`.
+
 28 November 2026. **Work has stopped here for your review. No new screen has been built, and nothing in this stage is approved until you say so.** Branch `milestone-3-ratings`, build label `1.8.0-ratings1`. Live 1.7.0, `main`, the 1.8.0 candidate at `6baa8d0` and the completed training milestone are all untouched.
 
 ## The outcome
