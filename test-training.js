@@ -13,7 +13,10 @@
 //   8. Saves stay at format 4 and go both ways with the 1.8.0 and 1.7.1 engines, the choices intact on the way back.
 //   9. The quick balance bench (tools/training-balance.js) meets its targets.
 const path = require('path'), cp = require('child_process');
-const fresh = f => { delete require.cache[require.resolve(f)]; return require(f); };
+// This suite compares the engine with engines from before the extra-time goal correction (CFG.FIXES.ET_GOALS_ONCE, 29 November 2026),
+// so it loads the engine with that correction switched off. test-extra-time-goals.js proves that switching it on changes one counter,
+// a player's season goals, by exactly the goals that were counted twice, and nothing else.
+const fresh = f => { delete require.cache[require.resolve(f)]; const X = require(f); if (X.CFG && X.CFG.FIXES) X.CFG.FIXES.ET_GOALS_ONCE = false; return X; };
 const E180 = require('./legacy/engine.v180.js'), E171 = require('./legacy/engine.v171.js');
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };
 const sig = m => [m.home.id, m.away.id, m.gH, m.gA, m.extra, m.att, m.xgH, m.xgA, m.poss, m.scorers.map(s => s.side + s.p.id + '@' + s.min + (s.et? 'e' : '')).join(','), m.cards.map(c => c.side + c.p.id + c.type + c.min).join(','), m.injuries.map(p => p.id + ':' + p.injury).join(',')].join('|');

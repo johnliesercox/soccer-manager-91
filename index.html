@@ -603,6 +603,14 @@ const CFG = {
     COACH: [0.6, 1, 1.3, 1.6],             // the pace by the coach's grade
     AGE: [[23, 1.2], [29, 1], [99, 0.8]],  // the pace by age: 23 and under, 24 to 29, 30 and over
     PACE: { light: 0.75, normal: 1, hard: 1.25 } },   // the pace by training intensity
+  // ---- Corrections to the old game, each behind its own switch so that the older rules can still be reproduced exactly. ----
+  // ET_GOALS_ONCE (29 November 2026, approved by John as a deliberate exception to "identical to the engine before"): from 1.5.0 a
+  // goal scored in extra time of a tie settled in one match (the two domestic cups and a European final) was added TWICE to the
+  // scorer's season goals: creditExtraTime added it, and playMatch then added one for every scorer again. With the switch on it is
+  // added once. Nothing reads a player's season goals to decide anything (it is shown on his page and in the top scorers list), so
+  // no result, scorer, minute, table or cup changes: only that counter. A game already under way keeps what it had counted; the
+  // counter is right from the next match and starts from nought each season as it always did. Both rules switches turn it off.
+  FIXES: { ET_GOALS_ONCE: true },
   // ---- Match statistics, ratings and player records (milestone 3, stage 1). A RECORD ONLY. ----
   // After the week's matches are settled the engine writes down, once, for every match: what each side's play was worth before
   // luck; shots and shots on target; who made each goal; a rating from 1 to 10 for every player who started; the player of the
@@ -610,8 +618,9 @@ const CFG = {
   // Nothing reads any of it to decide anything (not morale, value, wages, transfers, selection or the computer managers), and it
   // never draws from the game's own run of luck: shots and assists come from a separate source seeded by the match itself. So a
   // game plays exactly as it did, result for result. on:false writes nothing at all.
-  // The figures below are the ones put to John at the stage 1 checkpoint with their measurements (RATINGS-STAGE-1.md and
-  // tools/records-balance.js). They are proposed, not yet approved.
+  // The figures below are the ones John approved on 29 November 2026 with their measurements (RATINGS-STAGE-1.md and
+  // tools/records-balance.js): the rating rule, the middle setting between the play and the result, an assist at 0.70 beside a
+  // goal's 0.75, and the rules for shots, shots on target and assists. Do not change them without bringing him measured results.
   //
   // What is what. The rating's team figures (chances made and held against what was expected, goals against chances faced, the
   // result against what was expected) are the simulation's own: they are what the match was decided by. Goals, cards and who
@@ -919,7 +928,7 @@ function playMatch(state, home, away, opts={}){
     const chance = CFG.INJURY_BASE*(x.p.fitness<70?2:1)*CFG.PHYSIO_INJ_CHANCE[physio];
     if (rand()<chance){ x.p.injury = Math.max(1, Math.round((1+Math.floor(Math.pow(rand(),2)*9))*CFG.PHYSIO_INJ_LEN[physio])); injuries.push(x.p); }
   }
-  for (const s of scorers) s.p.goals++;
+  for (const s of scorers) if (!(s.et && CFG.FIXES.ET_GOALS_ONCE)) s.p.goals++;   // an extra-time goal was already added to his season by creditExtraTime: see CFG.FIXES
   // cards and suspensions
   const cards = [], bans = [];
   const C = CFG.CARD;
@@ -2581,8 +2590,8 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   contractAsk, offerContract, releasePlayer, freeAgentsList, signFreeAgent, playerStatus, moraleWord, moraleFactor, available, wantsYears, letGo,
   reservesOf, upgradeAcademy, promoteReserve, releaseReserve,
   clubRecords, topClubScorers, careerOf, careerScore, careerSummary, SCORE, MODES };
-if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; }   // a test switch for the comparison tools: the rules of 1.7.1
-if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
+if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.FIXES.ET_GOALS_ONCE = false; }   // a test switch for the comparison tools: the rules of 1.7.1
+if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.FIXES.ET_GOALS_ONCE = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
 if (typeof module!=='undefined') module.exports = Engine;
 
 </script>
