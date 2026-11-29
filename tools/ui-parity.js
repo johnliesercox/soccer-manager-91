@@ -32,10 +32,12 @@ if (process.argv[2] === '--compare'){
   const allow = new Set((process.argv[5] || '').split('|').filter(Boolean));   // words the second build may add (the wordmark)
   const meant = new Set((process.argv[6] || '').split(',').filter(Boolean)); let asMeant = 0;
   const grown = new Set((process.argv[7] || '').split(',').filter(Boolean)); let asGrown = 0;
+  const redrawn = new Set((process.argv[9] || '').split(',').filter(Boolean)); let asRedrawn = 0;   // stops whose screen was laid out afresh on purpose (the full-time screen, the week summary and the match report, 29 November 2026): not compared here, and counted. Their own suite holds every figure on them to the engine's record, and the layout and keyboard audits walk them
   const fresh = new Set((process.argv[8] || '').split(',').filter(Boolean)); let asFresh = 0;   // stops that are a screen only the second build has (on the first the step does nothing and the stop shows whatever was there): not compared here, and counted, so that none goes unnoticed. Those screens are tested by their own suite and by the layout and keyboard audits   // stops where the second build's wording was changed on purpose (a line added to What's new): they must still offer the same controls
   const bag = t => { const m = {}; for (let w of t.split(' ')){ w = w.replace(/^[.,;:]+|[.,;:]+$/g, ''); if (w) m[w] = (m[w] || 0) + 1; } return m; };   // a full stop or comma that now sits outside a bold figure is not a change of wording
   for (const v of Object.keys(A.views)){ const a = A.views[v], b = B.views[v]; const was = bad; if (!b){ console.log('FAIL', v, 'is missing from the second record'); bad++; continue; }
     for (const stop of Object.keys(a.stops)){ const x = a.stops[stop], y = b.stops[stop]; stops++; if (!y){ console.log('FAIL', v, stop, 'missing'); bad++; continue; }
+      if (redrawn.has(stop)){ asRedrawn++; console.log('redrawn', v, stop + ': laid out afresh on purpose; not compared here'); continue; }
       if (fresh.has(stop)){ asFresh++; console.log('new screen', v, stop + ': only the second build has it; not compared'); continue; }
       const wa = bag(x.words), wb = bag(y.words); const lost = [], added = [];
       for (const w of Object.keys(wa)) if ((wb[w] || 0) < wa[w]) lost.push(w); for (const w of Object.keys(wb)) if ((wa[w] || 0) < wb[w] && !allow.has(w)) added.push(w);
@@ -56,7 +58,7 @@ if (process.argv[2] === '--compare'){
     if (JSON.stringify(a.skipped) !== JSON.stringify(b.skipped)){ bad++; console.log('FAIL', v, 'the two runs skipped different steps:', JSON.stringify(a.skipped), JSON.stringify(b.skipped)); }
     if (bad === was) console.log('ok  ', v + ':', Object.keys(a.stops).length, 'stops say the same and offer the same controls' + (recordsOnly? '' : '; the saved games after the journeys are the same (' + Object.keys(a.state).map(j => j + ' ' + a.state[j]).join(', ') + ')'));
   }
-  console.log(bad? bad + ' differences' : 'no differences in ' + stops + ' stops' + (asMeant? ', apart from the ' + asMeant + ' changed on purpose' : '') + (asGrown? ', apart from the ' + asGrown + ' added to on purpose (nothing lost at any of them)' : '') + (asFresh? ', and ' + asFresh + ' new screens not compared' : '')); process.exit(bad? 1 : 0);
+  console.log(bad? bad + ' differences' : 'no differences in ' + stops + ' stops' + (asMeant? ', apart from the ' + asMeant + ' changed on purpose' : '') + (asGrown? ', apart from the ' + asGrown + ' added to on purpose (nothing lost at any of them)' : '') + (asFresh? ', and ' + asFresh + ' new screens not compared' : '') + (asRedrawn? ', and ' + asRedrawn + ' screens laid out afresh on purpose and not compared' : '')); process.exit(bad? 1 : 0);
 }
 const { chromium } = require('playwright'); const http = require('http');
 const sleep = ms => new Promise(r => setTimeout(r, ms));

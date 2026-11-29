@@ -2,7 +2,46 @@
 
 ## Checkpoint report
 
-29 November 2026. **Work has stopped here for your review on your Galaxy. Stage 3 (scouting) is not started.** Branch `milestone-3-ratings`, build label `1.8.0-ratings2`. Live 1.7.0, `main`, the 1.8.0 candidate at `6baa8d0` and the training milestone at `37e642f` are all untouched. Nothing is merged, deployed or tagged.
+29 November 2026. **Work has stopped here for your review on your Galaxy. Stage 3 (scouting) is not started.** Branch `milestone-3-ratings`, build label `1.8.0-ratings3`. Live 1.7.0, `main`, the 1.8.0 candidate at `6baa8d0` and the training milestone at `37e642f` are all untouched. Nothing is merged, deployed or tagged.
+
+## Update, 29 November, afternoon: the three after-match screens laid out to your screenshots
+
+You asked for three adjustments before your full review, and we agreed the scope first. **They are done, in build `1.8.0-ratings3`, and the rest of this report has been brought up to date.**
+
+1. **Full time** (the first screen after a match) now carries a score header in the manner of your first screenshot: the score large in the middle with the two clubs either side, "Full time" or "After extra time" under it, the half-time score, each side's scorers under its own name with their minutes together ("N. McCarthy (10', 30', 71')"), then who made the goals, who was booked, who was sent off, and the attendance. Your own club's name is in amber.
+2. **The week summary** (the second screen) has one result line, then possession as a ring and shots, shots on target and chances worth as bars, the player of the match, and the Match report button. The condensed lines of figures are gone.
+3. **The match report** has the same score header in place of the minute-by-minute list, the same ring and bars for the match in figures (with Expected as a fourth bar), and the two elevens side by side, home on the left.
+
+**What you decided, and how it was applied.**
+
+* **Only figures the game already stores. No engine change.** The engine file is byte for byte the one the Stage 2 checks were run on. The half-time score is the goals timed at 45 minutes or before, which the match already records. Saves, fouls, corners, aerial duels and distance are not shown, because the game does not have them.
+* **The full-time screen only.** It belongs to the matchday code. I changed that one screen's layout and nothing else there: the match pictures, commentary and highlights are untouched, and their picture references still match pixel for pixel.
+* **Side by side elevens.** On a phone each player shows position, name and rating, with goal, assist, booked and the like in small type under the name. On a wide screen there is room for each player's shots as well. Tapping a player still opens his page.
+* **Dark theme throughout.** Home is amber and away is sky blue in the ring and bars, with the two clubs named above them, so colour is never the only guide.
+
+**Three things to know.**
+
+* **No club crests and no venue.** The game has only original art and no ground names, so the header has neither.
+* **The match report has no attendance.** It is shown at full time, but the stored report does not keep it, and keeping it would be an engine change.
+* **Under both rules switches the three screens are exactly as they were**, since the header and the bars are part of the match record, which those switches turn off.
+
+**Checked again in full on this build.** The one thing not run again is the balance benches (section 9), which read only the engine file; that file has not changed by a byte since they were run.
+
+| What was checked | Result |
+|---|---|
+| **All 33 test suites** | All pass. The report screens' suite now has 77 checks and holds the score header, the ring and bars and both elevens to the engine's record on all three screens. Two checks in the tactics screens' suite read the old sentence of figures on the week summary; they now read the ring and bars, and still read the sentence when the record is off. |
+| **The match pictures** | 198 frames, 61,248 player pictures and 1,717 ground tiles pixel for pixel; 36 recorded matches the same in every event and position; every box on the match screen where it was. |
+| **Every screen against the Stage 2 build**, 195 stops at two sizes | 364 of 390 identical in every word and control. The other 26 are the three screens laid out afresh (13 stops at two sizes). The saved games after all three journeys are identical. |
+| **Under `?rules=1.8` against the frozen candidate** | As in section 9: the full-time screen and the week summary are word for word the candidate's. |
+| **Keyboard** | Every control at every stop is reached by Tab, has a name and shows a focus ring, the 22 players on the report included. |
+| **Layout at five sizes**, 360 pixels to 1920 | Nothing wider than the screen, off it, cut short or too small. |
+| **Saved games, both directions**, now against the Stage 2 build as well | All twelve runs pass. Format 4. |
+| **Long play, hair, speed on a slowed phone, the records and failed saves in a real browser** | All pass. |
+| **The three screens at 360 and 384 pixels**, a quiet match and a busy one | Nothing wider than the screen. |
+
+**One thing I caught and corrected on the way.** In my first build the bars carried an attribute name that the game keeps for buttons. Nothing was wrong on screen, but the screen comparison rightly listed the bars as controls. I renamed it and ran everything again from the start; the results above are from that second run.
+
+---
 
 ## The outcome
 
@@ -25,16 +64,17 @@
 
 ## 1. What you will see
 
-The pictures sent with this report are of a real game (Millwall, twelve weeks in) at 360 and 384 pixels wide.
+The pictures sent with this report are of a real game (Millwall) at 360 and 384 pixels wide.
 
-**After a match.** The result screen gains two lines and one button under the figures it already had: both sides' shots and shots on target, the player of the match with his rating, and **Match report**. Nothing else on that screen has moved.
+**Full time.** The first screen after a match: the verdict (Win, Draw, Defeat), then the score header described in the update above, then Continue.
+
+**The week summary.** The second screen: one result line; possession as a ring; shots, shots on target and chances worth as bars, each bar as long as its side's share and the larger figure in bold; the player of the match with his rating; and **Match report**. Below it, the division's other results as before.
 
 **The match report.** One screen:
 
-* the competition and week, the score (with "after extra time" or who won on penalties), and the player of the match;
-* the goals and cards in order of minute, each goal with who made it or nothing if it had no assist;
-* **the match in figures**, home side on the left: possession, shots, on target, chances worth, and Expected (what each side's play was worth before the match, before the day's luck);
-* **both elevens, your own first**, in order of goalkeeper, defence, midfield, attack: position played, name, shots, on target, rating. Under a name, in small type, only what applies: goal, 2 goals, assist, booked, sent off, out of position, second position. The player of the match is marked. Tapping a player opens his page;
+* the competition and week, and the score header: the score, full time or after extra time or who won on penalties, the half-time score, each side's scorers with their minutes, who made the goals, the cards, and the player of the match;
+* **the match in figures**, home side on the left: possession as a ring, then bars for shots, on target, chances worth, and Expected (what each side's play was worth before the match, before the day's luck);
+* **both elevens side by side**, home on the left, in order of goalkeeper, defence, midfield, attack: position played, name, rating. Under a name, in small type, only what applies: player of the match, goal, 2 goals, assist, booked, sent off, out of position, second position. Tapping a player opens his page;
 * a short note saying what the ratings are made from, that skill is not in them, and that shots and assists are generated statistics.
 
 **Fixtures.** Every match you have played this season that has a report opens it with a tap. The screen says so in one line. Matches without a report (in an older saved game) stay as plain rows.
@@ -158,7 +198,7 @@ An exported file is the same size as a save: about 110 thousand characters early
 
 1. **Season statistics is reached from the foot of the Squad screen.** It is one button and the squad table is above it. If you would rather have it somewhere else (the Home screen's row of four, or the Table screen), it is a small move.
 2. **Hot-seat managers open their reports from their own Fixtures**, not from the shared results screen that all the managers look at together after a week. That screen can hold up to eight managers' results and I did not want to add a button to each line without asking.
-3. **The report lists your own eleven first**, even when you were away; the figures table keeps the home side on the left, as the score does.
+3. **The report puts the home side on the left throughout**, as the score does, and picks out your own club's name in amber. (Before the update it listed your own eleven first.)
 
 ## 9. Proof that the simulation and the approved balance are unchanged
 
@@ -204,6 +244,7 @@ Everything below was run on the build you are being sent. The game's own files (
 * **Branch** `milestone-3-ratings`. Pushed. Not merged, not deployed, not tagged.
 * **The game:** `soccer-manager-91.html` opens from disk. Play a match, then **Match report**; Home, **Fixtures**, tap a played match; Squad, a player; Squad, **Season statistics**; Home, **Saves** for export and import.
 * **The three commits:** the extra-time correction (`84956ef`); the failed-save safeguard (`60512a2`); the screens (`b277e3c`).
+* **The update of 29 November, afternoon** (the three after-match screens laid out to your screenshots) is the commit after those, on the same branch.
 * **Unmoved, checked on GitHub after the push:** `main` and tag `v1.7.0` at `cde3c8f`; `milestone-1-tactics` and `release-1.8.0-rc1` at `6baa8d0`; `milestone-2-training` at `37e642f`.
 * **To run:** `python3 build.py`, then `node test-extra-time-goals.js`, `node test-save-safeguard.js`, `node test-match-reports-ui.js`; `node tools/save-failure-probe.js . pictures` and `node tools/report-shots.js . pictures` need Playwright.
 * **Kept for the proof:** `legacy/engine.ratings1.js`, the engine exactly as it stood when you approved Stage 1.

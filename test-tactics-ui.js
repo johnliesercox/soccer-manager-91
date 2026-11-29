@@ -62,9 +62,16 @@ const tac = (k, v) => `[data-a="tactic"][data-k="${k}"][data-v="${v}"]`;
     await H.preseason(); await H.click('[data-a="play"]', 150); await H.throughMatchday('instant');
     const m = S.results.userMatch; const us = m.home.id === u.id; const mine = us? m.tH : m.tA;
     ok(mine.m === 1 && mine.p === -1 && mine.r === 1 && mine.s === 0, 'the match was played to the plan set on the screen');
+    // Since 29 November 2026 (milestone 3, the after-match screens laid out afresh) the week summary shows these figures as a ring and
+    // bars when the match record is on, and as the sentence it always was when it is off. The figures and the words are the same.
     const figs = (H.d.querySelector('.figs') || {}).textContent || ''; const ph = Math.round(100*m.poss), f = x => (Math.round(10*x)/10).toFixed(1);
-    ok(figs.includes(`${m.home.short} ${ph}%`) && figs.includes(`${m.away.short} ${100 - ph}%`) && figs.includes(`${m.home.short} ${f(m.xgH)} goals`) && figs.includes(`${m.away.short} ${f(m.xgA)}`), 'after the match: each side\'s share of the ball and what its chances were worth, as the match record has them (' + figs.slice(0, 96) + ')');
-    ok(/^Possession: /.test(figs) && /Estimates from the match simulation, not counted from individual passes and shots/.test(figs) && !/xG|expected goals/i.test(figs), 'it says Possession, and that the figures are the simulation\'s estimates, in plain words');
+    const ring = H.d.querySelector('#main .ring'), bar = H.d.querySelector('#main .sb[data-k="xg"]'), txt = e => (e? e.textContent : '').replace(/\s+/g, ' ').trim();
+    if (ring){ const key = [txt(H.d.querySelector('#main .sb-key .h')), txt(H.d.querySelector('#main .sb-key .a'))], pv = Array.from(ring.querySelectorAll('b')).map(txt), xv = bar? Array.from(bar.querySelectorAll('.sb-n b')).map(txt) : [];
+      ok(key[0] === m.home.short && key[1] === m.away.short && pv[0] === ph + '%' && pv[1] === (100 - ph) + '%' && xv[0] === f(m.xgH) && xv[1] === f(m.xgA), 'after the match: each side\'s share of the ball and what its chances were worth, as the match record has them (' + key.join(' / ') + ' ' + pv.join(' / ') + ' ' + xv.join(' / ') + ')');
+      ok(txt(H.d.querySelector('#main .sb-l')) === 'Possession' && txt(bar.querySelector('.sb-n span')) === 'Chances worth' && /Estimates from the match simulation, not counted from individual passes and shots/.test(figs) && !/xG|expected goals/i.test(H.text()), 'it says Possession and Chances worth, and that the figures are the simulation\'s estimates, in plain words'); }
+    else {
+      ok(figs.includes(`${m.home.short} ${ph}%`) && figs.includes(`${m.away.short} ${100 - ph}%`) && figs.includes(`${m.home.short} ${f(m.xgH)} goals`) && figs.includes(`${m.away.short} ${f(m.xgA)}`), 'after the match: each side\'s share of the ball and what its chances were worth, as the match record has them (' + figs.slice(0, 96) + ')');
+      ok(/^Possession: /.test(figs) && /Estimates from the match simulation, not counted from individual passes and shots/.test(figs) && !/xG|expected goals/i.test(figs), 'it says Possession, and that the figures are the simulation\'s estimates, in plain words'); }
     const kept = st.userResults[st.week - 1]; ok(kept && kept.poss === (us? ph : 100 - ph) && kept.plan.m === 1, 'the manager\'s result keeps them');
     if (H.has('[data-a="continue-week"]')) await H.click('[data-a="continue-week"]', 60);
     // the way back to the easy default

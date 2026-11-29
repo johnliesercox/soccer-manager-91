@@ -37,7 +37,51 @@ td .formline{justify-content:flex-start;margin-top:3px}
 .rscore{font-size:17px;margin:4px 0 8px}.rscore b{padding:0 6px;white-space:nowrap}.potmline{margin:0 0 8px}
 table.evs td.min{width:2.6em;white-space:nowrap}table.evs .gl{color:var(--orange)}
 table.figs3{table-layout:fixed}table.figs3 td.n,table.figs3 th.n{text-align:center;width:26%}table.figs3 td.lab{text-align:center}
-table.rtab td.n,table.rtab th.n{width:2.3em;padding-left:6px}table.rtab th.n:last-child,table.rtab td.n:last-child{width:3.6em}
+/* the score header of a finished match (full time, the match report): the score between the two clubs, each side's scorers under its own name */
+.shd{margin:0 0 10px}
+.shd-c{text-align:center;color:var(--grey);font-size:13px;margin:0 0 8px}
+.shd-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.shd-top .t{font-size:17px;line-height:1.15;overflow-wrap:anywhere}
+.shd-top .t.h{text-align:right}.shd-top .t.us{color:var(--orange)}
+.shd-top .sc{display:flex;align-items:center;gap:10px;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.shd-top .sc i{width:2px;align-self:stretch;background:var(--orange);font-size:0;overflow:hidden}   /* the line between the two figures; it holds a dash for anything that reads the page as text */
+.shd-ft{text-align:center;font-size:13px;color:var(--orange);margin:6px 0 8px}
+.shd-r{display:grid;grid-template-columns:minmax(0,1fr) 5.2em minmax(0,1fr);gap:8px;align-items:start;padding:7px 0;border-top:1px solid var(--deep);font-size:13px;line-height:1.3}
+.shd-r .h{text-align:right}
+.shd-r .c{text-align:center;color:var(--grey);font-size:12px}
+.shd-i{display:block;overflow-wrap:anywhere}
+.shd-m{text-align:center;color:var(--grey);font-size:13px;padding-top:7px;border-top:1px solid var(--deep)}
+.shd-m .potm{display:block;color:var(--white)}
+.shd-x{margin:0 0 6px;text-align:center}
+/* the match in a ring and bars: possession as a ring, the other figures as two bars growing outward from the middle, each as long as its side's share */
+.sb-key{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:0 0 8px}
+.sb-key span{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.sb-key i{width:10px;height:10px;flex:none;background:var(--orange)}.sb-key .a i{background:var(--white)}
+.ring{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin:2px 0 12px}
+.ring b{font-size:20px;font-variant-numeric:tabular-nums}.ring .h{text-align:right}
+.ring svg{width:92px;height:92px;display:block}
+.ring circle{fill:none;stroke-width:15}.ring .rh{stroke:var(--orange)}.ring .ra{stroke:var(--white)}
+.sb-l{text-align:center;font-size:13px;color:var(--grey);margin:0 0 2px}
+.sb{margin:0 0 12px}
+.sb-n{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:8px}
+.sb-n b{font-size:16px;font-weight:400;font-variant-numeric:tabular-nums}.sb-n b.top{font-weight:700}.sb-n b:last-child{text-align:right}
+.sb-n span{font-size:13px;color:var(--grey);text-align:center}
+.sb-t{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+.sb-t i{display:flex;height:7px;background:var(--deep)}.sb-t i.h{justify-content:flex-end}
+.sb-t u{display:block;height:100%;background:var(--orange)}.sb-t .a u{background:var(--white)}
+/* the two elevens side by side, home on the left: position, name, rating; a player's shots only where there is room */
+.xig-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:12px;color:var(--orange);margin:0 0 6px}
+.xig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.xi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;min-height:44px;padding:5px 6px;margin:0;background:var(--deep);color:inherit;border:0;font:inherit;font-size:13px;text-align:left;line-height:1.2;cursor:pointer}
+div.xi{cursor:default}.xi.none{background:none}
+.xi .ps{font-size:11px;min-width:2.4em}
+.xi .nm{min-width:0;overflow-wrap:anywhere}
+.xi small{display:block;font-size:11px;font-weight:400;opacity:.85}
+.xi small.wide{display:none}
+.xi.potm{box-shadow:inset 0 0 0 2px var(--orange)}
+.xi:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+@media (min-width:900px){.xi small.wide{display:block}}
+.wk-st{margin:10px 0 4px}
 .savewarn{background:var(--orange);color:var(--black);padding:10px 12px;margin:0 0 12px;line-height:1.35}
 .savewarn .sw-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .savewarn .sw-b .b{width:auto}
@@ -226,6 +270,31 @@ body.pd .rscore{font-size:19px;font-weight:700;color:var(--tx);margin:2px 0 10px
 body.pd .potmline{color:var(--tx);font-size:14.5px}body.pd table.evs .gl{color:var(--amber);font-weight:700}
 body.pd table.figs3 td.lab{color:var(--tx2);font-size:13.5px}body.pd table.figs3 td.n b{font-size:16px}
 body.pd .pill.potm{border-color:var(--amber);color:var(--amber)}
+body.pd .shd{padding:14px 12px 10px}
+body.pd .shd-c{color:var(--tx2)}
+body.pd .shd-top .t{font-size:17px;font-weight:700;color:var(--tx)}body.pd .shd-top .t.us{color:var(--amber)}
+body.pd .shd-top .sc{font-size:42px;font-weight:800;color:var(--tx)}body.pd .shd-top .sc i{background:var(--amber)}
+body.pd .shd-ft{color:var(--amber);font-weight:700;font-size:12.5px;letter-spacing:.6px}
+body.pd .shd-r{border-top-color:var(--line2);font-size:13.5px;color:var(--tx)}
+body.pd .shd-r .c{color:var(--mut);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding-top:1px}
+body.pd .shd-i b{font-weight:700}
+body.pd .shd-m{border-top-color:var(--line2);color:var(--tx2)}body.pd .shd-m .potm{color:var(--tx)}
+body.pd .shd-x{color:var(--tx2);font-size:14.5px}body.pd .shd-x.hot{color:var(--warn)}
+body.pd .sb-key{font-weight:700;color:var(--tx)}
+body.pd .sb-key i{border-radius:2px;background:var(--amber)}body.pd .sb-key .a i{background:var(--sky)}
+body.pd .ring b{font-size:22px;font-weight:800;color:var(--tx)}
+body.pd .ring .rh{stroke:var(--amber)}body.pd .ring .ra{stroke:var(--sky)}
+body.pd .sb-l,body.pd .sb-n span{color:var(--tx2);font-size:13.5px}
+body.pd .sb-n b{font-size:16px;font-weight:500;color:var(--tx)}body.pd .sb-n b.top{font-weight:800}
+body.pd .sb-t i{background:var(--panel2);border-radius:999px;overflow:hidden}
+body.pd .sb-t u{background:var(--amber)}body.pd .sb-t .a u{background:var(--sky)}
+body.pd .xig-h{color:var(--sky);font-weight:700;text-transform:uppercase;letter-spacing:.9px;font-size:11px}
+body.pd .xi{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--tx);font-weight:600;font-size:13.5px}
+body.pd button.xi:hover{background:#1E4059}body.pd button.xi:active{background:#24506F}
+body.pd .xi .ps{color:var(--tx2);font-weight:700}
+body.pd .xi small{color:var(--mut);opacity:1}
+body.pd .xi.potm{box-shadow:none;border-color:var(--amber)}body.pd .xi.none{background:none;border:0}
+body.pd .xi:focus-visible{outline:2px solid var(--amber);outline-offset:2px;position:relative;z-index:1}
 body.pd p.recnote{margin:8px 2px 0!important}
 body.pd .savewarn{background:var(--amber);color:var(--ink);border-radius:10px;font-size:14px;font-weight:600;margin:0 0 12px!important;padding:10px 12px}
 body.pd .savewarn .sw-b .b{min-height:44px;background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -496,7 +565,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-ratings2';   // a development build: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-ratings3';   // a development build: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -1223,32 +1292,26 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     const st = S.state, u = user(), q = S.rep || {}; const V = reportView(q.w, q.e);
     const back = `<button class="b quiet" data-a="repback">Back</button>`;
     if (!V) return { main: cards(`<h1>Match report</h1><p class="dim">No report was recorded for this match.</p>`), action: back };
-    const { R, H, A } = V, f1 = x => (Math.round(10*x)/10).toFixed(1), club = side => side==='H' || side===0? H : A;
-    const ex = V.extra==='aet'? ' <span class="dim">after extra time</span>' : V.extra? ` <span class="dim">${esc((V.extra==='pens-H'? H : A).short)} won on penalties</span>` : '';
+    const { R, H, A } = V, club = side => side==='H' || side===0? H : A;
     const best = V.rows.find(x=>x.id===R.motm);
-    const ev = R.sc.map((k,i)=>({ min: k[2], goal: true, html: `<b>${repName(k[1])}</b> <span class="dim">(${esc(club(k[0]).short)})</span>${R.as[i]? ` <span class="dim">made by</span> ${repName(R.as[i])}` : ''}` }))
-      .concat(R.cd.map(c=>({ min: c[2], goal: false, html: `<span class="dim">${c[3]? 'sent off' : 'booked'}:</span> ${repName(c[1])} <span class="dim">(${esc(club(c[0]).short)})</span>` }))).sort((a,b)=>a.min-b.min || (b.goal?1:0)-(a.goal?1:0));
-    const events = ev.length? `<table class="tight evs">${ev.map(e=>`<tr><td class="n min">${e.min}'</td><td class="wrap">${e.goal? '<span class="gl">Goal</span> ' : ''}${e.html}</td></tr>`).join('')}</table>` : '<p class="dim">No goals and no cards.</p>';
-    const fig = (label, a, b) => `<tr><td class="n"><b>${a}</b></td><td class="lab">${label}</td><td class="n"><b>${b}</b></td></tr>`;
-    const figures = `<table class="tight figs3"><tr><th class="n">${esc(H.short)}</th><th></th><th class="n">${esc(A.short)}</th></tr>
-      ${V.poss? fig('Possession', V.poss[0]+'%', V.poss[1]+'%') : ''}${fig('Shots', R.sh[0], R.sh[1])}${fig('On target', R.so[0], R.so[1])}
-      ${V.xg? fig('Chances worth', f1(V.xg[0]), f1(V.xg[1])) : ''}${fig('Expected', f1(R.mu[0]), f1(R.mu[1]))}</table>
-      <p class="dim note">Chances worth and Expected are in goals. Expected is what each side's play was worth before the match, before the day's luck${V.extra? '. All the figures but shots are for the ninety minutes' : ''}.</p>`;
+    const head = scoreHead({ H, A, goals: V.goals, us: V.us, sc: R.sc, as: R.as, cd: R.cd, top: `${esc(V.comp)}, week ${V.w}`, state: ftWords(V.extra, H, A),
+      foot: [best? `<span class="potm">Player of the match: <b>${repName(best.id)}</b> <span class="dim">(${esc(club(best.side).short)})</span> ${rtSpan(best.rating)}</span>` : ''] });
     const goalsOf = id => R.sc.filter(k=>k[1]===id).length, madeOf = id => R.as.filter(a=>a===id).length, cardsOf = id => R.cd.filter(c=>c[1]===id);
     const lineOrder = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
-    const table = side => { const rows = V.rows.filter(x=>x.side===side).map((x,i)=>[x,i]).sort((a,b)=>lineOrder[a[0].slot]-lineOrder[b[0].slot] || a[1]-b[1]).map(([x])=>{ const p = st.players[x.id], g = goalsOf(x.id), a = madeOf(x.id), cs = cardsOf(x.id);
-        const tags = [g? (g>1? g+' goals' : 'goal') : '', a? (a>1? a+' assists' : 'assist') : '', cs.some(c=>c[3])? 'sent off' : cs.length? 'booked' : '', p && p.pos!==x.slot? (p.pos2===x.slot? 'second position' : 'out of position') : ''].filter(Boolean).join(', ');
-        const star = x.id===R.motm? ' <span class="pill potm">player of the match</span>' : '';
-        return `<tr class="${p && p.club>=0? 'tap' : ''}"${p && p.club>=0? ` data-a="player" data-id="${x.id}"` : ''}><td class="ps">${x.slot}</td><td class="wrap">${repName(x.id)}${star}${tags? `<br><span class="dim" style="font-size:12px">${tags}</span>` : ''}</td><td class="n">${x.shots}</td><td class="n">${x.onTarget}</td><td class="n">${rtSpan(x.rating)}</td></tr>`; }).join('');
-      return `<section class="card"><h2>${esc(club(side).name)}</h2><table class="tight rtab"><tr><th>Pos</th><th>Player</th><th class="n" title="Shots">Sh</th><th class="n" title="Shots on target">OT</th><th class="n">Rating</th></tr>${rows}</table></section>`; };
-    const first = V.us===0? 'H' : 'A', second = V.us===0? 'A' : 'H';
-    return { main: `<h1 class="pg">Match report</h1><section class="card rep"><p class="dim ttl">${esc(V.comp)}, week ${V.w}</p>
-        <p class="rscore"><span>${esc(H.name)}</span> <b>${V.goals[0]} - ${V.goals[1]}</b> <span>${esc(A.name)}</span>${ex}</p>
-        ${best? `<p class="potmline">Player of the match: <b>${repName(best.id)}</b> <span class="dim">(${esc(club(best.side).short)})</span> ${rtSpan(best.rating)}</p>` : ''}
-        ${events}</section>
-      <section class="card"><h2>The match in figures</h2>${figures}</section>
-      ${table(first)}${table(second)}
-      <p class="dim note">Ratings run from 1 to 10 and are worked out from the match's own figures: how each side's chances compared with what was expected, the goals kept out, the result against what was expected, and each player's goals, assists, cards and condition. A player's skill is not in them. ${REC_NOTE} Sh is shots, OT shots on target.</p>`,
+    // the two elevens side by side, home on the left, each in order of goalkeeper, defence, midfield, attack. A row is a pair: the home
+    // side's player and the away side's, so the two columns stay level whatever is written under a name
+    const eleven = side => V.rows.filter(x=>x.side===side).map((x,i)=>[x,i]).sort((a,b)=>lineOrder[a[0].slot]-lineOrder[b[0].slot] || a[1]-b[1]).map(([x])=>x);
+    const cell = x => { if (!x) return '<div class="xi none"></div>'; const p = st.players[x.id], g = goalsOf(x.id), a = madeOf(x.id), cs = cardsOf(x.id), star = x.id===R.motm;
+      const tags = [star? 'player of the match' : '', g? (g>1? g+' goals' : 'goal') : '', a? (a>1? a+' assists' : 'assist') : '', cs.some(c=>c[3])? 'sent off' : cs.length? 'booked' : '', p && p.pos!==x.slot? (p.pos2===x.slot? 'second position' : 'out of position') : ''].filter(Boolean).join(', ');
+      const inner = `<span class="ps">${x.slot}</span><span class="nm">${repShort(x.id)}${tags? `<small>${tags}</small>` : ''}<small class="wide">${x.shots} ${x.shots===1? 'shot' : 'shots'}, ${x.onTarget} on target</small></span>${rtSpan(x.rating)}`;
+      const data = `data-id="${x.id}" data-s="${x.side}" data-slot="${x.slot}" data-rt="${x.rating}" data-sh="${x.shots}" data-so="${x.onTarget}"`, cls = `xi${star? ' potm' : ''}`;
+      return p && p.club>=0? `<button class="${cls}" data-a="player" ${data} aria-label="${x.slot} ${esc(p.name)}, rating ${rt1(x.rating)}${tags? ', '+tags : ''}">${inner}</button>` : `<div class="${cls}" ${data}>${inner}</div>`; };
+    const eh = eleven('H'), ea = eleven('A'); let grid = ''; for (let k = 0; k < Math.max(eh.length, ea.length); k++) grid += cell(eh[k]) + cell(ea[k]);
+    return { main: `<h1 class="pg">Match report</h1>${head}
+      <section class="card"><h2>The match in figures</h2>${statBars(V, ['sh', 'so', 'xg', 'mu'])}
+        <p class="dim note">Chances worth and Expected are in goals. Expected is what each side's play was worth before the match, before the day's luck${V.extra? '. All the figures but shots are for the ninety minutes' : ''}.</p></section>
+      <section class="card"><h2>Player ratings</h2><div class="xig-h"><span>${esc(H.name)}</span><span>${esc(A.name)}</span></div><div class="xig">${grid}</div></section>
+      <p class="dim note">Ratings run from 1 to 10 and are worked out from the match's own figures: how each side's chances compared with what was expected, the goals kept out, the result against what was expected, and each player's goals, assists, cards and condition. A player's skill is not in them. ${REC_NOTE} On a narrow screen a player's shots in the match are left out here; his season's are on his own page.</p>`,
       action: back };
   },
   stats(){
@@ -1298,10 +1361,13 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       const m = R.userMatch; const us = m.home.id===u.id;
       const res = m.gH===m.gA? 'Draw' : (m.gH>m.gA)===us? 'Win' : 'Defeat';
       const scorers = m.scorers.map(s=>`${esc(s.p.name)} ${s.min}'`+(s.side==='H'?'':' (a)')).join(', ');
-      mine = `<h1>${res}: ${esc(m.home.short)} ${m.gH} - ${m.gA} ${esc(m.away.short)}${m.extra? (m.extra.startsWith('pens')? ' (pens)':' (aet)'):''}</h1><p class="dim">${scorers||'No goals.'}${m.extra&&m.extra.startsWith('pens')? ' Won on penalties by '+(m.extra==='pens-H'?esc(m.home.short):esc(m.away.short))+'.':''}</p>${matchFigures(m)}${reportTeaser(R.week, false)}`;
+      const pens = m.extra&&m.extra.startsWith('pens')? 'Won on penalties by '+(m.extra==='pens-H'?esc(m.home.short):esc(m.away.short))+'.' : '';
+      const card = weekStats(R.week, false);   // with a report: the ring and bars, and the scorers are on the full-time screen and in the report
+      mine = `<h1>${res}: ${esc(m.home.short)} ${m.gH} - ${m.gA} ${esc(m.away.short)}${m.extra? (m.extra.startsWith('pens')? ' (pens)':' (aet)'):''}</h1>${card? (pens? `<p class="dim">${pens}</p>` : '') + card : `<p class="dim">${scorers||'No goals.'}${pens? ' '+pens : ''}</p>${matchFigures(m)}`}`;
     } else mine = `<h1>No match this week</h1>`;
     if (R.euroMatch){ const m = R.euroMatch; const us = m.home.id===u.id; const agg = m.agg? (us? `${m.agg.b}-${m.agg.a}` : `${m.agg.a}-${m.agg.b}`) : null; const through = m.winner!==undefined? m.winner===u.id : (m.euro.final? ((m.gH>m.gA||m.extra==='pens-H')===us) : null);
-      mine += `<h2>${euroComp(m.euro.comp).name}${m.euro.leg? ' '+(m.euro.leg===1?'first':'second')+' leg' : ' final'}: ${esc(m.home.short)} ${m.gH} - ${m.gA} ${esc(m.away.short)}${m.extra? (m.extra.startsWith('pens')? ' (pens)':' (aet)'):''}</h2><p class="dim">${m.scorers.map(s=>esc(s.p.name)+' '+s.min+"'").join(', ')||'No goals.'}${agg? ` Aggregate ${agg}.`:''}${through===true? ' <span class="hot">Through.</span>' : through===false? ' Out.' : ''}</p>${matchFigures(m)}${reportTeaser(R.week, true)}`; }
+      mine += `<h2>${euroComp(m.euro.comp).name}${m.euro.leg? ' '+(m.euro.leg===1?'first':'second')+' leg' : ' final'}: ${esc(m.home.short)} ${m.gH} - ${m.gA} ${esc(m.away.short)}${m.extra? (m.extra.startsWith('pens')? ' (pens)':' (aet)'):''}</h2>${(()=>{ const card = weekStats(R.week, true), tie = `${agg? `Aggregate ${agg}.`:''}${through===true? ' <span class="hot">Through.</span>' : through===false? ' Out.' : ''}`.trim();
+        return card? (tie? `<p class="dim">${tie}</p>` : '') + card : `<p class="dim">${m.scorers.map(s=>esc(s.p.name)+' '+s.min+"'").join(', ')||'No goals.'}${tie? ' '+tie : ''}</p>${matchFigures(m)}`; })()}`; }
     const others = R.results.filter(m=>m!==R.userMatch && (R.type==='cup' || m.home.div===u.div));
     const list = others.map(m=>`<div class="kv"><span class="wrap">${esc(m.home.short)} v ${esc(m.away.short)}</span><span>${m.gH}-${m.gA}${m.extra?'*':''}</span></div>`).join('');
     const label = R.type==='cup'? `${E.CFG.CUPS[R.cup].name} results` : `Division ${u.div} results`;
@@ -1734,11 +1800,53 @@ function reportView(w, euro){
   return { R, r, w, euro: !!euro, H, A, us, rows, goals, poss, xg, comp, extra: r.extra||null };
 }
 function repName(id){ const p = S.state.players[id]; return p? esc(p.name) : '<span class="dim">a player since gone</span>'; }
-// the two lines a result gains: shots and the player of the match, with the way to the full report
-function reportTeaser(w, euro){
+// "Gerry Smith" as "G. Smith", the form a score line uses; a name of one word is left as it is
+function shortName(name){ const w = String(name||'').trim().split(/\s+/); return w.length<2? (w[0]||'') : w[0].charAt(0)+'. '+w.slice(1).join(' '); }
+function repShort(id){ const p = S.state.players[id]; return p? esc(shortName(p.name)) : '<span class="dim">since gone</span>'; }
+// The score header of a finished match: the score between the two clubs, the half-time score, each side's scorers under its own
+// name with their minutes together, then who made the goals, who was booked and who was sent off. Everything in it is read from
+// what the match recorded (the half-time score is the goals timed at 45 minutes or before); nothing is worked out afresh.
+//   o: { H, A (clubs), goals [h, a], us (0, 1 or -1), sc [[side, id, min]], as [id or 0, one for each goal] or null,
+//        cd [[side, id, min, red]], top (a line above), state (the words under the score), foot [lines below] }
+function scoreHead(o){
+  const per = list => { const out = [[], []]; for (const s of [0, 1]){ const seen = new Map(); for (const k of list) if (k[0]===s){ if (!seen.has(k[1])) seen.set(k[1], []); seen.get(k[1]).push(k[2]); }
+      for (const [id, mins] of seen) out[s].push(`<span class="shd-i" data-p="${id}" data-m="${mins.join(',')}"><b>${repShort(id)}</b> (${mins.map(m=>m+"'").join(', ')})</span>`); } return out; };
+  const row = (k, label, pair, always) => (always || pair[0].length || pair[1].length)? `<div class="shd-r" data-k="${k}"><div class="h">${pair[0].join('')}</div><div class="c">${label}</div><div class="a">${pair[1].join('')}</div></div>` : '';
+  const ht = [0, 1].map(s=>o.sc.filter(k=>k[0]===s && k[2]<=45).length);
+  const made = o.as? o.sc.map((k,i)=>o.as[i]? [k[0], o.as[i], k[2]] : null).filter(Boolean) : [];
+  return `<section class="card shd">${o.top? `<p class="shd-c">${o.top}</p>` : ''}
+    <div class="shd-top"><div class="t h${o.us===0? ' us' : ''}">${esc(o.H.short)}</div><div class="sc"><b>${o.goals[0]}</b><i> - </i><b>${o.goals[1]}</b></div><div class="t a${o.us===1? ' us' : ''}">${esc(o.A.short)}</div></div>
+    <div class="shd-ft">${o.state || 'Full time'}</div>
+    ${row('goals', `HT ${ht[0]}-${ht[1]}`, per(o.sc), true)}${row('assists', 'Assists', per(made))}${row('booked', 'Booked', per(o.cd.filter(c=>!c[3])))}${row('off', 'Sent off', per(o.cd.filter(c=>c[3])))}
+    ${(o.foot||[]).filter(Boolean).map(x=>`<div class="shd-m">${x}</div>`).join('')}</section>`;
+}
+// the words under the score: full time, after extra time, or who won on penalties
+function ftWords(extra, H, A){ return extra==='aet'? 'After extra time' : extra? `After extra time. ${esc((extra==='pens-H'? H : A).short)} won on penalties` : 'Full time'; }
+// The match in a ring and bars, from a report: possession as a ring, then a bar for each of the figures asked for. The bars grow
+// outward from the middle and each is as long as its side's share of the two; the larger figure is in bold. Stored figures only.
+function statBars(V, which){
+  const R = V.R, f1 = x => (Math.round(10*x)/10).toFixed(1), id = x => String(x);
+  const all = { sh: ['Shots', R.sh[0], R.sh[1], id], so: ['On target', R.so[0], R.so[1], id], xg: V.xg? ['Chances worth', V.xg[0], V.xg[1], f1] : null, mu: ['Expected', R.mu[0], R.mu[1], f1] };
+  const bar = k => { const d = all[k]; if (!d) return ''; const [label, a, b, fmt] = d, t = a+b, pa = t>0? 100*a/t : 0, pb = t>0? 100*b/t : 0, sa = fmt(a), sb = fmt(b);
+    return `<div class="sb" data-k="${k}" data-hv="${sa}" data-av="${sb}"><div class="sb-n"><b class="${+sa>+sb? 'top' : ''}">${sa}</b><span>${label}</span><b class="${+sb>+sa? 'top' : ''}">${sb}</b></div><div class="sb-t" aria-hidden="true"><i class="h"><u style="width:${pa.toFixed(1)}%"></u></i><i class="a"><u style="width:${pb.toFixed(1)}%"></u></i></div></div>`; };
+  const C = 2*Math.PI*38;
+  const ring = V.poss? `<p class="sb-l">Possession</p><div class="ring" data-k="ps" data-hv="${V.poss[0]}" data-av="${V.poss[1]}"><b class="h">${V.poss[0]}%</b><svg viewBox="0 0 100 100" role="img" aria-label="Possession: ${esc(V.H.short)} ${V.poss[0]}%, ${esc(V.A.short)} ${V.poss[1]}%"><circle class="rh" cx="50" cy="50" r="38"/><circle class="ra" cx="50" cy="50" r="38" stroke-dasharray="${(C*V.poss[1]/100).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 50 50)"/></svg><b class="a">${V.poss[1]}%</b></div>` : '';
+  return `<div class="sb-key"><span class="h"><i></i>${esc(V.H.short)}</span><span class="a">${esc(V.A.short)}<i></i></span></div>${ring}${which.map(bar).join('')}`;
+}
+// the full-time screen's header, for the matchday flow: the match as it was just settled. Nothing unless the record is on
+function fullTimeHead(m, extra){
+  if (!recordsOn() || !m || !m.stats || !m.home || !m.away) return ''; const u = user();
+  return scoreHead({ H: m.home, A: m.away, goals: [m.gH, m.gA], us: m.home.id===u.id? 0 : m.away.id===u.id? 1 : -1,
+    sc: m.scorers.map(k=>[k.side==='H'? 0 : 1, k.p.id, k.min]), as: m.stats.as, cd: (m.cards||[]).map(c=>[c.side==='H'? 0 : 1, c.p.id, c.min, c.type==='R'? 1 : 0]),
+    state: ftWords(m.extra, m.home, m.away), foot: (extra||[]).concat(m.att? ['Attendance '+E.fmt(m.att)] : []) });
+}
+// the week summary's card for one of the manager's matches: the ring and bars, the player of the match, and the way to the report
+function weekStats(w, euro){
   const V = reportView(w, euro); if (!V) return '';
   const best = V.rows.find(x=>x.id===V.R.motm), side = best? (best.side==='H'? V.H : V.A) : null;
-  return `<p class="dim figs">Shots: ${esc(V.H.short)} <b>${V.R.sh[0]}</b> (${V.R.so[0]} on target), ${esc(V.A.short)} <b>${V.R.sh[1]}</b> (${V.R.so[1]}).${best? ` Player of the match: <b>${repName(best.id)}</b> (${esc(side.short)}), ${rt1(best.rating)}.` : ''}</p><button class="b" data-a="report" data-w="${w}"${euro? ' data-e="1"' : ''}>${ic('bars')}${euro? 'European match report' : 'Match report'}</button>`;
+  return `<div class="wk-st">${statBars(V, ['sh', 'so', 'xg'])}<p class="dim figs"><span class="src">Estimates from the match simulation, not counted from individual passes and shots${V.extra? '. Possession and chances worth are for the ninety minutes' : ''}.</span></p>
+    ${best? `<p class="potmline">Player of the match: <b>${repName(best.id)}</b> <span class="dim">(${esc(side.short)})</span> ${rtSpan(best.rating)}</p>` : ''}
+    <button class="b" data-a="report" data-w="${w}"${euro? ' data-e="1"' : ''}>${ic('bars')}${euro? 'European match report' : 'Match report'}</button></div>`;
 }
 // a player's season, for his own page: the game's own count of appearances and goals, and beside it what the record holds
 function playerSeasonRows(p){
@@ -1967,7 +2075,7 @@ async function playWeek(){
 }
 
 // ---------- matchday viewer ----------
-Matchday.ui.install({ S, SCREENS, E, go, render, esc, $, toast, user, mgr, multi, euroComp, Track, version: APP_VERSION });
+Matchday.ui.install({ S, SCREENS, E, go, render, esc, $, toast, user, mgr, multi, euroComp, Track, version: APP_VERSION, fullTime: fullTimeHead });
 
 // ---------- wiring ----------
 let busy = false;

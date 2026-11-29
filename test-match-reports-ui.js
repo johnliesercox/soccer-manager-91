@@ -3,10 +3,12 @@
 //
 // The screens only READ the record the engine wrote when each match was settled. This suite holds every figure a screen shows to that
 // record, and the record to the match itself:
-//   1. After a match: the result gains the shots, the player of the match and the way to the report; the report can be opened and left.
+//   1. After a match: the full-time screen carries the score header (the score, the half-time score, each side's scorers with their
+//      minutes, who made the goals, the cards, the attendance); the week summary shows possession as a ring and shots, shots on target
+//      and chances worth as bars, the player of the match and the way to the report; the report can be opened and left.
 //   2. The report tells the truth: over a season of one club's matches (league, both cups, ties decided in extra time and on penalties)
-//      the score, every goal and who made it, every card, possession, shots, shots on target, chances worth, what was expected, and
-//      all twenty-two ratings, shots and marks are exactly what the engine recorded for that match. European matches the same.
+//      the score header, possession, shots, shots on target, chances worth, what was expected, and both elevens side by side with
+//      their ratings, shots and marks are exactly what the engine recorded for that match. European matches the same.
 //   3. Fixtures opens the report of every match played this season that has one, and of no other.
 //   4. A player's page shows his season as the record holds it, beside the game's own count of appearances and goals; last season's
 //      line the season after; nothing for a player with no record.
@@ -25,62 +27,87 @@ const q = (H, s) => Array.from(H.d.querySelectorAll(s));
 const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } };
 const seeded = async (H, opts) => { const A = H.app(); const g = A.E.newGame(opts); g.managers.forEach((m, i) => { m.managerName = ['John', 'Ann', 'Bob', 'Cy'][i]; }); A.S.state = g; if (g.managers.length > 1) A.E.withManager(g, 0, () => {}); A.go('home'); await H.sleep(60); return g; };
 const f1 = x => (Math.round(10*x)/10).toFixed(1), r1 = v => (v/10).toFixed(1);
+const shortName = name => { const w = String(name || '').trim().split(/\s+/); return w.length < 2? (w[0] || '') : w[0].charAt(0) + '. ' + w.slice(1).join(' '); };
+// the score header as the page shows it (the full-time screen and the match report draw the same one)
+const readHead = root => { const sec = root.querySelector('.shd'); if (!sec) return null; const top = sec.querySelector('.shd-top');
+  const row = k => { const r = sec.querySelector(`.shd-r[data-k="${k}"]`); if (!r) return null; const side = c => Array.from(r.querySelectorAll(`.${c} .shd-i`)).map(e => ({ id: +e.dataset.p, mins: e.dataset.m.split(',').map(Number), text: T(e) })); return { label: T(r.querySelector('.c')), H: side('h'), A: side('a') }; };
+  return { top: T(sec.querySelector('.shd-c')), home: T(top.querySelector('.t.h')), away: T(top.querySelector('.t.a')), us: top.querySelector('.t.h').classList.contains('us')? 0 : top.querySelector('.t.a').classList.contains('us')? 1 : -1,
+    goals: Array.from(top.querySelectorAll('.sc b')).map(b => +T(b)), state: T(sec.querySelector('.shd-ft')), rows: { goals: row('goals'), assists: row('assists'), booked: row('booked'), off: row('off') }, foot: Array.from(sec.querySelectorAll('.shd-m')).map(T) }; };
+// the header against the match as the engine settled it: the score, the half-time score (the goals timed at 45 minutes or before), each
+// side's scorers with their minutes together, who made each goal as the record credits it, and the cards
+const checkHead = (seen, st, m) => { const bad = [], S = m.stats, name = id => st.players[id]? st.players[id].name : null; if (!seen) return ['no score header'];
+  if (seen.home !== m.home.short || seen.away !== m.away.short || seen.goals[0] !== m.gH || seen.goals[1] !== m.gA) bad.push('score: ' + seen.home + ' ' + seen.goals.join('-') + ' ' + seen.away);
+  const state = m.extra === 'aet'? 'After extra time' : m.extra? 'After extra time. ' + (m.extra === 'pens-H'? m.home : m.away).short + ' won on penalties' : 'Full time'; if (seen.state !== state) bad.push('under the score: "' + seen.state + '" / "' + state + '"');
+  const group = list => { const out = { H: [], A: [] }; for (const [side, id, min] of list){ let g = out[side].find(x => x.id === id); if (!g) out[side].push(g = { id, mins: [] }); g.mins.push(min); } for (const k of ['H', 'A']) for (const g of out[k]) g.text = `${shortName(name(g.id))} (${g.mins.map(x => x + "'").join(', ')})`; return out; };
+  const same = (row, want, what) => { const empty = !want.H.length && !want.A.length; if (!row){ if (!empty) bad.push(what + ': not shown'); return; } if (empty && what !== 'goals'){ bad.push(what + ': shown with nothing in it'); return; }
+    for (const k of ['H', 'A']) if (JSON.stringify(row[k].map(x => [x.id, x.mins, x.text])) !== JSON.stringify(want[k].map(x => [x.id, x.mins, x.text]))) bad.push(what + ' ' + k + ': ' + JSON.stringify(row[k].map(x => x.text)) + ' / ' + JSON.stringify(want[k].map(x => x.text))); };
+  const ht = ['H', 'A'].map(k => m.scorers.filter(x => x.side === k && x.min <= 45).length); if (!seen.rows.goals || seen.rows.goals.label !== `HT ${ht[0]}-${ht[1]}`) bad.push('half time: ' + (seen.rows.goals && seen.rows.goals.label) + ' / ' + ht.join('-'));
+  same(seen.rows.goals, group(m.scorers.map(k => [k.side, k.p.id, k.min])), 'goals');
+  same(seen.rows.assists, group(m.scorers.map((k, i) => S.as[i]? [k.side, S.as[i], k.min] : null).filter(Boolean)), 'assists');
+  same(seen.rows.booked, group(m.cards.filter(c => c.type !== 'R').map(c => [c.side, c.p.id, c.min])), 'booked'); same(seen.rows.off, group(m.cards.filter(c => c.type === 'R').map(c => [c.side, c.p.id, c.min])), 'sent off');
+  if (seen.rows.assists && seen.rows.assists.label !== 'Assists') bad.push('assists label'); if (seen.rows.booked && seen.rows.booked.label !== 'Booked') bad.push('booked label'); if (seen.rows.off && seen.rows.off.label !== 'Sent off') bad.push('sent off label');
+  return bad; };
+// the ring and bars as the page shows them: each figure's two values as written, and how long each bar is
+const readBars = root => { const o = { key: [T(root.querySelector('.sb-key .h')), T(root.querySelector('.sb-key .a'))] }; const ring = root.querySelector('.ring'); if (ring) o.ps = { v: Array.from(ring.querySelectorAll('b')).map(T), arc: ring.querySelector('circle.ra').getAttribute('stroke-dasharray'), said: ring.querySelector('svg').getAttribute('aria-label') };
+  for (const e of root.querySelectorAll('.sb')){ const b = e.querySelectorAll('.sb-n b'), u = e.querySelectorAll('.sb-t u'); o[e.dataset.k] = { label: T(e.querySelector('.sb-n span')), v: [T(b[0]), T(b[1])], top: [b[0].classList.contains('top'), b[1].classList.contains('top')], w: [parseFloat(u[0].style.width), parseFloat(u[1].style.width)] }; } return o; };
+const checkBars = (F, m, which) => { const bad = [], S = m.stats; if (F.key[0] !== m.home.short || F.key[1] !== m.away.short) bad.push('the key: ' + F.key.join(' / '));
+  if (m.poss !== undefined){ const ph = Math.round(100*m.poss); if (!F.ps || F.ps.v[0] !== ph + '%' || F.ps.v[1] !== (100 - ph) + '%') bad.push('possession'); else { const C = 2*Math.PI*38, arc = parseFloat(F.ps.arc); if (Math.abs(arc - C*(100 - ph)/100) > 0.01) bad.push('the ring is not drawn to the figure'); if (F.ps.said !== `Possession: ${m.home.short} ${ph}%, ${m.away.short} ${100 - ph}%`) bad.push('the ring is not named: ' + F.ps.said); } } else if (F.ps) bad.push('possession shown without one');
+  const want = { sh: ['Shots', S.sh[0], S.sh[1], String], so: ['On target', S.so[0], S.so[1], String], xg: ['Chances worth', Math.round(100*m.xgH)/100, Math.round(100*m.xgA)/100, f1], mu: ['Expected', S.mu[0], S.mu[1], f1] };
+  for (const k of Object.keys(want)){ const [label, a, b, fmt] = want[k], got = F[k]; if (which.indexOf(k) < 0){ if (got) bad.push(label + ' shown where it should not be'); continue; } if (!got){ bad.push(label + ' missing'); continue; }
+    if (got.label !== label || got.v[0] !== fmt(a) || got.v[1] !== fmt(b)) bad.push(label + ': ' + got.v.join(' / ') + ' record ' + a + ' / ' + b);
+    const t = a + b; if (Math.abs(got.w[0] - (t > 0? 100*a/t : 0)) > 0.06 || Math.abs(got.w[1] - (t > 0? 100*b/t : 0)) > 0.06) bad.push(label + ' bars are not each side\'s share: ' + got.w.join(' / '));
+    if (got.top[0] !== (+fmt(a) > +fmt(b)) || got.top[1] !== (+fmt(b) > +fmt(a))) bad.push(label + ': the larger figure is not the one in bold'); }
+  if (Object.keys(F).filter(k => k !== 'key' && k !== 'ps').join() !== which.filter(k => F[k]).join()) bad.push('the bars are not in the order asked: ' + Object.keys(F).join());
+  return bad; };
 // what the report screen says, read from the page
-const readReport = H => { const main = H.d.querySelector('#main'); const score = T(main.querySelector('.rscore'));
-  const evs = q(H, 'table.evs tr').map(tr => ({ min: parseInt(T(tr.children[0]), 10), text: T(tr.children[1]) }));
-  const figs = {}; q(H, 'table.figs3 tr').slice(1).forEach(tr => { figs[T(tr.children[1])] = [T(tr.children[0]), T(tr.children[2])]; });
-  const heads = q(H, 'table.figs3 tr')[0]? [T(q(H, 'table.figs3 tr')[0].children[0]), T(q(H, 'table.figs3 tr')[0].children[2])] : [];
-  const tables = q(H, 'table.rtab').map(t => ({ club: T(t.parentNode.querySelector('h2')), rows: Array.from(t.querySelectorAll('tr')).slice(1).map(tr => ({ id: tr.dataset.id? +tr.dataset.id : null, slot: T(tr.children[0]), cell: T(tr.children[1]), potm: !!tr.querySelector('.pill.potm'), sh: +T(tr.children[2]), ot: +T(tr.children[3]), rating: T(tr.children[4]) })) }));
-  return { title: T(main.querySelector('.rep .ttl')), score, potm: T(main.querySelector('.potmline')), evs, figs, heads, tables, text: T(main) }; };
+const readReport = H => { const main = H.d.querySelector('#main'); const cells = q(H, '.xig > .xi').map((e, i) => e.classList.contains('none')? { none: true, col: i % 2 } : { col: i % 2, id: +e.dataset.id, side: e.dataset.s, slot: T(e.querySelector('.ps')), tap: e.tagName === 'BUTTON' && e.dataset.a === 'player', said: e.getAttribute('aria-label') || '', potm: e.classList.contains('potm'),
+    name: ((e.querySelector('.nm').childNodes[0] || {}).textContent || '').trim(), tags: T(e.querySelector('.nm small:not(.wide)') || null), wide: T(e.querySelector('small.wide')), sh: +e.dataset.sh, ot: +e.dataset.so, rating: T(e.querySelector('.rt')) });
+  const head = readHead(main); return { head, title: head? head.top : '', potm: head? (head.foot.find(x => /^Player of the match/.test(x)) || '') : '', figs: main.querySelector('.sb-key')? readBars(main) : {}, cells, heads: q(H, '.xig-h span').map(T), text: T(main) }; };
 // the same from the engine's own record of that match (m is the match as advanceWeek returned it)
 const check = (H, E, st, m, seen, mine) => { const S = m.stats, R = E.statRows(S); let bad = [];
-  const name = id => st.players[id]? st.players[id].name : null, want = `${m.home.name} ${m.gH} - ${m.gA} ${m.away.name}`;
-  if (!seen.score.startsWith(want)) bad.push('score: ' + seen.score + ' / ' + want);
-  if (m.extra === 'aet' && !/after extra time/.test(seen.score)) bad.push('extra time not said'); if (m.extra && m.extra !== 'aet' && !new RegExp((m.extra === 'pens-H'? m.home.short : m.away.short).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' won on penalties').test(seen.score)) bad.push('penalties not said'); if (!m.extra && /extra time|penalties/.test(seen.score)) bad.push('extra time said of a match without it');
-  // goals and cards, in order of minute
-  const goals = seen.evs.filter(e => /^Goal /.test(e.text)), cards = seen.evs.filter(e => /^(booked|sent off):/.test(e.text));
-  if (goals.length !== m.scorers.length || cards.length !== m.cards.length || seen.evs.length !== m.scorers.length + m.cards.length) bad.push('events: ' + goals.length + ' goals ' + cards.length + ' cards');
-  m.scorers.forEach((k, i) => { const made = S.as[i], side = k.side === 'H'? m.home.short : m.away.short; const line = goals.find(e => e.min === k.min && e.text.startsWith('Goal ' + name(k.p.id) + ' (' + side + ')') && !e.used);
-    if (!line){ bad.push('goal not shown: ' + k.min + ' ' + name(k.p.id)); return; } line.used = true; const says = / made by (.+)$/.exec(line.text); if (made? !(says && says[1] === name(made)) : !!says) bad.push('assist: "' + line.text + '" record ' + (made? name(made) : 'none')); });
-  m.cards.forEach(c => { const side = c.side === 'H'? m.home.short : m.away.short; const line = cards.find(e => e.min === c.min && e.text === (c.type === 'R'? 'sent off' : 'booked') + ': ' + name(c.p.id) + ' (' + side + ')' && !e.used); if (!line) bad.push('card not shown: ' + c.min + c.type + name(c.p.id)); else line.used = true; });
-  if (seen.evs.some((e, i) => i && seen.evs[i - 1].min > e.min)) bad.push('events out of order');
-  // figures, home side first
-  const F = seen.figs; if (seen.heads[0] !== m.home.short || seen.heads[1] !== m.away.short) bad.push('figure heads');
-  if (m.poss !== undefined){ const ph = Math.round(100*m.poss); if (!F.Possession || F.Possession[0] !== ph + '%' || F.Possession[1] !== (100 - ph) + '%') bad.push('possession'); } else if (F.Possession) bad.push('possession shown without one');
-  if (!F.Shots || +F.Shots[0] !== S.sh[0] || +F.Shots[1] !== S.sh[1]) bad.push('shots'); if (!F['On target'] || +F['On target'][0] !== S.so[0] || +F['On target'][1] !== S.so[1]) bad.push('on target');
-  if (!F['Chances worth'] || F['Chances worth'][0] !== f1(Math.round(100*m.xgH)/100) || F['Chances worth'][1] !== f1(Math.round(100*m.xgA)/100)) bad.push('chances worth ' + JSON.stringify(F['Chances worth']) + ' ' + m.xgH + ' ' + m.xgA);
-  if (!F.Expected || F.Expected[0] !== f1(S.mu[0]) || F.Expected[1] !== f1(S.mu[1])) bad.push('expected');
-  // the two elevens: the manager's own club first; every row as recorded
-  if (seen.tables.length !== 2) bad.push('two tables'); else {
-    const ownHome = m.home.id === mine; if (seen.tables[0].club !== (ownHome? m.home.name : m.away.name) || seen.tables[1].club !== (ownHome? m.away.name : m.home.name)) bad.push('own club first: ' + seen.tables[0].club);
-    for (const [tb, side] of [[seen.tables[0], ownHome? 'H' : 'A'], [seen.tables[1], ownHome? 'A' : 'H']]){ const rec = R.filter(r => r.side === side); if (tb.rows.length !== rec.length){ bad.push('rows ' + tb.rows.length + '/' + rec.length); continue; }
-      const order = { GK: 0, DEF: 1, MID: 2, FWD: 3 }; if (tb.rows.some((r, i) => i && order[tb.rows[i - 1].slot] > order[r.slot])) bad.push('not in line order');
-      for (const r of rec){ const row = tb.rows.find(x => x.id === r.id) || tb.rows.find(x => x.cell.startsWith(name(r.id))); if (!row){ bad.push('player missing ' + name(r.id)); continue; }
-        const g = m.scorers.filter(k => k.p.id === r.id).length, a = S.as.filter(x => x === r.id).length, cs = m.cards.filter(c => c.p.id === r.id);
-        if (row.slot !== r.slot || row.sh !== r.shots || row.ot !== r.onTarget || row.rating !== r1(r.rating)) bad.push('row ' + name(r.id) + ' ' + JSON.stringify(row) + ' / ' + JSON.stringify(r));
-        if (row.potm !== (S.motm === r.id)) bad.push('player of the match mark on ' + name(r.id));
-        const tag = t => new RegExp('(^|, |\\b)' + t + '(,|$)').test(row.cell.slice(name(r.id).length).replace('player of the match', '').trim());
-        if ((g === 1) !== tag('goal') || (g > 1) !== tag(g + ' goals') || (a === 1) !== tag('assist') || (a > 1) !== tag(a + ' assists')) bad.push('goal and assist marks on ' + name(r.id) + ': "' + row.cell + '" g' + g + ' a' + a);
-        if (cs.some(c => c.type === 'R') !== tag('sent off') || (cs.length > 0 && !cs.some(c => c.type === 'R')) !== tag('booked')) bad.push('card mark on ' + name(r.id) + ': ' + row.cell); } } }
+  const name = id => st.players[id]? st.players[id].name : null;
+  bad = bad.concat(checkHead(seen.head, st, m)); if (seen.head && seen.head.us !== (m.home.id === mine? 0 : m.away.id === mine? 1 : -1)) bad.push('the manager\'s own club is not the one picked out');
+  bad = bad.concat(checkBars(seen.figs, m, ['sh', 'so', 'xg', 'mu']));
+  // the two elevens side by side, home on the left; every player as recorded
+  if (seen.heads[0] !== m.home.name || seen.heads[1] !== m.away.name) bad.push('the elevens\' heads: ' + seen.heads.join(' / '));
+  const order = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
+  for (const [col, side] of [[0, 'H'], [1, 'A']]){ const got = seen.cells.filter(c => c.col === col && !c.none), rec = R.filter(r => r.side === side); if (got.length !== rec.length){ bad.push('players ' + side + ' ' + got.length + '/' + rec.length); continue; }
+    if (got.some(c => c.side !== side)) bad.push('a player on the wrong side of the sheet'); if (got.some((c, i) => i && order[got[i - 1].slot] > order[c.slot])) bad.push('not in line order');
+    for (const r of rec){ const c = got.find(x => x.id === r.id); if (!c){ bad.push('player missing ' + name(r.id)); continue; }
+      const g = m.scorers.filter(k => k.p.id === r.id).length, a = S.as.filter(x => x === r.id).length, cs = m.cards.filter(k => k.p.id === r.id);
+      if (c.slot !== r.slot || c.sh !== r.shots || c.ot !== r.onTarget || c.rating !== r1(r.rating) || c.name !== shortName(name(r.id))) bad.push('player ' + name(r.id) + ' ' + JSON.stringify(c) + ' / ' + JSON.stringify(r));
+      if (c.wide !== `${r.shots} ${r.shots === 1? 'shot' : 'shots'}, ${r.onTarget} on target`) bad.push('shots line of ' + name(r.id) + ': ' + c.wide);
+      if (c.potm !== (S.motm === r.id)) bad.push('player of the match mark on ' + name(r.id));
+      const tag = t => c.tags.split(', ').indexOf(t) >= 0;
+      if ((g === 1) !== tag('goal') || (g > 1) !== tag(g + ' goals') || (a === 1) !== tag('assist') || (a > 1) !== tag(a + ' assists') || (S.motm === r.id) !== tag('player of the match')) bad.push('marks on ' + name(r.id) + ': "' + c.tags + '" g' + g + ' a' + a);
+      if (cs.some(k => k.type === 'R') !== tag('sent off') || (cs.length > 0 && !cs.some(k => k.type === 'R')) !== tag('booked')) bad.push('card mark on ' + name(r.id) + ': ' + c.tags);
+      const p = st.players[r.id]; if (c.tap !== !!(p && p.club >= 0)) bad.push('whether ' + name(r.id) + ' opens a page'); if (c.tap && !c.said.startsWith(`${r.slot} ${name(r.id)}, rating ${r1(r.rating)}`)) bad.push('the name read out for ' + name(r.id) + ': ' + c.said); } }
   const best = R.find(r => r.id === S.motm); if (!best || !seen.potm.startsWith('Player of the match: ' + name(best.id)) || !seen.potm.endsWith(r1(best.rating))) bad.push('player of the match line: ' + seen.potm);
   return bad; };
 const openReport = async (H, w, euro) => { const A = H.app(); A.go('home'); await H.sleep(10); await H.click('[data-a="fixtures"]', 20); const row = H.d.querySelector(`tr[data-a="report"][data-w="${w}"]${euro? '[data-e="1"]' : ':not([data-e])'}`); if (!row) return null; row.click(); await H.sleep(25); return readReport(H); };
 const toWeekdone = async H => { await H.preseason(); await H.click('[data-a="play"]', 150); await H.throughMatchday(); await H.sleep(30); };
+const toFullTime = async H => { await H.preseason(); await H.click('[data-a="play"]', 150); if (H.has('[data-a="md-instant"]')) await H.click('[data-a="md-instant"]', 60); };
 
 (async () => {
   // ---- 1. after a match ----
   { const H = boot(); await H.start(['John']); const A = H.app(), S = A.S, E = A.E; await seeded(H, { seed: 19911129, userClub: 20 }); const st = S.state, u = st.clubs[20];
-    await toWeekdone(H); ok(S.screen === 'weekdone' && S.results && S.results.userMatch && S.results.userMatch.stats, 'a week is played and the result is on screen');
+    await toFullTime(H); ok(S.screen === 'matchresult' && S.md && S.md.current && S.md.current.stats, 'a week is played and the full-time screen is up');
+    { const m0 = S.md.current, main = H.d.querySelector('#main'), head = readHead(main); const b = checkHead(head, st, m0);
+      ok(b.length === 0, 'full time: the score header is exactly the match as settled: score, half-time score, each side\'s scorers with their minutes, who made the goals, the cards' + (b.length? ': ' + b.slice(0, 3).join(' | ') : ''));
+      ok(head && head.us === (m0.home.id === 20? 0 : 1) && head.foot.indexOf('Attendance ' + E.fmt(m0.att)) >= 0, 'the manager\'s own club is picked out, and the attendance is under it');
+      ok(/^(Win|Draw|Defeat)$/.test(T(main.querySelector('.clock'))) && !main.querySelector('.score') && !main.querySelector('.events') && q(H, '#app [data-a="md-continue"]').length === 1, 'the verdict stands above it, the old score line and list of events are gone, and Continue is the one thing to do'); }
+    await H.click('[data-a="md-continue"]', 60); await H.sleep(30); ok(S.screen === 'weekdone' && S.results && S.results.userMatch && S.results.userMatch.stats, 'Continue goes to the week summary');
     const m = S.results.userMatch, R = E.statRows(m.stats), best = R.find(r => r.id === m.stats.motm), text = H.text();
-    ok(text.includes(`Shots: ${m.home.short} ${m.stats.sh[0]} (${m.stats.so[0]} on target), ${m.away.short} ${m.stats.sh[1]} (${m.stats.so[1]}).`), 'under the result: both sides\' shots and shots on target, as recorded');
-    ok(text.includes(`Player of the match: ${st.players[best.id].name} (${(best.side === 'H'? m.home : m.away).short}), ${r1(best.rating)}.`), 'and the player of the match with his rating');
+    { const b = checkBars(readBars(H.d.querySelector('#main')), m, ['sh', 'so', 'xg']); ok(b.length === 0, 'the week summary: possession as a ring, and shots, shots on target and chances worth as bars, each figure as recorded and each bar as long as its side\'s share' + (b.length? ': ' + b.slice(0, 3).join(' | ') : '')); }
+    ok(T(H.d.querySelector('#main h1')) === `${m.gH === m.gA? 'Draw' : (m.gH > m.gA) === (m.home.id === 20)? 'Win' : 'Defeat'}: ${m.home.short} ${m.gH} - ${m.gA} ${m.away.short}` && !/Possession:|Chances worth:|Shots:/.test(text), 'one result line above them, and the condensed lines of figures are gone');
+    ok(T(H.d.querySelector('#main .potmline')) === `Player of the match: ${st.players[best.id].name} (${(best.side === 'H'? m.home : m.away).short}) ${r1(best.rating)}`, 'and the player of the match with his rating');
     ok(/Estimates from the match simulation, not counted from individual passes and shots\./.test(text), 'the note that these are estimates from the simulation is still there');
     ok(q(H, '[data-a="report"]').length === 1 && T(H.d.querySelector('[data-a="report"]')) === 'Match report', 'one button: Match report');
     await H.click('[data-a="report"]', 40); ok(S.screen === 'report', 'it opens the report');
     const bad = check(H, E, st, m, readReport(H), 20); ok(bad.length === 0, 'the report of the match just played is exactly the engine\'s record of it' + (bad.length? ': ' + bad.slice(0, 3).join(' | ') : ''));
     ok(/Shots and assists are statistics generated from the match simulation's chances and goals\. They are not a count of individual shots and passes, and the match pictures, which are illustrations, need not show them\./.test(H.text()), 'the report says in words that shots and assists are generated statistics and that the pictures are illustrations');
     ok(/A player's skill is not in them\./.test(H.text()), 'and that a rating is not the player\'s skill');
-    const someone = q(H, 'tr[data-a="player"]')[3]; const pid = +someone.dataset.id; someone.click(); await H.sleep(30); ok(S.screen === 'player' && S.pid === pid, 'a player in the report opens his page');
+    const someone = q(H, '.xig button[data-a="player"]')[3]; const pid = +someone.dataset.id; someone.click(); await H.sleep(30); ok(S.screen === 'player' && S.pid === pid, 'a player in the report opens his page');
     await H.click('[data-a="back"]', 30); ok(S.screen === 'report', 'Back returns to the report'); await H.click('[data-a="repback"]', 30); ok(S.screen === 'weekdone' && /Match report/.test(H.text()), 'and Back again returns to the result');
     await H.click('[data-a="continue-week"]', 60); await H.settle(); A.go('home'); await H.sleep(20); await H.click('[data-a="fixtures"]', 30); await H.click(`tr[data-a="report"][data-w="${m.stats && S.state.week - 1}"]`, 30); ok(S.screen === 'report', 'the same report opens from Fixtures afterwards');
     await H.click('[data-a="repback"]', 30); ok(S.screen === 'fixtures', 'and Back returns to Fixtures');
@@ -92,8 +119,8 @@ const toWeekdone = async H => { await H.preseason(); await H.click('[data-a="pla
     while (st.season === season && st.week <= 41){ const w = st.week; const rs = E.advanceWeek(st); unsack(st); if (st.season !== season) break; const m = rs.find(x => !x.euro && (x.home.id === 20 || x.away.id === 20)); if (m) kept[w] = m; }
     for (const w of Object.keys(kept).map(Number)){ const m = kept[w]; const seen = await openReport(H, w, false); if (!seen){ bad.push('no report row for week ' + w); continue; } n++; const b = check(H, E, st, m, seen, st.userResults[w].club); if (b.length) bad.push('week ' + w + ': ' + b.slice(0, 2).join(' | '));
       if (m.extra === 'aet') aet++; if (m.extra && m.extra !== 'aet') pens++; if (m.cupKey) cup++; noAssist += m.stats.as.filter(a => !a).length; withAssist += m.stats.as.filter(a => a).length; reds += m.cards.filter(c => c.type === 'R').length;
-      const comp = m.cupKey? E.CFG.CUPS[m.cupKey].name : 'League'; if (!seen.title.startsWith(comp) || !seen.title.endsWith('week ' + w)) bad.push('title week ' + w + ': ' + seen.title); marks += seen.tables.reduce((a, t) => a + t.rows.filter(r => r.potm).length, 0); }
-    ok(n >= 30 && bad.length === 0, `${n} match reports of one season, each exactly the engine's record of that match: score, goals and who made them, cards, possession, shots, shots on target, chances worth, expected, and all twenty-two rows` + (bad.length? ' | ' + bad.slice(0, 3).join(' || ') : ''));
+      const comp = m.cupKey? E.CFG.CUPS[m.cupKey].name : 'League'; if (!seen.title.startsWith(comp) || !seen.title.endsWith('week ' + w)) bad.push('title week ' + w + ': ' + seen.title); marks += seen.cells.filter(c => c.potm).length; }
+    ok(n >= 30 && bad.length === 0, `${n} match reports of one season, each exactly the engine's record of that match: the score header (score, half time, scorers, who made the goals, cards), possession, shots, shots on target, chances worth, expected, and both elevens side by side` + (bad.length? ' | ' + bad.slice(0, 3).join(' || ') : ''));
     ok(cup >= 2 && withAssist > 40 && noAssist > 10 && reds >= 1, `among them ${cup} cup ties; ${withAssist} goals with the maker named and ${noAssist} with none; ${reds} dismissal${reds === 1? '' : 's'}`);
     ok(marks === n, `exactly one player of the match is marked in each (${marks})`);
     A.go('home'); await H.sleep(10); await H.click('[data-a="fixtures"]', 30); const taps = q(H, 'tr.tap[data-a="report"]');
@@ -112,7 +139,7 @@ const toWeekdone = async H => { await H.preseason(); await H.click('[data-a="pla
     for (let seed = 610; seed < 640 && done < 4; seed++){ const probe = E.newGame({ seed, userClub: 1 }); const inEu = probe.clubs.filter(c => c.div === 1 && c.euro && c.euro.comp); if (!inEu.length) continue; const club = inEu[0].id; const g = await seeded(H, { seed, userClub: club });
       for (let w = 0; w < 30; w++){ const wk = g.week, rs = E.advanceWeek(g); unsack(g); if (g.userClub !== club) break; const m = rs.find(x => x.euro && (x.home.id === club || x.away.id === club)); if (!m) continue;
         const seen = await openReport(H, wk, true); if (!seen){ bad.push('no European row week ' + wk); continue; } done++; const b = check(H, E, g, m, seen, club); if (b.length) bad.push(b.slice(0, 2).join(' | ')); if (m.euro.leg) legs++;
-        if (!/Cup/.test(seen.title) || !seen.title.endsWith('week ' + wk)) bad.push('title: ' + seen.title); if (m.poss !== undefined && !seen.figs.Possession) bad.push('no possession'); } }
+        if (!/Cup/.test(seen.title) || !seen.title.endsWith('week ' + wk)) bad.push('title: ' + seen.title); if (m.poss !== undefined && !seen.figs.ps) bad.push('no possession'); } }
     ok(done >= 4 && bad.length === 0, `${done} European match reports, each exactly the engine's record, with possession and chances worth (which a European match keeps nowhere else)` + (bad.length? ' | ' + bad.slice(0, 3).join(' || ') : ''));
     ok(H.errors.length === 0, 'no page errors (' + H.errors.slice(0, 2).join(' | ') + ')'); }
 
@@ -169,7 +196,7 @@ const toWeekdone = async H => { await H.preseason(); await H.click('[data-a="pla
   { const Old = require('./legacy/engine.training5.js'); const g0 = Old.newGame({ seed: 2020, userClub: 20 }); for (let w = 0; w < 12; w++){ Old.advanceWeek(g0); unsack(g0); }
     const H = boot(); await H.start(['John']); const A = H.app(), S = A.S, E = A.E; S.state = E.restore(JSON.parse(JSON.stringify(Object.assign({}, g0, { lastResults: null, lastWeek: null })))); const st = S.state; A.go('home'); await H.sleep(40);
     await H.click('[data-a="fixtures"]', 30); ok(q(H, 'tr[data-a="report"]').length === 0 && !/Tap a match you have played/.test(H.text()) && Object.keys(st.userResults).length >= 10, `a game saved before these records, with ${Object.keys(st.userResults).length} matches played: Fixtures offers no report for any of them`);
-    S.rep = { w: 3, e: false, from: 'fixtures' }; A.go('report'); await H.sleep(20); ok(/No report was recorded for this match\./.test(H.text()) && q(H, 'table.rtab').length === 0, 'and a report asked for anyway says that none was recorded, and shows no figure');
+    S.rep = { w: 3, e: false, from: 'fixtures' }; A.go('report'); await H.sleep(20); ok(/No report was recorded for this match\./.test(H.text()) && q(H, '.xig, .sb, .ring, .shd').length === 0, 'and a report asked for anyway says that none was recorded, and shows no figure');
     const p = E.squadOf(st, st.clubs[20]).filter(x => x.apps >= 8)[0]; S.pid = p.id; S.from = 'squad'; A.go('player'); await H.sleep(20); const t1 = H.text();
     ok(t1.includes(`${p.apps} apps, ${p.goals} goals`) && !/Average rating/.test(t1) && !/assist/.test(t1.split('This season')[1].split('Pick for')[0].replace(/No ratings.*$/, '')), 'a player\'s page shows his appearances and goals as before and no rating, form, shots or assists');
     ok(/No ratings are recorded for his appearances so far this season\. They are kept from the first match played in this version of the game\./.test(t1), 'and says why in a line');
@@ -185,7 +212,8 @@ const toWeekdone = async H => { await H.preseason(); await H.click('[data-a="pla
 
   // ---- 8. the rules switches ----
   for (const sw of ['?rules=1.8', '?rules=1.7']){ const H = boot({ url: 'http://localhost/' + sw }); await H.start(['John']); const A = H.app(), S = A.S, E = A.E; await seeded(H, { seed: 19911129, userClub: 20 }); const st = S.state;
-    await toWeekdone(H); ok(S.screen === 'weekdone' && !H.has('[data-a="report"]') && !/Player of the match|Shots:/.test(H.text()), `${sw}: the result shows no shots, no player of the match and no report button`);
+    await toFullTime(H); ok(S.screen === 'matchresult' && !H.has('.shd') && H.has('#main .score') && H.has('#main .events'), `${sw}: the full-time screen is as it was, with no score header`);
+    await H.click('[data-a="md-continue"]', 60); await H.sleep(30); ok(S.screen === 'weekdone' && !H.has('[data-a="report"]') && !H.has('.ring') && !H.has('.sb') && !/Player of the match|Shots/.test(H.text()), `${sw}: the week summary shows no ring, no bars, no shots, no player of the match and no report button`);
     await H.click('[data-a="continue-week"]', 60); await H.settle(); A.go('home'); await H.sleep(10); await H.click('[data-a="fixtures"]', 20); ok(q(H, 'tr[data-a="report"]').length === 0 && !/for its report/.test(H.text()), `${sw}: Fixtures opens no report`);
     A.go('squad'); await H.sleep(10); ok(!H.has('[data-a="stats"]'), `${sw}: the Squad screen has no Season statistics`); A.go('stats'); await H.sleep(10); ok(!/Season statistics/.test(H.text()), `${sw}: and the screen itself cannot be reached`);
     const p = E.squadOf(st, st.clubs[20])[3]; S.pid = p.id; A.go('player'); await H.sleep(10); ok(H.text().includes(`${p.apps} apps, ${p.goals} goals`) && !/Average rating|assist|Last match/.test(H.text().split('Pick for')[0]), `${sw}: a player's page is as it was`);
@@ -198,8 +226,8 @@ const toWeekdone = async H => { await H.preseason(); await H.click('[data-a="pla
     for (let w = 0; w < 8; w++){ const wk = st.week, rs = E.advanceWeek(st); unsack(st); st.managers.forEach((m, i) => { const mm = rs.find(x => !x.euro && (x.home.id === m.userClub || x.away.id === m.userClub)); if (mm) kept[i + ':' + wk] = mm; }); }
     let good = 0, n = 0, own = 0, bad = [];
     for (let i = 0; i < 3; i++){ E.withManager(st, i, () => {}); E.saveCurrent(st); st.cur = i; E.restore(st); A.go('home'); await H.sleep(15); const club = st.userClub;
-      for (const k of Object.keys(kept).filter(k => +k.split(':')[0] === i)){ const wk = +k.split(':')[1]; const seen = await openReport(H, wk, false); n++; if (!seen){ bad.push('manager ' + i + ' week ' + wk + ' no row'); continue; } const b = check(H, E, st, kept[k], seen, club); if (!b.length) good++; else bad.push(b[0]); if (seen.tables[0].club === st.clubs[club].name) own++; } }
-    ok(n >= 20 && good === n && own === n, `three managers at one machine: each opens the reports of his own club's matches, his own club first, each exactly the engine's record (${good} of ${n})` + (bad.length? ' | ' + bad.slice(0, 2).join(' || ') : ''));
+      for (const k of Object.keys(kept).filter(k => +k.split(':')[0] === i)){ const wk = +k.split(':')[1]; const seen = await openReport(H, wk, false); n++; if (!seen){ bad.push('manager ' + i + ' week ' + wk + ' no row'); continue; } const b = check(H, E, st, kept[k], seen, club); if (!b.length) good++; else bad.push(b[0]); if (seen.head && (seen.head.us === 0? kept[k].home.id : seen.head.us === 1? kept[k].away.id : -1) === club) own++; } }
+    ok(n >= 20 && good === n && own === n, `three managers at one machine: each opens the reports of his own club's matches, his own club picked out, each exactly the engine's record (${good} of ${n})` + (bad.length? ' | ' + bad.slice(0, 2).join(' || ') : ''));
     ok(Object.keys(st.reports).length === 3 && JSON.stringify(st.reports[0]) !== JSON.stringify(st.reports[1]), 'and they are three different sets of reports');
     ok(H.errors.length === 0, 'no page errors (' + H.errors.slice(0, 2).join(' | ') + ')'); }
 

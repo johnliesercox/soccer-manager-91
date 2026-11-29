@@ -334,6 +334,12 @@
         const reds = (m.cards||[]).filter(c=>c.type==='R').map(c=>`<div class="${(c.side==='H')===us?'us':''}"><span class="mark">Sent off:</span> ${esc(c.p.name)} ${c.min}'</div>`).join('');
         const yellows = (m.cards||[]).filter(c=>c.type==='Y'); const booked = yellows.length? `<div class="dim">Booked: ${yellows.map(c=>esc(c.p.name)).join(', ')}</div>` : '';
         const inj = m.injuries.filter(p=>p.club===u.id);
+        // With the match record on, the shell draws the score header (the score between the two clubs, the half-time score, each side's
+        // scorers under its own name, who made the goals, the cards). This screen only places it; without the record it is as it was.
+        const head = C.fullTime? C.fullTime(m, [m.agg? agg.replace(/<[^>]+>/g, '').replace(/\.$/, '') : '']) : '';
+        if (head) return { main: `<p class="dim" style="text-align:center">${compLabel(m, S.results.week)}</p>
+          <div class="clock">${title}</div>${head}${inj.length? `<p class="shd-x hot">Injured: ${inj.map(p=>esc(p.name)+' ('+p.injury+' wk)').join(', ')}</p>`:''}`,
+          action: `<button class="b" data-a="md-continue">Continue</button>` };
         return { main: `<p class="dim" style="text-align:center">${compLabel(m, S.results.week)}</p>
           <div class="clock">${title}</div>
           <div class="score"><span class="${us?'hot':''}">${esc(m.home.short)}</span> ${m.gH} - ${m.gA} <span class="${!us?'hot':''}">${esc(m.away.short)}</span><small>Attendance ${E.fmt(m.att)}</small></div>
