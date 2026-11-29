@@ -31,6 +31,13 @@ p{margin:0 0 10px}
 .b.on .dim{color:#5a3200}
 .b:focus-visible{outline:3px solid var(--orange);outline-offset:-5px}
 .b.small{padding:8px 10px;margin:0}
+.rt{font-weight:700;font-variant-numeric:tabular-nums}.rt.hi{color:var(--orange)}.rt.lo{opacity:.75}
+.formline{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.fchip{display:inline-block;min-width:2.1em;text-align:center;padding:1px 3px;background:var(--deep);font-variant-numeric:tabular-nums;font-size:12px}.fchip.hi{color:var(--orange)}
+td .formline{justify-content:flex-start;margin-top:3px}
+.rscore{font-size:17px;margin:4px 0 8px}.rscore b{padding:0 6px;white-space:nowrap}.potmline{margin:0 0 8px}
+table.evs td.min{width:2.6em;white-space:nowrap}table.evs .gl{color:var(--orange)}
+table.figs3{table-layout:fixed}table.figs3 td.n,table.figs3 th.n{text-align:center;width:26%}table.figs3 td.lab{text-align:center}
+table.rtab td.n,table.rtab th.n{width:2.3em;padding-left:6px}table.rtab th.n:last-child,table.rtab td.n:last-child{width:3.6em}
 .savewarn{background:var(--orange);color:var(--black);padding:10px 12px;margin:0 0 12px;line-height:1.35}
 .savewarn .sw-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .savewarn .sw-b .b{width:auto}
@@ -213,6 +220,13 @@ body.pd .b.on .dim{color:#5A3A00}
 body.pd .b:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 body.pd .b.on:focus-visible{outline-color:var(--tx)}
 body.pd .b.small{padding:6px 12px;min-height:40px;border-radius:8px;font-size:14px}
+body.pd .rt.hi{color:var(--amber)}body.pd .rt.lo{color:var(--warn);opacity:1}
+body.pd .fchip{background:var(--panel2);border-radius:6px;padding:2px 4px;font-size:12px;font-weight:600;color:var(--tx)}body.pd .fchip.hi{color:var(--amber)}body.pd .fchip.lo{color:var(--warn)}
+body.pd .rscore{font-size:19px;font-weight:700;color:var(--tx);margin:2px 0 10px}body.pd .rscore b{color:var(--amber);font-size:22px}
+body.pd .potmline{color:var(--tx);font-size:14.5px}body.pd table.evs .gl{color:var(--amber);font-weight:700}
+body.pd table.figs3 td.lab{color:var(--tx2);font-size:13.5px}body.pd table.figs3 td.n b{font-size:16px}
+body.pd .pill.potm{border-color:var(--amber);color:var(--amber)}
+body.pd p.recnote{margin:8px 2px 0!important}
 body.pd .savewarn{background:var(--amber);color:var(--ink);border-radius:10px;font-size:14px;font-weight:600;margin:0 0 12px!important;padding:10px 12px}
 body.pd .savewarn .sw-b .b{min-height:44px;background:var(--ink);color:#fff;border-color:var(--ink)}
 body.pd .b:disabled{opacity:.45}
@@ -1088,7 +1102,11 @@ function reportStore(state){ const all = state.reports || (state.reports = {}), 
 // the record of one of the current manager's own matches this season, as it was written when the match was settled (null if there is none)
 function matchReport(state, week, euro){ const R = CFG.RECORDS.on && state.reports? state.reports[state.cur||0] : null; return R && R.s===state.season? (euro? R.e : R.l)[week] || null : null; }
 // what a manager's own copy of the record carries besides: the scorers and the cards, so that the report can be read again later in the season
-function reportOf(m){ return m.stats? Object.assign({}, m.stats, { sc: m.scorers.map(k => [k.side==='H'? 0 : 1, k.p.id, k.min]), cd: m.cards.map(c => [c.side==='H'? 0 : 1, c.p.id, c.min, c.type==='R'? 1 : 0]) }) : null; }   // side: 0 home, 1 away; a card: 1 a dismissal
+// (stage 2 adds the two clubs, what each side's chances were worth on the day and the home side's share of the ball, all of them the
+// simulation's own figures, so that a report can be read again on its own: a European match keeps them nowhere else.)
+function reportOf(m){ if (!m.stats) return null; const r2 = v => Math.round(100*v)/100;
+  const out = Object.assign({}, m.stats, { sc: m.scorers.map(k => [k.side==='H'? 0 : 1, k.p.id, k.min]), cd: m.cards.map(c => [c.side==='H'? 0 : 1, c.p.id, c.min, c.type==='R'? 1 : 0]), hc: m.home.id, ac: m.away.id, xg: [r2(m.xgH), r2(m.xgA)] });   // side: 0 home, 1 away; a card: 1 a dismissal
+  if (m.poss!==undefined) out.ps = Math.round(100*m.poss); return out; }
 
 function pickScorer(xi, plan){
   const T = CFG.TACTICS, s = plan? plan.s : 0;
@@ -8317,7 +8335,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-ratings1';   // a development build: milestone 3, stage 1 (match statistics, player ratings and records in the engine; no new screens yet), on top of the training milestone as John approved it complete on 28 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-ratings2';   // a development build: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -8564,7 +8582,7 @@ function go(screen){ if (S.md && S.md.viewer && screen!=='matchview') Matchday.u
 // Nothing here reads or writes the game: no action, label, figure or saved field is added, removed or changed.
 const PD_THEME = !/[?&]classic\b/.test(location.search);
 const pdOn = () => PD_THEME;
-const PD_NARROW = new Set(['title','setup','hof','pass','weekmulti','standings','fixtures','results','sacked','weekdone','gameover','saves','matchpick','matchresult']);   /* on a wide screen these keep to one centred column */
+const PD_NARROW = new Set(['title','setup','hof','pass','weekmulti','standings','fixtures','results','sacked','weekdone','gameover','saves','matchpick','matchresult','report','stats']);   /* on a wide screen these keep to one centred column */
 const PD_HERO = { h1:'hero', icon:'user', flow:true };
 /* Grouping, and nothing else: the page heading stays on top; each <h2> with what follows it, up to the next <h2>,
    goes into one card, and so does whatever comes before the first <h2>. No word, figure or control is added, removed
@@ -8740,6 +8758,7 @@ const SCREENS = {
       <h2>Records and the hall of fame</h2><p>Records (from the Table screen) keeps your club's record win, gate and fees, all-time scorers and the roll of honour, and your own career points: trophies and promotions weighted by how hard they are. The hall of fame keeps every career from every game on this phone${LADDER_URL? ', and the ladder compares you with everyone else playing' : ''}.</p>
       <h2>Challenge starts</h2><p>Besides the classic random Division 4 start: Skint (deep in the overdraft, twelve weeks to fix it), Relegation scrap (bottom of Division 1 at Christmas), Fallen giant (a famous club down in Division 4 with a wage bill to match) and Big job (the biggest club, title expected in year one). Only classic starts count on the "fastest" ladders.</p>
       <h2>Several managers</h2><p>Up to eight on one phone, passing it round each week. You can bid for each other's players (they decide on their turn), rename each other's rivals, and the managers' table settles who's winning.</p>
+${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches there is a report: the score and who scored, both sides' shots and shots on target, possession, what each side's chances were worth and what was expected of each before the match, and a rating from 1 to 10 for every player who started. Fixtures opens the report of any match you have played this season.</p><p>A rating says how a player's match went. It is worked out from the match's own figures: whether his side made and allowed more or fewer chances than expected, the goals his goalkeeper kept out, the result against what was expected, and his own goals, assists, cards and condition. His skill is not in it, so a good player can have a poor match and an ordinary one a fine match. Players in the same line of a side often rate alike, because the match is decided between teams and little separates one defender's day from another's.</p><p>Each player's page shows his season: appearances, goals, assists, shots, his average rating and his last five. Season statistics, on the Squad screen, sets the whole squad side by side. An average rating is one measure among several and does not spread players far apart; read it beside goals, assists and appearances. Form is a record of what happened, not a forecast.</p><p>Shots and assists are statistics generated from the match's chances and goals. The game does not play out each shot and pass, and the match pictures are illustrations: they may show a goal being made by a different player from the one the report credits. The report is the record. Ratings and statistics are kept from the first match played in this version; earlier matches have none.</p>` : ''}
       <h2>Saves</h2><p>The game autosaves every week. Saves on the home screen keeps named copies you can load later, for instance before a cup final.</p><p>Saves are kept in this browser. If the browser will not take one (its storage is full, or switched off as in some private windows) the game says so on every screen until a save works again. Saved games can also export the whole game to a file, and load a game from a file, on this device or another.</p>
       ${LADDER_URL? `<h2>The ladder</h2><p>At each season end the game posts your nickname, career points and a few career facts (clubs, trophies, seasons) to a shared ladder so you can see how you compare. No account and nothing from your save beyond that. <button class="b" data-a="ladderopt" style="margin-top:8px">${ladderOn()? 'Posting to the ladder: on (tap to turn off)' : 'Posting to the ladder: off (tap to turn on)'}</button></p>` : ''}
       <h2>Usage counts</h2><p>To see whether anyone plays past the first week, the game sends a handful of anonymous counts (game started, weeks 1 and 5 reached, season finished) with a random id. No names, no club names, nothing from your save. ${ANALYTICS_TOKEN? `<button class="b" data-a="analytics" style="margin-top:8px">${analyticsOn()? 'Sending counts: on (tap to turn off)' : 'Sending counts: off (tap to turn on)'}</button><button class="b" data-a="pingtest">Send a test ping</button>${S.pingResult? `<span class="dim">${esc(S.pingResult)}</span>`:''}` : '<span class="dim">Not active in this build.</span>'}</p>`, {flow:true}),
@@ -8869,6 +8888,7 @@ const SCREENS = {
       </div><div>
       <section class="card tb"><table><tr><th></th><th>Pos</th><th>Player</th><th class="n">Sk</th><th class="n">Age</th><th class="n">Fit</th><th></th></tr>${rows}</table></section>
       <p class="dim note" style="margin-top:10px">Tap a row to pick or drop. ■ picked, @ playing out of position. Fitness under 70 doubles the injury risk. Five bookings is a one-match ban, ten is two. Contract years and mood under each name${trainingOn()? ', and any skill gained in training this season' : ''}.${pos2Legend(sq)}</p>
+      ${recordsOn()? `<button class="b" data-a="stats" style="margin-top:10px">${ic('bars')}Season statistics</button>` : ''}
       </div></div>` };
   },
   trainpick(){
@@ -8930,7 +8950,7 @@ const SCREENS = {
       <div class="kv"><span>Wage</span><span>${money(p.wage)} a week</span></div>
       <div class="kv"><span>Contract</span><span>${p.years<=1? '<span class="hot">expires this summer</span>' : p.years+' years left'}</span></div>
       <div class="kv"><span>Value</span><span>${money(p.value)}</span></div>
-      <div class="kv"><span>This season</span><span>${p.apps} apps, ${p.goals} goals</span></div>
+      ${playerSeasonRows(p)}
       ${p.signedS!==undefined? `<div class="kv"><span>Signed</span><span>season ${p.signedS}, week ${p.signedW}${p.paid? ' for '+money(p.paid) : ''}</span></div>` : ''}
       <div style="height:12px"></div>${actions}`, PD_HERO),
       action: `<button class="b quiet" data-a="back">Back</button>` };
@@ -9007,7 +9027,7 @@ const SCREENS = {
       ${hist? `<h2>Past seasons</h2>${hist}`:''}`, {flow:true}) };
   },
   fixtures(){
-    const st = S.state, u = user();
+    const st = S.state, u = user(); let anyRep = false;
     const rows = st.schedule.map((wk,i)=>{
       const w = i+1; const r = st.userResults[w];
       let comp, oppName, where, res = '';
@@ -9030,11 +9050,61 @@ const SCREENS = {
       }
       let euroRow = '';
       const ue = (st.userEuro||{})[w]; const slot = E.euroSlot(w);
-      if (ue){ const won = ue.gF>ue.gA || (ue.extra==='pens-H'&&ue.home) || (ue.extra==='pens-A'&&!ue.home); euroRow = `<tr class="${w===st.week?'me':''}"><td></td><td>${euroComp(ue.comp).short}</td><td class="wrap">${esc(st.clubs[ue.opp].short)}${ue.agg? ` <span class="dim">agg ${ue.agg[0]}-${ue.agg[1]}</span>`:''}</td><td>${ue.final?'N':ue.home?'H':'A'}</td><td class="n"><span class="${won?'hot':''}">${ue.gF}-${ue.gA}${ue.extra?'*':''}</span></td></tr>`; }
+      if (ue){ const won = ue.gF>ue.gA || (ue.extra==='pens-H'&&ue.home) || (ue.extra==='pens-A'&&!ue.home); const erep = recordsOn() && E.matchReport(st, w, true); if (erep) anyRep = true; euroRow = `<tr class="${w===st.week?'me':''}${erep? ' tap' : ''}"${erep? ` data-a="report" data-w="${w}" data-e="1"` : ''}><td></td><td>${euroComp(ue.comp).short}</td><td class="wrap">${esc(st.clubs[ue.opp].short)}${ue.agg? ` <span class="dim">agg ${ue.agg[0]}-${ue.agg[1]}</span>`:''}</td><td>${ue.final?'N':ue.home?'H':'A'}</td><td class="n"><span class="${won?'hot':''}">${ue.gF}-${ue.gA}${ue.extra?'*':''}</span></td></tr>`; }
       else if (slot && inEurope(u) && w>=st.week){ const et = E.euroTieFor(st, u.id); const mine = (slot.final && et && et.final) || (et && !et.final && !slot.final && et.round===slot.slot); euroRow = `<tr class="${w===st.week?'me':''}"><td></td><td>${euroComp(u.euro.comp).short}</td><td class="wrap">${mine? esc(et.opp.short) : '<span class="dim">if still in</span>'}</td><td>${mine? (slot.final?'N': (slot.leg===1? (et.homeFirst?'H':'A') : (et.homeFirst?'A':'H'))) : ''}</td><td></td></tr>`; }
-      return `<tr class="${w===st.week?'me':''}"><td class="n">${w}</td><td>${comp}</td><td class="wrap">${oppName}</td><td>${where}</td><td class="n">${res}</td></tr>${euroRow}`;
+      const hasRep = r && recordsOn() && E.matchReport(st, w, false); if (hasRep) anyRep = true;
+      return `<tr class="${w===st.week?'me':''}${hasRep? ' tap' : ''}"${hasRep? ` data-a="report" data-w="${w}"` : ''}><td class="n">${w}</td><td>${comp}</td><td class="wrap">${oppName}</td><td>${where}</td><td class="n">${res}</td></tr>${euroRow}`;
     }).join('');
-    return { main: cards(`<h1>Season ${st.season} fixtures</h1><table class="tight"><tr><th class="n">Wk</th><th>Comp</th><th>Opponent</th><th></th><th class="n">Score</th></tr>${rows}</table>`, {lead:'tb'}) + `<p class="dim note" style="margin-top:8px">* after extra time or penalties. N is a neutral ground.</p>`,
+    return { main: cards(`<h1>Season ${st.season} fixtures</h1><table class="tight"><tr><th class="n">Wk</th><th>Comp</th><th>Opponent</th><th></th><th class="n">Score</th></tr>${rows}</table>`, {lead:'tb'}) + `<p class="dim note" style="margin-top:8px">* after extra time or penalties. N is a neutral ground.${anyRep? ' Tap a match you have played for its report.' : ''}</p>`,
+      action: `<button class="b quiet" data-a="back">Back</button>` };
+  },
+  report(){
+    const st = S.state, u = user(), q = S.rep || {}; const V = reportView(q.w, q.e);
+    const back = `<button class="b quiet" data-a="repback">Back</button>`;
+    if (!V) return { main: cards(`<h1>Match report</h1><p class="dim">No report was recorded for this match.</p>`), action: back };
+    const { R, H, A } = V, f1 = x => (Math.round(10*x)/10).toFixed(1), club = side => side==='H' || side===0? H : A;
+    const ex = V.extra==='aet'? ' <span class="dim">after extra time</span>' : V.extra? ` <span class="dim">${esc((V.extra==='pens-H'? H : A).short)} won on penalties</span>` : '';
+    const best = V.rows.find(x=>x.id===R.motm);
+    const ev = R.sc.map((k,i)=>({ min: k[2], goal: true, html: `<b>${repName(k[1])}</b> <span class="dim">(${esc(club(k[0]).short)})</span>${R.as[i]? ` <span class="dim">made by</span> ${repName(R.as[i])}` : ''}` }))
+      .concat(R.cd.map(c=>({ min: c[2], goal: false, html: `<span class="dim">${c[3]? 'sent off' : 'booked'}:</span> ${repName(c[1])} <span class="dim">(${esc(club(c[0]).short)})</span>` }))).sort((a,b)=>a.min-b.min || (b.goal?1:0)-(a.goal?1:0));
+    const events = ev.length? `<table class="tight evs">${ev.map(e=>`<tr><td class="n min">${e.min}'</td><td class="wrap">${e.goal? '<span class="gl">Goal</span> ' : ''}${e.html}</td></tr>`).join('')}</table>` : '<p class="dim">No goals and no cards.</p>';
+    const fig = (label, a, b) => `<tr><td class="n"><b>${a}</b></td><td class="lab">${label}</td><td class="n"><b>${b}</b></td></tr>`;
+    const figures = `<table class="tight figs3"><tr><th class="n">${esc(H.short)}</th><th></th><th class="n">${esc(A.short)}</th></tr>
+      ${V.poss? fig('Possession', V.poss[0]+'%', V.poss[1]+'%') : ''}${fig('Shots', R.sh[0], R.sh[1])}${fig('On target', R.so[0], R.so[1])}
+      ${V.xg? fig('Chances worth', f1(V.xg[0]), f1(V.xg[1])) : ''}${fig('Expected', f1(R.mu[0]), f1(R.mu[1]))}</table>
+      <p class="dim note">Chances worth and Expected are in goals. Expected is what each side's play was worth before the match, before the day's luck${V.extra? '. All the figures but shots are for the ninety minutes' : ''}.</p>`;
+    const goalsOf = id => R.sc.filter(k=>k[1]===id).length, madeOf = id => R.as.filter(a=>a===id).length, cardsOf = id => R.cd.filter(c=>c[1]===id);
+    const lineOrder = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
+    const table = side => { const rows = V.rows.filter(x=>x.side===side).map((x,i)=>[x,i]).sort((a,b)=>lineOrder[a[0].slot]-lineOrder[b[0].slot] || a[1]-b[1]).map(([x])=>{ const p = st.players[x.id], g = goalsOf(x.id), a = madeOf(x.id), cs = cardsOf(x.id);
+        const tags = [g? (g>1? g+' goals' : 'goal') : '', a? (a>1? a+' assists' : 'assist') : '', cs.some(c=>c[3])? 'sent off' : cs.length? 'booked' : '', p && p.pos!==x.slot? (p.pos2===x.slot? 'second position' : 'out of position') : ''].filter(Boolean).join(', ');
+        const star = x.id===R.motm? ' <span class="pill potm">player of the match</span>' : '';
+        return `<tr class="${p && p.club>=0? 'tap' : ''}"${p && p.club>=0? ` data-a="player" data-id="${x.id}"` : ''}><td class="ps">${x.slot}</td><td class="wrap">${repName(x.id)}${star}${tags? `<br><span class="dim" style="font-size:12px">${tags}</span>` : ''}</td><td class="n">${x.shots}</td><td class="n">${x.onTarget}</td><td class="n">${rtSpan(x.rating)}</td></tr>`; }).join('');
+      return `<section class="card"><h2>${esc(club(side).name)}</h2><table class="tight rtab"><tr><th>Pos</th><th>Player</th><th class="n" title="Shots">Sh</th><th class="n" title="Shots on target">OT</th><th class="n">Rating</th></tr>${rows}</table></section>`; };
+    const first = V.us===0? 'H' : 'A', second = V.us===0? 'A' : 'H';
+    return { main: `<h1 class="pg">Match report</h1><section class="card rep"><p class="dim ttl">${esc(V.comp)}, week ${V.w}</p>
+        <p class="rscore"><span>${esc(H.name)}</span> <b>${V.goals[0]} - ${V.goals[1]}</b> <span>${esc(A.name)}</span>${ex}</p>
+        ${best? `<p class="potmline">Player of the match: <b>${repName(best.id)}</b> <span class="dim">(${esc(club(best.side).short)})</span> ${rtSpan(best.rating)}</p>` : ''}
+        ${events}</section>
+      <section class="card"><h2>The match in figures</h2>${figures}</section>
+      ${table(first)}${table(second)}
+      <p class="dim note">Ratings run from 1 to 10 and are worked out from the match's own figures: how each side's chances compared with what was expected, the goals kept out, the result against what was expected, and each player's goals, assists, cards and condition. A player's skill is not in them. ${REC_NOTE} Sh is shots, OT shots on target.</p>`,
+      action: back };
+  },
+  stats(){
+    const st = S.state, u = user(); if (!recordsOn()) return SCREENS.squad();
+    const which = S.tab.statsSeason==='last'? 'last' : 'now', sort = S.tab.statsSort || 'avg';
+    const sq = E.squadOf(st, u).map(p=>{ const R = E.playerRecord(st, p), now = R.now, last = R.last;
+      return which==='now'? { p, apps: p.apps, goals: p.goals, assists: now? now.assists : null, avg: now? now.average : null, n: now? now.matches : 0, form: now? now.form : [], part: p.apps>0 && (!now || now.matches!==p.apps) }
+        : last? { p, apps: last.matches, goals: last.goals, assists: last.assists, avg: last.average, n: last.matches, form: [], part: false } : null; }).filter(Boolean);
+    const key = { avg: x => x.avg===null? -1 : x.avg, goals: x => x.goals, assists: x => x.assists===null? -1 : x.assists, apps: x => x.apps }[sort];
+    sq.sort((a,b)=>key(b)-key(a) || b.apps-a.apps || posOrder(a.p.pos)-posOrder(b.p.pos) || a.p.name.localeCompare(b.p.name));
+    const any = sq.some(x=>x.part);
+    const rows = sq.map(x=>`<tr class="tap" data-a="player" data-id="${x.p.id}"><td class="ps">${x.p.pos}</td><td class="wrap">${esc(x.p.name)}${x.part? '<span class="dim"> †</span>' : ''}${x.form.length? `<br>${formChips(x.form)}` : ''}</td><td class="n">${x.apps}</td><td class="n">${x.goals}</td><td class="n">${x.assists===null? '<span class="dim">-</span>' : x.assists}</td><td class="n">${x.avg===null? '<span class="dim">-</span>' : rtSpan(Math.round(x.avg*10))}</td></tr>`).join('');
+    const tabs = `<div class="grid2 tabs"><button class="b ${which==='now'?'on':''}" data-a="statsseason" data-s="now">This season</button><button class="b ${which==='last'?'on':''}" data-a="statsseason" data-s="last">Last season</button></div>
+      <p class="dim ttl" style="margin:10px 0 6px">Order by</p><div class="grid2 tabs" style="grid-template-columns:repeat(4,1fr)">${[['avg','Rating'],['goals','Goals'],['assists','Assists'],['apps','Apps']].map(([k,l])=>`<button class="b ${sort===k?'on':''}" data-a="statssort" data-s="${k}">${l}</button>`).join('')}</div>`;
+    const table = rows? `<section class="card tb"><table class="rtab"><tr><th>Pos</th><th>Player</th><th class="n" title="Appearances">Ap</th><th class="n" title="Goals">G</th><th class="n" title="Assists">A</th><th class="n">Rating</th></tr>${rows}</table></section>` : `<section class="card"><p class="dim">${which==='last'? 'No records were kept last season for the players now at the club.' : 'Nobody in the squad yet.'}</p></section>`;
+    return { main: `<h1 class="pg">Season statistics</h1><section class="card">${tabs}</section>${table}
+      <p class="dim note">${which==='now'? 'Under each name, his ratings in the last five matches he started, newest last. ' : ''}Rating is the average over the matches he started. It says how his matches went, not how good he is: read it beside his appearances, goals and assists. It is a record, not a forecast.${any? ' † ratings and assists are recorded for fewer matches than he has played: they are kept from the first match played in this version of the game.' : ''} Assists are generated statistics: see How to play.</p>`,
       action: `<button class="b quiet" data-a="back">Back</button>` };
   },
   results(){
@@ -9067,10 +9137,10 @@ const SCREENS = {
       const m = R.userMatch; const us = m.home.id===u.id;
       const res = m.gH===m.gA? 'Draw' : (m.gH>m.gA)===us? 'Win' : 'Defeat';
       const scorers = m.scorers.map(s=>`${esc(s.p.name)} ${s.min}'`+(s.side==='H'?'':' (a)')).join(', ');
-      mine = `<h1>${res}: ${esc(m.home.short)} ${m.gH} - ${m.gA} ${esc(m.away.short)}${m.extra? (m.extra.startsWith('pens')? ' (pens)':' (aet)'):''}</h1><p class="dim">${scorers||'No goals.'}${m.extra&&m.extra.startsWith('pens')? ' Won on penalties by '+(m.extra==='pens-H'?esc(m.home.short):esc(m.away.short))+'.':''}</p>${matchFigures(m)}`;
+      mine = `<h1>${res}: ${esc(m.home.short)} ${m.gH} - ${m.gA} ${esc(m.away.short)}${m.extra? (m.extra.startsWith('pens')? ' (pens)':' (aet)'):''}</h1><p class="dim">${scorers||'No goals.'}${m.extra&&m.extra.startsWith('pens')? ' Won on penalties by '+(m.extra==='pens-H'?esc(m.home.short):esc(m.away.short))+'.':''}</p>${matchFigures(m)}${reportTeaser(R.week, false)}`;
     } else mine = `<h1>No match this week</h1>`;
     if (R.euroMatch){ const m = R.euroMatch; const us = m.home.id===u.id; const agg = m.agg? (us? `${m.agg.b}-${m.agg.a}` : `${m.agg.a}-${m.agg.b}`) : null; const through = m.winner!==undefined? m.winner===u.id : (m.euro.final? ((m.gH>m.gA||m.extra==='pens-H')===us) : null);
-      mine += `<h2>${euroComp(m.euro.comp).name}${m.euro.leg? ' '+(m.euro.leg===1?'first':'second')+' leg' : ' final'}: ${esc(m.home.short)} ${m.gH} - ${m.gA} ${esc(m.away.short)}${m.extra? (m.extra.startsWith('pens')? ' (pens)':' (aet)'):''}</h2><p class="dim">${m.scorers.map(s=>esc(s.p.name)+' '+s.min+"'").join(', ')||'No goals.'}${agg? ` Aggregate ${agg}.`:''}${through===true? ' <span class="hot">Through.</span>' : through===false? ' Out.' : ''}</p>${matchFigures(m)}`; }
+      mine += `<h2>${euroComp(m.euro.comp).name}${m.euro.leg? ' '+(m.euro.leg===1?'first':'second')+' leg' : ' final'}: ${esc(m.home.short)} ${m.gH} - ${m.gA} ${esc(m.away.short)}${m.extra? (m.extra.startsWith('pens')? ' (pens)':' (aet)'):''}</h2><p class="dim">${m.scorers.map(s=>esc(s.p.name)+' '+s.min+"'").join(', ')||'No goals.'}${agg? ` Aggregate ${agg}.`:''}${through===true? ' <span class="hot">Through.</span>' : through===false? ' Out.' : ''}</p>${matchFigures(m)}${reportTeaser(R.week, true)}`; }
     const others = R.results.filter(m=>m!==R.userMatch && (R.type==='cup' || m.home.div===u.div));
     const list = others.map(m=>`<div class="kv"><span class="wrap">${esc(m.home.short)} v ${esc(m.away.short)}</span><span>${m.gH}-${m.gA}${m.extra?'*':''}</span></div>`).join('');
     const label = R.type==='cup'? `${E.CFG.CUPS[R.cup].name} results` : `Division ${u.div} results`;
@@ -9478,6 +9548,55 @@ function planCard(){
 }
 // The line of figures after a match. Both come from the match engine: the possession it gave each side and what it made each
 // side's chances worth before the goals were drawn. Nothing is counted from the pictures, and no pass or shot is recorded.
+// ---------- Match reports, player ratings and season statistics (milestone 3, stage 2) ----------
+// Everything here READS the record the engine wrote when the match was settled (E.matchReport, E.playerRecord, E.statRows). Nothing is
+// worked out again and nothing is written. With the record switched off (and under both rules switches) none of it is shown.
+// What is what, as the screens say themselves: ratings come from the match simulation's own figures; shots and assists are statistics
+// generated from the simulation's chances and goals, not a count of individual shots and passes; the recorded assist is the record
+// even where the match pictures, which are illustrations, show the goal another way.
+function recordsOn(){ return !!(E.CFG.RECORDS && E.CFG.RECORDS.on); }
+const rt1 = v => (v/10).toFixed(1);   // a rating is kept in tenths
+function rtSpan(v){ return `<span class="rt${v>=75? ' hi' : v<50? ' lo' : ''}">${rt1(v)}</span>`; }
+function formChips(list){ return `<span class="formline">${list.map(v=>`<span class="fchip${v>=7.5? ' hi' : v<5? ' lo' : ''}">${v.toFixed(1)}</span>`).join('')}</span>`; }
+const REC_NOTE = 'Shots and assists are statistics generated from the match simulation\'s chances and goals. They are not a count of individual shots and passes, and the match pictures, which are illustrations, need not show them.';
+// one of the manager's own matches of this season as the report shows it, or null if no report was recorded for it
+function reportView(w, euro){
+  const st = S.state; if (!st || !recordsOn()) return null; const R = E.matchReport(st, w, euro); if (!R) return null;
+  const r = ((euro? st.userEuro : st.userResults)||{})[w] || {}, u = user(), mine = r.club!==undefined? r.club : u.id;
+  const hc = R.hc!==undefined? R.hc : (r.home? mine : r.opp), ac = R.ac!==undefined? R.ac : (r.home? r.opp : mine);
+  const H = st.clubs[hc] || { short: 'Home', name: 'Home' }, A = st.clubs[ac] || { short: 'Away', name: 'Away' };
+  const us = hc===mine? 0 : ac===mine? 1 : (r.home? 0 : 1);
+  const rows = E.statRows(R), goals = [R.sc.filter(k=>k[0]===0).length, R.sc.filter(k=>k[0]===1).length];
+  const poss = R.ps!==undefined? [R.ps, 100-R.ps] : r.poss!==undefined? (us===0? [r.poss, 100-r.poss] : [100-r.poss, r.poss]) : null;
+  const xg = R.xg || (r.xg? (us===0? r.xg : [r.xg[1], r.xg[0]]) : null);
+  const comp = euro? `${euroComp(r.comp).name}, ${E.euroRoundName(r.comp, r.round)}${r.final? '' : r.leg? ', '+(r.leg===1? 'first' : 'second')+' leg' : ''}` : r.cup? `${E.CFG.CUPS[r.cup].name}, ${E.CUP_ROUND_NAMES[r.round]}` : 'League';
+  return { R, r, w, euro: !!euro, H, A, us, rows, goals, poss, xg, comp, extra: r.extra||null };
+}
+function repName(id){ const p = S.state.players[id]; return p? esc(p.name) : '<span class="dim">a player since gone</span>'; }
+// the two lines a result gains: shots and the player of the match, with the way to the full report
+function reportTeaser(w, euro){
+  const V = reportView(w, euro); if (!V) return '';
+  const best = V.rows.find(x=>x.id===V.R.motm), side = best? (best.side==='H'? V.H : V.A) : null;
+  return `<p class="dim figs">Shots: ${esc(V.H.short)} <b>${V.R.sh[0]}</b> (${V.R.so[0]} on target), ${esc(V.A.short)} <b>${V.R.sh[1]}</b> (${V.R.so[1]}).${best? ` Player of the match: <b>${repName(best.id)}</b> (${esc(side.short)}), ${rt1(best.rating)}.` : ''}</p><button class="b" data-a="report" data-w="${w}"${euro? ' data-e="1"' : ''}>${ic('bars')}${euro? 'European match report' : 'Match report'}</button>`;
+}
+// a player's season, for his own page: the game's own count of appearances and goals, and beside it what the record holds
+function playerSeasonRows(p){
+  const st = S.state; const plain = `<div class="kv"><span>This season</span><span>${p.apps} apps, ${p.goals} goals</span></div>`;
+  if (!recordsOn()) return plain;
+  const R = E.playerRecord(st, p), now = R.now, last = R.last, keeper = p.pos==='GK' || p.pos==='DEF';
+  let out = `<div class="kv"><span>This season</span><span>${p.apps} apps, ${p.goals} goals${now? `, ${now.assists} assist${now.assists===1?'':'s'}` : ''}</span></div>`;
+  if (now){
+    out += `<div class="kv"><span>Average rating</span><span class="wrap">${rtSpan(Math.round(now.average*10))} <span class="dim">from ${now.matches} match${now.matches===1?'':'es'}, best ${now.best.toFixed(1)}</span></span></div>`;
+    out += `<div class="kv"><span>Last ${now.form.length===1? 'match' : now.form.length}</span><span>${formChips(now.form)}</span></div>`;
+    out += `<div class="kv"><span>Shots</span><span>${now.shots}, ${now.onTarget} on target</span></div>`;
+    if (now.awards) out += `<div class="kv"><span>Player of the match</span><span>${now.awards} time${now.awards===1?'':'s'}</span></div>`;
+    if (keeper) out += `<div class="kv"><span>Clean sheets</span><span>${now.cleanSheets}</span></div>`;
+  }
+  if (last) out += `<div class="kv"><span>Last season</span><span class="wrap">${last.matches} match${last.matches===1?'':'es'}, ${last.goals} goal${last.goals===1?'':'s'}, ${last.assists} assist${last.assists===1?'':'s'}, average ${last.average.toFixed(1)}</span></div>`;
+  if (p.apps>0 && (!now || now.matches!==p.apps)) out += `<p class="dim note recnote">${now? `Ratings, shots and assists are recorded for ${now.matches} of his ${p.apps} appearances this season.` : 'No ratings are recorded for his appearances so far this season.'} They are kept from the first match played in this version of the game.</p>`;
+  return out;
+}
+
 function matchFiguresShort(m){
   if (!tacticsOn() || !m || m.poss===undefined) return '';
   const ph = Math.round(100*m.poss), f = x => (Math.round(10*x)/10).toFixed(1);
@@ -9574,6 +9693,11 @@ async function act(a, d){
     case 'renameplayer': { const err = E.renamePlayer(st, +d.id, $('#pname').value); if (err) toast(err); else { toast('Done.'); await save(); render(); } break; }
     case 'preseason': if (st.season===1) Track.once(st, 'pre', 'preseason_opened', { number_of_managers: st.managers.length }); go('preseason'); break;
     case 'fixtures': S.from = S.screen; go('fixtures'); break;
+    case 'report': S.rep = { w: +d.w, e: d.e==='1', from: S.screen==='report'? (S.rep||{}).from : S.screen }; go('report'); break;
+    case 'repback': { const to = (S.rep||{}).from; if (to==='weekdone' && S.results) go('weekdone'); else if (to==='fixtures') go('fixtures'); else go(to && SCREENS[to] && to!=='report' && to!=='weekdone'? to : 'home'); break; }
+    case 'stats': S.from = 'squad'; go('stats'); break;
+    case 'statsseason': S.tab.statsSeason = d.s; render(); break;
+    case 'statssort': S.tab.statsSort = d.s; render(); break;
     case 'saves': S.from = S.screen==='title'? 'title' : S.screen; S.slots = await listSlots(); S.slotName = null; S.slotFailed = false; S.fileMsg = null; go('saves'); break;
     case 'exportgame': { const name = await exportGame(); S.fileBad = !name; S.fileMsg = name? `Exported as ${name}. Look in this device's downloads.` : 'This browser would not make the file.'; if (S.screen==='saves') render(); else toast(name? 'Exported to your downloads.' : 'This browser would not make the file.'); break; }
     case 'importgame': { const f = $('#importfile'); if (f){ f.value = ''; f.click(); } break; }

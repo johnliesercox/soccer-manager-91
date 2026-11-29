@@ -25,8 +25,13 @@ const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } 
 const sig = m => [m.home.id, m.away.id, m.gH, m.gA, m.extra, m.att, m.xgH, m.xgA, m.poss, m.scorers.map(s => s.side + s.p.id + '@' + s.min + (s.et? 'e' : '')).join(','), m.cards.map(c => c.side + c.p.id + c.type + c.min).join(','), m.injuries.map(p => p.id + ':' + p.injury).join(','), m.bans.map(b => b.p.id + ':' + b.n).join(','), m.xiH.map(x => x.p.id + x.slot).join(','), m.xiA.map(x => x.p.id + x.slot).join(','), JSON.stringify([m.tH || null, m.tA || null]), JSON.stringify(m.stats || null)].join('|');
 // the whole game as text, leaving out a player's season goals (by name and by place: "goals" on something that is a player) and nothing else
 const isPlayer = o => o && o.pos !== undefined && o.skill !== undefined && o.apps !== undefined;
-const butGoals = s => JSON.stringify(s, function(k, v){ return k === 'goals' && isPlayer(this)? undefined : k === 'gameId'? 'x' : v; });
-const exact = s => JSON.stringify(s, (k, v) => k === 'gameId'? 'x' : v);
+// (The engine before is the stage 1 engine. Stage 2 also added four of the simulation's own figures to a manager's stored match report:
+// the two clubs, chances worth and possession. They are no part of this correction, so they are left out of both comparisons, by name
+// and by place: on something that is a stored report. test-match-records.js holds them to the match they came from.)
+const isReport = o => o && Array.isArray(o.sc) && Array.isArray(o.r) && Array.isArray(o.as);
+const added = (k, o) => (k === 'hc' || k === 'ac' || k === 'xg' || k === 'ps') && isReport(o);
+const butGoals = s => JSON.stringify(s, function(k, v){ return (k === 'goals' && isPlayer(this)) || added(k, this)? undefined : k === 'gameId'? 'x' : v; });
+const exact = s => JSON.stringify(s, function(k, v){ return added(k, this)? undefined : k === 'gameId'? 'x' : v; });
 const single = m => !m.euro || m.euro.final;                       // a tie settled in one match: extra time is played inside the match
 const etGoals = (rs, id) => rs.reduce((n, m) => n + (single(m)? m.scorers.filter(k => k.et && k.p.id === id).length : 0), 0);
 const tables = s => JSON.stringify([s.clubs.map(c => [c.id, c.div, c.st]), s.cups, s.euro, s.cupWinners, s.fixtures && s.week, s.news && s.news.length]);
@@ -80,6 +85,8 @@ const tables = s => JSON.stringify([s.clubs.map(c => [c.id, c.div, c.st]), s.cup
   alter('a goal in the manager\'s own results', c => { const k = Object.keys(c.userResults)[0]; c.userResults[k].gF++; }, false);
   alter('a field called goals on a club', c => { c.clubs[20].goals = 3; }, false);
   alter('a goal in a player\'s record of milestone 3', c => { const p = Object.values(c.players).find(x => x.perf && x.perf[2] > 0); p.perf[2]++; }, false);
+  alter('a shot in a stored match report', c => { const r = Object.values(c.reports[0].l)[0]; r.sh[0]++; }, false);
+  alter('a field called xg outside a stored report', c => { c.clubs[20].xg = [1, 1]; }, false);
   alter('a different figure in a player\'s season goals', c => { c.players[some.id].goals += 2; }, true);
   console.log('the comparison leaves out players\' season goals and nothing else');
 }

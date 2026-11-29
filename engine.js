@@ -616,7 +616,11 @@ function reportStore(state){ const all = state.reports || (state.reports = {}), 
 // the record of one of the current manager's own matches this season, as it was written when the match was settled (null if there is none)
 function matchReport(state, week, euro){ const R = CFG.RECORDS.on && state.reports? state.reports[state.cur||0] : null; return R && R.s===state.season? (euro? R.e : R.l)[week] || null : null; }
 // what a manager's own copy of the record carries besides: the scorers and the cards, so that the report can be read again later in the season
-function reportOf(m){ return m.stats? Object.assign({}, m.stats, { sc: m.scorers.map(k => [k.side==='H'? 0 : 1, k.p.id, k.min]), cd: m.cards.map(c => [c.side==='H'? 0 : 1, c.p.id, c.min, c.type==='R'? 1 : 0]) }) : null; }   // side: 0 home, 1 away; a card: 1 a dismissal
+// (stage 2 adds the two clubs, what each side's chances were worth on the day and the home side's share of the ball, all of them the
+// simulation's own figures, so that a report can be read again on its own: a European match keeps them nowhere else.)
+function reportOf(m){ if (!m.stats) return null; const r2 = v => Math.round(100*v)/100;
+  const out = Object.assign({}, m.stats, { sc: m.scorers.map(k => [k.side==='H'? 0 : 1, k.p.id, k.min]), cd: m.cards.map(c => [c.side==='H'? 0 : 1, c.p.id, c.min, c.type==='R'? 1 : 0]), hc: m.home.id, ac: m.away.id, xg: [r2(m.xgH), r2(m.xgA)] });   // side: 0 home, 1 away; a card: 1 a dismissal
+  if (m.poss!==undefined) out.ps = Math.round(100*m.poss); return out; }
 
 function pickScorer(xi, plan){
   const T = CFG.TACTICS, s = plan? plan.s : 0;

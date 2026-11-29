@@ -18,7 +18,7 @@
 // saved game. Two builds that say the same, offer the same and do the same give the same record. It also takes a
 // picture of each stop at a phone and a desktop size.
 //   node tools/ui-parity.js <site dir> <out dir> [query]            write record.json and the pictures ([query] such as ?classic)
-//   node tools/ui-parity.js --compare a/record.json b/record.json [words the second may add, a|b|c] [stops whose wording was changed on purpose, a,b]
+//   node tools/ui-parity.js --compare a/record.json b/record.json [words the second may add, a|b|c] [stops whose wording was changed on purpose, a,b] [stops added to on purpose: more words and controls, none lost]
 //   node tools/ui-parity.js --stage <site dir>                      the match screen: every box in the old look (?classic) and the new, at eleven sizes
 //   node tools/ui-parity.js --layout <site dir> [query]             the same journeys at the brief's five sizes, looking at every stop for anything
 //                                                                   wider than the screen, off the screen, cut short, or too small for a fingertip
@@ -30,14 +30,19 @@ const fs = require('fs'), path = require('path');
 if (process.argv[2] === '--compare'){
   const A = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), B = JSON.parse(fs.readFileSync(process.argv[4], 'utf8')); let bad = 0, stops = 0;
   const allow = new Set((process.argv[5] || '').split('|').filter(Boolean));   // words the second build may add (the wordmark)
-  const meant = new Set((process.argv[6] || '').split(',').filter(Boolean)); let asMeant = 0;   // stops where the second build's wording was changed on purpose (a line added to What's new): they must still offer the same controls
+  const meant = new Set((process.argv[6] || '').split(',').filter(Boolean)); let asMeant = 0;
+  const grown = new Set((process.argv[7] || '').split(',').filter(Boolean)); let asGrown = 0;
+  const fresh = new Set((process.argv[8] || '').split(',').filter(Boolean)); let asFresh = 0;   // stops that are a screen only the second build has (on the first the step does nothing and the stop shows whatever was there): not compared here, and counted, so that none goes unnoticed. Those screens are tested by their own suite and by the layout and keyboard audits   // stops where the second build's wording was changed on purpose (a line added to What's new): they must still offer the same controls
   const bag = t => { const m = {}; for (let w of t.split(' ')){ w = w.replace(/^[.,;:]+|[.,;:]+$/g, ''); if (w) m[w] = (m[w] || 0) + 1; } return m; };   // a full stop or comma that now sits outside a bold figure is not a change of wording
   for (const v of Object.keys(A.views)){ const a = A.views[v], b = B.views[v]; const was = bad; if (!b){ console.log('FAIL', v, 'is missing from the second record'); bad++; continue; }
     for (const stop of Object.keys(a.stops)){ const x = a.stops[stop], y = b.stops[stop]; stops++; if (!y){ console.log('FAIL', v, stop, 'missing'); bad++; continue; }
+      if (fresh.has(stop)){ asFresh++; console.log('new screen', v, stop + ': only the second build has it; not compared'); continue; }
       const wa = bag(x.words), wb = bag(y.words); const lost = [], added = [];
       for (const w of Object.keys(wa)) if ((wb[w] || 0) < wa[w]) lost.push(w); for (const w of Object.keys(wb)) if ((wa[w] || 0) < wb[w] && !allow.has(w)) added.push(w);
       const ca = x.controls.slice().sort(), cb = y.controls.slice().sort(); const gone = ca.filter(c => cb.indexOf(c) < 0), come = cb.filter(c => ca.indexOf(c) < 0);
       if (meant.has(stop) && !lost.length && !gone.length && !come.length && ca.length === cb.length){ if (added.length){ asMeant++; console.log('as meant', v, stop + ': ' + added.length + ' words added, none lost, the same controls'); } continue; }
+      // a stop that was added to on purpose (milestone 3, stage 2: reports and statistics): it may say more and offer more, but nothing it said or offered before may be lost
+      if (grown.has(stop) && !lost.length && !gone.length){ if (added.length || come.length){ asGrown++; console.log('as meant', v, stop + ': ' + added.length + ' words and ' + come.length + ' controls added, none lost'); } continue; }
       if (lost.length || added.length || gone.length || come.length || ca.length !== cb.length){ bad++; console.log('FAIL', v, stop + ':', lost.length? 'words lost ' + JSON.stringify(lost.slice(0, 12)) : '', added.length? 'words added ' + JSON.stringify(added.slice(0, 12)) : '', gone.length? 'controls gone ' + JSON.stringify(gone.slice(0, 4)) : '', come.length? 'controls new ' + JSON.stringify(come.slice(0, 4)) : '', ca.length !== cb.length? 'controls ' + ca.length + ' -> ' + cb.length : ''); }
     }
     for (const stop of Object.keys(b.stops)) if (!a.stops[stop]){ console.log('FAIL', v, stop, 'is only in the second record'); bad++; }
@@ -51,7 +56,7 @@ if (process.argv[2] === '--compare'){
     if (JSON.stringify(a.skipped) !== JSON.stringify(b.skipped)){ bad++; console.log('FAIL', v, 'the two runs skipped different steps:', JSON.stringify(a.skipped), JSON.stringify(b.skipped)); }
     if (bad === was) console.log('ok  ', v + ':', Object.keys(a.stops).length, 'stops say the same and offer the same controls' + (recordsOnly? '' : '; the saved games after the journeys are the same (' + Object.keys(a.state).map(j => j + ' ' + a.state[j]).join(', ') + ')'));
   }
-  console.log(bad? bad + ' differences' : 'no differences in ' + stops + ' stops' + (asMeant? ', apart from the ' + asMeant + ' changed on purpose' : '')); process.exit(bad? 1 : 0);
+  console.log(bad? bad + ' differences' : 'no differences in ' + stops + ' stops' + (asMeant? ', apart from the ' + asMeant + ' changed on purpose' : '') + (asGrown? ', apart from the ' + asGrown + ' added to on purpose (nothing lost at any of them)' : '') + (asFresh? ', and ' + asFresh + ' new screens not compared' : '')); process.exit(bad? 1 : 0);
 }
 const { chromium } = require('playwright'); const http = require('http');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -134,10 +139,10 @@ const JOURNEYS = {
     ['a:ctab[data-t="name"]', 'club-name'], ['fill:#clubshort=Parity', null], ['a:renameclub', 'club-renamed'], ['a:rndiv[data-d="2"]', null], ['a:rnclub', 'club-name-other'], ['a:rnclub[data-c=""]', 'club-name-cancelled'], ['a:ctab[data-t="money"]', null],
     ['nav:squad', null], ['a:player:nth', null], ['a:setamt', null], ['a:list', 'player-second-listed'], ['act', null],
     ['nav:home', 'home-after'], ['a:help', 'help-in-game'], ['act', null],
-    ['act', 'matchpick'], ['a:md-watch', null], ['wait:1500', null], ['a:md-skip', null], ['wait:1500', 'matchview-ended'], ['a:md-fulltime', 'matchresult'], ['act', 'weekdone'], ['a:results', 'results'], ['a:rdiv[data-d="1"]', 'results-div1'], ['act', null], ['act', 'home-week2'],
-    ['nav:squad', 'squad-week2'], ['nav:transfers', 'market-week2'], ['nav:table', 'table-week2'], ['nav:club', 'club-money-week2'], ['a:ctab[data-t="ground"]', 'club-ground-week2'], ['a:ctab[data-t="money"]', null], ['nav:home', null], ['a:fixtures', 'fixtures-week2'], ['act', null],
+    ['act', 'matchpick'], ['a:md-watch', null], ['wait:1500', null], ['a:md-skip', null], ['wait:1500', 'matchview-ended'], ['a:md-fulltime', 'matchresult'], ['act', 'weekdone'], ['eval:repopen', 'report'], ['eval:repback', null], ['a:results', 'results'], ['a:rdiv[data-d="1"]', 'results-div1'], ['act', null], ['act', 'home-week2'],
+    ['nav:squad', 'squad-week2'], ['eval:statsopen', 'stats'], ['eval:statsback', null], ['eval:recplayer', 'player-week2'], ['eval:recplayerback', null], ['nav:transfers', 'market-week2'], ['nav:table', 'table-week2'], ['nav:club', 'club-money-week2'], ['a:ctab[data-t="ground"]', 'club-ground-week2'], ['a:ctab[data-t="money"]', null], ['nav:home', null], ['a:fixtures', 'fixtures-week2'], ['eval:fixrep', 'report-from-fixtures'], ['eval:repback', null], ['act', null],
     ['season', 'review'], ['a:skipladder', null], ['a:declinejob', null], ['act', 'home-season2'], ['act', 'preseason-season2'], ['a:sponsor:nth', null], ['a:tickets:nth', 'preseason-season2-done'], ['act', null],
-    ['nav:squad', 'squad-season2'], ['nav:transfers', null], ['a:ttab[data-t="free"]', 'market-free-summer'], ['row', 'player-free'], ['a:signfree', 'player-free-signed'], ['nav:transfers', null], ['a:ttab[data-t="list"]', null],
+    ['nav:squad', 'squad-season2'], ['eval:statsopen', 'stats-season2'], ['eval:statslast', 'stats-last-season2'], ['eval:statsback', null], ['nav:transfers', null], ['a:ttab[data-t="free"]', 'market-free-summer'], ['row', 'player-free'], ['a:signfree', 'player-free-signed'], ['nav:transfers', null], ['a:ttab[data-t="list"]', null],
     ['nav:club', null], ['a:ctab[data-t="youth"]', 'club-youth-intake'], ['row', 'player-youth'], ['a:releasereserve', 'player-youth-really'], ['wait:4300', null], ['a:promote', 'player-youth-promoted'], ['nav:club', null], ['a:ctab[data-t="money"]', 'club-money-season2'],
     ['nav:table', 'table-season2'], ['a:records', 'records-season2'], ['act', null], ['nav:home', null], ['a:fixtures', 'fixtures-season2'], ['act', null], ['week', 'home-season2-week2'],
   ],
@@ -164,6 +169,16 @@ const JOURNEYS = {
 };
 // States that need luck, set by hand in the page, the same way in whatever build is being recorded, and put back.
 const EVALS = {
+  // Match reports and season statistics (milestone 3, stage 2). Each of these does nothing on a build without them (or with the record
+  // switched off), so the same journey can be recorded on an older build and ends in the same saved game: they only open and close screens.
+  repopen: () => { const b = document.querySelector('[data-a="report"]'); if (b) b.click(); },
+  fixrep: () => { const r = document.querySelector('tr[data-a="report"]'); if (r) r.click(); },
+  repback: () => { if (window.__sm91.S.screen === 'report'){ const b = document.querySelector('[data-a="repback"]'); if (b) b.click(); } },
+  statsopen: () => { const b = document.querySelector('[data-a="stats"]'); if (b) b.click(); },
+  statslast: () => { if (window.__sm91.S.screen === 'stats'){ const b = document.querySelector('[data-a="statsseason"][data-s="last"]'); if (b) b.click(); } },
+  statsback: () => { const A = window.__sm91; if (A.S.screen === 'stats'){ A.S.tab.statsSeason = null; A.go('squad'); } },
+  recplayer: () => { const { S, E, go } = window.__sm91; if (!(E.playerRecord && E.CFG.RECORDS && E.CFG.RECORDS.on)) return; const st = S.state, u = st.clubs[st.userClub], p = E.squadOf(st, u).filter(x => E.playerRecord(st, x).now).sort((a, b) => a.id - b.id)[0]; if (!p) return; S.pid = p.id; S.from = 'squad'; go('player'); },
+  recplayerback: () => { const A = window.__sm91; if (A.S.screen === 'player' && A.E.playerRecord && A.E.CFG.RECORDS && A.E.CFG.RECORDS.on) A.go('squad'); },
   trainopen: () => { if (!document.querySelector('[data-a="focus"]')){ const b = document.querySelector('[data-a="trainopen"]'); if (b) b.click(); } },   // open the focus and priority player part if it is shut; nothing on a build without one
   planopen: () => { if (!document.querySelector('[data-a="tactic"]')){ const b = document.querySelector('[data-a="planopen"]'); if (b) b.click(); } },   // open the match plan card if it is shut; nothing on a build without one
   // position retraining: the first defender and the first attacker of the squad by number, the same in whatever build is recorded
@@ -191,9 +206,9 @@ const LADDER = { top: board => ({ ok: true, rows: Array.from({ length: 12 }, (_,
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const URL = `http://127.0.0.1:${server.address().port}/` + QUERY;
   const browser = await chromium.launch(); const record = { site: SITE, query: QUERY, views: {} }; let looks = 0;
-  for (const V of VIEWS){
+  for (const V of VIEWS){ if (process.env.ONLYVIEW && process.env.ONLYVIEW !== V.name) continue;
     const view = record.views[V.name] = { stops: {}, skipped: [], state: {}, errors: [] };
-    for (const J of Object.keys(JOURNEYS)){
+    for (const J of Object.keys(JOURNEYS)){ if (process.env.ONLY && process.env.ONLY !== J) continue;   /* ONLY=big: one journey, for looking into a difference */
       const ctx = await browser.newContext({ viewport: { width: V.w, height: V.h }, deviceScaleFactor: V.scale, isMobile: V.touch, hasTouch: V.touch });
       await ctx.route(u => !/^http:\/\/127\.0\.0\.1[:/]/.test(u.toString()), route => route.abort()); await ctx.addInitScript(INIT, { single: 1991, hotseat: 1992, big: 1993 }[J]);
       if (J === 'big') await ctx.route(u => /sm91-ladder/.test(u.toString()), route => { const u = route.request().url(); const b = (u.match(/board=([a-z_]+)/) || [])[1]; route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(/\/top/.test(u)? LADDER.top(b) : /\/me/.test(u)? LADDER.me : { ok: true }) }); });
@@ -204,7 +219,7 @@ const LADDER = { top: board => ({ ok: true, rows: Array.from({ length: 12 }, (_,
       const look = async name => { const r = await page.evaluate(() => { const m = document.querySelector('#main'), vw = innerWidth, vh = innerHeight; const out = { over: m.scrollWidth - m.clientWidth, doc: document.documentElement.scrollWidth - vw, small: [], off: [], cut: [] };
           const said = e => (e.dataset.a || e.dataset.nav || e.tagName.toLowerCase()) + ' "' + (e.textContent || e.value || '').trim().slice(0, 16) + '"';
           for (const q of ['#hdr', '#nav', '#act']){ const e = document.querySelector(q); if (!e || e.style.display === 'none') continue; const b = e.getBoundingClientRect(); if (b.bottom > vh + 0.5 || b.right > vw + 0.5 || b.left < -0.5 || b.top < -0.5) out.off.push(q); }
-          for (const c of document.querySelectorAll('#app button, #app a.b, #app input')){ const b = c.getBoundingClientRect(); if (!b.width) continue; if ((b.height < 39.5 || b.width < 35.5) && !document.body.classList.contains('md-wide')) out.small.push(said(c) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)); if (c.tagName !== 'INPUT' && c.scrollWidth > c.clientWidth + 1) out.cut.push(said(c)); if (b.right > vw + 0.5 || b.left < -0.5) out.off.push(said(c)); }
+          for (const c of document.querySelectorAll('#app button, #app a.b, #app input')){ const b = c.getBoundingClientRect(); if (!b.width) continue; if (getComputedStyle(c).pointerEvents === 'none' && c.getAttribute('aria-hidden') === 'true') continue;   /* it takes no touch and is shown to nobody (the file chooser behind "Load a game from a file"): not a target to measure */ if ((b.height < 39.5 || b.width < 35.5) && !document.body.classList.contains('md-wide')) out.small.push(said(c) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)); if (c.tagName !== 'INPUT' && c.scrollWidth > c.clientWidth + 1) out.cut.push(said(c)); if (b.right > vw + 0.5 || b.left < -0.5) out.off.push(said(c)); }
           for (const c of document.querySelectorAll('#hdr *, #main td, #main th, #main .kv > span, #main h1, #main h2')){ if (c.scrollWidth > c.clientWidth + 1 && getComputedStyle(c).overflow !== 'visible') out.cut.push(c.tagName.toLowerCase() + ' "' + c.textContent.trim().slice(0, 18) + '"'); const b = c.getBoundingClientRect(); if (b.width && (b.right > vw + 0.5 || b.left < -0.5)) out.off.push(c.tagName.toLowerCase() + ' "' + c.textContent.trim().slice(0, 18) + '"'); }
           for (const t of document.querySelectorAll('#main table')){ const box = t.parentElement.getBoundingClientRect(), b = t.getBoundingClientRect(); if (b.right > box.right + 0.5) out.cut.push('table "' + t.textContent.trim().slice(0, 14) + '" wider than its card by ' + Math.round(b.right - box.right)); }
           out.pd = document.body.classList.contains('pd'); for (const k of ['small', 'off', 'cut']) out[k] = [...new Set(out[k])].slice(0, 5); return out; });
@@ -213,7 +228,7 @@ const LADDER = { top: board => ({ ok: true, rows: Array.from({ length: 12 }, (_,
       const keys = async name => { view.stops[J + '/' + name] = 1;
         const want = await page.evaluate(() => { const s = document.createElement('span'); s.tabIndex = -1; document.body.prepend(s); s.focus(); s.remove();   /* Tab starts from the top of the page */
           const key = e => [...document.querySelectorAll('#app button, #app a[href], #app input, #app tr.tap')].indexOf(e) + ' ' + e.tagName + ' ' + Object.keys(e.dataset).sort().map(k => k + '=' + e.dataset[k]).join(' ') + ' ' + (e.id || '');   /* its place on the screen is part of its name: two buttons may do the same thing */
-          window.__key = key; return [...document.querySelectorAll('#app button, #app a[href], #app input, #app tr.tap')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && !e.disabled; }).map(key); });
+          window.__key = key; return [...document.querySelectorAll('#app button, #app a[href], #app input, #app tr.tap')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && !e.disabled && !(e.getAttribute('aria-hidden') === 'true' && e.tabIndex < 0 && e.type === 'file'); }).map(key); });   /* a file chooser hidden from everyone and opened by a button is not a control of its own: the button is, and it is in this list */
         const got = new Set(), bad = [];
         for (let i = 0; i < want.length + 4; i++){ await page.keyboard.press('Tab'); const f = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body || !document.querySelector('#app').contains(e)) return null; const cs = getComputedStyle(e), b = e.getBoundingClientRect(), m = document.querySelector('#main').getBoundingClientRect(); const inMain = document.querySelector('#main').contains(e);
             const lab = e.id && document.querySelector('label[for="' + e.id + '"]'); const name = (e.getAttribute('aria-label') || (lab && lab.textContent) || e.textContent || e.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim();
