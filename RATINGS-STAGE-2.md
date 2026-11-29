@@ -202,7 +202,7 @@ An exported file is the same size as a save: about 110 thousand characters early
 
 ## 9. Proof that the simulation and the approved balance are unchanged
 
-Everything below was run on the build you are being sent. The game's own files (`engine.js`, `ui.html`, `sw.js` and the two built pages) did not change from the moment the run began: their checksums were taken at the start and checked at the end, and building again gives the same two pages byte for byte.
+Everything below was run on the Stage 2 build, `1.8.0-ratings2`. What was run again on the build you are now being sent, after the three screens were laid out afresh, is in the update at the head of this report. The game's own files (`engine.js`, `ui.html`, `sw.js` and the two built pages) did not change from the moment the run began: their checksums were taken at the start and checked at the end, and building again gives the same two pages byte for byte.
 
 | What was checked | Result |
 |---|---|
