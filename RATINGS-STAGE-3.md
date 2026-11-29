@@ -8,7 +8,7 @@
 
 Two pieces, each its own commit with its own tests.
 
-**1. The free agents' season counters are corrected.** A player without a club when the season turns now starts the new season from nought, like everyone else: appearances, goals, bookings and dismissals. This is the full correction you chose. It is an intentional change from the previous engine, and unlike the extra-time one it changes how a game unfolds from its second season, because bookings decide bans and appearances decide who counts as a regular. Section 1.
+**1. The free agents' season counters are corrected.** A player without a club when the season turns now starts the new season from nought, like everyone else: appearances, goals, bookings and dismissals. This is the full correction you chose. It is an intentional change from the previous engine, and unlike the extra-time one it changes how a game unfolds from its second season, because bookings decide bans and appearances decide who counts as a regular. The long-run balance was measured again with it and has not shifted; one retraining figure that you had already accepted as an exception came out a tenth higher in the new run, and is decision 5. Section 1.
 
 **2. The scouting rules are built in the engine and measured.** A report is read from the game as it stands. It uses the scout the club already employs, says more as the scout gets better, is never wrong, never gives away another human manager's plan, never says which plan to pick, needs nothing done each week and keeps nothing in the saved game. All of that is proved by test. Sections 2 and 3.
 
@@ -166,7 +166,7 @@ Points over a 30-match league season, in 4-4-2. "Give or take" is how far the fi
 | Follows a Good scout's report | 44.79 | **+0.76** (0.08) | 44.32 | -0.19 (0.56) |
 | Follows an Excellent scout's report | 44.83 | **+0.80** (0.08) | 44.57 | +0.06 (0.57) |
 
-The first column counts each match by what the manager's play was worth as it kicked off, which leaves out the luck of the afternoon and so can see a difference of a tenth of a point. The second counts the points he really took, where luck swamps differences this small: 240 seasons are good to about half a point points. The first column agrees with the exact working. The second does not contradict it.
+The first column counts each match by what the manager's play was worth as it kicked off, which leaves out the luck of the afternoon and so can see a difference of a tenth of a point. The second counts the points he really took, where luck swamps differences this small: 240 seasons are good to about half a point. The first column agrees with the exact working. The second does not contradict it.
 
 ### By the standing of the club, and by division
 
@@ -210,7 +210,7 @@ Each figure is points a season over a manager with no scout (14,400 matches each
 
 **My recommendation is to keep the grades as you approved them (A).** The reasons:
 
-* It keeps the main benefit cheap. An Average scout costs £250 to £750 a week by division. A small club is not shut out of it, and the clubs that gain most are the weaker ones.
+* It keeps the main benefit cheap. An Average scout costs £250 to £750 a week by division. A small club is not shut out of it, and the clubs that gain most are those in the middle of a division and below, not those at the top.
 * A better scout still tells you more: their style, how they will set up against you, who is in form. That is worth having as information, and it is what a manager uses to make his own decision. It is not worth points, and I would rather the game said so plainly than dressed it up.
 * An Excellent scout is already worth his wage in the transfer market, where he finds more players and sees potential.
 
@@ -288,7 +288,6 @@ Run on this build. The game's own files did not change from the moment the run b
 2. **The limits** in section 6: accept them, or set your own.
 3. **The last five results** (section 2): leave them out as built (the table line and last week's result need nothing new), or add a row of five results at Stage 4 for about 1 thousand characters in a saved game. I would add it: it is what a manager expects on such a card.
 4. **Whether to begin Stage 4**, the scouting screens: the opponent card reached from the fixture on Home. I will not start it without your word.
-
 5. **The retraining exception** (section 1, the balance): in this run 5-4-1's best single season of continuous retraining was 1.18 points against the 1.08 you accepted on 27 November, with the ten-season average at 0.89 against a limit of 1. Accept it as the same exception, or ask me to look further. I would not change the retraining rules for it.
 
 Two smaller things I would settle with you at Stage 4 and not before: how the report is laid out on a phone, and whether a European opponent gets a card too (the engine can already report on one).
@@ -301,4 +300,4 @@ Two smaller things I would settle with you at Stage 4 and not before: how the re
 * **The measurement itself** is kept as `tools/reference/scouting-balance-stage-3.txt`. The four older benches as they stand with the correction are kept beside it (`tactics-`, `records-`, `training-` and `retraining-balance-stage-3.txt`); their records from before it are kept too and are still reproduced by `SM91_FREE_AGENTS=old`.
 * **Unmoved, checked on GitHub after the push:** `main` and tag `v1.7.0` at `cde3c8f`; `milestone-1-tactics` and `release-1.8.0-rc1` at `6baa8d0`; `milestone-2-training` at `37e642f`.
 * **Kept for the proof:** `legacy/engine.ratings2.js`, the engine exactly as it stood when you approved Stage 2.
-* **There is no new preview to play.** Nothing on any screen has changed in this stage except the build label. The Stage 2 preview you approved is the game as it looks.
+* **The preview file** is sent as at every checkpoint, but there is nothing new to see in it: no screen has changed in this stage except the build label. What differs in play is a free agent's page after a turn of the season.
