@@ -55,7 +55,13 @@ const WORLDS = [{ seed: 301, userClub: 20 }, { seed: 302, userClub: 5 }, { seed:
   let weeks = 0, bad = 0, turns = 0;
   for (const opts of [WORLDS[0], WORLDS[3], { seed: 305, userClub: 44 }]){ const a = E.newGame(opts), b = OLD.newGame(opts);
     for (let s = 0; s < 3; s++){ const season = a.season; while (a.season === season){ E.advanceWeek(a); OLD.advanceWeek(b); unsack(a); unsack(b); weeks++; if (whole(a) !== whole(b)) bad++; } turns++; } }
-  ok(bad === 0, `switched off, the engine is the engine before in every field of every week: ${weeks} weeks of three games (one of them three managers at one machine), through ${turns} turns of the season (${bad} weeks differ)`); }
+  ok(bad === 0, `switched off, the engine is the engine before in every field of every week: ${weeks} weeks of three games (one of them three managers at one machine), through ${turns} turns of the season (${bad} weeks differ)`);
+  // and for as long as the long balance benches play: ten seasons, one manager and four, every field compared at every turn of the
+  // season and in the last week (the benches that measure training and retraining over ten seasons are functions of exactly this)
+  let long = 0, longBad = 0, longTurns = 0;
+  for (const opts of [{ seed: 306, userClub: 20 }, { seed: 307, managers: ['Ann', 'Bob', 'Cy', 'Di'] }]){ const a = E.newGame(opts), b = OLD.newGame(opts);
+    for (let s = 0; s < 10; s++){ const season = a.season; while (a.season === season){ E.advanceWeek(a); OLD.advanceWeek(b); unsack(a); unsack(b); long++; } longTurns++; if (whole(a) !== whole(b)) longBad++; } }
+  ok(longBad === 0 && longTurns === 20, `and it stays so for ten seasons, one manager and four at one machine: ${long} weeks, the whole game the same at each of ${longTurns} turns of the season`); }
 
 // ---- 2 to 7. switched on, against the engine before with the same reset made from outside ----
 { const E = fresh('./engine.js');

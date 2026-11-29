@@ -709,6 +709,13 @@ const CFG = {
   // week such a player's carried figures would first have mattered the game goes its own way. A game already under way keeps
   // whatever it holds; nothing is rewritten when a save is opened. Both rules switches turn it off.
   FIXES: { ET_GOALS_ONCE: true, FREE_AGENT_COUNTERS: true },
+  // ---- Opposition scouting (milestone 3, stage 3). INFORMATION ONLY: see scoutReport. ----
+  // LINE: one of their lines is called stronger or weaker than yours when it is this share above or below it (0.04: about three
+  // points of skill on a line); otherwise level. WHOLE: the same for the side as a whole (sidePower, the weight the match gives
+  // to midfield, attack and defence): 0.03, the margin by which a computer club itself decides to attack or to sit back. FORM_MIN: a player is "in form" only with at least this many rated matches among
+  // his last five; FORM_N: how many of them are named. GRADE: the least grade of scout (0 Useless to 3 Excellent) that reports each
+  // thing. Both rules switches turn scouting off.
+  SCOUTING: { on: true, LINE: 0.04, WHOLE: 0.03, FORM_MIN: 3, FORM_N: 3, GRADE: { missing: 1, whole: 1, lines: 1, style: 2, plan: 3, form: 3 } },   // plan: their mentality for the match
   // ---- Match statistics, ratings and player records (milestone 3, stage 1). A RECORD ONLY. ----
   // After the week's matches are settled the engine writes down, once, for every match: what each side's play was worth before
   // luck; shots and shots on target; who made each goal; a rating from 1 to 10 for every player who started; the player of the
@@ -876,9 +883,9 @@ function expectedPos(state, club){
 }
 
 // ---------- Squad selection ----------
-function autoSelect(state, club, formationName){
+function autoSelect(state, club, formationName, everyone){   // everyone: count the injured and the suspended as fit and free (for a scout's "who is missing"; no match is ever picked that way)
   const fm = FORMATIONS[formationName||club.formation||'4-4-2'];
-  const avail = squadOf(state, club).filter(available);
+  const avail = squadOf(state, club).filter(p=>everyone || available(p));
   const used = new Set(); const xi = [];
   const need = [['GK',1],['DEF',fm.d],['MID',fm.m],['FWD',fm.f]];
   // pass 1: natural positions
@@ -973,6 +980,76 @@ function planFor(state, club, sOwn, sOpp, where){
   const p = !T.AI_COUNT || !sOwn.nMid || !sOpp.nMid || sOwn.nMid===sOpp.nMid? st.p : sOwn.nMid>sOpp.nMid? -1 : 1;
   return { m, p, r: st.r, s: st.s };
 }
+// ---------- Opposition scouting (milestone 3, stage 3). INFORMATION ONLY. ----------
+// What the scout the club already employs can tell its manager about another club, as a rule the next opponent. It is read from
+// the game as it stands at the moment it is asked for. Nothing is stored and nothing is written; no random number is drawn; and
+// nothing in the game reads a report to decide anything, so with it or without it every match is the same match. What it can
+// change is what the manager chooses, which is the point of it; tools/scouting-balance.js measures what that is worth.
+// The rules are John's (28 and 29 November 2026):
+//   * It uses the scout on the staff. There is nothing to do each week: his grade decides what is in the report.
+//   * A report is never wrong. A better scout says more, not something more accurate.
+//   * It never tells of a human manager's plan or eleven: of a club with a human manager it gives only what is public.
+//   * It describes the opposition. It never says which plan to choose.
+// By grade, each including those before (CFG.SCOUTING.GRADE):
+//   0 Useless    what anyone can see: the one thing they are known for (styleHint, as since 1.8.0), their line in the table,
+//                their result last week, their top scorer
+//   1 Average    who is missing from their best eleven (injured or suspended); their side as a whole beside the eleven you have
+//                picked (stronger, level or weaker); and each of their lines beside the same line of yours
+//   2 Good       their whole style: passing, pressing and shooting; and, when you are to meet, the passing they will use against
+//                the eleven you have picked (their own, unless your midfield has more men than theirs or fewer: then they answer
+//                it, by the rule that How to play has given since 1.8.0, and a report of their own passing alone would mislead)
+//   3 Excellent  their mentality against you this week, as you are picked now; and their players in form
+// Returns null with scouting off, for no club, or for the manager's own club.
+function scoutGrade(state){ const u = state.clubs[state.userClub]; return u && u.staff? clamp(u.staff.scout|0, 0, 3) : 0; }
+function scoutReport(state, clubId, opts={}){
+  const S = CFG.SCOUTING, u = state.clubs[state.userClub]; if (!S || !S.on || !u) return null;
+  const fx = opts.fixture!==undefined? opts.fixture : scoutFixture(state);
+  const c = clubId!==undefined && clubId!==null? state.clubs[clubId] : (fx && fx.opp); if (!c || c.id===u.id) return null;
+  const grade = opts.grade!==undefined? clamp(opts.grade|0, 0, 3) : scoutGrade(state), human = isHuman(state, c.id), G = S.GRADE;
+  const meet = fx && fx.opp && fx.opp.id===c.id? { type: fx.type, where: fx.neutral? 'neutral' : fx.home? 'home' : 'away' } : null;   // where YOU play: at home, away, or on neutral ground
+  const out = { club: c.id, grade, human, meet };
+  // ---- public ----
+  out.known = styleHint(state, c);                                              // null for a human manager's club, by styleHint's own rule
+  if (c.div>=1 && c.st){ const t = tableFor(state, c.div); out.table = { div: c.div, pos: t.findIndex(x=>x.id===c.id)+1, of: t.length, p: c.st.p, w: c.st.w, d: c.st.d, l: c.st.l, gf: c.st.gf, ga: c.st.ga, pts: c.st.pts }; }
+  const lw = (state.lastSlim||[]).find(m=>m.h===c.id || m.a===c.id);
+  if (lw) out.last = { opp: lw.h===c.id? lw.a : lw.h, home: lw.h===c.id, gf: lw.h===c.id? lw.gH : lw.gA, ga: lw.h===c.id? lw.gA : lw.gH, extra: lw.extra||null };
+  const squad = squadOf(state, c); const ts = squad.filter(p=>p.goals>0).sort((a,b)=>b.goals-a.goals || a.apps-b.apps || a.id-b.id)[0]; if (ts) out.scorer = { id: ts.id, goals: ts.goals };
+  // ---- Average: who is missing, and their lines beside yours ----
+  if (grade>=G.missing){
+    // "their best eleven" is the eleven the club would field with everyone fit and free to play; of a human manager's club it is
+    // the best of his squad by the same rule, which anyone could work out from the squad list, and not the eleven he has picked
+    const full = autoSelect(state, c, undefined, true);
+    out.missing = full.filter(x=>!available(x.p)).map(x=>({ id: x.p.id, why: x.p.injury>0? 'injured' : 'suspended', weeks: x.p.injury>0? x.p.injury : x.p.ban }));
+  }
+  if (grade>=Math.min(G.whole, G.lines) && !human){
+    const theirs = teamStrength(autoSelect(state, c)), mine = teamStrength(opts.xi || scoutOwnXI(state, u));
+    const cmp = (a, b, by) => a>=b*(1+by)? 1 : a<=b*(1-by)? -1 : 0;
+    if (grade>=G.whole) out.whole = cmp(sidePower(theirs), sidePower(mine), S.WHOLE);                                  // the side as a whole beside yours: 1 stronger, 0 level, -1 weaker
+    if (grade>=G.lines) out.lines = { def: cmp(theirs.defEff, mine.defEff, S.LINE), mid: cmp(theirs.mid, mine.mid, S.LINE), att: cmp(theirs.att, mine.att, S.LINE) };
+  }
+  // ---- Good: their style; Excellent: their mentality this week. Both of a computer club only, and the second only for a match ----
+  if (grade>=G.style && !human && CFG.TACTICS.on && CFG.TACTICS.computer){
+    out.style = clubStyle(c);
+    if (meet){
+      const sO = teamStrength(autoSelect(state, c)), sM = teamStrength(opts.xi || scoutOwnXI(state, u));
+      const t = planFor(state, c, sO, sM, meet.where==='neutral'? 'neutral' : meet.where==='home'? 'away' : 'home');   // they are away when you are at home
+      out.passing = { v: t.p, answer: !!(CFG.TACTICS.AI_COUNT && sO.nMid && sM.nMid && sO.nMid!==sM.nMid) };          // answer: it is your midfield they are answering, not their own way
+      if (grade>=G.plan) out.mentality = t.m;
+    }
+  }
+  if (grade>=G.form && CFG.RECORDS.on){
+    out.form = squad.map(p=>{ const r = playerRecord(state, p), f = r && r.now? r.now.form : []; return f.length>=S.FORM_MIN? { id: p.id, n: f.length, avg: Math.round(10*f.reduce((a,b)=>a+b,0)/f.length)/10 } : null; })
+      .filter(Boolean).sort((a,b)=>b.avg-a.avg || b.n-a.n || a.id-b.id).slice(0, S.FORM_N);
+  }
+  return out;
+}
+// the manager's next match, as nextFixture gives it, with a European tie in a European week
+function scoutFixture(state){
+  const wk = state.schedule && state.schedule[state.week-1]; if (!wk) return null;
+  const f = nextFixture(state); return f && f.opp? f : null;
+}
+// the eleven the manager has picked, as the match would build it (his own selection and formation); never anyone else's
+function scoutOwnXI(state, u){ return buildXI(state, u, state.userSel||[], u.formation); }
 // Everything a match is drawn from, with no random number used: the two elevens' strengths, the two plans, the home side's
 // share of the ball, and for each side the goals its play is worth before luck (mu) and how wide its luck is (sd).
 // playMatch draws from this; the balance bench (tools/tactics-balance.js) reads the same numbers.
@@ -2689,12 +2766,12 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   takeSackOffer, resign, bottomClub, updatePositions,
   isHuman, managerOf, activeManagers, setCurrent, saveCurrent, withManager, retireManager, standings, humanListings, renameClub, renamePlayer, scoutSearch, topScorers, gateSummary, supportOf, demandTarget, turnover, ticketOf, setTicketPrice, ticketAdvice, renameAnyClub,
   euroSlot, euroTieFor, euroStatus, euroRoundName, EURO_POOL, SAVE_VERSION, migrate,
-  PLAN_KEYS, BALANCED, cleanPlan, planOf, setTactics, resetTactics, clubStyle, styleHint, sidePower, planFor, matchModel, playMatch,
+  PLAN_KEYS, BALANCED, cleanPlan, planOf, setTactics, resetTactics, clubStyle, styleHint, sidePower, planFor, matchModel, playMatch, scoutReport, scoutGrade,
   contractAsk, offerContract, releasePlayer, freeAgentsList, signFreeAgent, playerStatus, moraleWord, moraleFactor, available, wantsYears, letGo,
   reservesOf, upgradeAcademy, promoteReserve, releaseReserve,
   clubRecords, topClubScorers, careerOf, careerScore, careerSummary, SCORE, MODES };
-if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // a test switch for the comparison tools: the rules of 1.7.1
-if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
+if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // a test switch for the comparison tools: the rules of 1.7.1
+if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
 if (typeof module!=='undefined') module.exports = Engine;
 
 </script>
@@ -8422,7 +8499,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-ratings4';   // a development build: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-scouting1';   // a development build: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',

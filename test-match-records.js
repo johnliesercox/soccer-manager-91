@@ -115,10 +115,18 @@ const tallyOf = (E, weeks) => { const t = {}; for (const { season, rs } of weeks
   ok(/mulberry32\(matchSeed\(state, m\)\)/.test(block), 'the record has its own source of luck, seeded from the match itself');
   const outside = lines.map((l, i) => [l, i]).filter(([l, i]) => (i < from || i >= to) && !l.trim().startsWith('//') && /\.perf\b|\.stats\b|\.reports\b|_pre\b|matchStats\(|reportStore\(|matchPre\(|playerRecord\(|matchReport\(|statRows\(/.test(l)).map(([l]) => l.trim());
   const allowed = [/^const pre = CFG\.RECORDS\.on\? matchPre\(M, xiH, xiA\) : null;/, /^if \(pre\) Object\.defineProperty\(rec, '_pre'/, /^if \(CFG\.RECORDS\.on\) for \(const m of results\) matchStats\(state, m\);/, /^if \(CFG\.RECORDS\.on && userMatch\.stats\) reportStore\(st\)\.l\[st\.week\] = reportOf\(userMatch\);/, /^if \(CFG\.RECORDS\.on && euroMatch\.stats\) reportStore\(st\)\.e\[st\.week\] = reportOf\(euroMatch\);/];
-  const stray = outside.filter(l => !allowed.some(r => r.test(l)));
+  // Since milestone 3, stage 3 there is one reader: a scout's report names an opponent's players in form, from their last five ratings.
+  // It is allowed here by name and by place (the one line, inside scoutReport), and scoutReport is itself read by nothing in the engine:
+  // it is information for the manager, and the game decides nothing by it (test-scouting.js).
+  const reader = /^out\.form = squad\.map\(p=>\{ const r = playerRecord\(state, p\), f = r && r\.now\? r\.now\.form : \[\];/;
+  const sFrom = lines.findIndex(l => l.startsWith('function scoutReport(')), sTo = lines.findIndex(l => l.startsWith('function scoutFixture('));
+  const readers = lines.map((l, i) => [l.trim(), i]).filter(([l]) => reader.test(l));
+  const stray = outside.filter(l => !allowed.some(r => r.test(l)) && !reader.test(l));
   ok(stray.length === 0, 'outside its own functions the engine touches the record in five places only, each of them writing it: ' + (stray.length? stray.map(l => l.slice(0, 90)).join(' || ') : 'none other'));
-  ok(outside.length === 5, `those five lines are all there is (${outside.length})`);
-  console.log('the record has its own source of luck, seeded from the match; the game\'s own random numbers are never drawn on; nothing in the engine reads the record back');
+  ok(outside.length === 6 && readers.length === 1 && sFrom > 0 && readers[0][1] > sFrom && readers[0][1] < sTo, `those five lines, and the one line of a scout's report that reads a player's form, are all there is (${outside.length})`);
+  const calls = lines.filter(l => !l.trim().startsWith('//') && /scoutReport\(/.test(l)).map(l => l.trim());
+  ok(calls.length === 1 && calls[0].startsWith('function scoutReport('), `and nothing in the engine reads a scout's report: it is asked for only from outside (${calls.length} line)`);
+  console.log('the record has its own source of luck, seeded from the match; the game\'s own random numbers are never drawn on; nothing in the engine reads the record back to decide anything');
 }
 
 // ---- 4. switched off: nothing is written ----
