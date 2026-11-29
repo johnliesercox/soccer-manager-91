@@ -203,6 +203,7 @@ Everything below was run on the build you are being sent. The game's own files (
 
 * **Branch** `milestone-3-ratings`. Pushed. Not merged, not deployed, not tagged.
 * **The game:** `soccer-manager-91.html` opens from disk. Play a match, then **Match report**; Home, **Fixtures**, tap a played match; Squad, a player; Squad, **Season statistics**; Home, **Saves** for export and import.
-* **The three commits:** the extra-time correction; the failed-save safeguard; the screens.
+* **The three commits:** the extra-time correction (`84956ef`); the failed-save safeguard (`60512a2`); the screens (`b277e3c`).
+* **Unmoved, checked on GitHub after the push:** `main` and tag `v1.7.0` at `cde3c8f`; `milestone-1-tactics` and `release-1.8.0-rc1` at `6baa8d0`; `milestone-2-training` at `37e642f`.
 * **To run:** `python3 build.py`, then `node test-extra-time-goals.js`, `node test-save-safeguard.js`, `node test-match-reports-ui.js`; `node tools/save-failure-probe.js . pictures` and `node tools/report-shots.js . pictures` need Playwright.
 * **Kept for the proof:** `legacy/engine.ratings1.js`, the engine exactly as it stood when you approved Stage 1.
