@@ -16,6 +16,7 @@
 //   node tools/tactics-balance.js --set '{"ATT_UP":0.12}'   try other values of Engine.CFG.TACTICS (for tuning; nothing is saved)
 //   node tools/tactics-balance.js --out report.json
 'use strict';
+{ const E0 = require(require('path').join(__dirname, '..', 'engine.js')); if (process.env.SM91_FREE_AGENTS === 'old' && E0.CFG.FIXES) E0.CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // SM91_FREE_AGENTS=old: play as the engine did before the free-agent correction of 29 November 2026 (a free agent kept last season's counters), so that a record made before it can be reproduced line for line. This process and every child it starts.
 const path = require('path'), fs = require('fs');
 const E = require(path.join(__dirname, '..', 'engine.js')); const T = E.CFG.TACTICS;
 const args = process.argv.slice(2); const flag = n => { const i = args.indexOf(n); return i < 0? null : (args[i + 1] && !/^--/.test(args[i + 1])? args[i + 1] : true); };

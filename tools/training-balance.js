@@ -21,6 +21,7 @@
 //   eleven    every lever for the first eleven: each week the focus is the group whose likely starters have most room, and the
 //             priority player is the starter with most room
 //   stack     every lever on one man: the best prospect is the priority player and the focus is his group
+{ const E0 = require(require('path').join(__dirname, '..', 'engine.js')); if (process.env.SM91_FREE_AGENTS === 'old' && E0.CFG.FIXES) E0.CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // SM91_FREE_AGENTS=old: play as the engine did before the free-agent correction of 29 November 2026 (a free agent kept last season's counters), so that a record made before it can be reproduced line for line. This process and every child it starts.
 const path = require('path'), cp = require('child_process');
 const args = process.argv.slice(2), flag = f => args.includes(f), num = (f, d) => { const i = args.indexOf(f); return i >= 0? +args[i + 1] : d; }, str = (f, d) => { const i = args.indexOf(f); return i >= 0? args[i + 1] : d; };
 const QUICK = flag('--quick'), WORLDS = num('--worlds', QUICK? 6 : 40), LONG = num('--seasons', QUICK? 3 : 10), SHORT = Math.min(LONG, QUICK? 3 : 4), U = num('--club', 20);

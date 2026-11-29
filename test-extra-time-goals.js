@@ -18,7 +18,7 @@
 //   6. Saved games: a game saved by the engine before opens and plays on; what it had already counted is left alone; from the next
 //      match every goal counts once. The new record of milestone 3 and the season goals agree from then on. Format 4, both ways.
 const fs = require('fs'), path = require('path');
-const fresh = f => { delete require.cache[require.resolve(f)]; return require(f); };
+const fresh = f => { delete require.cache[require.resolve(f)]; const X = require(f); if (X.CFG && X.CFG.FIXES && X.CFG.FIXES.FREE_AGENT_COUNTERS !== undefined && !(global.location && global.location.search)) X.CFG.FIXES.FREE_AGENT_COUNTERS = false; return X; };   // the later correction (free agents' counters, 29 November 2026) is switched off throughout: this suite is about the extra-time counter alone, against the stage 1 engine, and test-free-agent-counters.js proves the other
 const OLD = require('./legacy/engine.ratings1.js');   // the engine exactly as it stood at the stage 1 checkpoint, before the correction
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };
 const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } };

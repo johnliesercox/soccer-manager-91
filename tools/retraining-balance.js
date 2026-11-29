@@ -35,6 +35,7 @@
 //
 // The targets are those of TRAINING-SLICE-3-PROPOSAL.md section 4 and John's questions of 27 November 2026, as written.
 // A MISS is a finding to report, not a number to tune away.
+{ const E0 = require(require('path').join(__dirname, '..', 'engine.js')); if (process.env.SM91_FREE_AGENTS === 'old' && E0.CFG.FIXES) E0.CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // SM91_FREE_AGENTS=old: play as the engine did before the free-agent correction of 29 November 2026 (a free agent kept last season's counters), so that a record made before it can be reproduced line for line. This process and every child it starts.
 const path = require('path'), cp = require('child_process');
 const args = process.argv.slice(2), flag = f => args.includes(f), num = (f, d) => { const i = args.indexOf(f); return i >= 0? +args[i + 1] : d; }, str = (f, d) => { const i = args.indexOf(f); return i >= 0? args[i + 1] : d; };
 const QUICK = flag('--quick'), WORLDS = num('--worlds', QUICK? 6 : 50), SEASONS = num('--seasons', QUICK? 3 : 10), U = num('--club', 20);

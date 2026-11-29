@@ -18,6 +18,7 @@
 // shots on target, which is about a third of all shots once blocked ones are counted. The rest (home against away, assists by
 // line, a season's leaders) are round figures from general knowledge of the game and are marked "about". Part 2 holds the rating
 // to its targets. A line marked MISSED is outside its range; nothing is "approved" by this tool, it only measures.
+{ const E0 = require(require('path').join(__dirname, '..', 'engine.js')); if (process.env.SM91_FREE_AGENTS === 'old' && E0.CFG.FIXES) E0.CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // SM91_FREE_AGENTS=old: play as the engine did before the free-agent correction of 29 November 2026 (a free agent kept last season's counters), so that a record made before it can be reproduced line for line. This process and every child it starts.
 const path = require('path'), zlib = require('zlib');
 const E = require(path.join(__dirname, '..', 'engine.js'));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--')? process.argv[i + 1] : true); };

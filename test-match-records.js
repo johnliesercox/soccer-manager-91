@@ -23,10 +23,12 @@
 //  12. What it costs: the time of a week and the size of a saved game.
 //  13. The measuring bench (tools/records-balance.js): every line inside its range.
 const path = require('path'), fs = require('fs'), cp = require('child_process'), zlib = require('zlib');
+// (Since 29 November 2026 the free-agent correction, CFG.FIXES.FREE_AGENT_COUNTERS, is switched off here too, for the same reason:
+// test-free-agent-counters.js proves what that one changes.)
 // This suite compares the engine with engines from before the extra-time goal correction (CFG.FIXES.ET_GOALS_ONCE, 29 November 2026),
 // so it loads the engine with that correction switched off. test-extra-time-goals.js proves that switching it on changes one counter,
 // a player's season goals, by exactly the goals that were counted twice, and nothing else.
-const fresh = f => { delete require.cache[require.resolve(f)]; const X = require(f); if (X.CFG && X.CFG.FIXES) X.CFG.FIXES.ET_GOALS_ONCE = false; return X; };
+const fresh = f => { delete require.cache[require.resolve(f)]; const X = require(f); if (X.CFG && X.CFG.FIXES){ X.CFG.FIXES.ET_GOALS_ONCE = false; X.CFG.FIXES.FREE_AGENT_COUNTERS = false; } return X; };
 const EB = require('./legacy/engine.training5.js'), E180 = require('./legacy/engine.v180.js'), E171 = require('./legacy/engine.v171.js');   // the game before this stage, 1.8.0, 1.7.1
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };
 const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } };

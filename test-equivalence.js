@@ -2,10 +2,12 @@
 // Pre-feature equivalence: the 1.2.0 engine produces the same results as 1.1.2 for the same seed,
 // right up to the first extra-time match (where 1.2.0 now draws scorers for extra-time goals,
 // which is the one intentional engine change of this release).
+// (Since 29 November 2026 the free-agent correction, CFG.FIXES.FREE_AGENT_COUNTERS, is switched off here too, for the same reason:
+// test-free-agent-counters.js proves what that one changes.)
 // This suite compares the engine with engines from before the extra-time goal correction (CFG.FIXES.ET_GOALS_ONCE, 29 November 2026),
 // so it loads the engine with that correction switched off. test-extra-time-goals.js proves that switching it on changes one counter,
 // a player's season goals, by exactly the goals that were counted twice, and nothing else.
-const Enew = require('./engine.js'); Enew.CFG.FIXES.ET_GOALS_ONCE = false; const Eold = require('./legacy/engine.v112.js');
+const Enew = require('./engine.js'); Enew.CFG.FIXES.ET_GOALS_ONCE = false; Enew.CFG.FIXES.FREE_AGENT_COUNTERS = false; const Eold = require('./legacy/engine.v112.js');
 // The tactics milestone adds match plans and rebalanced formations. They are a change to the match rules that the owner approved, so this
 // comparison with older engines runs with them switched off (test-tactics.js proves that off is the 1.7.1 engine exactly,
 // and that all-Balanced 4-4-2 with them on is too).
@@ -43,7 +45,7 @@ console.log(`identical weeks: ${totalWeeks}`);
   const src = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8').replace(/function creditExtraTime\(scorers, xiH, xiA, eH, eA, tH, tA\)\{[\s\S]*?\n\}/, 'function creditExtraTime(){}');
   if (!/function creditExtraTime\(\)\{\}/.test(src)){ ok(false, 'could not switch extra-time crediting off (the function has changed shape)'); }
   const tmp = path.join(process.env.SCRATCH || '/tmp', 'engine-noet.js'); fs.writeFileSync(tmp, src);
-  const Enoet = require(tmp); Enoet.CFG.TACTICS.on = false;
+  const Enoet = require(tmp); Enoet.CFG.TACTICS.on = false; Enoet.CFG.FIXES.FREE_AGENT_COUNTERS = false;   // this copy of the engine is its own, so the later correction is switched off in it too
   let same = 0;
   for (const seed of [11, 22, 33]){
     const a = Enoet.newGame({ seed, userClub: 20 }), b = Eold.newGame({ seed, userClub: 20 });

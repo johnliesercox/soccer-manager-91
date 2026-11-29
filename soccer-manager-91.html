@@ -697,7 +697,18 @@ const CFG = {
   // added once. Nothing reads a player's season goals to decide anything (it is shown on his page and in the top scorers list), so
   // no result, scorer, minute, table or cup changes: only that counter. A game already under way keeps what it had counted; the
   // counter is right from the next match and starts from nought each season as it always did. Both rules switches turn it off.
-  FIXES: { ET_GOALS_ONCE: true },
+  // FREE_AGENT_COUNTERS (29 November 2026, approved by John as an intentional change from the engine before): when a season turned,
+  // every player's appearances, goals, bookings and dismissals for the season were set back to nought by going through the clubs'
+  // squads, so a player WITHOUT a club at that moment (his contract had just run out, or he had been released) kept last season's.
+  // If a club then signed him he began the new season with them: "33 apps, 9 goals" in week 1, a place in the new season's top
+  // scorers, a ban after his first booking if he had carried four, and the standing of a regular before he had played. With the
+  // switch on, a free agent's four counters are set to nought at the season's turn like everyone else's. Nothing else of his is
+  // touched (his age, skill, fitness, injury and any ban still to serve are as the old game left them), no random number is drawn,
+  // and no rule of the match, of bans or of contracts is changed. UNLIKE THE EXTRA-TIME CORRECTION THIS ONE CAN CHANGE THE COURSE
+  // OF A GAME: bookings decide bans (at 5, 10 and 15) and appearances decide whether a player counts as a regular, so from the
+  // week such a player's carried figures would first have mattered the game goes its own way. A game already under way keeps
+  // whatever it holds; nothing is rewritten when a save is opened. Both rules switches turn it off.
+  FIXES: { ET_GOALS_ONCE: true, FREE_AGENT_COUNTERS: true },
   // ---- Match statistics, ratings and player records (milestone 3, stage 1). A RECORD ONLY. ----
   // After the week's matches are settled the engine writes down, once, for every match: what each side's play was worth before
   // luck; shots and shots on target; who made each goal; a rating from 1 to 10 for every player who started; the player of the
@@ -2457,6 +2468,7 @@ function endSeason(state){
   for (const c of state.clubs){ if (c.div>=1) c.support = Math.round((1-CFG.SUPPORT_BLEND)*supportOf(state, c) + CFG.SUPPORT_BLEND*demandTarget(state, c)); }
   expireContracts(state);
   developPlayers(state);
+  if (CFG.FIXES.FREE_AGENT_COUNTERS) for (const id of state.freeAgents||[]){ const p = state.players[id]; if (p && p.club===-2){ p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; } }   // the season's counters start from nought for a player without a club too: see CFG.FIXES
   for (const c of state.clubs) c.matches = 0;
   aiStrengthen(state);
   reservesSeasonEnd(state);
@@ -2681,8 +2693,8 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   contractAsk, offerContract, releasePlayer, freeAgentsList, signFreeAgent, playerStatus, moraleWord, moraleFactor, available, wantsYears, letGo,
   reservesOf, upgradeAcademy, promoteReserve, releaseReserve,
   clubRecords, topClubScorers, careerOf, careerScore, careerSummary, SCORE, MODES };
-if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.FIXES.ET_GOALS_ONCE = false; }   // a test switch for the comparison tools: the rules of 1.7.1
-if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.FIXES.ET_GOALS_ONCE = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
+if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // a test switch for the comparison tools: the rules of 1.7.1
+if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
 if (typeof module!=='undefined') module.exports = Engine;
 
 </script>
@@ -8410,7 +8422,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-ratings3';   // a development build: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-ratings4';   // a development build: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
