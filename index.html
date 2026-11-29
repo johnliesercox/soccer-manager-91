@@ -32,6 +32,9 @@ p{margin:0 0 10px}
 .b.on .dim{color:#5a3200}
 .b:focus-visible{outline:3px solid var(--orange);outline-offset:-5px}
 .b.small{padding:8px 10px;margin:0}
+.savewarn{background:var(--orange);color:var(--black);padding:10px 12px;margin:0 0 12px;line-height:1.35}
+.savewarn .sw-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.savewarn .sw-b .b{width:auto}
 .b:disabled{opacity:.45;cursor:default}
 .row{display:flex;gap:8px;margin-bottom:8px}
 .row .b{margin:0}
@@ -211,6 +214,8 @@ body.pd .b.on .dim{color:#5A3A00}
 body.pd .b:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 body.pd .b.on:focus-visible{outline-color:var(--tx)}
 body.pd .b.small{padding:6px 12px;min-height:40px;border-radius:8px;font-size:14px}
+body.pd .savewarn{background:var(--amber);color:var(--ink);border-radius:10px;font-size:14px;font-weight:600;margin:0 0 12px!important;padding:10px 12px}
+body.pd .savewarn .sw-b .b{min-height:44px;background:var(--ink);color:#fff;border-color:var(--ink)}
 body.pd .b:disabled{opacity:.45}
 body.pd .b.amber{background:transparent;border-color:var(--amber);color:var(--amber)}
 body.pd .b.amber:hover{background:rgba(255,172,34,.1)}
@@ -8474,14 +8479,19 @@ const Store = {
     else { try{ raw = localStorage.getItem(k); }catch(e){ raw = mem[k]||null; } }
     return Pack.unpack(raw);
   },
+  // Answers true only when the value really reached storage that outlives the page. When the browser refuses (its storage is full,
+  // or switched off, as in some private windows) the value is kept in memory so the page in hand goes on working, and the answer is
+  // false: the callers must then say so to the player and never report a save (the failed-save safeguard, 29 November 2026).
   async set(k,v){
     const packed = (k===SAVE_KEY || k.startsWith('sm91-slot-'))? await Pack.pack(v) : v;
-    if (window.storage && window.storage.set){ try{ await window.storage.set(k, packed, false); return; }catch(e){} }
-    try{ localStorage.setItem(k,packed); return; }catch(e){ mem[k]=v; }
+    if (window.storage && window.storage.set){ try{ await window.storage.set(k, packed, false); return true; }catch(e){} }
+    try{ localStorage.setItem(k,packed); delete mem[k]; return true; }catch(e){ mem[k]=v; return false; }
   },
+  // can this browser keep anything at all? (asked once, at the start)
+  works(){ if (window.storage && window.storage.set) return true; try{ localStorage.setItem('sm91-probe','1'); localStorage.removeItem('sm91-probe'); return true; }catch(e){ return false; } },
   async del(k){
     if (window.storage && window.storage.delete){ try{ await window.storage.delete(k, false); return; }catch(e){} }
-    try{ localStorage.removeItem(k); }catch(e){ delete mem[k]; }
+    try{ localStorage.removeItem(k); }catch(e){} delete mem[k];
   }
 };
 function serialize(state){
@@ -8489,17 +8499,39 @@ function serialize(state){
   copy.clubs = state.clubs.map(c=>Object.assign({}, c, { xi: null }));
   return JSON.stringify(copy);
 }
-async function save(){ if (!S.state) return; try{ E.saveCurrent(S.state); await Store.set(SAVE_KEY, serialize(S.state)); }catch(e){} }
+// The game in progress is saved after every action. If the browser will not take it, S.saveFailed is set and every screen says so
+// until a save succeeds again (saveWarn, in render): a failed save is never passed over in silence.
+async function save(){ if (!S.state) return false; let ok = false; try{ E.saveCurrent(S.state); ok = await Store.set(SAVE_KEY, serialize(S.state)); }catch(e){ ok = false; }
+  const was = !!S.saveFailed; S.saveFailed = !ok; if (was !== S.saveFailed && S.screen && S.screen!=='matchview'){ try{ render(); }catch(e){} } return ok; }
+const SAVE_FAIL_WORDS = 'Your browser\'s storage is full or switched off.';
+function saveWarn(){ return `<div class="savewarn" role="alert"><b>This game is not being saved.</b> ${SAVE_FAIL_WORDS} It will be lost when this page closes unless you export it to a file${S.slotCount? ', or delete a saved game you no longer need' : ''}.<div class="sw-b"><button class="b small" data-a="exportgame">Export to a file</button>${S.screen!=='saves'? '<button class="b small" data-a="saves">Saved games</button>' : ''}</div></div>`; }
+// A copy of the whole game as a file, for keeping outside the browser or carrying to another device. The file holds exactly what a
+// saved game holds (packed the same way), so it is read back by the same code that loads a save.
+function exportName(st){ const u = user(); return `soccer-manager-91-${String(u.short||u.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}-season-${st.season}-week-${st.week}.sm91`; }
+async function exportGame(){ const st = S.state; if (!st) return null; E.saveCurrent(st); const packed = await Pack.pack(serialize(st)); const name = exportName(st);
+  try{ const blob = new Blob([packed], { type: 'application/octet-stream' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>{ try{ URL.revokeObjectURL(url); }catch(e){} }, 15000); return name; }catch(e){ return null; } }
+// Reads a file made by exportGame (or the plain text of a save). Answers null when the game is loaded, or what was wrong.
+async function importGame(file){
+  let text = null; try{ text = file.text? await file.text() : await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsText(file); }); }catch(e){ return 'That file could not be read.'; }
+  let st = null; try{ const raw = await Pack.unpack(String(text||'').trim()); st = raw? JSON.parse(raw) : null; }catch(e){ st = null; }
+  if (!st || typeof st!=='object' || !st.players || !Array.isArray(st.clubs) || !st.season) return 'That file is not a Soccer Manager \'91 saved game.';
+  if (st.v && st.v>E.SAVE_VERSION) return 'That game was saved by a newer version of the game than this one.';
+  try{ st = E.restore(st); }catch(e){ return 'That saved game could not be opened.'; }
+  S.state = st; S.hasSave = true; S.pendingReview = false; S.results = null; S.tab.report = null;
+  await save(); return null; }
 const SLOT_INDEX = 'sm91-slots';
 async function listSlots(){ try{ const raw = await Store.get(SLOT_INDEX); return raw? JSON.parse(raw) : []; }catch(e){ return []; } }
 async function saveSlot(name){
   const st = S.state; E.saveCurrent(st);
   const slots = await listSlots(); const id = Date.now(); const key = 'sm91-slot-'+id;
-  await Store.set(key, serialize(st));
-  slots.unshift({ id, key, name, club: user().name, manager: st.managerName, managers: E.activeManagers(st).length, season: st.season, week: st.week, ts: id });
-  while (slots.length>8){ const drop = slots.pop(); await Store.del(drop.key); }
-  await Store.set(SLOT_INDEX, JSON.stringify(slots));
-  return slots;
+  // Answers the new list, or null when the browser would not take the save. Nothing is dropped or listed until the new save is
+  // really stored: a save that failed must never appear in the list, and an older save is never given up for one that failed.
+  if (!(await Store.set(key, serialize(st)))){ await Store.del(key); return null; }
+  const next = [{ id, key, name, club: user().name, manager: st.managerName, managers: E.activeManagers(st).length, season: st.season, week: st.week, ts: id }].concat(slots), dropped = [];
+  while (next.length>8) dropped.push(next.pop());
+  if (!(await Store.set(SLOT_INDEX, JSON.stringify(next)))){ await Store.del(key); delete mem[SLOT_INDEX]; return null; }   // a refused write leaves the old list in storage as it was
+  for (const drop of dropped) await Store.del(drop.key);
+  return next;
 }
 async function loadSlot(id){
   const slots = await listSlots(); const s = slots.find(x=>x.id===id); if (!s) return 'That save has gone.';
@@ -8595,7 +8627,7 @@ function render(){
   }
   const r = SCREENS[S.screen];
   const out = r();
-  main.innerHTML = out.main;
+  main.innerHTML = (S.saveFailed && st && S.screen!=='matchview' && S.screen!=='matchpick'? saveWarn() : '') + out.main;
   act.innerHTML = out.action || '';
   act.style.display = out.action? '' : 'none';
   a11y();
@@ -8606,7 +8638,8 @@ const SCREENS = {
   title(){
     return { main: `<div class="title"><div class="logo">Soccer<br>Manager <span>'91</span></div><div class="sub">Four divisions. Sixteen players. One overdraft.</div>
       ${S.hasSave? `<button class="b" data-a="continue">Continue current game</button>`:''}
-      ${S.slotCount? `<button class="b" data-a="saves">Load a saved game</button>`:''}
+      ${S.slotCount? `<button class="b" data-a="saves">Load a saved game</button>` : `<button class="b" data-a="saves">Load a game from a file</button>`}
+      ${S.storageOff? `<p class="savewarn" role="alert"><b>This browser is not keeping saved games.</b> It may be a private window, or storage may be switched off. You can still play; export your game to a file from Saved games to keep it.</p>` : ''}
       <button class="b" data-a="setup">${S.hasSave?'Start a new game':'Start'}</button>
       <button class="b" data-a="hof">Hall of fame${LADDER_URL? ' and ladder':''}</button>
       <button class="b" data-a="whatsnew">What's new${seenVersion()!==APP_VERSION? ' <span class="hot">(updated)</span>':''}</button>
@@ -8708,7 +8741,7 @@ const SCREENS = {
       <h2>Records and the hall of fame</h2><p>Records (from the Table screen) keeps your club's record win, gate and fees, all-time scorers and the roll of honour, and your own career points: trophies and promotions weighted by how hard they are. The hall of fame keeps every career from every game on this phone${LADDER_URL? ', and the ladder compares you with everyone else playing' : ''}.</p>
       <h2>Challenge starts</h2><p>Besides the classic random Division 4 start: Skint (deep in the overdraft, twelve weeks to fix it), Relegation scrap (bottom of Division 1 at Christmas), Fallen giant (a famous club down in Division 4 with a wage bill to match) and Big job (the biggest club, title expected in year one). Only classic starts count on the "fastest" ladders.</p>
       <h2>Several managers</h2><p>Up to eight on one phone, passing it round each week. You can bid for each other's players (they decide on their turn), rename each other's rivals, and the managers' table settles who's winning.</p>
-      <h2>Saves</h2><p>The game autosaves every week. Saves on the home screen keeps named copies you can load later, for instance before a cup final.</p>
+      <h2>Saves</h2><p>The game autosaves every week. Saves on the home screen keeps named copies you can load later, for instance before a cup final.</p><p>Saves are kept in this browser. If the browser will not take one (its storage is full, or switched off as in some private windows) the game says so on every screen until a save works again. Saved games can also export the whole game to a file, and load a game from a file, on this device or another.</p>
       ${LADDER_URL? `<h2>The ladder</h2><p>At each season end the game posts your nickname, career points and a few career facts (clubs, trophies, seasons) to a shared ladder so you can see how you compare. No account and nothing from your save beyond that. <button class="b" data-a="ladderopt" style="margin-top:8px">${ladderOn()? 'Posting to the ladder: on (tap to turn off)' : 'Posting to the ladder: off (tap to turn on)'}</button></p>` : ''}
       <h2>Usage counts</h2><p>To see whether anyone plays past the first week, the game sends a handful of anonymous counts (game started, weeks 1 and 5 reached, season finished) with a random id. No names, no club names, nothing from your save. ${ANALYTICS_TOKEN? `<button class="b" data-a="analytics" style="margin-top:8px">${analyticsOn()? 'Sending counts: on (tap to turn off)' : 'Sending counts: off (tap to turn on)'}</button><button class="b" data-a="pingtest">Send a test ping</button>${S.pingResult? `<span class="dim">${esc(S.pingResult)}</span>`:''}` : '<span class="dim">Not active in this build.</span>'}</p>`, {flow:true}),
       action: `<button class="b quiet" data-a="${st? 'back' : 'title'}">Back</button>` };
@@ -8720,7 +8753,11 @@ const SCREENS = {
       <input id="slotname" maxlength="30" value="${esc(S.slotName||`${user().short}, season ${st.season} week ${st.week}`)}" autocomplete="off"><button class="b" data-a="saveslot">Save</button>` : '';
     const list = slots.length? slots.map(s=>`<div style="margin:12px 0 4px"><span class="hot">${esc(s.name)}</span><br><span class="dim">${esc(s.club)}, ${esc(s.manager)}${s.managers>1? ' +'+(s.managers-1) : ''}. Season ${s.season}, week ${s.week}. ${when(s.ts)}</span></div>
       <div class="grid2"><button class="b" data-a="loadslot" data-i="${s.id}">Load</button><button class="b ${S.confirmDel===s.id?'on':''}" data-a="delslot" data-i="${s.id}">${S.confirmDel===s.id? 'Really delete?' : 'Delete'}</button></div>`).join('') : '<p class="dim">No saved games yet.</p>';
-    return { main: cards(`<h1>Saved games</h1>${cur}<h2>Saved games</h2><p class="dim">Loading one replaces the game in progress. Cowards' corner is open.</p>${list}`),
+    const failed = S.slotFailed? `<p class="savewarn" role="alert"><b>Not saved.</b> ${SAVE_FAIL_WORDS} ${slots.length? 'Delete a saved game you no longer need and try again, or export this game to a file.' : 'Export this game to a file to keep it.'}</p>` : '';
+    const file = `<h2>Keep a copy outside the browser</h2><p class="dim">${st? 'Export writes the whole game to a file on this device. ' : ''}A file made this way can be loaded here, on this device or another.</p>
+      ${st? `<button class="b" data-a="exportgame">Export this game to a file</button>` : ''}<button class="b" data-a="importgame">Load a game from a file</button><input type="file" id="importfile" accept=".sm91,.txt,.json,application/octet-stream,text/plain" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+      ${S.fileMsg? `<p class="${S.fileBad? 'savewarn' : 'dim'}" role="${S.fileBad? 'alert' : 'status'}">${esc(S.fileMsg)}</p>` : ''}`;
+    return { main: cards(`<h1>Saved games</h1>${cur}${failed}<h2>Saved games</h2><p class="dim">Loading one replaces the game in progress. Cowards' corner is open.</p>${list}${file}`),
       action: `<button class="b quiet" data-a="${st? 'back' : 'title'}">Back</button>` };
   },
   pass(){
@@ -9538,7 +9575,9 @@ async function act(a, d){
     case 'renameplayer': { const err = E.renamePlayer(st, +d.id, $('#pname').value); if (err) toast(err); else { toast('Done.'); await save(); render(); } break; }
     case 'preseason': if (st.season===1) Track.once(st, 'pre', 'preseason_opened', { number_of_managers: st.managers.length }); go('preseason'); break;
     case 'fixtures': S.from = S.screen; go('fixtures'); break;
-    case 'saves': S.from = S.screen==='title'? 'title' : S.screen; S.slots = await listSlots(); S.slotName = null; go('saves'); break;
+    case 'saves': S.from = S.screen==='title'? 'title' : S.screen; S.slots = await listSlots(); S.slotName = null; S.slotFailed = false; S.fileMsg = null; go('saves'); break;
+    case 'exportgame': { const name = await exportGame(); S.fileBad = !name; S.fileMsg = name? `Exported as ${name}. Look in this device's downloads.` : 'This browser would not make the file.'; if (S.screen==='saves') render(); else toast(name? 'Exported to your downloads.' : 'This browser would not make the file.'); break; }
+    case 'importgame': { const f = $('#importfile'); if (f){ f.value = ''; f.click(); } break; }
     case 'help': S.from = S.screen==='title'? 'title' : S.screen; go('help'); break;
     case 'hof': S.from = S.screen==='title'? 'title' : S.screen; S.ladderRows = undefined; go('hof'); loadLadder(); break;
     case 'whatsnew': S.from = S.screen==='title'? 'title' : S.screen; markSeen(); go('whatsnew'); break;
@@ -9552,7 +9591,7 @@ async function act(a, d){
     case 'analytics': try{ localStorage.setItem('sm91-analytics', analyticsOn()? 'off' : 'on'); }catch(e){} render(); break;
     case 'pingtest': S.pingResult = 'Sending...'; render(); S.pingResult = await Track.test(); render(); break;
     case 'title': S.slots = await listSlots(); S.slotCount = S.slots.length; go('title'); break;
-    case 'saveslot': { const name = ($('#slotname')&&$('#slotname').value.trim()) || `Season ${st.season} week ${st.week}`; S.slots = await saveSlot(name); S.slotCount = S.slots.length; toast('Saved.'); render(); break; }
+    case 'saveslot': { const name = ($('#slotname')&&$('#slotname').value.trim()) || `Season ${st.season} week ${st.week}`; const made = await saveSlot(name); if (!made){ S.slotName = name; S.slotFailed = true; S.slots = await listSlots(); S.slotCount = S.slots.length; toast('Not saved.'); render(); break; } S.slotFailed = false; S.slots = made; S.slotCount = made.length; toast('Saved.'); render(); break; }
     case 'loadslot': { const err = await loadSlot(+d.i); if (err){ toast(err); break; } toast('Loaded.'); startTurn(S.state.cur); break; }
     case 'delslot': { if (S.confirmDel!==+d.i){ S.confirmDel = +d.i; render(); setTimeout(()=>{ if (S.confirmDel===+d.i){ S.confirmDel=null; if (S.screen==='saves') render(); } }, 4000); break; } S.confirmDel=null; await deleteSlot(+d.i); S.slots = await listSlots(); S.slotCount = S.slots.length; render(); break; }
     case 'results': S.from = (S.screen==='weekdone'||S.screen==='weekmulti')? S.screen : 'home'; go('results'); break;
@@ -9661,7 +9700,10 @@ document.addEventListener('keydown', e => { if (e.key==='Enter' && S.screen==='s
 document.addEventListener('keydown', e => { if (e.key==='Tab' || e.key==='Enter' || e.key===' ') KB = true; const r = e.target; if ((e.key==='Enter' || e.key===' ') && r && r.matches && r.matches('tr.tap')){ e.preventDefault(); r.click(); } }, true);
 document.addEventListener('pointerdown', () => { KB = false; }, true);
 
-window.__sm91 = { S, E, render, go, version: APP_VERSION };
+document.addEventListener('change', async e => { const t = e.target; if (!t || t.id!=='importfile' || !t.files || !t.files[0]) return;
+  const err = await importGame(t.files[0]); if (err){ S.fileBad = true; S.fileMsg = err; if (S.screen==='saves') render(); return; }
+  S.fileBad = false; S.fileMsg = null; S.slots = await listSlots(); S.slotCount = S.slots.length; toast(S.saveFailed? 'Loaded from the file. Not saved in this browser.' : 'Loaded from the file.'); startTurn(S.state.cur||0); });
+window.__sm91 = { S, E, render, go, version: APP_VERSION, Store, save, saveSlot, exportGame, importGame };
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && document.querySelector('link[rel="manifest"]')){
   navigator.serviceWorker.register('sw.js').then(reg => {
     const announce = () => { const bar = document.getElementById('updatebar'); if (bar) bar.style.display = 'block'; };
@@ -9672,6 +9714,7 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && docume
   document.getElementById('updatebar').addEventListener('click', () => { if (S.anim) return; location.reload(); });
 }
 (async function init(){
+  S.storageOff = !Store.works();
   const saved = await load();
   if (saved){ S.state = saved; S.hasSave = true; }
   S.slots = await listSlots(); S.slotCount = S.slots.length;
