@@ -1,0 +1,105 @@
+Soccer Manager '91: the balance bench for position retraining
+club 20 (Division 2), 50 worlds of 10 seasons for each formation and line; Normal training, an Average coach; the manager buys and sells nobody
+a learned position worth 95% next line and 90% far line of a man's skill (unlearned: the next line 85%, the far line 70%); 12 weeks of work for the next line, 20 for the far line
+"worth" is the eleven picked with the learned positions counted, less the eleven picked from the same squad on the same day with them ignored, in effective skill a man; x 1.4 for league points a season
+
+==================== a learned position worth 95% next line and 90% far line ====================
+
+1. What retraining is worth, in league points a season (the game's pick / the best pick)
+   formation              one          always             old             far             all
+   4-4-2        +0.02 / +0.04   +0.08 / +0.25   +0.03 / +0.09   +0.07 / +0.16   +0.11 / +0.31
+   4-3-3        +0.02 / +0.04   +0.09 / +0.23   +0.04 / +0.09   +0.04 / +0.09   +0.10 / +0.25
+   5-3-2        +0.07 / +0.12   +0.31 / +0.55   +0.14 / +0.26   +0.31 / +0.53   +0.39 / +0.68
+   3-5-2        +0.07 / +0.13   +0.25 / +0.53   +0.12 / +0.25   +0.02 / +0.04   +0.29 / +0.68
+   5-4-1        +0.18 / +0.27   +0.51 / +0.89   +0.17 / +0.29   +0.55 / +0.87   +0.52 / +0.97
+   4-5-1        +0.06 / +0.15   +0.28 / +0.67   +0.10 / +0.22   +0.09 / +0.23   +0.36 / +0.84
+
+   One retraining, season by season (the best pick): 4-4-2 +0.06 +0.09 +0.07 +0.05 +0.05 +0.01 +0.01 +0.00 +0.03 +0.01
+                                                     4-3-3 +0.07 +0.10 +0.05 +0.06 +0.04 +0.04 +0.01 +0.00 +0.01 +0.00
+                                                     5-3-2 +0.26 +0.35 +0.21 +0.13 +0.08 +0.02 +0.01 +0.05 +0.04 +0.03
+                                                     3-5-2 +0.25 +0.31 +0.22 +0.19 +0.11 +0.08 +0.02 +0.03 +0.05 +0.04
+                                                     5-4-1 +0.40 +0.61 +0.52 +0.43 +0.28 +0.16 +0.10 +0.07 +0.06 +0.05
+                                                     4-5-1 +0.36 +0.41 +0.27 +0.21 +0.09 +0.05 +0.04 +0.03 +0.00 +0.00
+
+2. Season by season, retraining continuously ("always"): league points a season, the game's pick then the best pick; and second positions held in the squad
+   4-4-2: +0.04 +0.08 +0.07 +0.09 +0.10 +0.09 +0.07 +0.09 +0.09 +0.08
+          +0.08 +0.23 +0.28 +0.28 +0.30 +0.29 +0.30 +0.24 +0.28 +0.22
+          held 2.2 4.6 6.7 8.5 9.9 11.3 12.8 13.1 13.5 13.6; courses finished a season 2.5
+   4-3-3: +0.03 +0.08 +0.09 +0.08 +0.08 +0.11 +0.11 +0.11 +0.11 +0.09
+          +0.09 +0.18 +0.18 +0.22 +0.21 +0.30 +0.24 +0.28 +0.29 +0.25
+          held 2.2 4.9 7.2 9.2 10.3 11.6 12.6 13.2 13.6 13.7; courses finished a season 2.5
+   5-3-2: +0.21 +0.43 +0.34 +0.30 +0.27 +0.25 +0.35 +0.33 +0.32 +0.29
+          +0.30 +0.65 +0.55 +0.57 +0.55 +0.50 +0.67 +0.60 +0.62 +0.49
+          held 2.0 4.9 7.3 9.3 10.3 11.7 12.8 13.3 13.6 13.7; courses finished a season 2.5
+   3-5-2: +0.18 +0.34 +0.25 +0.28 +0.19 +0.20 +0.24 +0.29 +0.26 +0.23
+          +0.34 +0.63 +0.58 +0.56 +0.48 +0.47 +0.52 +0.59 +0.57 +0.50
+          held 2.9 4.7 6.7 8.5 9.7 11.1 12.3 13.1 13.5 13.6; courses finished a season 2.6
+   5-4-1: +0.32 +0.59 +0.74 +0.71 +0.45 +0.40 +0.49 +0.51 +0.41 +0.46
+          +0.41 +0.96 +1.13 +1.18 +0.96 +0.79 +0.87 +0.95 +0.80 +0.80
+          held 1.7 4.3 6.9 9.1 10.3 11.5 12.8 13.1 13.3 13.5; courses finished a season 2.6
+   4-5-1: +0.21 +0.36 +0.34 +0.31 +0.28 +0.26 +0.23 +0.27 +0.29 +0.28
+          +0.47 +0.85 +0.81 +0.77 +0.68 +0.64 +0.62 +0.64 +0.66 +0.59
+          held 2.3 4.7 6.9 8.6 9.7 11.3 12.3 12.7 13.2 13.4; courses finished a season 2.7
+
+3. Men out of position, with nobody retrained and retraining continuously
+   4-4-2: a man out of position and unlearned in 15% of weeks, then 6% (ceiling 4%); effective skill given up to the position rule 2.0 a match, then 1.1 (ceiling 1.1); men in a learned position a week: next line 0.06, far line 0.04
+   4-3-3: a man out of position and unlearned in 15% of weeks, then 6% (ceiling 5%); effective skill given up to the position rule 1.8 a match, then 1.1 (ceiling 1.1); men in a learned position a week: next line 0.10, far line 0.03
+   5-3-2: a man out of position and unlearned in 36% of weeks, then 10% (ceiling 6%); effective skill given up to the position rule 4.8 a match, then 2.8 (ceiling 2.6); men in a learned position a week: next line 0.18, far line 0.16
+   3-5-2: a man out of position and unlearned in 38% of weeks, then 10% (ceiling 5%); effective skill given up to the position rule 4.5 a match, then 2.2 (ceiling 1.9); men in a learned position a week: next line 0.35, far line 0.01
+   5-4-1: a man out of position and unlearned in 37% of weeks, then 12% (ceiling 6%); effective skill given up to the position rule 6.6 a match, then 4.2 (ceiling 3.0); men in a learned position a week: next line 0.08, far line 0.33
+   4-5-1: a man out of position and unlearned in 37% of weeks, then 12% (ceiling 8%); effective skill given up to the position rule 4.9 a match, then 2.8 (ceiling 2.8); men in a learned position a week: next line 0.33, far line 0.04
+
+4. Far-line courses only (defender to attacker and back), continuously: league points a season, the game's pick / the best pick; and men in a far-line learned position a week
+   4-4-2: +0.07 / +0.16; 0.06 a week; held at the end 8.5
+   4-3-3: +0.04 / +0.09; 0.05 a week; held at the end 9.1
+   5-3-2: +0.31 / +0.53; 0.29 a week; held at the end 9.0
+   3-5-2: +0.02 / +0.04; 0.02 a week; held at the end 8.6
+   5-4-1: +0.55 / +0.87; 0.39 a week; held at the end 8.4
+   4-5-1: +0.09 / +0.23; 0.06 a week; held at the end 8.3
+
+5. Older players: only men of 28 or over sent on a course
+   4-4-2: +0.03 / +0.09 points a season (every age: +0.08 / +0.25); men of 28 or over in a learned position 0.04 a week; courses finished a season 1.1; held at a season's end 4.7; average age of the eleven 25.1 and 25.2
+   4-3-3: +0.04 / +0.09 points a season (every age: +0.09 / +0.23); men of 28 or over in a learned position 0.05 a week; courses finished a season 1.1; held at a season's end 4.6; average age of the eleven 25.1 and 25.2
+   5-3-2: +0.14 / +0.26 points a season (every age: +0.31 / +0.55); men of 28 or over in a learned position 0.19 a week; courses finished a season 1.1; held at a season's end 4.6; average age of the eleven 25.1 and 25.3
+   3-5-2: +0.12 / +0.25 points a season (every age: +0.25 / +0.53); men of 28 or over in a learned position 0.20 a week; courses finished a season 1.1; held at a season's end 4.6; average age of the eleven 25.0 and 25.1
+   5-4-1: +0.17 / +0.29 points a season (every age: +0.51 / +0.89); men of 28 or over in a learned position 0.18 a week; courses finished a season 1.0; held at a season's end 4.5; average age of the eleven 25.2 and 25.2
+   4-5-1: +0.10 / +0.22 points a season (every age: +0.28 / +0.67); men of 28 or over in a learned position 0.15 a week; courses finished a season 1.1; held at a season's end 4.7; average age of the eleven 25.1 and 25.2
+   the summer's change in skill for the same men (all formations): with a second position -2.50 a man (13792 summers); men of the same ages without one -2.50
+   by the age reached, with and without: 29: -0.47 and -0.48, 30: -0.46 and -0.54, 31: -3.75 and -3.89, 32: -3.54 and -3.34, 33: -3.44 and -3.44, 34: -2.77 and -2.73, 35: -3.09 and -3.83, 36: -3.63 and -3.85
+
+6. Squad composition: the best eleven from the same men as a squad built for the formation, and as a squad built with no regard to position (every outfield player a midfielder)
+   4-4-2: built for it 66.40 a man (the squad as it really is 65.92); no regard to position, nothing learned -7.2 points a season; no regard to position, every man retrained -2.9 points: natural positions keep 40% of their worth
+   4-3-3: built for it 66.40 a man (the squad as it really is 66.04); no regard to position, nothing learned -8.5 points a season; no regard to position, every man retrained -3.5 points: natural positions keep 41% of their worth
+   5-3-2: built for it 66.40 a man (the squad as it really is 65.61); no regard to position, nothing learned -8.5 points a season; no regard to position, every man retrained -3.6 points: natural positions keep 42% of their worth
+   3-5-2: built for it 66.40 a man (the squad as it really is 65.56); no regard to position, nothing learned -5.9 points a season; no regard to position, every man retrained -2.3 points: natural positions keep 39% of their worth
+   5-4-1: built for it 66.40 a man (the squad as it really is 65.09); no regard to position, nothing learned -7.2 points a season; no regard to position, every man retrained -2.5 points: natural positions keep 35% of their worth
+   4-5-1: built for it 66.40 a man (the squad as it really is 65.21); no regard to position, nothing learned -5.9 points a season; no regard to position, every man retrained -2.0 points: natural positions keep 34% of their worth
+
+==================== the wider game ====================
+
+7. League points counted directly (each figure good to about 0.4 of a point, so a cross-check and no more)
+   4-4-2: none 41.6 (div 1.81), coach 41.4, always at 95% next line and 90% far line 41.1, ceiling 41.2
+   4-3-3: none 41.9 (div 1.71), coach 41.6, always at 95% next line and 90% far line 42.4, ceiling 41.8
+   5-3-2: none 41.4 (div 1.78), coach 41.5, always at 95% next line and 90% far line 41.3, ceiling 41.8
+   3-5-2: none 40.6 (div 1.84), coach 41.2, always at 95% next line and 90% far line 41.2, ceiling 41.4
+   5-4-1: none 41.5 (div 1.84), coach 41.3, always at 95% next line and 90% far line 41.5, ceiling 41.7
+   4-5-1: none 41.4 (div 1.92), coach 40.9, always at 95% next line and 90% far line 41.2, ceiling 41.2
+
+8. Retraining continuously against nobody retrained: the same world against itself, all six formations together (300 pairs of ten seasons)
+   at 95% next line and 90% far line: league points a season +0.1 (give or take 0.3); average skill of the squad +0.05 (give or take 0.24); skill gained in training a season +0.04 (give or take 0.16); squad value +1.0% (give or take 1.4%); wage bill +0.9% (give or take 1.5%); bids received a season +0.00 (give or take 0.25); players leaving in the summer -0.01 (give or take 0.04); average age of the eleven -0.03 (give or take 0.06)
+   extra coaching instead (the other use of the place): league points a season -0.1 (give or take 0.3); average skill of the squad -0.15 (give or take 0.36); skill gained in training a season +0.15 (give or take 0.20); squad value +0.6% (give or take 2.0%)
+
+9. Computer clubs: none retrains (exact, in test-retraining.js), so the manager gains on them exactly what section 1 shows. Players with a second position at other clubs at a season's end (men the manager retrained who have moved on): 4-4-2 2.8, 4-3-3 2.4, 5-3-2 2.6, 3-5-2 2.9, 5-4-1 3.1, 4-5-1 3.4
+
+=== The targets ===
+at 95% next line and 90% far line:
+ACCEPTED R3a one retraining is worth no more than 0.5 of a league point a season in any formation: 4-4-2 +0.02 / +0.04 (best season +0.09), 4-3-3 +0.02 / +0.04 (best season +0.10), 5-3-2 +0.07 / +0.12 (best season +0.35), 3-5-2 +0.07 / +0.13 (best season +0.31), 5-4-1 +0.18 / +0.27 (best season +0.61), 4-5-1 +0.06 / +0.15 (best season +0.41) [an exception John accepted on 27 November 2026: the average is within the limit, the best single season is not]
+MISS  R3b a manager who retrains somebody continuously for ten seasons is never worth more than 1 point a season over one who does not: 4-4-2 +0.08 / +0.25 on average, +0.30 in its best season; 4-3-3 +0.09 / +0.23 on average, +0.30 in its best season; 5-3-2 +0.31 / +0.55 on average, +0.67 in its best season; 3-5-2 +0.25 / +0.53 on average, +0.63 in its best season; 5-4-1 +0.51 / +0.89 on average, +1.18 in its best season; 4-5-1 +0.28 / +0.67 on average, +0.85 in its best season
+      the ceiling (every outfield player with a second position, free): 4-4-2 +0.11 / +0.31, 4-3-3 +0.10 / +0.25, 5-3-2 +0.39 / +0.68, 3-5-2 +0.29 / +0.68, 5-4-1 +0.52 / +0.97, 4-5-1 +0.36 / +0.84
+MET   Rf no formation becomes the one to play: with continuous retraining none stands more than half a point above the best formation without it: 4-4-2 41.6 to 41.8, 4-3-3 41.9 to 42.1, 5-3-2 41.4 to 41.9, 3-5-2 40.6 to 41.2, 5-4-1 41.5 to 42.4, 4-5-1 41.4 to 42.1; the six formations span 1.2 points without retraining and 1.2 with
+MET   Ra the ageing rule is not softened: a man of 28 or over changes the same in the summer with a second position as a man of the same age without: -2.50 with, -2.50 without (13792 summers)
+MET   R4 no skill added: the squad gains the same in training, and is as skilful, with a learner as with nobody in the place: skill gained a season +0.04 (give or take 0.16), average skill of the squad +0.05 (give or take 0.24) (exact, week by week, in test-retraining.js)
+MET   R5 no money in it: squad value and wages the same with and without: value +1.0% (give or take 1.4%), wages +0.9% (give or take 1.5%) (no player's value or wage changes: exact in test-retraining.js)
+MET   R8 computer clubs are untouched: none retrains (exact in test-retraining.js)
+
+1 target missed (1 accepted exception)

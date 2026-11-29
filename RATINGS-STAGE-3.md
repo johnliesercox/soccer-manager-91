@@ -19,7 +19,7 @@ Two pieces, each its own commit with its own tests.
 * **A better scout does not give a disproportionate advantage. It is the other way round.** Nearly all of the gain arrives with an **Average** scout. A Good or an Excellent scout tells you more, and what they add is true and interesting, but it is worth almost nothing more in points (nothing measurable from a Good scout and nothing from an Excellent one).
 * **Why.** What decides the best plan is mostly how strong they are beside you, and where. Their style adds a little. Their mentality adds nothing once you know how strong they are, because it follows from it.
 
-**Four decisions for you** are in section 8. The main one: whether to keep the grades as you approved them in the proposal, or hold the line-by-line comparison back for a Good scout so that a Good scout is worth a little more than an Average one.
+**Five decisions for you** are in section 8. The main one: whether to keep the grades as you approved them in the proposal, or hold the line-by-line comparison back for a Good scout so that a Good scout is worth a little more than an Average one.
 
 ---
 
@@ -66,7 +66,11 @@ Because a game goes its own way from the second season, a measurement that plays
 | **Tactics balance** (the approved 1.8.0 record; one part of it plays three seasons) | Identical, all 89 lines | Every target met. The league's shape moves in the second decimal: goals a match 2.70 to 2.71, draws 27.6% to 27.5%, home wins 46.9% both. |
 | **Ratings, shots and assists** (72,300 matches over three seasons) | Identical in every line | Every Stage 1 target met. Average rating 6.15 and spread 0.77 as before; shots on target a side 4.48 to 4.47; goals for every 100 shots 10.8 to 10.7; assists from midfielders 52.7% to 52.5%. |
 | **Training over ten seasons** (200 worlds) | Not run again: see below | Its figures move by about a tenth, which is inside their own give or take. A squad's training gain in a season is 9.9 skill points in the record and 10.0 now (good to 0.13); with the best coach and hard training 19.7 and 19.9 (good to 0.26). No target that was met is now missed. Two that the record missed by a hair now fall just inside. |
-| **Retraining over ten seasons** | Not run again: see below | @@RETRAIN@@ |
+| **Retraining over ten seasons** | Not run again: see below | Its figures move by a few hundredths. **One of them needs your eye**: see just below. |
+
+**The retraining figure that needs your eye.** On 27 November you accepted an exception: a manager who retrains somebody continuously for ten seasons in 5-4-1 gains more than a point in his best single season (1.08 then), while his average stays inside the limit of 1. In this run the best single season came out at **1.18**, and the average at 0.89 (0.83 then). The bench marks it as a miss, because it is more than a rounding over the figure you accepted.
+
+The retraining rules are untouched. This is a different run of seasons, and a best-of-ten figure wobbles from run to run: the same formation's season-by-season gains moved by up to 0.17 between the two runs, some up and some down. I read it as the same exception a tenth higher, not as a change in the balance, and I have not altered the figure the bench holds as accepted. It is decision 5.
 
 **The two ten-season benches were not run a second time playing as before the correction.** Each takes between one and two hours here. In their place, the test plays ten seasons with the correction off, with one manager and with four, and finds the whole game identical to the Stage 2 engine at every turn of the season; those benches are worked out from nothing but such games. If you would like them run for completeness, I will add the result.
 
@@ -285,13 +289,16 @@ Run on this build. The game's own files did not change from the moment the run b
 3. **The last five results** (section 2): leave them out as built (the table line and last week's result need nothing new), or add a row of five results at Stage 4 for about 1 thousand characters in a saved game. I would add it: it is what a manager expects on such a card.
 4. **Whether to begin Stage 4**, the scouting screens: the opponent card reached from the fixture on Home. I will not start it without your word.
 
+5. **The retraining exception** (section 1, the balance): in this run 5-4-1's best single season of continuous retraining was 1.18 points against the 1.08 you accepted on 27 November, with the ten-season average at 0.89 against a limit of 1. Accept it as the same exception, or ask me to look further. I would not change the retraining rules for it.
+
 Two smaller things I would settle with you at Stage 4 and not before: how the report is laid out on a phone, and whether a European opponent gets a card too (the engine can already report on one).
 
 ## 9. Where it is and how to check it
 
 * **Branch** `milestone-3-ratings`. Pushed. Not merged, not deployed, not tagged.
-* **The commits:** your decisions recorded (`b0f589d`); the free agents' counters (`16f20c5`); the scouting rules and their bench (the commit after those).
+* **The commits:** your decisions recorded (`b0f589d`); the free agents' counters (`16f20c5`); the scouting rules and their bench (`3afafe4`).
 * **To run:** `node test-free-agent-counters.js`, `node test-scouting.js`, `node tools/scouting-balance.js --worlds 240 --seasons 2 --play 240` (about a quarter of an hour).
-* **The measurement itself** is kept as `tools/reference/scouting-balance-stage-3.txt`.
+* **The measurement itself** is kept as `tools/reference/scouting-balance-stage-3.txt`. The four older benches as they stand with the correction are kept beside it (`tactics-`, `records-`, `training-` and `retraining-balance-stage-3.txt`); their records from before it are kept too and are still reproduced by `SM91_FREE_AGENTS=old`.
+* **Unmoved, checked on GitHub after the push:** `main` and tag `v1.7.0` at `cde3c8f`; `milestone-1-tactics` and `release-1.8.0-rc1` at `6baa8d0`; `milestone-2-training` at `37e642f`.
 * **Kept for the proof:** `legacy/engine.ratings2.js`, the engine exactly as it stood when you approved Stage 2.
 * **There is no new preview to play.** Nothing on any screen has changed in this stage except the build label. The Stage 2 preview you approved is the game as it looks.
