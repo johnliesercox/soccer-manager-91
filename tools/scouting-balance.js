@@ -1,5 +1,8 @@
 'use strict';
-// The balance bench for opposition scouting (milestone 3, stage 3). It measures the game's own code: Engine.scoutReport (what each grade
+// The balance bench for opposition scouting (milestone 3, stage 3; rerun at stage 4). The grades it measures are the game's own, which
+// since 30 November 2026 are John's "Option B": the line-by-line comparison comes with a Good scout. The run kept for stage 3, with
+// that comparison at an Average scout, is tools/reference/scouting-balance-stage-3.txt; --grades '{"lines":1}' measures it again.
+// It measures the game's own code: Engine.scoutReport (what each grade
 // of scout says) and Engine.matchModel (everything a match is drawn from before any random number).
 //
 // THE QUESTION. A scout's report changes no match. It can only change what the manager chooses. So what is it worth, in league points

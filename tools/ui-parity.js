@@ -141,7 +141,7 @@ const JOURNEYS = {
     ['a:ctab[data-t="name"]', 'club-name'], ['fill:#clubshort=Parity', null], ['a:renameclub', 'club-renamed'], ['a:rndiv[data-d="2"]', null], ['a:rnclub', 'club-name-other'], ['a:rnclub[data-c=""]', 'club-name-cancelled'], ['a:ctab[data-t="money"]', null],
     ['nav:squad', null], ['a:player:nth', null], ['a:setamt', null], ['a:list', 'player-second-listed'], ['act', null],
     ['nav:home', 'home-after'], ['a:help', 'help-in-game'], ['act', null],
-    ['act', 'matchpick'], ['a:md-watch', null], ['wait:1500', null], ['a:md-skip', null], ['wait:1500', 'matchview-ended'], ['a:md-fulltime', 'matchresult'], ['act', 'weekdone'], ['eval:repopen', 'report'], ['eval:repback', null], ['a:results', 'results'], ['a:rdiv[data-d="1"]', 'results-div1'], ['act', null], ['act', 'home-week2'],
+    ['act', 'matchpick'], ['a:md-watch', null], ['wait:1500', null], ['a:md-skip', null], ['wait:1500', 'matchview-ended'], ['a:md-fulltime', 'matchresult'], ['act', 'weekdone'], ['eval:repopen', 'report'], ['eval:repback', null], ['a:results', 'results'], ['a:rdiv[data-d="1"]', 'results-div1'], ['act', null], ['act', 'home-week2'], ['eval:oppoopen', 'scout-report'], ['eval:oppoback', null],
     ['nav:squad', 'squad-week2'], ['eval:statsopen', 'stats'], ['eval:statsback', null], ['eval:recplayer', 'player-week2'], ['eval:recplayerback', null], ['nav:transfers', 'market-week2'], ['nav:table', 'table-week2'], ['nav:club', 'club-money-week2'], ['a:ctab[data-t="ground"]', 'club-ground-week2'], ['a:ctab[data-t="money"]', null], ['nav:home', null], ['a:fixtures', 'fixtures-week2'], ['eval:fixrep', 'report-from-fixtures'], ['eval:repback', null], ['act', null],
     ['season', 'review'], ['a:skipladder', null], ['a:declinejob', null], ['act', 'home-season2'], ['act', 'preseason-season2'], ['a:sponsor:nth', null], ['a:tickets:nth', 'preseason-season2-done'], ['act', null],
     ['nav:squad', 'squad-season2'], ['eval:statsopen', 'stats-season2'], ['eval:statslast', 'stats-last-season2'], ['eval:statsback', null], ['nav:transfers', null], ['a:ttab[data-t="free"]', 'market-free-summer'], ['row', 'player-free'], ['a:signfree', 'player-free-signed'], ['nav:transfers', null], ['a:ttab[data-t="list"]', null],
@@ -153,7 +153,7 @@ const JOURNEYS = {
     ['a:retire', 'home-retire-really'], ['wait:4300', null], ['nav:transfers', 'market-hotseat'], ['a:ttab[data-t="scout"]', null], ['rival', 'market-rival-club'], ['row', 'player-rival'], ['a:setamt', null], ['a:bid', 'player-rival-bid'],
     ['nav:table', null], ['a:standings', 'standings'], ['act', null], ['nav:home', null], ['act', 'pass-second'], ['a:taketurn', 'home-second'], ['nav:transfers', null], ['a:ttab[data-t="offers"]', 'market-offers-rival'], ['a:reject', 'market-offers-rejected'],
     ['nav:squad', null], ['a:player', null], ['a:setamt', null], ['a:list', 'player-listed-hotseat'],
-    ['nav:home', null], ['until:weekmulti', 'weekmulti'], ['a:results', 'results-hotseat'], ['act', null], ['a:standings', 'standings-week1'], ['act', null], ['act', 'pass-week2'], ['a:taketurn', 'home-hotseat-week2'],
+    ['nav:home', null], ['until:weekmulti', 'weekmulti'], ['a:results', 'results-hotseat'], ['act', null], ['a:standings', 'standings-week1'], ['act', null], ['act', 'pass-week2'], ['a:taketurn', 'home-hotseat-week2'], ['eval:oppoopen', 'scout-report-hotseat'], ['eval:oppoback', null],
     ['nav:transfers', null], ['a:ttab[data-t="list"]', 'market-rival-listed'], ['nav:home', null], ['a:retire', null], ['a:retire', 'after-retiring'], ['a:taketurn', 'home-after-retiring'], ['nav:table', null], ['a:standings', 'standings-walked-away'], ['act', null],
   ],
   big: [
@@ -173,6 +173,9 @@ const JOURNEYS = {
 const EVALS = {
   // Match reports and season statistics (milestone 3, stage 2). Each of these does nothing on a build without them (or with the record
   // switched off), so the same journey can be recorded on an older build and ends in the same saved game: they only open and close screens.
+  // The scout's report (milestone 3, stage 4). Nothing on a build without one: it only opens and closes a screen.
+  oppoopen: () => { const b = document.querySelector('[data-a="oppo"]'); if (b) b.click(); },
+  oppoback: () => { if (window.__sm91.S.screen === 'oppo'){ const b = document.querySelector('[data-a="oppoback"]'); if (b) b.click(); } },
   repopen: () => { const b = document.querySelector('[data-a="report"]'); if (b) b.click(); },
   fixrep: () => { const r = document.querySelector('tr[data-a="report"]'); if (r) r.click(); },
   repback: () => { if (window.__sm91.S.screen === 'report'){ const b = document.querySelector('[data-a="repback"]'); if (b) b.click(); } },
