@@ -106,9 +106,9 @@ The entry for version 1.0.3 in the version history, which records that the butto
 
 **What is not cleared, because it is shared:** the game itself, the week's results, and the list of saved games.
 
-**How it was tested.** Through the game's own screens, not by reaching in:
+**How it was tested.** The hand-over itself always goes through the game's own screens: Ready, the hand-over screen, the week's matches passed round, the next round. What the first manager leaves behind is made by pressing the buttons where that is practical (the search, the player, the club browsed, the tabs, the table, the panels) and by setting the remembered item directly where it is not (a question awaiting its second tap, a course being considered, a report left open, a sort order).
 
-* The first manager uses everything: a forwards search with a price limit, a player opened and a contract discussed, a First Division club browsed, the Offers tab, the Staff tab, another division's table, the panels toggled, questions half answered, a match report and a scout report opened. Then he presses Ready.
+* The first manager uses everything: a forwards search with a price limit, a player opened and a contract discussed, a First Division club browsed, the Offers tab, the Staff tab, another division's table, the panels toggled, questions half answered, a match report and a scout report left open. Then he presses Ready.
 * At the hand-over screen nothing at all is held.
 * The second manager's Market opens on For sale. Her Scout tab has the empty brief and no list. **None of the players his scout found is on her screen.** The club he was browsing is not open. Her Club is on Money, her table on her own division, her Squad on the league eleven. No player of his is selected, no contract of his is on the table, no question of his is waiting for her tap.
 * She runs a different search, defenders this time. The week is played and the matches handed round; at each hand-over nothing is held. On his next turn none of her search is on his screen.
@@ -162,7 +162,7 @@ Nothing was re-recorded to make a test pass. Each change is listed.
 
 1. **`test-match-reports-ui.js`:** the labels it expects are the new ones. Five checks that looked for the explanations on the match report, the player page and Season statistics now check that those screens no longer carry them, and a new section checks that How to play does. The figure-for-figure comparison with the engine's record is unchanged.
 2. **`test-tactics-ui.js`:** three checks expected "Chances worth" and the estimates note, and one of them insisted the screen did not say "xG", which was the wording agreed in the tactics milestone. They now expect "Expected goals (xG)" and no note.
-3. **The screen comparison, `tools/ui-parity.js`.** Its journey used to rely on the Market remembering the Scout tab; it now asks for the tab by name, and the Milestone 3 build was recorded again with the same journey so the comparison is like for like. Every screen changed on purpose is named in `tools/reference/screen-changes-stage-a1.json`, in three bounded kinds: screens that may lose only the feedback button and the sentences about it; screens reworded on purpose, which must still offer exactly the same buttons; and five screens that now open on a menu's default where the journey used to arrive with a tab left over. Anything else is a failure.
+3. **The screen comparison, `tools/ui-parity.js`.** Its journey used to rely on the Market remembering the Scout tab; it now asks for the tab by name, and the Milestone 3 build was recorded again with the same journey so the comparison is like for like. Every screen changed on purpose is named in `tools/reference/screen-changes-stage-a1.json`, in three bounded kinds: screens that may lose only the feedback button and the sentences about it; screens reworded on purpose, which must still offer exactly the same buttons; and nine screens that now open on a menu's default where the journey used to arrive with a tab, a division, a panel or a scout's list left over. Anything else is a failure.
 4. **New:** `test-navigation.js` (menus and manager separation) and `test-presentation-only.js` (the engine, the viewer and the art held to the Milestone 3 checkpoint, with its fingerprints in `tools/reference/milestone-3-fingerprints.json`).
 5. **How the chain was run.** I stopped the first run part way to add one sentence to How to play (the tactics section's use of the new term), then ran the whole chain once on the final build. The figures above are from that run. The two screen comparisons were then run again with the list of intended changes completed, which is the result shown; the recordings they compare were not touched.
 6. **No timing-sensitive check needed a second run.**
@@ -171,7 +171,7 @@ Nothing was re-recorded to make a test pass. Each change is listed.
 
 * **The artwork production manifest** (models, workflows, licences) begins with the first art made in this milestone, in Stage A2 or R. It will start with what is known of the existing library. Stage A1 made no art.
 * **Licence checks** of every model, adapter and workflow belong to Stage R, including the question you raised about Qwen Image 2.1.
-* **Commercial release.** Nothing in Stage A1 bears on it: one codebase, offline play and saved games are as they were, and the engine is untouched. One small thing to note for later: removing the feedback form also removes the game's only link to an outside form, which stores generally prefer.
+* **Commercial release.** Nothing in Stage A1 bears on it: one codebase, offline play and saved games are as they were, and the engine is untouched.
 * **The development-only way to trigger rare incidents** will need a development build label. The game already tells such builds apart, and players never see those screens.
 
 ## 10. Decisions for you
@@ -179,7 +179,7 @@ Nothing was re-recorded to make a test pass. Each change is listed.
 1. **Stage A1:** approve it, or tell me what to change after trying it on your Galaxy.
 2. **The extra-time line:** keep it on the screen for those matches, or move it to How to play only.
 3. **The Squad panels:** returning to their default when the Squad is entered afresh, as built, or staying as you last left them.
-4. **Stage A2:** whether to begin it. It includes painting the four rebuilt corners and eight goalkeeper paintings through the existing Option E workflow on your Personal Team. You set a spending cap for Stage R; please say what cap you want for the Stage A2 art.
+4. **Stage A2:** whether to begin it. It includes painting the four rebuilt corners, and repainting the eight paintings with the cut-off head, through the existing Option E workflow on your Personal Team. You set a spending cap for Stage R; please say what cap you want for the Stage A2 art.
 
 ## 11. How to check it
 
