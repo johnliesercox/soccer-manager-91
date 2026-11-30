@@ -1,0 +1,33 @@
+{
+ "note": "Fingerprints (md5) of the approved Milestone 3 checkpoint, commit 747543d, label 1.8.0-scouting2: the engine, every module of the match viewer, and the painted art taken together. Milestone 4's presentation-only stages hold themselves to these in test-presentation-only.js. Do not record this file again to make a test pass: a stage that means to change a file says so in that test.",
+ "commit": "747543d",
+ "engine": "cff65a7554ed60b6972577fdbe4e17b1",
+ "matchday": {
+  "src/matchday/audio.js": "eb99416d9532051327071ba9a70cc735",
+  "src/matchday/behaviour.js": "04089abd65de4dcb50c24f28476c469b",
+  "src/matchday/capture.js": "0ea8d012d2f4696fd7ade7ca974fd7fc",
+  "src/matchday/interactions.js": "57f1353a7e013f9bc5abebf324ff3ec8",
+  "src/matchday/iso-assets.js": "71fe76168cc0ac3728b1fd1d2497cd1d",
+  "src/matchday/iso-sprites.js": "1087bd7bf26a7bf784b15429ad71b823",
+  "src/matchday/matchday-ui.js": "fe8478dc4b5237746f82bc0e59bc5fe3",
+  "src/matchday/playback.js": "5bb61cead6adeac3f17f5aba69855e80",
+  "src/matchday/renderers/canvas2d.js": "faed43cf513d9c8d9fa1e563de3d081d",
+  "src/matchday/renderers/iso-actors.js": "43f716d3b76af5d988d8d839ddfc0c84",
+  "src/matchday/renderers/iso-camera.js": "89e3604a53bd504425721bfd8169ae3d",
+  "src/matchday/renderers/iso-pitch.js": "dd31685559b8d86698540e84f6e69afc",
+  "src/matchday/renderers/iso-projection.js": "fc9ffccf71485f4d0521288ebdf0c369",
+  "src/matchday/renderers/iso-stadium.js": "b9102b0213b67502359e7364354276ed",
+  "src/matchday/renderers/isometric.js": "73641236b5428de3b03edad8e20d3f47",
+  "src/matchday/renderers/pixelart.js": "edb9407d13b371f66a4506ebe49edd3f",
+  "src/matchday/renderers/wireframe.js": "594b099032c58d42fe4216f3077d07aa",
+  "src/matchday/scene.js": "797ff99aae5b8e04ffeede8bb76fb1d5",
+  "src/matchday/schema.js": "5cb4d91969511c128bf3207c2ef36a1e",
+  "src/matchday/sprites.js": "53e4a345075e34e4b7ad6260551c1244",
+  "src/matchday/timeline.js": "54d2259f67272a6dc2418420730636c7",
+  "src/matchday/trajectories.js": "6f0b88b26722ca9dc22fc4a60f906296"
+ },
+ "art": {
+  "files": 257,
+  "digest": "1610134fda63e7efdd11235f33c2d8e4"
+ }
+}

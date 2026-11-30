@@ -68,10 +68,10 @@ const tac = (k, v) => `[data-a="tactic"][data-k="${k}"][data-v="${v}"]`;
     const ring = H.d.querySelector('#main .ring'), bar = H.d.querySelector('#main .sb[data-k="xg"]'), txt = e => (e? e.textContent : '').replace(/\s+/g, ' ').trim();
     if (ring){ const key = [txt(H.d.querySelector('#main .sb-key .h')), txt(H.d.querySelector('#main .sb-key .a'))], pv = Array.from(ring.querySelectorAll('b')).map(txt), xv = bar? Array.from(bar.querySelectorAll('.sb-n b')).map(txt) : [];
       ok(key[0] === m.home.short && key[1] === m.away.short && pv[0] === ph + '%' && pv[1] === (100 - ph) + '%' && xv[0] === f(m.xgH) && xv[1] === f(m.xgA), 'after the match: each side\'s share of the ball and what its chances were worth, as the match record has them (' + key.join(' / ') + ' ' + pv.join(' / ') + ' ' + xv.join(' / ') + ')');
-      ok(txt(H.d.querySelector('#main .sb-l')) === 'Possession' && txt(bar.querySelector('.sb-n span')) === 'Chances worth' && /Estimates from the match simulation, not counted from individual passes and shots/.test(figs) && !/xG|expected goals/i.test(H.text()), 'it says Possession and Chances worth, and that the figures are the simulation\'s estimates, in plain words'); }
+      ok(txt(H.d.querySelector('#main .sb-l')) === 'Possession' && txt(bar.querySelector('.sb-n span')) === 'Expected goals (xG)' && !/Estimates from the match simulation|Chances worth/.test(H.text()), 'it says Possession and Expected goals (xG), the names John chose for Milestone 4 (30 November 2026), with no technical note under them'); }
     else {
       ok(figs.includes(`${m.home.short} ${ph}%`) && figs.includes(`${m.away.short} ${100 - ph}%`) && figs.includes(`${m.home.short} ${f(m.xgH)} goals`) && figs.includes(`${m.away.short} ${f(m.xgA)}`), 'after the match: each side\'s share of the ball and what its chances were worth, as the match record has them (' + figs.slice(0, 96) + ')');
-      ok(/^Possession: /.test(figs) && /Estimates from the match simulation, not counted from individual passes and shots/.test(figs) && !/xG|expected goals/i.test(figs), 'it says Possession, and that the figures are the simulation\'s estimates, in plain words'); }
+      ok(/^Possession: /.test(figs) && /Expected goals \(xG\): /.test(figs) && !/Estimates from the match simulation|Chances worth/.test(figs), 'it says Possession and Expected goals (xG), with no technical note'); }
     const kept = st.userResults[st.week - 1]; ok(kept && kept.poss === (us? ph : 100 - ph) && kept.plan.m === 1, 'the manager\'s result keeps them');
     if (H.has('[data-a="continue-week"]')) await H.click('[data-a="continue-week"]', 60);
     // the way back to the easy default
@@ -109,7 +109,7 @@ const tac = (k, v) => `[data-a="tactic"][data-k="${k}"][data-v="${v}"]`;
     for (let i = 0; i < 6 && !H.has('[data-a="nextround"]'); i++){ if (H.has('[data-a="taketurn"]')) await H.click('[data-a="taketurn"]'); await H.throughMatchday('instant'); }
     const ra = S.results.results.find(x => x.home.id === ca.id || x.away.id === ca.id), rb = S.results.results.find(x => x.home.id === cb.id || x.away.id === cb.id);
     ok(ra && rb && (ra.home.id === ca.id? ra.tH : ra.tA).m === 1 && (rb.home.id === cb.id? rb.tH : rb.tA).p === 1 && (rb.home.id === cb.id? rb.tH : rb.tA).m === 0, 'each manager\'s match was played to his own plan');
-    ok(q(H, '.figs2').length === 2 && /^Possession \d+% to \d+%\. Chances worth \d\.\d goals to \d\.\d\.$/.test(q(H, '.figs2')[0].textContent) && /home side first/.test(H.text()) && /not counted from individual passes and shots/.test(H.text()), 'the week\'s summary gives each manager\'s figures in short, and says where they come from');
+    ok(q(H, '.figs2').length === 2 && /^Possession \d+% to \d+%\. Expected goals \(xG\) \d\.\d to \d\.\d\.$/.test(q(H, '.figs2')[0].textContent) && /home side first/.test(H.text()) && !/not counted from individual passes and shots/.test(H.text()), 'the week\'s summary gives each manager\'s figures in short, home side first, with no technical note');
     // a club with a human manager has no reputation to read
     ok(E.styleHint(st, ca) === null && E.styleHint(st, cb) === null, 'a human manager\'s club is known for nothing: the other manager cannot read it');
     ok(H.errors.length === 0, 'no errors in the hot-seat game: ' + H.errors.join(' | '));
