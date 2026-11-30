@@ -8,6 +8,8 @@ The artwork has its own list (`ARTWORK-BACKLOG.md`).
 
 ## 1. Three old blemishes in the play between the official moments
 
+> **Milestone 4, Stage A2 (30 November 2026), at John's instruction: items A and B below are cured, and so is the corner taker drawn metres from the ball** (the first of the "two more rarities" under the table). Counted over 8,320 matches with the default plan on both sides before and after: corners never taken 37 of 14,597 before, none of 14,560 after; goal kicks lost in the second they were placed 8 before, none after; corners with the taker more than three metres from the ball when given 5 of 2,652 before, none of 2,646 after. The cures are in `src/matchday/timeline.js` under one switch (`MD.STYLE.cures`), `tools/defect-audit.js` counts all three, and `test-restarts.js` and `test-highlights.js` now hold A and B at none. The baselines were handled as section 4 asks: see `MATCHDAY-STAGE-A2.md`. **Still open:** item C (a woodwork strike with no rebound) and the ball not quite at a kicker's feet before a kick. Neither was in the Stage A2 list.
+
 All three are in the 1.7.0 and 1.7.1 pictures. They came to light on 20 November 2026 when Stage A drew almost every match differently and fixed test samples held them for the first time. John's decision, 21 November: **backlog for now.** They were not cured in the tactics milestone because curing them changes matches played with the default plan, which that milestone had to leave exactly as they were. Whoever cures them must expect the identity test (`test-style.js`, part 1) and the 1.7.1 reference frames to need a new, agreed baseline.
 
 | | What is seen | How often (measured with no lean) | Where it comes from |
@@ -48,6 +50,14 @@ What the fixed test samples object to when every match is forced to one pressing
 | "Painted art never arrives: the match is still shown" (the soak audit, not a suite) | As the game plays, once in five runs on the 1.8.0 candidate | The same rule of thumb. This check stops the painted art from loading on purpose, then counts colours at 192 points of the picture. One run looked at the darkest instant of the fade that follows a jump to the next highlight, when every point is black; the screenshot a moment later shows the match drawn. The check plays a different match each run. John, 26 November: a limitation of the test and not of the game; improve the test when convenient and do not change the approved game for it. **Done on the training branch (`tools/soak-audit.js`): a look that sees too few colours looks again, up to three times; a truly blank stage still fails.** The frozen 1.8.0 candidate keeps the tool as it was. |
 
 The phone camera after Stage B is no worse than after Stage A on any figure (`TACTICS-SLICE-3-STAGE-B.md`, section 4), so the camera item of section 2 is unchanged: both posts are in view at 94.7 to 95.4% of shots under forced pressing on the 360 px phone, against a limit of 95%.
+
+## 3a. Found at Milestone 4, Stage A2, and left as it is
+
+| What is seen | How often | Where it comes from |
+|---|---|---|
+| While the crowd rises for a goal, a grey stepped block can show for a moment in the terrace behind the goal at the left end of the picture, at the seam between two sections of the stand. It is the cut end of one section's painting, lifted with its crowd and drawn over the next section, which is not lifted at that instant. | In the celebration of any goal seen from that end, for a fraction of a second at a time. It is the same on the Milestone 3 build (the picture was taken there first). I saw it in that end terrace; I have not checked the other stands, which are drawn the same way. | `paintedRun` in `src/matchday/renderers/iso-stadium.js`: a section that is not lifted is not drawn again, so it cannot cover its neighbour's lifted end. The cure is small (draw the unlifted bands of the next section over it) and costs a little more drawing during a celebration, so it should be measured on a phone. |
+
+It was not in the Stage A2 list, so it was recorded and not cured.
 
 ## 4. How a maintenance milestone would start
 
