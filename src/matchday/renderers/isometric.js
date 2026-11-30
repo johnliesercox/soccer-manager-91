@@ -92,6 +92,7 @@
     return best? best.pl : null;
   }
 
+  const NAME_TAG = { appear: 200, linger: 330, fade: 110 };   // milliseconds of real time
   const textW = (c, t) => { const m = c.measureText && c.measureText(t); return (m && m.width) || t.length * 7; };   // tolerant of stub contexts
   function drawFrame(ctx, w, h, scene, info){
     const st = info.state; const dt = info.dtReal===undefined? 1/60 : info.dtReal; const now = info.nowMs||0;
@@ -160,6 +161,39 @@
       ctx.fillStyle = bg||'rgba(0,0,0,0.75)'; ctx.fillRect(Math.round(X - tw/2), Math.round(Y - th - 2), Math.round(tw), th); ctx.fillStyle = '#FFFFFF'; ctx.fillText(text, X, Y - th/2 - 1); };
     const sel = info.selected && info.selected.until > now? items.find(x=>x.kind==='player' && x.pl.id===info.selected.id) : null;
     if (sel && sel.box){ tag(sel.sx, sel.box.y, sel.pl.shirtNo+' '+sel.pl.name+(sel.pl.role? ' '+sel.pl.role : ''), 'rgba(230,110,0,0.9)', sel.box.y + sel.box.h); ctx.strokeStyle = '#FFD200'; ctx.lineWidth = 1; ctx.strokeRect(sel.box.x + 0.5, sel.box.y + 0.5, sel.box.w - 1, sel.box.h - 1); }
+    // the name of the man on the ball (Names: on): one small label, over him. A new name waits a fifth of a second (a
+    // one-touch pass names nobody), the last name lingers a third of a second after the ball has left (so it does not blink
+    // between two men), a cut or a still frame shows the right name at once, and the scorer is named from the moment of his
+    // goal. It hangs under the figure instead when it would cover the ball or leave the top of the picture, is slid inside
+    // the picture's sides, and is left out during a fast-forward and where the tapped player's own tag already names him.
+    const nt = st.nameTag || (st.nameTag = { id: null, cand: null, candSince: 0, lastSeen: 0, shownSince: 0 }); let nameBox = null;
+    {
+      const named = (info.names!==false && !info.fastForward && scene.named)? scene.named : null; const target = named? named.id : null;
+      if (target!==nt.cand){ nt.cand = target; nt.candSince = now; }
+      if ((snap && !info.reducedMotion) || info.still){ if (nt.id!==target){ nt.id = target; nt.shownSince = now - NAME_TAG.fade; } nt.lastSeen = now; }
+      else {
+        if (target && target===nt.id) nt.lastSeen = now;
+        if (target && target!==nt.id && (now - nt.candSince >= NAME_TAG.appear || named.kind==='scorer')){ nt.id = target; nt.shownSince = now; nt.lastSeen = now; }
+        if (nt.id && target!==nt.id && now - nt.lastSeen > NAME_TAG.linger) nt.id = null;
+      }
+      const it = nt.id && !(sel && sel.pl.id===nt.id)? items.find(x=>x.kind==='player' && x.pl.id===nt.id) : null;
+      if (it && it.box){
+        const alpha = Math.max(0, Math.min(1, (now - nt.shownSince)/NAME_TAG.fade, target===nt.id? 1 : (NAME_TAG.linger - (now - nt.lastSeen))/NAME_TAG.fade));
+        const fs = 11; ctx.font = font(fs); const text = it.pl.name; const tw = Math.round(textW(ctx, text)) + 10, th = fs + 4;
+        const X = Math.round(Math.max(tw/2 + 2, Math.min(w - tw/2 - 2, it.sx)));
+        const ball = items.find(x=>x.kind==='ball'); const br = Math.max(3, Math.round(cam.P*0.3));
+        const hits = y => !!ball && X - tw/2 - 2 < ball.sx + br && X + tw/2 + 2 > ball.sx - br && y - 2 < ball.sy + br && y + th + 2 > ball.sy - br;   // y: the label's top
+        const head = Math.max(it.box.y, it.sy - Math.round(spr*2.0));        // the top of his head (his picture's cell is taller than he is)
+        let top = head - th - 2; if (top < 2 || hits(top)) top = it.sy + Math.round(spr*0.25) + 3;   // else under his feet
+        if (top + th <= h - 2 && !hits(top) && alpha > 0.02){
+          ctx.save(); ctx.globalAlpha = alpha;
+          ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(Math.round(X - tw/2), top, tw, th);
+          ctx.fillStyle = (it.pl.teamId===home.id? home : away).kit.primary; ctx.fillRect(Math.round(X - tw/2), top, 3, th);   // his side's colour down the edge
+          ctx.fillStyle = '#FFFFFF'; ctx.fillText(text, X + 1, top + th/2 + 1); ctx.restore();
+          nameBox = { id: nt.id, x: Math.round(X - tw/2), y: top, w: tw, h: th, alpha, kind: named && named.id===nt.id? named.kind : 'linger' };
+        }
+      }
+    }
     // goal flash: a beat after the ball crosses the line, in the part of the view away from that goal
     if (scene.flash && scene.flash.type==='goal' && scene.flash.age > 0.35){
       const team = scene.flash.teamId===home.id? home : away;
@@ -176,7 +210,7 @@
     const fadeIn = info.still? 1 : Math.min(info.sinceCut!==undefined? info.sinceCut/0.3 : 1, dip/0.25);   // a still frame (nothing is playing) is drawn complete
     if (fadeIn < 1){ ctx.save(); ctx.globalAlpha = 1 - Math.max(0, fadeIn); ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h); ctx.restore(); }
     if (info.fastForward){ ctx.save(); ctx.globalAlpha = 0.9; ctx.font = font(12); const label = '▶▶ NEXT HIGHLIGHT'; const bw = textW(ctx, label) + 16, bh = 20; ctx.fillStyle = '#111'; ctx.fillRect(Math.round(w/2 - bw/2), 6, Math.round(bw), bh); ctx.fillStyle = '#FFD200'; ctx.fillText(label, w/2, 6+bh/2+1); ctx.restore(); }
-    return { cam, items, fading: fadeIn < 1 };
+    return { cam, items, fading: fadeIn < 1, name: nameBox };
   }
 
   // ---- the renderer object ----
@@ -305,7 +339,7 @@
     function still(){
       if (!ctx || !lastScene || !r.isReady()) return;
       const hud = r.lastHud || {}; const P = cameraMode==='whole'? PR.fit(canvas.width, canvas.height, DIM.runoff + 1.5).P : followP(lastScene, hud);
-      lastFrame = drawFrame(ctx, canvas.width, canvas.height, lastScene, { teams, seed, world: worldFor(P), state, dtReal: 0, nowMs: nowMs(), cameraMode, selected, followP: P, fastForward: !!hud.fastForward, still: true, snap: !!hud.reducedMotion, reducedMotion: !!hud.reducedMotion });
+      lastFrame = drawFrame(ctx, canvas.width, canvas.height, lastScene, { teams, seed, world: worldFor(P), state, dtReal: 0, nowMs: nowMs(), cameraMode, selected, followP: P, fastForward: !!hud.fastForward, still: true, snap: !!hud.reducedMotion, reducedMotion: !!hud.reducedMotion, names: hud.names!==false });
     }
     const redraw = () => { if (!lastScene) return; if (playing()){ const t = loopTs; r.render(lastScene, r.lastHud||{}); loopTs = t; } else still(); };   // a redraw of its own is not a frame from the loop
     function onTap(e){
@@ -348,6 +382,7 @@
       // the painted art has not arrived in time: draw anyway, with the generated figures and stands wherever a painted one
       // is missing (each takes over as it arrives)
       proceed(){ unpainted = true; if (lastScene) redraw(); },
+      redraw(){ redraw(); },   // a setting that changes the picture (Names) has changed: draw it again now, playing or paused
       prepare, warm, expectWave(){ waveBy = nowMs() + 6000; }, aheadCount(){ return ahead.length + (pending? 1 : 0) + (building? 1 : 0) + (warming? 1 : 0); }, tilesPainted(){ let n = 0; for (const wld of worlds.values()) n += wld.painted(); return n + gone; }, worldTiles(){ let n = 0; for (const wld of worlds.values()) n += wld.size(); return n; },
       render(scene, hud){
         if (!ctx) return;
@@ -356,7 +391,7 @@
         r.lastHud = hud; lastScene = scene; if (hud && hud.sinceCut!==undefined) loopTs = ts;   // the playback loop always says how long since the cut
         const P = cameraMode==='whole'? PR.fit(canvas.width, canvas.height, DIM.runoff + 1.5).P : followP(scene, hud);
         const world = worldFor(P);
-        lastFrame = drawFrame(ctx, canvas.width, canvas.height, scene, { teams, seed, world, state, dtReal: dt, nowMs: ts, cameraMode, selected, followP: P, fastForward: !!(hud && hud.fastForward), sinceCut: hud? hud.sinceCut : undefined, snap: !!(hud && hud.reducedMotion), reducedMotion: !!(hud && hud.reducedMotion) });
+        lastFrame = drawFrame(ctx, canvas.width, canvas.height, scene, { teams, seed, world, state, dtReal: dt, nowMs: ts, cameraMode, selected, followP: P, fastForward: !!(hud && hud.fastForward), sinceCut: hud? hud.sinceCut : undefined, snap: !!(hud && hud.reducedMotion), reducedMotion: !!(hud && hud.reducedMotion), names: !(hud && hud.names===false) });
         if (hud && hud.sinceCut!==undefined){ try { paintAhead(ts); } catch(e){ ahead = []; building = null; warming = null; } lastCam = lastFrame.cam; }   // work ahead in what is left of the frame, on frames from the loop only
         // a frame drawn part-way through a fade is completed even if no frame follows it (Skip ends the match on a cut)
         if (settle){ root.clearTimeout(settle); settle = 0; }

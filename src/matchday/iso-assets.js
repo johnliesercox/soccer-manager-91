@@ -99,7 +99,7 @@
         const [img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand] = await Promise.all([loadShared(f('players')), loadShared(f('patterns')), loadShared(f('keepers')), loadShared(f('crowd')), loadShared(f('grass')), loadShared(f('overrides')), loadShared(f('overridesKeepers')), loadShared(f('stand'))]);
         // painted pieces load one by one so a single bad texture costs only that piece
         const pieces = {}; const pd = d.pieces || {}; const names = Object.keys(pd);
-        await Promise.all(names.map(async n => { try { const p = deref(pd[n]); const image = await loadShared(p.image); pieces[n] = { image, meta: p.meta }; } catch(e){ /* generated art for this piece */ } }));
+        await Promise.all(names.map(async n => { try { const p = deref(pd[n]); const image = await loadShared(p.image); let crowdImg = null; if (p.meta && p.meta.crowdMask){ try { crowdImg = await loadShared(p.meta.crowdMask); } catch(e){ crowdImg = null; } } pieces[n] = { image, meta: p.meta, crowdImg }; } catch(e){ /* generated art for this piece */ } }));   // crowdImg: where a corner fan's people are (its meta.crowdMask), or null
         register(st, spr, { img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand, standMeta: f('standMeta'), pieces, manifest: f('manifest') }); } catch(e){ /* fallback */ }
         finally { const sd = noteStyle(st); sd.done++; if (sd.done >= sd.expected) sd.resolve(); } })());
       if (st===first){ firstJobs.push(jobs[jobs.length-1]); if (firstJobs.length===list.filter(k => k.split('/')[0]===first).length) await Promise.all(firstJobs); }   // the default style lands before the rest start decoding
@@ -251,9 +251,21 @@
     } catch(e){ mask = null; }
     piece.mask = mask; return mask;
   }
+  // a corner fan's people alone: the piece with everything but its crowd made transparent (by the small mask its meta
+  // carries), made once per piece. It is what rises for a goal, so the fan's walls and steps stay where they are. Null when
+  // the piece has no crowd mask or no canvas can be made, in which case nothing rises there.
+  function pieceCrowd(piece){
+    if (!piece || !piece.image || !piece.crowdImg) return null; if (piece.crowd!==undefined) return piece.crowd;
+    let cv = null;
+    try {
+      cv = createCanvas(piece.image.width, piece.image.height); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+      g.drawImage(piece.image, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(piece.crowdImg, 0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over';
+    } catch(e){ cv = null; }
+    piece.crowd = cv; return cv;
+  }
   const maskAt = (mask, u, v) => mask[Math.min(MASK_N-1, Math.floor(v*MASK_N))*MASK_N + Math.min(MASK_N-1, Math.floor(u*MASK_N))]===1;
 
-  MD.isoAssets = { MATS, load, register, has, get, crowdStrip, crowdReach, grass, standTexture, pieceTexture, pieceMask, maskAt, MASK_N, available, paletteFor, toneRGB,
+  MD.isoAssets = { MATS, load, register, has, get, crowdStrip, crowdReach, grass, standTexture, pieceTexture, pieceMask, pieceCrowd, maskAt, MASK_N, available, paletteFor, toneRGB,
     setStyle(s){ style = s; cache.clear(); texCache.clear(); }, getStyle(){ return style; },
     setCanvasFactory(f){ createCanvas = f; cache.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, prime, planeState, clear(){ cache.clear(); texCache.clear(); }, styleReady, isReady, expects };
 })(typeof window!=='undefined'? window : globalThis);

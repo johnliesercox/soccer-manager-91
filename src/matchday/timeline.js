@@ -225,6 +225,12 @@
     let cornerChance = null;   // the chance the corner belongs to (a short corner before a stop is shown with it)
     let lastKickOff = -10;
     let hardStop = end;        // the second the current run of spells must be over by (the whistle, the official goal, the card)
+    let stopKind = null;       // what that stop is: 'goal', 'card', or a whistle ('half', 'ft', 'ethalf', 'etend')
+    // A corner is given only when there is time to take it. Before a whistle the scheduler starts no new spell with eight
+    // seconds or less to go, and before a booking the short corner is played only with more than six, so a corner whose
+    // kick would fall inside that was given and never taken (the whistle, or the foul, came first). `ready` is the second
+    // the corner could be kicked. (Before a goal the build-up itself takes the corner.)
+    const cornerCanBeTaken = ready => stopKind==='goal' || stopKind===null? true : ready < hardStop - (stopKind==='card'? 6 : 8);
     let restartHeld = null;    // the keeper has placed a goal kick and not yet taken it: the ball is dead on the spot
     const kickOff = (second, teamId, type) => {
       poss = teamId; bAx = 0.5; bY = 0.5; carrier = nearest(teamId, 0.5, 0.5, 0.5, 0.5, null, false); cornerPending = false; lastKickOff = second; restartHeld = null;
@@ -352,7 +358,7 @@
         const cy = cornerY(side);                                       // the flag on the side of the line the ball crossed
         const d = 1.2; const arr = Math.round(((fromT!==undefined? fromT : sec) + 0.3 + d)*10)/10;
         const cornerAt = Math.max(Math.round(s), Math.ceil(arr + 3.5));   // time for the taker to get out to the flag
-        if (cornerAt + 1 > until){ turnoverTo(0.985, fromPt.y, gk); return s; }   // no time: the keeper has it where it was saved (the ball never jumps)
+        if (cornerAt + 1 > until || !cornerCanBeTaken(cornerAt + 1)){ turnoverTo(0.985, fromPt.y, gk); return s; }   // no time (in this spell, or before the whistle): the keeper has it where it was saved (the ball never jumps)
         // the ball runs behind quickly and lies by the flag until the corner is taken
         illus(EV.DEFLECTION, arr, { teamId: other(team), playerId: null, from: fromPt, to: toAbs(dir, CORNER_AX, cy), duration: d, text: null });
         bAx = CORNER_AX; bY = cy; carrier = nearestAt(team, CORNER_AX, cy, 0.9, cy, toAbs(dir, CORNER_AX, cy), cornerAt + 1, shooter);   // not the shooter; a man who can be at the flag in time
@@ -469,7 +475,7 @@
           const arr = crossTo(team, dir, { pl: def, ax: tAx, y: tY }, s, dur, hz, { toTeamId: other(team), text: (carrier? carrier.name : teamName(p, team))+' crosses...' });
           const away = { ax: clampAx(tAx - r(0.2, 0.35)), y: clampY(tY + r(-0.3, 0.3)) };
           if (arr + 1.3 > until){ turnoverTo(tAx, tY, def); return arr; }
-          if (rnd() < 0.25 && arr + 8 <= until){
+          if (rnd() < 0.25 && arr + 8 <= until && cornerCanBeTaken(Math.ceil(arr + 5.5) + 1)){
             // headed behind for a corner
             const cy = cornerY(tY); const cornerAt = Math.ceil(arr + 5.5);   // time for a man to get across from the other flag
             illus(EV.CLEARANCE, arr + 0.1 + 1.0, { teamId: other(team), playerId: def? def.id : null, from: toAbs(dir, tAx, tY, hz), to: toAbs(dir, CORNER_AX, cy), duration: 1.0, technique: 'header', say: (def? def.name : 'A defender')+' heads it behind.' });
@@ -712,6 +718,13 @@
       // a spell that began with a kick-off and has not yet played a pass cannot end at the centre spot the instant the
       // whistle goes: the kick-off is taken first, a short one
       if (second - lastKickOff < 1.5){ passTo(receiver(clampAx(bAx + r(0.02, 0.05)), clampY(bY + r(-0.1, 0.1))), second, 1.0); second = Math.max(second + 1.0, lastArrival) + CONTROL_BEAT; }
+      // A goal kick placed and not yet taken is taken before anything else can happen to the ball. (A spell too short for
+      // one of its ordinary passes used to leave the keeper standing over the dead ball, "carry" it a few metres and lose it
+      // in the second it was placed.) He plays it short to a defender at the edge of his area, as an unhurried goal kick is.
+      if (restartHeld && carrier && roleOf(carrier)==='GK'){
+        const tgt = receiverFor(team, 0.2, clampY(0.5 + r(-0.28, 0.28)), null);
+        passTo(tgt, Math.max(second, restartHeld.at + 1.0), 1.6); second = lastArrival + CONTROL_BEAT;
+      }
       if (!fromCorner) dribble();
       const deep = bAx > 0.68;
       if ((wantsChance && deep && second + 9 <= until) || fromCorner){   // nine seconds: approach, shot and whatever comes back off the keeper
@@ -780,7 +793,7 @@
     let guard = 0;
     while (t < end && guard++ < 3000){
       const stop = nextStop(); if (!stop) break;
-      hardStop = stop.second;
+      hardStop = stop.second; stopKind = stop.kind;
       if (stop.kind==='goal'){
         // leaning play stops a little earlier before a goal, so the goal's own build-up can begin on the second it always began
         const pp = passports? passports[stop.a.s.eventId] : null;

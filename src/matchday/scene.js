@@ -291,6 +291,9 @@
       if (ci>=0 && t<=cl[ci].to){ const c = cl[ci]; if (c.aimX!==undefined && c.action!=='celebrate' && c.action!=='booked'){ const d = Math.hypot((c.aimY - q.y)*B.PY, (c.aimX - q.x)*B.PX); if (d > 0.3) f = Math.atan2((c.aimY - q.y)*B.PY, (c.aimX - q.x)*B.PX); } }
       return f;
     }
+    // who a picture may name at t (the renderer decides whether and how): the scorer for five seconds from his goal, else
+    // the man with the ball at his feet or standing over it at a restart. Nobody while the ball is in flight, loose or dead.
+    const namedAt = (ball, t) => { const g = goals.filter(g=>g.matchSecond<=t).pop(); if (g && g.playerId && t - g.matchSecond < 5) return { id: g.playerId, kind: 'scorer' }; return (ball.state==='controlled' && ball.carrier && !ball.inFlight)? { id: ball.carrier, kind: 'carrier' } : null; };
     const flashAt = t => { const g = goals.filter(g=>g.matchSecond<=t).pop(); return (g && t - g.matchSecond < 2.5)? { type:'goal', teamId: g.teamId, age: t - g.matchSecond } : null; };
     // the camera's interest now, with where it will be 0.8 s on (the scene is known, so a camera can lead the play)
     function interestAt(ball, t, win, flash, noLead){
@@ -355,7 +358,7 @@
         ball: { x: ball.x, y: ball.y, z: ball.z, inFlight: ball.inFlight, carrierId: ball.carrier, state: ball.state, actionId: ball.from? (ball.from.eventId||null) : null },
         players: out, ref, setPiece: win? win.kind : null, crowd, contact,
         celebration: celebrationCutAt(t), cameraInterest: interestAt(ball, t, win, flash), frame: frameAt(t), frameAt, lastCut: lastCutAt(t),   // frameAt: so the camera can look ahead when it chooses its scale
-        flash, live: phase==='firstHalf'||phase==='secondHalf'||phase==='extraTime1'||phase==='extraTime2',
+        named: namedAt(ball, t), flash, live: phase==='firstHalf'||phase==='secondHalf'||phase==='extraTime1'||phase==='extraTime2',
       };
     }
     // ---- what a camera must keep in view at t (Milestone 3D): normalised points, z in metres ----

@@ -32,6 +32,14 @@ PROMPTS = {
 }
 for k in 'ABCD': PROMPTS['corner'+k] = f'Isometric view from above of a small quarter-circle corner terrace wedged between two stands at a 1990s English football ground: a dozen short rows of concrete {CROWD}, a plain grey concrete stair tower with a flat roof and a door at the junction. {STYLE}'
 
+# Milestone 4, Stage A2: the corners rebuilt as fans of terrace (blender_corners.py). No tower: the fan carries one stand's
+# rows round to the next. A and B are seen from inside the ground, C and D from outside it, over the back wall.
+FAN = { 'A': 'ten curved rows of steep concrete terrace turning a corner of the ground',
+        'B': 'ten curved rows of shallow concrete terrace turning a corner of the ground',
+        'C': 'ten curved rows of shallow concrete terrace turning a corner of the ground, seen from outside over its low back wall',
+        'D': 'ten curved rows of shallow concrete terrace turning a corner of the ground, seen from outside over its low back wall' }
+PROMPTS_FAN = { 'corner'+k: f'Isometric view from above of a corner terrace at a 1990s English football ground: {FAN[k]}, {CROWD}, white crush barriers, a dark curved back wall, no roof, no tower. {STYLE}' for k in 'ABCD' }
+
 GOAL = ('Isometric view from above of a football goal on a grass pitch at a 1990s English football ground: white round posts and crossbar, '
         'grey steel stanchions and a back rail holding up a white box net of fine square mesh that sags a little, the net casting a soft '
         'shadow on the grass, the white goal line, nothing else. {STYLE}')
@@ -42,11 +50,15 @@ def main():
     ap.add_argument('--pieces', default='far,near,left,right,cornerA,cornerB,cornerC,cornerD'); ap.add_argument('--routes', default='d,i')
     ap.add_argument('--denoise', type=float, default=0.6); ap.add_argument('--seed', type=int, default=19910502); ap.add_argument('--tag', default='')
     ap.add_argument('--prompt-style', default='pixel', choices=('pixel', 'illustrated'), help='the crowd prompt: pixel (the production prompt) or illustrated (Stage B option 2)')
+    ap.add_argument('--fans', action='store_true', help='the corners are the Stage A2 fans: their prompts, and inputs named sm91-<file-tag>-<piece>[-c].png')
+    ap.add_argument('--file-tag', default='', help='a tag in the input file names, e.g. a2 for sm91-a2-cornerA.png')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); manifest = []
     prompts = dict(PROMPTS); prompts['goal0'] = GOAL.replace('{STYLE}', STYLE)
+    if a.fans: prompts.update(PROMPTS_FAN)
+    ft = (a.file_tag + '-') if a.file_tag else ''
     if a.prompt_style == 'illustrated': prompts = { k: v.replace(CROWD, CROWD_ILL).replace(STYLE, STYLE_ILL) for k, v in prompts.items() }
     for piece in a.pieces.split(','):
-        depth = f'{a.input_prefix}/sm91-{piece}.png'; colour = f'{a.input_prefix}/sm91-{piece}-c.png'
+        depth = f'{a.input_prefix}/sm91-{ft}{piece}.png'; colour = f'{a.input_prefix}/sm91-{ft}{piece}-c.png'
         for route in a.routes.split(','):
             prefix = f'sm91-qs-{piece}-{route}' + (f'-{a.tag}' if a.tag else '')
             w = graph_q(depth, prompts[piece], prefix, a.seed) if route == 'd' else graph_qi(depth, colour, prompts[piece], prefix, a.seed, a.denoise)

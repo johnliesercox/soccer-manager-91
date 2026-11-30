@@ -1,0 +1,48 @@
+{
+ "folder": "#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs",
+ "team": "Personal Team",
+ "date": "2026-11-30",
+ "left stand again (the stage 2b graph and inputs, for the rows its texture lost)": {
+  "route": "i",
+  "denoise": 0.6,
+  "prompt": "pixel",
+  "run": "run_BVRUGVxY9L8YigAD",
+  "output": "sm91-qs-left-i-a2_00001_.png",
+  "flotime_ms": 74234
+ },
+ "corner fans": {
+  "route": "i",
+  "denoise": 0.6,
+  "prompt": "make_runs_pieces.py --fans",
+  "treatment": "crowd",
+  "run": "run_ciXAecurmnqQaswo",
+  "outputs": [
+   "sm91-qs-cornerA-i-a2_00001_.png",
+   "sm91-qs-cornerB-i-a2_00001_.png",
+   "sm91-qs-cornerC-i-a2_00001_.png",
+   "sm91-qs-cornerD-i-a2_00001_.png"
+  ],
+  "flotime_ms": 102536
+ },
+ "figures (parry 0, parry 1, getting up 0, in wide cells)": {
+  "route": "q",
+  "seed": 19910502,
+  "runs": {
+   "batch 01: short and cropped hair": "run_BfgEHE3A8wKxzL3z",
+   "batch 02: long hair and goalkeepers": "run_mQk2sZfUpyvZGm6i"
+  },
+  "flotime_ms": {
+   "batch 01": 142192,
+   "batch 02": 121652
+  }
+ },
+ "probes (no painting)": {
+  "load and save an input": "run_VFbw91wdXhUEkueo (2.2 s)",
+  "load an image from a URL: three graphs refused before running, no FloTime": [
+   "run_G71DkrKGjGttffCR",
+   "run_Br6P9H4bPiZ3BQga",
+   "run_B4nFV5xns993eqE4"
+  ]
+ },
+ "partner_nodes_usd": 0
+}

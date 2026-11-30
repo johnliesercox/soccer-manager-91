@@ -546,7 +546,7 @@ body.pd .md-tie .dim{color:var(--mut);font-weight:600}
 .md-log .us{color:var(--orange)}
 .md-controls{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1.2fr;gap:6px}
 .md-controls .b{margin:0;padding:11px 4px;font-size:14px;text-align:center}
-.md-controls2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 6px}   /* on a phone this row sits straight under the stage, above the commentary and the log, so it never scrolls out of reach */
+.md-controls2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 6px}   /* on a phone this row sits straight under the stage, above the commentary and the log, so it never scrolls out of reach */
 .md-controls2 .b{margin:0;font-size:13px;padding:9px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:380px){.md-controls2 .b{font-size:12px;padding:9px 4px}}
 /* a phone held upright: every match button is a full fingertip tall (44 px), and the stage gives up the 14 px that costs */
@@ -3375,6 +3375,12 @@ if (typeof module!=='undefined') module.exports = Engine;
     let cornerChance = null;   // the chance the corner belongs to (a short corner before a stop is shown with it)
     let lastKickOff = -10;
     let hardStop = end;        // the second the current run of spells must be over by (the whistle, the official goal, the card)
+    let stopKind = null;       // what that stop is: 'goal', 'card', or a whistle ('half', 'ft', 'ethalf', 'etend')
+    // A corner is given only when there is time to take it. Before a whistle the scheduler starts no new spell with eight
+    // seconds or less to go, and before a booking the short corner is played only with more than six, so a corner whose
+    // kick would fall inside that was given and never taken (the whistle, or the foul, came first). `ready` is the second
+    // the corner could be kicked. (Before a goal the build-up itself takes the corner.)
+    const cornerCanBeTaken = ready => stopKind==='goal' || stopKind===null? true : ready < hardStop - (stopKind==='card'? 6 : 8);
     let restartHeld = null;    // the keeper has placed a goal kick and not yet taken it: the ball is dead on the spot
     const kickOff = (second, teamId, type) => {
       poss = teamId; bAx = 0.5; bY = 0.5; carrier = nearest(teamId, 0.5, 0.5, 0.5, 0.5, null, false); cornerPending = false; lastKickOff = second; restartHeld = null;
@@ -3502,7 +3508,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         const cy = cornerY(side);                                       // the flag on the side of the line the ball crossed
         const d = 1.2; const arr = Math.round(((fromT!==undefined? fromT : sec) + 0.3 + d)*10)/10;
         const cornerAt = Math.max(Math.round(s), Math.ceil(arr + 3.5));   // time for the taker to get out to the flag
-        if (cornerAt + 1 > until){ turnoverTo(0.985, fromPt.y, gk); return s; }   // no time: the keeper has it where it was saved (the ball never jumps)
+        if (cornerAt + 1 > until || !cornerCanBeTaken(cornerAt + 1)){ turnoverTo(0.985, fromPt.y, gk); return s; }   // no time (in this spell, or before the whistle): the keeper has it where it was saved (the ball never jumps)
         // the ball runs behind quickly and lies by the flag until the corner is taken
         illus(EV.DEFLECTION, arr, { teamId: other(team), playerId: null, from: fromPt, to: toAbs(dir, CORNER_AX, cy), duration: d, text: null });
         bAx = CORNER_AX; bY = cy; carrier = nearestAt(team, CORNER_AX, cy, 0.9, cy, toAbs(dir, CORNER_AX, cy), cornerAt + 1, shooter);   // not the shooter; a man who can be at the flag in time
@@ -3619,7 +3625,7 @@ if (typeof module!=='undefined') module.exports = Engine;
           const arr = crossTo(team, dir, { pl: def, ax: tAx, y: tY }, s, dur, hz, { toTeamId: other(team), text: (carrier? carrier.name : teamName(p, team))+' crosses...' });
           const away = { ax: clampAx(tAx - r(0.2, 0.35)), y: clampY(tY + r(-0.3, 0.3)) };
           if (arr + 1.3 > until){ turnoverTo(tAx, tY, def); return arr; }
-          if (rnd() < 0.25 && arr + 8 <= until){
+          if (rnd() < 0.25 && arr + 8 <= until && cornerCanBeTaken(Math.ceil(arr + 5.5) + 1)){
             // headed behind for a corner
             const cy = cornerY(tY); const cornerAt = Math.ceil(arr + 5.5);   // time for a man to get across from the other flag
             illus(EV.CLEARANCE, arr + 0.1 + 1.0, { teamId: other(team), playerId: def? def.id : null, from: toAbs(dir, tAx, tY, hz), to: toAbs(dir, CORNER_AX, cy), duration: 1.0, technique: 'header', say: (def? def.name : 'A defender')+' heads it behind.' });
@@ -3862,6 +3868,13 @@ if (typeof module!=='undefined') module.exports = Engine;
       // a spell that began with a kick-off and has not yet played a pass cannot end at the centre spot the instant the
       // whistle goes: the kick-off is taken first, a short one
       if (second - lastKickOff < 1.5){ passTo(receiver(clampAx(bAx + r(0.02, 0.05)), clampY(bY + r(-0.1, 0.1))), second, 1.0); second = Math.max(second + 1.0, lastArrival) + CONTROL_BEAT; }
+      // A goal kick placed and not yet taken is taken before anything else can happen to the ball. (A spell too short for
+      // one of its ordinary passes used to leave the keeper standing over the dead ball, "carry" it a few metres and lose it
+      // in the second it was placed.) He plays it short to a defender at the edge of his area, as an unhurried goal kick is.
+      if (restartHeld && carrier && roleOf(carrier)==='GK'){
+        const tgt = receiverFor(team, 0.2, clampY(0.5 + r(-0.28, 0.28)), null);
+        passTo(tgt, Math.max(second, restartHeld.at + 1.0), 1.6); second = lastArrival + CONTROL_BEAT;
+      }
       if (!fromCorner) dribble();
       const deep = bAx > 0.68;
       if ((wantsChance && deep && second + 9 <= until) || fromCorner){   // nine seconds: approach, shot and whatever comes back off the keeper
@@ -3930,7 +3943,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     let guard = 0;
     while (t < end && guard++ < 3000){
       const stop = nextStop(); if (!stop) break;
-      hardStop = stop.second;
+      hardStop = stop.second; stopKind = stop.kind;
       if (stop.kind==='goal'){
         // leaning play stops a little earlier before a goal, so the goal's own build-up can begin on the second it always began
         const pp = passports? passports[stop.a.s.eventId] : null;
@@ -4952,6 +4965,9 @@ if (typeof module!=='undefined') module.exports = Engine;
       if (ci>=0 && t<=cl[ci].to){ const c = cl[ci]; if (c.aimX!==undefined && c.action!=='celebrate' && c.action!=='booked'){ const d = Math.hypot((c.aimY - q.y)*B.PY, (c.aimX - q.x)*B.PX); if (d > 0.3) f = Math.atan2((c.aimY - q.y)*B.PY, (c.aimX - q.x)*B.PX); } }
       return f;
     }
+    // who a picture may name at t (the renderer decides whether and how): the scorer for five seconds from his goal, else
+    // the man with the ball at his feet or standing over it at a restart. Nobody while the ball is in flight, loose or dead.
+    const namedAt = (ball, t) => { const g = goals.filter(g=>g.matchSecond<=t).pop(); if (g && g.playerId && t - g.matchSecond < 5) return { id: g.playerId, kind: 'scorer' }; return (ball.state==='controlled' && ball.carrier && !ball.inFlight)? { id: ball.carrier, kind: 'carrier' } : null; };
     const flashAt = t => { const g = goals.filter(g=>g.matchSecond<=t).pop(); return (g && t - g.matchSecond < 2.5)? { type:'goal', teamId: g.teamId, age: t - g.matchSecond } : null; };
     // the camera's interest now, with where it will be 0.8 s on (the scene is known, so a camera can lead the play)
     function interestAt(ball, t, win, flash, noLead){
@@ -5016,7 +5032,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         ball: { x: ball.x, y: ball.y, z: ball.z, inFlight: ball.inFlight, carrierId: ball.carrier, state: ball.state, actionId: ball.from? (ball.from.eventId||null) : null },
         players: out, ref, setPiece: win? win.kind : null, crowd, contact,
         celebration: celebrationCutAt(t), cameraInterest: interestAt(ball, t, win, flash), frame: frameAt(t), frameAt, lastCut: lastCutAt(t),   // frameAt: so the camera can look ahead when it chooses its scale
-        flash, live: phase==='firstHalf'||phase==='secondHalf'||phase==='extraTime1'||phase==='extraTime2',
+        named: namedAt(ball, t), flash, live: phase==='firstHalf'||phase==='secondHalf'||phase==='extraTime1'||phase==='extraTime2',
       };
     }
     // ---- what a camera must keep in view at t (Milestone 3D): normalised points, z in metres ----
@@ -6674,7 +6690,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         const [img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand] = await Promise.all([loadShared(f('players')), loadShared(f('patterns')), loadShared(f('keepers')), loadShared(f('crowd')), loadShared(f('grass')), loadShared(f('overrides')), loadShared(f('overridesKeepers')), loadShared(f('stand'))]);
         // painted pieces load one by one so a single bad texture costs only that piece
         const pieces = {}; const pd = d.pieces || {}; const names = Object.keys(pd);
-        await Promise.all(names.map(async n => { try { const p = deref(pd[n]); const image = await loadShared(p.image); pieces[n] = { image, meta: p.meta }; } catch(e){ /* generated art for this piece */ } }));
+        await Promise.all(names.map(async n => { try { const p = deref(pd[n]); const image = await loadShared(p.image); let crowdImg = null; if (p.meta && p.meta.crowdMask){ try { crowdImg = await loadShared(p.meta.crowdMask); } catch(e){ crowdImg = null; } } pieces[n] = { image, meta: p.meta, crowdImg }; } catch(e){ /* generated art for this piece */ } }));   // crowdImg: where a corner fan's people are (its meta.crowdMask), or null
         register(st, spr, { img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand, standMeta: f('standMeta'), pieces, manifest: f('manifest') }); } catch(e){ /* fallback */ }
         finally { const sd = noteStyle(st); sd.done++; if (sd.done >= sd.expected) sd.resolve(); } })());
       if (st===first){ firstJobs.push(jobs[jobs.length-1]); if (firstJobs.length===list.filter(k => k.split('/')[0]===first).length) await Promise.all(firstJobs); }   // the default style lands before the rest start decoding
@@ -6826,9 +6842,21 @@ if (typeof module!=='undefined') module.exports = Engine;
     } catch(e){ mask = null; }
     piece.mask = mask; return mask;
   }
+  // a corner fan's people alone: the piece with everything but its crowd made transparent (by the small mask its meta
+  // carries), made once per piece. It is what rises for a goal, so the fan's walls and steps stay where they are. Null when
+  // the piece has no crowd mask or no canvas can be made, in which case nothing rises there.
+  function pieceCrowd(piece){
+    if (!piece || !piece.image || !piece.crowdImg) return null; if (piece.crowd!==undefined) return piece.crowd;
+    let cv = null;
+    try {
+      cv = createCanvas(piece.image.width, piece.image.height); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+      g.drawImage(piece.image, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(piece.crowdImg, 0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over';
+    } catch(e){ cv = null; }
+    piece.crowd = cv; return cv;
+  }
   const maskAt = (mask, u, v) => mask[Math.min(MASK_N-1, Math.floor(v*MASK_N))*MASK_N + Math.min(MASK_N-1, Math.floor(u*MASK_N))]===1;
 
-  MD.isoAssets = { MATS, load, register, has, get, crowdStrip, crowdReach, grass, standTexture, pieceTexture, pieceMask, maskAt, MASK_N, available, paletteFor, toneRGB,
+  MD.isoAssets = { MATS, load, register, has, get, crowdStrip, crowdReach, grass, standTexture, pieceTexture, pieceMask, pieceCrowd, maskAt, MASK_N, available, paletteFor, toneRGB,
     setStyle(s){ style = s; cache.clear(); texCache.clear(); }, getStyle(){ return style; },
     setCanvasFactory(f){ createCanvas = f; cache.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, prime, planeState, clear(){ cache.clear(); texCache.clear(); }, styleReady, isReady, expects };
 })(typeof window!=='undefined'? window : globalThis);
@@ -7046,19 +7074,49 @@ if (typeof module!=='undefined') module.exports = Engine;
   // away support in the X=105 end), a wave that builds in a third of a second and dies away over eight, with camera
   // flashes through its first five. Drawn over the cached ground, before the players.
   const CROWD_SIDES = { home: ['far', 'left', 'near'], away: ['right'] };
+  // the corner fans rise with the support they stand among: A and D with the home stands either side of them, B and C
+  // with the away end
+  const FAN_SIDES = { home: ['A', 'D'], away: ['B', 'C'] };
   const WAVE = { amp: 0.3, rise: 0.3, span: 8, flashes: 6 };     // amplitude as a share of a metre at the stand, in seconds
+  // The end wall at corners B and D stands in front of the last metres of the tall stand behind it. That stand's rising
+  // bands are painted over the still ground, so without care they would be painted over the wall as well. endWallOutline
+  // is the wall's outline on the screen (the same figures as tools/visual-rnd/blender_corners.py build_end, a little
+  // generous); the stand's bands are clipped to everything outside it.
+  function endWallOutline(cam, id){
+    const m = DIM.runoff + STAND.gap, T = STAND.tread; const dF = m - 0.5;
+    let pts, at;
+    if (id==='B'){ const r0 = STAND.rows - STAND.roofRows, zTop = 0.5 + STAND.rows*STAND.rise + 2.6 + 0.3, dMid = m + r0*T - 0.4, dBack = m + (STAND.rows + 1.5)*T + 0.3; at = DIM.L + DIM.runoff + 2;
+      pts = [[dF, -0.3], [dF, 1.9], [dMid, 0.5 + r0*STAND.rise + 1.4], [dMid, zTop], [dBack, zTop], [dBack, -0.3]].map(([d, z]) => PR.project(at, -d, z, cam)); }
+    else { const zB = 0.5 + STAND.endRows*STAND.rise + 1.4, dTop = m + STAND.endRows*T, dBack = m + (STAND.endRows + 1.2)*T + 0.3; at = DIM.W + DIM.runoff - 2;
+      pts = [[dF, -0.3], [dF, 1.9], [dTop, zB], [dBack, zB], [dBack, -0.3]].map(([d, z]) => PR.project(-d, at, z, cam)); }
+    return pts;
+  }
+  function outsideEndWall(ctx, cam, id, draw){
+    if (!isFan(cam, id) || !hasPiece(cam, 'end'+id)) return draw();
+    const pts = endWallOutline(cam, id); let out;
+    ctx.save(); ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5); ctx.moveTo(pts[0].sx, pts[0].sy); for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].sx, pts[i].sy); ctx.closePath();
+    try { ctx.clip('evenodd'); out = draw(); } finally { ctx.restore(); }
+    return out;
+  }
+  // Painted in the ground's own order from back to front, so each rising crowd covers what stands behind it and is
+  // covered by what stands in front: fan A, the main stand, the X=0 end, fan B, the X=105 end, fan D, the near terrace
+  // and its hoardings, fan C. A fan of the other support that stands in front of a rising stand's end (C before the near
+  // terrace, D before... nothing: it is behind it) is painted again, still, so the stand's lifted bands do not show over it.
   function drawCrowdReaction(ctx, cam, side, age, intensity, clip){
     const amp = cam.P*WAVE.amp*(intensity||1)*Math.min(1, age/WAVE.rise)*Math.max(0, 1 - age/WAVE.span);
     if (amp < 0.6) return false;
     const flashes = age < WAVE.flashes? (intensity||1)*Math.max(0, 1 - age/WAVE.flashes) : 0;
     const L = DIM.L, W = DIM.W, m = DIM.runoff, sm = DIM.runoff + STAND.gap; const bounce = { amp, phase: age*7, age, flashes };
-    let drew = false;
-    for (const name of CROWD_SIDES[side]||[]){
-      if (name==='far') drew = paintedRun(ctx, cam, 'far', -m - 2, L + m + 2, along => [along, -(DIM.runoff + STAND.gap), 0], clip, bounce) || drew;
-      else if (name==='left') drew = paintedRun(ctx, cam, 'left', -m - 1, W + m - 2, along => [-sm, along, 0], clip, bounce) || drew;
-      else if (name==='right') drew = paintedRun(ctx, cam, 'right', -m - 1, W + m - 2, along => [L + sm, along, 0], clip, bounce) || drew;
-      else if (name==='near' && paintedRun(ctx, cam, 'near', -m + 2, L + m - 2, along => [along, W + sm, 0], clip, bounce)){ drew = true; paintedRun(ctx, cam, 'boards', -m, L + m, along => [along, W + m, 0], clip); }   // the hoardings stand in front of it
-    }
+    const stands = CROWD_SIDES[side]||[], fans = FAN_SIDES[side]||[]; let drew = false;
+    const fan = (id, k) => { if (!isFan(cam, id)) return; if (fans.indexOf(id) >= 0) placedPiece(ctx, cam, 'corner'+id, clip, { amp, phase: bounce.phase - k*0.8 }); };
+    fan('A', -1);
+    if (stands.indexOf('far') >= 0) drew = outsideEndWall(ctx, cam, 'B', () => paintedRun(ctx, cam, 'far', -m - 2, L + m + 2, along => [along, -(DIM.runoff + STAND.gap), 0], clip, bounce)) || drew;
+    if (stands.indexOf('left') >= 0) drew = outsideEndWall(ctx, cam, 'D', () => paintedRun(ctx, cam, 'left', -m - 1, W + m - 2, along => [-sm, along, 0], clip, bounce)) || drew;
+    fan('B', -1);
+    if (stands.indexOf('right') >= 0) drew = paintedRun(ctx, cam, 'right', -m - 1, W + m - 2, along => [L + sm, along, 0], clip, bounce) || drew;
+    fan('D', -1);
+    if (stands.indexOf('near') >= 0 && paintedRun(ctx, cam, 'near', -m + 2, L + m - 2, along => [along, W + sm, 0], clip, bounce)){ drew = true; paintedRun(ctx, cam, 'boards', -m, L + m, along => [along, W + m, 0], clip); }   // the hoardings stand in front of it
+    if (isFan(cam, 'C')){ if (stands.length && fans.indexOf('C') < 0) placedPiece(ctx, cam, 'cornerC', clip); else fan('C', 4); }
     return drew;
   }
   const paintedStand = (ctx, cam, from, to, clip) => paintedRun(ctx, cam, 'far', from, to, along => [along, -(DIM.runoff + STAND.gap), 0], clip);
@@ -7125,7 +7183,13 @@ if (typeof module!=='undefined') module.exports = Engine;
           const variant = (r*3 + k) % 4; const standing = jump && ((r + k) % 3 !== 0);
           const strip = stripAt(variant, standing); const x = Math.round(p.sx) - strip.ox, y = Math.round(p.sy) - strip.oy;
           if (!inClip(clip, x, y, strip.width, strip.height)) continue;
-          ctx.drawImage(strip, x, y); drewCrowd = true;
+          // the last strip of a row is cut off at the end of the stand: it used to run on past it, into the corner
+          if (along + probe.metres > to + 1e-9){
+            const e = Math.round(PR.project(...place(to, r, 0), cam).sx);
+            if (axis==='Y' || axis==='Y+'){ const wv = Math.min(strip.width, e - x); if (wv > 0) ctx.drawImage(strip, 0, 0, wv, strip.height, x, y, wv, strip.height); }
+            else { const cut = Math.max(0, e - x); if (cut < strip.width) ctx.drawImage(strip, cut, 0, strip.width - cut, strip.height, x + cut, y, strip.width - cut, strip.height); }
+          } else ctx.drawImage(strip, x, y);
+          drewCrowd = true;
         }
         if (r%4===1){ const a = PR.project(...place(from, r, 1.0), cam), b = PR.project(...place(to, r, 1.0), cam); const rr = new PITCH.Raster(ctx); rr.line(a.sx, a.sy, b.sx, b.sy, 1); rr.fill(RAIL); }
       }
@@ -7201,12 +7265,15 @@ if (typeof module!=='undefined') module.exports = Engine;
     ];
   })();
   const cornerPylonAt = c => ({ X: c.x0 + c.sx*(CORNER_ROWS*CORNER_T + 2.5), Y: c.y0 + c.sy*(CORNER_ROWS*CORNER_T + 2.5) });
-  function cornerTerrace(ctx, cam, rnd, c, jump, clip, colours){
+  // quiet: a painted corner stands here, so nothing is drawn, but the random stream is drawn on exactly as before (the
+  // stands painted after this one must come out as they always have)
+  function cornerTerrace(ctx, cam, rnd, c, jump, clip, colours, quiet){
     const z = r => 0.5 + r*c.rise;
     const A = (r, zUp) => [c.x0 + c.sx*r*CORNER_T, c.y0, z(r) + (zUp||0)];        // the row's end along the first stand
     const B = (r, zUp) => [c.x0, c.y0 + c.sy*r*CORNER_T, z(r) + (zUp||0)];        // and along the second
     // far corners recede from the viewer (back rows first); near corners come towards him (front rows first)
     const order = []; if (c.near){ for (let r=CORNER_FIRST; r<CORNER_ROWS; r++) order.push(r); } else { for (let r=CORNER_ROWS-1; r>=CORNER_FIRST; r--) order.push(r); }
+    if (quiet){ for (const r of order){ const a = A(r, 0.6), b = B(r, 0.6); const n = Math.floor(Math.hypot(b[0]-a[0], b[1]-a[1])/0.3); for (let i=0;i<n*5;i++) rnd(); } return false; }
     const wall = () => { const a = A(CORNER_FIRST), b = B(CORNER_FIRST); PITCH.poly(ctx, cam, [a, b, [b[0], b[1], 0], [a[0], a[1], 0]], CONCRETE_DARK); };
     if (c.near) wall();
     for (const r of order) PITCH.poly(ctx, cam, [A(r), B(r), B(r+1), A(r+1)], r%2? CONCRETE : CONCRETE_DARK);
@@ -7243,6 +7310,34 @@ if (typeof module!=='undefined') module.exports = Engine;
     PITCH.poly(ctx, cam, [[xw + 0.9, ys, 0], [xw + 1.7, ys, 0], [xw + 1.7, ys, 2.1], [xw + 0.9, ys, 2.1]], TOWER.door);   // a door
   }
 
+  // The corners. Where the style ships a painted fan for a corner ('corner' + id with meta.fan), the fan is the corner: a
+  // terrace that carries one stand's rows round to the next, with the tall stand's end wall ('end' + id, corners B and D)
+  // standing behind it. A fan is painted in its true place in the depth order, which is not the same for every corner:
+  //   A  behind both its stands (the main stand and the X=0 end close over its two cut ends), so before the main stand;
+  //   B  in front of the main stand's end wall and behind the X=105 end, so where the far corners always were;
+  //   D  in front of the X=0 end's end wall and behind the near terrace, so before the near terrace;
+  //   C  in front of both its stands, so last.
+  // Without a fan the generated quarter terrace and stair tower are drawn as before, with any older painted piece over
+  // them. Either way the generated terrace draws on the random stream in its old place (silently under a fan), so every
+  // stand painted after it comes out exactly as it always has.
+  const FAN_BEFORE = { A: 'far', B: 'pitch', D: 'near', C: 'end' };
+  const hasPiece = (cam, name) => { const AS = MD.isoAssets; const t = AS && AS.pieceTexture && AS.pieceTexture(cam.P, name); return !!(t && t.meta.anchorWorld); };
+  const isFan = (cam, id) => { const AS = MD.isoAssets; const t = AS && AS.pieceTexture && AS.pieceTexture(cam.P, 'corner'+id); return !!(t && t.meta.anchorWorld && t.meta.fan); };
+  function fanStep(ctx, cam, before, clip, only){
+    if (only) return false;
+    for (const c of CORNERS) if (FAN_BEFORE[c.id]===before && isFan(cam, c.id)){ placedPiece(ctx, cam, 'end'+c.id, clip); placedPiece(ctx, cam, 'corner'+c.id, clip); }
+    return false;
+  }
+  function cornersStep(ctx, cam, rnd, near, jump, clip, colours, only){
+    let crowd = false;
+    for (const c of CORNERS) if (!!c.near===near){
+      const fan = !only && isFan(cam, c.id);
+      crowd = cornerTerrace(ctx, cam, rnd, c, jump, clip, colours, fan) || crowd;
+      if (!fan){ cornerTower(ctx, cam, c); if (!only) placedPiece(ctx, cam, 'corner'+c.id, clip); }
+    }
+    return crowd;
+  }
+
   // the crowd strips the four stands will ask for at this scale, made beforehand (the renderer does it before the clock
   // starts): the same stands, seed and colours as the terrace calls in groundSteps below
   function warmCrowd(P, seed, colours){
@@ -7271,16 +7366,20 @@ if (typeof module!=='undefined') module.exports = Engine;
     // painted pieces, when the style ships them, go over the generated art (holes in a texture show the generated art);
     // a reference render (only) wants the generated geometry alone
     const sm = DIM.runoff + STAND.gap; const steps = []; const step = fn => steps.push(() => PITCH.within(clip, fn) || false);
-    if (on('pylons')) step(() => { for (const c of CORNERS) if (!c.near){ const q = cornerPylonAt(c); pylon(ctx, cam, q.X, q.Y); if (!only) placedPiece(ctx, cam, 'pylon'+c.id, clip); } });
+    if (on('pylons')) step(() => { for (const c of CORNERS) if (!c.near){ const q = cornerPylonAt(c); if (only || !placedPiece(ctx, cam, 'pylon'+c.id, clip)) pylon(ctx, cam, q.X, q.Y); } });   // the painted lattice pylon, or the plain mast where a style ships none
+    if (on('corners')) step(() => fanStep(ctx, cam, 'far', clip, only));
     if (on('far')) step(() => terrace(ctx, cam, rnd, 'Y', -m - 2, L + m + 2, STAND.rows, jump, clip, colours));
     if (on('roof') || (on('far') && !only) || on('dugout')) step(() => { if (on('roof')) roof(ctx, cam, -m - 2, L + m + 2); if (on('far') && !only) paintedStand(ctx, cam, -m - 2, L + m + 2, clip); if (on('dugout')) for (const X0 of DUGOUT.from) drawDugout(ctx, cam, X0, clip); });
     if (on('left')) step(() => { const crowd = terrace(ctx, cam, rnd, 'X-', -m - 1, W + m - 2, STAND.endRows, jump, clip, colours.slice(1)); if (!only) paintedRun(ctx, cam, 'left', -m - 1, W + m - 2, along => [-sm, along, 0], clip); return crowd; });
-    if (on('corners')) step(() => { let crowd = false; for (const c of CORNERS) if (!c.near){ crowd = cornerTerrace(ctx, cam, rnd, c, jump, clip, colours) || crowd; cornerTower(ctx, cam, c); if (!only) placedPiece(ctx, cam, 'corner'+c.id, clip); } return crowd; });   // the far corners: a terrace in the notch and a stair tower at the junction
+    if (on('corners')) step(() => cornersStep(ctx, cam, rnd, false, jump, clip, colours, only));   // the far corners, behind the pitch
+    if (on('corners')) step(() => fanStep(ctx, cam, 'pitch', clip, only));
     if (on('pitch')){ step(() => PITCH.drawGrass(ctx, cam)); step(() => PITCH.drawMarkings(ctx, cam)); }
     if (on('right')) step(() => { const crowd = terrace(ctx, cam, rnd, 'X+', -m - 1, W + m - 2, STAND.endRows, jump, clip, colours.slice(0, 1)); if (!only) paintedRun(ctx, cam, 'right', -m - 1, W + m - 2, along => [L + sm, along, 0], clip); return crowd; });   // nearer the viewer than the pitch, so after it
+    if (on('corners')) step(() => fanStep(ctx, cam, 'near', clip, only));
     if (on('near')) step(() => { const crowd = terrace(ctx, cam, rnd, 'Y+', -m + 2, L + m - 2, STAND.nearRows, jump, clip, colours); if (!only) paintedRun(ctx, cam, 'near', -m + 2, L + m - 2, along => [along, W + sm, 0], clip); return crowd; });
     if (on('boards')) step(() => { boards(ctx, cam); if (!only) paintedRun(ctx, cam, 'boards', -m, L + m, along => [along, W + m, 0], clip); });   // the hoardings stand in front of the near terrace's first row
-    if (on('corners')) step(() => { let crowd = false; for (const c of CORNERS) if (c.near){ crowd = cornerTerrace(ctx, cam, rnd, c, jump, clip, colours) || crowd; cornerTower(ctx, cam, c); if (!only) placedPiece(ctx, cam, 'corner'+c.id, clip); } return crowd; });   // the near corners: a low terrace and a turnstile block, in front of the stands' painted ends
+    if (on('corners')) step(() => cornersStep(ctx, cam, rnd, true, jump, clip, colours, only));   // the near corners, in front of the stands' painted ends
+    if (on('corners')) step(() => fanStep(ctx, cam, 'end', clip, only));
     return steps;
   }
   // (no floodlights in the near corners: in this view they would stand between the viewer and the corner flags)
@@ -7303,13 +7402,23 @@ if (typeof module!=='undefined') module.exports = Engine;
   }
   // a modelled piece (tools/visual-rnd/blender_pieces.py) placed by the world anchor its meta carries: the goal parts, the
   // corner terraces and towers, the floodlight pylons. True when drawn, so the caller can skip or keep its generated art.
-  function placedPiece(ctx, cam, name, clip){
+  // `bounce` (optional, { amp, phase }): instead of the piece, only its people are drawn (a corner fan's crowd, cut out by
+  // the mask its meta carries), in horizontal bands lifted by the same travelling wave as the stands': the fan's crowd
+  // rising for a goal over the still fan already on the ground. Nothing is drawn when the piece has no crowd mask.
+  function placedPiece(ctx, cam, name, clip, bounce){
     const AS = MD.isoAssets; const tex = AS && AS.pieceTexture && AS.pieceTexture(cam.P, name);
     if (!tex || !tex.meta.anchorWorld) return false;
     const T = tex.meta; const f = cam.P/T.P; const a = PR.project(T.anchorWorld[0], T.anchorWorld[1], T.anchorWorld[2], cam);
     const x = Math.round(a.sx - T.anchor.x*f), y = Math.round(a.sy - T.anchor.y*f), w = Math.round(tex.image.width*f), h = Math.round(tex.image.height*f);
     if (clip && !inClip(clip, x, y, w, h)) return true;
-    ctx.drawImage(tex.image, x, y, w, h); return true;
+    if (!bounce){ ctx.drawImage(tex.image, x, y, w, h); return true; }
+    const people = AS.pieceCrowd && AS.pieceCrowd(tex); if (!people) return true;
+    const bands = 16, sh = people.height/bands, dh = h/bands;
+    for (let b=0;b<bands;b++){
+      const dy = -Math.round(bounce.amp*Math.max(0, Math.sin(bounce.phase + b*0.35)));
+      if (dy) ctx.drawImage(people, 0, b*sh, people.width, sh, x, Math.round(y + b*dh) + dy, w, Math.ceil(dh) + 1);
+    }
+    return true;
   }
 
   // the back net's state at this moment: '' when still, '-bulge<lane>' for the four tenths of a second after a goal went in
@@ -7554,7 +7663,21 @@ if (typeof module!=='undefined') module.exports = Engine;
 (function(root){
   const MD = root.Matchday;
   const PR = MD.iso.projection; const DIM = PR.DIM; const SP = MD.isoSprites; const STAD = MD.iso.stadium;
-  const STRIDE_M = 0.9;            // metres per run frame
+  const STRIDE_M = 0.9;            // metres per run frame (the cycle's length flat out; see GAIT)
+  // The legs keep a footballer's cadence, and the ground a stride covers follows from his speed. (They used to turn
+  // over once every 4.05 m run and every 2.52 m walked whatever the speed: right flat out, but at a jog the legs took
+  // a step and a half a second and each picture was held for over a metre of travel, which read as gliding.) A cycle
+  // is two steps. Running, he takes about three steps a second at a jog rising to three and a half flat out; walking,
+  // about two. `cycle(movement, speed)` is the metres one cycle covers, held within the range the pictures suit.
+  const GAIT = {
+    run:  { base: 1.40, perMs: 0.045, min: 1.5, max: STRIDE_M*0.75*6 },   // cycles a second = base + perMs * speed; flat out is the old 4.05 m
+    walk: { base: 0.85, perMs: 0.10,  min: 0.9, max: STRIDE_M*0.7*4 },
+    cycle(mv, v){ const g = mv==='walk'? GAIT.walk : GAIT.run; const sp = Math.max(0, v||0); return Math.max(g.min, Math.min(g.max, sp/(g.base + g.perMs*sp))); },
+    // how far through its cycle a stride is, for an actor's state: the distance he has just moved is turned into a
+    // share of a cycle at the speed he is moving, and added up (so a change of speed never makes the legs jump)
+    advance(a, moved, mv, v){ if (mv && mv!=='idle') a.cyc = (a.cyc||0) + moved/GAIT.cycle(mv, v); return a.cyc||0; },
+    frame(a, n){ return Math.floor((a.cyc||0)*n) % n; },
+  };
   const HYST = 0.2;                // radians of screen angle before a heading changes
 
   // Pose and frame for a scene player: locomotion by distance covered, actions by their phase.
@@ -7570,8 +7693,8 @@ if (typeof module!=='undefined') module.exports = Engine;
   function poseFor(pl, a, t){
     let pose = 'idle', frame = 0, lift = 0;
     const mv = pl.movement || 'idle';
-    const runFrame = n => Math.floor(a.dist/(STRIDE_M*0.75))%n;
-    if (mv==='walk'){ pose = 'walk'; frame = Math.floor(a.dist/(STRIDE_M*0.7))%SP.POSES.walk; }
+    const runFrame = n => GAIT.frame(a, n);
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk); }
     else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); }
     const ph = pl.actionPhase||0; const d = pl.actionDetail||{}; const v = d.variant||0;
     const moving = (pl.speedMs||0) >= 0.7;
@@ -7624,8 +7747,8 @@ if (typeof module!=='undefined') module.exports = Engine;
   function refPose(r, a){
     let pose = 'idle', frame = 0;
     const mv = r.movement || 'idle';
-    if (mv==='walk'){ pose = 'walk'; frame = Math.floor(a.dist/(STRIDE_M*0.7))%SP.POSES.walk; }
-    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = Math.floor(a.dist/(STRIDE_M*0.75))%SP.POSES.run; }
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk); }
+    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); }
     if (r.signal==='yellow' || r.signal==='red') pose = 'card';
     else if (r.signal==='whistle') pose = 'whistle';
     else if (r.signal==='goal') pose = 'point';
@@ -7651,7 +7774,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     // the distance he has covered drives his leg frames; a placement (a cut to a restart, a seek) is not a stride, but a
     // long step at a high fast-forward rate is (it used to be dropped past three metres, which froze the legs of a sprinter
     // at the fastest playback)
-    const moved = Math.hypot((pl.x - a.lx)*DIM.L, (pl.y - a.ly)*DIM.W); if (!st.sceneCut && moved < 12) a.dist += moved; a.lx = pl.x; a.ly = pl.y;
+    const moved = Math.hypot((pl.x - a.lx)*DIM.L, (pl.y - a.ly)*DIM.W); if (!st.sceneCut && moved < 12){ a.dist += moved; GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;
     const act = pl.action||'none';
     if (pl.aim && (act==='pass' || act==='shoot' || act==='volley' || act==='header' || act==='dive' || act==='catch' || act==='tackle' || act==='block' || act==='receive') && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){
       a.dir = PR.dir8(angleTo(pl, pl.aim), a.dir, 0.05);         // face the ball for a kick, a trap, a block; fly towards it for a dive or a slide
@@ -7722,7 +7845,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     return { items, shadows };
   }
 
-  MD.iso.actors = { build, poseFor, refPose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, HYST, ZONE, JUMP };
+  MD.iso.actors = { build, poseFor, refPose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, GAIT, HYST, ZONE, JUMP };
 })(typeof window!=='undefined'? window : globalThis);
 
 // ============================================================================
@@ -7819,6 +7942,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     return best? best.pl : null;
   }
 
+  const NAME_TAG = { appear: 200, linger: 330, fade: 110 };   // milliseconds of real time
   const textW = (c, t) => { const m = c.measureText && c.measureText(t); return (m && m.width) || t.length * 7; };   // tolerant of stub contexts
   function drawFrame(ctx, w, h, scene, info){
     const st = info.state; const dt = info.dtReal===undefined? 1/60 : info.dtReal; const now = info.nowMs||0;
@@ -7887,6 +8011,38 @@ if (typeof module!=='undefined') module.exports = Engine;
       ctx.fillStyle = bg||'rgba(0,0,0,0.75)'; ctx.fillRect(Math.round(X - tw/2), Math.round(Y - th - 2), Math.round(tw), th); ctx.fillStyle = '#FFFFFF'; ctx.fillText(text, X, Y - th/2 - 1); };
     const sel = info.selected && info.selected.until > now? items.find(x=>x.kind==='player' && x.pl.id===info.selected.id) : null;
     if (sel && sel.box){ tag(sel.sx, sel.box.y, sel.pl.shirtNo+' '+sel.pl.name+(sel.pl.role? ' '+sel.pl.role : ''), 'rgba(230,110,0,0.9)', sel.box.y + sel.box.h); ctx.strokeStyle = '#FFD200'; ctx.lineWidth = 1; ctx.strokeRect(sel.box.x + 0.5, sel.box.y + 0.5, sel.box.w - 1, sel.box.h - 1); }
+    // the name of the man on the ball (Names: on): one small label, over him. A new name waits a fifth of a second (a
+    // one-touch pass names nobody), the last name lingers a third of a second after the ball has left (so it does not blink
+    // between two men), a cut or a still frame shows the right name at once, and the scorer is named from the moment of his
+    // goal. It hangs under the figure instead when it would cover the ball or leave the top of the picture, is slid inside
+    // the picture's sides, and is left out during a fast-forward and where the tapped player's own tag already names him.
+    const nt = st.nameTag || (st.nameTag = { id: null, cand: null, candSince: 0, lastSeen: 0, shownSince: 0 }); let nameBox = null;
+    {
+      const named = (info.names!==false && !info.fastForward && scene.named)? scene.named : null; const target = named? named.id : null;
+      if (target!==nt.cand){ nt.cand = target; nt.candSince = now; }
+      if ((snap && !info.reducedMotion) || info.still){ if (nt.id!==target){ nt.id = target; nt.shownSince = now - NAME_TAG.fade; } nt.lastSeen = now; }
+      else {
+        if (target && target===nt.id) nt.lastSeen = now;
+        if (target && target!==nt.id && (now - nt.candSince >= NAME_TAG.appear || named.kind==='scorer')){ nt.id = target; nt.shownSince = now; nt.lastSeen = now; }
+        if (nt.id && target!==nt.id && now - nt.lastSeen > NAME_TAG.linger) nt.id = null;
+      }
+      const it = nt.id && !(sel && sel.pl.id===nt.id)? items.find(x=>x.kind==='player' && x.pl.id===nt.id) : null;
+      if (it && it.box){
+        const alpha = Math.max(0, Math.min(1, (now - nt.shownSince)/NAME_TAG.fade, target===nt.id? 1 : (NAME_TAG.linger - (now - nt.lastSeen))/NAME_TAG.fade));
+        const fs = 11; ctx.font = font(fs); const text = it.pl.name; const tw = Math.round(textW(ctx, text)) + 10, th = fs + 4;
+        const X = Math.round(Math.max(tw/2 + 2, Math.min(w - tw/2 - 2, it.sx)));
+        const ball = items.find(x=>x.kind==='ball'); const br = Math.max(3, Math.round(cam.P*0.3));
+        const hits = y => !!ball && X - tw/2 - 2 < ball.sx + br && X + tw/2 + 2 > ball.sx - br && y - 2 < ball.sy + br && y + th + 2 > ball.sy - br;   // y: the label's top
+        let top = it.box.y - th - 3; if (top < 2 || hits(top)) top = it.box.y + it.box.h + 3;
+        if (top + th <= h - 2 && !hits(top) && alpha > 0.02){
+          ctx.save(); ctx.globalAlpha = alpha;
+          ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(Math.round(X - tw/2), top, tw, th);
+          ctx.fillStyle = (it.pl.teamId===home.id? home : away).kit.primary; ctx.fillRect(Math.round(X - tw/2), top, 3, th);   // his side's colour down the edge
+          ctx.fillStyle = '#FFFFFF'; ctx.fillText(text, X + 1, top + th/2 + 1); ctx.restore();
+          nameBox = { id: nt.id, x: Math.round(X - tw/2), y: top, w: tw, h: th, alpha, kind: named && named.id===nt.id? named.kind : 'linger' };
+        }
+      }
+    }
     // goal flash: a beat after the ball crosses the line, in the part of the view away from that goal
     if (scene.flash && scene.flash.type==='goal' && scene.flash.age > 0.35){
       const team = scene.flash.teamId===home.id? home : away;
@@ -7903,7 +8059,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const fadeIn = info.still? 1 : Math.min(info.sinceCut!==undefined? info.sinceCut/0.3 : 1, dip/0.25);   // a still frame (nothing is playing) is drawn complete
     if (fadeIn < 1){ ctx.save(); ctx.globalAlpha = 1 - Math.max(0, fadeIn); ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h); ctx.restore(); }
     if (info.fastForward){ ctx.save(); ctx.globalAlpha = 0.9; ctx.font = font(12); const label = '▶▶ NEXT HIGHLIGHT'; const bw = textW(ctx, label) + 16, bh = 20; ctx.fillStyle = '#111'; ctx.fillRect(Math.round(w/2 - bw/2), 6, Math.round(bw), bh); ctx.fillStyle = '#FFD200'; ctx.fillText(label, w/2, 6+bh/2+1); ctx.restore(); }
-    return { cam, items, fading: fadeIn < 1 };
+    return { cam, items, fading: fadeIn < 1, name: nameBox };
   }
 
   // ---- the renderer object ----
@@ -8032,7 +8188,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     function still(){
       if (!ctx || !lastScene || !r.isReady()) return;
       const hud = r.lastHud || {}; const P = cameraMode==='whole'? PR.fit(canvas.width, canvas.height, DIM.runoff + 1.5).P : followP(lastScene, hud);
-      lastFrame = drawFrame(ctx, canvas.width, canvas.height, lastScene, { teams, seed, world: worldFor(P), state, dtReal: 0, nowMs: nowMs(), cameraMode, selected, followP: P, fastForward: !!hud.fastForward, still: true, snap: !!hud.reducedMotion, reducedMotion: !!hud.reducedMotion });
+      lastFrame = drawFrame(ctx, canvas.width, canvas.height, lastScene, { teams, seed, world: worldFor(P), state, dtReal: 0, nowMs: nowMs(), cameraMode, selected, followP: P, fastForward: !!hud.fastForward, still: true, snap: !!hud.reducedMotion, reducedMotion: !!hud.reducedMotion, names: hud.names!==false });
     }
     const redraw = () => { if (!lastScene) return; if (playing()){ const t = loopTs; r.render(lastScene, r.lastHud||{}); loopTs = t; } else still(); };   // a redraw of its own is not a frame from the loop
     function onTap(e){
@@ -8075,6 +8231,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       // the painted art has not arrived in time: draw anyway, with the generated figures and stands wherever a painted one
       // is missing (each takes over as it arrives)
       proceed(){ unpainted = true; if (lastScene) redraw(); },
+      redraw(){ redraw(); },   // a setting that changes the picture (Names) has changed: draw it again now, playing or paused
       prepare, warm, expectWave(){ waveBy = nowMs() + 6000; }, aheadCount(){ return ahead.length + (pending? 1 : 0) + (building? 1 : 0) + (warming? 1 : 0); }, tilesPainted(){ let n = 0; for (const wld of worlds.values()) n += wld.painted(); return n + gone; }, worldTiles(){ let n = 0; for (const wld of worlds.values()) n += wld.size(); return n; },
       render(scene, hud){
         if (!ctx) return;
@@ -8083,7 +8240,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         r.lastHud = hud; lastScene = scene; if (hud && hud.sinceCut!==undefined) loopTs = ts;   // the playback loop always says how long since the cut
         const P = cameraMode==='whole'? PR.fit(canvas.width, canvas.height, DIM.runoff + 1.5).P : followP(scene, hud);
         const world = worldFor(P);
-        lastFrame = drawFrame(ctx, canvas.width, canvas.height, scene, { teams, seed, world, state, dtReal: dt, nowMs: ts, cameraMode, selected, followP: P, fastForward: !!(hud && hud.fastForward), sinceCut: hud? hud.sinceCut : undefined, snap: !!(hud && hud.reducedMotion), reducedMotion: !!(hud && hud.reducedMotion) });
+        lastFrame = drawFrame(ctx, canvas.width, canvas.height, scene, { teams, seed, world, state, dtReal: dt, nowMs: ts, cameraMode, selected, followP: P, fastForward: !!(hud && hud.fastForward), sinceCut: hud? hud.sinceCut : undefined, snap: !!(hud && hud.reducedMotion), reducedMotion: !!(hud && hud.reducedMotion), names: !(hud && hud.names===false) });
         if (hud && hud.sinceCut!==undefined){ try { paintAhead(ts); } catch(e){ ahead = []; building = null; warming = null; } lastCam = lastFrame.cam; }   // work ahead in what is left of the frame, on frames from the loop only
         // a frame drawn part-way through a fade is completed even if no frame follows it (Skip ends the match on a cut)
         if (settle){ root.clearTimeout(settle); settle = 0; }
@@ -8203,6 +8360,12 @@ if (typeof module!=='undefined') module.exports = Engine;
   const urlView = () => { try { const v = new URLSearchParams(root.location.search||'').get('view'); return (v && MD.renderers[v] && shipped(v))? v : null; } catch(e){ return null; } };
   const getView = () => { try { const u = urlView(); if (u && !getView._applied){ getView._applied = true; setView(u); } const v = root.localStorage.getItem(VIEW_KEY); return (v && MD.renderers[v] && shipped(v))? v : DEFAULT_VIEW; } catch(e){ return DEFAULT_VIEW; } };
   const setView = v => { try { root.localStorage.setItem(VIEW_KEY, v); } catch(e){} };
+  // Names: the name of the man on the ball shown over him as the match is watched. On unless the player has turned it
+  // off; kept with the browser like the view and the sound (it is a way of watching, not part of a saved game).
+  const NAMES_KEY = 'sm91.matchday.names';
+  const namesOn = () => { try { return root.localStorage.getItem(NAMES_KEY)!=='off'; } catch(e){ return true; } };
+  const setNames = on => { try { root.localStorage.setItem(NAMES_KEY, on? 'on' : 'off'); } catch(e){} };
+  MD.names = { get on(){ return namesOn(); }, set: setNames };
   // the Camera and View buttons share a row of three: on a phone their labels are cut short so that none is clipped
   // ("Camera: follow" does not fit a third of a 390 px screen), and the full wording stays as the accessible label
   const narrow = () => (root.innerWidth||1000) < 480;
@@ -8311,7 +8474,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         const s = scene.getSceneAt(state.sceneSecond===undefined? sec : state.sceneSecond);   // the picture
         if (v.renderer){
           const m0 = v.meter && !v.meter.done? root.performance.now() : 0;
-          try { v.renderer.render(s, { fastForward: state.fastForward, speed: state.speed, reducedMotion: v.reduced, sinceCut: state.sinceCut, segment: (state.segA!==undefined && !state.segFF)? { a: state.segA, b: state.segB } : null }); if (m0) v.meter.draws.push(root.performance.now() - m0); }
+          try { v.renderer.render(s, { fastForward: state.fastForward, speed: state.speed, reducedMotion: v.reduced, names: namesOn(), sinceCut: state.sinceCut, segment: (state.segA!==undefined && !state.segFF)? { a: state.segA, b: state.segB } : null }); if (m0) v.meter.draws.push(root.performance.now() - m0); }
           catch(err){ if (!viewFailed(v, err)) return; }   // the view broke: another one takes over, or the match gives way to its result
         }
         board(scene.getSceneAt(sec), s, state.fastForward);                                     // the clock and score (the clock races during a fast-forward)
@@ -8352,7 +8515,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       v.onResize = () => { if (v.resizeT) root.clearTimeout(v.resizeT); v.resizeT = root.setTimeout(() => {
         v.resizeT = 0; const cur = C.S.md && C.S.md.viewer; if (cur!==v || !v.renderer || !v.playback) return;
         const st = v.playback.state(); if (st.playing) return;
-        v.renderer.render(scene.getSceneAt(st.sceneSecond===undefined? st.matchSecond : st.sceneSecond), { fastForward: false, speed: st.speed, reducedMotion: v.reduced });
+        v.renderer.render(scene.getSceneAt(st.sceneSecond===undefined? st.matchSecond : st.sceneSecond), { fastForward: false, speed: st.speed, reducedMotion: v.reduced, names: namesOn() });
       }, 120); };
       root.addEventListener('resize', v.onResize);
     }
@@ -8490,7 +8653,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         return { main: `<div class="md-wrap"><div class="md-board"><span class="t ${usH?'hot':''}">${esc(p.teams.home.short)}</span><span class="s" id="md-score" aria-live="polite">0 - 0</span><span class="t a ${!usH?'hot':''}">${esc(p.teams.away.short)}</span></div>
           <div class="md-clock" id="md-clock">00:00  Kick-off</div>
           <div class="md-stage" id="md-stage"><div class="md-badge" id="md-badge" hidden aria-live="polite"></div></div>
-          <div class="md-controls2"><button class="b quiet" data-a="md-camera" id="md-camera">Camera</button><button class="b quiet" data-a="md-view" id="md-view">View</button><button class="b quiet" data-a="md-sound" id="md-sound" aria-pressed="${sound}">Sound: ${sound? 'on' : 'off'}</button></div>
+          <div class="md-controls2"><button class="b quiet" data-a="md-camera" id="md-camera">Camera</button><button class="b quiet" data-a="md-view" id="md-view">View</button><button class="b quiet" data-a="md-sound" id="md-sound" aria-pressed="${sound}">Sound: ${sound? 'on' : 'off'}</button><button class="b quiet" data-a="md-names" id="md-names" aria-pressed="${namesOn()}">Names: ${namesOn()? 'on' : 'off'}</button></div>
           <div class="md-comm" id="md-comm" aria-live="polite" role="status">${S.md.preview? 'A friendly for the style preview. It does not count.' : esc(compLabel(S.md.queue[0].m, S.results.week))}${p.official.attendance? ' Attendance '+E.fmt(p.official.attendance)+'.' : ''}</div>
           <div class="md-log" id="md-log" aria-label="Match events"></div></div>`,
           action: `<div class="md-controls"><button class="b" data-a="md-play" id="md-play" aria-label="Play or pause">Pause</button><button class="b quiet on" data-a="md-speed" data-s="1" id="md-speed-1" aria-label="Normal speed">1x</button><button class="b quiet" data-a="md-speed" data-s="2" id="md-speed-2" aria-label="Double speed">2x</button><button class="b quiet" data-a="md-speed" data-s="4" id="md-speed-4" aria-label="Four times speed">4x</button><button class="b quiet" data-a="md-skip">Skip</button></div>` };
@@ -8539,6 +8702,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       case 'md-skip': if (v && v.playback && !v.done){ v.skipping = true; try { v.playback.skip(); } catch(err){ console.error('matchday skip failed', err); C.toast('The match could not be shown. Showing the result.'); v.skipping = false; act('md-fulltime', {}); break; } finally { v.skipping = false; } const b = C.$('#md-badge'); if (b) b.hidden = true; } break;
       case 'md-sound': { MD.audio.setEnabled(!MD.audio.enabled); const b = C.$('#md-sound'); if (b){ b.textContent = 'Sound: '+(MD.audio.enabled? 'on' : 'off'); b.setAttribute('aria-pressed', String(MD.audio.enabled)); } if (MD.audio.enabled && v && !v.done) MD.audio.start(); break; }
       case 'md-view': { const ids = VIEW_ORDER.filter(k=>MD.renderers[k] && shipped(k)).concat(Object.keys(MD.renderers).filter(k=>k!=='common' && !VIEW_ORDER.includes(k))); const cur = getView(); const next = ids[(ids.indexOf(cur)+1)%ids.length]; setView(next); mountRenderer(next); break; }
+      case 'md-names': { const on = !namesOn(); setNames(on); const b = C.$('#md-names'); if (b){ b.textContent = 'Names: '+(on? 'on' : 'off'); b.setAttribute('aria-pressed', String(on)); } if (v && v.renderer && v.renderer.redraw){ if (v.renderer.lastHud) v.renderer.lastHud.names = on; v.renderer.redraw(); } break; }
       case 'md-camera': { if (v && v.renderer && v.renderer.setCamera){ const modes = v.renderer.cameraModes || ['follow', 'whole']; const cur = v.renderer.getCamera(); const mode = v.renderer.setCamera(modes[(modes.indexOf(cur)+1) % modes.length]); const cb = C.$('#md-camera'); if (cb) labelCamera(cb, mode); } break; }
     }
   }

@@ -85,19 +85,49 @@
   // away support in the X=105 end), a wave that builds in a third of a second and dies away over eight, with camera
   // flashes through its first five. Drawn over the cached ground, before the players.
   const CROWD_SIDES = { home: ['far', 'left', 'near'], away: ['right'] };
+  // the corner fans rise with the support they stand among: A and D with the home stands either side of them, B and C
+  // with the away end
+  const FAN_SIDES = { home: ['A', 'D'], away: ['B', 'C'] };
   const WAVE = { amp: 0.3, rise: 0.3, span: 8, flashes: 6 };     // amplitude as a share of a metre at the stand, in seconds
+  // The end wall at corners B and D stands in front of the last metres of the tall stand behind it. That stand's rising
+  // bands are painted over the still ground, so without care they would be painted over the wall as well. endWallOutline
+  // is the wall's outline on the screen (the same figures as tools/visual-rnd/blender_corners.py build_end, a little
+  // generous); the stand's bands are clipped to everything outside it.
+  function endWallOutline(cam, id){
+    const m = DIM.runoff + STAND.gap, T = STAND.tread; const dF = m - 0.5;
+    let pts, at;
+    if (id==='B'){ const r0 = STAND.rows - STAND.roofRows, zTop = 0.5 + STAND.rows*STAND.rise + 2.6 + 0.3, dMid = m + r0*T - 0.4, dBack = m + (STAND.rows + 1.5)*T + 0.3; at = DIM.L + DIM.runoff + 2;
+      pts = [[dF, -0.3], [dF, 1.9], [dMid, 0.5 + r0*STAND.rise + 1.4], [dMid, zTop], [dBack, zTop], [dBack, -0.3]].map(([d, z]) => PR.project(at, -d, z, cam)); }
+    else { const zB = 0.5 + STAND.endRows*STAND.rise + 1.4, dTop = m + STAND.endRows*T, dBack = m + (STAND.endRows + 1.2)*T + 0.3; at = DIM.W + DIM.runoff - 2;
+      pts = [[dF, -0.3], [dF, 1.9], [dTop, zB], [dBack, zB], [dBack, -0.3]].map(([d, z]) => PR.project(-d, at, z, cam)); }
+    return pts;
+  }
+  function outsideEndWall(ctx, cam, id, draw){
+    if (!isFan(cam, id) || !hasPiece(cam, 'end'+id)) return draw();
+    const pts = endWallOutline(cam, id); let out;
+    ctx.save(); ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5); ctx.moveTo(pts[0].sx, pts[0].sy); for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].sx, pts[i].sy); ctx.closePath();
+    try { ctx.clip('evenodd'); out = draw(); } finally { ctx.restore(); }
+    return out;
+  }
+  // Painted in the ground's own order from back to front, so each rising crowd covers what stands behind it and is
+  // covered by what stands in front: fan A, the main stand, the X=0 end, fan B, the X=105 end, fan D, the near terrace
+  // and its hoardings, fan C. A fan of the other support that stands in front of a rising stand's end (C before the near
+  // terrace, D before... nothing: it is behind it) is painted again, still, so the stand's lifted bands do not show over it.
   function drawCrowdReaction(ctx, cam, side, age, intensity, clip){
     const amp = cam.P*WAVE.amp*(intensity||1)*Math.min(1, age/WAVE.rise)*Math.max(0, 1 - age/WAVE.span);
     if (amp < 0.6) return false;
     const flashes = age < WAVE.flashes? (intensity||1)*Math.max(0, 1 - age/WAVE.flashes) : 0;
     const L = DIM.L, W = DIM.W, m = DIM.runoff, sm = DIM.runoff + STAND.gap; const bounce = { amp, phase: age*7, age, flashes };
-    let drew = false;
-    for (const name of CROWD_SIDES[side]||[]){
-      if (name==='far') drew = paintedRun(ctx, cam, 'far', -m - 2, L + m + 2, along => [along, -(DIM.runoff + STAND.gap), 0], clip, bounce) || drew;
-      else if (name==='left') drew = paintedRun(ctx, cam, 'left', -m - 1, W + m - 2, along => [-sm, along, 0], clip, bounce) || drew;
-      else if (name==='right') drew = paintedRun(ctx, cam, 'right', -m - 1, W + m - 2, along => [L + sm, along, 0], clip, bounce) || drew;
-      else if (name==='near' && paintedRun(ctx, cam, 'near', -m + 2, L + m - 2, along => [along, W + sm, 0], clip, bounce)){ drew = true; paintedRun(ctx, cam, 'boards', -m, L + m, along => [along, W + m, 0], clip); }   // the hoardings stand in front of it
-    }
+    const stands = CROWD_SIDES[side]||[], fans = FAN_SIDES[side]||[]; let drew = false;
+    const fan = (id, k) => { if (!isFan(cam, id)) return; if (fans.indexOf(id) >= 0) placedPiece(ctx, cam, 'corner'+id, clip, { amp, phase: bounce.phase - k*0.8 }); };
+    fan('A', -1);
+    if (stands.indexOf('far') >= 0) drew = outsideEndWall(ctx, cam, 'B', () => paintedRun(ctx, cam, 'far', -m - 2, L + m + 2, along => [along, -(DIM.runoff + STAND.gap), 0], clip, bounce)) || drew;
+    if (stands.indexOf('left') >= 0) drew = outsideEndWall(ctx, cam, 'D', () => paintedRun(ctx, cam, 'left', -m - 1, W + m - 2, along => [-sm, along, 0], clip, bounce)) || drew;
+    fan('B', -1);
+    if (stands.indexOf('right') >= 0) drew = paintedRun(ctx, cam, 'right', -m - 1, W + m - 2, along => [L + sm, along, 0], clip, bounce) || drew;
+    fan('D', -1);
+    if (stands.indexOf('near') >= 0 && paintedRun(ctx, cam, 'near', -m + 2, L + m - 2, along => [along, W + sm, 0], clip, bounce)){ drew = true; paintedRun(ctx, cam, 'boards', -m, L + m, along => [along, W + m, 0], clip); }   // the hoardings stand in front of it
+    if (isFan(cam, 'C')){ if (stands.length && fans.indexOf('C') < 0) placedPiece(ctx, cam, 'cornerC', clip); else fan('C', 4); }
     return drew;
   }
   const paintedStand = (ctx, cam, from, to, clip) => paintedRun(ctx, cam, 'far', from, to, along => [along, -(DIM.runoff + STAND.gap), 0], clip);
@@ -164,7 +194,13 @@
           const variant = (r*3 + k) % 4; const standing = jump && ((r + k) % 3 !== 0);
           const strip = stripAt(variant, standing); const x = Math.round(p.sx) - strip.ox, y = Math.round(p.sy) - strip.oy;
           if (!inClip(clip, x, y, strip.width, strip.height)) continue;
-          ctx.drawImage(strip, x, y); drewCrowd = true;
+          // the last strip of a row is cut off at the end of the stand: it used to run on past it, into the corner
+          if (along + probe.metres > to + 1e-9){
+            const e = Math.round(PR.project(...place(to, r, 0), cam).sx);
+            if (axis==='Y' || axis==='Y+'){ const wv = Math.min(strip.width, e - x); if (wv > 0) ctx.drawImage(strip, 0, 0, wv, strip.height, x, y, wv, strip.height); }
+            else { const cut = Math.max(0, e - x); if (cut < strip.width) ctx.drawImage(strip, cut, 0, strip.width - cut, strip.height, x + cut, y, strip.width - cut, strip.height); }
+          } else ctx.drawImage(strip, x, y);
+          drewCrowd = true;
         }
         if (r%4===1){ const a = PR.project(...place(from, r, 1.0), cam), b = PR.project(...place(to, r, 1.0), cam); const rr = new PITCH.Raster(ctx); rr.line(a.sx, a.sy, b.sx, b.sy, 1); rr.fill(RAIL); }
       }
@@ -240,12 +276,15 @@
     ];
   })();
   const cornerPylonAt = c => ({ X: c.x0 + c.sx*(CORNER_ROWS*CORNER_T + 2.5), Y: c.y0 + c.sy*(CORNER_ROWS*CORNER_T + 2.5) });
-  function cornerTerrace(ctx, cam, rnd, c, jump, clip, colours){
+  // quiet: a painted corner stands here, so nothing is drawn, but the random stream is drawn on exactly as before (the
+  // stands painted after this one must come out as they always have)
+  function cornerTerrace(ctx, cam, rnd, c, jump, clip, colours, quiet){
     const z = r => 0.5 + r*c.rise;
     const A = (r, zUp) => [c.x0 + c.sx*r*CORNER_T, c.y0, z(r) + (zUp||0)];        // the row's end along the first stand
     const B = (r, zUp) => [c.x0, c.y0 + c.sy*r*CORNER_T, z(r) + (zUp||0)];        // and along the second
     // far corners recede from the viewer (back rows first); near corners come towards him (front rows first)
     const order = []; if (c.near){ for (let r=CORNER_FIRST; r<CORNER_ROWS; r++) order.push(r); } else { for (let r=CORNER_ROWS-1; r>=CORNER_FIRST; r--) order.push(r); }
+    if (quiet){ for (const r of order){ const a = A(r, 0.6), b = B(r, 0.6); const n = Math.floor(Math.hypot(b[0]-a[0], b[1]-a[1])/0.3); for (let i=0;i<n*5;i++) rnd(); } return false; }
     const wall = () => { const a = A(CORNER_FIRST), b = B(CORNER_FIRST); PITCH.poly(ctx, cam, [a, b, [b[0], b[1], 0], [a[0], a[1], 0]], CONCRETE_DARK); };
     if (c.near) wall();
     for (const r of order) PITCH.poly(ctx, cam, [A(r), B(r), B(r+1), A(r+1)], r%2? CONCRETE : CONCRETE_DARK);
@@ -282,6 +321,34 @@
     PITCH.poly(ctx, cam, [[xw + 0.9, ys, 0], [xw + 1.7, ys, 0], [xw + 1.7, ys, 2.1], [xw + 0.9, ys, 2.1]], TOWER.door);   // a door
   }
 
+  // The corners. Where the style ships a painted fan for a corner ('corner' + id with meta.fan), the fan is the corner: a
+  // terrace that carries one stand's rows round to the next, with the tall stand's end wall ('end' + id, corners B and D)
+  // standing behind it. A fan is painted in its true place in the depth order, which is not the same for every corner:
+  //   A  behind both its stands (the main stand and the X=0 end close over its two cut ends), so before the main stand;
+  //   B  in front of the main stand's end wall and behind the X=105 end, so where the far corners always were;
+  //   D  in front of the X=0 end's end wall and behind the near terrace, so before the near terrace;
+  //   C  in front of both its stands, so last.
+  // Without a fan the generated quarter terrace and stair tower are drawn as before, with any older painted piece over
+  // them. Either way the generated terrace draws on the random stream in its old place (silently under a fan), so every
+  // stand painted after it comes out exactly as it always has.
+  const FAN_BEFORE = { A: 'far', B: 'pitch', D: 'near', C: 'end' };
+  const hasPiece = (cam, name) => { const AS = MD.isoAssets; const t = AS && AS.pieceTexture && AS.pieceTexture(cam.P, name); return !!(t && t.meta.anchorWorld); };
+  const isFan = (cam, id) => { const AS = MD.isoAssets; const t = AS && AS.pieceTexture && AS.pieceTexture(cam.P, 'corner'+id); return !!(t && t.meta.anchorWorld && t.meta.fan); };
+  function fanStep(ctx, cam, before, clip, only){
+    if (only) return false;
+    for (const c of CORNERS) if (FAN_BEFORE[c.id]===before && isFan(cam, c.id)){ placedPiece(ctx, cam, 'end'+c.id, clip); placedPiece(ctx, cam, 'corner'+c.id, clip); }
+    return false;
+  }
+  function cornersStep(ctx, cam, rnd, near, jump, clip, colours, only){
+    let crowd = false;
+    for (const c of CORNERS) if (!!c.near===near){
+      const fan = !only && isFan(cam, c.id);
+      crowd = cornerTerrace(ctx, cam, rnd, c, jump, clip, colours, fan) || crowd;
+      if (!fan){ cornerTower(ctx, cam, c); if (!only) placedPiece(ctx, cam, 'corner'+c.id, clip); }
+    }
+    return crowd;
+  }
+
   // the crowd strips the four stands will ask for at this scale, made beforehand (the renderer does it before the clock
   // starts): the same stands, seed and colours as the terrace calls in groundSteps below
   function warmCrowd(P, seed, colours){
@@ -310,16 +377,20 @@
     // painted pieces, when the style ships them, go over the generated art (holes in a texture show the generated art);
     // a reference render (only) wants the generated geometry alone
     const sm = DIM.runoff + STAND.gap; const steps = []; const step = fn => steps.push(() => PITCH.within(clip, fn) || false);
-    if (on('pylons')) step(() => { for (const c of CORNERS) if (!c.near){ const q = cornerPylonAt(c); pylon(ctx, cam, q.X, q.Y); if (!only) placedPiece(ctx, cam, 'pylon'+c.id, clip); } });
+    if (on('pylons')) step(() => { for (const c of CORNERS) if (!c.near){ const q = cornerPylonAt(c); if (only || !placedPiece(ctx, cam, 'pylon'+c.id, clip)) pylon(ctx, cam, q.X, q.Y); } });   // the painted lattice pylon, or the plain mast where a style ships none
+    if (on('corners')) step(() => fanStep(ctx, cam, 'far', clip, only));
     if (on('far')) step(() => terrace(ctx, cam, rnd, 'Y', -m - 2, L + m + 2, STAND.rows, jump, clip, colours));
     if (on('roof') || (on('far') && !only) || on('dugout')) step(() => { if (on('roof')) roof(ctx, cam, -m - 2, L + m + 2); if (on('far') && !only) paintedStand(ctx, cam, -m - 2, L + m + 2, clip); if (on('dugout')) for (const X0 of DUGOUT.from) drawDugout(ctx, cam, X0, clip); });
     if (on('left')) step(() => { const crowd = terrace(ctx, cam, rnd, 'X-', -m - 1, W + m - 2, STAND.endRows, jump, clip, colours.slice(1)); if (!only) paintedRun(ctx, cam, 'left', -m - 1, W + m - 2, along => [-sm, along, 0], clip); return crowd; });
-    if (on('corners')) step(() => { let crowd = false; for (const c of CORNERS) if (!c.near){ crowd = cornerTerrace(ctx, cam, rnd, c, jump, clip, colours) || crowd; cornerTower(ctx, cam, c); if (!only) placedPiece(ctx, cam, 'corner'+c.id, clip); } return crowd; });   // the far corners: a terrace in the notch and a stair tower at the junction
+    if (on('corners')) step(() => cornersStep(ctx, cam, rnd, false, jump, clip, colours, only));   // the far corners, behind the pitch
+    if (on('corners')) step(() => fanStep(ctx, cam, 'pitch', clip, only));
     if (on('pitch')){ step(() => PITCH.drawGrass(ctx, cam)); step(() => PITCH.drawMarkings(ctx, cam)); }
     if (on('right')) step(() => { const crowd = terrace(ctx, cam, rnd, 'X+', -m - 1, W + m - 2, STAND.endRows, jump, clip, colours.slice(0, 1)); if (!only) paintedRun(ctx, cam, 'right', -m - 1, W + m - 2, along => [L + sm, along, 0], clip); return crowd; });   // nearer the viewer than the pitch, so after it
+    if (on('corners')) step(() => fanStep(ctx, cam, 'near', clip, only));
     if (on('near')) step(() => { const crowd = terrace(ctx, cam, rnd, 'Y+', -m + 2, L + m - 2, STAND.nearRows, jump, clip, colours); if (!only) paintedRun(ctx, cam, 'near', -m + 2, L + m - 2, along => [along, W + sm, 0], clip); return crowd; });
     if (on('boards')) step(() => { boards(ctx, cam); if (!only) paintedRun(ctx, cam, 'boards', -m, L + m, along => [along, W + m, 0], clip); });   // the hoardings stand in front of the near terrace's first row
-    if (on('corners')) step(() => { let crowd = false; for (const c of CORNERS) if (c.near){ crowd = cornerTerrace(ctx, cam, rnd, c, jump, clip, colours) || crowd; cornerTower(ctx, cam, c); if (!only) placedPiece(ctx, cam, 'corner'+c.id, clip); } return crowd; });   // the near corners: a low terrace and a turnstile block, in front of the stands' painted ends
+    if (on('corners')) step(() => cornersStep(ctx, cam, rnd, true, jump, clip, colours, only));   // the near corners, in front of the stands' painted ends
+    if (on('corners')) step(() => fanStep(ctx, cam, 'end', clip, only));
     return steps;
   }
   // (no floodlights in the near corners: in this view they would stand between the viewer and the corner flags)
@@ -342,13 +413,23 @@
   }
   // a modelled piece (tools/visual-rnd/blender_pieces.py) placed by the world anchor its meta carries: the goal parts, the
   // corner terraces and towers, the floodlight pylons. True when drawn, so the caller can skip or keep its generated art.
-  function placedPiece(ctx, cam, name, clip){
+  // `bounce` (optional, { amp, phase }): instead of the piece, only its people are drawn (a corner fan's crowd, cut out by
+  // the mask its meta carries), in horizontal bands lifted by the same travelling wave as the stands': the fan's crowd
+  // rising for a goal over the still fan already on the ground. Nothing is drawn when the piece has no crowd mask.
+  function placedPiece(ctx, cam, name, clip, bounce){
     const AS = MD.isoAssets; const tex = AS && AS.pieceTexture && AS.pieceTexture(cam.P, name);
     if (!tex || !tex.meta.anchorWorld) return false;
     const T = tex.meta; const f = cam.P/T.P; const a = PR.project(T.anchorWorld[0], T.anchorWorld[1], T.anchorWorld[2], cam);
     const x = Math.round(a.sx - T.anchor.x*f), y = Math.round(a.sy - T.anchor.y*f), w = Math.round(tex.image.width*f), h = Math.round(tex.image.height*f);
     if (clip && !inClip(clip, x, y, w, h)) return true;
-    ctx.drawImage(tex.image, x, y, w, h); return true;
+    if (!bounce){ ctx.drawImage(tex.image, x, y, w, h); return true; }
+    const people = AS.pieceCrowd && AS.pieceCrowd(tex); if (!people) return true;
+    const bands = 16, sh = people.height/bands, dh = h/bands;
+    for (let b=0;b<bands;b++){
+      const dy = -Math.round(bounce.amp*Math.max(0, Math.sin(bounce.phase + b*0.35)));
+      if (dy) ctx.drawImage(people, 0, b*sh, people.width, sh, x, Math.round(y + b*dh) + dy, w, Math.ceil(dh) + 1);
+    }
+    return true;
   }
 
   // the back net's state at this moment: '' when still, '-bulge<lane>' for the four tenths of a second after a goal went in

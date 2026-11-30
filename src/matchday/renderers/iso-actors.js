@@ -12,7 +12,21 @@
 (function(root){
   const MD = root.Matchday;
   const PR = MD.iso.projection; const DIM = PR.DIM; const SP = MD.isoSprites; const STAD = MD.iso.stadium;
-  const STRIDE_M = 0.9;            // metres per run frame
+  const STRIDE_M = 0.9;            // metres per run frame (the cycle's length flat out; see GAIT)
+  // The legs keep a footballer's cadence, and the ground a stride covers follows from his speed. (They used to turn
+  // over once every 4.05 m run and every 2.52 m walked whatever the speed: right flat out, but at a jog the legs took
+  // a step and a half a second and each picture was held for over a metre of travel, which read as gliding.) A cycle
+  // is two steps. Running, he takes about three steps a second at a jog rising to three and a half flat out; walking,
+  // about two. `cycle(movement, speed)` is the metres one cycle covers, held within the range the pictures suit.
+  const GAIT = {
+    run:  { base: 1.40, perMs: 0.045, min: 1.5, max: STRIDE_M*0.75*6 },   // cycles a second = base + perMs * speed; flat out is the old 4.05 m
+    walk: { base: 0.85, perMs: 0.10,  min: 0.9, max: STRIDE_M*0.7*4 },
+    cycle(mv, v){ const g = mv==='walk'? GAIT.walk : GAIT.run; const sp = Math.max(0, v||0); return Math.max(g.min, Math.min(g.max, sp/(g.base + g.perMs*sp))); },
+    // how far through its cycle a stride is, for an actor's state: the distance he has just moved is turned into a
+    // share of a cycle at the speed he is moving, and added up (so a change of speed never makes the legs jump)
+    advance(a, moved, mv, v){ if (mv && mv!=='idle') a.cyc = (a.cyc||0) + moved/GAIT.cycle(mv, v); return a.cyc||0; },
+    frame(a, n){ return Math.floor((a.cyc||0)*n) % n; },
+  };
   const HYST = 0.2;                // radians of screen angle before a heading changes
 
   // Pose and frame for a scene player: locomotion by distance covered, actions by their phase.
@@ -28,8 +42,8 @@
   function poseFor(pl, a, t){
     let pose = 'idle', frame = 0, lift = 0;
     const mv = pl.movement || 'idle';
-    const runFrame = n => Math.floor(a.dist/(STRIDE_M*0.75))%n;
-    if (mv==='walk'){ pose = 'walk'; frame = Math.floor(a.dist/(STRIDE_M*0.7))%SP.POSES.walk; }
+    const runFrame = n => GAIT.frame(a, n);
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk); }
     else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); }
     const ph = pl.actionPhase||0; const d = pl.actionDetail||{}; const v = d.variant||0;
     const moving = (pl.speedMs||0) >= 0.7;
@@ -82,8 +96,8 @@
   function refPose(r, a){
     let pose = 'idle', frame = 0;
     const mv = r.movement || 'idle';
-    if (mv==='walk'){ pose = 'walk'; frame = Math.floor(a.dist/(STRIDE_M*0.7))%SP.POSES.walk; }
-    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = Math.floor(a.dist/(STRIDE_M*0.75))%SP.POSES.run; }
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk); }
+    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); }
     if (r.signal==='yellow' || r.signal==='red') pose = 'card';
     else if (r.signal==='whistle') pose = 'whistle';
     else if (r.signal==='goal') pose = 'point';
@@ -109,7 +123,7 @@
     // the distance he has covered drives his leg frames; a placement (a cut to a restart, a seek) is not a stride, but a
     // long step at a high fast-forward rate is (it used to be dropped past three metres, which froze the legs of a sprinter
     // at the fastest playback)
-    const moved = Math.hypot((pl.x - a.lx)*DIM.L, (pl.y - a.ly)*DIM.W); if (!st.sceneCut && moved < 12) a.dist += moved; a.lx = pl.x; a.ly = pl.y;
+    const moved = Math.hypot((pl.x - a.lx)*DIM.L, (pl.y - a.ly)*DIM.W); if (!st.sceneCut && moved < 12){ a.dist += moved; GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;
     const act = pl.action||'none';
     if (pl.aim && (act==='pass' || act==='shoot' || act==='volley' || act==='header' || act==='dive' || act==='catch' || act==='tackle' || act==='block' || act==='receive') && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){
       a.dir = PR.dir8(angleTo(pl, pl.aim), a.dir, 0.05);         // face the ball for a kick, a trap, a block; fly towards it for a dive or a slide
@@ -180,5 +194,5 @@
     return { items, shadows };
   }
 
-  MD.iso.actors = { build, poseFor, refPose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, HYST, ZONE, JUMP };
+  MD.iso.actors = { build, poseFor, refPose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, GAIT, HYST, ZONE, JUMP };
 })(typeof window!=='undefined'? window : globalThis);

@@ -53,7 +53,7 @@ for style in styles:
         # painted stadium pieces (tools/iso_paint.py --piece): piece-<name>-<spr>.png or .webp plus its json
         pieces = {}
         goal_names = [n for e in (0, 1) for n in ['goal%ds' % e, 'goal%db' % e, 'goal%df' % e] + ['goal%db-%s%d' % (e, st, k) for st in ('bulge', 'settle') for k in range(3)]]   # the shadow on the grass, the back and front parts, the back net after a goal
-        for name in ['near', 'left', 'right', 'boards', 'dugout'] + goal_names + ['cornerA', 'cornerB', 'cornerC', 'cornerD', 'pylonA', 'pylonB']:
+        for name in ['near', 'left', 'right', 'boards', 'dugout'] + goal_names + ['cornerA', 'cornerB', 'cornerC', 'cornerD', 'endB', 'endD', 'pylonA', 'pylonB']:   # the corner fans, the tall stands' end walls behind two of them, the far corners' floodlights
             meta, msrc = find('piece-%s-%d.json' % (name, spr))
             if not meta: continue
             for ext, mime in (('webp', 'image/webp'), ('png', 'image/png')):

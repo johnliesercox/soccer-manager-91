@@ -30,6 +30,12 @@
   const urlView = () => { try { const v = new URLSearchParams(root.location.search||'').get('view'); return (v && MD.renderers[v] && shipped(v))? v : null; } catch(e){ return null; } };
   const getView = () => { try { const u = urlView(); if (u && !getView._applied){ getView._applied = true; setView(u); } const v = root.localStorage.getItem(VIEW_KEY); return (v && MD.renderers[v] && shipped(v))? v : DEFAULT_VIEW; } catch(e){ return DEFAULT_VIEW; } };
   const setView = v => { try { root.localStorage.setItem(VIEW_KEY, v); } catch(e){} };
+  // Names: the name of the man on the ball shown over him as the match is watched. On unless the player has turned it
+  // off; kept with the browser like the view and the sound (it is a way of watching, not part of a saved game).
+  const NAMES_KEY = 'sm91.matchday.names';
+  const namesOn = () => { try { return root.localStorage.getItem(NAMES_KEY)!=='off'; } catch(e){ return true; } };
+  const setNames = on => { try { root.localStorage.setItem(NAMES_KEY, on? 'on' : 'off'); } catch(e){} };
+  MD.names = { get on(){ return namesOn(); }, set: setNames };
   // the Camera and View buttons share a row of three: on a phone their labels are cut short so that none is clipped
   // ("Camera: follow" does not fit a third of a 390 px screen), and the full wording stays as the accessible label
   const narrow = () => (root.innerWidth||1000) < 480;
@@ -138,7 +144,7 @@
         const s = scene.getSceneAt(state.sceneSecond===undefined? sec : state.sceneSecond);   // the picture
         if (v.renderer){
           const m0 = v.meter && !v.meter.done? root.performance.now() : 0;
-          try { v.renderer.render(s, { fastForward: state.fastForward, speed: state.speed, reducedMotion: v.reduced, sinceCut: state.sinceCut, segment: (state.segA!==undefined && !state.segFF)? { a: state.segA, b: state.segB } : null }); if (m0) v.meter.draws.push(root.performance.now() - m0); }
+          try { v.renderer.render(s, { fastForward: state.fastForward, speed: state.speed, reducedMotion: v.reduced, names: namesOn(), sinceCut: state.sinceCut, segment: (state.segA!==undefined && !state.segFF)? { a: state.segA, b: state.segB } : null }); if (m0) v.meter.draws.push(root.performance.now() - m0); }
           catch(err){ if (!viewFailed(v, err)) return; }   // the view broke: another one takes over, or the match gives way to its result
         }
         board(scene.getSceneAt(sec), s, state.fastForward);                                     // the clock and score (the clock races during a fast-forward)
@@ -179,7 +185,7 @@
       v.onResize = () => { if (v.resizeT) root.clearTimeout(v.resizeT); v.resizeT = root.setTimeout(() => {
         v.resizeT = 0; const cur = C.S.md && C.S.md.viewer; if (cur!==v || !v.renderer || !v.playback) return;
         const st = v.playback.state(); if (st.playing) return;
-        v.renderer.render(scene.getSceneAt(st.sceneSecond===undefined? st.matchSecond : st.sceneSecond), { fastForward: false, speed: st.speed, reducedMotion: v.reduced });
+        v.renderer.render(scene.getSceneAt(st.sceneSecond===undefined? st.matchSecond : st.sceneSecond), { fastForward: false, speed: st.speed, reducedMotion: v.reduced, names: namesOn() });
       }, 120); };
       root.addEventListener('resize', v.onResize);
     }
@@ -317,7 +323,7 @@
         return { main: `<div class="md-wrap"><div class="md-board"><span class="t ${usH?'hot':''}">${esc(p.teams.home.short)}</span><span class="s" id="md-score" aria-live="polite">0 - 0</span><span class="t a ${!usH?'hot':''}">${esc(p.teams.away.short)}</span></div>
           <div class="md-clock" id="md-clock">00:00  Kick-off</div>
           <div class="md-stage" id="md-stage"><div class="md-badge" id="md-badge" hidden aria-live="polite"></div></div>
-          <div class="md-controls2"><button class="b quiet" data-a="md-camera" id="md-camera">Camera</button><button class="b quiet" data-a="md-view" id="md-view">View</button><button class="b quiet" data-a="md-sound" id="md-sound" aria-pressed="${sound}">Sound: ${sound? 'on' : 'off'}</button></div>
+          <div class="md-controls2"><button class="b quiet" data-a="md-camera" id="md-camera">Camera</button><button class="b quiet" data-a="md-view" id="md-view">View</button><button class="b quiet" data-a="md-sound" id="md-sound" aria-pressed="${sound}">Sound: ${sound? 'on' : 'off'}</button><button class="b quiet" data-a="md-names" id="md-names" aria-pressed="${namesOn()}">Names: ${namesOn()? 'on' : 'off'}</button></div>
           <div class="md-comm" id="md-comm" aria-live="polite" role="status">${S.md.preview? 'A friendly for the style preview. It does not count.' : esc(compLabel(S.md.queue[0].m, S.results.week))}${p.official.attendance? ' Attendance '+E.fmt(p.official.attendance)+'.' : ''}</div>
           <div class="md-log" id="md-log" aria-label="Match events"></div></div>`,
           action: `<div class="md-controls"><button class="b" data-a="md-play" id="md-play" aria-label="Play or pause">Pause</button><button class="b quiet on" data-a="md-speed" data-s="1" id="md-speed-1" aria-label="Normal speed">1x</button><button class="b quiet" data-a="md-speed" data-s="2" id="md-speed-2" aria-label="Double speed">2x</button><button class="b quiet" data-a="md-speed" data-s="4" id="md-speed-4" aria-label="Four times speed">4x</button><button class="b quiet" data-a="md-skip">Skip</button></div>` };
@@ -366,6 +372,7 @@
       case 'md-skip': if (v && v.playback && !v.done){ v.skipping = true; try { v.playback.skip(); } catch(err){ console.error('matchday skip failed', err); C.toast('The match could not be shown. Showing the result.'); v.skipping = false; act('md-fulltime', {}); break; } finally { v.skipping = false; } const b = C.$('#md-badge'); if (b) b.hidden = true; } break;
       case 'md-sound': { MD.audio.setEnabled(!MD.audio.enabled); const b = C.$('#md-sound'); if (b){ b.textContent = 'Sound: '+(MD.audio.enabled? 'on' : 'off'); b.setAttribute('aria-pressed', String(MD.audio.enabled)); } if (MD.audio.enabled && v && !v.done) MD.audio.start(); break; }
       case 'md-view': { const ids = VIEW_ORDER.filter(k=>MD.renderers[k] && shipped(k)).concat(Object.keys(MD.renderers).filter(k=>k!=='common' && !VIEW_ORDER.includes(k))); const cur = getView(); const next = ids[(ids.indexOf(cur)+1)%ids.length]; setView(next); mountRenderer(next); break; }
+      case 'md-names': { const on = !namesOn(); setNames(on); const b = C.$('#md-names'); if (b){ b.textContent = 'Names: '+(on? 'on' : 'off'); b.setAttribute('aria-pressed', String(on)); } if (v && v.renderer && v.renderer.redraw){ if (v.renderer.lastHud) v.renderer.lastHud.names = on; v.renderer.redraw(); } break; }
       case 'md-camera': { if (v && v.renderer && v.renderer.setCamera){ const modes = v.renderer.cameraModes || ['follow', 'whole']; const cur = v.renderer.getCamera(); const mode = v.renderer.setCamera(modes[(modes.indexOf(cur)+1) % modes.length]); const cb = C.$('#md-camera'); if (cb) labelCamera(cb, mode); } break; }
     }
   }

@@ -545,7 +545,7 @@ body.pd .md-tie .dim{color:var(--mut);font-weight:600}
 .md-log .us{color:var(--orange)}
 .md-controls{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1.2fr;gap:6px}
 .md-controls .b{margin:0;padding:11px 4px;font-size:14px;text-align:center}
-.md-controls2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 6px}   /* on a phone this row sits straight under the stage, above the commentary and the log, so it never scrolls out of reach */
+.md-controls2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 6px}   /* on a phone this row sits straight under the stage, above the commentary and the log, so it never scrolls out of reach */
 .md-controls2 .b{margin:0;font-size:13px;padding:9px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:380px){.md-controls2 .b{font-size:12px;padding:9px 4px}}
 /* a phone held upright: every match button is a full fingertip tall (44 px), and the stage gives up the 14 px that costs */

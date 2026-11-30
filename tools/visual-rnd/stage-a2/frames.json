@@ -1,0 +1,104 @@
+{
+ "note": "Milestone 4, Stage A2: the three frames whose E and W cells lost the head (and in the parry the arms) because the figure lying full length was longer than the 2 m reference cell. Rendered again one frame to a grid in the 4 m cell the dives use, so each is painted at the dives' size. Only the E and W cells are taken from the new paintings.",
+ "groups": [
+  {
+   "stem": "parry-0",
+   "frames": [
+    "parry:0"
+   ],
+   "wide": true,
+   "hair": 0
+  },
+  {
+   "stem": "parry-1",
+   "frames": [
+    "parry:1"
+   ],
+   "wide": true,
+   "hair": 0
+  },
+  {
+   "stem": "getup-0",
+   "frames": [
+    "getup:0"
+   ],
+   "wide": true,
+   "hair": 0
+  },
+  {
+   "stem": "parry-0-h1",
+   "frames": [
+    "parry:0"
+   ],
+   "wide": true,
+   "hair": 1
+  },
+  {
+   "stem": "parry-1-h1",
+   "frames": [
+    "parry:1"
+   ],
+   "wide": true,
+   "hair": 1
+  },
+  {
+   "stem": "getup-0-h1",
+   "frames": [
+    "getup:0"
+   ],
+   "wide": true,
+   "hair": 1
+  },
+  {
+   "stem": "parry-0-h2",
+   "frames": [
+    "parry:0"
+   ],
+   "wide": true,
+   "hair": 2
+  },
+  {
+   "stem": "parry-1-h2",
+   "frames": [
+    "parry:1"
+   ],
+   "wide": true,
+   "hair": 2
+  },
+  {
+   "stem": "getup-0-h2",
+   "frames": [
+    "getup:0"
+   ],
+   "wide": true,
+   "hair": 2
+  },
+  {
+   "stem": "parry-0-gk",
+   "frames": [
+    "parry:0"
+   ],
+   "wide": true,
+   "gk": true,
+   "hair": 0
+  },
+  {
+   "stem": "parry-1-gk",
+   "frames": [
+    "parry:1"
+   ],
+   "wide": true,
+   "gk": true,
+   "hair": 0
+  },
+  {
+   "stem": "getup-0-gk",
+   "frames": [
+    "getup:0"
+   ],
+   "wide": true,
+   "gk": true,
+   "hair": 0
+  }
+ ]
+}
