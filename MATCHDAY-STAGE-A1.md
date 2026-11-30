@@ -6,6 +6,15 @@
 
 Your fifteen decisions of 14:23 today are recorded at the head of `MATCHDAY-PROPOSAL.md`.
 
+> **John's answers to this report (30 November 2026, 16:59). Stage A1 is approved and Stage A2 is authorised.** "1. Approve 2. Keep on those matches 3. Keep 4. We can use whatever is in my balance. If I need to top up then please let me know. Please proceed to Stage A2".
+>
+> 1. **Stage A1: approved.**
+> 2. **The extra-time line: it stays on the screen for those matches.**
+> 3. **The Squad panels: kept as built,** returning to their default when the Squad is entered afresh.
+> 4. **Stage A2: to begin. The art is paid for from his balance,** with no separate cap; he is to be told if a top-up is needed. The cap he set for Stage R (60 minutes of FloTime and $10 of Partner Nodes) is unchanged and is kept in reserve.
+>
+> What was built from these is in `MATCHDAY-STAGE-A2.md`.
+
 ## The outcome
 
 **Stage A1 is built and tested, and it is presentation only.** The engine, every part of the match viewer and all the artwork are byte for byte what they were at the Milestone 3 checkpoint. A new test holds them to that.

@@ -17,6 +17,9 @@ Milestone 4, Stage A2: the rebuilt corners, from Blender (tools/visual-rnd/blend
          are, so the crowd can rise for a goal without the walls moving. The end walls and pylons are Blender alone.
            python3 tools/visual-rnd/corner_paint.py apply --blender <dir> --painted <dir of sm91-qs-corner<X>-i-<tag>_00001_.png> [--style E] [--tag a2] [--unpainted]
          (--unpainted: no paintings yet; the Blender crowd is used, to look at the geometry in the game)
+
+  left   the X=0 end's texture cut again by the Blender render's own outline, so its top rows and back wall are not lost
+           python3 tools/visual-rnd/corner_paint.py left --blender <stage2b/pieces> --painted <dir of sm91-qs-left-i-<tag>_00001_.png>
 """
 import argparse, base64, io, json, math, os, sys
 import numpy as np
@@ -69,12 +72,32 @@ def apply(a):
             iso_paint.save_texture(im, os.path.join(outdir, f'piece-{name}-{spr}'), spr, 24, 'png', info); total += os.path.getsize(os.path.join(outdir, f'piece-{name}-{spr}.png')) + os.path.getsize(os.path.join(outdir, f'piece-{name}-{spr}.json'))
     print(f'{len(FANS + PLAIN)} pieces at {len(sprs)} scales: {total//1024} KB')
 
+def left(a):
+    """The X=0 end's texture again, from the same Blender render and the same painting graph as the one in the game, cut by
+    the Blender render's own silhouette. The texture in the game was cut by the outline of the game's generated stand, whose
+    people are short blocks and which has no back wall: the painted people of the top rows stood above that outline and
+    were cut off with the wall behind them, and the generated crowd showed in their place along the top of the stand."""
+    import shutil, tempfile
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); outdir = a.out or os.path.join(root, 'assets/matchday/isometric', a.style); refs = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'refs-pieces')
+    base = np.array(Image.open(os.path.join(a.blender, 'left-painted.png')).convert('RGB')); H, W = base.shape[:2]
+    sil = np.array(Image.open(os.path.join(a.blender, 'left-blender.png')).convert('RGBA'))[..., 3] > 128
+    crowd = ndimage.binary_dilation(np.array(Image.open(os.path.join(a.blender, 'left-crowd.png')).convert('L')) > 128, iterations=2)
+    cands = sorted(f for f in os.listdir(a.painted) if f.startswith(f'sm91-qs-left-i-{a.tag}') and f.endswith('.png'))
+    if not cands: raise SystemExit(f'no painting of the left stand in {a.painted}')
+    paint = np.array(Image.open(os.path.join(a.painted, cands[-1])).convert('RGB').resize((W, H), Image.LANCZOS)); comp = base.copy(); comp[crowd] = paint[crowd]
+    tmp = tempfile.mkdtemp(prefix='sm91-left-'); meta = json.load(open(os.path.join(refs, 'piece-left-24.json')))
+    meta['box']['xa'] = min(meta['box']['xa'], -14.0); meta['box']['zTop'] = max(meta['box']['zTop'], 9.6)          # room for the back wall and the heads of the top row
+    json.dump(meta, open(os.path.join(tmp, 'piece-left-24.json'), 'w')); Image.fromarray((sil*255).astype(np.uint8), 'L').save(os.path.join(tmp, 'piece-left-24-mask.png'))
+    comp_im = Image.fromarray(np.where(sil[..., None], comp, np.array(BG, dtype=np.uint8)).astype(np.uint8)); path = os.path.join(tmp, 'left-crowd.png'); comp_im.save(path)
+    iso_paint.piece(tmp, 'left', [path], outdir, [int(x) for x in a.sprs.split(',')], None, 'png'); shutil.rmtree(tmp)
+
 def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('prep'); p.add_argument('--blender', required=True); p.add_argument('--out', required=True); p.add_argument('--tag', default='a2')
     q = sub.add_parser('apply'); q.add_argument('--blender', required=True); q.add_argument('--painted', default=''); q.add_argument('--style', default='E'); q.add_argument('--tag', default='a2')
     q.add_argument('--sprs', default='24,16,12'); q.add_argument('--out', default=''); q.add_argument('--unpainted', action='store_true')
-    a = ap.parse_args(); (prep if a.cmd == 'prep' else apply)(a)
+    l = sub.add_parser('left'); l.add_argument('--blender', required=True, help='the stage 2b ground renders (left-painted.png, left-crowd.png, left-blender.png)'); l.add_argument('--painted', required=True); l.add_argument('--style', default='E'); l.add_argument('--tag', default='a2'); l.add_argument('--sprs', default='24,16,12'); l.add_argument('--out', default='')
+    a = ap.parse_args(); { 'prep': prep, 'apply': apply, 'left': left }[a.cmd](a)
 
 if __name__ == '__main__':
     main()

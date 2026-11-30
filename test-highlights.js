@@ -212,7 +212,8 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
   // this sample's matches differently): a goal kick placed with a booking a few seconds off is not taken; the keeper is drawn
   // stepping out a few metres and losing the ball in the same second. It is counted apart so that it stays rare; curing it would
   // change the pictures of matches with the default plan, which the tactics milestone must leave exactly as they were.
-  ok(!issues['goalkick-rushed'] || issues['goalkick-rushed'].length <= 1, 'a goal kick lost before it is taken (a booking due) is rare ('+(issues['goalkick-rushed']||[]).length+')');
+  // Cured in Milestone 4, Stage A2 (30 November 2026): a goal kick placed is now taken before anything else can happen to the ball.
+  ok(!issues['goalkick-rushed'], 'no goal kick is lost in the second it is placed ('+(issues['goalkick-rushed']||[]).length+')');
   ok(!issues['corner-chain'] && !issues['corner-untouched'], 'every corner follows a touch by the defending side');
   ok(!issues['goalkick-chain'], 'every goal kick follows the attackers putting the ball behind');
   ok(!issues['live-out'], 'a live ball never lands beyond the lines');

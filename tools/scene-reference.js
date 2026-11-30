@@ -9,6 +9,12 @@
 //   node tools/scene-reference.js --check tools/reference/scene-1.8.0.json --exact         every match identical in every event and
 //                                                                                         every position (the pictures John approved for 1.8.0
 //                                                                                         on 26 November 2026, recorded from the release candidate)
+//   node tools/scene-reference.js --check tools/reference/scene-1.8.0.json --exact --m3    the same with the three script cures of
+//                                                                                         Milestone 4 Stage A2 switched off (MD.STYLE.cures):
+//                                                                                         the old reference is still reproduced exactly
+//   node tools/scene-reference.js --check tools/reference/scene-stage-a2.json --exact     the pictures as Stage A2 draws them, cures on
+//                                                                                         (recorded at Stage A2; see MATCHDAY-STAGE-A2.md for
+//                                                                                         which matches the cures redraw and why)
 //
 // Recorded at Stage A of tactics slice 3 (commit b718679), before Stage B moved the side without the ball. Three sets:
 //   normal    twelve matches forced to plans that differ in passing and shooting but have NORMAL pressing on both sides.
@@ -22,7 +28,7 @@ const path = require('path'), fs = require('fs'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..'); const E = require(path.join(ROOT, 'engine.js')); globalThis.Engine = E;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene']) require(path.join(ROOT, 'src', 'matchday', f + '.js'));
 const MD = globalThis.Matchday; const plan = (m, p, r, s) => ({ m, p, r, s });
-const mode = process.argv[2], file = process.argv[3], STAGE_A = process.argv.includes('--stage-a'), EXACT = process.argv.includes('--exact'); if (STAGE_A && MD.STYLE) MD.STYLE.shape = false; if ((mode !== '--write' && mode !== '--check') || !file){ console.error('usage: scene-reference.js --write|--check file.json'); process.exit(2); }
+const mode = process.argv[2], file = process.argv[3], STAGE_A = process.argv.includes('--stage-a'), EXACT = process.argv.includes('--exact'), M3 = process.argv.includes('--m3'); if (STAGE_A && MD.STYLE) MD.STYLE.shape = false; if (M3 && MD.STYLE) MD.STYLE.cures = false; if ((mode !== '--write' && mode !== '--check') || !file){ console.error('usage: scene-reference.js --write|--check file.json'); process.exit(2); }
 const sha = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 24);
 const SETS = [
   { name: 'normal', force: { home: plan(0, 1, 0, 1), away: plan(0, -1, 0, -1) }, seed: 5101, n: 12 },
@@ -45,4 +51,4 @@ for (const S of SETS){ const k = S.name, a = ref[k], b = out[k] || []; let same 
     const ok = tl && (moved? !pos : pos);
     if (ok) same++; else { bad++; console.log('  WRONG', k, a[i].match, !b[i]? 'missing' : !tl? 'the timeline differs' : moved? 'the players have not moved' : 'the positions differ'); } }
   console.log(`${same === a.length? 'ok  ' : 'FAIL'} ${k}: ${same} of ${a.length} matches as they should be: ${a.length - movedN} identical in the timeline and every position${movedN? ', ' + movedN + ' (a side pressing High or Low) with the same timeline and the players standing differently' : ''}`); }
-console.log(bad? `\n${bad} of ${n} matches are not as they should be against the reference` : `\nall ${n} matches are as they should be against the reference${STAGE_A? ' (stage B switched off)' : EXACT? ' (every event and every position)' : ''}`); process.exit(bad? 1 : 0);
+console.log(bad? `\n${bad} of ${n} matches are not as they should be against the reference` : `\nall ${n} matches are as they should be against the reference${STAGE_A? ' (stage B switched off)' : EXACT? ' (every event and every position)' : ''}${M3? ', with the Stage A2 cures switched off' : ''}`); process.exit(bad? 1 : 0);

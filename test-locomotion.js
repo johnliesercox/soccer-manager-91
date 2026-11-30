@@ -35,7 +35,7 @@ function run(p, scene, fps, rate){
       if (pl.sentOff) continue;
       // the renderer's own animation state, updated the way actorItem does it
       const a = anim[pl.id] || (anim[pl.id] = { dir:'S', dist:0, lx: pl.x, ly: pl.y });
-      const moved = Math.hypot((pl.x - a.lx)*DIM.L, (pl.y - a.ly)*DIM.W); if (!cut && moved < 12) a.dist += moved; a.lx = pl.x; a.ly = pl.y;
+      const moved = Math.hypot((pl.x - a.lx)*DIM.L, (pl.y - a.ly)*DIM.W); if (!cut && moved < 12){ a.dist += moved; ACT.GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;   // Stage A2: the legs keep a cadence, advanced as actorItem advances it
       const { pose, frame } = ACT.poseFor(pl, a, t);
       const h = hist[pl.id] || (hist[pl.id] = []);
       h.push({ t, x: pl.x, y: pl.y, pose, frame, action: pl.action, speed: pl.speedMs, movement: pl.movement, cut });

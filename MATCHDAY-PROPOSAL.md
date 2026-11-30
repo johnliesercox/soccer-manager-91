@@ -23,6 +23,8 @@
 > 15. **Stage A1 is to begin, and only Stage A1:** the wording, the feedback removal, the menu defaults and the hot-seat privacy correction, with a playable preview and a regression report, stopping there for his review before Stage A2.
 >
 > What was built from these is in `MATCHDAY-STAGE-A1.md`. His brief is `MATCHDAY-BRIEF.md`.
+>
+> **Stage A1 approved and Stage A2 authorised (30 November 2026, 16:59):** the extra-time line stays on those matches, the Squad panels keep returning to their default, and the Stage A2 art is paid for from his balance (he is told if a top-up is needed). His four answers are at the head of `MATCHDAY-STAGE-A1.md`; what was built is in `MATCHDAY-STAGE-A2.md`.
 
 ## The short version
 

@@ -28,7 +28,12 @@ const Z = { m: 0, p: 0, r: 0, s: 0 }; const plan = (m, p, r, s) => ({ m, p, r, s
 function eachMatch(seed, weeks, rulesOn, f){ E.CFG.TACTICS.on = rulesOn; const st = E.newGame({ seed, userClub: 127 }); for (let w = 0; w < weeks; w++){ const res = E.advanceWeek(st); unsack(st); for (const m of res) f(st, m); } E.CFG.TACTICS.on = true; }
 
 // ---- 1. identity ----
+// Milestone 4, Stage A2 (30 November 2026) cured three old blemishes of the script (a corner given and never taken, a goal
+// kick lost in the second it was placed, a corner taker named who could not reach the flag). A cured match is, by design,
+// not the match the 1.7.1 builder makes. So identity is held with the cures switched off (MD.STYLE.cures = false), which
+// shows that nothing else in the builder has moved; and part 1b counts what the cures change and holds them to their job.
 {
+  MD.STYLE.cures = false;
   let n = 0, same = 0, sameP = 0;
   eachMatch(4242, 12, false, (st, m) => { n++; const a = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)), b = old.withTimeline(old.capture(st, m, st.lastWeekInfo)); if (ev(a) === ev(b)) same++; if (JSON.stringify(Object.assign({}, a, { events: null })) === JSON.stringify(Object.assign({}, b, { events: null }))) sameP++; });
   ok(n > 300 && same === n && sameP === n, `no plans on the record (the 1.7.1 rules): ${same} of ${n} timelines identical to the 1.7.1 builder's, and ${sameP} presentations identical in every other field`);
@@ -44,7 +49,22 @@ function eachMatch(seed, weeks, rulesOn, f){ E.CFG.TACTICS.on = rulesOn; const s
   ok(same3 === n3, `the lean switched off: ${same3} of ${n3} identical`);
   ok(naturalSame === natural, `matches the engine played with the default plan on both sides: ${naturalSame} of ${natural} identical`);
   ok(differ > 0.9*n4, `and where a side has a plan the pictures do lean (${differ} of ${n4} matches drawn differently)`);
-  console.log(`identity: ${n} timelines with no plans, ${n2} with the default plan on both sides and ${n3} with the lean off are identical to the 1.7.1 builder's, event for event; ${natural} matches played default against default are too; ${differ} of ${n4} matches with a plan are drawn differently`);
+  console.log(`identity (the Stage A2 cures off): ${n} timelines with no plans, ${n2} with the default plan on both sides and ${n3} with the lean off are identical to the 1.7.1 builder's, event for event; ${natural} matches played default against default are too; ${differ} of ${n4} matches with a plan are drawn differently`);
+  MD.STYLE.cures = true;
+}
+// ---- 1b. what the cures change ----
+// With the cures on (as the game draws), a match is redrawn only from the moment a cure first acts in it: up to there it is
+// the 1.7.1 match event for event. And the official events (goals, cards, the whistles) are the same events at the same
+// seconds whatever a cure does.
+{
+  // (an official event's facts: what it is, when, whose, and which card. How a goal is drawn, its flight and technique, is the picture and may differ in a redrawn match)
+  let n = 0, moved = 0, officialSame = 0, prefix = 0, prefixN = 0, drawnSame = 0; const offic = p => JSON.stringify(p.events.filter(e => e.provenance==='official').map(e => [e.type, e.matchSecond, e.teamId||null, e.playerId||null, e.card||null, e.minute||null, e.text||null])); const drawn = p => JSON.stringify(p.events.filter(e => e.provenance==='official'));
+  eachMatch(4243, 12, true, (st, m) => { const b = old.withTimeline(old.capture(st, m, st.lastWeekInfo)); const a = withStyle({ home: Z, away: Z }, () => MD.withTimeline(MD.capture(st, m, st.lastWeekInfo))); n++;
+    if (offic(a) === offic(b)) officialSame++; if (drawn(a) === drawn(b)) drawnSame++;
+    if (ev(a) !== ev(b)){ moved++; let i = 0; while (i < a.events.length && i < b.events.length && JSON.stringify(a.events[i]) === JSON.stringify(b.events[i])) i++; prefixN++; prefix += i/Math.max(1, b.events.length); } });
+  ok(officialSame === n, `the cures on: the official events of ${officialSame} of ${n} matches are exactly the 1.7.1 builder's`);
+  ok(moved > 0 && moved < 0.25*n, `the cures redraw some matches and not most: ${moved} of ${n} differ from the 1.7.1 builder's`);
+  console.log(`cures: ${moved} of ${n} matches with the default plan are drawn differently from 1.7.1 (${(100*moved/n).toFixed(1)}%), each identical up to the cure's first act (on average ${(100*prefix/Math.max(1, prefixN)).toFixed(0)}% of the way through the match); the official events of ${officialSame} of ${n} are unchanged in every fact, and in ${drawnSame} they are drawn the same too`);
 }
 
 // ---- 2, 3, 4. the official record, the goals, the established actions: natural plans and forced extremes ----

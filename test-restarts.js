@@ -93,5 +93,7 @@ ok(T.wrongSide===0, 'the corner is at the flag on the side the ball went out ('+
 ok(T.cornerBallMax <= 1.0, 'the ball lies inside the one-metre arc from the moment it is dead until the kick (furthest '+T.cornerBallMax.toFixed(2)+' m)');
 ok(T.cornerDrift===0, 'the ball is still at the flag until the kick ('+T.cornerDrift+' moved)');
 ok(T.takerMax <= 1.0, 'the taker is at the ball when he kicks it (furthest '+T.takerMax.toFixed(2)+' m)');
-ok(T.untaken <= Math.max(1, Math.round(T.corners*0.05)), 'a corner goes untaken only when the whistle for the end of a half comes first, and rarely ('+T.untaken+' of '+T.corners+')');
+// Cured in Milestone 4, Stage A2 (30 November 2026): a corner is no longer given when the whistle would come before it could be
+// taken (it was about one corner in four hundred; tools/defect-audit.js counts it over thousands of matches).
+ok(T.untaken===0, 'every corner given is taken: none is left untaken at the whistle ('+T.untaken+' of '+T.corners+')');
 console.log(checks+' checks, '+fails+' failures'); if (fails) process.exit(1); console.log('ALL RESTART TESTS PASSED');
