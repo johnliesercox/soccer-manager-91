@@ -43,7 +43,7 @@ let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; co
 const fresh = f => { delete require.cache[require.resolve(f)]; return require(f); };
 const OLD = fresh('./legacy/engine.ratings2.js'), OLD2 = fresh('./legacy/engine.ratings2.js');   // two copies: an engine keeps one run of luck, so two games played side by side each need their own
 const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } };
-const whole = s => JSON.stringify(s, (k, v) => k === 'gameId'? 'x' : v);
+const whole = s => JSON.stringify(s, function(k, v){ return k === 'gameId'? 'x' : (k === 'form' && this === s)? undefined : v; });   // form: each club's latest results, kept since stage 4 for a scout's report. The stage 2 engine has no such record, so it is left out here by name and by place (the top of the game) and nothing else is
 const FOUR = ['apps', 'goals', 'yellows', 'reds'];
 const carries = p => FOUR.some(k => p[k]);
 const loose = s => Object.values(s.players).filter(p => p.club === -2);
@@ -145,7 +145,7 @@ const WORLDS = [{ seed: 301, userClub: 20 }, { seed: 302, userClub: 5 }, { seed:
   // the other way: a game saved with the correction, opened by the engine before
   const n = E.newGame({ seed: 322, userClub: 20 }); const s1 = n.season; while (n.season === s1 || n.week < 5){ E.advanceWeek(n); unsack(n); } const txt = JSON.stringify(n); let err2 = null, o = null; try { o = OLD.restore(JSON.parse(txt)); for (let w = 0; w < 6; w++){ OLD.advanceWeek(o); unsack(o); } } catch (e){ err2 = e; }
   ok(!err2 && o && o.week === n.week + 6, 'a game saved with the correction opens in the engine before and plays on' + (err2? ' (' + err2.message + ')' : ''));
-  const keysOf = s => { const set = new Set(); JSON.stringify(s, function(k, v){ if (k && isNaN(+k)) set.add(k); return v; }); return [...set].sort().join(); };
+  const keysOf = s => { const set = new Set(); JSON.stringify(Object.assign({}, s, { form: undefined }), function(k, v){ if (k && isNaN(+k)) set.add(k); return v; }); return [...set].sort().join(); };   // (the record of latest results apart: that is stage 4's, not this correction's)
   const x = E.newGame({ seed: 323, userClub: 20 }), y = OLD.newGame({ seed: 323, userClub: 20 }); for (let w = 0; w < 50; w++){ E.advanceWeek(x); OLD.advanceWeek(y); unsack(x); unsack(y); }
   ok(keysOf(x) === keysOf(y), 'the correction adds no field to a saved game'); }
 

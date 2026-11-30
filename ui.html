@@ -70,6 +70,28 @@ table.figs3{table-layout:fixed}table.figs3 td.n,table.figs3 th.n{text-align:cent
 .sb-t i{display:flex;height:7px;background:var(--deep)}.sb-t i.h{justify-content:flex-end}
 .sb-t u{display:block;height:100%;background:var(--orange)}.sb-t .a u{background:var(--white)}
 /* the two elevens side by side, home on the left: position, name, rating; a player's shots only where there is room */
+/* the scout's report on the next opponent (milestone 3, stage 4): a heading, then one card for each grade of scout */
+.sct-h{text-align:center}
+.sct-h .o{font-size:20px;color:var(--orange);overflow-wrap:anywhere}
+.sct-h .w{color:var(--grey);font-size:13px;margin:2px 0 6px}
+.sct-h .g{font-size:13px}
+.sct-dep{font-size:13px;line-height:1.4;margin:0 0 10px}
+.xitag{display:inline-block;font-size:11px;line-height:1.35;padding:0 5px;border:1px solid var(--orange);color:var(--orange);white-space:nowrap;vertical-align:1px}
+.sct h2{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sct h2 small{font-size:11px;color:var(--grey);font-weight:400;white-space:nowrap}
+.sct-r{display:grid;grid-template-columns:5.9em minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--deep);font-size:14px;line-height:1.35}
+.sct h2+.sct-r{border-top:0}
+.sct-r>span:first-child{color:var(--grey);font-size:13px}
+.sct-r>span:last-child{min-width:0;overflow-wrap:anywhere}
+.sct-r small{display:block;color:var(--grey);font-size:12px}
+.sct-r .xitag{margin-left:1px}
+.wdl{display:flex;gap:5px;margin:1px 0 3px}
+.wdl span{display:flex;flex-direction:column;align-items:center;min-width:2.5em;padding:3px 2px;background:var(--deep)}
+.wdl b{font-size:15px;line-height:1.2}.wdl small{font-size:10px;line-height:1.2;color:var(--grey)}
+.wdl [data-r=W] b{color:var(--orange)}.wdl [data-r=L] b{opacity:.75}
+.cmp3{display:inline-flex;gap:3px;vertical-align:middle;margin-right:8px}
+.cmp3 i{width:10px;height:7px;background:var(--deep)}.cmp3 i.on{background:var(--white)}.cmp3[data-v="1"] i.on{background:var(--orange)}
+.sct-b{display:inline-block;width:auto;margin:2px 0 6px}
 .xig-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:12px;color:var(--orange);margin:0 0 6px}
 .xig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
 .xi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;min-height:44px;padding:5px 6px;margin:0;background:var(--deep);color:inherit;border:0;font:inherit;font-size:13px;text-align:left;line-height:1.2;cursor:pointer}
@@ -270,6 +292,22 @@ body.pd .rscore{font-size:19px;font-weight:700;color:var(--tx);margin:2px 0 10px
 body.pd .potmline{color:var(--tx);font-size:14.5px}body.pd table.evs .gl{color:var(--amber);font-weight:700}
 body.pd table.figs3 td.lab{color:var(--tx2);font-size:13.5px}body.pd table.figs3 td.n b{font-size:16px}
 body.pd .pill.potm{border-color:var(--amber);color:var(--amber)}
+body.pd .sct-h{padding:14px 12px 12px}
+body.pd .sct-h .o{color:var(--tx);font-size:21px;font-weight:800}
+body.pd .sct-h .w{color:var(--tx2);font-size:13.5px}
+body.pd .sct-h .g{color:var(--tx2)}body.pd .sct-h .g b{color:var(--amber)}
+body.pd .sct-dep{color:var(--tx2);font-size:13.5px;margin:0 2px 10px}
+body.pd .xitag{border-color:var(--sky);color:var(--sky);border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:700;letter-spacing:.3px}
+body.pd .sct h2 small{color:var(--mut);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+body.pd .sct-r{border-top-color:var(--line2);font-size:14.5px;color:var(--tx)}
+body.pd .sct-r>span:first-child{color:var(--tx2);font-size:13.5px}
+body.pd .sct-r small{color:var(--mut);font-size:12.5px}
+body.pd .wdl span{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;min-width:2.7em;padding:4px 2px}
+body.pd .wdl b{font-weight:800;color:var(--tx)}body.pd .wdl small{color:var(--mut);font-weight:700}
+body.pd .wdl [data-r=W] b{color:var(--ok)}body.pd .wdl [data-r=L] b{color:var(--warn);opacity:1}body.pd .wdl [data-r=D] b{color:var(--sky)}
+body.pd .cmp3 i{background:var(--panel2);border-radius:2px;width:11px}
+body.pd .cmp3 i.on{background:var(--sky)}body.pd .cmp3[data-v="1"] i.on{background:var(--warn)}body.pd .cmp3[data-v="-1"] i.on{background:var(--ok)}
+body.pd .b.sct-b{margin:4px 0 6px}
 body.pd .shd{padding:14px 12px 10px}
 body.pd .shd-c{color:var(--tx2)}
 body.pd .shd-top .t{font-size:17px;font-weight:700;color:var(--tx)}body.pd .shd-top .t.us{color:var(--amber)}
@@ -565,7 +603,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-scouting1';   // a development build: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-scouting2';   // a development build: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -812,7 +850,7 @@ function go(screen){ if (S.md && S.md.viewer && screen!=='matchview') Matchday.u
 // Nothing here reads or writes the game: no action, label, figure or saved field is added, removed or changed.
 const PD_THEME = !/[?&]classic\b/.test(location.search);
 const pdOn = () => PD_THEME;
-const PD_NARROW = new Set(['title','setup','hof','pass','weekmulti','standings','fixtures','results','sacked','weekdone','gameover','saves','matchpick','matchresult','report','stats']);   /* on a wide screen these keep to one centred column */
+const PD_NARROW = new Set(['title','setup','hof','pass','weekmulti','standings','fixtures','results','sacked','weekdone','gameover','saves','matchpick','matchresult','report','stats','oppo']);   /* on a wide screen these keep to one centred column */
 const PD_HERO = { h1:'hero', icon:'user', flow:true };
 /* Grouping, and nothing else: the page heading stays on top; each <h2> with what follows it, up to the next <h2>,
    goes into one card, and so does whatever comes before the first <h2>. No word, figure or control is added, removed
@@ -988,6 +1026,7 @@ const SCREENS = {
       <h2>Records and the hall of fame</h2><p>Records (from the Table screen) keeps your club's record win, gate and fees, all-time scorers and the roll of honour, and your own career points: trophies and promotions weighted by how hard they are. The hall of fame keeps every career from every game on this phone${LADDER_URL? ', and the ladder compares you with everyone else playing' : ''}.</p>
       <h2>Challenge starts</h2><p>Besides the classic random Division 4 start: Skint (deep in the overdraft, twelve weeks to fix it), Relegation scrap (bottom of Division 1 at Christmas), Fallen giant (a famous club down in Division 4 with a wage bill to match) and Big job (the biggest club, title expected in year one). Only classic starts count on the "fastest" ladders.</p>
       <h2>Several managers</h2><p>Up to eight on one phone, passing it round each week. You can bid for each other's players (they decide on their turn), rename each other's rivals, and the managers' table settles who's winning.</p>
+${scoutingOn()? `<h2>Scout reports</h2><p>Scout report, under the next fixture on the home screen, is what your scout knows about the club you play next. There is nothing to do each week: the report is always there, and the scout you employ decides how much is in it. In a week with a European tie as well there is a report on each opponent.</p><p>A Useless scout gives what anyone can see: their place in the table, last week's result, their top scorer and the one thing they are known for. An Average scout adds their last five results of the season with the competition of each, who is missing from their strongest eleven, and whether their eleven as a whole is stronger than yours, level or weaker. A Good scout adds the same comparison for defence, midfield and attack, their style of passing, pressing and shooting, and the passing they will use against you. An Excellent scout adds the mentality they will play with and their players in form.</p><p>A report is never wrong, and a better scout says more, not something more accurate. Anything marked "your XI" is worked out against the eleven and formation you have picked at that moment, so pick your team first: change it and those lines change. A report describes the opposition. It does not say which plan to choose; that is yours to decide.</p><p>Of a club with a manager of its own, in a game with more than one manager, a report gives only what is public. His team and tactics are never reported. A European tie is played after the week's league or cup match, so a report on a European opponent compares the sides and gives their style but does not forecast how they will set up on the day.</p>` : ''}
 ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches there is a report: the score and who scored, both sides' shots and shots on target, possession, what each side's chances were worth and what was expected of each before the match, and a rating from 1 to 10 for every player who started. Fixtures opens the report of any match you have played this season.</p><p>A rating says how a player's match went. It is worked out from the match's own figures: whether his side made and allowed more or fewer chances than expected, the goals his goalkeeper kept out, the result against what was expected, and his own goals, assists, cards and condition. His skill is not in it, so a good player can have a poor match and an ordinary one a fine match. Players in the same line of a side often rate alike, because the match is decided between teams and little separates one defender's day from another's.</p><p>Each player's page shows his season: appearances, goals, assists, shots, his average rating and his last five. Season statistics, on the Squad screen, sets the whole squad side by side. An average rating is one measure among several and does not spread players far apart; read it beside goals, assists and appearances. Form is a record of what happened, not a forecast.</p><p>Shots and assists are statistics generated from the match's chances and goals. The game does not play out each shot and pass, and the match pictures are illustrations: they may show a goal being made by a different player from the one the report credits. The report is the record. Ratings and statistics are kept from the first match played in this version; earlier matches have none.</p>` : ''}
       <h2>Saves</h2><p>The game autosaves every week. Saves on the home screen keeps named copies you can load later, for instance before a cup final.</p><p>Saves are kept in this browser. If the browser will not take one (its storage is full, or switched off as in some private windows) the game says so on every screen until a save works again. Saved games can also export the whole game to a file, and load a game from a file, on this device or another.</p>
       ${LADDER_URL? `<h2>The ladder</h2><p>At each season end the game posts your nickname, career points and a few career facts (clubs, trophies, seasons) to a shared ladder so you can see how you compare. No account and nothing from your save beyond that. <button class="b" data-a="ladderopt" style="margin-top:8px">${ladderOn()? 'Posting to the ladder: on (tap to turn off)' : 'Posting to the ladder: off (tap to turn on)'}</button></p>` : ''}
@@ -1042,10 +1081,10 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     else {
       const comp = nf.type==='cup'? `${E.CFG.CUPS[nf.cup].name} ${E.CUP_ROUND_NAMES[nf.round]}` : 'League';
       const where = nf.neutral? 'at a neutral ground' : nf.home? 'at home' : 'away';
-      fix = `<p>${comp}: <span class="hot">${esc(nf.opp.name)}</span> ${where}<br><span class="dim">Division ${nf.opp.div}, ${nf.opp.div===u.div? 'currently '+ordinal(nf.opp.leaguePos) : 'a '+(nf.opp.div<u.div?'bigger':'smaller')+' club'}</span>${reputeLine(nf.opp)? `<br><span class="dim rep">${reputeLine(nf.opp)}</span>` : ''}</p>`;
+      fix = `<p>${comp}: <span class="hot">${esc(nf.opp.name)}</span> ${where}<br><span class="dim">Division ${nf.opp.div}, ${nf.opp.div===u.div? 'currently '+ordinal(nf.opp.leaguePos) : 'a '+(nf.opp.div<u.div?'bigger':'smaller')+' club'}</span>${reputeLine(nf.opp)? `<br><span class="dim rep">${reputeLine(nf.opp)}</span>` : ''}</p>${scoutingOn()? `<button class="b small amber sct-b" data-a="oppo">Scout report</button>` : ''}`;
     }
     const es = E.euroSlot(st.week); const et = inEurope(u)? E.euroTieFor(st, u.id) : null;
-    const euroLine = (es && et && ((es.final && et.final) || (!es.final && !et.final && et.round===es.slot)))? `<p>Also this week: <span class="hot">${fmtEuroTie(et)}</span>. Two games in a week; pick your European XI on the Squad screen.${reputeLine(et.opp)? ` <span class="dim rep">${esc(et.opp.name)}: ${reputeLine(et.opp).replace(/^Known/,'known').replace(/^Not/,'not').replace(/^Managed/,'managed')}</span>` : ''}</p>` : '';
+    const euroLine = (es && et && ((es.final && et.final) || (!es.final && !et.final && et.round===es.slot)))? `<p>Also this week: <span class="hot">${fmtEuroTie(et)}</span>. Two games in a week; pick your European XI on the Squad screen.${reputeLine(et.opp)? ` <span class="dim rep">${esc(et.opp.name)}: ${reputeLine(et.opp).replace(/^Known/,'known').replace(/^Not/,'not').replace(/^Managed/,'managed')}</span>` : ''}</p>${scoutingOn() && E.scoutEuroFixture(st)? `<button class="b small amber sct-b" data-a="oppo" data-e="1">Scout report: ${esc(et.opp.short)}</button>` : ''}` : '';
     const table = E.tableFor(st,u.div);
     const pos = st.week>1? `${ordinal(u.leaguePos)} in Division ${u.div}, ${u.st.pts} pts from ${u.st.p}` : `Season ${st.season}, pre-season`;
     const news = st.news.filter(n=>n.s===st.season || st.week<=2).slice(0,8);
@@ -1313,6 +1352,63 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       <section class="card"><h2>Player ratings</h2><div class="xig-h"><span>${esc(H.name)}</span><span>${esc(A.name)}</span></div><div class="xig">${grid}</div></section>
       <p class="dim note">Ratings run from 1 to 10 and are worked out from the match's own figures: how each side's chances compared with what was expected, the goals kept out, the result against what was expected, and each player's goals, assists, cards and condition. A player's skill is not in them. ${REC_NOTE} On a narrow screen a player's shots in the match are left out here; his season's are on his own page.</p>`,
       action: back };
+  },
+  // The scout's report on the next opponent (milestone 3, stage 4). Everything on it is Engine.scoutReport's, read as the page is
+  // drawn: nothing is kept, so what depends on the manager's own eleven is always for the eleven picked at that moment.
+  oppo(){
+    const st = S.state, u = user(), q = S.oppo || {}; const back = `<button class="b quiet" data-a="oppoback">Back</button>`;
+    const fx = scoutingOn()? (q.e? E.scoutEuroFixture(st) : E.scoutFixture(st)) : null, R = fx? E.scoutReport(st, undefined, { fixture: fx }) : null;
+    if (!R) return { main: cards(`<h1>Scout report</h1><p class="dim">There is no match to report on.</p>`), action: back };
+    const O = st.clubs[R.club], g = R.grade, euro = fx.type==='euro', mg = R.human? E.managerOf(st, O.id) : null;
+    const comp = euro? `${euroComp(fx.comp).name} ${fx.final? 'final' : `${E.euroRoundName(fx.comp, fx.round)}, ${fx.leg===1? 'first' : 'second'} leg`}` : fx.type==='cup'? `${E.CFG.CUPS[fx.cup].name} ${E.CUP_ROUND_NAMES[fx.round]}` : `League, Division ${u.div}`;
+    const where = R.meet.where==='neutral'? 'at a neutral ground' : R.meet.where==='home'? 'at home' : 'away';
+    const form = euro? (u.euroFormation||u.formation||'4-4-2') : (u.formation||'4-4-2'), mine = euro? 'your European eleven' : 'your eleven';
+    const tag = `<span class="xitag">your XI</span>`, row = (k, label, value) => `<div class="sct-r" data-k="${k}"><span>${label}</span><span>${value}</span></div>`;
+    const card = (k, title, who, rows) => `<section class="card sct" data-k="${k}"><h2><span>${title}</span>${who? `<small>${who}</small>` : ''}</h2>${rows.join('')}</section>`;
+    const pname = id => { const p = st.players[id]; return p? `${esc(p.name)} <span class="dim">${p.pos}</span>` : '<span class="dim">a player since gone</span>'; };
+    const cmp3 = v => `<span class="cmp3" data-v="${v}" aria-hidden="true"><i${v===-1? ' class="on"' : ''}></i><i${v===0? ' class="on"' : ''}></i><i${v===1? ' class="on"' : ''}></i></span>${['Weaker than', 'Level with', 'Stronger than'][v+1]} ${tag}`;   // reads "Weaker than your XI": the tag is the last two words
+    const depends = R.whole!==undefined || R.lines!==undefined || R.passing!==undefined || R.mentality!==undefined;
+    // ---- what anyone can see ----
+    const pub = [];
+    if (R.table) pub.push(row('table', 'League', `${ordinal(R.table.pos)} of ${R.table.of} in Division ${R.table.div}<small>Played ${R.table.p}: won ${R.table.w}, drawn ${R.table.d}, lost ${R.table.l}. Goals ${R.table.gf}-${R.table.ga}, ${R.table.pts} ${R.table.pts===1? 'point' : 'points'}</small>`));
+    else pub.push(row('table', 'League', 'Plays abroad'));
+    if (R.last){ const L = R.last, o = st.clubs[L.opp], won = L.extra==='pens-H'? L.home : L.extra==='pens-A'? !L.home : null;
+      pub.push(row('last', 'Last week', `${L.gf>L.ga? 'Beat' : L.gf<L.ga? 'Lost to' : 'Drew with'} ${esc(o? o.name : 'their opponents')} ${L.gf}-${L.ga}<small>${SCOUT_COMP[L.comp][2]}, ${L.neutral? 'on neutral ground' : L.home? 'at home' : 'away'}${L.extra==='aet'? ', after extra time' : won!==null? `, and ${won? 'went through' : 'went out'} on penalties` : ''}</small>`)); }
+    else if (R.table) pub.push(row('last', 'Last week', 'No match'));
+    if (R.scorer || R.table) pub.push(row('scorer', 'Top scorer', R.scorer? `${pname(R.scorer.id)}<small>${R.scorer.goals} ${R.scorer.goals===1? 'goal' : 'goals'} this season</small>` : 'Nobody has scored yet'));   // a club abroad plays only its European ties in this game: with nothing to say, these two lines are left out
+    pub.push(row('known', 'Known for', R.human? `Managed by ${esc(mg? mg.managerName : 'another manager')}<small>No telling how they will play</small>` : R.known? REPUTE[R.known.k][R.known.v+1].replace(/^./, x=>x.toUpperCase()) : (tacticsOn()? 'No one way of playing' : 'Nothing in particular')));
+    const out = [card('public', 'What anyone can see', '', pub)];
+    // ---- an Average scout: their last five results, who is missing, the two elevens as a whole ----
+    if (g>=1){ const rows = [], F = R.results || [];
+      if (F.length){ const comps = [...new Set(F.map(x=>x.c))], lg = R.table? F.filter(x=>x.c==='L').length : 0, earlier = F.length<5 && R.table && R.table.p>lg;
+        rows.push(row('results', `Last ${F.length===1? 'result' : F.length}`, `<span class="wdl" role="img" aria-label="${F.map(x=>`${SCOUT_WDL[x.r]} in the ${SCOUT_COMP[x.c][1]}`).join(', ')}">${F.map(x=>`<span data-r="${x.r}" data-c="${x.c}"><b>${x.r}</b><small>${SCOUT_COMP[x.c][0]}</small></span>`).join('')}</span><small>${F.length>1? 'Oldest first. ' : ''}${comps.length===1? (F.length>1? 'All' : 'Played') + ` in the ${SCOUT_COMP[comps[0]][1]}` : comps.map(c=>`${SCOUT_COMP[c][0]}: ${SCOUT_COMP[c][1]}`).join(', ')}. This season only${earlier? '; their earlier matches were played before results were kept' : ''}.</small>`)); }
+      else rows.push(row('results', 'Last five', `None on record yet<small>${R.table && R.table.p>0? 'Their matches so far were played before results were kept. They are recorded from this week on.' : 'This season\'s results appear here as they are played.'}</small>`));
+      rows.push(row('missing', 'Missing', R.missing.length? R.missing.map(x=>`${pname(x.id)} <small>${x.why==='injured'? `Injured, ${x.weeks} ${x.weeks===1? 'week' : 'weeks'}` : `Suspended, ${x.weeks} ${x.weeks===1? 'match' : 'matches'}`}</small>`).join('') + `<small>Of their strongest eleven.</small>` : `Nobody<small>Their strongest eleven is fit and free to play.</small>`));
+      if (R.whole!==undefined) rows.push(row('whole', 'Their eleven', cmp3(R.whole)));
+      out.push(card('average', 'Form and strength', 'Average scout', rows)); }
+    // ---- a Good scout: line by line, and how they play ----
+    if (g>=2 && !R.human){ const rows = [];
+      if (R.lines) for (const [k, n] of [['def', 'Defence'], ['mid', 'Midfield'], ['att', 'Attack']]) rows.push(row(k, n, cmp3(R.lines[k])));
+      if (R.style) rows.push(row('style', 'Their style', PLAN.filter(c=>c.k!=='m').map(c=>`${c.name}: <b>${c.opts[R.style[c.k]+1]}</b>`).join('<br>')));
+      if (R.passing) rows.push(row('passing', 'Against you', `${PLAN[1].opts[R.passing.v+1]} passing ${tag}<small>${!R.passing.answer? 'Their usual way.' : R.passing.v<0? 'They have more men in midfield than your formation, and will keep the ball.' : 'Your formation has more men in midfield than theirs, and they will go over the top.'}</small>`));
+      else if (R.later && R.style) rows.push(row('later-p', 'Against you', `Not forecast<small>This tie is played after your ${E.nextFixture(st).type==='cup'? 'cup' : 'league'} match this week, and how they set up depends on who comes through it.</small>`));
+      if (rows.length) out.push(card('good', 'Lines and style', 'Good scout', rows)); }
+    // ---- an Excellent scout: their mentality on the day, and who is in form ----
+    if (g>=3){ const rows = [];
+      if (R.mentality!==undefined) rows.push(row('mentality', 'Mentality', `${PLAN[0].opts[R.mentality+1]} ${tag}<small>${R.mentality>0? 'They will come at you.' : R.mentality<0? 'They will sit back.' : 'No lean either way.'}</small>`));
+      else if (R.later && !R.human && R.style) rows.push(row('later-m', 'Mentality', `Not forecast<small>For the same reason: it is settled on the day.</small>`));
+      if (R.form) rows.push(row('form', 'In form', R.form.length? R.form.map(x=>`${pname(x.id)} <small>Average rating ${x.avg.toFixed(1)} over his last ${x.n}</small>`).join('') : `Nobody yet<small>No player of theirs has three rated matches this season.</small>`));
+      if (rows.length) out.push(card('excellent', 'On the day', 'Excellent scout', rows)); }
+    // ---- what the report does not say, and why ----
+    const notes = [];
+    if (R.human) notes.push(`<p class="dim note" data-k="private">${esc(O.name)} have a manager of their own. His team, his tactics and how his eleven compares with yours are never reported, whatever your scout's grade.</p>`);
+    const more = R.human? ['An Average scout would add their last five results and who is missing.', 'An Excellent scout would add their players in form.', 'An Excellent scout would add their players in form.'][g]
+      : ['An Average scout would add their last five results, who is missing, and how their side compares with your eleven.', 'A Good scout would add the comparison line by line, their style of play and the passing they will use against you.', 'An Excellent scout would add the mentality they will play with and their players in form.'][g];
+    if (more) notes.push(`<p class="dim note" data-k="more">${more}</p>`);
+    return { main: `<h1 class="pg">Scout report</h1>
+      <section class="card sct-h" data-club="${O.id}" data-grade="${g}" data-e="${euro? 1 : 0}"><div class="o">${esc(O.name)}</div><div class="w">${comp}, ${where}</div><div class="g">Your scout: <b>${SCOUT_TIERS[g]}</b></div></section>
+      ${depends? `<p class="sct-dep" data-form="${form}">${tag} marks what is worked out against ${mine} as picked now, in <b>${form}</b>. Change your team or formation and those lines change with it.</p>` : ''}
+      ${out.join('')}${notes.join('')}`, action: back };
   },
   stats(){
     const st = S.state, u = user(); if (!recordsOn()) return SCREENS.squad();
@@ -1663,6 +1759,10 @@ function planWords(t){ const w = PLAN.map(c=>c.word[t[c.k]+1]).filter(Boolean); 
 function planIsOpen(){ return S.planOpen===undefined? (typeof window!=='undefined' && window.innerWidth>=900) : !!S.planOpen; }
 // what a club is known for: one thing, never its whole plan (Engine.styleHint). Scouting, in a later milestone, is for the rest.
 const REPUTE = { p:['keeping the ball','','playing it long'], r:['sitting deep','','pressing high'], s:['patience in front of goal','','shooting on sight'] };
+// Opposition scouting (milestone 3, stage 4): the words for a scout's report. The report itself is Engine.scoutReport.
+const scoutingOn = () => !!(E.CFG.SCOUTING && E.CFG.SCOUTING.on);
+const SCOUT_TIERS = ['Useless', 'Average', 'Good', 'Excellent'], SCOUT_WDL = { W:'won', D:'drew', L:'lost' };
+const SCOUT_COMP = { L:['Lge', 'league', 'League'], C:['LC', 'League Cup', 'League Cup'], F:['FA', 'FA Cup', 'FA Cup'], E:['Eur', 'European cups', 'Europe'] };
 function reputeLine(opp){
   if (!tacticsOn() || !opp) return '';
   if (E.isHuman(S.state, opp.id)){ const m = E.managerOf(S.state, opp.id); return `Managed by ${esc(m? m.managerName : 'another manager')}: no telling how they will play.`; }
@@ -1963,6 +2063,8 @@ async function act(a, d){
     case 'preseason': if (st.season===1) Track.once(st, 'pre', 'preseason_opened', { number_of_managers: st.managers.length }); go('preseason'); break;
     case 'fixtures': S.from = S.screen; go('fixtures'); break;
     case 'report': S.rep = { w: +d.w, e: d.e==='1', from: S.screen==='report'? (S.rep||{}).from : S.screen }; go('report'); break;
+    case 'oppo': if (scoutingOn()){ S.oppo = { e: d.e==='1', from: S.screen==='oppo'? (S.oppo||{}).from : S.screen }; go('oppo'); } break;
+    case 'oppoback': { const to = (S.oppo||{}).from; go(to && SCREENS[to] && to!=='oppo'? to : 'home'); break; }
     case 'repback': { const to = (S.rep||{}).from; if (to==='weekdone' && S.results) go('weekdone'); else if (to==='fixtures') go('fixtures'); else go(to && SCREENS[to] && to!=='report' && to!=='weekdone'? to : 'home'); break; }
     case 'stats': S.from = 'squad'; go('stats'); break;
     case 'statsseason': S.tab.statsSeason = d.s; render(); break;

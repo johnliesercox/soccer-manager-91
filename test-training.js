@@ -27,7 +27,7 @@ const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } 
 // (Milestone 3 adds three more records that no older engine writes and nothing decides by: a player's season record, p.perf; each
 // manager's stored match reports, state.reports; and the statistics written on a settled match, match.stats. They are left out here
 // by name AND by place, so a field of the same name anywhere else is still compared. test-match-records.js proves that this leaves out those records and nothing else.)
-const strip = s => JSON.stringify(s, function(k, v){ return k === 'trainLog' || (k === 'reports' && this === s) || (k === 'perf' && this && this.pos !== undefined && this.skill !== undefined) || (k === 'stats' && this && this.xiH !== undefined && this.scorers !== undefined)? undefined : k === 'gameId'? 'x' : v; });
+const strip = s => JSON.stringify(s, function(k, v){ return k === 'trainLog' || ((k === 'reports' || k === 'form') && this === s) || (k === 'perf' && this && this.pos !== undefined && this.skill !== undefined) || (k === 'stats' && this && this.xiH !== undefined && this.scorers !== undefined)? undefined : k === 'gameId'? 'x' : v; });
 const same = (a, b) => strip(a) === strip(b);
 const young = (E, st, c) => E.squadOf(st, c).filter(p => E.canImprove(p));
 

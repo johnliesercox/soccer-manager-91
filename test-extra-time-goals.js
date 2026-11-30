@@ -30,8 +30,8 @@ const isPlayer = o => o && o.pos !== undefined && o.skill !== undefined && o.app
 // and by place: on something that is a stored report. test-match-records.js holds them to the match they came from.)
 const isReport = o => o && Array.isArray(o.sc) && Array.isArray(o.r) && Array.isArray(o.as);
 const added = (k, o) => (k === 'hc' || k === 'ac' || k === 'xg' || k === 'ps') && isReport(o);
-const butGoals = s => JSON.stringify(s, function(k, v){ return (k === 'goals' && isPlayer(this)) || added(k, this)? undefined : k === 'gameId'? 'x' : v; });
-const exact = s => JSON.stringify(s, function(k, v){ return added(k, this)? undefined : k === 'gameId'? 'x' : v; });
+const butGoals = s => JSON.stringify(s, function(k, v){ return (k === 'goals' && isPlayer(this)) || added(k, this) || (k === 'form' && this === s)? undefined : k === 'gameId'? 'x' : v; });   // form: each club's latest results, kept since stage 4 for a scout's report (left out by name and by place)
+const exact = s => JSON.stringify(s, function(k, v){ return added(k, this) || (k === 'form' && this === s)? undefined : k === 'gameId'? 'x' : v; });
 const single = m => !m.euro || m.euro.final;                       // a tie settled in one match: extra time is played inside the match
 const etGoals = (rs, id) => rs.reduce((n, m) => n + (single(m)? m.scorers.filter(k => k.et && k.p.id === id).length : 0), 0);
 const tables = s => JSON.stringify([s.clubs.map(c => [c.id, c.div, c.st]), s.cups, s.euro, s.cupWinners, s.fixtures && s.week, s.news && s.news.length]);

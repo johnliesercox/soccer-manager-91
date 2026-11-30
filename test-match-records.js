@@ -37,7 +37,7 @@ const elevens = m => m.xiH.map(x => x.p.id + x.slot).join(',') + '/' + m.xiA.map
 const plans = m => JSON.stringify([m.tH || null, m.tA || null]);
 // The whole game as text, leaving out the three records of this stage and nothing else, each by its name AND its place:
 // a player's season record (perf on a player), the managers' stored reports (reports at the top), a settled match's statistics.
-const whole = s => JSON.stringify(s, function(k, v){ return (k === 'reports' && this === s) || (k === 'perf' && this && this.pos !== undefined && this.skill !== undefined) || (k === 'stats' && this && this.xiH !== undefined && this.scorers !== undefined)? undefined : k === 'gameId'? 'x' : v; });
+const whole = s => JSON.stringify(s, function(k, v){ return ((k === 'reports' || k === 'form') && this === s) || (k === 'perf' && this && this.pos !== undefined && this.skill !== undefined) || (k === 'stats' && this && this.xiH !== undefined && this.scorers !== undefined)? undefined : k === 'gameId'? 'x' : v; });
 const exact = s => JSON.stringify(s, (k, v) => k === 'gameId'? 'x' : v);
 const development = s => Object.values(s.players).map(p => [p.id, p.skill, p.pot, p.age, p.value, p.wage, p.fitness, p.morale, p.injury, p.ban, p.goals, p.apps, p.yellows, p.reds, p.club, p.pos, p.pos2, p.contract].join(':')).join(',');
 const money = s => JSON.stringify(s.clubs.map(c => Object.assign({}, c, { players: null })));

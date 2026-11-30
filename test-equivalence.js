@@ -19,7 +19,7 @@ let fails = 0; const ok = (c,m) => { if (!c){ fails++; console.log('FAIL', m); }
 // (Milestone 3 adds three more records that no older engine writes and nothing decides by: a player's season record, p.perf; each
 // manager's stored match reports, state.reports; and the statistics written on a settled match, match.stats. They are left out here
 // by name AND by place, so a field of the same name anywhere else is still compared. test-match-records.js proves that this leaves out those records and nothing else.)
-const noLog = s => JSON.stringify(s, function(k, v){ return k === 'trainLog' || (k === 'reports' && this === s) || (k === 'perf' && this && this.pos !== undefined && this.skill !== undefined) || (k === 'stats' && this && this.xiH !== undefined && this.scorers !== undefined)? undefined : v; });
+const noLog = s => JSON.stringify(s, function(k, v){ return k === 'trainLog' || ((k === 'reports' || k === 'form') && this === s) || (k === 'perf' && this && this.pos !== undefined && this.skill !== undefined) || (k === 'stats' && this && this.xiH !== undefined && this.scorers !== undefined)? undefined : v; });
 const slim = st => JSON.stringify(st.lastSlim) + '|' + JSON.stringify(st.clubs.map(c=>[c.balance, c.pts, c.leaguePos, c.players.length]));
 let totalWeeks = 0, divergedAt = [];
 for (const seed of [11, 22, 33, 44, 55, 66]){

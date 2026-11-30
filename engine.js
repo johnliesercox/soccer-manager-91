@@ -160,7 +160,9 @@ const CFG = {
   // to midfield, attack and defence): 0.03, the margin by which a computer club itself decides to attack or to sit back. FORM_MIN: a player is "in form" only with at least this many rated matches among
   // his last five; FORM_N: how many of them are named. GRADE: the least grade of scout (0 Useless to 3 Excellent) that reports each
   // thing. Both rules switches turn scouting off.
-  SCOUTING: { on: true, LINE: 0.04, WHOLE: 0.03, FORM_MIN: 3, FORM_N: 3, GRADE: { missing: 1, whole: 1, lines: 1, style: 2, plan: 3, form: 3 } },   // plan: their mentality for the match
+  // The grades are John's of 30 November 2026 (his "Option B": the line-by-line comparison comes with a Good scout, not an Average one,
+  // "a more meaningful progression between scouting grades"). KEEP: how many of a club's latest results are kept for a report.
+  SCOUTING: { on: true, LINE: 0.04, WHOLE: 0.03, FORM_MIN: 3, FORM_N: 3, KEEP: 5, GRADE: { results: 1, missing: 1, whole: 1, lines: 2, style: 2, plan: 3, form: 3 } },   // plan: their mentality for the match
   // ---- Match statistics, ratings and player records (milestone 3, stage 1). A RECORD ONLY. ----
   // After the week's matches are settled the engine writes down, once, for every match: what each side's play was worth before
   // luck; shots and shots on target; who made each goal; a rating from 1 to 10 for every player who started; the player of the
@@ -435,15 +437,20 @@ function planFor(state, club, sOwn, sOpp, where){
 //   * A report is never wrong. A better scout says more, not something more accurate.
 //   * It never tells of a human manager's plan or eleven: of a club with a human manager it gives only what is public.
 //   * It describes the opposition. It never says which plan to choose.
-// By grade, each including those before (CFG.SCOUTING.GRADE):
+// By grade, each including those before (CFG.SCOUTING.GRADE; John's "Option B" of 30 November 2026):
 //   0 Useless    what anyone can see: the one thing they are known for (styleHint, as since 1.8.0), their line in the table,
 //                their result last week, their top scorer
-//   1 Average    who is missing from their best eleven (injured or suspended); their side as a whole beside the eleven you have
-//                picked (stronger, level or weaker); and each of their lines beside the same line of yours
-//   2 Good       their whole style: passing, pressing and shooting; and, when you are to meet, the passing they will use against
-//                the eleven you have picked (their own, unless your midfield has more men than theirs or fewer: then they answer
-//                it, by the rule that How to play has given since 1.8.0, and a report of their own passing alone would mislead)
+//   1 Average    their last five results this season (see noteForm); who is missing from their best eleven, injured or
+//                suspended; and their side as a whole beside the eleven you have picked: stronger, level or weaker
+//   2 Good       each of their lines beside the same line of yours; their whole style: passing, pressing and shooting; and, when
+//                you are to meet, the passing they will use against the eleven you have picked (their own, unless your midfield
+//                has more men than theirs or fewer: then they answer it, by the rule that How to play has given since 1.8.0, and
+//                a report of their own passing alone would mislead)
 //   3 Excellent  their mentality against you this week, as you are picked now; and their players in form
+// A EUROPEAN TIE is played after the week's league or cup match, which tires both sides and can cost either a man. So what a club
+// "will do" in it cannot be known beforehand, and a report on a European opponent (opts.fixture.type 'euro') says what is true now
+// (everything above, with the comparisons made against the manager's European eleven) and leaves out the two forecasts: the passing
+// they will use and their mentality. out.later is true to say so.
 // Returns null with scouting off, for no club, or for the manager's own club.
 function scoutGrade(state){ const u = state.clubs[state.userClub]; return u && u.staff? clamp(u.staff.scout|0, 0, 3) : 0; }
 function scoutReport(state, clubId, opts={}){
@@ -452,14 +459,17 @@ function scoutReport(state, clubId, opts={}){
   const c = clubId!==undefined && clubId!==null? state.clubs[clubId] : (fx && fx.opp); if (!c || c.id===u.id) return null;
   const grade = opts.grade!==undefined? clamp(opts.grade|0, 0, 3) : scoutGrade(state), human = isHuman(state, c.id), G = S.GRADE;
   const meet = fx && fx.opp && fx.opp.id===c.id? { type: fx.type, where: fx.neutral? 'neutral' : fx.home? 'home' : 'away' } : null;   // where YOU play: at home, away, or on neutral ground
-  const out = { club: c.id, grade, human, meet };
+  const euro = !!(meet && meet.type==='euro'), ownXI = () => opts.xi || scoutOwnXI(state, u, euro);
+  const out = { club: c.id, grade, human, meet }; if (euro) out.later = true;
   // ---- public ----
   out.known = styleHint(state, c);                                              // null for a human manager's club, by styleHint's own rule
   if (c.div>=1 && c.st){ const t = tableFor(state, c.div); out.table = { div: c.div, pos: t.findIndex(x=>x.id===c.id)+1, of: t.length, p: c.st.p, w: c.st.w, d: c.st.d, l: c.st.l, gf: c.st.gf, ga: c.st.ga, pts: c.st.pts }; }
   const lw = (state.lastSlim||[]).find(m=>m.h===c.id || m.a===c.id);
-  if (lw) out.last = { opp: lw.h===c.id? lw.a : lw.h, home: lw.h===c.id, gf: lw.h===c.id? lw.gH : lw.gA, ga: lw.h===c.id? lw.gA : lw.gH, extra: lw.extra||null };
+  if (lw){ out.last = { opp: lw.h===c.id? lw.a : lw.h, home: lw.h===c.id, gf: lw.h===c.id? lw.gH : lw.gA, ga: lw.h===c.id? lw.gA : lw.gH, extra: lw.extra||null, comp: lw.euro? 'E' : lw.cupKey==='lc'? 'C' : lw.cupKey==='fa'? 'F' : 'L' };
+    if ((lw.euro && lw.euro.final) || (lw.cupKey && lw.cup===5)) out.last.neutral = true; }                         // a final: on neutral ground, so "home" there is only whose name came first
   const squad = squadOf(state, c); const ts = squad.filter(p=>p.goals>0).sort((a,b)=>b.goals-a.goals || a.apps-b.apps || a.id-b.id)[0]; if (ts) out.scorer = { id: ts.id, goals: ts.goals };
-  // ---- Average: who is missing, and their lines beside yours ----
+  // ---- Average: their last five results, who is missing, and their side beside yours. Good: line by line ----
+  if (grade>=G.results) out.results = clubForm(state, c.id);
   if (grade>=G.missing){
     // "their best eleven" is the eleven the club would field with everyone fit and free to play; of a human manager's club it is
     // the best of his squad by the same rule, which anyone could work out from the squad list, and not the eleven he has picked
@@ -467,7 +477,7 @@ function scoutReport(state, clubId, opts={}){
     out.missing = full.filter(x=>!available(x.p)).map(x=>({ id: x.p.id, why: x.p.injury>0? 'injured' : 'suspended', weeks: x.p.injury>0? x.p.injury : x.p.ban }));
   }
   if (grade>=Math.min(G.whole, G.lines) && !human){
-    const theirs = teamStrength(autoSelect(state, c)), mine = teamStrength(opts.xi || scoutOwnXI(state, u));
+    const theirs = teamStrength(autoSelect(state, c)), mine = teamStrength(ownXI());
     const cmp = (a, b, by) => a>=b*(1+by)? 1 : a<=b*(1-by)? -1 : 0;
     if (grade>=G.whole) out.whole = cmp(sidePower(theirs), sidePower(mine), S.WHOLE);                                  // the side as a whole beside yours: 1 stronger, 0 level, -1 weaker
     if (grade>=G.lines) out.lines = { def: cmp(theirs.defEff, mine.defEff, S.LINE), mid: cmp(theirs.mid, mine.mid, S.LINE), att: cmp(theirs.att, mine.att, S.LINE) };
@@ -475,8 +485,8 @@ function scoutReport(state, clubId, opts={}){
   // ---- Good: their style; Excellent: their mentality this week. Both of a computer club only, and the second only for a match ----
   if (grade>=G.style && !human && CFG.TACTICS.on && CFG.TACTICS.computer){
     out.style = clubStyle(c);
-    if (meet){
-      const sO = teamStrength(autoSelect(state, c)), sM = teamStrength(opts.xi || scoutOwnXI(state, u));
+    if (meet && !euro){
+      const sO = teamStrength(autoSelect(state, c)), sM = teamStrength(ownXI());
       const t = planFor(state, c, sO, sM, meet.where==='neutral'? 'neutral' : meet.where==='home'? 'away' : 'home');   // they are away when you are at home
       out.passing = { v: t.p, answer: !!(CFG.TACTICS.AI_COUNT && sO.nMid && sM.nMid && sO.nMid!==sM.nMid) };          // answer: it is your midfield they are answering, not their own way
       if (grade>=G.plan) out.mentality = t.m;
@@ -488,13 +498,40 @@ function scoutReport(state, clubId, opts={}){
   }
   return out;
 }
-// the manager's next match, as nextFixture gives it, with a European tie in a European week
+// the manager's next league or cup match, as nextFixture gives it
 function scoutFixture(state){
   const wk = state.schedule && state.schedule[state.week-1]; if (!wk) return null;
   const f = nextFixture(state); return f && f.opp? f : null;
 }
-// the eleven the manager has picked, as the match would build it (his own selection and formation); never anyone else's
-function scoutOwnXI(state, u){ return buildXI(state, u, state.userSel||[], u.formation); }
+// his European tie of this week, if he has one, in the shape scoutReport takes as opts.fixture: the first leg is at home for the club
+// drawn first, the second leg the other way round, and a final is on neutral ground (playEuroWeek)
+function scoutEuroFixture(state){
+  const u = state.clubs[state.userClub], es = euroSlot(state.week); if (!u || !es || !u.euro || u.euro.out) return null;
+  const t = euroTieFor(state, u.id); if (!t || !t.opp) return null;
+  if (es.final) return t.final? { type: 'euro', opp: t.opp, home: false, neutral: true, comp: t.comp, final: true } : null;
+  if (t.final || t.round!==es.slot) return null;
+  return { type: 'euro', opp: t.opp, home: es.leg===1? t.homeFirst : !t.homeFirst, neutral: false, comp: t.comp, round: t.round, leg: es.leg };
+}
+// the eleven the manager has picked, as the match would build it (his own selection and formation, or his European ones); never
+// anyone else's
+function scoutOwnXI(state, u, euro){ return euro? buildXI(state, u, state.euroSel||[], u.euroFormation||u.formation) : buildXI(state, u, state.userSel||[], u.formation); }
+// ---- A club's latest results, for a scout's report (stage 4). A RECORD ONLY. ----
+// state.form = { s: season, c: { club: 'WLDCLL...' } }: for each club the results of its last CFG.SCOUTING.KEEP matches of the season in
+// hand, oldest first, two letters a match: the result (W, D or L by that match's own score after any extra time; a match level at the
+// end and settled on penalties is a draw, as the record books have it) and the competition (L league, C League Cup, F FA Cup, E Europe). Written once for each match as
+// the week is settled, from the result itself; it begins again each season; no random number is drawn and nothing in the game reads
+// it but a scout's report. A game saved before this was kept has none, and none is invented: its record begins with the next match.
+function noteForm(state, results){
+  let F = state.form; if (!F || F.s!==state.season) F = state.form = { s: state.season, c: {} };
+  for (const m of results){ const comp = m.euro? 'E' : m.cupKey==='lc'? 'C' : m.cupKey==='fa'? 'F' : 'L';
+    for (const [c, gf, ga] of [[m.home, m.gH, m.gA], [m.away, m.gA, m.gH]]) F.c[c.id] = ((F.c[c.id]||'') + (gf>ga? 'W' : gf<ga? 'L' : 'D') + comp).slice(-2*CFG.SCOUTING.KEEP);
+  }
+}
+function clubForm(state, clubId){
+  const F = state.form, s = CFG.SCOUTING.on && F && F.s===state.season? F.c[clubId]||'' : ''; const out = [];
+  for (let i = 0; i+1 < s.length; i += 2) out.push({ r: s[i], c: s[i+1] });
+  return out;
+}
 // Everything a match is drawn from, with no random number used: the two elevens' strengths, the two plans, the home side's
 // share of the ball, and for each side the goals its play is worth before luck (mu) and how wide its luck is (sd).
 // playMatch draws from this; the balance bench (tools/tactics-balance.js) reads the same numbers.
@@ -1035,6 +1072,7 @@ function advanceWeek(state){
     cup.history.push(results.map(m=>({h:m.home.id,a:m.away.id,gH:m.gH,gA:m.gA,extra:m.extra})));
   }
   playEuroWeek(state, results);
+  if (CFG.SCOUTING.on) noteForm(state, results);                      // each club's latest results, for a scout's report (a record only)
   if (CFG.RECORDS.on) for (const m of results) matchStats(state, m);   // the week's matches are settled: their statistics, ratings and records, once (a record only: no random number of the game's is drawn)
   // recovery + finance for all clubs
   const fresh = new Set(); for (const m of results) for (const p of m.injuries) fresh.add(p.id);
@@ -2211,7 +2249,7 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   takeSackOffer, resign, bottomClub, updatePositions,
   isHuman, managerOf, activeManagers, setCurrent, saveCurrent, withManager, retireManager, standings, humanListings, renameClub, renamePlayer, scoutSearch, topScorers, gateSummary, supportOf, demandTarget, turnover, ticketOf, setTicketPrice, ticketAdvice, renameAnyClub,
   euroSlot, euroTieFor, euroStatus, euroRoundName, EURO_POOL, SAVE_VERSION, migrate,
-  PLAN_KEYS, BALANCED, cleanPlan, planOf, setTactics, resetTactics, clubStyle, styleHint, sidePower, planFor, matchModel, playMatch, scoutReport, scoutGrade,
+  PLAN_KEYS, BALANCED, cleanPlan, planOf, setTactics, resetTactics, clubStyle, styleHint, sidePower, planFor, matchModel, playMatch, scoutReport, scoutGrade, scoutFixture, scoutEuroFixture, clubForm,
   contractAsk, offerContract, releasePlayer, freeAgentsList, signFreeAgent, playerStatus, moraleWord, moraleFactor, available, wantsYears, letGo,
   reservesOf, upgradeAcademy, promoteReserve, releaseReserve,
   clubRecords, topClubScorers, careerOf, careerScore, careerSummary, SCORE, MODES };
