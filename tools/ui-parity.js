@@ -38,6 +38,7 @@ if (process.argv[2] === '--compare'){
   // that each is named and bounded and nothing else slips through with it:
   //   dropped   { stops, words, control }: these stops may LOSE words, but only words from the list, and controls, but only ones whose
   //             description contains `control`; they may add nothing. (The feedback button and the sentences that pointed to it.)
+  //             (A stop also named as grown, the seventh argument, may have gained what an earlier milestone added as well.)
   //   reworded  [stops]: the wording was changed on purpose (football terms, the technical notes moved to How to play). The words
   //             are not compared here, their own suites hold them; the CONTROLS must be exactly the same.
   //   defaults  [stops]: the journey used to arrive at these with a tab, a division or a panel left as an earlier step had set it;
@@ -54,7 +55,7 @@ if (process.argv[2] === '--compare'){
       const wa = bag(x.words), wb = bag(y.words); const lost = [], added = [];
       for (const w of Object.keys(wa)) if ((wb[w] || 0) < wa[w]) lost.push(w); for (const w of Object.keys(wb)) if ((wa[w] || 0) < wb[w] && !allow.has(w)) added.push(w);
       const ca = x.controls.slice().sort(), cb = y.controls.slice().sort(); const gone = ca.filter(c => cb.indexOf(c) < 0), come = cb.filter(c => ca.indexOf(c) < 0);
-      if (dropStops.has(stop) && !added.length && !come.length && lost.every(w => dropWords.has(w)) && gone.every(c => dropped.control && c.indexOf(dropped.control) >= 0) && (lost.length || gone.length)){ asDropped++; console.log('as meant', v, stop + ': ' + lost.length + ' words and ' + gone.length + ' controls removed on purpose, nothing else changed'); continue; }
+      if (dropStops.has(stop) && ((!added.length && !come.length) || grown.has(stop)) && lost.every(w => dropWords.has(w)) && gone.every(c => dropped.control && c.indexOf(dropped.control) >= 0) && (lost.length || gone.length)){ asDropped++; console.log('as meant', v, stop + ': ' + lost.length + ' words and ' + gone.length + ' controls removed on purpose, nothing else changed'); continue; }
       if (reworded.has(stop) && (lost.length || added.length) && !gone.length && !come.length && ca.length === cb.length){ asReworded++; console.log('as meant', v, stop + ': reworded on purpose (' + lost.length + ' words out, ' + added.length + ' in); the same controls'); continue; }
       if (meant.has(stop) && !lost.length && !gone.length && !come.length && ca.length === cb.length){ if (added.length){ asMeant++; console.log('as meant', v, stop + ': ' + added.length + ' words added, none lost, the same controls'); } continue; }
       // a stop that was added to on purpose (milestone 3, stage 2: reports and statistics): it may say more and offer more, but nothing it said or offered before may be lost
@@ -69,7 +70,8 @@ if (process.argv[2] === '--compare'){
     const bare = (x, j) => x.bare && x.bare[j]? x.bare[j] : x.state[j]; let recordsOnly = 0;
     for (const j of Object.keys(a.state)){ if (a.state[j] !== b.state[j]){ if (bare(a, j) === bare(b, j)) recordsOnly++; else { bad++; console.log('FAIL', v, j, 'the saved game after the journey differs:', a.state[j], b.state[j], '| without the match records:', bare(a, j), bare(b, j)); } } }
     if (recordsOnly) console.log('ok  ', v + ':', recordsOnly, 'saved game' + (recordsOnly > 1? 's differ' : ' differs'), 'only by the match records; without them the two are the same (' + Object.keys(a.state).map(j => j + ' ' + bare(b, j)).join(', ') + ')');
-    if (JSON.stringify(a.skipped.filter(x => !skipsOk.has(x.replace(/ \(.*\)$/, '')))) !== JSON.stringify(b.skipped.filter(x => !skipsOk.has(x.replace(/ \(.*\)$/, ''))))){ bad++; console.log('FAIL', v, 'the two runs skipped different steps:', JSON.stringify(a.skipped), JSON.stringify(b.skipped)); }
+    const less = list => { const out = list.slice(); for (const k of skipsOk){ const i = out.indexOf(k); if (i >= 0) out.splice(i, 1); } return out; };   // each step named in the file is taken out once, by its exact words, wherever it was skipped
+    if (JSON.stringify(less(a.skipped)) !== JSON.stringify(less(b.skipped))){ bad++; console.log('FAIL', v, 'the two runs skipped different steps:', JSON.stringify(a.skipped), JSON.stringify(b.skipped)); }
     if (bad === was) console.log('ok  ', v + ':', Object.keys(a.stops).length, 'stops say the same and offer the same controls' + (recordsOnly? '' : '; the saved games after the journeys are the same (' + Object.keys(a.state).map(j => j + ' ' + a.state[j]).join(', ') + ')'));
   }
   console.log(bad? bad + ' differences' : 'no differences in ' + stops + ' stops' + (asMeant? ', apart from the ' + asMeant + ' changed on purpose' : '') + (asGrown? ', apart from the ' + asGrown + ' added to on purpose (nothing lost at any of them)' : '') + (asDropped? ', apart from the ' + asDropped + ' that lost only what was removed on purpose' : '') + (asReworded? ', apart from the ' + asReworded + ' reworded on purpose (the same controls at each)' : '') + (asDefault? ', and ' + asDefault + ' where a menu now opens on its default (not compared)' : '') + (asFresh? ', and ' + asFresh + ' new screens not compared' : '') + (asRedrawn? ', and ' + asRedrawn + ' screens laid out afresh on purpose and not compared' : '')); process.exit(bad? 1 : 0);

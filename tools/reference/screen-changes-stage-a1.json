@@ -80,10 +80,18 @@
   "single/squad-season2",
   "single/squad-week2",
   "single/table-season2",
-  "single/table-week2"
+  "single/table-week2",
+  "single/market-scout-europe",
+  "single/player-for-sale",
+  "single/market-after-buy",
+  "single/market-week2"
  ],
  "skips": [
   "single: a:scoutback",
-  "big: a:scoutback"
- ]
+  "big: a:scoutback",
+  "single: row (player-for-sale)",
+  "single: act"
+ ],
+ "defaults_why": "The journey used to arrive at these with something an earlier step had left: a tab, a division, a panel, or (the four Market stops) the scout's list and tab carried from an earlier search. The menu now opens on its default, so the stop shows that instead. test-navigation.js holds the defaults themselves.",
+ "skips_why": "With the Market on For sale and no scout's list carried along, there is no club to come back out of, and at that point of the journey no player in the list to open and act on. Each is allowed once, by its exact words."
 }
