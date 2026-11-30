@@ -2,6 +2,8 @@
 
 ## Scope and feasibility proposal
 
+> **Milestone 3 is complete (30 November 2026).** John approved all four stages and formally closed the milestone on 30 November 2026 at 12:19. Stage 1 (the rating rules, shots, shots on target, assists and their records): `RATINGS-STAGE-1.md`. Stage 2 (match reports, player form and season statistics screens, with the extra-time goals correction and the failed-save safeguard): `RATINGS-STAGE-2.md`. Stage 3 (the free agents' counters correction, and the scouting rules and their balance): `RATINGS-STAGE-3.md`. Stage 4 (the scout report screen, the grades of his Option B, the last five results): `RATINGS-STAGE-4.md`, which has his closing decisions at its head and identifies the final approved checkpoint. Approved, not released: nothing is merged to `main`, deployed or tagged.
+
 > **John's decisions on this proposal (28 November 2026, 17:16). Approved, in four stages, with one change to what was recommended.**
 >
 > 1. **Ratings: approved as a record of the existing simulation, not a new mechanic.** "I don't want to disturb the match engine, tactics balance or training systems we've already approved." They must be "informative and not simply a reflection of the player's existing skill, or whether his team won", and "honest about what the underlying data can support".

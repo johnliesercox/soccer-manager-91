@@ -6,6 +6,24 @@
 
 Your nine decisions of this morning are recorded at the head of `RATINGS-STAGE-3.md`.
 
+> **John's decisions on this report (30 November 2026, 12:19). Stage 4 is approved, and Milestone 3 is formally closed.** "I think we've achieved what we set out to do with this milestone: meaningful player ratings, more detailed match reports and a useful opposition scouting system, without unnecessarily complicating the management experience."
+>
+> 1. **The scouting screens: approved as implemented.** "The one-page presentation works well, and I like how the information increases according to the scout's grade." Reached from the next fixture on Home: "the right approach". No further layout changes.
+> 2. **The last five results stay with an Average scout.** "Although these are public results, I think it's reasonable that employing a better scout provides a conveniently compiled picture of the opposition's recent form." It also keeps the progression between grades. No change.
+> 3. **European scouting: approved as implemented,** with no forecast of mentality or tactical approach. "I would rather have an honest report than an inaccurate prediction." The strength comparisons and general playing style are sufficient.
+> 4. **The six presentation alternatives of section 8: none required.** In particular no second way in from the Squad screen. "I'd rather keep the interface simple and avoid unnecessary duplication."
+> 5. **Milestone 3 is complete,** with Stages 1, 2, 3 and 4 approved. The final approved build and its commit to be clearly identified and preserved as an unambiguous checkpoint before the next phase. "Please don't reopen the approved mechanics or screens unless we identify a genuine defect."
+> 6. **The next phase is the matchday experience,** and it is not to be started. He will provide a brief; his current thinking came with this message as a Word document. He wants to review the proposed scope, technical dependencies and development stages first, and to keep the same approach: small, independently testable stages, playable previews, clear checkpoints and explicit approval before proceeding.
+> 7. **Production remains unchanged.** Live 1.7.0 untouched; `main` unchanged; the 1.8.0 candidate frozen at `6baa8d0`; the training milestone at `37e642f`; Milestone 3 preserved at its final approved checkpoint on `milestone-3-ratings`; no merges into `main`, public deployments or release tags without his explicit approval. "Please treat this as approval to close and document Milestone 3, not approval to release it."
+>
+> **The final approved checkpoint of Milestone 3.**
+> 
+> * **Branch:** `milestone-3-ratings`. It stays where it is. The next phase gets a branch of its own, made from it.
+> * **The build John approved:** label `1.8.0-scouting2`, as built at commit `5a20711` (the one he reviewed on his Galaxy on 30 November 2026). `index.html` has md5 `9ab7d369ffeef5a339963abfeceb59f7`, `engine.js` `cff65a7554ed60b6972577fdbe4e17b1`, `ui.html` `0a79042c3723da0decd8d333b948fa81`.
+> * **The closing commit:** the tip of the branch, which carries this note. It changes documents only: every game file, test and tool is byte for byte what it was at `5a20711`.
+> * **Not to be reopened** unless a genuine defect is found: the approved mechanics (ratings, shots, assists, the two corrections, the scouting rules and grades) and the approved screens (match reports, season statistics, the scout report).
+> * **Approved, not released.** Closing the milestone is not approval to release it. Nothing is merged to `main`, deployed or tagged.
+
 ## The outcome
 
 **The scout report is built, playable and tested.** On the Home screen, under the next fixture, there is a **Scout report** button. It opens one page about the club you play next. There is nothing to do each week: the report is always there, and the scout you employ decides how much is in it.
