@@ -18,7 +18,7 @@
 //   7. The last five results are genuine: they are the club's own completed matches, with the competition of each; they begin again
 //      each season; and a game saved before they were kept is given none that it did not play.
 //   8. A European opponent is reported too, against the manager's European eleven, and the report forecasts nothing about a tie that
-//      is played after the week's league or cup match (a forecast made beforehand would be wrong about one tie in eleven).
+//      is played after the week's league or cup match (a forecast of mentality made beforehand was wrong in 20 of 232 ties measured).
 // The grades are John's "Option B" of 30 November 2026: the line-by-line comparison comes with a Good scout.
 // What following a report is WORTH is measured by tools/scouting-balance.js.
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };

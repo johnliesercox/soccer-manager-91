@@ -1,0 +1,64 @@
+Opposition scouting: what a report is worth. 240 games of 2 seasons, the manager in 4-4-2. Engine.CFG.SCOUTING = {"on":true,"LINE":0.04,"WHOLE":0.03,"FORM_MIN":3,"FORM_N":3,"KEEP":5,"GRADE":{"results":1,"missing":1,"whole":1,"lines":2,"style":2,"plan":3,"form":3}}
+14400 league matches against computer clubs in 480 club-seasons; each worked out exactly for all 81 plans. The manager chooses among 54 of them (no high press: its cost in legs falls on later matches).
+
+1. What following each grade of report is worth (480 club-seasons; points over a 30-match league season)
+   the manager                                                    points   over the one best plan         over what he can do with no scout
+   all-Balanced all season                                          42.3   -0.64 (give or take 0.06)   
+   the one best plan for every club, set once and left              43.0   +0.00 (give or take 0.00)   
+   the best plan for a side of his standing, set once               43.4   +0.46 (give or take 0.05)   
+   the same, a plan for home and a plan for away (no scout)         43.8   +0.80 (give or take 0.06)   
+   following a Useless scout's report                               44.0   +1.00 (give or take 0.05)      +0.20 (give or take 0.02)
+   following an Average scout's report                              44.4   +1.39 (give or take 0.05)      +0.59 (give or take 0.02)
+   following a Good scout's report                                  44.5   +1.51 (give or take 0.05)      +0.71 (give or take 0.03)
+   following an Excellent scout's report                            44.5   +1.51 (give or take 0.05)      +0.71 (give or take 0.03)
+   the ceiling: the best plan for each match, everything known      44.7   +1.75 (give or take 0.05)      +0.95 (give or take 0.03)
+
+   each step up: a Useless scout's report over no scout at all +0.20; Average over Useless +0.39; Good over Average +0.12; Excellent over Good -0.00; the ceiling over Excellent +0.24
+
+2. By the standing of the manager's club in its division
+   top     (151 club-seasons): with no scout 52.3 points | over that: Useless +0.02 | Average +0.33 | Good +0.43 | Excellent +0.42 (give or take 0.03) | ceiling +0.65
+   middle  (170 club-seasons): with no scout 43.5 points | over that: Useless +0.47 | Average +0.95 | Good +1.10 | Excellent +1.10 (give or take 0.05) | ceiling +1.37
+   bottom  (159 club-seasons): with no scout 36.0 points | over that: Useless +0.09 | Average +0.45 | Good +0.56 | Excellent +0.56 (give or take 0.03) | ceiling +0.79
+
+3. By division
+   Division 1 (124 club-seasons): with no scout 42.9 points | over that: Useless +0.24 | Average +0.45 | Good +0.58 | Excellent +0.58 (give or take 0.04)
+   Division 2 (125 club-seasons): with no scout 44.6 points | over that: Useless +0.10 | Average +0.54 | Good +0.62 | Excellent +0.62 (give or take 0.04)
+   Division 3 (111 club-seasons): with no scout 43.3 points | over that: Useless +0.16 | Average +0.63 | Good +0.75 | Excellent +0.75 (give or take 0.06)
+   Division 4 (120 club-seasons): with no scout 44.2 points | over that: Useless +0.31 | Average +0.74 | Good +0.90 | Excellent +0.89 (give or take 0.07)
+
+4. What a manager following the reports actually does
+   the one best plan for every club, set once and left             1 different reports |  1 different plans used | most used: Attacking / Short / Normal / Work it in (100% of matches) | differs from the plan he would use with no scout in 84%
+   the best plan for a side of his standing, set once              3 different reports |  5 different plans used | most used: Attacking / Short / Normal / Work it in (35% of matches) | differs from the plan he would use with no scout in 77%
+   the same, a plan for home and a plan for away (no scout)        6 different reports |  5 different plans used | most used: Attacking / Short / Normal / On sight (33% of matches) | differs from the plan he would use with no scout in 0%
+   following a Useless scout's report                             42 different reports | 12 different plans used | most used: Attacking / Short / Normal / On sight (20% of matches) | differs from the plan he would use with no scout in 47%
+   following an Average scout's report                           126 different reports | 10 different plans used | most used: Defensive / Direct / Low press / Work it in (22% of matches) | differs from the plan he would use with no scout in 47%
+   following a Good scout's report                              2730 different reports | 20 different plans used | most used: Attacking / Short / Normal / On sight (22% of matches) | differs from the plan he would use with no scout in 53%
+   following an Excellent scout's report                        3237 different reports | 19 different plans used | most used: Attacking / Short / Normal / On sight (22% of matches) | differs from the plan he would use with no scout in 53%
+   with everything known, the best plan for a match is one of 25 different plans; the commonest (Attacking / Short / Normal / Work it in) is best in 20% of matches
+   in one match the best plan is worth 0.16 points more than the worst, and 0.038 more than the tenth best: many plans are nearly as good as the best
+
+5. For scale
+   a season's luck: the points a club really takes in 30 matches vary by about 7 either way around what its play is worth (a match is worth 3, 1 or 0, which spreads 30 of them by about 7)
+   one more point of skill on every player is worth about 1.35 points a season (tools/reference/tactics-balance-1.8.0.txt, section 7)
+   a scout's wage a week, by grade (Useless, Average, Good, Excellent): Division 1 £240, £750, £1800, £3600 | Division 2 £160, £500, £1200, £2400 | Division 3 £112, £350, £840, £1680 | Division 4 £80, £250, £600, £1200
+
+6. Against the limits
+ok   S1  a better scout is never worth less than a worse one: +0.20, +0.59, +0.71, +0.71 over what a manager can do with no scout
+ok   S2  there is an advantage in using the scouting system: over what a manager can do with no scout, an Average scout's reports are worth +0.59 points a season (give or take 0.02), a Good scout's +0.71 and an Excellent scout's +0.71
+ok   S3  it is not decisive: the best report is worth +0.71 points a season over what a manager can do with no scout (limit 1.5, about one point of skill on every player), where a season's luck is about 7 either way
+ok   S4  no one step up is disproportionate: the largest is +0.39 points a season (limit 1.0)
+ok   S5  nor for any kind of club: top +0.42, middle +1.10, bottom +0.56 over what each can do with no scout (limit 2.0 each)
+
+7. Whole seasons really played, the manager following each grade's reports week by week (240 seasons a policy from the same starts, at clubs of every division and standing; legs and all)
+   the manager                                                   by what his play was worth, and over no scout           by the points he took, and over no scout
+   all-Balanced all season                                       42.51   -1.51 (give or take 0.10)                       42.28   -2.23 (give or take 0.54)
+   the one best plan for every club, set once and left           43.28   -0.75 (give or take 0.10)                       42.85   -1.66 (give or take 0.50)
+   the best plan for a side of his standing, set once            43.74   -0.29 (give or take 0.07)                       43.53   -0.97 (give or take 0.51)
+   the same, a plan for home and a plan for away (no scout)      44.03                                                   44.51
+   following a Useless scout's report                            44.25   +0.23 (give or take 0.08)                       44.99   +0.48 (give or take 0.49)
+   following an Average scout's report                           44.66   +0.63 (give or take 0.08)                       45.01   +0.50 (give or take 0.53)
+   following a Good scout's report                               44.79   +0.76 (give or take 0.08)                       44.32   -0.19 (give or take 0.56)
+   following an Excellent scout's report                         44.83   +0.80 (give or take 0.08)                       44.57   +0.06 (give or take 0.57)
+ok   S6  played through, legs and all, following the reports is still worth having: Useless +0.23, Average +0.63, Good +0.76, Excellent +0.80 over what he can do with no scout, by what the play was worth
+
+every line inside its limit
