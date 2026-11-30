@@ -34,14 +34,28 @@ if (process.argv[2] === '--compare'){
   const grown = new Set((process.argv[7] || '').split(',').filter(Boolean)); let asGrown = 0;
   const redrawn = new Set((process.argv[9] || '').split(',').filter(Boolean)); let asRedrawn = 0;   // stops whose screen was laid out afresh on purpose (the full-time screen, the week summary and the match report, 29 November 2026): not compared here, and counted. Their own suite holds every figure on them to the engine's record, and the layout and keyboard audits walk them
   const fresh = new Set((process.argv[8] || '').split(',').filter(Boolean)); let asFresh = 0;   // stops that are a screen only the second build has (on the first the step does nothing and the stop shows whatever was there): not compared here, and counted, so that none goes unnoticed. Those screens are tested by their own suite and by the layout and keyboard audits   // stops where the second build's wording was changed on purpose (a line added to What's new): they must still offer the same controls
+  // Milestone 4, stage A1 (30 November 2026): two more kinds of change made on purpose, given in a small file (the tenth argument) so
+  // that each is named and bounded and nothing else slips through with it:
+  //   dropped   { stops, words, control }: these stops may LOSE words, but only words from the list, and controls, but only ones whose
+  //             description contains `control`; they may add nothing. (The feedback button and the sentences that pointed to it.)
+  //   reworded  [stops]: the wording was changed on purpose (football terms, the technical notes moved to How to play). The words
+  //             are not compared here, their own suites hold them; the CONTROLS must be exactly the same.
+  //   defaults  [stops]: the journey used to arrive at these with a tab, a division or a panel left as an earlier step had set it;
+  //             the menu now opens on its default, so the stop shows that menu's default view instead. Not compared, and counted.
+  //   skips     [steps]: journey steps that only one of the two builds has anything to do at (a way back out of a place the other
+  //             build is no longer in).
+  const SPEC = process.argv[10]? JSON.parse(fs.readFileSync(process.argv[10], 'utf8')) : {}; const dropped = SPEC.dropped || { stops: [], words: [], control: '' }, dropStops = new Set(dropped.stops), dropWords = new Set(dropped.words), reworded = new Set(SPEC.reworded || []), skipsOk = new Set(SPEC.skips || []), defaults = new Set(SPEC.defaults || []); let asDropped = 0, asReworded = 0, asDefault = 0;
   const bag = t => { const m = {}; for (let w of t.split(' ')){ w = w.replace(/^[.,;:]+|[.,;:]+$/g, ''); if (w) m[w] = (m[w] || 0) + 1; } return m; };   // a full stop or comma that now sits outside a bold figure is not a change of wording
   for (const v of Object.keys(A.views)){ const a = A.views[v], b = B.views[v]; const was = bad; if (!b){ console.log('FAIL', v, 'is missing from the second record'); bad++; continue; }
     for (const stop of Object.keys(a.stops)){ const x = a.stops[stop], y = b.stops[stop]; stops++; if (!y){ console.log('FAIL', v, stop, 'missing'); bad++; continue; }
+      if (defaults.has(stop)){ asDefault++; console.log('default', v, stop + ': the menu now opens on its default here; not compared'); continue; }
       if (redrawn.has(stop)){ asRedrawn++; console.log('redrawn', v, stop + ': laid out afresh on purpose; not compared here'); continue; }
       if (fresh.has(stop)){ asFresh++; console.log('new screen', v, stop + ': only the second build has it; not compared'); continue; }
       const wa = bag(x.words), wb = bag(y.words); const lost = [], added = [];
       for (const w of Object.keys(wa)) if ((wb[w] || 0) < wa[w]) lost.push(w); for (const w of Object.keys(wb)) if ((wa[w] || 0) < wb[w] && !allow.has(w)) added.push(w);
       const ca = x.controls.slice().sort(), cb = y.controls.slice().sort(); const gone = ca.filter(c => cb.indexOf(c) < 0), come = cb.filter(c => ca.indexOf(c) < 0);
+      if (dropStops.has(stop) && !added.length && !come.length && lost.every(w => dropWords.has(w)) && gone.every(c => dropped.control && c.indexOf(dropped.control) >= 0) && (lost.length || gone.length)){ asDropped++; console.log('as meant', v, stop + ': ' + lost.length + ' words and ' + gone.length + ' controls removed on purpose, nothing else changed'); continue; }
+      if (reworded.has(stop) && (lost.length || added.length) && !gone.length && !come.length && ca.length === cb.length){ asReworded++; console.log('as meant', v, stop + ': reworded on purpose (' + lost.length + ' words out, ' + added.length + ' in); the same controls'); continue; }
       if (meant.has(stop) && !lost.length && !gone.length && !come.length && ca.length === cb.length){ if (added.length){ asMeant++; console.log('as meant', v, stop + ': ' + added.length + ' words added, none lost, the same controls'); } continue; }
       // a stop that was added to on purpose (milestone 3, stage 2: reports and statistics): it may say more and offer more, but nothing it said or offered before may be lost
       if (grown.has(stop) && !lost.length && !gone.length){ if (added.length || come.length){ asGrown++; console.log('as meant', v, stop + ': ' + added.length + ' words and ' + come.length + ' controls added, none lost'); } continue; }
@@ -55,10 +69,10 @@ if (process.argv[2] === '--compare'){
     const bare = (x, j) => x.bare && x.bare[j]? x.bare[j] : x.state[j]; let recordsOnly = 0;
     for (const j of Object.keys(a.state)){ if (a.state[j] !== b.state[j]){ if (bare(a, j) === bare(b, j)) recordsOnly++; else { bad++; console.log('FAIL', v, j, 'the saved game after the journey differs:', a.state[j], b.state[j], '| without the match records:', bare(a, j), bare(b, j)); } } }
     if (recordsOnly) console.log('ok  ', v + ':', recordsOnly, 'saved game' + (recordsOnly > 1? 's differ' : ' differs'), 'only by the match records; without them the two are the same (' + Object.keys(a.state).map(j => j + ' ' + bare(b, j)).join(', ') + ')');
-    if (JSON.stringify(a.skipped) !== JSON.stringify(b.skipped)){ bad++; console.log('FAIL', v, 'the two runs skipped different steps:', JSON.stringify(a.skipped), JSON.stringify(b.skipped)); }
+    if (JSON.stringify(a.skipped.filter(x => !skipsOk.has(x.replace(/ \(.*\)$/, '')))) !== JSON.stringify(b.skipped.filter(x => !skipsOk.has(x.replace(/ \(.*\)$/, ''))))){ bad++; console.log('FAIL', v, 'the two runs skipped different steps:', JSON.stringify(a.skipped), JSON.stringify(b.skipped)); }
     if (bad === was) console.log('ok  ', v + ':', Object.keys(a.stops).length, 'stops say the same and offer the same controls' + (recordsOnly? '' : '; the saved games after the journeys are the same (' + Object.keys(a.state).map(j => j + ' ' + a.state[j]).join(', ') + ')'));
   }
-  console.log(bad? bad + ' differences' : 'no differences in ' + stops + ' stops' + (asMeant? ', apart from the ' + asMeant + ' changed on purpose' : '') + (asGrown? ', apart from the ' + asGrown + ' added to on purpose (nothing lost at any of them)' : '') + (asFresh? ', and ' + asFresh + ' new screens not compared' : '') + (asRedrawn? ', and ' + asRedrawn + ' screens laid out afresh on purpose and not compared' : '')); process.exit(bad? 1 : 0);
+  console.log(bad? bad + ' differences' : 'no differences in ' + stops + ' stops' + (asMeant? ', apart from the ' + asMeant + ' changed on purpose' : '') + (asGrown? ', apart from the ' + asGrown + ' added to on purpose (nothing lost at any of them)' : '') + (asDropped? ', apart from the ' + asDropped + ' that lost only what was removed on purpose' : '') + (asReworded? ', apart from the ' + asReworded + ' reworded on purpose (the same controls at each)' : '') + (asDefault? ', and ' + asDefault + ' where a menu now opens on its default (not compared)' : '') + (asFresh? ', and ' + asFresh + ' new screens not compared' : '') + (asRedrawn? ', and ' + asRedrawn + ' screens laid out afresh on purpose and not compared' : '')); process.exit(bad? 1 : 0);
 }
 const { chromium } = require('playwright'); const http = require('http');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -132,7 +146,7 @@ const JOURNEYS = {
     ['fill:#pname=Parity Player', null], ['a:renameplayer', 'player-renamed'], ['a:toggle', 'player-toggled'], ['a:toggle', null], ['act', null],
     ['nav:transfers', 'market-for-sale'], ['a:ttab[data-t="free"]', 'market-free'], ['a:ttab[data-t="offers"]', 'market-offers'], ['a:ttab[data-t="scout"]', 'market-scout'],
     ['a:brief[data-k="pos"]:nth', 'market-scout-brief'], ['a:scoutgo', 'market-scout-report'], ['a:scoutdiv[data-d="3"]', 'market-scout-div3'], ['a:scoutclub', 'market-scout-club'],
-    ['row', 'player-other'], ['a:setamt', null], ['a:bid', 'player-bid'], ['nav:transfers', null], ['a:scoutback', null], ['a:scoutdiv[data-d="0"]', 'market-scout-europe'], ['a:ttab[data-t="list"]', null],
+    ['row', 'player-other'], ['a:setamt', null], ['a:bid', 'player-bid'], ['nav:transfers', null], ['a:ttab[data-t="scout"]', null], ['a:scoutback', null], ['a:scoutdiv[data-d="0"]', 'market-scout-europe'],   // (the Scout tab is asked for by name: since Milestone 4, stage A1, the Market opens on For sale; a build that remembered the tab is already there, and one that did not has no club to come back out of) ['a:ttab[data-t="list"]', null],
     ['row', 'player-for-sale'], ['act', null], ['a:buy', 'market-after-buy'],
     ['nav:table', 'table'], ['a:tdiv[data-d="1"]', 'table-div1'], ['a:records', 'records'], ['act', null], ['a:hof', null], ['wait:700', 'hof-in-game'], ['act', null],
     ['nav:club', 'club-money'], ['a:loan', 'club-money-loan'], ['a:repay', 'club-money-repaid'],

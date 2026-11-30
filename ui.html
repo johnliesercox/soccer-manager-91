@@ -92,6 +92,7 @@ table.figs3{table-layout:fixed}table.figs3 td.n,table.figs3 th.n{text-align:cent
 .cmp3{display:inline-flex;gap:3px;vertical-align:middle;margin-right:8px}
 .cmp3 i{width:10px;height:7px;background:var(--deep)}.cmp3 i.on{background:var(--white)}.cmp3[data-v="1"] i.on{background:var(--orange)}
 .sct-b{display:inline-block;width:auto;margin:2px 0 6px}
+.ratedin{font-size:12px}
 .xig-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:12px;color:var(--orange);margin:0 0 6px}
 .xig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
 .xi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;min-height:44px;padding:5px 6px;margin:0;background:var(--deep);color:inherit;border:0;font:inherit;font-size:13px;text-align:left;line-height:1.2;cursor:pointer}
@@ -334,6 +335,7 @@ body.pd .xi small{color:var(--mut);opacity:1}
 body.pd .xi.potm{box-shadow:none;border-color:var(--amber)}body.pd .xi.none{background:none;border:0}
 body.pd .xi:focus-visible{outline:2px solid var(--amber);outline-offset:2px;position:relative;z-index:1}
 body.pd p.recnote{margin:8px 2px 0!important}
+body.pd .ratedin{font-size:12px;color:var(--mut)}
 body.pd .savewarn{background:var(--amber);color:var(--ink);border-radius:10px;font-size:14px;font-weight:600;margin:0 0 12px!important;padding:10px 12px}
 body.pd .savewarn .sw-b .b{min-height:44px;background:var(--ink);color:#fff;border-color:var(--ink)}
 body.pd .b:disabled{opacity:.45}
@@ -1034,7 +1036,7 @@ const SCREENS = {
       <p>You've been handed a Division 4 club and a modest bank balance. Get promoted, win cups, get to Europe, don't go bust. Each week you pick a team, do your business, then play the match.</p>
       <h2>The week</h2><p>Home shows this week's fixture, the board's mood and the news. Squad is where you pick the XI, set a formation and choose how hard to train. Play the match from Home. On cup weeks you might have no game, which is a good week for hard training.</p>${tacticsOn()? `
       <h2>The match plan</h2><p>Under the formation on the Squad screen is the match plan: mentality, passing, pressing and shooting, three settings each. Every setting has something for it and something against it, and the card says what. The default plan is the side as it has always played, and you can leave it there for good. The plan is used in every match until you change it.</p>
-      <p>Other managers have plans too. The fixture on Home says what a club is known for, which is one thing about it and not its whole plan. A side with more men in midfield than yours will try to keep the ball; one with fewer will go long. After a match you see each side's possession and what its chances were worth. Those are estimates from the match simulation, not counted from individual passes and shots.</p>` : ''}
+      <p>Other managers have plans too. The fixture on Home says what a club is known for, which is one thing about it and not its whole plan. A side with more men in midfield than yours will try to keep the ball; one with fewer will go long. After a match you see each side's possession and its expected goals (xG): how many goals its chances were worth. Those are estimates from the match simulation, not counted from individual passes and shots.</p>` : ''}
       <h2>Money</h2><p>Gates, sponsorship and television money in; wages, staff and ground upkeep out. Summer wages land in one lump at the season review. The overdraft limit is half your turnover; eight weeks past it and the bank has you sacked. Loans are separate and cheaper than the overdraft. Cash in the bank earns interest.</p>
       <h2>Pre-season</h2><p>Each season starts with a sponsor to choose (safe money, per-win money, or a bigger cheque with a relegation clause) and a season ticket price. Cheap season tickets bring cash now but most of those fans would have paid on the gate anyway.</p>
       <h2>Players</h2><p>Skill is what he is now; the ▲ is how far he could go, and you only see that with a scout. Players improve in training up to the age of 27 (faster with a better coach), then decline. Fitness under 70 doubles the injury risk.</p>${trainingOn()? `
