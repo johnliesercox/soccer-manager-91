@@ -12,6 +12,10 @@
 //   node tools/scene-reference.js --check tools/reference/scene-1.8.0.json --exact --m3    the same with the three script cures of
 //                                                                                         Milestone 4 Stage A2 switched off (MD.STYLE.cures):
 //                                                                                         the old reference is still reproduced exactly
+//   node tools/scene-reference.js --check tools/reference/scene-1.8.0.json --exact --changed tools/reference/scene-changes-stage-a2.json
+//                                                                                         with the cures on: the matches that file names (each
+//                                                                                         with its reason) must differ from the old reference and
+//                                                                                         every other match must be identical to it
 //   node tools/scene-reference.js --check tools/reference/scene-stage-a2.json --exact     the pictures as Stage A2 draws them, cures on
 //                                                                                         (recorded at Stage A2; see MATCHDAY-STAGE-A2.md for
 //                                                                                         which matches the cures redraw and why)
@@ -28,7 +32,8 @@ const path = require('path'), fs = require('fs'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..'); const E = require(path.join(ROOT, 'engine.js')); globalThis.Engine = E;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene']) require(path.join(ROOT, 'src', 'matchday', f + '.js'));
 const MD = globalThis.Matchday; const plan = (m, p, r, s) => ({ m, p, r, s });
-const mode = process.argv[2], file = process.argv[3], STAGE_A = process.argv.includes('--stage-a'), EXACT = process.argv.includes('--exact'), M3 = process.argv.includes('--m3'); if (STAGE_A && MD.STYLE) MD.STYLE.shape = false; if (M3 && MD.STYLE) MD.STYLE.cures = false; if ((mode !== '--write' && mode !== '--check') || !file){ console.error('usage: scene-reference.js --write|--check file.json'); process.exit(2); }
+const mode = process.argv[2], file = process.argv[3], STAGE_A = process.argv.includes('--stage-a'), EXACT = process.argv.includes('--exact'), M3 = process.argv.includes('--m3'); if (STAGE_A && MD.STYLE) MD.STYLE.shape = false; if (M3 && MD.STYLE) MD.STYLE.cures = false; { const i = process.argv.indexOf('--cures'); if (i > 0 && MD.STYLE) MD.STYLE.cures = process.argv[i + 1]; }   // --cures A|B|C: one cure alone, to see which of them redraws a match
+const CHANGED = (() => { const i = process.argv.indexOf('--changed'); return i > 0? JSON.parse(fs.readFileSync(process.argv[i + 1], 'utf8')).matches : null; })();   // the matches a stage has said it redraws, each with its reason: those must differ from the reference, and every other match must not if ((mode !== '--write' && mode !== '--check') || !file){ console.error('usage: scene-reference.js --write|--check file.json'); process.exit(2); }
 const sha = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 24);
 const SETS = [
   { name: 'normal', force: { home: plan(0, 1, 0, 1), away: plan(0, -1, 0, -1) }, seed: 5101, n: 12 },
@@ -45,10 +50,12 @@ for (const S of SETS){ globalThis.__sm91StyleOverride = S.force; const st = E.ne
   out[S.name] = rows; }
 globalThis.__sm91StyleOverride = null;
 if (mode === '--write'){ fs.writeFileSync(file, JSON.stringify(out, null, 1)); console.log('recorded', Object.keys(out).map(k => k + ': ' + out[k].length + ' matches').join('; ')); process.exit(0); }
-const ref = JSON.parse(fs.readFileSync(file, 'utf8')); let bad = 0, n = 0;
+const ref = JSON.parse(fs.readFileSync(file, 'utf8')); let bad = 0, n = 0, redrawn = 0;
 for (const S of SETS){ const k = S.name, a = ref[k], b = out[k] || []; let same = 0, movedN = 0;
   for (let i = 0; i < a.length; i++){ n++; const tl = b[i] && a[i].match === b[i].match && a[i].timeline === b[i].timeline; const pos = tl && a[i].positions === b[i].positions; const moved = !!(S.moves && !STAGE_A && !EXACT && b[i] && (b[i].pressing[0] || b[i].pressing[1])); if (moved) movedN++;   // stage B moves the players where a side presses High or Low, and nowhere else
-    const ok = tl && (moved? !pos : pos);
-    if (ok) same++; else { bad++; console.log('  WRONG', k, a[i].match, !b[i]? 'missing' : !tl? 'the timeline differs' : moved? 'the players have not moved' : 'the positions differ'); } }
+    const listed = CHANGED && CHANGED.find(c => c.set === k && c.match === a[i].match);
+    const ok = listed? !!b[i] && a[i].match === b[i].match && !(tl && pos) : tl && (moved? !pos : pos); if (listed && ok) redrawn++;
+    if (ok) same++; else { bad++; console.log('  WRONG', k, a[i].match, !b[i]? 'missing' : listed? 'listed as redrawn by a stage, and it is the reference still' : !tl? 'the timeline differs' : moved? 'the players have not moved' : 'the positions differ'); } }
   console.log(`${same === a.length? 'ok  ' : 'FAIL'} ${k}: ${same} of ${a.length} matches as they should be: ${a.length - movedN} identical in the timeline and every position${movedN? ', ' + movedN + ' (a side pressing High or Low) with the same timeline and the players standing differently' : ''}`); }
-console.log(bad? `\n${bad} of ${n} matches are not as they should be against the reference` : `\nall ${n} matches are as they should be against the reference${STAGE_A? ' (stage B switched off)' : EXACT? ' (every event and every position)' : ''}${M3? ', with the Stage A2 cures switched off' : ''}`); process.exit(bad? 1 : 0);
+if (CHANGED && redrawn !== CHANGED.length){ bad++; console.log('  WRONG the list of redrawn matches names ' + CHANGED.length + ' and ' + redrawn + ' of them were found redrawn'); }
+console.log(bad? `\n${bad} of ${n} matches are not as they should be against the reference` : `\nall ${n} matches are as they should be against the reference${CHANGED? ': ' + redrawn + ' redrawn as the stage said, ' + (n - redrawn) + ' untouched' : ''}${STAGE_A? ' (stage B switched off)' : EXACT? ' (every event and every position)' : ''}${M3? ', with the Stage A2 cures switched off' : ''}`); process.exit(bad? 1 : 0);

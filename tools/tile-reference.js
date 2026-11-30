@@ -19,7 +19,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await ctx.route(u => !/^http:\/\/127\.0\.0\.1[:/]/.test(u.toString()), route => route.abort());
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
   const click = async (sel, ms = 150) => { await page.click(sel); await sleep(ms); }; const has = sel => page.$(sel).then(x => !!x);
-  await page.goto(URL); await sleep(600); await click('[data-a="setup"]', 200); const ins = await page.$$('.mgrname'); if (ins[0]) await ins[0].fill('Tiles'); await click('[data-a="start"]', 500);
+  // SM91_QUERY='?pictures=m3' paints the ground as the Milestone 3 checkpoint painted it (Milestone 4 Stage A2)
+  await page.goto(URL + (process.env.SM91_QUERY || '')); await sleep(600); await click('[data-a="setup"]', 200); const ins = await page.$$('.mgrname'); if (ins[0]) await ins[0].fill('Tiles'); await click('[data-a="start"]', 500);
   if (await has('[data-a="preseason"]')){ await click('[data-a="preseason"]'); await click('[data-a="sponsor"]'); await click('[data-a="tickets"][data-m="12"]'); await click('[data-a="home"]'); }
   await click('[data-a="play"]', 400); await click('[data-a="md-watch"]', 300);
   await page.waitForFunction(() => { const v = window.__sm91.S.md && window.__sm91.S.md.viewer; return v && v.playback && v.playback.state().playing && v.renderer && v.renderer.isReady && v.renderer.isReady(); }, null, { timeout: 60000 });

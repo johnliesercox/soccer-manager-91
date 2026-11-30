@@ -34,10 +34,11 @@
   // off; kept with the browser like the view and the sound (it is a way of watching, not part of a saved game).
   const NAMES_KEY = 'sm91.matchday.names';
   // ?pictures=m3 on the address (a test aid, not shown anywhere in the game) draws a match as the Milestone 3 checkpoint
-  // drew it: the three script cures off, the legs at their old single stride, no names. The regression tools use it to show
+  // drew it: the three script cures off, the legs at their old single stride, no names, the generated crowd not cut off at
+  // the end of a stand. The regression tools use it to show
   // that everything else in the pictures is exactly what it was.
   const asM3 = (() => { try { return new URLSearchParams(root.location.search||'').get('pictures')==='m3'; } catch(e){ return false; } })();
-  if (asM3){ if (MD.STYLE) MD.STYLE.cures = false; if (MD.iso && MD.iso.actors && MD.iso.actors.GAIT) MD.iso.actors.GAIT.fixed = true; }
+  if (asM3){ if (MD.STYLE) MD.STYLE.cures = false; if (MD.iso && MD.iso.actors && MD.iso.actors.GAIT) MD.iso.actors.GAIT.fixed = true; if (MD.iso && MD.iso.stadium && MD.iso.stadium.cropEnds) MD.iso.stadium.cropEnds(false); }
   const namesOn = () => { if (asM3) return false; try { return root.localStorage.getItem(NAMES_KEY)!=='off'; } catch(e){ return true; } };
   const setNames = on => { try { root.localStorage.setItem(NAMES_KEY, on? 'on' : 'off'); } catch(e){} };
   MD.names = { get on(){ return namesOn(); }, set: setNames };

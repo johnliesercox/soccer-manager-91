@@ -89,7 +89,9 @@ def left(a):
     meta['box']['xa'] = min(meta['box']['xa'], -14.0); meta['box']['zTop'] = max(meta['box']['zTop'], 9.6)          # room for the back wall and the heads of the top row
     json.dump(meta, open(os.path.join(tmp, 'piece-left-24.json'), 'w')); Image.fromarray((sil*255).astype(np.uint8), 'L').save(os.path.join(tmp, 'piece-left-24-mask.png'))
     comp_im = Image.fromarray(np.where(sil[..., None], comp, np.array(BG, dtype=np.uint8)).astype(np.uint8)); path = os.path.join(tmp, 'left-crowd.png'); comp_im.save(path)
-    iso_paint.piece(tmp, 'left', [path], outdir, [int(x) for x in a.sprs.split(',')], None, 'png'); shutil.rmtree(tmp)
+    sprs = [int(x) for x in a.sprs.split(',')]; iso_paint.piece(tmp, 'left', [path], outdir, sprs, None, 'png'); shutil.rmtree(tmp)
+    for spr in sprs:      # whole: the texture is the stand complete, people and back wall, so the game draws no generated people under it
+        j = os.path.join(outdir, f'piece-left-{spr}.json'); meta = json.load(open(j)); meta['whole'] = True; json.dump(meta, open(j, 'w'))
 
 def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest='cmd', required=True)

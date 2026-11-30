@@ -29,6 +29,7 @@ const INIT = seed => { let a = seed >>> 0; Math.random = () => { a |= 0; a = a +
     await page.evaluate(() => { const v = window.__sm91.S.md.viewer; if (v.playback.state().playing) v.playback.pause(); }); await sleep(500);
     const res = await page.evaluate(async () => {
       const v = window.__sm91.S.md.viewer, MD = window.Matchday; const wait = ms => new Promise(r => setTimeout(r, ms)); const frames = {};
+      const NAMES = /[?&]pictures=m3\b/.test(location.search)? false : undefined;   // Milestone 4 Stage A2: drawn as Milestone 3 drew it, no name stands over the man on the ball; otherwise the names are part of the picture, as in the game
       const hash = d => { let h = 0x811c9dc5; for (let i = 0; i < d.length; i++){ h ^= d[i]; h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16); };
       const goals = v.pres.events.filter(e => e.type === MD.EVENT.GOAL).map(e => e.matchSecond); const segs = v.playback.timeMap().segs.filter(g => !g.ff);
       const times = new Set([0, 1.5, 4]); for (const g of goals) for (const d of [-3, -0.5, 0.3, 1.0, 1.6, 2.6, 4]) times.add(+(g + d).toFixed(2)); segs.forEach((g, i) => { if (i % 3 === 0){ times.add(+g.a.toFixed(2)); times.add(+((g.a + g.b)/2).toFixed(2)); } });
@@ -36,7 +37,7 @@ const INIT = seed => { let a = seed >>> 0; Math.random = () => { a |= 0; a = a +
         // each moment is drawn as the first frame after a cut to it, and again a third of a second later when the fade
         // of the cut is over: the view's own drawing, with nothing depending on how fast this machine is
         for (const t of [...times].filter(t => t >= 0).sort((a, b) => a - b)){ const g = segs.find(x => t >= x.a && t <= x.b); const hud = g? { segment: { a: g.a, b: g.b } } : {}; const sc = v.scene.getSceneAt(t);
-          v.renderer.render(sc, Object.assign({ sinceCut: 0 }, hud)); await wait(340); v.renderer.render(sc, Object.assign({ sinceCut: 5 }, hud));
+          v.renderer.render(sc, Object.assign({ sinceCut: 0, names: NAMES }, hud)); await wait(340); v.renderer.render(sc, Object.assign({ sinceCut: 5, names: NAMES }, hud));
           const c = document.querySelector('#md-stage canvas'); frames[cam + '|' + t] = c.width + 'x' + c.height + ':' + hash(c.getContext('2d').getImageData(0, 0, c.width, c.height).data); } }
       return { frames, teams: v.pres.teams.home.name + ' v ' + v.pres.teams.away.name, goals: goals.length };
     });

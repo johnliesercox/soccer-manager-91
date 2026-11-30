@@ -1,0 +1,41 @@
+{
+ "stage": "Milestone 4, Stage A2 (30 November 2026)",
+ "references": [
+  "scene-1.8.0.json",
+  "scene-stage-a.json"
+ ],
+ "why": "The corner taker cure (cure C of src/matchday/timeline.js): a corner is taken by a man who can run to the flag in the time the picture gives him. In each match below the man the old script chose stood too far away, so the cure gives the same corner, in the same second, to a team-mate within reach; the pictures of that match differ from that corner on, with the same number of events. Cures A (a corner never taken) and B (a goal kick lost as it is placed) redraw none of the 36 reference matches. With the cures switched off (--m3) all 36 are the old reference exactly.",
+ "rule": "These matches must differ from the old references; every other match must be identical to them. A match added to or removed from this list needs its reason written here.",
+ "matches": [
+  {
+   "set": "normal",
+   "match": "s1-w1-52-62-league",
+   "why": "the corner to Gillingham at 36:13 (2173 s) is taken by player 1004 in place of player 1006, who could not have reached the flag"
+  },
+  {
+   "set": "normal",
+   "match": "s1-w2-16-25-league",
+   "why": "the corner to Oxford United at 54:00 (3240 s) is taken by player 411 in place of player 415, who could not have reached the flag"
+  },
+  {
+   "set": "default",
+   "match": "s1-w1-30-26-league",
+   "why": "the corner to Port Vale at 12:47 (767 s) is taken by player 489 in place of player 494, who could not have reached the flag"
+  },
+  {
+   "set": "default",
+   "match": "s1-w1-24-29-league",
+   "why": "the corner to Ipswich Town at 14:52 (892 s) is taken by player 475 in place of player 480, who could not have reached the flag"
+  },
+  {
+   "set": "pressing as the game plays",
+   "match": "s1-w1-25-21-league",
+   "why": "the corner to Oxford United at 28:15 (1695 s) is taken by player 408 in place of player 416, who could not have reached the flag"
+  },
+  {
+   "set": "pressing High against Low",
+   "match": "s1-w1-2-6-league",
+   "why": "the corner to Wimbledon at 22:21 (1341 s) is taken by player 108 in place of player 110, who could not have reached the flag"
+  }
+ ]
+}

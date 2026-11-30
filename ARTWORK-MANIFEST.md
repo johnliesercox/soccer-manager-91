@@ -1,0 +1,93 @@
+# Soccer Manager '91: artwork production manifest
+
+Opened 30 November 2026 at Milestone 4, Stage A2, at John's request (decision 13 of his roadmap decisions that day): "an artwork production manifest recording the AI models, workflows and applicable licences used". It is kept up to date by every stage that makes or changes art, and it is the list a licence review works from.
+
+**What this file is and is not.** It records how every picture in the game was made: the tool, the model files, the workflow, the settings, where the sources are, and the run that produced it. It records each model's licence **as its publisher states it, to the best of my knowledge, and not yet checked against the publisher's page**. The licence check itself is part of Stage R, as agreed. Nothing here is legal advice, and the column "Licence, as stated" must not be relied on for a commercial release until Stage R has confirmed it line by line.
+
+## 1. The rule every picture follows
+
+* **Original work only.** Every figure, stand, goal and crowd starts from geometry made for this game: the game's own skeleton and ground, drawn by the game's own code or modelled in Blender by script. No photograph, no third-party artwork, no asset pack and no reference image from anywhere else has been used as an input.
+* **No names in prompts.** The prompts name no club, player, competition, sponsor, brand, artist or game. The advertising boards were asked for "made-up abstract logos and unreadable lettering".
+* **One account.** Every Floyo run went through John's Personal Team. Inputs and outputs are in his Floyo files under `#inputs/soccer-manager/`.
+* **What ships is mostly not the model's raw output.** A painted footballer is converted to a template (each pixel becomes a material and a tone, `tools/iso_paint.py`) and the game colours it for each kit and player, so the shipped player sheets hold codes, not the painted colours. The stands and corners keep Blender's own pixels for all the architecture; the painting is let in only where the spectators are. The goals, dugout, end walls and floodlight pylons are Blender renders with no painting at all.
+
+## 2. The tools and models
+
+| # | Tool or model | File or version used | What it does here | Publisher | Licence, as stated (to be confirmed at Stage R) |
+|---|---|---|---|---|---|
+| T1 | The game's own art generator | `tools/iso-art.js` (this repository) | Draws the fallback footballers, keepers, crowd strips and grass by code; made the reference grids for the first painted set | this project | this project's own code |
+| T2 | Blender, as the `bpy` Python module | bpy 5.0 on Python 3.11 | Models and renders the figures, stands, corners, goals, dugout, end walls and pylons in the game's projection | Blender Foundation | GNU GPL v2 or later for the program. Pictures rendered with it are the author's own; the scripts are in this repository |
+| T3 | ComfyUI, hosted by Floyo | Floyo's hosted version at the time of each run | Runs the painting graphs | Comfy Org; Floyo (Think Diffusion, Inc.) | GPL v3 for ComfyUI; Floyo's terms of service for the platform |
+| M1 | Qwen Image 2512 | `qwen_image_2512_bf16.safetensors` | The painter for style E | Alibaba (Qwen) | Apache 2.0 |
+| M2 | Qwen Image VAE | `qwen_image_vae.safetensors` | Part of M1 | Alibaba (Qwen) | Apache 2.0 |
+| M3 | Qwen 2.5 VL 7B text encoder | `qwen_2.5_vl_7b.safetensors` | Reads the prompt for M1 | Alibaba (Qwen) | Apache 2.0 |
+| M4 | Qwen Image 2512 Lightning, 8 steps | `Qwen-Image-2512-Lightning-8steps-V1.0-bf16.safetensors` | Speed adapter for M1 | lightx2v | Apache 2.0 |
+| M5 | Qwen Image 2512 Fun ControlNet Union 2602 | `Qwen-Image-2512-Fun-Controlnet-Union-2602.safetensors` | Makes the painter follow the depth map | Alibaba PAI | Apache 2.0 |
+| M6 | Z-Image Turbo | `z_image_turbo_bf16.safetensors`, with `ae.safetensors` and `qwen_3_4b.safetensors` | The painter for the older style B. In the shipped game only the advertising boards still come from it | Alibaba (Tongyi) | Apache 2.0 |
+| M7 | Z-Image Turbo Fun ControlNet Union 2.1 | `Z-Image-Turbo-Fun-Controlnet-Union-2.1.safetensors` | Depth control for M6 | Alibaba PAI | Apache 2.0 |
+| M8 | Depth Anything V2, as Floyo's `DepthAnythingV2Preprocessor` node | the variant Floyo's node loads; **not recorded** | Estimated a depth map from the colour render of the advertising boards before M6 painted them | Depth Anything authors | **To check first at Stage R.** The small model is published under Apache 2.0 and the larger ones under a non-commercial licence; I do not know which one the node loads |
+
+Not used for anything in the game: the Flux and Nano Banana routes tried on the visual R&D day (`PHASE-3-VISUAL-RND.md`). The file `assets/matchday/isometric/rnd-styles-CDF.zip` holds three trial styles from that work (C, D and F: Qwen and Blender only); the build does not read it.
+
+**The point to look at first.** Row M8 is the only place I know of where a model with a possibly non-commercial licence touched something that ships: the advertising boards (`assets/matchday/isometric/B/piece-boards-*.png`), painted on 14 November 2026. If Stage R finds a problem there, the cure is small: one painting, repainted through the style E route from a Blender depth map, which needs no estimator.
+
+## 3. The workflows
+
+| Route | Graph | Control | Settings | Made by |
+|---|---|---|---|---|
+| **q** (figures, style E) | M1 + M2 + M3 + M4 + M5 | the Blender depth map, with no preprocessor | 8 steps, cfg 1, euler, simple; control strength 0.85; one megapixel; seed 19910502 (re-rolls 19910509) | `tools/visual-rnd/make_runs_rnd.py` `graph_q` |
+| **i** (stands and corners, style E) | the same models, image to image | the Blender colour render as the starting picture and its depth map as control | denoise 0.6; seed 19910502; then the painting is used only inside the crowd mask | `make_runs_rnd.py` `graph_qi`, `make_runs_pieces.py` |
+| **z** (style B, 13 and 14 November) | M6 + M7 (Floyo's public workflow `workflow_LWNCLV1BQKD9kghK`) | generated depth map for figures; M8's estimate for stadium pieces | per `tools/floyo/jobs-*.json` | `tools/floyo/make_runs.py` |
+| contact sheets | no model: pictures joined side by side | none | none | `tools/visual-rnd/sheet_runs.py` |
+
+Prompts are in the scripts named, word for word, so a run can be made again to the seed.
+
+## 4. What is in the game, and where it came from
+
+`build.py` puts style E into the game. E takes from style B any file it does not have itself (`assets/matchday/isometric/E/inherit`).
+
+| Art in the game | Files (three sizes each) | Made by | Sources | Run records |
+|---|---|---|---|---|
+| Footballers and referee, painted | `E/overrides-*.png`, `E/overrides-keepers-*.png` | T2 figure, route q, converted to template codes; hair repaired by `tools/hair_repair.py` (1.7.1) | `tools/visual-rnd/blender_figure.py`, `joints.json`, `stage1/frames.json` | `tools/visual-rnd/stage1/runs-stage1.json` |
+| The parry and getting-up pictures facing E and W (24 pictures a size) | cells within the two sheets above | T2 figure in a wider cell, route q, converted | `tools/visual-rnd/stage-a2/frames.json` | `tools/visual-rnd/stage-a2/runs-stage-a2.json` |
+| Footballers and keepers, the sheets under the painted cells | `E/players-*`, `E/patterns-*`, `B/keepers-*` | no model: T1, and for style E's own sheet the layout written by the converter | `tools/iso-art.js`, `tools/iso_paint.py` | none needed |
+| Main stand, near terrace, right end | `E/stand-*`, `E/piece-near-*`, `E/piece-right-*` | T2, route i, crowd only | `blender_pieces.py`, `stadium-geometry.json`, `refs-pieces/` | `tools/visual-rnd/stage2b/runs-stage2b.json` (option 1) |
+| Left end | `E/piece-left-*` | as above; cut again at Stage A2 from a second run of the same graph and inputs, so that its top rows and back wall are kept | as above, and `corner_paint.py left` | `stage2b/runs-stage2b.json`, then `stage-a2/runs-stage-a2.json` |
+| The four corners | `E/piece-cornerA..D-*` | T2 fans of terrace, route i, crowd only | `tools/visual-rnd/blender_corners.py`, `corner_paint.py` | `stage-a2/runs-stage-a2.json` |
+| End walls and floodlight pylons | `E/piece-endB-*`, `E/piece-endD-*`, `E/piece-pylonA-*`, `E/piece-pylonB-*` | T2 only, no model | `blender_corners.py` | none needed |
+| Goals and nets (18 pieces an end), dugout | `E/piece-goal*`, `E/piece-dugout-*` | T2 only, no model | `blender_pieces.py` | none needed |
+| Crowd strips and grass, fallback and pitch | `B/crowd-*`, `B/grass-*` | T1 only, no model | `tools/iso-art.js` | none needed |
+| Advertising boards | `B/piece-boards-*` | T1 reference, M8 depth estimate, route z | `tools/iso-piece-ref.js` | `tools/floyo/jobs-2026-11-14.json` |
+| Everything else on the match screen (pitch markings, scoreboard, tags, the ball, shadows, the marker and tactics views) | none: drawn by code | the game's own code | `src/matchday/` | none |
+| Every other screen (menus, icons, badges) | none: drawn by code and CSS | the game's own code | `ui.html` | none |
+
+Style B's own painted footballers and stands (`B/overrides-*`, `B/stand-*`, `B/piece-near|left|right|dugout-*`) are in the repository and are **not** in the game as built: style E has its own of each.
+
+## 5. Where the sources are kept
+
+* **Scripts, geometry, prompts, run records:** in this repository, under `tools/` and `tools/visual-rnd/`.
+* **The Blender reference renders** (what the painter was given) for the first production set: nine zip files, described in `ART-PIPELINE-ARCHIVES.md`. They can be rendered again from the scripts.
+* **Stage A2's reference renders** (the four corner fans, two end walls, two pylons, and the twelve wide figure grids): rendered by `blender_corners.py` and `blender_figure.py` from the files named above in about four minutes; the inputs as uploaded are in John's Floyo files at `#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs`.
+* **The raw paintings:** in John's Floyo files (outputs), named in each run record. They are not in the repository.
+
+## 6. Floyo usage, by stage
+
+| When | What | FloTime by the runs' clocks | Partner Nodes |
+|---|---|---|---|
+| 13 and 14 November 2026 | Style B: trial and four batches (route z) | not totalled at the time | none recorded |
+| Visual R&D day | Four routes compared on 13 grids | about 32 min | $0.31 (the Nano Banana runs; nothing from them ships) |
+| Option E, stages 0 to 2 | Look test, 124 figure grids, stands and corners, re-rolls, sheets | 35.7 min | none |
+| Option E, crowd pass | Second-generation crowd, two options; a goal test | 6.4 min | none |
+| **Milestone 4, Stage A2, 30 November 2026** | Left end again, four corner fans, twelve wide figure grids, three contact sheets, one probe | @@A2FLOTIME@@ | none |
+
+## 7. Stage A2 in detail
+
+@@A2DETAIL@@
+
+## 8. Open points for Stage R
+
+1. Confirm every line of the licence column in section 2 against its publisher's page, and record the date and the page.
+2. Find out which Depth Anything V2 model Floyo's preprocessor node loads (row M8), and decide whether the advertising boards should be repainted without it.
+3. Floyo's own terms for commercial use of outputs. John is best placed to answer this one.
+4. John's question about Qwen Image 2.1, carried from Stage A1.
+5. Anything a store asks about AI-made art. As I understand it Steam asks a developer to describe it when a game is submitted; that needs checking at the time, and this file is written so that the answer can be taken from it.

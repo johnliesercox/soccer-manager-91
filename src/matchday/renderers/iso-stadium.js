@@ -153,6 +153,9 @@
     PITCH.poly(ctx, cam, [[xa, yb + 0.2, h], [xb, yb + 0.2, h], [xb, yb + 0.2, h + roofT], [xa, yb + 0.2, h + roofT]], '#E3E8EE');   // roof lip
   }
 
+  // cropEnds(false) draws the generated crowd as it was before Milestone 4 Stage A2 (the last strip of a row running on past
+  // the end of its stand): the ?pictures=m3 test aid uses it to show that nothing else on the ground has moved
+  let cropEnds = true;
   function terrace(ctx, cam, rnd, axis, from, to, rows, jump, clip, colours){
     const m = DIM.runoff + STAND.gap; let drewCrowd = false;
     const rise = axis==='Y+'? STAND.nearRise : axis==='X+'? STAND.rightRise : STAND.rise;
@@ -177,6 +180,7 @@
     const fam = axis==='Y'? 'far' : axis==='Y+'? 'near' : axis==='X-'? 'left' : 'right';
     const AS = MD.isoAssets; const probe = AS && AS.crowdStrip(cam.P, fam, 0, false, rnd.seed, colours);
     if (probe){
+      const covered = (() => { const t = AS.pieceTexture && AS.pieceTexture(cam.P, fam); return !!(t && t.meta && t.meta.whole); })();   // Stage A2: meta.whole, written by tools/visual-rnd/corner_paint.py for a stand cut by its own outline
       // A tile takes only the strips that can reach it. The eight strips of this stand (four pictures, sitting and
       // risen) are looked up once and not once a place; a row is passed over when the box round its first and last
       // places, with the largest strip's size to spare (from the sheet's table, so no strip has to be made to know it),
@@ -194,8 +198,9 @@
           const variant = (r*3 + k) % 4; const standing = jump && ((r + k) % 3 !== 0);
           const strip = stripAt(variant, standing); const x = Math.round(p.sx) - strip.ox, y = Math.round(p.sy) - strip.oy;
           if (!inClip(clip, x, y, strip.width, strip.height)) continue;
+          if (covered){ drewCrowd = true; continue; }   // a painted stand that says it is whole stands over this one: its own people and back wall are all that is seen (the generated top row used to show over the wall)
           // the last strip of a row is cut off at the end of the stand: it used to run on past it, into the corner
-          if (along + probe.metres > to + 1e-9){
+          if (cropEnds && along + probe.metres > to + 1e-9){
             const e = Math.round(PR.project(...place(to, r, 0), cam).sx);
             if (axis==='Y' || axis==='Y+'){ const wv = Math.min(strip.width, e - x); if (wv > 0) ctx.drawImage(strip, 0, 0, wv, strip.height, x, y, wv, strip.height); }
             else { const cut = Math.max(0, e - x); if (cut < strip.width) ctx.drawImage(strip, cut, 0, strip.width - cut, strip.height, x + cut, y, strip.width - cut, strip.height); }
@@ -474,5 +479,5 @@
     }
   }
 
-  MD.iso.stadium = { drawGround, groundSteps, warmCrowd, drawGoal, netState, goalGeometry, drawDugout, dugoutBox, placedPiece, CORNER_T, CORNER_ROWS, CORNER_FIRST, TOWER, drawCrowdReaction, nearPylons, drawPylon, CORNERS, cornerPylonAt, CROWD_SIDES, WAVE, WAVE_ROWS, DUGOUT, STAND, COATS, BRIGHT };
+  MD.iso.stadium = { drawGround, groundSteps, warmCrowd, drawGoal, netState, goalGeometry, drawDugout, dugoutBox, placedPiece, CORNER_T, CORNER_ROWS, CORNER_FIRST, TOWER, drawCrowdReaction, nearPylons, drawPylon, CORNERS, cornerPylonAt, CROWD_SIDES, WAVE, WAVE_ROWS, DUGOUT, STAND, COATS, BRIGHT, cropEnds: v => { if (v!==undefined) cropEnds = !!v; return cropEnds; } };
 })(typeof window!=='undefined'? window : globalThis);
