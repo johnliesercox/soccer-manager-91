@@ -67,6 +67,7 @@
   // How far the ILLUSTRATIVE play leans toward each side's plan. Nothing here touches an official moment, and with
   // the default plan on both sides (or no plans on the record) none of it is used: the timeline is then built exactly
   // as before, number for number. Every figure is one step of the setting (-1, 0, +1) from the middle.
+  const cure = k => STYLE.cures===true || STYLE.cures===k;
   const STYLE = {
     on: true,
     PASS_BASE: [3.3, 2.15, 1.3],       // passes a spell wants start from this (Short, Mixed, Direct) plus 0 to 3 (never more than PASS_MAX, and never more
@@ -89,6 +90,9 @@
     PACE: [1.12, 1, 0.95],             // and both sides' spells this much longer or shorter for each side's passing style (the same for both, so it moves nobody's share): patient football has fewer, longer spells
     // ---- stage B: where the side WITHOUT the ball stands (read by behaviour.js; the timeline does not use these) ----
     shape: true,                       // false: the players stand as they did at stage A whatever the pressing
+    cures: true,                       // false: the play between the official moments is scripted as it was before Milestone 4 Stage A2 (the
+                                       // three cures below switched off), which is how the tests show that nothing else in the script has moved.
+                                       // 'A', 'B' or 'C' switches on that cure alone (the corner never taken, the goal kick, the corner taker)
     LINE: [-0.045, 0, 0.045],          // its outfield players stand this much deeper or higher (Low, Normal, High): 4.7 m of a 105 m pitch.
                                        // The shift comes in as the side's shape turns from attacking to defending (2.5 s, as always)
     LINE_FROM: 0.2, LINE_OVER: 0.25,   // and fades out near its own goal: none with the ball inside 0.2 of the pitch from its line, all of it beyond 0.45
@@ -159,6 +163,26 @@
       const ok = list.find(o => reachable(o.pl, abs, at)); return ok? ok.pl : (list[0]? list[0].pl : null);
     };
     const defenderNearAt = (teamId, oppAx, y, abs, at) => nearestAt(teamId, 1-oppAx, y, 1-oppAx, y, abs, at, null);
+    // The man who takes a corner: the nearest by formation, as before, who can be at the flag when the corner is given.
+    // He sets off when the ball goes dead (nobody runs to a flag for a corner that has not been given), from where an
+    // event last put him if that was in the eight seconds before, else from where the formation stands him. (He used to
+    // be judged able to reach it at a flat seven metres a second from the moment he last touched the ball, so a man on
+    // the far side could be named and was drawn sprinting across the pitch, still metres off when the corner was given.)
+    // The choice is left exactly as it was wherever the man it names can be there.
+    // When nobody can make it, the man with the least ground to cover. `far` is that ground in metres.
+    const CORNER_RUN = 8, CORNER_START = 0.3, CORNER_NEAR = 3;   // as the scene draws it: he sets off three tenths of a second after the ball is dead and sprints at eight metres a second
+    const cornerTaker = (teamId, cy, abs, deadAt, givenAt, exclude) => {
+      const was = nearestAt(teamId, CORNER_AX, cy, 0.9, cy, abs, givenAt + 1, exclude);       // the choice as it always was
+      if (!cure('C') || !was) return { pl: was, far: 0 };
+      // the ground a man has to cover, where it is known (an event put him somewhere in the eight seconds before the ball
+      // went dead); a man no event has placed is where the formation has him, near enough, as before
+      const farOf = pl => { const li = seenAt[pl.id]; return (li && deadAt - li.t <= 8)? Math.hypot((li.x - abs.x)*PX, (li.y - abs.y)*PY) : 0; };
+      const room = CORNER_RUN*Math.max(0, givenAt - deadAt - CORNER_START) + CORNER_NEAR;
+      if (farOf(was) <= room) return { pl: was, far: farOf(was) };                             // he can be there: nothing changes
+      const list = onPitch(teamId).filter(pl => roleOf(pl)!=='GK' && !(exclude && pl.id===exclude.id)).map(pl => { const st = standing(pl, 0.9, cy); return { pl, d: Math.hypot(st.x - CORNER_AX, st.y - cy), far: farOf(pl) }; }).sort((a, b) => a.d - b.d);
+      const ok = list.find(o => o.far <= room) || list.slice().sort((a, b) => a.far - b.far)[0];
+      return { pl: ok.pl, far: ok.far };
+    };
 
     let n = 0; const events = []; let chanceSeq = 0, chanceId = null;
     const add = e => { e.id = 'ev-'+(++n); if (chanceId && e.chanceId===undefined) e.chanceId = chanceId; events.push(e); return e; };
@@ -166,11 +190,18 @@
     // where each man was last put by an event (the pitch point and the second), so that a man picked to win or clear the
     // ball a moment later is one who can be there: the formation says where he should stand, not where he just was
     const lastAt = {};
-    const noteAt = (id, pt, t) => { if (id && pt && pt.x!==undefined) lastAt[id] = { x: pt.x, y: pt.y, t }; };
+    // seenAt is the same record without one kind of entry that is not true: "the man on the ball when someone else took it
+    // is where it was taken" holds for a tackle, but after he has crossed or passed it the ball is taken where it lands,
+    // not where he stands (a corner's taker was put in the goalmouth where his cross was headed clear, and so judged close
+    // to the other flag). lastAt keeps every entry, as it always has, for the rules that have always read it; the corner
+    // taker's rule reads seenAt.
+    const seenAt = {}; let launchedBy = null;
+    const noteAt = (id, pt, t, unsure) => { if (id && pt && pt.x!==undefined){ lastAt[id] = { x: pt.x, y: pt.y, t }; if (!unsure) seenAt[id] = lastAt[id]; } };
     const illus = (type, second, extra) => {
       const e = add(Object.assign({ type, matchSecond: second, provenance:'illustrative' }, extra||{})); const t0 = second - (e.duration||0);
       noteAt(e.playerId, e.from||e.at, t0); noteAt(e.toPlayerId, e.to, second);
-      if (carrier && carrier.id!==e.playerId) noteAt(carrier.id, e.from||e.at, t0);     // the man on the ball when someone else took it: he is there until then
+      if (carrier && carrier.id!==e.playerId) noteAt(carrier.id, e.from||e.at, t0, launchedBy===carrier.id);     // the man on the ball when someone else took it: he is there until then
+      launchedBy = (e.from && e.duration && e.playerId)? e.playerId : null;           // he has sent the ball away: it is no longer where he is
       return e;
     };
     const reachable = (pl, abs, at) => { const li = lastAt[pl.id]; if (!li || at - li.t > 8) return true; return Math.hypot((li.x - abs.x)*PX, (li.y - abs.y)*PY) <= 7*Math.max(0, at - li.t) + 1.5; };
@@ -230,7 +261,7 @@
     // seconds or less to go, and before a booking the short corner is played only with more than six, so a corner whose
     // kick would fall inside that was given and never taken (the whistle, or the foul, came first). `ready` is the second
     // the corner could be kicked. (Before a goal the build-up itself takes the corner.)
-    const cornerCanBeTaken = ready => stopKind==='goal' || stopKind===null? true : ready < hardStop - (stopKind==='card'? 6 : 8);
+    const cornerCanBeTaken = ready => !cure('A') || stopKind==='goal' || stopKind===null? true : ready < hardStop - (stopKind==='card'? 6 : 8);
     let restartHeld = null;    // the keeper has placed a goal kick and not yet taken it: the ball is dead on the spot
     const kickOff = (second, teamId, type) => {
       poss = teamId; bAx = 0.5; bY = 0.5; carrier = nearest(teamId, 0.5, 0.5, 0.5, 0.5, null, false); cornerPending = false; lastKickOff = second; restartHeld = null;
@@ -361,7 +392,7 @@
         if (cornerAt + 1 > until || !cornerCanBeTaken(cornerAt + 1)){ turnoverTo(0.985, fromPt.y, gk); return s; }   // no time (in this spell, or before the whistle): the keeper has it where it was saved (the ball never jumps)
         // the ball runs behind quickly and lies by the flag until the corner is taken
         illus(EV.DEFLECTION, arr, { teamId: other(team), playerId: null, from: fromPt, to: toAbs(dir, CORNER_AX, cy), duration: d, text: null });
-        bAx = CORNER_AX; bY = cy; carrier = nearestAt(team, CORNER_AX, cy, 0.9, cy, toAbs(dir, CORNER_AX, cy), cornerAt + 1, shooter);   // not the shooter; a man who can be at the flag in time
+        bAx = CORNER_AX; bY = cy; carrier = cornerTaker(team, cy, toAbs(dir, CORNER_AX, cy), arr, cornerAt, shooter).pl;   // not the shooter; a man who can be at the flag when it is given
         illus(EV.CORNER, cornerAt, { teamId: team, playerId: carrier? carrier.id : null, at: toAbs(dir, CORNER_AX, cy), text: 'Corner to '+teamName(p, team)+'.' });
         cornerPending = true; cornerChance = chanceId;
         return cornerAt + 1;   // the corner itself is taken by the next spell
@@ -479,7 +510,7 @@
             // headed behind for a corner
             const cy = cornerY(tY); const cornerAt = Math.ceil(arr + 5.5);   // time for a man to get across from the other flag
             illus(EV.CLEARANCE, arr + 0.1 + 1.0, { teamId: other(team), playerId: def? def.id : null, from: toAbs(dir, tAx, tY, hz), to: toAbs(dir, CORNER_AX, cy), duration: 1.0, technique: 'header', say: (def? def.name : 'A defender')+' heads it behind.' });
-            bAx = CORNER_AX; bY = cy; carrier = nearestAt(team, CORNER_AX, cy, 0.9, cy, toAbs(dir, CORNER_AX, cy), cornerAt + 1, null);
+            bAx = CORNER_AX; bY = cy; carrier = cornerTaker(team, cy, toAbs(dir, CORNER_AX, cy), arr + 1.1, cornerAt, null).pl;
             illus(EV.CORNER, cornerAt, { teamId: team, playerId: carrier? carrier.id : null, at: toAbs(dir, CORNER_AX, cy), text: 'Corner to '+teamName(p, team)+'.' });
             cornerPending = true; cornerChance = chanceId; return cornerAt + 1;
           }
@@ -621,8 +652,11 @@
           const saveY = 0.5 + r(-0.06, 0.06), saveZ = r(0.2, 0.6); const cy = cornerY(saveY);
           shotsSoFar++; illus(EV.SHOT_SAVED, Math.round(shotSec), { teamId: team, playerId: other1? other1.id : null, keeperId: gk.id, from: toAbs(dir, bAx, bY), to: toAbs(dir, 0.985, saveY, saveZ), duration: 0.9, save: 'parry', technique: 'kick', say: (other1? other1.name : 'A shot')+' shoots!', text: gk.name+' parries it behind!' });
           illus(EV.DEFLECTION, cornerAt - 1, { teamId: other(team), playerId: null, from: toAbs(dir, 0.985, saveY, saveZ), to: toAbs(dir, CORNER_AX, cy), duration: Math.max(0.8, cornerAt - 1 - (Math.round(shotSec) + 0.5)), text: null });
-          const taker = nearestAt(team, CORNER_AX, cy, 0.9, cy, toAbs(dir, CORNER_AX, cy), cornerAt + 1, scorer);
-          illus(EV.CORNER, cornerAt, { teamId: team, playerId: taker? taker.id : null, at: toAbs(dir, CORNER_AX, cy), text: 'Corner to '+teamName(p, team)+'.' });
+          // the ball is dead a second before the corner used to be given, which left its taker no time to reach the flag; the
+          // corner is now given when he can be there (never later than four seconds before the goal: the cross needs them)
+          const tk = cornerTaker(team, cy, toAbs(dir, CORNER_AX, cy), cornerAt - 1, cornerAt, scorer); const taker = tk.pl;
+          const givenAt = !cure('C')? cornerAt : Math.min(until - 4, Math.max(cornerAt, Math.ceil(cornerAt - 1 + CORNER_START + Math.max(0, tk.far - CORNER_NEAR)/CORNER_RUN)));
+          illus(EV.CORNER, givenAt, { teamId: team, playerId: taker? taker.id : null, at: toAbs(dir, CORNER_AX, cy), text: 'Corner to '+teamName(p, team)+'.' });
           carrier = taker; bAx = CORNER_AX; bY = cy;
           const crossArr = Math.round((until - finDur - 0.2)*10)/10; const tAx = r(0.9, 0.95), tY = clampY(0.5 + r(-0.1, 0.1)); const hz = headZ();
           illus(EV.CROSS, crossArr, { teamId: team, playerId: taker? taker.id : null, toPlayerId: scorer.id, from: toAbs(dir, bAx, bY), to: toAbs(dir, tAx, tY, hz), duration: crossDur, text: (taker? taker.name : 'The corner')+' swings it in...' });
@@ -721,7 +755,7 @@
       // A goal kick placed and not yet taken is taken before anything else can happen to the ball. (A spell too short for
       // one of its ordinary passes used to leave the keeper standing over the dead ball, "carry" it a few metres and lose it
       // in the second it was placed.) He plays it short to a defender at the edge of his area, as an unhurried goal kick is.
-      if (restartHeld && carrier && roleOf(carrier)==='GK'){
+      if (cure('B') && restartHeld && carrier && roleOf(carrier)==='GK'){
         const tgt = receiverFor(team, 0.2, clampY(0.5 + r(-0.28, 0.28)), null);
         passTo(tgt, Math.max(second, restartHeld.at + 1.0), 1.6); second = lastArrival + CONTROL_BEAT;
       }

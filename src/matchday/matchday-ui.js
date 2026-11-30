@@ -33,7 +33,12 @@
   // Names: the name of the man on the ball shown over him as the match is watched. On unless the player has turned it
   // off; kept with the browser like the view and the sound (it is a way of watching, not part of a saved game).
   const NAMES_KEY = 'sm91.matchday.names';
-  const namesOn = () => { try { return root.localStorage.getItem(NAMES_KEY)!=='off'; } catch(e){ return true; } };
+  // ?pictures=m3 on the address (a test aid, not shown anywhere in the game) draws a match as the Milestone 3 checkpoint
+  // drew it: the three script cures off, the legs at their old single stride, no names. The regression tools use it to show
+  // that everything else in the pictures is exactly what it was.
+  const asM3 = (() => { try { return new URLSearchParams(root.location.search||'').get('pictures')==='m3'; } catch(e){ return false; } })();
+  if (asM3){ if (MD.STYLE) MD.STYLE.cures = false; if (MD.iso && MD.iso.actors && MD.iso.actors.GAIT) MD.iso.actors.GAIT.fixed = true; }
+  const namesOn = () => { if (asM3) return false; try { return root.localStorage.getItem(NAMES_KEY)!=='off'; } catch(e){ return true; } };
   const setNames = on => { try { root.localStorage.setItem(NAMES_KEY, on? 'on' : 'off'); } catch(e){} };
   MD.names = { get on(){ return namesOn(); }, set: setNames };
   // the Camera and View buttons share a row of three: on a phone their labels are cut short so that none is clipped

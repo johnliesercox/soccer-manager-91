@@ -25,7 +25,10 @@
     // how far through its cycle a stride is, for an actor's state: the distance he has just moved is turned into a
     // share of a cycle at the speed he is moving, and added up (so a change of speed never makes the legs jump)
     advance(a, moved, mv, v){ if (mv && mv!=='idle') a.cyc = (a.cyc||0) + moved/GAIT.cycle(mv, v); return a.cyc||0; },
-    frame(a, n){ return Math.floor((a.cyc||0)*n) % n; },
+    // fixed: true draws the legs as they were before Milestone 4 Stage A2 (one stride length at every speed), which is how
+    // the tests show that nothing else in the pictures has moved
+    fixed: false,
+    frame(a, n, walk){ return GAIT.fixed? Math.floor(a.dist/(STRIDE_M*(walk? 0.7 : 0.75))) % n : Math.floor((a.cyc||0)*n) % n; },
   };
   const HYST = 0.2;                // radians of screen angle before a heading changes
 
@@ -43,7 +46,7 @@
     let pose = 'idle', frame = 0, lift = 0;
     const mv = pl.movement || 'idle';
     const runFrame = n => GAIT.frame(a, n);
-    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk); }
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); }
     else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); }
     const ph = pl.actionPhase||0; const d = pl.actionDetail||{}; const v = d.variant||0;
     const moving = (pl.speedMs||0) >= 0.7;
@@ -96,7 +99,7 @@
   function refPose(r, a){
     let pose = 'idle', frame = 0;
     const mv = r.movement || 'idle';
-    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk); }
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); }
     else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); }
     if (r.signal==='yellow' || r.signal==='red') pose = 'card';
     else if (r.signal==='whistle') pose = 'whistle';
