@@ -127,13 +127,13 @@ No new mechanic was added for any of this. The engine already knew the fixtures 
 Of a club with a human manager the page shows, at every grade of scout:
 
 * its place in the table, last week's result, its top scorer;
-* "Managed by Ann. No telling how they will play";
+* "Managed by Sam. No telling how they will play";
 * from an Average scout, its last five results and who is injured or suspended from the strongest eleven of its squad;
 * from an Excellent scout, its players in form.
 
 It never shows how his eleven compares with yours, his style, his passing or his mentality, and it carries no "your XI" mark. At the foot it says: "Scarborough have a manager of their own. His team, his tactics and how his eleven compares with yours are never reported, whatever your scout's grade."
 
-Proved: he changes all four parts of his plan, his formation and his eleven, and the first manager's page is the same to the last character. The same holds the other way round. A computer club is still reported in full to both.
+Proved: he changes all four parts of his plan, his formation and his eleven, and the first manager's page is the same to the last character. The other manager's report on the first is closed in the same way. A computer club is still reported in full to the same manager.
 
 ## 7. Smaller things I chose, so that you know
 
