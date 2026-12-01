@@ -1,7 +1,7 @@
 {
  "folder": "#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs",
  "team": "Personal Team",
- "date": "2026-11-30",
+ "date": "2026-11-30 and 2026-12-01",
  "left stand again (the stage 2b graph and inputs, for the rows its texture lost)": {
   "route": "i",
   "denoise": 0.6,
@@ -44,5 +44,45 @@
    "run_B4nFV5xns993eqE4"
   ]
  },
- "partner_nodes_usd": 0
+ "partner_nodes_usd": 0,
+ "corner D again (1 December)": {
+  "why": "the first painting of corner D (seed 19910502, denoise 0.6) turned the standing crowd into people on grey seats; three more were made in one run, with their contact sheet",
+  "route": "i",
+  "run": "run_16w5C5svRvP1PDAQ",
+  "flotime_ms": 108034,
+  "tries": [
+   {
+    "tag": "a2r1",
+    "seed": 19910509,
+    "denoise": 0.6,
+    "verdict": "a dense standing crowd; not taken"
+   },
+   {
+    "tag": "a2r2",
+    "seed": 19910502,
+    "denoise": 0.45,
+    "verdict": "grey seats again; rejected"
+   },
+   {
+    "tag": "a2r3",
+    "seed": 19910509,
+    "denoise": 0.45,
+    "verdict": "a dense standing crowd, closest to the Blender figures: TAKEN"
+   }
+  ],
+  "outputs": [
+   "sm91-qs-cornerD-i-a2r1_00001_.png",
+   "sm91-qs-cornerD-i-a2r2_00001_.png",
+   "sm91-qs-cornerD-i-a2r3_00001_.png",
+   "sm91-sheet-a2-cornerD-00_00001_.png"
+  ],
+  "in the game": "piece-cornerD-* are from sm91-qs-cornerD-i-a2r3_00001_.png; sm91-qs-cornerD-i-a2_00001_.png of the first run is not used"
+ },
+ "contact sheets (no model: pictures joined side by side)": {
+  "ground (left stand, corners A to D)": "run_nLZkq1gcdM7Z6NLL -> sm91-sheet-a2-ground-00_00001_.png",
+  "figures 00 (short and cropped hair)": "run_HfSK3iXwuZWdGtBC -> sm91-sheet-a2-figs-00_00001_.png",
+  "figures 01 (long hair and goalkeepers)": "run_DsPsg6WQdDQjnxyN -> sm91-sheet-a2-figs-01_00001_.png (4.2 s)",
+  "note": "sheet graphs that failed on 30 November between 19:53 and 19:56 when the platform was returning errors used no FloTime"
+ },
+ "figures: what was taken": "only the E and W cells of each of the twelve paintings (parry:0, parry:1, getup:0 for hair 0, 1, 2 and the keepers): 24 cells a size"
 }

@@ -120,12 +120,24 @@
     const L = DIM.L, W = DIM.W, m = DIM.runoff, sm = DIM.runoff + STAND.gap; const bounce = { amp, phase: age*7, age, flashes };
     const stands = CROWD_SIDES[side]||[], fans = FAN_SIDES[side]||[]; let drew = false;
     const fan = (id, k) => { if (!isFan(cam, id)) return; if (fans.indexOf(id) >= 0) placedPiece(ctx, cam, 'corner'+id, clip, { amp, phase: bounce.phase - k*0.8 }); };
+    // what stands in front of a rising fan is drawn again, still, where the fan is: the fan's lifted people would otherwise
+    // show over the end of the stand that hides their lower rows (seen at corner D: its front rail over the near terrace)
+    const cover = (id, draw) => {
+      if (!isFan(cam, id) || fans.indexOf(id) < 0) return; const AS = MD.isoAssets, tex = AS.pieceTexture(cam.P, 'corner'+id), T = tex.meta, f = cam.P/T.P, a = PR.project(T.anchorWorld[0], T.anchorWorld[1], T.anchorWorld[2], cam);
+      const up = Math.ceil(amp) + 1, box = { x: Math.round(a.sx - T.anchor.x*f), y: Math.round(a.sy - T.anchor.y*f) - up, w: Math.round(tex.image.width*f), h: Math.round(tex.image.height*f) + up + 1 };
+      if (clip && !inClip(clip, box.x, box.y, box.w, box.h)) return;
+      ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip(); draw(box); ctx.restore();
+    };
+    const still = (fam, from, to, at, box) => paintedRun(ctx, cam, fam, from, to, at, box);
     fan('A', -1);
+    cover('A', box => { still('far', -m - 2, L + m + 2, along => [along, -(DIM.runoff + STAND.gap), 0], box); still('left', -m - 1, W + m - 2, along => [-sm, along, 0], box); });
     if (stands.indexOf('far') >= 0) drew = outsideEndWall(ctx, cam, 'B', () => paintedRun(ctx, cam, 'far', -m - 2, L + m + 2, along => [along, -(DIM.runoff + STAND.gap), 0], clip, bounce)) || drew;
     if (stands.indexOf('left') >= 0) drew = outsideEndWall(ctx, cam, 'D', () => paintedRun(ctx, cam, 'left', -m - 1, W + m - 2, along => [-sm, along, 0], clip, bounce)) || drew;
     fan('B', -1);
+    cover('B', box => still('right', -m - 1, W + m - 2, along => [L + sm, along, 0], box));
     if (stands.indexOf('right') >= 0) drew = paintedRun(ctx, cam, 'right', -m - 1, W + m - 2, along => [L + sm, along, 0], clip, bounce) || drew;
     fan('D', -1);
+    cover('D', box => { still('near', -m + 2, L + m - 2, along => [along, W + sm, 0], box); still('boards', -m, L + m, along => [along, W + m, 0], box); });
     if (stands.indexOf('near') >= 0 && paintedRun(ctx, cam, 'near', -m + 2, L + m - 2, along => [along, W + sm, 0], clip, bounce)){ drew = true; paintedRun(ctx, cam, 'boards', -m, L + m, along => [along, W + m, 0], clip); }   // the hoardings stand in front of it
     if (isFan(cam, 'C')){ if (stands.length && fans.indexOf('C') < 0) placedPiece(ctx, cam, 'cornerC', clip); else fan('C', 4); }
     return drew;

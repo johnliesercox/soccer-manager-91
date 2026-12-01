@@ -6,7 +6,7 @@ Everything here is a matter of the **painted player artwork** (Blender reference
 
 ## How the list is kept
 
-`node tools/hair-audit.js <site dir>` measures every one of the 5,568 player pictures as the game draws it and lists the cells where the painting differs from its hairstyle's norm. The list as it stood at 1.7.1 is recorded in `tools/reference/hair-shape-known.json` (690 cells over the three sizes). The audit fails if a cell that is not on the list ever joins them, so new art cannot add to these unnoticed. When a repaint cures some, run the audit with `--record` to write the shorter list, and say so in the commit.
+`node tools/hair-audit.js <site dir>` measures every one of the 5,568 player pictures as the game draws it and lists the cells where the painting differs from its hairstyle's norm. The list as it stood at 1.7.1 (690 cells over the three sizes) is kept in `tools/reference/hair-shape-known-1.7.1.json`; the list the audit now holds the art to is `tools/reference/hair-shape-known.json` (618 cells, since the cure of category C at Milestone 4 Stage A2). The audit fails if a cell that is not on the list ever joins them, so new art cannot add to these unnoticed. When a repaint cures some, run the audit with `--record` to write the shorter list, and say so in the commit.
 
 The three sizes (24, 16 and 12 pixels a metre) are the same paintings made smaller, so a defect in a painting shows at all three. The counts below are for the close-up size unless they say otherwise; the smaller sizes trip the audit's thresholds a little differently, which is why the totals differ by size.
 
@@ -18,7 +18,7 @@ Names are the pipeline's: a painting ("grid") holds two frames of one pose in ei
 |---|---|---|---|---|---|
 | A | Head facing the wrong way for the body | 182 / 180 / 190 | 74 of the 124 | 7.6% of pictures | large: most of the library |
 | B | Hairstyle shape varying | 20 / 26 / 29 listed, plus the cropped style's change between standing and moving | 9 for the listed cells; the cropped style's moving frames (about 20 paintings) for the rest | under 0.1% for the listed cells | medium for the cropped style, small for the rest |
-| C | Head partly missing or cut off | 24 / 24 / 24 | 8 | 0.02% of pictures, but nearly half of all parries | small |
+| C | Head partly missing or cut off | **cured, Milestone 4 Stage A2** (was 24 / 24 / 24) | 8 | was 0.02% of pictures, but nearly half of all parries | done |
 | D | Goalkeepers have one hairstyle | not a defect of a cell: missing art | 62 new paintings | every match, though only a keeper sent off makes it visible | medium: new art, no repaint |
 
 ## A. Incorrect head-facing directions
@@ -50,6 +50,8 @@ Paintings: `celebrate-1+booked-0-h1`, `run-5+kick-0-h1`, `walk-3+run-0-h1`, `whi
 **What a cure would take.** For the cropped style: repaint its moving paintings with the standing head as a reference for the hair, about 20 paintings. For the 20 listed cells: nothing is really wrong in most; look again only if the dives are repainted for another reason.
 
 ## C. Partially missing or clipped heads
+
+> **Cured at Milestone 4, Stage A2 (30 November and 1 December 2026), at John's instruction.** The parry and getting-up figures were rendered again into wide cells, painted by the same route and seed (twelve paintings: one a frame, for each hairstyle and the keepers), and only the E and W cells were converted: 24 pictures a size, and no other pixel of the sheets changed (`tools/visual-rnd/cells_changed.py`). The hair audit's list went from 690 cells to 618, the 72 that left it being exactly these; the list as it stood at 1.7.1 is kept as `tools/reference/hair-shape-known-1.7.1.json`. What follows is the finding as it was written.
 
 **What it is.** The head, and in the parry the outstretched arms, were cut off in the painting. The figure lying full length is longer than the cell of the reference grid it was rendered into, so the head fell outside before the painter ever saw it.
 

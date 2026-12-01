@@ -174,3 +174,41 @@ the mesh and bent the frame for no gain, so it was not adopted.
 bpyenv/bin/python tools/visual-rnd/blender_pieces.py --geometry tools/visual-rnd/stadium-geometry.json --out <dir> --only goal --samples 64 --net-states
 cp <dir>/piece-goal* assets/matchday/isometric/E/
 ```
+
+## Milestone 4, Stage A2 (30 Nov and 1 Dec 2026): the corners, the left end's top, the cut-off heads
+
+**The corners.** `blender_corners.py` models each corner as a fan of terrace joining the rows of the two stands beside it
+(quarter ellipses, one a row, so the rows meet both stands at their own heights), with a back wall, crush barriers and the
+same second-generation crowd as the stands; the far stand's gable (`endB`), the X=0 end's raked side wall (`endD`) and two
+lattice pylons (`pylonA`, `pylonB`) are rendered by the same script and are never painted. `corner_paint.py prep` pads a
+fan's render to 0.6 megapixel so the painter works at the stands' scale; `corner_paint.py apply` takes the painting only
+inside the crowd mask, and writes the piece with `fan: true` and a one-bit crowd mask in its metadata (the game lifts only
+those pixels when the crowd rises). `iso-stadium.js` draws each fan in its true place in the ground's depth order
+(`FAN_BEFORE`).
+
+```
+bpyenv/bin/python tools/visual-rnd/blender_corners.py --geometry tools/visual-rnd/stadium-geometry.json --out <renders>
+python3 tools/visual-rnd/corner_paint.py prep --blender <renders> --out <upload dir>          # sm91-a2-corner<X>.png (depth) and -c.png (colour)
+python3 tools/visual-rnd/make_runs_pieces.py --out <runs> --input-prefix <Floyo folder> --pieces cornerA,cornerB,cornerC,cornerD --routes i --fans --file-tag a2 --tag a2
+#   run on Floyo, sheet with sheet_runs.py, download the sheet, split with split_sheets.py
+python3 tools/visual-rnd/corner_paint.py apply --blender <renders> --painted <dir of sm91-qs-corner<X>-i-a2_00001_.png>
+node tools/ground-shots.js . <out> [--side away]                                               # the ground and each corner, still and risen, at 24, 16 and 12
+```
+
+Corner D's first painting turned the standing crowd into people on seats (denoise 0.6, seed 19910502). It was painted again
+three ways in one run and one was taken; `stage-a2/runs-stage-a2.json` says which.
+
+**The left end's top rows.** `corner_paint.py left` cuts the X=0 end's painting by the Blender render's own outline (the
+converter had cut it by the game's generated outline, which is lower, and the top two rows and the back wall were lost), and
+marks the piece `whole: true`, at which the game draws no generated crowd under it.
+
+**The cut-off heads.** `stage-a2/frames.json` lists twelve wide single-frame grids (parry 0, parry 1, getting up 0, for the
+three hairstyles and the keepers), rendered with `blender_figure.py` and painted by route q with the production seed. Only the
+E and W cells are converted, and `cells_changed.py` proves that nothing else in the sheets moved:
+
+```
+python3 tools/iso_paint.py --ref <refs> --painted <dir of <stem>-painted.png> --style E --cells "parry:0:E,W;parry:1:E,W;getup:0:E,W"
+python3 tools/visual-rnd/cells_changed.py <style dir before> assets/matchday/isometric/E --expect "parry:0:E,W;parry:1:E,W;getup:0:E,W"
+```
+
+Every tool and model, with its licence as stated, is in `ARTWORK-MANIFEST.md` at the top of the repository.

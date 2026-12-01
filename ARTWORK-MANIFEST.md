@@ -78,11 +78,24 @@ Style B's own painted footballers and stands (`B/overrides-*`, `B/stand-*`, `B/p
 | Visual R&D day | Four routes compared on 13 grids | about 32 min | $0.31 (the Nano Banana runs; nothing from them ships) |
 | Option E, stages 0 to 2 | Look test, 124 figure grids, stands and corners, re-rolls, sheets | 35.7 min | none |
 | Option E, crowd pass | Second-generation crowd, two options; a goal test | 6.4 min | none |
-| **Milestone 4, Stage A2, 30 November 2026** | Left end again, four corner fans, twelve wide figure grids, three contact sheets, one probe | @@A2FLOTIME@@ | none |
+| **Milestone 4, Stage A2, 30 November 2026** | Left end again, four corner fans, twelve wide figure grids, three contact sheets, one probe | 9.4 min (the balance fell by 3.7 min) | none |
 
 ## 7. Stage A2 in detail
 
-@@A2DETAIL@@
+All of it by the routes in section 3, through John's Personal Team, on 30 November and 1 December 2026. Run ids and outputs are in `tools/visual-rnd/stage-a2/runs-stage-a2.json`.
+
+| What | Route and settings | Paintings | In the game |
+|---|---|---|---|
+| The four corner fans | route i, denoise 0.6, seed 19910502, the fans' own prompts (`make_runs_pieces.py --fans`), references padded to 0.6 megapixel | 4 | corners A, B and C. Only the crowd is taken from a painting |
+| Corner D again | route i; three tries in one run: seed 19910509 at denoise 0.6, seed 19910502 at 0.45, seed 19910509 at 0.45 | 3 | corner D, from the third. The first painting of D, and the other two tries, are not used |
+| The left end again | the stage 2b graph, inputs and seed, unchanged | 1 | `piece-left-*`, cut by the Blender outline |
+| Parry 0, parry 1 and getting up 0 in wide cells, for hairstyles 0, 1 and 2 and the keepers | route q, seed 19910502 | 12 | the E and W cells only: 24 cells a size |
+| End walls (`endB`, `endD`) and pylons (`pylonA`, `pylonB`) | Blender only | none | as rendered |
+| Contact sheets and one probe | no model | none | not art |
+
+Inputs: `#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs` in John's Floyo files. Prompts: `make_runs_pieces.py` (`PROMPTS_FAN`, `CROWD`, `STYLE`) and `make_runs_rnd.py`, word for word. No name of a club, player, brand or artist is in any of them.
+
+Nothing from the November route (row M6 to M8) was added or changed at this stage.
 
 ## 8. Open points for Stage R
 

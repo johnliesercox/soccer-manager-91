@@ -46,6 +46,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     return out;
   });
   // kept small: one checksum for each scale and kit (of the checksums of its pictures in order), and the count
+  // SM91_FULL=1 keeps one line a picture in place of one a kit (a file of several megabytes, for finding WHICH pictures differ between two builds)
+  if (process.env.SM91_FULL) res.different = new Set(Object.values(res.sprites)).size; else
   { const groups = {}; for (const k of Object.keys(res.sprites).sort()){ const g = k.split('|').slice(0, 2).join('|'); (groups[g] = groups[g] || []).push(k + '=' + res.sprites[k]); }
     const hs = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16); };
     res.different = new Set(Object.values(res.sprites)).size; res.sprites = {}; for (const g of Object.keys(groups)) res.sprites[g] = groups[g].length + ':' + hs(groups[g].join(';')); }
