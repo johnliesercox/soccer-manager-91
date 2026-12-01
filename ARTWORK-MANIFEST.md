@@ -95,7 +95,7 @@ All of it by the routes in section 3, through John's Personal Team, on 30 Novemb
 | End walls (`endB`, `endD`) and pylons (`pylonA`, `pylonB`) | Blender only | none | as rendered |
 | Contact sheets and one probe | no model | none | not art |
 
-Inputs: `#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs` in John's Floyo files. Prompts: `make_runs_pieces.py` (`PROMPTS_FAN`, `CROWD`, `STYLE`) and `make_runs_rnd.py`, word for word; the left end's facing-the-camera wording is recorded in full in the run record. No name of a club, player, brand or artist is in any of them.
+Inputs: `#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs` in John's Floyo files; the left end was painted from the November render already there (`#inputs/soccer-manager/sm91-stage2b/sm91-left.png` and `sm91-left-c.png`). Prompts: `make_runs_pieces.py` (`PROMPTS_FAN`, `CROWD`, `STYLE`) and `make_runs_rnd.py`, word for word; the left end's facing-the-camera wording is recorded in full in the run record. No name of a club, player, brand or artist is in any of them.
 
 Nothing from the November route (row M6 to M8) was added or changed at this stage.
 
