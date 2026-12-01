@@ -66,7 +66,7 @@
     if (parts.overridesKeepers){ try { parts = Object.assign({}, parts, { keepers: overlay(parts.keepers, parts.overridesKeepers, parts.manifest.keepers.rows) }); } catch(e){ /* keep the generated sheet */ } }
     // painted stadium pieces: { name: { image, meta } }; the far stand may arrive on the older stand/standMeta fields
     const pieces = Object.assign({}, parts.pieces || {});
-    if (parts.stand && parts.standMeta && !pieces.far) pieces.far = { image: parts.stand, meta: parts.standMeta };
+    if (parts.stand && parts.standMeta && !pieces.far) pieces.far = { image: parts.stand, meta: parts.standMeta, crowdImg: parts.standCrowd || null, riseImgs: parts.standRise || null };   // standCrowd: the main stand's crowd mask, as a piece's crowdImg
     parts = Object.assign({}, parts, { pieces });
     const idx = new Map();
     const expand = (rows, prefix) => { for (const [pose, frame, hair, y, cellW, cellH, feet] of rows) dirs.forEach((dir, i) => idx.set(prefix+pose+'|'+frame+'|'+hair+'|'+dir, { x: i*cellW, y, w: cellW, h: cellH, feet })); };
@@ -99,8 +99,10 @@
         const [img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand] = await Promise.all([loadShared(f('players')), loadShared(f('patterns')), loadShared(f('keepers')), loadShared(f('crowd')), loadShared(f('grass')), loadShared(f('overrides')), loadShared(f('overridesKeepers')), loadShared(f('stand'))]);
         // painted pieces load one by one so a single bad texture costs only that piece
         const pieces = {}; const pd = d.pieces || {}; const names = Object.keys(pd);
-        await Promise.all(names.map(async n => { try { const p = deref(pd[n]); const image = await loadShared(p.image); let crowdImg = null; if (p.meta && p.meta.crowdMask){ try { crowdImg = await loadShared(p.meta.crowdMask); } catch(e){ crowdImg = null; } } pieces[n] = { image, meta: p.meta, crowdImg }; } catch(e){ /* generated art for this piece */ } }));   // crowdImg: where a corner fan's people are (its meta.crowdMask), or null
-        register(st, spr, { img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand, standMeta: f('standMeta'), pieces, manifest: f('manifest') }); } catch(e){ /* fallback */ }
+        await Promise.all(names.map(async n => { try { const p = deref(pd[n]); const image = await loadShared(p.image); let crowdImg = null; if (p.meta && p.meta.crowdMask){ try { crowdImg = await loadShared(p.meta.crowdMask); } catch(e){ crowdImg = null; } } pieces[n] = { image, meta: p.meta, crowdImg, riseImgs: await riseImages(p.meta, loadShared) }; } catch(e){ /* generated art for this piece */ } }));   // crowdImg: where a corner fan's people are (its meta.crowdMask), or null
+        let standCrowd = null; { const sm = f('standMeta'); if (stand && sm && sm.crowdMask){ try { standCrowd = await loadShared(sm.crowdMask); } catch(e){ standCrowd = null; } } }
+        const standRise = stand? await riseImages(f('standMeta'), loadShared) : null;
+        register(st, spr, { img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand, standMeta: f('standMeta'), standCrowd, standRise, pieces, manifest: f('manifest') }); } catch(e){ /* fallback */ }
         finally { const sd = noteStyle(st); sd.done++; if (sd.done >= sd.expected) sd.resolve(); } })());
       if (st===first){ firstJobs.push(jobs[jobs.length-1]); if (firstJobs.length===list.filter(k => k.split('/')[0]===first).length) await Promise.all(firstJobs); }   // the default style lands before the rest start decoding
     }
@@ -251,17 +253,32 @@
     } catch(e){ mask = null; }
     piece.mask = mask; return mask;
   }
+  // meta.riseMasks (written by tools/rise-masks.js): for each section of a stand along its run, or the one placing of a
+  // corner fan, the people who may rise for a goal THERE: the piece's crowd less anyone hidden behind what stands in front
+  // of that section (a dugout, an end wall, the next stand, the next section) and anyone who would rise over it. An entry
+  // may be null (the section rises by the piece's plain crowd mask). Loaded with the piece; null when there are none.
+  async function riseImages(meta, loadShared){
+    if (!meta || !Array.isArray(meta.riseMasks)) return null;
+    return Promise.all(meta.riseMasks.map(async u => { if (!u) return null; try { return await loadShared(u); } catch(e){ return null; } }));
+  }
   // a corner fan's people alone: the piece with everything but its crowd made transparent (by the small mask its meta
   // carries), made once per piece. It is what rises for a goal, so the fan's walls and steps stay where they are. Null when
   // the piece has no crowd mask or no canvas can be made, in which case nothing rises there.
-  function pieceCrowd(piece){
-    if (!piece || !piece.image || !piece.crowdImg) return null; if (piece.crowd!==undefined) return piece.crowd;
-    let cv = null;
-    try {
-      cv = createCanvas(piece.image.width, piece.image.height); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-      g.drawImage(piece.image, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(piece.crowdImg, 0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over';
-    } catch(e){ cv = null; }
-    piece.crowd = cv; return cv;
+  // `k` (optional) is the section of a stand along its run: a section with a rise mask of its own gets its own picture
+  // (made the first time it rises), every other section shares the piece's.
+  function pieceCrowd(piece, k){
+    if (!piece || !piece.image) return null;
+    const own = piece.riseImgs && k!==undefined && k!==null? piece.riseImgs[k] : null;
+    if (!own && !piece.crowdImg) return null;
+    const cut = maskImg => { let cv = null;
+      try {
+        cv = createCanvas(piece.image.width, piece.image.height); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+        g.drawImage(piece.image, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(maskImg, 0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over';
+      } catch(e){ cv = null; }
+      return cv; };
+    if (own){ if (!piece.crowdBy) piece.crowdBy = new Map(); if (!piece.crowdBy.has(own)) piece.crowdBy.set(own, cut(own)); return piece.crowdBy.get(own); }   // sections with the same mask share one picture
+    if (piece.crowd===undefined) piece.crowd = cut(piece.crowdImg);
+    return piece.crowd;
   }
   const maskAt = (mask, u, v) => mask[Math.min(MASK_N-1, Math.floor(v*MASK_N))*MASK_N + Math.min(MASK_N-1, Math.floor(u*MASK_N))]===1;
 

@@ -25,15 +25,16 @@ const VIEWER_CHANGED = [        // paths under src/matchday/ that a stage has de
   'src/matchday/timeline.js',                 // A2: the three cures of the script (a corner never taken, a goal kick lost as it is placed, a corner taker who cannot reach the flag)
   'src/matchday/scene.js',                    // A2: who a picture may name (the man on the ball, the scorer)
   'src/matchday/matchday-ui.js',              // A2: the Names setting and its button
-  'src/matchday/iso-assets.js',               // A2: a corner fan's crowd mask
+  'src/matchday/iso-assets.js',               // A2: a corner fan's crowd mask; closeout: every stand's, and the rise mask of each section
   'src/matchday/renderers/iso-actors.js',     // A2: the legs keep a cadence (the foot-slip cure)
-  'src/matchday/renderers/iso-stadium.js',    // A2: the corner fans, end walls and pylons in the ground's depth order, and their crowd rising
+  'src/matchday/renderers/iso-stadium.js',    // A2: the corner fans, end walls and pylons in the ground's depth order, and their crowd rising; closeout: only a stand's people rise, in whole rows
   'src/matchday/renderers/isometric.js',      // A2: the name over the man on the ball
 ];
 const ART_CHANGED = [           // the painted art a stage has deliberately changed or added (everything else is held file by file)
   /^assets\/matchday\/isometric\/E\/piece-(corner[A-D]|end[BD]|pylon[AB])-(24|16|12)\.(png|json)$/,   // A2: the four corners rebuilt, two end walls, two pylons
   /^assets\/matchday\/isometric\/E\/piece-left-(24|16|12)\.(png|json)$/,                              // A2: the X=0 end's top rows and back wall restored (the same painting, cut by its own outline)
   /^assets\/matchday\/isometric\/E\/overrides(-keepers)?-(24|16|12)\.png$/,                           // A2: the parry and getting-up pictures facing E and W, whose heads were cut off
+  /^assets\/matchday\/isometric\/E\/(stand|piece-(near|right))-(24|16|12)\.json$/,                     // A2 closeout: a crowd mask and rise masks in the metadata of the three stands whose pictures did not change, so only their people rise for a goal (the pictures themselves are still held)
 ];
 
 ok(REF.commit === '747543d' && /^[0-9a-f]{32}$/.test(REF.engine), 'the reference is the Milestone 3 checkpoint, 747543d');
@@ -46,6 +47,15 @@ ok(md5('engine.js') === REF.engine, 'engine.js is byte for byte the engine of th
   ok(moved.length === 0 && gone.length === 0, `the painted art: every file a stage has not said it would change is the Milestone 3 one (${art.length - touched.length} held, ${touched.length} changed or added by a stage that said so)` + (moved.length || gone.length? ` | changed: ${moved.slice(0, 8).join(', ')} gone: ${gone.slice(0, 8).join(', ')}` : '')); }
 // the rules switches still hold the older rules: they are part of the engine, so this follows from the first check, and is said plainly
 { const E = require('./engine.js'); ok(typeof E.playMatch === 'function' && E.SAVE_VERSION === 4, 'and the save format is still 4'); }
+// No picture or recording is in the repository outside the places that hold the game's art and its references (Milestone 4,
+// after a folder of audit screenshots was committed by mistake at Stage A2 and had to be taken out of the branch's history).
+// The audit and picture tools write to folders that .gitignore names; this check is the second line. It looks at what git
+// tracks and at what is staged; outside a git checkout (a zip of the source) there is nothing to look at and it passes.
+{ let tracked = null; try { const run = a => require('child_process').execFileSync('git', a, { cwd: __dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }).split('\n').filter(Boolean); tracked = [...new Set(run(['ls-files']).concat(run(['diff', '--cached', '--name-only', '--diff-filter=AM'])))]; } catch (e){ tracked = null; }
+  const PICTURE = /\.(png|jpe?g|gif|webp|bmp|mp4|webm|mov)$/i, HOME = [/^assets\//, /^legacy\//, /^tools\/visual-rnd\/refs-pieces\//, /^icon-(192|512)\.png$/];
+  const stray = tracked? tracked.filter(f => PICTURE.test(f) && !HOME.some(r => r.test(f))) : [];
+  ok(stray.length === 0, tracked? `no picture or recording is tracked or staged outside the art and reference folders (${tracked.filter(f => PICTURE.test(f)).length} pictures, all in their places)` + (stray.length? ' | stray: ' + stray.slice(0, 8).join(', ') : '') : 'not a git checkout: nothing to check'); }
+
 console.log(`${checks} checks, ${fails} failures`);
 console.log(fails? 'PRESENTATION-ONLY SAFEGUARD FAILED' : 'PRESENTATION-ONLY SAFEGUARD OK');
 process.exit(fails? 1 : 0);

@@ -7,4 +7,11 @@ attic/
 !tools/visual-rnd/archives/*.zip
 !assets/matchday/isometric/rnd-styles-CDF.zip
 __pycache__/
+# what the audit and picture tools write: never part of the repository (test-presentation-only.js checks it too)
 viewport-audit-out/
+soak-audit-out/
+*-audit-out/
+*-out/
+*-shots/
+out-dir/
+out.json

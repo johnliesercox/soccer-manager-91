@@ -50,12 +50,23 @@
       const x = Math.round(a.sx - T.anchor.x*f), y = Math.round(a.sy - T.anchor.y*f), w = Math.round(tex.image.width*f), h = Math.round(tex.image.height*f);
       if (!inClip(clip, x, y, w, h)) continue;
       if (!bounce){ ctx.drawImage(tex.image, x, y, w, h); continue; }
-      const bands = 16, sh = tex.image.height/bands, dh = h/bands; const rows = WAVE_ROWS[name] || WAVE_ROWS.other;
+      // what rises is the stand's PEOPLE (the texture cut by its crowd mask) when the texture carries one: its walls, steps,
+      // roof and the cut end of each section stay where they are. A texture without a mask rises whole, as every stand did
+      // until Milestone 4 Stage A2, when the cut end of one section could show over the next as a dark block.
+      const people = AS.pieceCrowd? AS.pieceCrowd(tex, k) : null; const src = people || tex.image;
+      const bands = 16, sh = src.height/bands, dh = h/bands, exact = (w === src.width && h === src.height); const rows = WAVE_ROWS[name] || WAVE_ROWS.other;
       for (let b=0;b<bands;b++){
         const u = (b + 0.5)/bands; const win = trapezoid(u, rows);      // the rows of fans, not the roof or the front wall
         // a wave running along the stand (each section a little behind the last), the rows out of step with each other
         const dy = win? -Math.round(bounce.amp*win*Math.max(0, Math.sin(bounce.phase - k*0.8 + b*0.35))) : 0;
-        if (dy) ctx.drawImage(tex.image, 0, b*sh, tex.image.width, sh, x, Math.round(y + b*dh) + dy, w, Math.ceil(dh) + 1);
+        if (!dy) continue;
+        if (!people){ ctx.drawImage(src, 0, b*sh, src.width, sh, x, Math.round(y + b*dh) + dy, w, Math.ceil(dh) + 1); continue; }   // a texture with no crowd mask: the whole slice, as before Stage A2
+        // a lifted band is the SAME picture moved up a whole number of pixels: whole rows when the section is drawn at its
+        // own size, and otherwise the whole section drawn as the still ground draws it, seen through the band. (It used to
+        // be a slice stretched by a pixel or two, which left a line of blended colour where two bands met.)
+        const y0 = Math.round(b*dh), y1 = Math.round((b + 1)*dh); if (y1 <= y0) continue;
+        if (exact) ctx.drawImage(src, 0, y0, w, y1 - y0, x, y + y0 + dy, w, y1 - y0);
+        else { ctx.save(); ctx.beginPath(); ctx.rect(x, y + y0 + dy, w, y1 - y0); ctx.clip(); ctx.drawImage(src, x, y + dy, w, h); ctx.restore(); }
       }
       if (bounce.flashes) flashbulbs(ctx, x, y, w, h, k, bounce, FLASH_ROWS[name] || FLASH_ROWS.other, tex, cam.P);
     }
@@ -440,11 +451,13 @@
     const x = Math.round(a.sx - T.anchor.x*f), y = Math.round(a.sy - T.anchor.y*f), w = Math.round(tex.image.width*f), h = Math.round(tex.image.height*f);
     if (clip && !inClip(clip, x, y, w, h)) return true;
     if (!bounce){ ctx.drawImage(tex.image, x, y, w, h); return true; }
-    const people = AS.pieceCrowd && AS.pieceCrowd(tex); if (!people) return true;
-    const bands = 16, sh = people.height/bands, dh = h/bands;
+    const people = AS.pieceCrowd && AS.pieceCrowd(tex, 0); if (!people) return true;
+    const bands = 16, dh = h/bands, exact = (w === people.width && h === people.height);
     for (let b=0;b<bands;b++){
-      const dy = -Math.round(bounce.amp*Math.max(0, Math.sin(bounce.phase + b*0.35)));
-      if (dy) ctx.drawImage(people, 0, b*sh, people.width, sh, x, Math.round(y + b*dh) + dy, w, Math.ceil(dh) + 1);
+      const dy = -Math.round(bounce.amp*Math.max(0, Math.sin(bounce.phase + b*0.35))); if (!dy) continue;
+      const y0 = Math.round(b*dh), y1 = Math.round((b + 1)*dh); if (y1 <= y0) continue;       // whole rows moved whole pixels, as in paintedRun
+      if (exact) ctx.drawImage(people, 0, y0, w, y1 - y0, x, y + y0 + dy, w, y1 - y0);
+      else { ctx.save(); ctx.beginPath(); ctx.rect(x, y + y0 + dy, w, y1 - y0); ctx.clip(); ctx.drawImage(people, x, y + dy, w, h); ctx.restore(); }
     }
     return true;
   }
