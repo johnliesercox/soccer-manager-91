@@ -224,10 +224,12 @@ def spectator_factory(G, seed):
     place.rnd = rnd
     return place
 
-def build_terrace(G, axis, frm, to, rows, rise, tread, place, roof=None, seed=1991):
+def build_terrace(G, axis, frm, to, rows, rise, tread, place, roof=None, seed=1991, gangway=0.0):
     """a run of terrace from `frm` to `to` along the stand's axis: 'far' rows recede in -Y from the far touchline, 'near' in +Y
     from the near one, 'left' in -X beyond the X=0 goal line, 'right' in +X beyond X=105; steps, a front wall, a back wall,
-    crush barriers every fourth row, spectators facing the pitch, and for the far stand a roof on pillars"""
+    crush barriers every fourth row, spectators facing the pitch, and for the far stand a roof on pillars. `gangway`: metres
+    at the `to` end kept clear as a stairway (nobody stands there, the barriers stop short of it, and each step has a paler
+    half step on it): the game lays a stand's sections end to end, so every join becomes a stairway up the terrace"""
     S = G['STAND']; m = G['DIM']['runoff'] + S['gap']; L, W = G['DIM']['L'], G['DIM']['W']
     concrete = material('concrete', hexrgb('#5C6269'), 0.9); concrete_d = material('concrete_d', hexrgb('#454A50'), 0.9)
     rail = material('rail', hexrgb('#AEB4BA'), 0.4); back = material('back', hexrgb('#3A3F46'), 0.9)
@@ -246,17 +248,21 @@ def build_terrace(G, axis, frm, to, rows, rise, tread, place, roof=None, seed=19
         slab(frm, to, m + r*tread, m + (r + 1)*tread, 0, 0.5 + r*rise, concrete if r % 2 else concrete_d, f'step{r}')
     zBack = 0.5 + rows*rise
     slab(frm, to, m + rows*tread, m + (rows + 1.2)*tread, 0, zBack + 1.1, back, 'backwall')
+    crowd_to = to - gangway
+    if gangway:
+        stair = material('stair', hexrgb('#8A9098'), 0.9)
+        for r in range(rows): slab(crowd_to + 0.12, to, m + r*tread, m + (r + 0.5)*tread, 0.5 + r*rise, 0.5 + (r + 0.5)*rise, stair, f'stair{r}')
     for r in range(3, rows, 4):
         z = 0.5 + r*rise; d = m + (r + 0.2)*tread; a = frm + 0.5
-        while a < to - 0.5:
-            ln = min(3.0, to - 0.5 - a)
+        while a < crowd_to - 0.5:
+            ln = min(3.0, crowd_to - 0.5 - a)
             cylinder(P(a, d, z + 1.0), P(a + ln, d, z + 1.0), 0.04, rail, 'bar')
             for pa in (a + 0.1, a + ln - 0.1): cylinder(P(pa, d, z), P(pa, d, z + 1.0), 0.035, rail, 'barpost')
             a += ln + 1.1
     n = 0
     for r in range(rows):
         z = 0.5 + r*rise; d = m + (r + 0.55)*tread; a = frm + 0.25
-        while a < to - 0.2:
+        while a < crowd_to - 0.2:
             if place.rnd.random() > 0.04:
                 x, y, _ = P(a + place.rnd.uniform(-0.06, 0.06), d + place.rnd.uniform(-0.17, 0.17), 0); place(x, y, z, facing, r); n += 1
             a += place.rnd.uniform(0.36, 0.46)
@@ -272,9 +278,10 @@ def build_terrace(G, axis, frm, to, rows, rise, tread, place, roof=None, seed=19
 CROWD_GEN = 1
 def make_place(G, seed, seated_rows=None):
     return spectator_factory2(G, seed, seated_rows) if CROWD_GEN == 2 else spectator_factory(G, seed)
+GANGWAY = 0.0      # --gangway: metres of clear stairway at the end of each main stand section (Stage A2 closeout: 1.6)
 def build_far_stand(G, ref):
     S = G['STAND']; place = make_place(G, ref.get('seed', 1991), seated_rows=lambda r: r >= S['rows'] - S['roofRows'])
-    return build_terrace(G, 'far', ref['from'], ref['from'] + ref['metres'], S['rows'], S['rise'], S['tread'], place, roof={ 'r0': S['rows'] - S['roofRows'], 'zTop': ref['zTop'] })
+    return build_terrace(G, 'far', ref['from'], ref['from'] + ref['metres'], S['rows'], S['rise'], S['tread'], place, roof={ 'r0': S['rows'] - S['roofRows'], 'zTop': ref['zTop'] }, gangway=GANGWAY)
 
 def build_side_stand(G, name, ref):
     S = G['STAND']; place = make_place(G, ref.get('seed', 1991) + { 'near': 1, 'left': 2, 'right': 3 }[name])
@@ -502,10 +509,11 @@ def main():
     ap.add_argument('--geometry', required=True); ap.add_argument('--out', required=True); ap.add_argument('--only', default='far,near,left,right,corners,pylons,goal,dugout')
     ap.add_argument('--samples', type=int, default=48); ap.add_argument('--sprs', default='24,16,12')
     ap.add_argument('--refs', default=os.path.join(os.path.dirname(__file__), 'refs-pieces')); ap.add_argument('--crowd', type=int, default=1, help='spectator generation: 1 (the R&D figures) or 2 (shoulders, arms, scarves, seated rows)')
+    ap.add_argument('--gangway', type=float, default=0.0, help='metres of clear stairway at the end of each main stand section (default none)')
     ap.add_argument('--fmt', default='webp', choices=('png', 'webp'), help='the goal net pieces: webp (default) or png')
     ap.add_argument('--net-states', action='store_true', help='also render the back net bulging and settling after a goal, in three lanes (piece-goal<end>b-bulge<k>, -settle<k>)')
     a = ap.parse_args(); G = json.load(open(a.geometry)); os.makedirs(a.out, exist_ok=True)
-    global CROWD_GEN; CROWD_GEN = a.crowd
+    global CROWD_GEN, GANGWAY; CROWD_GEN = a.crowd; GANGWAY = a.gangway
     only = a.only.split(','); sprs = [int(x) for x in a.sprs.split(',')]
     # the stands: rendered into their reference canvases (the converters' layouts), with a crowd mask and a depth map for the painting pass
     if 'far' in only:

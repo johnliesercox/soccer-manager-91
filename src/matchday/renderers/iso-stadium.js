@@ -38,15 +38,22 @@
 
   // a painted piece (tools/iso_paint.py: 'far', 'near', 'left', 'right' stands or the 'boards') tiled along its run:
   // the texture holds `metres` of the piece at P px/m with its front-bottom anchor corner at anchor.x/y; place(along)
-  // gives the world point of that corner at `along` metres. Tiles are scaled a touch so a whole number spans the run
-  // exactly. Returns false (nothing drawn) when the style ships no such piece, so the generated art stands alone.
+  // gives the world point of that corner at `along` metres. Tiles are scaled a touch (2% at most) so a whole number spans
+  // the run exactly; a piece that would need more keeps its own size (see below). Returns false (nothing drawn) when the style ships no such piece, so the generated art stands alone.
   // `bounce` (optional): { amp, phase } draws each tile in horizontal bands lifted by a travelling wave, the crowd
   // rising for a goal; the bottom wall and the top edge of the piece stay put
   function paintedRun(ctx, cam, name, from, to, place, clip, bounce){
     const AS = MD.isoAssets; const tex = AS && AS.pieceTexture && AS.pieceTexture(cam.P, name); if (!tex) return false;
-    const T = tex.meta; const span = to - from; const n = Math.max(1, Math.round(span/T.metres)); const len = span/n; const f = (len/T.metres)*(cam.P/T.P);
+    const T = tex.meta; const span = to - from; let n = Math.max(1, Math.round(span/T.metres)); let len = span/n; let f = (len/T.metres)*(cam.P/T.P); let last = null;
+    // A piece is drawn at its own size (Stage A2 closeout, John, 1 December 2026). Until then every piece was stretched or
+    // shrunk so that a whole number of sections filled its run: a touch for the main stand (0.8%), but the two ends were
+    // drawn at 88% of their size and the near terrace at 90%, so their back walls arrived lower than the corner fans' walls
+    // (which are drawn at full size) and their people were smaller than everyone else's. Now a piece that would be scaled
+    // by more than 2% keeps its size: its sections are laid end to end and the last is set against the end of the run,
+    // over the one before it. cropEnds(false), the ?pictures=m3 test aid, draws them the old way.
+    if (cropEnds && Math.abs(len/T.metres - 1) > 0.02 && span > T.metres){ n = Math.ceil(span/T.metres - 1e-6); len = T.metres; f = cam.P/T.P; last = span - T.metres; }
     for (let k=0;k<n;k++){
-      const a = PR.project(...place(from + k*len), cam);
+      const a = PR.project(...place(from + (last!==null && k===n-1? last : k*len)), cam);
       const x = Math.round(a.sx - T.anchor.x*f), y = Math.round(a.sy - T.anchor.y*f), w = Math.round(tex.image.width*f), h = Math.round(tex.image.height*f);
       if (!inClip(clip, x, y, w, h)) continue;
       if (!bounce){ ctx.drawImage(tex.image, x, y, w, h); continue; }
