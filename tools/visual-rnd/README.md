@@ -219,3 +219,19 @@ python3 tools/visual-rnd/cells_changed.py <style dir before> assets/matchday/iso
 ```
 
 Every tool and model, with its licence as stated, is in `ARTWORK-MANIFEST.md` at the top of the repository.
+
+**Who rises for a goal (1 December, the Stage A2 closeout).** The game lifts a stand's people, not its painting, and never
+over what stands in front of them. Two sets of masks in each piece's metadata do it, and neither touches a picture:
+
+```
+python3 tools/visual-rnd/crowd_masks.py --blender <dir of far|near|left|right-crowd.png and -blender.png>   # crowdMask: where each stand's people are (Blender's crowd pass, brought into the texture's frame and checked against its outline); the corner fans get theirs from corner_paint.py apply
+python3 build.py
+node tools/rise-masks.js .            # riseMasks: for each section of each stand and each corner fan, the people who may rise there (in view, and nothing in front of them within the tallest wave's height), worked out by painting the ground in the game itself
+python3 build.py
+node test-crowd-rise.js               # and tools/crowd-rise-audit.js . for all three sizes
+```
+
+Run all of it again after any change to a stand's or corner's art, or to where anything on the ground stands. A stand that
+is converted again (`iso_paint.stand`, `corner_paint.py left` or `apply`) has its metadata written afresh and loses its
+masks until this is done; `test-crowd-rise.js` fails until it is.
+

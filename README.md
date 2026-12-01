@@ -179,6 +179,7 @@ node tools/sprite-reference.js . out.json tools/reference/player-pictures-stage-
 node tools/frame-reference.js . out.json tools/reference/frames-stage-a2.json                            # 186 whole frames of one match
 node tools/scene-reference.js --check tools/reference/scene-stage-a2.json --exact                        # 36 matches, every event and position
 node tools/defect-audit.js --seeds 40                                                                    # corners never taken, goal kicks lost as placed, corner takers out of reach: all none
+node test-crowd-rise.js                                                                                  # the crowd's rise for a goal shows nothing but crowd: every stand and corner has its masks, and tools/crowd-rise-audit.js passes at the middle size (about fifteen seconds; run the tool itself for all three sizes)
 node tools/foot-slip.js --matches 8                                                                      # how far a planted foot slides, by gait
 node tools/hair-audit.js .                                                                              # the hair audit: all 5,568 player pictures as the game draws them, and every player's look through 20 seeded matches (about eight minutes; --matches 0 for the pictures alone, about a minute)
 python3 tools/test_iso_paint_hair.py                                                                    # the converter's hair rule, on a made-up painting (a second)

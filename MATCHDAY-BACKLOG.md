@@ -51,13 +51,15 @@ What the fixed test samples object to when every match is forced to one pressing
 
 The phone camera after Stage B is no worse than after Stage A on any figure (`TACTICS-SLICE-3-STAGE-B.md`, section 4), so the camera item of section 2 is unchanged: both posts are in view at 94.7 to 95.4% of shots under forced pressing on the 360 px phone, against a limit of 95%.
 
-## 3a. Found at Milestone 4, Stage A2, and left as it is
+## 3a. Found at Milestone 4, Stage A2, and cured at its closeout (1 December 2026)
+
+**Cured.** John asked for it on 1 December, for all four stands and their joins with the corners. Only a stand's people rise now, and never over what stands in front of them; `tools/crowd-rise-audit.js` and `test-crowd-rise.js` check the whole ground. `MATCHDAY-STAGE-A2.md`, section 14. The entry is kept below as it was written.
 
 | What is seen | How often | Where it comes from |
 |---|---|---|
 | While the crowd rises for a goal, a dark block can show for a moment in a stand, at the seam between two of its sections: a grey stepped one in the end terrace on the left of the picture, and a larger dark one in the main stand. It is the cut end of one section's painting, lifted with its crowd and drawn over the next section, which is not lifted at that instant. | In the celebration of a goal, for a fraction of a second at a time, wherever such a seam is in view. It is pixel for pixel the same on the Milestone 3 build (pictures of both builds were compared at the same instant). I saw it in those two stands; the other two are drawn the same way and I have not checked them. | `paintedRun` in `src/matchday/renderers/iso-stadium.js`: a section that is not lifted is not drawn again, so it cannot cover its neighbour's lifted end. The cure is small (draw the unlifted bands of the next section over it) and costs a little more drawing during a celebration, so it should be measured on a phone. |
 
-It was not in the Stage A2 list, so it was recorded and not cured.
+It was not in the Stage A2 list, so it was recorded and not cured at the checkpoint.
 
 ## 4. How a maintenance milestone would start
 

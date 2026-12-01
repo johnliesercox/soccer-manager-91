@@ -220,11 +220,11 @@ All of this was run on the final build, with the final art, on 1 December.
 
 ## 11. Found and left, and carried forward
 
-* **A dark block at a seam in a rising crowd** (the third thing at the top). It shows for an instant, during a goal celebration, at the join between two sections of the same stand: a small grey one in the left-hand end and a larger dark one in the main stand. Pictures of this build and of the Milestone 3 build at the same instant are pixel for pixel the same there. `MATCHDAY-BACKLOG.md`, section 3a.
+* **A dark block at a seam in a rising crowd** (the third thing at the top). **Cured at the closeout, section 14.** It shows for an instant, during a goal celebration, at the join between two sections of the same stand: a small grey one in the left-hand end and a larger dark one in the main stand. Pictures of this build and of the Milestone 3 build at the same instant are pixel for pixel the same there. `MATCHDAY-BACKLOG.md`, section 3a.
 * **The foot slide that remains** (section 5) needs in-between pictures.
 * **Woodwork with no rebound; the ball not quite at a kicker's feet.** Still in the backlog.
 * **The keepers' sheet has one hairstyle.** Unchanged; `ARTWORK-BACKLOG.md`, section D.
-* **A mistake of mine.** On 30 November I committed a folder of test screenshots (12 MB) to this branch by accident and removed it in the next commit. The files are gone from the branch but remain in its history. Clearing them needs a forced push, which I will do only if you ask.
+* **A mistake of mine.** On 30 November I committed a folder of test screenshots (12 MB) to this branch by accident and removed it in the next commit. The files are gone from the branch but remain in its history. Clearing them needs a forced push, which I will do only if you ask. **You asked on 1 December; it is done, section 14.**
 
 ## 12. Decisions for you
 
@@ -233,6 +233,8 @@ All of this was run on the final build, with the final art, on 1 December.
 3. **The dark block in a rising crowd** (section 11): cure it now as a small addition to this stage, leave it for a later stage, or leave it in the backlog.
 4. **The branch history** (section 11): leave the 12 MB where it is, or let me clear it with a forced push.
 5. **What comes next:** Stage R (the art research, under your cap of 60 minutes of FloTime and $10 of Partner Nodes) or Stage B. Neither is started.
+
+**Your answers, 1 December 2026, 13:40.** Stage A2 approved, subject to the two stadium items and the history cleanup. The main stand: repaint now. The dark block: cure now, in all four stands and at their joins with the corners. The branch history: clear it, with a backup and `--force-with-lease`. Then Stage R. Section 14 is the record.
 
 ## 13. How to check it
 
@@ -244,3 +246,80 @@ All of this was run on the final build, with the final art, on 1 December.
 * **The legs:** watch a player jog back into position on the Close camera.
 * **Tests:** `node test-names.js`, `node test-presentation-only.js`, `node tools/defect-audit.js --seeds 40`.
 * **Branch:** `milestone-4-matchday` only. Nothing else has moved.
+
+## 14. The closeout (from 1 December 2026, after your approval)
+
+### 14.1 The dark block when the crowd rises: cured, and the whole ground checked
+
+**What you asked.** Correct the dark block at the seams when the crowd rises for a goal; check all four stands and their joins with the new corners; no visible blocks, gaps or overlapping sections.
+
+**What was wrong, in full.** The game lifted each stand's whole painting in bands, walls and roof and cut ends with it. Looking at every stand and corner turned up four kinds of fault, of which the dark block was the largest:
+
+1. The cut end of one section rose over the next section (the dark block in the main stand, the grey one in the left-hand end).
+2. People hidden behind something in front of them rose into view over it: over a dugout, over the end wall, over the stand across a corner, over the front row of the near terrace.
+3. People just below the edge of such a thing rose over its edge (a head over a dugout roof).
+4. Where two bands met there was a thin line of blended colour, because each band was a stretched slice of the painting.
+
+**The cure.**
+
+* Every stand's painting now knows where its people are (a crowd mask taken from Blender's own crowd pass, as the corners already had). Only people rise; walls, steps, roof, pillars, barriers and cut ends stay where they are.
+* Every placing of a rising piece (the sixteen sections of the four stands and the four corner fans) has a rise mask worked out from the game itself: the ground is painted as it is the moment that section is drawn, and again finished, and anything painted later stands in front. A person rises only if he is in view and nothing in front of him lies within the height of the tallest wave above him. Between 1% and 9% of a stand's people are held still this way, and about a quarter of corners A and B, whose lower rows are behind the stands beside them. The near terrace's front row still rises behind the hoardings, which are drawn over it as before.
+* A lifted band is now whole rows of the still picture moved up a whole number of pixels, so nothing is blended.
+
+**The measure.** A new check paints every tile of the ground still and risen, for both sides' goals, at fifteen moments of the tallest wave (a big goal's), with the small generated crowd both sitting and standing, at all three sizes: 5,520 pictures. Every changed pixel must be a piece of the still crowd lifted a little. The crowd seed it uses is one the masks were not made with.
+
+| Size | Pixels that were not lifted crowd, Stage A2 checkpoint | Now | Largest block, checkpoint | Now |
+|---|---|---|---|---|
+| 24 px a metre (Close) | 13.4% | 0.02% | 42,495 px | 51 px |
+| 16 px a metre | 14.0% | 0.02% | 19,372 px | 23 px |
+| 12 px a metre (Whole pitch) | 15.3% | 0.05% | 11,587 px | 21 px |
+
+What is left is single pixels along the edges of the masks and one sliver of 51 pixels at a section's foot at the close size, smaller than a spectator's head. The check fails on anything over 64 pixels.
+
+**What did not change.** The still ground: all 1,716 tiles are pixel for pixel the Stage A2 tiles. Of the 186 reference match frames, 41 differ from the Stage A2 reference and every one of them is a moment of a goal celebration (0.3 to 4 seconds after each of the three goals); the other 145 are identical. The control (this code with the Milestone 3 art, drawn the Milestone 3 way) is still pixel for pixel Milestone 3: 186 frames, 61,248 player pictures, 1,717 tiles. A painting with no mask rises exactly as before, which is why.
+
+**Speed.** Drawing a celebration on a phone-sized picture with the processor slowed six times took the same time before and after, within the noise of the measurement (the totals over sixteen views were 210 and 224 ms before, 228 and 240 ms after, run to run). The one-minute phone probe is in the closing tests.
+
+**Size.** The masks add 0.14 MB to the game (7.62 to 7.77 MB).
+
+**Files.** `src/matchday/renderers/iso-stadium.js`, `src/matchday/iso-assets.js`; the metadata of the four stands and four corners at three sizes (the pictures themselves are untouched); `tools/visual-rnd/crowd_masks.py`, `tools/rise-masks.js`, `tools/crowd-rise-audit.js`, `test-crowd-rise.js`. After any change to the ground's art or layout: `crowd_masks.py`, build, `rise-masks.js`, build, `test-crowd-rise.js`.
+
+### 14.2 The branch history: cleared
+
+The 12 MB of test screenshots are gone from the history of `milestone-4-matchday`, and from nowhere else.
+
+* **Backup first.** The branch as it was is kept in three forms: a local branch `backup/milestone-4-matchday-before-history-cleanup` at `5932959`; a git bundle of it, `milestone-4-matchday-before-history-cleanup-5932959.bundle` (13.5 MB, verified); and a copy of the playable build. They are in the working copy this work is done in, not on GitHub. Say if you would like the bundle sent to you to keep.
+* **No surprises on the remote.** Before the push the remote branch was at `5932959`, exactly where I had left it, and all twelve remote references were listed and saved.
+* **`--force-with-lease`, naming that commit.** The push would have been refused had anyone moved the branch. It was accepted.
+* **Nothing else moved.** The twelve references were listed again afterwards: the other eleven are identical, including `main` (`cde3c8f`), the frozen `release-1.8.0-rc1` and `milestone-1-tactics` (`6baa8d0`), `milestone-2-training` (`37e642f`), `milestone-3-ratings` (`747543d`) and the tag `v1.7.0`.
+* **The content is unchanged.** The file tree at the new head is identical to the tree at the old head, object for object, so every source file, every piece of approved art and both built game files are byte for byte what they were. The playable build made from it has the same fingerprint (`ab4e5242...`).
+* **Earlier checkpoints kept.** Every commit up to and including `084cd9e` is untouched, so Stage A1 is still `bc69b6a`.
+* **The new references.** Only the commits after the mistake were made again, each with its message and content as before:
+
+| Was | Is now | What it is |
+|---|---|---|
+| `18c4db7` | `1bc2be6` | the commit that had the screenshots in it, now without them |
+| `a563e42` | (gone) | the commit that only removed the screenshots |
+| `478dc36` | `813c8c8` | |
+| `d6e5db4` | `94a2a4f` | |
+| `6228817` | `a5d7d1d` | |
+| `5932959` | `30527af` | the Stage A2 checkpoint as you approved it |
+
+* **GitHub may keep the old commits for a while** where nothing points to them. They are not in the branch, and a fresh copy of the repository does not fetch them.
+* **So that it cannot happen again.** Audit output folders are ignored by git, and `test-presentation-only.js` now fails if any picture or recording is tracked or staged outside the art folders (`assets/`, `legacy/`, the Blender reference measurements in `tools/visual-rnd/refs-pieces/`, and the two app icons). I also stopped adding files wholesale: each commit names its files.
+
+### 14.3 The main stand's crowd: waiting for Floyo
+
+Eight controlled trials are prepared (the November render, wording that asks for a crowd facing the camera with the barriers, roof and pillars named, five seeds and three strengths) with their contact sheet, exactly as for the left-hand end. The painting will be let in only where the people are, so the stand's geometry, roof, pillars and barriers stay Blender's own pixels. **It has not been run**: the Floyo connection asked for a sign-in on 1 December and was still refusing at the time of writing. Nothing has been spent.
+
+### 14.4 The licence check
+
+Done on 1 December; `ARTWORK-MANIFEST.md`, section 9. In short: every model and adapter in the current route (style E) and the older one is under Apache 2.0 as its publisher states it, **except the depth estimator behind the advertising boards**. Our November workflow did not name a model file, the node's published default is the Large Depth Anything V2 model, and that one is non-commercial. By your instruction the boards will be replaced through the style E route from our own Blender depth map, with no estimator. It needs Floyo, so it waits with the main stand.
+
+### 14.5 Floyo, for the closeout (kept apart from Stage R)
+
+| | Runs | FloTime by the runs' clocks | Balance | Partner Nodes |
+|---|---|---|---|---|
+| Stage A2 to the checkpoint | 29 paintings, 6 sheets, 1 probe | 11.7 min | 276.7 to 271.8 min | none; $19.69 |
+| Closeout so far | none | 0 | not read (no connection) | none |
+

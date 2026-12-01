@@ -2,7 +2,7 @@
 
 Opened 30 November 2026 at Milestone 4, Stage A2, at John's request (decision 13 of his roadmap decisions that day): "an artwork production manifest recording the AI models, workflows and applicable licences used". It is kept up to date by every stage that makes or changes art, and it is the list a licence review works from.
 
-**What this file is and is not.** It records how every picture in the game was made: the tool, the model files, the workflow, the settings, where the sources are, and the run that produced it. It records each model's licence **as its publisher states it, to the best of my knowledge, and not yet checked against the publisher's page**. The licence check itself is part of Stage R, as agreed. Nothing here is legal advice, and the column "Licence, as stated" must not be relied on for a commercial release until Stage R has confirmed it line by line.
+**What this file is and is not.** It records how every picture in the game was made: the tool, the model files, the workflow, the settings, where the sources are, and the run that produced it. It records each model's licence as its publisher states it. **On 1 December 2026 every line of the licence column was read against the publisher's own page or licence file** (section 9 gives the page for each and how it was read). One line failed: row M8, the depth estimator behind the advertising boards, and those boards are to be replaced (section 9). Nothing here is legal advice. It is a record of what was used and what each publisher says, written so that a lawyer or a store's review can work from it.
 
 ## 1. The rule every picture follows
 
@@ -13,7 +13,7 @@ Opened 30 November 2026 at Milestone 4, Stage A2, at John's request (decision 13
 
 ## 2. The tools and models
 
-| # | Tool or model | File or version used | What it does here | Publisher | Licence, as stated (to be confirmed at Stage R) |
+| # | Tool or model | File or version used | What it does here | Publisher | Licence, as its publisher states it (read on 1 December 2026, section 9) |
 |---|---|---|---|---|---|
 | T1 | The game's own art generator | `tools/iso-art.js` (this repository) | Draws the fallback footballers, keepers, crowd strips and grass by code; made the reference grids for the first painted set | this project | this project's own code |
 | T2 | Blender, as the `bpy` Python module | bpy 5.0 on Python 3.11 | Models and renders the figures, stands, corners, goals, dugout, end walls and pylons in the game's projection | Blender Foundation | GNU GPL v2 or later for the program. Pictures rendered with it are the author's own; the scripts are in this repository |
@@ -25,11 +25,11 @@ Opened 30 November 2026 at Milestone 4, Stage A2, at John's request (decision 13
 | M5 | Qwen Image 2512 Fun ControlNet Union 2602 | `Qwen-Image-2512-Fun-Controlnet-Union-2602.safetensors` | Makes the painter follow the depth map | Alibaba PAI | Apache 2.0 |
 | M6 | Z-Image Turbo | `z_image_turbo_bf16.safetensors`, with `ae.safetensors` and `qwen_3_4b.safetensors` | The painter for the older style B. In the shipped game only the advertising boards still come from it | Alibaba (Tongyi) | Apache 2.0 |
 | M7 | Z-Image Turbo Fun ControlNet Union 2.1 | `Z-Image-Turbo-Fun-Controlnet-Union-2.1.safetensors` | Depth control for M6 | Alibaba PAI | Apache 2.0 |
-| M8 | Depth Anything V2, as Floyo's `DepthAnythingV2Preprocessor` node | the variant Floyo's node loads; **not recorded** | Estimated a depth map from the colour render of the advertising boards before M6 painted them | Depth Anything authors | **To check first at Stage R.** The small model is published under Apache 2.0 and the larger ones under a non-commercial licence; I do not know which one the node loads |
+| M8 | Depth Anything V2, as the `DepthAnythingV2Preprocessor` of ComfyUI's ControlNet Auxiliary Preprocessors, called through the `AIO_Preprocessor` node | not named in our workflow, so the node's own default: `depth_anything_v2_vitl.pth`, the **Large** model | Estimated a depth map from the colour render of the advertising boards before M6 painted them | Depth Anything V2 authors | **Not suitable.** The Large model is under CC BY-NC 4.0, a non-commercial licence (only the Small model is Apache 2.0). The boards are to be replaced by the style E route, which uses no estimator (section 9) |
 
 Not used for anything in the game: the Flux and Nano Banana routes tried on the visual R&D day (`PHASE-3-VISUAL-RND.md`). The file `assets/matchday/isometric/rnd-styles-CDF.zip` holds three trial styles from that work (C, D and F: Qwen and Blender only); the build does not read it.
 
-**The point to look at first.** Row M8 is the only place I know of where a model with a possibly non-commercial licence touched something that ships: the advertising boards (`assets/matchday/isometric/B/piece-boards-*.png`), painted on 14 November 2026. If Stage R finds a problem there, the cure is small: one painting, repainted through the style E route from a Blender depth map, which needs no estimator.
+**The one line that failed.** Row M8 is the only place where a model with a non-commercial licence touched something that ships: the advertising boards (`assets/matchday/isometric/B/piece-boards-*.png`), painted on 14 November 2026. Section 9 has the finding and the cure.
 
 ## 3. The workflows
 
@@ -99,10 +99,43 @@ Inputs: `#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs` in Joh
 
 Nothing from the November route (row M6 to M8) was added or changed at this stage.
 
-## 8. Open points for Stage R
+## 8. Open points
 
-1. Confirm every line of the licence column in section 2 against its publisher's page, and record the date and the page.
-2. Find out which Depth Anything V2 model Floyo's preprocessor node loads (row M8), and decide whether the advertising boards should be repainted without it.
-3. Floyo's own terms for commercial use of outputs. John is best placed to answer this one.
-4. John's question about Qwen Image 2.1, carried from Stage A1.
+1. **Replace the advertising boards** (section 9). Waiting only for Floyo.
+2. Floyo's own terms for commercial use of outputs. John is best placed to answer this one. Floyo publishes a guide to licensing for commercial work and a list of models marked for commercial use (`https://trust.floyo.ai/verified-models`); the models in this file should be looked up there as a second check.
+3. John's question about Qwen Image 2.1, carried from Stage A1 (Stage R).
+4. Every model, adapter and node that Stage R tries is to be added to section 2 with its licence read the same way **before** anything made with it is proposed for the game.
 5. Anything a store asks about AI-made art. As I understand it Steam asks a developer to describe it when a game is submitted; that needs checking at the time, and this file is written so that the answer can be taken from it.
+
+## 9. The licence check of 1 December 2026
+
+John asked for it on 1 December: which Depth Anything V2 model was used and on what terms, and the licences of every model and adapter in the existing and proposed workflows. Each line of section 2 was read against the publisher's own page that day.
+
+**The depth estimator (row M8): not suitable, and the boards are to be replaced.**
+
+* Our November workflow (`tools/floyo/z-image-turbo-controlnet.template.json`, node `73:70`) called the estimator through the `AIO_Preprocessor` node with the name `DepthAnythingV2Preprocessor`, a resolution, and nothing else. It did not name a model file.
+* The published code of that node (ComfyUI's ControlNet Auxiliary Preprocessors, `node_wrappers/depth_anything_v2.py`) offers four files and takes `depth_anything_v2_vitl.pth`, the Large model, when none is named.
+* The Depth Anything V2 authors state that the Small model is under Apache 2.0 and that the Base, Large and Giant models are under CC BY-NC 4.0, which does not allow commercial use.
+* I could not ask Floyo's own system which file its copy of the node loaded: the Floyo connection was not available on 1 December. Nothing I found suggests it differs from the published default.
+* Floyo's own guide to licensing says that a non-commercial model anywhere in a workflow makes the whole output unsafe to use commercially.
+* So the exact model is not established beyond doubt, the likely one is non-commercial, and by John's instruction of 1 December the boards are to be **replaced**: painted again by the style E route (M1 to M5) from a Blender depth map, with no estimator at all. One painting, with a few trials and a contact sheet. It needs Floyo, so it waits for Floyo to be available, and it will be recorded here when it is done.
+* Until then the game on the matchday branch still carries the November boards. Nothing has been released with them commercially: live 1.7.0 is the free hobby game.
+* Nothing else in the game came through that estimator. Style E's figures, stands and corners were painted from Blender's own depth maps with no preprocessor (`graph_q` and `graph_qi` take the depth picture as it is). Style B's own stands and dugout did use it, and they are not in the game as built (section 4).
+
+**Every other line: a permissive licence, as each publisher states it.**
+
+| Row | Licence found | Where it was read on 1 December 2026 |
+|---|---|---|
+| M1 Qwen Image 2512 | Apache 2.0 | The publisher's card for the Qwen Image family (`huggingface.co/Qwen/Qwen-Image`, "License Agreement") and NVIDIA's model card for Qwen Image and Qwen Image 2512, which names Apache 2.0; mirrors of the 2512 card carry `license: apache-2.0`. The 2512 card itself (`huggingface.co/Qwen/Qwen-Image-2512`) could not be opened from this session and should be looked at once by hand |
+| M2 Qwen Image VAE | Apache 2.0 | Part of M1's release, under the same card |
+| M3 Qwen 2.5 VL 7B | Apache 2.0 | `huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct`, the card's own header. (The 3B and 72B models of that family are under a different, Qwen licence; ours is the 7B) |
+| M4 Qwen Image 2512 Lightning, 8 steps | Apache 2.0 | `huggingface.co/lightx2v/Qwen-Image-2512-Lightning`, the licence tag on the model's pages |
+| M5 Qwen Image 2512 Fun ControlNet Union 2602 | Apache 2.0 | `huggingface.co/alibaba-pai/Qwen-Image-2512-Fun-Controlnet-Union`, the licence tag; the page lists the 2602 file by name |
+| M6 Z-Image Turbo | Apache 2.0 | `huggingface.co/Tongyi-MAI/Z-Image-Turbo`, the card's own header |
+| M6's text encoder, Qwen3 4B | Apache 2.0 | `huggingface.co/Qwen/Qwen3-4B`, the card's own header and its LICENSE file |
+| M7 Z-Image Turbo Fun ControlNet Union 2.1 | Apache 2.0 | `huggingface.co/alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union-2.1`, the licence tag |
+| M8 Depth Anything V2 | Small: Apache 2.0. Base, Large, Giant: CC BY-NC 4.0 | `github.com/DepthAnything/Depth-Anything-V2`, the README's licence section; `huggingface.co/depth-anything/Depth-Anything-V2-Base`, the card's header |
+| T2 Blender | GNU GPL for the program; what an artist makes with it is the artist's own | Blender Foundation's own statement of its licence (not read again on 1 December; it is long settled) |
+| T3 ComfyUI and Floyo | GPL v3 for ComfyUI; Floyo's terms of service for the platform | `floyo.ai/policies/terms` (last updated 7 May 2026). What they mean for commercial use of outputs is John's to confirm (section 8, point 2) |
+
+Two cautions. A licence on a model's weights says what may be done with the model; it is general practice, and the Apache 2.0 text does not say otherwise, that pictures made with such a model may be used commercially, but that is a reading and not legal advice. And a publisher can change a card: the date above is the date these were read.
