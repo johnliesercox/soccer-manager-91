@@ -179,6 +179,7 @@
   // cropEnds(false) draws the generated crowd as it was before Milestone 4 Stage A2 (the last strip of a row running on past
   // the end of its stand): the ?pictures=m3 test aid uses it to show that nothing else on the ground has moved
   let cropEnds = true;
+  const SEAM_STRIPS = 1;     // how many generated crowd strips to leave out of each row at the end of the main stand that a corner fan stands against
   function terrace(ctx, cam, rnd, axis, from, to, rows, jump, clip, colours){
     const m = DIM.runoff + STAND.gap; let drewCrowd = false;
     const rise = axis==='Y+'? STAND.nearRise : axis==='X+'? STAND.rightRise : STAND.rise;
@@ -214,10 +215,15 @@
       let reach = null; const reachOf = () => { if (!reach && AS.crowdReach) reach = AS.crowdReach(cam.P, fam); if (!reach){ let l = 0, t = 0, rr = 0, b = 0; for (let v=0; v<4; v++) for (const up of (jump? [false, true] : [false])){ const q = stripAt(v, up); l = Math.max(l, q.ox); t = Math.max(t, q.oy); rr = Math.max(rr, q.width - q.ox); b = Math.max(b, q.height - q.oy); } reach = { l: l + 1, t: t + 1, r: rr + 1, b: b + 1 }; } return reach; };
       const near = (x0, y0, x1, y1) => { const R = reachOf(); return inClip(clip, Math.min(x0, x1) - R.l, Math.min(y0, y1) - R.t, Math.abs(x1 - x0) + R.l + R.r, Math.abs(y1 - y0) + R.t + R.b); };
       const lean = !!clip && PITCH.culling();
+      // Where a painted corner fan stands at the main stand's X=0 end (Stage A2), the first generated strip of each row is
+      // left out: it lay under the join between the fan's painting and the stand's, and showed through it as a ragged
+      // line of small pale figures (John, 1 December 2026). Styles with no fan there draw every strip, as before.
+      const endFan = cropEnds && axis==='Y' && isFan(cam, 'A')? SEAM_STRIPS : 0;
       for (const r of order){
         const pa = lean? PR.project(...place(from, r, 0), cam) : null, pb = lean? PR.project(...place(to, r, 0), cam) : null;
         if (!lean || near(pa.sx, pa.sy, pb.sx, pb.sy)) for (let k=0, along=from; along < to; k++, along += probe.metres){
           const p = PR.project(...place(along, r, 0), cam); if (lean && !near(p.sx, p.sy, p.sx, p.sy)) continue;
+          if (k < endFan) continue;
           const variant = (r*3 + k) % 4; const standing = jump && ((r + k) % 3 !== 0);
           const strip = stripAt(variant, standing); const x = Math.round(p.sx) - strip.ox, y = Math.round(p.sy) - strip.oy;
           if (!inClip(clip, x, y, strip.width, strip.height)) continue;
