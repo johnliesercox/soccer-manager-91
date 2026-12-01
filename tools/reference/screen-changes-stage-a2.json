@@ -2,8 +2,8 @@
  "note": "Milestone 4, stage A2 (30 November 2026): the screens changed on purpose, for tools/ui-parity.js --compare (its tenth argument), against the approved Stage A1 build (commit bc69b6a). Every other stop must be exactly as it was at Stage A1.",
  "label": {
   "from": "1.8.0-matchday1",
-  "to": "1.8.0-matchday2",
-  "why": "the build label of the stage"
+  "to": "1.8.0-matchday2b",
+  "why": "the build label of the stage; 2b from its closeout (1 December 2026), which changed no screen"
  },
  "added": {
   "why": "the Names button on the match screen (John's decision 5: a Names on and off setting, on by default)",

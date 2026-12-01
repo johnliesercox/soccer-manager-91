@@ -458,6 +458,21 @@ def build_dugout(G):
     box(xa + 0.12, xb - 0.12, ya + 0.12, yb - 0.3, 0, 0.05, material('dfloor', hexrgb('#4A4F56'), 0.9), 'floor')
     return [(x, y, z) for x in (xa, xb) for y in (ya, yb) for z in (0, b['zTop'])], (xa, ya, 0)
 
+# ---- the advertising boards along the near touchline: a run of plain coloured panels for the painter to letter ----
+BOARD_COLOURS = ['#C8351E', '#E6E6E6', '#1F4FA8', '#F2C230', '#2A8A4A', '#6A2C91']
+def build_boards(G, ref, shift=0):
+    """a run of hoardings in the reference's box (tools/iso-piece-ref.js --piece boards): panels of equal width in bold flat
+    colours, no two neighbours alike (nor the last and the first, since the game repeats the run), a pale cap along the top and
+    a dark foot. No lettering: the painter adds made-up marks. `shift` starts the colours further round, for a second
+    painting to be laid end to end with the first (iso_paint.piece). Returns the box's corners for the depth pass."""
+    b = ref['box']; xa, xb, y = b['xa'], b['xb'], ref['anchorWorld'][1]; n = len(BOARD_COLOURS); w = (xb - xa)/n
+    cap = material('bcap', hexrgb('#E8ECEF'), 0.7); foot = material('bfoot', hexrgb('#3A3F45'), 0.9); post = material('bpost', hexrgb('#8A9097'), 0.8)
+    for i in range(n):
+        col = BOARD_COLOURS[(i + shift) % n]; x0 = xa + i*w; box(x0 + 0.02, x0 + w - 0.02, y, y + 0.1, 0.06, 0.9, material(f'board{i}', hexrgb(col), 0.75), f'board{i}')
+        box(x0, x0 + 0.04, y, y + 0.3, 0, 0.9, post, f'post{i}')
+    box(xa, xb, y, y + 0.3, 0.9, 0.96, cap, 'cap'); box(xa, xb, y, y + 0.14, 0, 0.06, foot, 'foot')
+    return [(x, yy, z) for x in (xa, xb) for yy in (b['ya'], b['yb']) for z in (0, b['zTop'])]
+
 def canvas_for(corners, P, pad=2):
     pts = [project(*c, P, 0, 0) for c in corners]
     minX = math.floor(min(p[0] for p in pts)) - pad; maxX = math.ceil(max(p[0] for p in pts)) + pad
@@ -511,6 +526,15 @@ def main():
         render_mask(os.path.join(a.out, f'{name}-crowd.png'))
         corners = [(x, y, z) for x in (b['xa'], b['xb']) for y in (b['ya'], b['yb']) for z in (0, b['zTop'])]
         render_depth_piece(os.path.join(a.out, f'{name}-depth.png'), corners); print(f'wrote {name}-painted.png, {name}-crowd.png, {name}-depth.png', flush=True)
+    # the advertising boards (Stage A2 closeout): the colour render and the depth map the painter is given, in the reference's
+    # canvas. Asked for by name only (--only boards): the default list does not render them.
+    if 'boards' in only:
+        ref = json.load(open(os.path.join(a.refs, 'piece-boards-24.json'))); P = ref['P']; W, H = ref['width'], ref['height']
+        for tag, shift in (('boards', 0), ('boards2', 3)):     # two runs of panels, the second with its colours three places on
+            reset_scene(); MATS.clear(); camera_canvas(W, H, ref['ox'], ref['oy'], P); add_sun(2.6, 0.7)
+            corners = build_boards(G, ref, shift)
+            render(os.path.join(a.out, f'{tag}-blender.png'), a.samples); composite_grey(os.path.join(a.out, f'{tag}-blender.png'), os.path.join(a.out, f'{tag}-painted.png'))
+            render_depth_piece(os.path.join(a.out, f'{tag}-depth.png'), corners); print(f'wrote {tag}-blender.png, {tag}-painted.png, {tag}-depth.png', flush=True)
     for spr in sprs:
         if 'corners' in only:
             for c in G['CORNERS']:

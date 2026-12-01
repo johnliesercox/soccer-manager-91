@@ -382,6 +382,12 @@
   function warmCrowd(P, seed, colours){
     const AS = MD.isoAssets; if (!AS || !AS.crowdStrip) return 0; const c = colours || []; let n = 0;
     for (const [fam, cols] of [['far', c], ['left', c.slice(1)], ['right', c.slice(0, 1)], ['near', c]]) for (let v=0; v<4; v++) for (const up of [false, true]) if (AS.crowdStrip(P, fam, v, up, seed||1, cols)) n++;
+    // and the people of each stand and corner fan, cut out for each of its placings (what rises for a goal): made here, before
+    // the clock starts, so that the first goal's celebration does not have to make them in the middle of a frame
+    if (AS.pieceCrowd && AS.pieceTexture) for (const name of ['far', 'left', 'right', 'near', 'cornerA', 'cornerB', 'cornerC', 'cornerD']){
+      const tex = AS.pieceTexture(P, name); if (!tex) continue; const k = tex.riseImgs? tex.riseImgs.length : 0;
+      for (let i = 0; i < Math.max(1, k); i++) AS.pieceCrowd(tex, k? i : undefined);
+    }
     return n;
   }
 

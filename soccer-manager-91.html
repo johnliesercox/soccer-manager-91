@@ -7421,6 +7421,12 @@ if (typeof module!=='undefined') module.exports = Engine;
   function warmCrowd(P, seed, colours){
     const AS = MD.isoAssets; if (!AS || !AS.crowdStrip) return 0; const c = colours || []; let n = 0;
     for (const [fam, cols] of [['far', c], ['left', c.slice(1)], ['right', c.slice(0, 1)], ['near', c]]) for (let v=0; v<4; v++) for (const up of [false, true]) if (AS.crowdStrip(P, fam, v, up, seed||1, cols)) n++;
+    // and the people of each stand and corner fan, cut out for each of its placings (what rises for a goal): made here, before
+    // the clock starts, so that the first goal's celebration does not have to make them in the middle of a frame
+    if (AS.pieceCrowd && AS.pieceTexture) for (const name of ['far', 'left', 'right', 'near', 'cornerA', 'cornerB', 'cornerC', 'cornerD']){
+      const tex = AS.pieceTexture(P, name); if (!tex) continue; const k = tex.riseImgs? tex.riseImgs.length : 0;
+      for (let i = 0; i < Math.max(1, k); i++) AS.pieceCrowd(tex, k? i : undefined);
+    }
     return n;
   }
 
@@ -8832,7 +8838,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday2';   // a development build: milestone 4 (the matchday experience), stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball), on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-matchday2b';   // a development build: milestone 4 (the matchday experience), the closeout of stage A2 (only the people rise for a goal; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
