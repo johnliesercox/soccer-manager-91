@@ -278,7 +278,7 @@ What is left is single pixels along the edges of the masks and one sliver of 51 
 
 **What did not change.** The still ground: all 1,716 tiles are pixel for pixel the Stage A2 tiles. Of the 186 reference match frames, 41 differ from the Stage A2 reference and every one of them is a moment of a goal celebration (0.3 to 4 seconds after each of the three goals); the other 145 are identical. The control (this code with the Milestone 3 art, drawn the Milestone 3 way) is still pixel for pixel Milestone 3: 186 frames, 61,248 player pictures, 1,717 tiles. A painting with no mask rises exactly as before, which is why.
 
-**Speed.** Drawing a celebration on a phone-sized picture with the processor slowed six times took the same time before and after, within the noise of the measurement (the totals over sixteen views were 210 and 224 ms before, 228 and 240 ms after, run to run). The one-minute phone probe is in the closing tests.
+**Speed.** The one-minute phone probe (your Galaxy's size, the processor slowed six times, the same match as before) gives 57.2 frames a second against 57.1 at the Stage A2 checkpoint, 11 frames slower than 30 a second against 12, and the page's own work 6.1 ms a frame against 6.3. The frames inside the three celebrations average 6.8 ms against 6.5, and none is slow. The people of each section are cut out before kick-off, with the crowd strips, so that the first goal does not have to make them in the middle of a frame (it cost one frame of 50 ms before I moved it).
 
 **Size.** The masks add 0.14 MB to the game (7.62 to 7.77 MB).
 
@@ -314,7 +314,7 @@ Eight controlled trials are prepared (the November render, wording that asks for
 
 ### 14.4 The licence check
 
-Done on 1 December; `ARTWORK-MANIFEST.md`, section 9. In short: every model and adapter in the current route (style E) and the older one is under Apache 2.0 as its publisher states it, **except the depth estimator behind the advertising boards**. Our November workflow did not name a model file, the node's published default is the Large Depth Anything V2 model, and that one is non-commercial. By your instruction the boards will be replaced through the style E route from our own Blender depth map, with no estimator. It needs Floyo, so it waits with the main stand.
+Done on 1 December; `ARTWORK-MANIFEST.md`, section 9. In short: every model and adapter in the current route (style E) and the older one is under Apache 2.0 as its publisher states it, **except the depth estimator behind the advertising boards**. Our November workflow did not name a model file, the node's published default is the Large Depth Anything V2 model, and that one is non-commercial. By your instruction the boards will be replaced through the style E route from our own Blender depth map, with no estimator. That is prepared too: a plain Blender model of the boards (six coloured panels under a white rail, `blender_pieces.py --only boards`), rendered twice with the colours in a different order so that two paintings can be laid end to end as the November ones were, and a run of eight trials with their contact sheet for you to choose from. It needs Floyo, so it waits with the main stand.
 
 ### 14.5 Floyo, for the closeout (kept apart from Stage R)
 
@@ -322,4 +322,21 @@ Done on 1 December; `ARTWORK-MANIFEST.md`, section 9. In short: every model and 
 |---|---|---|---|---|
 | Stage A2 to the checkpoint | 29 paintings, 6 sheets, 1 probe | 11.7 min | 276.7 to 271.8 min | none; $19.69 |
 | Closeout so far | none | 0 | not read (no connection) | none |
+
+### 14.6 Tests on the closeout build so far (`1.8.0-matchday2b`, the celebration cure; the main stand and the boards still to come)
+
+| Check | Result |
+|---|---|
+| All 40 suites (the 39 of the checkpoint and `test-crowd-rise.js`) | pass |
+| The control: this code with the Milestone 3 art, against Milestone 3 | 186 frames, 61,248 player pictures, 1,717 ground tiles pixel for pixel (run twice: after the cure, and again on the final build) |
+| The still ground against Stage A2 | all 1,716 tiles identical |
+| Match frames against Stage A2 | 145 of 186 identical; the 41 that differ are all goal celebrations |
+| `tools/crowd-rise-audit.js`, three sizes | pass (the table in 14.1) |
+| `test-presentation-only.js` | pass: engine byte for byte Milestone 3; no picture tracked outside the art folders |
+| Phone probe | pass (the figures in 14.1) |
+| Engine | `cff65a75...`, unchanged since Milestone 3 |
+
+One thing to know. `test-phase25.js` holds a time limit (a match's scenes built in under 400 ms). It passed in the full run. Run again later on its own, when the machine these tests run on was busier, it measured 413 to 425 ms and failed that one line; the approved checkpoint's code measured 401 to 435 ms in the same minutes. Nothing in the closeout touches how scenes are built, so I read it as the machine and not the game, but it is a red line in a log and you should know of it.
+
+Still to run before I call the closeout finished, on the build with the new main stand and boards: the screen parity record against Stage A1, the layout, keyboard and viewport audits, the saved-game checks both ways, the soak, the hair audit, and all of the above again. The reference tiles and frames will be recorded again then, with the reasons, and the old ones kept.
 
