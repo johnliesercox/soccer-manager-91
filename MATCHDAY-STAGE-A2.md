@@ -22,15 +22,16 @@ Your answers of 30 November, 16:59, which approved Stage A1 and authorised this 
 | The name of the man on the ball over him, a Names setting on by default, tapping kept, the label never over the ball, never flickering, never off the screen; the scorer named | Done. Section 6 |
 | Old reference measurements kept, each updated baseline documented, tests still able to detect unintended change | Done. No old reference was replaced. Section 7 |
 | An artwork production manifest | Started: `ARTWORK-MANIFEST.md`. Section 10 |
+| (1 December) The crowd of the left-hand end terrace has its back to the camera | Repainted facing the camera; you chose the painting. Section 2 |
 
-**Testing.** @@TESTLINE@@
+**Testing.** All 39 test suites pass on the final build, one of them new (`test-names.js`). One, a timing check, failed by nine milliseconds while two other test runs were sharing the machine and passed when run on its own. The engine is byte for byte the Milestone 3 engine. Drawn the old way with the old art, this stage's code reproduces every old reference exactly (section 7). Every screen was compared with the Stage A1 build: nothing changed except the Names button, and the saved games at the end of the three test journeys are identical to the character.
 
 **Five things you should know:**
 
-1. **I restored the top of the left-hand end terrace as well.** Its painting had lost its top two rows and its back wall when it was first cut out, which is why a row of crude blocky figures showed along its top edge, right where two of the new corners join it. The same painting, cut out properly, cures it. It is separate from the corner work and can be taken out. Section 2.
+1. **The left-hand end terrace was repainted, at your request, with its crowd facing the camera.** You noticed on 1 December that its people had their backs to us although that stand faces the camera. Nine trial paintings were made in two rounds and you chose one ("g5"). The same work gave the stand back its top two rows and its back wall, which its first painting had lost. Section 2.
 2. **One corner had to be painted twice.** The first painting of the corner beside the left-hand goal, on the near side, turned the standing crowd into people sitting on grey seats. I painted it three more ways this morning and took the one closest to the terraces. That is the fourth file you downloaded. Section 1.
 3. **I found an old blemish in the rising crowd and left it alone.** While the crowd rises for a goal, a dark block can flash for an instant at a seam inside a stand. It is exactly the same on the Milestone 3 build and was not on your list, so it is recorded in the backlog and not cured. The cure is small. Section 11.
-4. **The game file has grown by 0.35 MB, to 7.62 MB.** The proposal said the corners would not add to it. They do: a corner is now a full piece of terrace and not a narrow tower, and the two pylons and two end walls are new. Section 1.
+4. **The game file has grown by 0.36 MB, to 7.62 MB.** The proposal said the corners would not add to it. They do: a corner is now a full piece of terrace and not a narrow tower, and the two pylons and two end walls are new. Section 1.
 5. **A licence point for Stage R.** The advertising boards were painted in November with a depth tool whose larger versions carry a non-commercial licence, and I do not know which version Floyo's node loads. It is the first item in the manifest's list for Stage R. Section 10.
 
 **Decisions for you** are in section 12.
@@ -60,13 +61,17 @@ Your answers of 30 November, 16:59, which approved Stage A1 and authorised this 
 * **No pylons at the two near corners,** as before. One there would stand across the picture.
 * **Size.** The corner art was 0.28 MB and is 0.49 MB with the end walls and pylons; the game file is 7.62 MB against 7.26 MB at Stage A1. The pieces are already stored at their smallest (256 colours).
 
-## 2. The left-hand end terrace: its top rows restored
+## 2. The left-hand end terrace: repainted facing the camera, and its top rows restored
 
-When the stands were first painted, each painting was cut out with the outline of the game's own generated stand. For three stands that outline was right. For the left-hand end it was too low: the painted people of the top two rows, and the back wall behind them, stood above it and were cut off. The game's generated crowd, which is drawn underneath as a fallback, showed through in their place as a row of crude bright figures along the top edge.
+Two things were wrong with this stand, and neither was on the Stage A2 list.
 
-It was not on your list. I cured it because both left-hand corners join that edge, and a rebuilt corner beside a broken edge would not have been the coherent structure you asked for. The cure uses the same painting (the same graph, inputs and seed, run again because the first output was no longer to hand), cut out by the Blender render's own outline. The generated figures are no longer drawn under a stand whose painting is whole.
+**Its top was missing.** When the stands were first painted, each painting was cut out with the outline of the game's own generated stand. For three stands that outline was right. For this one it was too low: the painted people of the top two rows, and the back wall behind them, stood above it and were cut off, and the game's generated crowd showed through in their place as a row of crude bright figures along the top edge. I found this while joining the two left-hand corners to that edge, and cured it by cutting the painting out by the Blender render's own outline. The generated figures are no longer drawn under a stand whose painting is whole.
 
-It is separable: the three `piece-left` pictures and one line of code. If you would rather it had waited for a decision, say so and it comes out.
+**Its crowd had its back to us.** You saw this on 1 December in a picture of the new corner beside it. The stand faces the camera, so its people should show their faces; they were painted from behind. The cause is the wording used in November, which asked for people "seen from behind their shoulders" for every stand. That is right for the two near stands and wrong for this one.
+
+**What was done, with your agreement at each step.** The stand was painted again from the same Blender render with wording that asks for faces. Round one, three paintings: one faced the camera but was grey and had lost its barriers. You asked for more rounds. Round two, six paintings with more seeds and wording asking for colour and for the white crush barriers: three faced the camera. I showed you the stand in the game with each of the three beside the old one, and you chose "g5": faces to the camera, the white barriers across the rows as in the other stands. The six rejected ones had backs to the camera or a muddled crowd.
+
+**The main stand has the same fault and I have not touched it.** Its crowd is also painted from behind, and it also faces the camera. It is the biggest painting in the ground and has the roof and pillars in it, so it deserves its own trials and your eye on them. It is decision 2 in section 12.
 
 ## 3. The three matchday defects
 
@@ -157,7 +162,7 @@ So everything that differs in this build differs because of something this stage
 | 6 of the 36 reference matches | The corner taker cure. In each, the same corner, in the same second, is taken by a team-mate who can reach the flag | `tools/reference/scene-changes-stage-a2.json` names the six with their reasons. The old reference is still checked: those six must differ from it and the other thirty must be identical. A new reference, `scene-stage-a2.json`, holds all 36 as now drawn |
 | 80 of 376 default-plan matches in the style test | All three cures | `test-style.js` part 1 still runs the identity test, with the cures off. A new part 1b counts what the cures change and checks that the official events are the same in every fact |
 | 792 of 61,248 player pictures | The 24 repainted cells a size, in every kit and look | `cells_changed.py` checks that exactly those cells changed. The hair audit's list of known cells lost the 72 that were cured; the old list is kept as `hair-shape-known-1.7.1.json` |
-| 264 of the 1,717 ground tiles | The four corners, the stand ends beside them, the left-hand end's top | `tools/tiles-changed.py` places every changed tile on the ground: all 264 lie where a corner, an end wall, a pylon or the left-hand end stands or stood, and all 1,343 tiles that touch none of those are identical to the old reference. The old reference (`ground-tiles-before-smoothness-pass.json`) is still checked, with the 264 named in `ground-tiles-changed-stage-a2.json`. A new reference, `ground-tiles-stage-a2.json`, holds all of them as now painted |
+| 264 of the 1,717 ground tiles | The four corners, the stand ends beside them, the left-hand end | `tools/tiles-changed.py` places every changed tile on the ground: all 264 lie where a corner, an end wall, a pylon or the left-hand end stands or stood, and all 1,343 tiles that touch none of those are identical to the old reference. The old reference (`ground-tiles-before-smoothness-pass.json`) is still checked, with the 264 named in `ground-tiles-changed-stage-a2.json`. A new reference, `ground-tiles-stage-a2.json`, holds all of them as now painted |
 | The match frames | Names, the new legs, the corners | 158 of the 186 frames differ from the Milestone 3 build's and 28 are identical. With `?pictures=m3` and the old art all 186 are identical (the control above), so the 158 are this stage's work and nothing else. A new reference, `frames-stage-a2.json`, holds the frames as now drawn, names included; it was recorded twice and was the same both times |
 | Corners never taken, goal kicks lost | Cures A and B | `test-restarts.js` and `test-highlights.js` held these to "rare"; they now hold them to none |
 
@@ -165,7 +170,30 @@ So everything that differs in this build differs because of something this stage
 
 ## 8. Testing and regression
 
-@@TESTING@@
+All of this was run on the final build, with the final art, on 1 December.
+
+| Safeguard | Check | Result |
+|---|---|---|
+| Results, scorers, cards, injuries, statistics, the random-number sequence | `test-presentation-only.js`: `engine.js` is byte for byte the Milestone 3 engine | Pass |
+| The match viewer and the artwork | The same test: every viewer module this stage did not list is the Milestone 3 one; every art file is the Milestone 3 one or on the stage's list | Pass |
+| The old matchday references | The control of section 7: 186 frames, 61,248 player pictures, 1,717 ground tiles, 36 reference matches, 376 default-plan matches | All identical |
+| The new matchday references | Frames, tiles, player pictures and scenes recorded at this stage; the frames recorded twice | Repeatable; held from now on |
+| The three defects | `tools/defect-audit.js`, 8,320 matches, twice (default plans and the game's own) | None of any of the three |
+| Names | `test-names.js`, 29 checks over 10,808 pictures | Pass |
+| The legs | `test-locomotion.js` (5.6 million frames), `tools/foot-slip.js` | Pass; slide roughly halved |
+| The corners and the ground | `test-isometric.js`, `test-smooth.js`, `tools/tiles-changed.py`, pictures at three sizes still and risen | Pass; all 264 changed tiles where the art changed |
+| The goalkeeper pictures | `cells_changed.py`, the hair audit, 61,248 pictures one by one | Exactly the 24 cells a size |
+| All 39 suites | The whole set, including ratings, reports, scouting, training, tactics, navigation and saves | Pass (one timing check passed on its own, as above) |
+| Every screen | 392 screen stops compared with the Stage A1 build, like for like | No differences, apart from the match screen's new Names button |
+| The saved game after each journey | The same comparison | Identical to Stage A1's, to the character, in all three journeys |
+| The match screen's layout | Every box on it, at eleven screen sizes | Where it was and the size it was |
+| Phone and desktop layout | Layout audit at every stop and five sizes; viewport audit | Nothing wider than the screen, off it, cut short or too small |
+| Keyboard | Every control at every stop reached by Tab, named, with a focus ring and in view | Pass (4,241 and 4,444 controls: one more each than at Stage A1, the Names button) |
+| Saved-game compatibility | Games carried from Stage A1 and from Milestone 3 to this build, and from this build back to Stage A1 | All three pass |
+| Offline | Soak audit, 44 checks, with the new cache label | Pass |
+| Phone speed | Frame-rate probe at six times slowdown, this build and Stage A1 | Pass. The page's work in a frame: 6.3 ms on average against 5.9; 19.2 ms for the slowest 1% against 20.0 |
+
+**Not run again, and why.** The balance runs (tactics, training, retraining, records, scouting), the save-capacity probes, the comparison under `?rules=1.8` with the frozen candidate, and compatibility with the five older builds before Milestone 3. All of them test the engine or the save code, and neither was touched: the engine is byte for byte the same and the saved games are identical to Stage A1's. The 39 suites, which were run, cover the same ground at smaller scale.
 
 ## 9. What I changed in older tests and tools, and why
 
@@ -188,7 +216,7 @@ So everything that differs in this build differs because of something this stage
 
 **One thing it turned up.** The advertising boards are the only art in the game still from the November route, and that route estimated a depth map with a Depth Anything V2 node. The small version of that model is under an open licence and the larger ones are non-commercial; I do not know which Floyo's node loads. It may be nothing. If it is something, the cure is one painting by the current route, which needs no estimator.
 
-**Floyo use for this stage.** Eighteen paintings (the left-hand end again, four corners, twelve figures and one corner three more ways), four contact sheets and one probe. By the runs' own clocks that is 9.4 minutes; your balance fell by 3.7 minutes, from 276.7 to 273.0 (206.3 of the plan's and 66.7 of flex). Partner Nodes: nothing spent, $19.69 as before. The 60 minutes you set aside for Stage R are untouched. Everything went through your Personal Team. No top-up is needed.
+**Floyo use for this stage.** Twenty-nine paintings (four corners, one corner three more ways, twelve figures, and the left-hand end ten times: once from the old wording and nine trials facing the camera), six contact sheets and one probe. By the runs' own clocks that is 11.7 minutes; your balance fell by 4.9 minutes, from 276.7 to 271.8 (205.1 of the plan's and 66.7 of flex). Partner Nodes: nothing spent, $19.69 as before. The 60 minutes you set aside for Stage R are untouched. Everything went through your Personal Team. No top-up is needed.
 
 ## 11. Found and left, and carried forward
 
@@ -201,7 +229,7 @@ So everything that differs in this build differs because of something this stage
 ## 12. Decisions for you
 
 1. **Stage A2:** approve it, or tell me what to change after trying it on your Galaxy.
-2. **The left-hand end's restored top** (section 2): keep it, or take it out.
+2. **The main stand's crowd** (section 2): it has its back to the camera too. Repaint it facing us, as was done for the left-hand end (a few rounds of trials, a sheet or two for you to download), now or at a later stage, or leave it.
 3. **The dark block in a rising crowd** (section 11): cure it now as a small addition to this stage, leave it for a later stage, or leave it in the backlog.
 4. **The branch history** (section 11): leave the 12 MB where it is, or let me clear it with a forced push.
 5. **What comes next:** Stage R (the art research, under your cap of 60 minutes of FloTime and $10 of Partner Nodes) or Stage B. Neither is started.
@@ -209,6 +237,7 @@ So everything that differs in this build differs because of something this stage
 ## 13. How to check it
 
 * **To play:** open `soccer-manager-91-1.8.0-matchday2.html`. It runs offline.
+* **The left-hand end:** on Whole pitch or Close, the terrace behind the left-hand goal now shows faces, and has its back wall.
 * **The corners:** watch any match with the camera on Whole pitch, then on Close as play reaches each corner. A home goal lifts the two left-hand corners with the home support; an away goal lifts the two right-hand ones.
 * **Names:** watch a minute of play. Tap "Names: on" under the picture to turn them off and on.
 * **The goalkeeper:** a parried shot with the keeper diving along the goal line shows the repainted pictures. They pass quickly; pausing on a save shows them.

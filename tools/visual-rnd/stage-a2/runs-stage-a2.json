@@ -8,7 +8,8 @@
   "prompt": "pixel",
   "run": "run_BVRUGVxY9L8YigAD",
   "output": "sm91-qs-left-i-a2_00001_.png",
-  "flotime_ms": 74234
+  "flotime_ms": 74234,
+  "in the game": "not used: superseded on 1 December by the painting facing the camera"
  },
  "corner fans": {
   "route": "i",
@@ -84,5 +85,74 @@
   "figures 01 (long hair and goalkeepers)": "run_DsPsg6WQdDQjnxyN -> sm91-sheet-a2-figs-01_00001_.png (4.2 s)",
   "note": "sheet graphs that failed on 30 November between 19:53 and 19:56 when the platform was returning errors used no FloTime"
  },
- "figures: what was taken": "only the E and W cells of each of the twelve paintings (parry:0, parry:1, getup:0 for hair 0, 1, 2 and the keepers): 24 cells a size"
+ "figures: what was taken": "only the E and W cells of each of the twelve paintings (parry:0, parry:1, getup:0 for hair 0, 1, 2 and the keepers): 24 cells a size",
+ "left stand facing the camera (1 December, at John's request)": {
+  "why": "John saw that the crowd of the X=0 end has its back to the camera although the stand faces it: the November wording asked for people seen from behind for every stand",
+  "inputs": "#inputs/soccer-manager/sm91-stage2b/sm91-left.png (depth) and sm91-left-c.png (colour): the stage 2b render, unchanged",
+  "route": "i",
+  "round one": {
+   "run": "run_XsnfVQuUA2eivo2b",
+   "flotime_ms": 64518,
+   "prompt": "Isometric view from above of an end terrace behind the goal at a 1990s English football ground: ten steep rows of concrete packed with standing supporters seen from above and from the front, all facing the viewer and looking down towards the pitch in front of them, their small faces showing under woolly hats, scarves at their necks, in dark winter coats with a scatter of red, yellow, blue and white ones, each person a small distinct figure, no two alike, nobody with his back to the viewer, white crush barriers, a dark back wall, no roof. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, cel shading with a lit side and a shadow side, a limited palette, clean readable shapes, no anti-aliasing blur, no text, no logos, no lettering of any kind, flat light grey background around the structure.",
+   "tries": [
+    {
+     "tag": "f1",
+     "seed": 19910502,
+     "denoise": 0.6
+    },
+    {
+     "tag": "f2",
+     "seed": 19910502,
+     "denoise": 0.5
+    },
+    {
+     "tag": "f3",
+     "seed": 19910509,
+     "denoise": 0.6
+    }
+   ],
+   "sheet": "sm91-sheet-a2-left-00_00001_.png",
+   "verdict": "f3 faced the camera but was grey and lost its barriers; f1 and f2 showed backs. None taken"
+  },
+  "round two": {
+   "run": "run_NJyMGzjfPHSDL9kv",
+   "flotime_ms": 72018,
+   "prompt": "Isometric view from above of an end terrace behind the goal at a 1990s English football ground: ten steep rows of concrete packed with standing supporters seen from above and from the front, all facing the viewer and looking down towards the pitch in front of them, their small faces showing under woolly hats, scarves at their necks, a colourful crowd in winter coats of many colours, navy, brown and grey with plenty of bright red, yellow, royal blue, green and white ones scattered among them, each person a small distinct figure, no two alike, nobody with his back to the viewer, white steel crush barriers running across the rows, a dark back wall, no roof. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, cel shading with a lit side and a shadow side, a limited palette, clean readable shapes, no anti-aliasing blur, no text, no logos, no lettering of any kind, flat light grey background around the structure.",
+   "tries": [
+    {
+     "tag": "g1",
+     "seed": 19910509,
+     "denoise": 0.6
+    },
+    {
+     "tag": "g2",
+     "seed": 19910516,
+     "denoise": 0.6
+    },
+    {
+     "tag": "g3",
+     "seed": 19910523,
+     "denoise": 0.6
+    },
+    {
+     "tag": "g4",
+     "seed": 19910530,
+     "denoise": 0.6
+    },
+    {
+     "tag": "g5",
+     "seed": 19910509,
+     "denoise": 0.5
+    },
+    {
+     "tag": "g6",
+     "seed": 19910537,
+     "denoise": 0.65
+    }
+   ],
+   "sheet": "sm91-sheet-a2-left-01_00001_.png",
+   "verdict": "g1, g4 and g5 faced the camera; g2, g3 and g6 showed backs or a muddled crowd. John chose g5 from the three, shown to him in the game beside the old stand"
+  },
+  "in the game": "piece-left-* are from sm91-qs-left-i-a2g5_00001_.png (seed 19910509, denoise 0.5), cut by the Blender outline (corner_paint.py left --tag a2g5), whole: true"
+ }
 }

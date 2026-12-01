@@ -20,6 +20,7 @@ Names are the pipeline's: a painting ("grid") holds two frames of one pose in ei
 | B | Hairstyle shape varying | 20 / 26 / 29 listed, plus the cropped style's change between standing and moving | 9 for the listed cells; the cropped style's moving frames (about 20 paintings) for the rest | under 0.1% for the listed cells | medium for the cropped style, small for the rest |
 | C | Head partly missing or cut off | **cured, Milestone 4 Stage A2** (was 24 / 24 / 24) | 8 | was 0.02% of pictures, but nearly half of all parries | done |
 | D | Goalkeepers have one hairstyle | not a defect of a cell: missing art | 62 new paintings | every match, though only a keeper sent off makes it visible | medium: new art, no repaint |
+| E | The main stand's crowd has its back to the camera (stadium art, not a player picture) | one painting | 1 | every match | small to medium: trials and a choice |
 
 ## A. Incorrect head-facing directions
 
@@ -71,6 +72,12 @@ Paintings: `celebrate-1+booked-0-h1`, `run-5+kick-0-h1`, `walk-3+run-0-h1`, `whi
 * An outfield player who goes in goal changes hairstyle at that moment. When a goalkeeper is sent off, a defender takes his place from that second (`src/matchday/scene.js`), wears the keeper's colours and is drawn from the keepers' sheet (`src/matchday/renderers/iso-actors.js`, `src/matchday/iso-assets.js`). If his own style is cropped or long, his hair becomes the short style for the rest of the match; hair colour and skin stay his own. The audit shows this directly and reports any real case in its matches; none of its 20 had a goalkeeper sent off.
 
 **What a cure would take.** New art, no repainting: the keepers' 31 paintings in each of the two other hairstyles, 62 paintings, 928 cells a size, through the same pipeline; then one line in `iso-assets.js` to look the hairstyle up for keepers as it does for outfield players. The audit's check of this limitation would then become a check that it is gone.
+
+## E. The main stand's crowd has its back to the camera
+
+Found on 1 December 2026 at Milestone 4, Stage A2. The crowd of every stand was painted with wording that asks for people seen from behind. Two stands face the camera, so their people should show faces: the left-hand end terrace and the main stand. John noticed the left-hand end; it was repainted facing the camera at that stage (he chose the painting from nine trials). **The main stand has the same fault and is as it was.** It is the largest painting in the ground (`stand-*`, with the roof and pillars), tiled along the touchline.
+
+**What a cure would take.** The same as the left-hand end: paint it again from its Blender render with the facing-the-camera wording recorded in `tools/visual-rnd/stage-a2/runs-stage-a2.json`, several trials a round (the seed mattered more than the wording), a contact sheet for John to bring down, his choice, then `tools/tiles-changed.py` to show that only that stand's tiles moved. Not authorised; it is a decision in `MATCHDAY-STAGE-A2.md`.
 
 ## If a repaint is ever decided
 

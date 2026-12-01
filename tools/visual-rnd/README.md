@@ -202,6 +202,13 @@ three ways in one run and one was taken; `stage-a2/runs-stage-a2.json` says whic
 converter had cut it by the game's generated outline, which is lower, and the top two rows and the back wall were lost), and
 marks the piece `whole: true`, at which the game draws no generated crowd under it.
 
+**The left end facing the camera (1 December).** The November wording asked for people "seen from above and behind their
+shoulders" for every stand (`CROWD` in `make_runs_pieces.py`). That is right for the near terrace and the X=105 end, whose
+people we see from behind, and wrong for the X=0 end and the main stand, which face the camera. John noticed the X=0 end.
+It was painted again from the same render with wording that asks for faces (recorded in `stage-a2/runs-stage-a2.json`);
+of nine trials in two rounds three faced the camera, and John chose the fifth of the second round. Seed matters more than
+wording here: 19910509 gave faces at denoise 0.5 and 0.6, 19910502 never did. **The main stand still shows backs.**
+
 **The cut-off heads.** `stage-a2/frames.json` lists twelve wide single-frame grids (parry 0, parry 1, getting up 0, for the
 three hairstyles and the keepers), rendered with `blender_figure.py` and painted by route q with the production seed. Only the
 E and W cells are converted, and `cells_changed.py` proves that nothing else in the sheets moved:

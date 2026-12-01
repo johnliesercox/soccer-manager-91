@@ -52,7 +52,7 @@ Prompts are in the scripts named, word for word, so a run can be made again to t
 | The parry and getting-up pictures facing E and W (24 pictures a size) | cells within the two sheets above | T2 figure in a wider cell, route q, converted | `tools/visual-rnd/stage-a2/frames.json` | `tools/visual-rnd/stage-a2/runs-stage-a2.json` |
 | Footballers and keepers, the sheets under the painted cells | `E/players-*`, `E/patterns-*`, `B/keepers-*` | no model: T1, and for style E's own sheet the layout written by the converter | `tools/iso-art.js`, `tools/iso_paint.py` | none needed |
 | Main stand, near terrace, right end | `E/stand-*`, `E/piece-near-*`, `E/piece-right-*` | T2, route i, crowd only | `blender_pieces.py`, `stadium-geometry.json`, `refs-pieces/` | `tools/visual-rnd/stage2b/runs-stage2b.json` (option 1) |
-| Left end | `E/piece-left-*` | as above; cut again at Stage A2 from a second run of the same graph and inputs, so that its top rows and back wall are kept | as above, and `corner_paint.py left` | `stage2b/runs-stage2b.json`, then `stage-a2/runs-stage-a2.json` |
+| Left end | `E/piece-left-*` | T2, route i, crowd only. Repainted at Stage A2 from the same Blender render with wording that asks for a crowd facing the camera (the November painting showed their backs), and cut by the Blender outline so that its top rows and back wall are kept. John chose the painting ("g5") from nine trials | as above, and `corner_paint.py left` | `stage-a2/runs-stage-a2.json`; the November painting is in `stage2b/runs-stage2b.json` |
 | The four corners | `E/piece-cornerA..D-*` | T2 fans of terrace, route i, crowd only | `tools/visual-rnd/blender_corners.py`, `corner_paint.py` | `stage-a2/runs-stage-a2.json` |
 | End walls and floodlight pylons | `E/piece-endB-*`, `E/piece-endD-*`, `E/piece-pylonA-*`, `E/piece-pylonB-*` | T2 only, no model | `blender_corners.py` | none needed |
 | Goals and nets (18 pieces an end), dugout | `E/piece-goal*`, `E/piece-dugout-*` | T2 only, no model | `blender_pieces.py` | none needed |
@@ -78,7 +78,7 @@ Style B's own painted footballers and stands (`B/overrides-*`, `B/stand-*`, `B/p
 | Visual R&D day | Four routes compared on 13 grids | about 32 min | $0.31 (the Nano Banana runs; nothing from them ships) |
 | Option E, stages 0 to 2 | Look test, 124 figure grids, stands and corners, re-rolls, sheets | 35.7 min | none |
 | Option E, crowd pass | Second-generation crowd, two options; a goal test | 6.4 min | none |
-| **Milestone 4, Stage A2, 30 November 2026** | Left end again, four corner fans, twelve wide figure grids, three contact sheets, one probe | 9.4 min (the balance fell by 3.7 min) | none |
+| **Milestone 4, Stage A2, 30 November and 1 December 2026** | Four corner fans, corner D three more ways, twelve wide figure grids, the left end ten times, six contact sheets, one probe | 11.7 min (the balance fell by 4.9 min) | none |
 
 ## 7. Stage A2 in detail
 
@@ -88,12 +88,14 @@ All of it by the routes in section 3, through John's Personal Team, on 30 Novemb
 |---|---|---|---|
 | The four corner fans | route i, denoise 0.6, seed 19910502, the fans' own prompts (`make_runs_pieces.py --fans`), references padded to 0.6 megapixel | 4 | corners A, B and C. Only the crowd is taken from a painting |
 | Corner D again | route i; three tries in one run: seed 19910509 at denoise 0.6, seed 19910502 at 0.45, seed 19910509 at 0.45 | 3 | corner D, from the third. The first painting of D, and the other two tries, are not used |
-| The left end again | the stage 2b graph, inputs and seed, unchanged | 1 | `piece-left-*`, cut by the Blender outline |
+| The left end, old wording | the stage 2b graph, inputs and seed, unchanged | 1 | not used (it was the November painting again, backs to the camera) |
+| The left end facing the camera, round one | route i, the same render; new wording (faces to the viewer); seeds 19910502 at denoise 0.6 and 0.5, 19910509 at 0.6 | 3 | not used |
+| The left end facing the camera, round two | the same, with wording asking for colour and crush barriers; seeds 19910509, 19910516, 19910523, 19910530 at 0.6, 19910509 at 0.5, 19910537 at 0.65 | 6 | `piece-left-*` from the fifth ("g5": seed 19910509, denoise 0.5), John's choice, cut by the Blender outline |
 | Parry 0, parry 1 and getting up 0 in wide cells, for hairstyles 0, 1 and 2 and the keepers | route q, seed 19910502 | 12 | the E and W cells only: 24 cells a size |
 | End walls (`endB`, `endD`) and pylons (`pylonA`, `pylonB`) | Blender only | none | as rendered |
 | Contact sheets and one probe | no model | none | not art |
 
-Inputs: `#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs` in John's Floyo files. Prompts: `make_runs_pieces.py` (`PROMPTS_FAN`, `CROWD`, `STYLE`) and `make_runs_rnd.py`, word for word. No name of a club, player, brand or artist is in any of them.
+Inputs: `#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs` in John's Floyo files. Prompts: `make_runs_pieces.py` (`PROMPTS_FAN`, `CROWD`, `STYLE`) and `make_runs_rnd.py`, word for word; the left end's facing-the-camera wording is recorded in full in the run record. No name of a club, player, brand or artist is in any of them.
 
 Nothing from the November route (row M6 to M8) was added or changed at this stage.
 
