@@ -2,6 +2,8 @@
 
 ## Checkpoint report
 
+**Stage A2 is complete. John formally approved it on 2 December 2026 at 14:36, after its closeout: section 15 has his words and identifies the approved build.** What follows is the checkpoint report of 1 December as it was written, then the closeout (section 14).
+
 1 December 2026. **Work has stopped here for your review on your Galaxy. Stage R and Stage B are not started.** Branch `milestone-4-matchday`, build label `1.8.0-matchday2`. Live 1.7.0, `main`, the 1.8.0 candidate at `6baa8d0`, training at `37e642f` and Milestone 3 at `747543d` are all untouched. Nothing is merged, deployed or tagged.
 
 Your answers of 30 November, 16:59, which approved Stage A1 and authorised this stage, are recorded at the head of `MATCHDAY-STAGE-A1.md`.
@@ -416,4 +418,35 @@ The two new references were recorded twice on the final build and were the same 
 
 ### 14.9 What is left of the closeout
 
-Nothing of the work. It waits for you: play the revised preview on your Galaxy and say whether the main stand, the corners and the boards are as you want them. If they are, Stage A2 is complete by your own test, and Stage R begins under its caps.
+Nothing. You played the revised preview and approved the stage (section 15).
+
+## 15. Approved complete (John, 2 December 2026, 14:36)
+
+> I've reviewed the revised build, and I'm very happy with the improvements.
+>
+> The ground, stands, corners and advertising boards are all significantly improved. I think the stadium now looks much more coherent and polished.
+>
+> I'm also pleased that we've resolved the crowd celebration issue, cleaned up the branch history and removed the licensing uncertainty associated with the previous advertising-board workflow.
+>
+> I formally approve Stage A2 as complete.
+>
+> Please update the relevant milestone documentation and preserve the final approved build and checkpoint.
+
+**The final approved build, identified so that it can always be found again.**
+
+| | |
+|---|---|
+| Branch | `milestone-4-matchday` |
+| Build label | `1.8.0-matchday2c` |
+| The commit that holds the approved build | `508263c` (the last commit to change the game) |
+| The commit that holds the approved build with its full record | `baac73b` (documents, run record and references added; the game's files are byte for byte those of `508263c`) |
+| `index.html` | md5 `37af538f91fbd92252df70a037e0bb68` |
+| `soccer-manager-91.html` (the file John played) | md5 `4ebd8db2a98e668de487428da56e5c44`, 7,847,447 bytes |
+| `sw.js` | md5 `77bea6dbb5103601d8872b84fa1b8a73` |
+| Engine | md5 `cff65a7554ed60b6972577fdbe4e17b1`, byte for byte Milestone 3's |
+
+**How it is preserved.** Stage R and the later stages go on along the same branch, as John requires, so the branch's head will move past this point. The approved build stays in the branch's history at the commits above, and the history of this branch is never rewritten without his word. Stage R adds no experimental artwork to the game's asset library until he has agreed an approach, so the game as built stays this build through Stage R. A tag is the permanent marker for a commit; only John can make one, on the GitHub page, and none is made without him.
+
+**Unchanged throughout Stage A2 and its closeout:** live 1.7.0; `main` at `cde3c8f`; the frozen 1.8.0 candidate `release-1.8.0-rc1` at `6baa8d0`; `milestone-2-training` at `37e642f`; `milestone-3-ratings` at `747543d`. Nothing merged, deployed or tagged.
+
+**Next:** Stage R, approved to begin in the same message. Its brief and record are `MATCHDAY-STAGE-R.md`.

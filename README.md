@@ -29,7 +29,7 @@ Live at https://johnliesercox.github.io/soccer-manager-91/
 | 1 | Tactics | Approved; frozen as the 1.8.0 release candidate; not released | `milestone-1-tactics` and `release-1.8.0-rc1` at `6baa8d0` |
 | 2 | Training and player development | Complete and approved; not released | `milestone-2-training` at `37e642f` |
 | 3 | Player ratings, match reports and opposition scouting | **Complete and approved, 30 November 2026;** not released | `milestone-3-ratings`, at its closing commit `747543d` (the approved build is `1.8.0-scouting2`, as at `5a20711`) |
-| 4 | The matchday experience | **In hand.** Roadmap approved 30 November 2026. Stage A1 approved that day; Stage A2 approved on 1 December subject to a closeout, which is built and waits for John's word (2 December; `MATCHDAY-STAGE-A2.md`, section 14); the later stages are approved in principle and not started | `milestone-4-matchday`, made from `milestone-3-ratings` at `747543d` |
+| 4 | The matchday experience | **In hand.** Roadmap approved 30 November 2026. Stage A1 approved that day; Stage A2 approved complete on 2 December (`MATCHDAY-STAGE-A2.md`, section 15; build `1.8.0-matchday2c`); Stage R, the visual R&D checkpoint, approved to begin that day and in hand (`MATCHDAY-STAGE-R.md`); the later stages are approved in principle and not started | `milestone-4-matchday`, made from `milestone-3-ratings` at `747543d` |
 
 Each milestone was built on the one before, so `milestone-4-matchday` holds all of them.
 
