@@ -1,6 +1,6 @@
 # Milestone 4, Stage R: the Blender and Floyo visual R&D checkpoint
 
-**Status, 2 December 2026: approved to begin; round 0 done (below); round 1 is built and waits for its input pictures to be uploaded to Floyo.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
+**Status, 2 December 2026: approved to begin; round 0 done; round 1 run through Floyo at 15:25 and waiting for John to bring down its seven contact sheets (both below).** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
 
 ## John's brief (2 December 2026, 14:36), in his words
 
@@ -155,7 +155,7 @@ In rounds, as the stadium was: every trial of a round in one Floyo run with a la
 
 **Round 1's still test set** (`stage-r/frames-round1.json`): eight paintings. In the game already: a run (its eight headings include the one towards the camera), the parry whose head was once cut off, a cropped-hair run. New: the dribbling touch, the wall set and jumping, the throw-in, the strike of the bicycle kick, the flight of the diving header.
 
-**Round 1's candidates** (`stage-r/make_runs_r.py`): e0 the benchmark; e1 the benchmark with our line picture as a second guide; e2 the benchmark started from Blender's colour render; z Z-Image Turbo; qe Qwen Image Edit 2511 redrawing Blender's colour render; m MOSS-Image (for information). One Floyo run a candidate: all eight paintings and their contact sheet. The Blender-only control needs no run.
+**Round 1's candidates** (`stage-r/make_runs_r.py`): e0 the benchmark; e1 the benchmark with our line picture as a second guide; e2 the benchmark started from Blender's colour render; z Z-Image Turbo; qe Qwen Image Edit 2511 redrawing Blender's colour render; m MOSS-Image (for information). One Floyo run a candidate: all eight paintings and their contact sheet. The Blender-only control needs no run. A seventh, q3 (Qwen Image 3 pose transfer), was added by John that afternoon and is described under Round 1.
 
 ## Round 1 (2 December 2026): the still test set through every candidate
 
