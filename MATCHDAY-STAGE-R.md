@@ -90,6 +90,9 @@ From `MATCHDAY-PROPOSAL.md`, section 5, his decision 8 of 30 November, his messa
 | 4 | An edit model given Blender's flat-colour render to repaint (Qwen Image Edit; MiniMax H3 edit) | from the proposal |
 | 5 | Qwen Image 2.1 character pose transfer | from the proposal. His own research raised a possible licence problem: to be settled before any use |
 | 6 | MOSS-Image depth-guided restyling | from the proposal |
+| 7 | Qwen Image 3 character pose transfer | **added by John on 2 December (15:06), after the stage began.** A closed model, hosted and paid for by the picture: its cost comes from the $10 |
+
+**John's addition, in his words (2 December 2026, 15:06):** "Can we also add the "Qwen Image 3" pose-transfer workflow to the R&D? I'm intrigued to see what this model produces. The input images have been uploaded to the sm91-stage-a2 folder". This is a change of scope he asked for; it was not inferred. Round 0 had left the workflow out, as a model outside the agreed list.
 
 Models charged per picture through an outside service are left out unless a result justifies one; any such spend comes from the $10.
 
@@ -127,12 +130,12 @@ In rounds, as the stadium was: every trial of a round in one Floyo run with a la
 | 1 | Blender only | our own renders; Blender's licence leaves an artist's output his own | clear |
 | 2 | Option E with a second guide (our own line picture), or started from Blender's colour render | as 0: no new model | clear |
 | 3 | Z-Image Turbo, Fun ControlNet Union 2.1 | Apache 2.0 (read 1 December) | clear |
-| 4 | Qwen Image Edit 2511, with its Lightning adapter | Apache 2.0 on the model's card; the adapter is from the publisher of the 2512 one and its licence is to be read on its own page before any adoption | clear to test |
+| 4 | Qwen Image Edit 2511, with its Lightning adapter | Apache 2.0 on the model's card. The adapter's own page was read later the same day: Apache 2.0 | clear |
 | 4 | MiniMax H3 edit | a paid outside service | left out unless a result justifies it |
 | 5 | **Qwen Image 2.1 pose transfer** | **Qwen Research License: no commercial use without a separate licence from Alibaba** | **ruled out. Not run.** John's own research was right |
 | 6 | MOSS-Image | Apache 2.0, weights and code | the model is clear |
 | 6 | The depth control adapter Floyo's MOSS workflow uses | a community adapter, published as Apache 2.0, whose author says its training depth maps were made with Depth Anything V2 Large, a non-commercial model | **an unresolved concern.** Tested for information only; not to be adopted unless this is settled |
-| | Qwen Image 3 pose transfer | a closed model, hosted only, paid per picture; not in the agreed list | left out unless John asks |
+| 7 | Qwen Image 3 pose transfer | a closed model, hosted only, paid per picture. Round 0 left it out; John added it the same afternoon. No licence is published; what may be done with its pictures rests on the service's terms, and on Floyo's as the route to it | **tested at John's request. An unresolved concern** (Round 1, below) |
 
 **No estimator in any route.** Every control picture is Blender's own: its depth map, its colour render, and a line picture made by our own script from Blender's material map (`stage-r/prep_inputs_r.py`). Floyo's MOSS workflow estimates depth with a model of its own; that step is taken out and our depth map goes straight in.
 
@@ -153,3 +156,44 @@ In rounds, as the stadium was: every trial of a round in one Floyo run with a la
 **Round 1's still test set** (`stage-r/frames-round1.json`): eight paintings. In the game already: a run (its eight headings include the one towards the camera), the parry whose head was once cut off, a cropped-hair run. New: the dribbling touch, the wall set and jumping, the throw-in, the strike of the bicycle kick, the flight of the diving header.
 
 **Round 1's candidates** (`stage-r/make_runs_r.py`): e0 the benchmark; e1 the benchmark with our line picture as a second guide; e2 the benchmark started from Blender's colour render; z Z-Image Turbo; qe Qwen Image Edit 2511 redrawing Blender's colour render; m MOSS-Image (for information). One Floyo run a candidate: all eight paintings and their contact sheet. The Blender-only control needs no run.
+
+## Round 1 (2 December 2026): the still test set through every candidate
+
+**Where the pictures went in.** John uploaded the 24 control pictures to `inputs/soccer-manager/sm91-stage-a2/` in his Floyo files (the folder itself, not the `sm91-stage-a2-floyo-inputs` folder inside it). The runs read them from there.
+
+**The runs.** All through the Personal Team, the same seed (19910502) throughout, eight paintings and a contact sheet a candidate. None failed and none was run twice. Record: `tools/visual-rnd/stage-r/runs-round1.json`.
+
+| | Candidate | Run | Paintings | FloTime by its clock | Partner Nodes |
+|---|---|---|---|---|---|
+| e0 | The benchmark: Option E, depth only | `run_kbLmDrXRRWBSjjiJ` | 8 | 187.6 s | none |
+| e1 | The benchmark with our line picture as a second guide (strength 0.6, for the first 80 per cent of the painting) | `run_61z5DGUrKMDXD2Gp` | 8 | 107.5 s | none |
+| e2 | The benchmark started from Blender's colour render (0.75) | `run_jca6Ce3fBvwaNEZF` | 8 | 38.6 s | none |
+| z | Z-Image Turbo, Fun ControlNet Union 2.1, our depth | `run_76tYEskyWw3E41pj` | 8 | 79.2 s | none |
+| qe | Qwen Image Edit 2511 redrawing Blender's colour render | `run_1xXWK5kzfdpQCEpN` | 8 | 107.0 s | none |
+| q3 | Qwen Image 3 pose transfer: one grid first, to learn the price | `run_kh8Y3JMRoF1h3bEP` | 1 | 39.3 s | $0.0396 |
+| q3 | Qwen Image 3 pose transfer: the other seven, and the sheet of all eight | `run_hPHr3dWNPTdwVyKQ` | 7 | 296.3 s | $0.2772 |
+| m | MOSS-Image with our depth, for information only: three grids (the run, the dribble, the bicycle kick) | `run_Cki1ZGwBcjj5nSV2` | 3 | 57.4 s | none |
+
+The first run of a model pays for loading it, so the benchmark's 187.6 s is not what a painting costs: e2, on the same model once loaded, painted eight in 38.6 s. The clock also runs while Floyo waits on an outside service, which is why Qwen Image 3 took 5.6 minutes for its eight.
+
+**How Qwen Image 3 was asked.** It takes two pictures and words, and no control picture. Picture 1, the character, is the benchmark's own painting of the runner (the cropped-hair runner for the two cropped-hair grids). Picture 2, the pose, is Blender's colour render of the grid wanted. The words ask for picture 2 redrawn exactly, cell for cell, as the footballer of picture 1. The long-haired wall grid has no painting of its own to borrow, so it borrows the short-haired runner and asks for the hair in words. Size 864 by 1144, as the others. Its price was $0.0396 a picture.
+
+**MOSS was cut to three grids** to save time: its depth adapter has an open licence question, so it could not be adopted as it stands, and three pictures are enough to see what it does.
+
+**The ledger after round 1.**
+
+| | Before | After | Used | Cap |
+|---|---|---|---|---|
+| FloTime, by the runs' clocks | | | 15.2 min (912,904 ms) | 60 min |
+| FloTime, by the balance | 263.5 min | 252.2 min | 11.4 min | |
+| Partner Nodes | $19.6893 | $19.3725 | $0.3168 (eight pictures at $0.0396) | $10 |
+| Paintings | | | 51 | |
+| Rerolls, failed runs | | | 0, 0 | |
+
+The cap is counted against the clocks, the larger of the two figures.
+
+**Licences read during the round.** The Lightning adapter for Qwen Image Edit 2511: Apache 2.0 on its own page. Qwen Image 3: no licence is published, because no weights are; Alibaba's service terms for the platform that serves it, as read on 2 December, give no warranty on what is generated, leave the user answerable for its use, and do not say who owns a picture made outside a trial; and we reach the model through Floyo, whose own terms then also apply. **That is an unresolved concern**: nothing from this route goes into the game unless it is settled. Detail: `ARTWORK-MANIFEST.md`, section 10.
+
+**Kept.** Blender's reference renders for the round (colour, depth, mask, material map and layout for the eight grids): `tools/visual-rnd/archives/stage-r-refs-round1.zip`, 3.3 MB. They are our own renders, not paintings, and they sit with the tools, outside the asset library. The paintings are in John's Floyo files (outputs), named in the run record; none is in the repository.
+
+**Waiting on:** the seven contact sheets, which only John can bring down from Floyo: `sm91-sheet-r1-e0_00001_.png`, `-e1`, `-e2`, `-z`, `-qe`, `-q3` and `-m`. Then each painting is cut into its cells, measured, and laid beside the art in the game at match size and beside the Blender-only control.

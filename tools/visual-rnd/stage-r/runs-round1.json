@@ -1,14 +1,14 @@
 {
  "tag": "r1",
  "seed": 19910502,
- "input_prefix": "#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs",
+ "input_prefix": "#inputs/soccer-manager/sm91-stage-a2",
  "padded": [
   864,
   1144
  ],
  "cands": {
   "e0": {
-   "nodes": 126,
+   "nodes": 71,
    "sheet": {
     "prefix": "sm91-sheet-r1-e0",
     "grid": [
@@ -39,7 +39,7 @@
    "denoise": null
   },
   "e1": {
-   "nodes": 150,
+   "nodes": 87,
    "sheet": {
     "prefix": "sm91-sheet-r1-e1",
     "grid": [
@@ -70,7 +70,7 @@
    "denoise": null
   },
   "e2": {
-   "nodes": 142,
+   "nodes": 88,
    "sheet": {
     "prefix": "sm91-sheet-r1-e2",
     "grid": [
@@ -101,7 +101,7 @@
    "denoise": 0.75
   },
   "z": {
-   "nodes": 108,
+   "nodes": 117,
    "sheet": {
     "prefix": "sm91-sheet-r1-z",
     "grid": [
@@ -132,7 +132,7 @@
    "denoise": null
   },
   "qe": {
-   "nodes": 102,
+   "nodes": 120,
    "sheet": {
     "prefix": "sm91-sheet-r1-qe",
     "grid": [
@@ -163,22 +163,17 @@
    "denoise": null
   },
   "m": {
-   "nodes": 97,
+   "nodes": 44,
    "sheet": {
     "prefix": "sm91-sheet-r1-m",
     "grid": [
-     4,
-     2
+     3,
+     1
     ],
     "names": [
      "sm91-r1-m-run-1_run-2_00001_.png",
-     "sm91-r1-m-parry-1_00001_.png",
-     "sm91-r1-m-run-1_run-2-h1_00001_.png",
      "sm91-r1-m-dribble-0_dribble-1_00001_.png",
-     "sm91-r1-m-walljump-0_walljump-1_00001_.png",
-     "sm91-r1-m-throwin-0_throwin-1_00001_.png",
-     "sm91-r1-m-bicycle-2_00001_.png",
-     "sm91-r1-m-diveheader-1_00001_.png"
+     "sm91-r1-m-bicycle-2_00001_.png"
     ]
    },
    "prompts": {
@@ -191,7 +186,148 @@
     "bicycle-2": "Retro 16-bit video game sprite sheet of a footballer, 8 views of the same character arranged in a grid of four rows of two on a plain flat light grey background. Same character in every cell, in mid-air performing an overhead bicycle kick: the body lying level on its back in the air, one leg kicked straight up above him, the other bent, the arms spread, no ball in the picture, each cell seen from a different angle in an isometric three-quarter view from above. Athletic build with natural proportions, short dark brown hair, light skin, a clearly drawn face with eyes, nose and mouth. Kit: bright red short-sleeved shirt with white collar and cuffs, royal blue shorts, yellow socks, black boots. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, strong cel shading with a lit side and a shadow side, clear volume in the limbs and torso, a limited palette, clean readable silhouettes, no anti-aliasing blur, no gradients, no ground shadow, no ball, no text, no logos, no background objects.",
     "diveheader-1": "Retro 16-bit video game sprite sheet of a footballer, 8 views of the same character arranged in a grid of four rows of two on a plain flat light grey background. Same character in every cell, in mid-air in a diving header: the body flat and level, face down, the head thrust forward, the arms spread wide, the legs trailing behind, no ball in the picture, each cell seen from a different angle in an isometric three-quarter view from above. Athletic build with natural proportions, very short cropped dark hair, almost shaved at the sides, light skin, a clearly drawn face with eyes, nose and mouth. Kit: bright red short-sleeved shirt with white collar and cuffs, royal blue shorts, yellow socks, black boots. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, strong cel shading with a lit side and a shadow side, clear volume in the limbs and torso, a limited palette, clean readable silhouettes, no anti-aliasing blur, no gradients, no ground shadow, no ball, no text, no logos, no background objects."
    },
-   "denoise": null
+   "denoise": null,
+   "ran": "three grids only, to save FloTime: it is for information (its depth adapter has an open licence question)"
+  },
+  "q3": {
+   "nodes": 53,
+   "sheet": {
+    "prefix": "sm91-sheet-r1-q3",
+    "grid": [
+     4,
+     2
+    ],
+    "names": [
+     "sm91-r1-q3-run-1_run-2_00001_.png",
+     "sm91-r1-q3-parry-1_00001_.png",
+     "sm91-r1-q3-run-1_run-2-h1_00001_.png",
+     "sm91-r1-q3-dribble-0_dribble-1_00001_.png",
+     "sm91-r1-q3-walljump-0_walljump-1_00001_.png",
+     "sm91-r1-q3-throwin-0_throwin-1_00001_.png",
+     "sm91-r1-q3-bicycle-2_00001_.png",
+     "sm91-r1-q3-diveheader-1_00001_.png"
+    ]
+   },
+   "prompts": {
+    "run-1+run-2": "Image 1 is a sprite sheet of a footballer painted as detailed 16-bit pixel art. Image 2 is a sprite sheet of plain 3D renders: a grid of four rows of four cells with the same figure in every cell, each cell seen from a different direction in an isometric three-quarter view from above. Redraw image 2 exactly: keep its grid layout, every cell position, every pose, every limb, the direction each figure faces and the camera angle. Paint every figure as the footballer of image 1 in the same pixel art style, with the same face, the same short dark brown hair, the same kit and the same colours: red short-sleeved shirt with white collar and cuffs, blue shorts, yellow socks, black boots. Crisp dark outlines, strong cel shading, a limited palette. Plain flat light grey background, no ball, no shadow on the ground, no text, no logos.",
+    "parry-1": "Image 1 is a sprite sheet of a footballer painted as detailed 16-bit pixel art. Image 2 is a sprite sheet of plain 3D renders: a grid of four rows of two cells with the same figure in every cell, each cell seen from a different direction in an isometric three-quarter view from above. Redraw image 2 exactly: keep its grid layout, every cell position, every pose, every limb, the direction each figure faces and the camera angle. Paint every figure as the footballer of image 1 in the same pixel art style, with the same face, the same short dark brown hair, the same kit and the same colours: red short-sleeved shirt with white collar and cuffs, blue shorts, yellow socks, black boots. Crisp dark outlines, strong cel shading, a limited palette. Plain flat light grey background, no ball, no shadow on the ground, no text, no logos.",
+    "run-1+run-2-h1": "Image 1 is a sprite sheet of a footballer painted as detailed 16-bit pixel art. Image 2 is a sprite sheet of plain 3D renders: a grid of four rows of four cells with the same figure in every cell, each cell seen from a different direction in an isometric three-quarter view from above. Redraw image 2 exactly: keep its grid layout, every cell position, every pose, every limb, the direction each figure faces and the camera angle. Paint every figure as the footballer of image 1 in the same pixel art style, with the same face, the same very short cropped dark hair, almost shaved at the sides, the same kit and the same colours: red short-sleeved shirt with white collar and cuffs, blue shorts, yellow socks, black boots. Crisp dark outlines, strong cel shading, a limited palette. Plain flat light grey background, no ball, no shadow on the ground, no text, no logos.",
+    "dribble-0+dribble-1": "Image 1 is a sprite sheet of a footballer painted as detailed 16-bit pixel art. Image 2 is a sprite sheet of plain 3D renders: a grid of four rows of four cells with the same figure in every cell, each cell seen from a different direction in an isometric three-quarter view from above. Redraw image 2 exactly: keep its grid layout, every cell position, every pose, every limb, the direction each figure faces and the camera angle. Paint every figure as the footballer of image 1 in the same pixel art style, with the same face, the same short dark brown hair, the same kit and the same colours: red short-sleeved shirt with white collar and cuffs, blue shorts, yellow socks, black boots. Crisp dark outlines, strong cel shading, a limited palette. Plain flat light grey background, no ball, no shadow on the ground, no text, no logos.",
+    "walljump-0+walljump-1": "Image 1 is a sprite sheet of a footballer painted as detailed 16-bit pixel art. Image 2 is a sprite sheet of plain 3D renders: a grid of four rows of four cells with the same figure in every cell, each cell seen from a different direction in an isometric three-quarter view from above. Redraw image 2 exactly: keep its grid layout, every cell position, every pose, every limb, the direction each figure faces and the camera angle. Paint every figure as the footballer of image 1 in the same pixel art style, with the same face, but with longer dark brown hair over the ears and collar with a fringe over the brow, the same kit and the same colours: red short-sleeved shirt with white collar and cuffs, blue shorts, yellow socks, black boots. Crisp dark outlines, strong cel shading, a limited palette. Plain flat light grey background, no ball, no shadow on the ground, no text, no logos.",
+    "throwin-0+throwin-1": "Image 1 is a sprite sheet of a footballer painted as detailed 16-bit pixel art. Image 2 is a sprite sheet of plain 3D renders: a grid of four rows of four cells with the same figure in every cell, each cell seen from a different direction in an isometric three-quarter view from above. Redraw image 2 exactly: keep its grid layout, every cell position, every pose, every limb, the direction each figure faces and the camera angle. Paint every figure as the footballer of image 1 in the same pixel art style, with the same face, the same short dark brown hair, the same kit and the same colours: red short-sleeved shirt with white collar and cuffs, blue shorts, yellow socks, black boots. Crisp dark outlines, strong cel shading, a limited palette. Plain flat light grey background, no ball, no shadow on the ground, no text, no logos.",
+    "bicycle-2": "Image 1 is a sprite sheet of a footballer painted as detailed 16-bit pixel art. Image 2 is a sprite sheet of plain 3D renders: a grid of four rows of two cells with the same figure in every cell, each cell seen from a different direction in an isometric three-quarter view from above. Redraw image 2 exactly: keep its grid layout, every cell position, every pose, every limb, the direction each figure faces and the camera angle. Paint every figure as the footballer of image 1 in the same pixel art style, with the same face, the same short dark brown hair, the same kit and the same colours: red short-sleeved shirt with white collar and cuffs, blue shorts, yellow socks, black boots. Crisp dark outlines, strong cel shading, a limited palette. Plain flat light grey background, no ball, no shadow on the ground, no text, no logos.",
+    "diveheader-1": "Image 1 is a sprite sheet of a footballer painted as detailed 16-bit pixel art. Image 2 is a sprite sheet of plain 3D renders: a grid of four rows of two cells with the same figure in every cell, each cell seen from a different direction in an isometric three-quarter view from above. Redraw image 2 exactly: keep its grid layout, every cell position, every pose, every limb, the direction each figure faces and the camera angle. Paint every figure as the footballer of image 1 in the same pixel art style, with the same face, the same very short cropped dark hair, almost shaved at the sides, the same kit and the same colours: red short-sleeved shirt with white collar and cuffs, blue shorts, yellow socks, black boots. Crisp dark outlines, strong cel shading, a limited palette. Plain flat light grey background, no ball, no shadow on the ground, no text, no logos."
+   },
+   "denoise": null,
+   "already_painted": [
+    "dribble-0+dribble-1"
+   ],
+   "character": {
+    "hair 0 and hair 2": "(as-input)#outputs/sm91-r1-e0-run-1_run-2_00001_.png",
+    "hair 1": "(as-input)#outputs/sm91-r1-e0-run-1_run-2-h1_00001_.png",
+    "note": "picture 1 is the benchmark's own painting of the runner; picture 2 is Blender's colour render of the poses. The long-haired wall grid borrows the short-haired runner and asks for the hair in words"
+   },
+   "settings": {
+    "node": "QwenImage3Unified_floyo",
+    "image_size": "custom",
+    "width": 864,
+    "height": 1144,
+    "prompt_extend": 1024,
+    "prompt_extend_mode": "direct",
+    "watermark": false,
+    "note": "prompt_extend and its mode are as in Floyo's own workflow_YDox8jRMAZ6AE5C8"
+   }
   }
- }
+ },
+ "team": "team_xJG6PPDwdnzHvFyG (Personal Team)",
+ "date": "2026-12-02",
+ "runs": [
+  {
+   "cand": "e0",
+   "id": "run_kbLmDrXRRWBSjjiJ",
+   "what": "the benchmark, eight paintings and sheet",
+   "flotime_ms": 187552,
+   "partner_usd": 0,
+   "paintings": 8
+  },
+  {
+   "cand": "e1",
+   "id": "run_61z5DGUrKMDXD2Gp",
+   "what": "benchmark with our line picture as a second guide (0.6, to 0.8)",
+   "flotime_ms": 107517,
+   "partner_usd": 0,
+   "paintings": 8
+  },
+  {
+   "cand": "e2",
+   "id": "run_jca6Ce3fBvwaNEZF",
+   "what": "benchmark started from Blender's colour render (0.75)",
+   "flotime_ms": 38584,
+   "partner_usd": 0,
+   "paintings": 8
+  },
+  {
+   "cand": "z",
+   "id": "run_76tYEskyWw3E41pj",
+   "what": "Z-Image Turbo, Fun ControlNet Union 2.1, our depth",
+   "flotime_ms": 79184,
+   "partner_usd": 0,
+   "paintings": 8
+  },
+  {
+   "cand": "qe",
+   "id": "run_1xXWK5kzfdpQCEpN",
+   "what": "Qwen Image Edit 2511 redrawing Blender's colour render",
+   "flotime_ms": 107047,
+   "partner_usd": 0,
+   "paintings": 8
+  },
+  {
+   "cand": "q3",
+   "id": "run_kh8Y3JMRoF1h3bEP",
+   "what": "Qwen Image 3 pose transfer, one grid (dribble) to learn the price",
+   "flotime_ms": 39281,
+   "partner_usd": 0.0396,
+   "paintings": 1
+  },
+  {
+   "cand": "q3",
+   "id": "run_hPHr3dWNPTdwVyKQ",
+   "what": "Qwen Image 3 pose transfer, the other seven grids and the sheet of eight",
+   "flotime_ms": 296309,
+   "partner_usd": 0.2772,
+   "paintings": 7
+  },
+  {
+   "cand": "m",
+   "id": "run_Cki1ZGwBcjj5nSV2",
+   "what": "MOSS-Image with our depth, three grids, for information only",
+   "flotime_ms": 57430,
+   "partner_usd": 0,
+   "paintings": 3
+  }
+ ],
+ "ledger": {
+  "flotime_ms_by_clocks": 912904,
+  "flotime_min_by_clocks": 15.22,
+  "balance_before_ms": 15810808,
+  "balance_after_ms": 15129021,
+  "balance_fell_ms": 681787,
+  "balance_fell_min": 11.36,
+  "partner_before_usd": 19.6893,
+  "partner_after_usd": 19.3725,
+  "partner_spent_usd": 0.3168,
+  "paintings": 51,
+  "rerolls": 0,
+  "failed_runs": 0,
+  "caps": {
+   "flotime_min": 60,
+   "partner_usd": 10
+  }
+ },
+ "notes": [
+  "e0 and e1 were sent with every prompt written out; from e2 on the words every prompt shares are held once in the graph and joined (StringConcatenate), letter for letter the same text.",
+  "z was sent without the _meta titles of its template.",
+  "No run failed and nothing was run twice."
+ ]
 }

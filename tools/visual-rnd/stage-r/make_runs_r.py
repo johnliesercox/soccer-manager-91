@@ -44,6 +44,29 @@ def edit_prompt(g):
             f'every pose, every limb and the camera angle exactly as they are. It is the same {who} in every cell, seen from eight directions in an isometric three-quarter view from above: '
             f'{KIT}, {HAIR[g["hair"]]}, light skin, a clearly drawn face. Athletic build with natural proportions. Crisp dark outlines, strong cel shading with a lit side and a shadow side, '
             'a limited palette, no anti-aliasing blur, no gradients. Plain flat light grey background, no ball, no shadow on the ground, no text, no logos.')
+def q3_prompt(g):
+    """Qwen Image 3 pose transfer (John's addition of 2 December): picture 1 is the character, one of the benchmark's own paintings; picture 2 is Blender's
+    colour render of the poses wanted"""
+    cells = 'four rows of two cells' if g['wide'] else 'four rows of four cells'
+    hair = ('the same ' if g['hair'] < 2 else 'but with ') + HAIR[g['hair']]      # there is no benchmark painting with the long hair, so that grid borrows the short-haired runner and asks for the hair in words
+    return ('Image 1 is a sprite sheet of a footballer painted as detailed 16-bit pixel art. Image 2 is a sprite sheet of plain 3D renders: '
+            f'a grid of {cells} with the same figure in every cell, each cell seen from a different direction in an isometric three-quarter view from above. '
+            'Redraw image 2 exactly: keep its grid layout, every cell position, every pose, every limb, the direction each figure faces and the camera angle. '
+            f'Paint every figure as the footballer of image 1 in the same pixel art style, with the same face, {hair}, the same kit and the same colours: '
+            'red short-sleeved shirt with white collar and cuffs, blue shorts, yellow socks, black boots. Crisp dark outlines, strong cel shading, a limited palette. '
+            'Plain flat light grey background, no ball, no shadow on the ground, no text, no logos.')
+def run_q3(rec, tag, prefix_in, seed, done):
+    """one run for every grid not yet painted; a grid in `done` is read back from Floyo's outputs so the sheet is whole. Each new picture is one paid call."""
+    out = {}; finals = []; names = []; prompts = {}; W, H = rec['size']
+    for i, (stem, g) in enumerate(rec['grids'].items()):
+        prefix = f'sm91-{tag}-q3-' + stem.replace('+', '_'); names.append(prefix + '_00001_.png'); prompts[stem] = q3_prompt(g)
+        if stem in done: out[f'R_{i}'] = { 'class_type': 'LoadImage', 'inputs': { 'image': f'(as-input)#outputs/{prefix}_00001_.png' } }; finals.append([f'R_{i}', 0]); continue
+        who = f'(as-input)#outputs/sm91-{tag}-e0-run-1_run-2' + ('-h1' if g['hair'] == 1 else '') + '_00001_.png'
+        out[f'I_{i}'] = { 'class_type': 'LoadImage', 'inputs': { 'image': who } }; out[f'J_{i}'] = { 'class_type': 'LoadImage', 'inputs': { 'image': f'{prefix_in}/{g["name"]}-c.png' } }
+        out[f'Q_{i}'] = { 'class_type': 'QwenImage3Unified_floyo', 'inputs': { 'seed': seed, 'width': W, 'height': H, 'image1': [f'I_{i}', 0], 'image2': [f'J_{i}', 0], 'prompt': prompts[stem], 'watermark': False,
+                          'image_size': 'custom', 'num_images': 1, 'prompt_extend': 1024, 'negative_prompt': NEG, 'prompt_extend_mode': 'direct' } }
+        out[f'O_{i}'] = { 'class_type': 'SaveImage', 'inputs': { 'images': [f'Q_{i}', 0], 'filename_prefix': prefix } }; finals.append([f'Q_{i}', 0])
+    return out, finals, names, prompts
 NEG = 'blurry, photographic, realistic, smooth gradients, text, watermark, ball, shadow on the ground, extra limbs'
 def g_e1(depth, line, prompt, prefix, seed):
     w = graph_q(depth, prompt, prefix, seed)
@@ -94,6 +117,19 @@ def g_m(depth, prompt, prefix, seed):
       '9': { 'class_type': 'VAEDecode', 'inputs': { 'vae': ['4', 0], 'samples': ['20', 0] } },
       '85': { 'class_type': 'SaveImage', 'inputs': { 'images': ['9', 0], 'filename_prefix': prefix } },
     }
+def fixed(w, W, H, start=None):
+    """the benchmark's graph with its size sums done beforehand. Its nodes 160 to 164 scale the picture to a megapixel, pass
+    it through the VAE to find the size the model will use, and scale the control picture to that; for a picture that is
+    already W by H with both a multiple of 8 and within a megapixel's rounding (864 by 1144 is: 869 by 1151, cut to 864 by
+    1144) that comes back to the picture itself. So the picture goes straight in and the empty latent is W by H. The
+    painting is the same; the graph is half the length."""
+    assert W % 8 == 0 and H % 8 == 0
+    for k in ('160', '162', '163', '164', '165', '166'): w.pop(k, None)
+    w['152']['inputs']['image'] = ['129', 0] if '129' in w and start else ['128', 0]
+    if '153' in w: w['153']['inputs']['image'] = ['129', 0]
+    if start: w['161']['inputs']['pixels'] = ['128', 0]; w.pop('107', None)
+    else: w.pop('161', None); w['107']['inputs'].update(width=W, height=H)
+    return w
 PER = ('LoadImage', 'CLIPTextEncode', 'TextEncodeQwenImageEditPlus', 'KSampler', 'SamplerCustom', 'SaveImage')
 DROP = ('PreviewImage', 'ImageCompare', 'FloyoStickyNote')
 def merge(graphs):
@@ -103,7 +139,8 @@ def merge(graphs):
         g = { k: v for k, v in g.items() if v['class_type'] not in DROP }; own = {}
         def is_own(k):
             if k in own: return own[k]
-            v = g[k]; own[k] = v['class_type'] in PER or any(isinstance(x, list) and len(x) == 2 and isinstance(x[0], str) and x[0] in g and is_own(x[0]) for x in v['inputs'].values()); return own[k]
+            v = g[k]; fixed_text = v['class_type'] == 'CLIPTextEncode' and all(x.get(k) == v for x in graphs)      # the same words in every grid (the negative prompt): kept once
+            own[k] = (v['class_type'] in PER and not fixed_text) or any(isinstance(x, list) and len(x) == 2 and isinstance(x[0], str) and x[0] in g and is_own(x[0]) for x in v['inputs'].values()); return own[k]
         name = lambda k: f'{k}_{gi}' if is_own(k) else k
         for k, v in g.items():
             v = copy.deepcopy(v); v['inputs'] = { a: ([name(b[0]), b[1]] if isinstance(b, list) and len(b) == 2 and isinstance(b[0], str) and b[0] in g else b) for a, b in v['inputs'].items() }
@@ -111,6 +148,24 @@ def merge(graphs):
             out[name(k)] = v
             if v['class_type'] == 'SaveImage': finals.append(v['inputs']['images'])
     return out, finals
+def share_words(out):
+    """the long positive prompts of a run differ in a few words: what they have in common at the start and at the end is
+    held once (a StringConcatenate node with nothing joined to it) and joined to each prompt's own words, so the text the
+    encoder reads is letter for letter the same and the graph is shorter"""
+    slots = [(k, a) for k, v in out.items() for a in ('text', 'prompt') if v['class_type'] in ('CLIPTextEncode', 'TextEncodeQwenImageEditPlus', 'QwenImage3Unified_floyo') and isinstance(v['inputs'].get(a), str) and len(v['inputs'][a]) > 300]
+    texts = [out[k]['inputs'][a] for k, a in slots]
+    if len(set(texts)) < 2: return
+    pre = os.path.commonprefix(texts); suf = os.path.commonprefix([t[::-1] for t in texts])[::-1]
+    if len(pre) < 150: pre = ''
+    if len(suf) < 150: suf = ''
+    sc = lambda x, y: { 'class_type': 'StringConcatenate', 'inputs': { 'string_a': x, 'string_b': y, 'delimiter': '' } }
+    if pre: out['PRE'] = sc(pre, '')
+    if suf: out['SUF'] = sc(suf, '')
+    for k, a in slots:
+        t = out[k]['inputs'][a]; mid = t[len(pre):len(t) - len(suf) if suf else len(t)]; cur = mid
+        if pre: out['W' + k] = sc(['PRE', 0], mid); cur = ['W' + k, 0]
+        if suf: out['X' + k] = sc(cur, ['SUF', 0]); cur = ['X' + k, 0]
+        out[k]['inputs'][a] = cur
 def sheet(out, finals, prefix, across=4):
     st = lambda a, b, d: { 'class_type': 'ImageStitch', 'inputs': { 'image1': a, 'image2': b, 'direction': d, 'match_image_size': True, 'spacing_width': 24, 'spacing_color': 'red' } }
     rows = []
@@ -123,24 +178,32 @@ def sheet(out, finals, prefix, across=4):
     out['SHEET'] = { 'class_type': 'SaveImage', 'inputs': { 'images': cur, 'filename_prefix': prefix } }
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--inputs', required=True); ap.add_argument('--out', required=True); ap.add_argument('--cands', default='e0,e1,e2,z,qe,m'); ap.add_argument('--seed', type=int, default=19910502)
-    ap.add_argument('--input-prefix', default='#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs')   # the folder John already uploads to; Stage R's files begin sm91-r
+    ap.add_argument('--input-prefix', default='#inputs/soccer-manager/sm91-stage-a2')   # where John put round one's pictures; Stage R's files begin sm91-r
     ap.add_argument('--denoise', type=float, default=0.75)
+    ap.add_argument('--q3-done', default='', help='grids Qwen Image 3 has already painted (their stems, comma separated): read back, not paid for twice')
     ap.add_argument('--template', default=os.path.join(HERE, '..', '..', 'floyo', 'z-image-turbo-controlnet.template.json'))
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); rec = json.load(open(os.path.join(a.inputs, 'inputs.json'))); tag = rec['tag']; tpl = json.load(open(a.template)); runs = { 'tag': tag, 'seed': a.seed, 'input_prefix': a.input_prefix, 'padded': rec['size'], 'cands': {} }
     for c in a.cands.split(','):
+        if c == 'q3':
+            out, finals, names, prompts = run_q3(rec, tag, a.input_prefix, a.seed, set(filter(None, a.q3_done.split(','))))
+            sheet(out, finals, f'sm91-sheet-{tag}-q3'); share_words(out); json.dump(out, open(os.path.join(a.out, f'run-{tag}-q3.json'), 'w'), separators=(',', ':'))
+            runs['cands'][c] = { 'nodes': len(out), 'sheet': { 'prefix': f'sm91-sheet-{tag}-q3', 'grid': [4, (len(names) + 3)//4], 'names': names }, 'prompts': prompts, 'denoise': None, 'already_painted': sorted(a.q3_done.split(',')) }
+            print(c, len(out), 'nodes'); continue
         graphs = []; names = []; prompts = {}
         for stem, g in rec['grids'].items():
             f = lambda k: f'{a.input_prefix}/{g["name"]}-{k}.png'; prefix = f'sm91-{tag}-{c}-' + stem.replace('+', '_'); p = edit_prompt(g) if c == 'qe' else cn_prompt(g)
-            if c == 'e0': w = graph_q(f('d'), p, prefix, a.seed)
-            elif c == 'e1': w = g_e1(f('d'), f('l'), p, prefix, a.seed)
-            elif c == 'e2': w = graph_qi(f('d'), f('c'), p, prefix, a.seed, a.denoise)
+            W, H = rec['size']
+            if c == 'e0': w = fixed(graph_q(f('d'), p, prefix, a.seed), W, H)
+            elif c == 'e1': w = fixed(g_e1(f('d'), f('l'), p, prefix, a.seed), W, H)
+            elif c == 'e2': w = fixed(graph_qi(f('d'), f('c'), p, prefix, a.seed, a.denoise), W, H, start=True)
             elif c == 'z': w = graph_z(tpl, f('d'), p, prefix, a.seed)
             elif c == 'qe': w = g_qe(f('c'), p, prefix, a.seed)
             elif c == 'm': w = g_m(f('d'), p, prefix, a.seed)
             else: raise SystemExit('unknown candidate ' + c)
             graphs.append(w); names.append(prefix + '_00001_.png'); prompts[stem] = p
         out, finals = merge(graphs); sheet(out, finals, f'sm91-sheet-{tag}-{c}')
-        json.dump(out, open(os.path.join(a.out, f'run-{tag}-{c}.json'), 'w'))
+        if c not in ('e0', 'e1'): share_words(out)      # e0 and e1 were run on 2 December with their prompts written out in full
+        json.dump(out, open(os.path.join(a.out, f'run-{tag}-{c}.json'), 'w'), separators=(',', ':'))
         runs['cands'][c] = { 'nodes': len(out), 'sheet': { 'prefix': f'sm91-sheet-{tag}-{c}', 'grid': [4, (len(names) + 3)//4], 'names': names }, 'prompts': prompts, 'denoise': a.denoise if c == 'e2' else None }
         print(c, len(out), 'nodes')
     json.dump(runs, open(os.path.join(a.out, 'runs.json'), 'w'), indent=1)
