@@ -467,17 +467,55 @@ def build_dugout(G):
 
 # ---- the advertising boards along the near touchline: a run of plain coloured panels for the painter to letter ----
 BOARD_COLOURS = ['#C8351E', '#E6E6E6', '#1F4FA8', '#F2C230', '#2A8A4A', '#6A2C91']
+BOARD_MARKS = False     # --board-marks: each panel carries a made-up emblem and a row of letter-like blocks of our own drawing
+BOARD_INK = { '#C8351E': '#FFFFFF', '#E6E6E6': '#1B2330', '#1F4FA8': '#FFFFFF', '#F2C230': '#1B2330', '#2A8A4A': '#FFFFFF', '#6A2C91': '#F2C230' }
+EMBLEMS = [     # five by five, made up: a diamond, a ring, a chevron, a shield, two bars, a chequer
+    ['..#..', '.###.', '#####', '.###.', '..#..'], ['.###.', '#...#', '#...#', '#...#', '.###.'], ['#...#', '##.##', '.###.', '..#..', '.....'],
+    ['#####', '#####', '#####', '.###.', '..#..'], ['#####', '#####', '.....', '#####', '#####'], ['##.##', '##.##', '.....', '##.##', '##.##'] ]
+def board_glyph(rng):
+    """a letter-like block three cells by five that is no letter: a full stem on one side, a random scatter beside it"""
+    left = rng.random() < 0.7; g = []
+    for r in range(5):
+        a, b = rng.random() < 0.55, rng.random() < 0.5
+        if r in (0, 4) and not (a or b): a = True
+        row = ['#', '#' if a else '.', '#' if b else '.']; g.append(''.join(row if left else row[::-1]))
+    return g
+def board_cells(rows, x, z_top, cw, ch, y, mat, name):
+    """the filled cells of a bitmap as thin slabs on the panel's viewer-side face, each run of cells one slab"""
+    for r, row in enumerate(rows):
+        c = 0
+        while c < len(row):
+            if row[c] != '#': c += 1; continue
+            e = c
+            while e < len(row) and row[e] == '#': e += 1
+            box(x + c*cw, x + e*cw, y, y + 0.006, z_top - (r + 1)*ch, z_top - r*ch, mat, name); c = e
+def board_marks(i, key, x0, w, y, col):
+    """panel `key` of twelve: an emblem at one end and a row of four to six letter-like blocks, in one ink"""
+    import random
+    rng = random.Random(1991*31 + key); ink = material('ink' + BOARD_INK[col], hexrgb(BOARD_INK[col]), 0.7, 0.45)
+    big = key % 3 == 1; n = rng.choice((4, 4, 5)) if not big else rng.choice((4, 5)); cw, ch = (0.11, 0.13) if big else (0.09, 0.12); gap = cw*1.1; E = 0.11
+    word = n*3*cw + (n - 1)*gap; emb = 0 if big else 5*E; total = word + (emb + 0.16 if emb else 0); x = x0 + (w - total)/2; zc = 0.52
+    right = (not big) and key % 2 == 0
+    if emb and not right: board_cells(EMBLEMS[key % len(EMBLEMS)], x, zc + 2.5*E, E, E, y, ink, f'emblem{i}'); x += emb + 0.16
+    for k in range(n): board_cells(board_glyph(rng), x + k*(3*cw + gap), zc + 2.5*ch, cw, ch, y, ink, f'glyph{i}_{k}')
+    if emb and right: board_cells(EMBLEMS[key % len(EMBLEMS)], x + word + 0.16, zc + 2.5*E, E, E, y, ink, f'emblem{i}')
 def build_boards(G, ref, shift=0):
     """a run of hoardings in the reference's box (tools/iso-piece-ref.js --piece boards): panels of equal width in bold flat
     colours, no two neighbours alike (nor the last and the first, since the game repeats the run), a pale cap along the top and
-    a dark foot. No lettering: the painter adds made-up marks. `shift` starts the colours further round, for a second
+    a dark foot. Plain by default, for the painter to letter; with --board-marks each panel carries marks of our own drawing
+    (board_marks), so the painter only has to style them. `shift` starts the colours further round, for a second
     painting to be laid end to end with the first (iso_paint.piece). Returns the box's corners for the depth pass."""
     b = ref['box']; xa, xb, y = b['xa'], b['xb'], ref['anchorWorld'][1]; n = len(BOARD_COLOURS); w = (xb - xa)/n
     cap = material('bcap', hexrgb('#E8ECEF'), 0.7); foot = material('bfoot', hexrgb('#3A3F45'), 0.9); post = material('bpost', hexrgb('#8A9097'), 0.8)
     for i in range(n):
-        col = BOARD_COLOURS[(i + shift) % n]; x0 = xa + i*w; box(x0 + 0.02, x0 + w - 0.02, y, y + 0.1, 0.06, 0.9, material(f'board{i}', hexrgb(col), 0.75), f'board{i}')
+        col = BOARD_COLOURS[(i + shift) % n]; x0 = xa + i*w
+        if BOARD_MARKS:     # a taller, brighter face under a slim cap, so the marks have room and the front row's heads leave them showing
+            box(x0 + 0.02, x0 + w - 0.02, y, y + 0.1, 0.04, 0.97, material(f'boardm{i}', hexrgb(col), 0.75, 0.45), f'board{i}'); box(x0, x0 + 0.04, y, y + 0.12, 0, 0.97, post, f'post{i}')
+            board_marks(i, i + (n if shift else 0), x0, w, y + 0.1, col); continue
+        box(x0 + 0.02, x0 + w - 0.02, y, y + 0.1, 0.06, 0.9, material(f'board{i}', hexrgb(col), 0.75), f'board{i}')
         box(x0, x0 + 0.04, y, y + 0.3, 0, 0.9, post, f'post{i}')
-    box(xa, xb, y, y + 0.3, 0.9, 0.96, cap, 'cap'); box(xa, xb, y, y + 0.14, 0, 0.06, foot, 'foot')
+    if BOARD_MARKS: box(xa, xb, y, y + 0.12, 0.97, 1.0, cap, 'cap'); box(xa, xb, y, y + 0.12, 0, 0.04, foot, 'foot')
+    else: box(xa, xb, y, y + 0.3, 0.9, 0.96, cap, 'cap'); box(xa, xb, y, y + 0.14, 0, 0.06, foot, 'foot')
     return [(x, yy, z) for x in (xa, xb) for yy in (b['ya'], b['yb']) for z in (0, b['zTop'])]
 
 def canvas_for(corners, P, pad=2):
@@ -510,10 +548,11 @@ def main():
     ap.add_argument('--samples', type=int, default=48); ap.add_argument('--sprs', default='24,16,12')
     ap.add_argument('--refs', default=os.path.join(os.path.dirname(__file__), 'refs-pieces')); ap.add_argument('--crowd', type=int, default=1, help='spectator generation: 1 (the R&D figures) or 2 (shoulders, arms, scarves, seated rows)')
     ap.add_argument('--gangway', type=float, default=0.0, help='metres of clear stairway at the end of each main stand section (default none)')
+    ap.add_argument('--board-marks', action='store_true', help='with --only boards: each panel carries a made-up emblem and letter-like blocks of our own drawing')
     ap.add_argument('--fmt', default='webp', choices=('png', 'webp'), help='the goal net pieces: webp (default) or png')
     ap.add_argument('--net-states', action='store_true', help='also render the back net bulging and settling after a goal, in three lanes (piece-goal<end>b-bulge<k>, -settle<k>)')
     a = ap.parse_args(); G = json.load(open(a.geometry)); os.makedirs(a.out, exist_ok=True)
-    global CROWD_GEN, GANGWAY; CROWD_GEN = a.crowd; GANGWAY = a.gangway
+    global CROWD_GEN, GANGWAY, BOARD_MARKS; CROWD_GEN = a.crowd; GANGWAY = a.gangway; BOARD_MARKS = a.board_marks
     only = a.only.split(','); sprs = [int(x) for x in a.sprs.split(',')]
     # the stands: rendered into their reference canvases (the converters' layouts), with a crowd mask and a depth map for the painting pass
     if 'far' in only:
