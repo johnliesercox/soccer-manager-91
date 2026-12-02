@@ -180,7 +180,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--joints', required=True); ap.add_argument('--frames', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('--only', default=''); ap.add_argument('--refspr', type=int, default=108); ap.add_argument('--samples', type=int, default=48)
-    ap.add_argument('--engine', default='CYCLES'); ap.add_argument('--hair', type=int, default=0); ap.add_argument('--cols', type=int, default=4)
+    ap.add_argument('--engine', default='CYCLES'); ap.add_argument('--hair', type=int, default=0); ap.add_argument('--cols', type=int, default=4); ap.add_argument('--fit', action='store_true', help='grow a cell above and below for a pose laid out in the air or on the ground (Stage R); off, every grid is sized as before')
     a = ap.parse_args()
     J = json.load(open(a.joints)); groups = json.load(open(a.frames))['groups']
     if a.only: groups = [g for g in groups if g['stem'] in a.only.split(',')]
@@ -196,13 +196,24 @@ def main():
         t = max(t, jj['footL'][2] + 0.12, jj['footR'][2] + 0.12)      # a foot above the head (the bicycle kick of Stage R); no pose of the game's own reaches it
         if spec.startswith('card:'): t = max(t, jj['handR'][2] + 0.14 + 0.12)
         return t
+    def reach(spec):
+        # --fit (Stage R): how far a pose reaches up and down the picture in any of the eight headings. A point's height on
+        # screen is its height above the ground plus up to 0.707 of its distance from the figure's origin along the ground
+        # (the projection halves each ground axis), so a body laid out in the air or on the ground needs room above the head
+        # line and below the feet line that an upright one does not.
+        jj = J['poses'][spec]['joints']; up = dn = 0.0
+        for k, v in jj.items():
+            if not (isinstance(v, (list, tuple)) and len(v) == 3): continue
+            r = HEAD_R + 0.06 if k == 'head' else 0.12; h = 0.7072*math.hypot(v[0], v[1]); up = max(up, v[2] + h + r); dn = max(dn, h - v[2] + r)
+        return up, dn
     for g in groups:
         wide = bool(g.get('wide')); gk = bool(g.get('gk')); hair = int(g.get('hair', a.hair))   # the hair style per grid when frames.json says so
         cellW = round((4.0 if wide else 2.0)*refspr); cols = max(1, round(a.cols/2)) if wide else a.cols
         # the cell is 2.125 m above the feet (the generator's reference layout) unless a pose in the grid reaches higher
         # (the raised card, the two-armed celebration): then it grows, and the converter aligns by each cell's own feet line
-        above = max(2.125, max(top_of(s) for s in g['frames']) + 0.12)
-        cellH = round((above + 0.25)*refspr); FEET = cellH - round(refspr*0.25)
+        above = max(2.125, max(top_of(s) for s in g['frames']) + 0.12); below = 0.25
+        if a.fit: above = max(above, max(reach(s)[0] for s in g['frames']) + 0.06); below = max(below, max(reach(s)[1] for s in g['frames']) + 0.06)
+        cellH = round((above + below)*refspr); FEET = cellH - round(refspr*below)
         n = len(g['frames'])*len(dirs); rows = math.ceil(n/cols); W, H = cellW*cols, cellH*rows
         colour = Image.new('RGB', (W, H), BG); depth = Image.new('L', (W, H), 0); mask = Image.new('L', (W, H), 0); matimg = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         cells = []; idx = 0

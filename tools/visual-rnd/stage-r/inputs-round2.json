@@ -1,0 +1,254 @@
+{
+ "tag": "r2",
+ "size": [
+  864,
+  1208
+ ],
+ "grids": {
+  "stride-0+stride-1": {
+   "name": "sm91-r2-stride-0_stride-1",
+   "own": [
+    864,
+    1124
+   ],
+   "frames": [
+    "stride:0",
+    "stride:1"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "stride-2+stride-3": {
+   "name": "sm91-r2-stride-2_stride-3",
+   "own": [
+    864,
+    1040
+   ],
+   "frames": [
+    "stride:2",
+    "stride:3"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "stride-4+stride-5": {
+   "name": "sm91-r2-stride-4_stride-5",
+   "own": [
+    864,
+    1100
+   ],
+   "frames": [
+    "stride:4",
+    "stride:5"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "stride-6+stride-7": {
+   "name": "sm91-r2-stride-6_stride-7",
+   "own": [
+    864,
+    1124
+   ],
+   "frames": [
+    "stride:6",
+    "stride:7"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "stride-8+stride-9": {
+   "name": "sm91-r2-stride-8_stride-9",
+   "own": [
+    864,
+    1040
+   ],
+   "frames": [
+    "stride:8",
+    "stride:9"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "stride-10+stride-11": {
+   "name": "sm91-r2-stride-10_stride-11",
+   "own": [
+    864,
+    1100
+   ],
+   "frames": [
+    "stride:10",
+    "stride:11"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "accel-0+accel-1": {
+   "name": "sm91-r2-accel-0_accel-1",
+   "own": [
+    864,
+    1128
+   ],
+   "frames": [
+    "accel:0",
+    "accel:1"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "accel-2+accel-3": {
+   "name": "sm91-r2-accel-2_accel-3",
+   "own": [
+    864,
+    1128
+   ],
+   "frames": [
+    "accel:2",
+    "accel:3"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "accel-4+accel-5": {
+   "name": "sm91-r2-accel-4_accel-5",
+   "own": [
+    864,
+    1092
+   ],
+   "frames": [
+    "accel:4",
+    "accel:5"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "cut-0+cut-1": {
+   "name": "sm91-r2-cut-0_cut-1",
+   "own": [
+    864,
+    1116
+   ],
+   "frames": [
+    "cut:0",
+    "cut:1"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "cut-2+cut-0": {
+   "name": "sm91-r2-cut-2_cut-0",
+   "own": [
+    864,
+    1156
+   ],
+   "frames": [
+    "cut:2",
+    "cut:0"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "bicycle-0": {
+   "name": "sm91-r2-bicycle-0",
+   "own": [
+    864,
+    1048
+   ],
+   "frames": [
+    "bicycle:0"
+   ],
+   "wide": true,
+   "hair": 0,
+   "gk": false
+  },
+  "bicycle-1": {
+   "name": "sm91-r2-bicycle-1",
+   "own": [
+    864,
+    1152
+   ],
+   "frames": [
+    "bicycle:1"
+   ],
+   "wide": true,
+   "hair": 0,
+   "gk": false
+  },
+  "bicycle-2": {
+   "name": "sm91-r2-bicycle-2",
+   "own": [
+    864,
+    1064
+   ],
+   "frames": [
+    "bicycle:2"
+   ],
+   "wide": true,
+   "hair": 0,
+   "gk": false
+  },
+  "bicycle-3": {
+   "name": "sm91-r2-bicycle-3",
+   "own": [
+    864,
+    1164
+   ],
+   "frames": [
+    "bicycle:3"
+   ],
+   "wide": true,
+   "hair": 0,
+   "gk": false
+  },
+  "diveheader-0": {
+   "name": "sm91-r2-diveheader-0",
+   "own": [
+    864,
+    1112
+   ],
+   "frames": [
+    "diveheader:0"
+   ],
+   "wide": true,
+   "hair": 0,
+   "gk": false
+  },
+  "diveheader-1": {
+   "name": "sm91-r2-diveheader-1",
+   "own": [
+    864,
+    1024
+   ],
+   "frames": [
+    "diveheader:1"
+   ],
+   "wide": true,
+   "hair": 0,
+   "gk": false
+  },
+  "diveheader-2": {
+   "name": "sm91-r2-diveheader-2",
+   "own": [
+    864,
+    1208
+   ],
+   "frames": [
+    "diveheader:2"
+   ],
+   "wide": true,
+   "hair": 0,
+   "gk": false
+  }
+ }
+}

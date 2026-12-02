@@ -27,10 +27,21 @@ FRAME = {
   'throwin:1': 'taking a throw-in: both arms stretched up above the forehead at the moment of release, no ball in the picture',
   'bicycle:2': 'in mid-air performing an overhead bicycle kick: the body lying level on its back in the air, one leg kicked straight up above him, the other bent, the arms spread, no ball in the picture',
   'diveheader:1': 'in mid-air in a diving header: the body flat and level, face down, the head thrust forward, the arms spread wide, the legs trailing behind, no ball in the picture',
+  # round 2: whole sequences
+  'bicycle:0': 'jumping up and leaning backwards, one knee lifted high, about to perform an overhead kick, no ball in the picture',
+  'bicycle:1': 'in mid-air falling backwards, the body laid back almost level, one knee raised, the arms spread, no ball in the picture',
+  'bicycle:3': 'landing on his back and shoulders on the ground after an overhead kick, the legs coming down, the arms spread',
+  'diveheader:0': 'launching himself forward into a dive, the body leaning far forward, the arms reaching out',
+  'diveheader:2': 'landing flat on his front on the ground after a diving header, the arms stretched forward',
+}
+POSE_R = {
+  'stride': 'running at full stride',
+  'accel': 'sprinting away from a standing start, low and leaning far forward, driving with short powerful steps',
+  'cut': 'changing direction sharply at a run, one foot planted wide to the side, the body leaning away from it',
 }
 WORDS = { 1: 'one', 2: 'two', 4: 'four', 8: 'eight' }
 def describe(frames):
-    d = [FRAME.get(f) or POSE[f.split(':')[0]] for f in frames]
+    d = [FRAME.get(f) or POSE_R.get(f.split(':')[0]) or POSE[f.split(':')[0]] for f in frames]
     if len(d) == 1 or d[0] == d[1]: return d[0]
     return f'the top two rows {d[0]}, the bottom two rows {d[1]}'
 def cn_prompt(g):

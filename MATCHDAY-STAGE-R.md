@@ -1,6 +1,6 @@
 # Milestone 4, Stage R: the Blender and Floyo visual R&D checkpoint
 
-**Status, 2 December 2026: approved to begin; round 0 done; round 1 run, brought down and measured (below); waiting for John's word on which candidates go to round 2.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
+**Status, 2 December 2026: approved to begin; round 0 done; round 1 measured; round 2 approved by John at 17:17 ("Round 2 approved"); its tuning step is run and its sequence grids are rendered (below). Waiting for John to bring down the tuning sheet and upload round 2's control pictures.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
 
 ## John's brief (2 December 2026, 14:36), in his words
 
@@ -228,4 +228,26 @@ John brought the seven sheets down and sent them at 16:23; each matched Floyo's 
 **Sent to John:** eight match-size sheets and the sheet of back-view heads (`sm91-stage-r-round1-results.zip`).
 
 **Proposed for round 2, for John's word before any more Floyo time:** a short tuning step first (one grid, about a minute: the colour-render start at three strengths, and Qwen Image Edit asked again without its shadow and outline), then whole sequences for three: Blender only, the benchmark, and the better of the tuned two. Dropped: e1, Z-Image Turbo, Qwen Image 3, MOSS.
+
+## Round 2 (2 December 2026): the tuning step, then whole sequences
+
+John approved the proposal above at 17:17: "Round 2 approved".
+
+**The tuning step** (`stage-r/make_tune_r2.py`, record `stage-r/tune-round2.json`): one grid, the run, five ways, in one run with its sheet (`sm91-sheet-r2-tune_00001_.png`, five across).
+
+| | What | Setting |
+|---|---|---|
+| t60, t85, t92 | The benchmark started from Blender's colour render | strength 0.60, 0.85, 0.92 (round 1 tried 0.75) |
+| qa | Qwen Image Edit 2511, asked for a thin outline and for nothing at all on the ground | eight steps, as round 1 |
+| qb | the same | four steps, the number its adapter is made for |
+
+Run `run_1qH6T4raKiWVLwGD`: 137.8 s by its clock, no Partner Nodes. **Ledger: 17.5 minutes of the 60 by the runs' clocks; $0.3168 of the $10.**
+
+**The sequences** (`stage-r/frames-round2.json`): 28 frames in 18 grids, one hair style. The fuller running cycle (12 frames), the first steps of a sprint (6), a change of direction (3), the bicycle kick (4), the diving header (3). The change of direction's second grid repeats frame 0 beside frame 2, so that no painting is half empty and so that one frame is painted twice, which shows how far a painter repeats itself.
+
+**A fault found in the renders, and cured before anything was painted.** The first render of the sequences cut figures off at the edge of their cells: the bicycle kick's head at the top, the landings at the bottom, and parts of the sprint and the change of direction. A cell had room above the feet for an upright figure only. `blender_figure.py` now has `--fit`, which works out how far each pose reaches up and down the picture in any heading and gives the cell that room; without the option every grid is sized as before, so nothing of the game's is touched. All 18 grids were rendered again with it and every one of the 224 cells was checked: none touches an edge.
+
+The same check on round 1's renders found that **the game's own run loses about five pixels off the top of the hair in the three headings that face away**, at the reference size (a twentieth of that at match size): the figure leans forward, which carries the head up the picture and past the top of the cell. The production references were rendered the same way, so the art in the game probably has it too. It is small. It is noted here as a possible improvement to existing art, which is John's separate decision, and nothing has been done about it.
+
+**Waiting on John:** the tuning sheet brought down, and round 2's 36 control pictures (`sm91-stage-r-round2-inputs.zip`: depth and colour for each grid, names beginning `sm91-r2-`) uploaded to `inputs/soccer-manager/sm91-stage-a2/`. Then: the better of the tuned settings is chosen from the sheet, and the sequences are painted by it and by the benchmark, with the Blender-only control beside them.
 

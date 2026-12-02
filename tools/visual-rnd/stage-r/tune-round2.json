@@ -1,0 +1,54 @@
+{
+ "tag": "r2",
+ "grid": "run-1+run-2",
+ "seed": 19910502,
+ "sheet": {
+  "prefix": "sm91-sheet-r2-tune",
+  "grid": [
+   5,
+   1
+  ],
+  "names": [
+   "sm91-r2-t60-run-1_run-2_00001_.png",
+   "sm91-r2-t85-run-1_run-2_00001_.png",
+   "sm91-r2-t92-run-1_run-2_00001_.png",
+   "sm91-r2-qa-run-1_run-2_00001_.png",
+   "sm91-r2-qb-run-1_run-2_00001_.png"
+  ]
+ },
+ "trials": {
+  "t60": {
+   "route": "e2",
+   "denoise": 0.6,
+   "prompt": "Retro 16-bit video game sprite sheet of a footballer, 16 views of the same character arranged in a grid of four rows of four on a plain flat light grey background. Same character in every cell, running mid-stride, each cell seen from a different angle in an isometric three-quarter view from above. Athletic build with natural proportions, short dark brown hair, light skin, a clearly drawn face with eyes, nose and mouth. Kit: bright red short-sleeved shirt with white collar and cuffs, royal blue shorts, yellow socks, black boots. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, strong cel shading with a lit side and a shadow side, clear volume in the limbs and torso, a limited palette, clean readable silhouettes, no anti-aliasing blur, no gradients, no ground shadow, no ball, no text, no logos, no background objects."
+  },
+  "t85": {
+   "route": "e2",
+   "denoise": 0.85,
+   "prompt": "Retro 16-bit video game sprite sheet of a footballer, 16 views of the same character arranged in a grid of four rows of four on a plain flat light grey background. Same character in every cell, running mid-stride, each cell seen from a different angle in an isometric three-quarter view from above. Athletic build with natural proportions, short dark brown hair, light skin, a clearly drawn face with eyes, nose and mouth. Kit: bright red short-sleeved shirt with white collar and cuffs, royal blue shorts, yellow socks, black boots. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, strong cel shading with a lit side and a shadow side, clear volume in the limbs and torso, a limited palette, clean readable silhouettes, no anti-aliasing blur, no gradients, no ground shadow, no ball, no text, no logos, no background objects."
+  },
+  "t92": {
+   "route": "e2",
+   "denoise": 0.92,
+   "prompt": "Retro 16-bit video game sprite sheet of a footballer, 16 views of the same character arranged in a grid of four rows of four on a plain flat light grey background. Same character in every cell, running mid-stride, each cell seen from a different angle in an isometric three-quarter view from above. Athletic build with natural proportions, short dark brown hair, light skin, a clearly drawn face with eyes, nose and mouth. Kit: bright red short-sleeved shirt with white collar and cuffs, royal blue shorts, yellow socks, black boots. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, strong cel shading with a lit side and a shadow side, clear volume in the limbs and torso, a limited palette, clean readable silhouettes, no anti-aliasing blur, no gradients, no ground shadow, no ball, no text, no logos, no background objects."
+  },
+  "qa": {
+   "route": "qe",
+   "steps": 8,
+   "prompt": "Redraw this sprite sheet as detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games. Keep the grid layout, every cell position, every pose, every limb and the camera angle exactly as they are. It is the same footballer in every cell, seen from eight directions in an isometric three-quarter view from above: bright red short-sleeved shirt with white collar and cuffs, royal blue shorts, yellow socks, black boots, short dark brown hair, light skin, a clearly drawn face. Athletic build with natural proportions. A thin dark outline one pixel wide, strong cel shading with a lit side and a shadow side, a limited palette, no anti-aliasing blur, no gradients. The background is one plain flat light grey everywhere, also under and beside every figure: nothing is drawn on the ground, no cast shadow, no dark patch, no silhouette. No ball, no text, no logos."
+  },
+  "qb": {
+   "route": "qe",
+   "steps": 4,
+   "prompt": "Redraw this sprite sheet as detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games. Keep the grid layout, every cell position, every pose, every limb and the camera angle exactly as they are. It is the same footballer in every cell, seen from eight directions in an isometric three-quarter view from above: bright red short-sleeved shirt with white collar and cuffs, royal blue shorts, yellow socks, black boots, short dark brown hair, light skin, a clearly drawn face. Athletic build with natural proportions. A thin dark outline one pixel wide, strong cel shading with a lit side and a shadow side, a limited palette, no anti-aliasing blur, no gradients. The background is one plain flat light grey everywhere, also under and beside every figure: nothing is drawn on the ground, no cast shadow, no dark patch, no silhouette. No ball, no text, no logos."
+  }
+ },
+ "run": {
+  "id": "run_1qH6T4raKiWVLwGD",
+  "flotime_ms": 137755,
+  "partner_usd": 0,
+  "date": "2026-12-02",
+  "team": "team_xJG6PPDwdnzHvFyG (Personal Team)"
+ },
+ "inputs": "round 1's own control pictures for the run grid (sm91-r1-run-1_run-2-c.png and -d.png), in #inputs/soccer-manager/sm91-stage-a2"
+}
