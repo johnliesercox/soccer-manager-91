@@ -193,6 +193,7 @@ def main():
     def top_of(spec):
         # the highest point of a pose: head, hands (and the referee's card above the right hand), with the limb radius
         jj = J['poses'][spec]['joints']; t = max(jj['head'][2] + HEAD_R, jj['handL'][2] + 0.07, jj['handR'][2] + 0.07)
+        t = max(t, jj['footL'][2] + 0.12, jj['footR'][2] + 0.12)      # a foot above the head (the bicycle kick of Stage R); no pose of the game's own reaches it
         if spec.startswith('card:'): t = max(t, jj['handR'][2] + 0.14 + 0.12)
         return t
     for g in groups:

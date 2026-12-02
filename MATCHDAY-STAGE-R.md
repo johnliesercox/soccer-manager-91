@@ -1,6 +1,6 @@
 # Milestone 4, Stage R: the Blender and Floyo visual R&D checkpoint
 
-**Status, 2 December 2026: approved to begin; in hand; nothing to review yet.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
+**Status, 2 December 2026: approved to begin; round 0 done (below); round 1 is built and waits for its input pictures to be uploaded to Floyo.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
 
 ## John's brief (2 December 2026, 14:36), in his words
 
@@ -114,3 +114,42 @@ In rounds, as the stadium was: every trial of a round in one Floyo run with a la
 **Where things are kept.** Scripts, pose definitions, run records, prompts and measures: `tools/visual-rnd/stage-r/`, in the repository. Trial paintings and trial sheets: outside the asset library; what is worth keeping is listed in the manifest. The Blender figure is built by script from the game's own skeleton (`blender_figure.py`, `joints.json`), so the rig, every new pose and every animation authored here are kept as source in the repository and can be rendered again for a 3D engine; the bulk reference renders are zipped as before.
 
 **The ledger** is kept from the first run: FloTime by each run's own clock, the balance before and after, Partner Nodes, rerolls, and the cost of each accepted animation. Starting balance on 2 December 2026: 263.5 minutes and $19.69 of Partner Nodes. Caps: 60 minutes and $10.
+
+## Round 0 (2 December 2026): licences, what Floyo can run, the test set. No Floyo time used
+
+**What Floyo offers today** (its catalogue, read through the connector): the benchmark's own workflow; Z-Image Turbo with its ControlNet; Qwen Image Edit 2511; MOSS-Image with a depth control adapter; Qwen Image 2.1 character pose transfer; and, new since the proposal, a Qwen Image 3 pose transfer.
+
+**Licences, read on 2 December 2026** (detail and sources: `ARTWORK-MANIFEST.md`, section 10).
+
+| # | Candidate | Licence as its publisher states it | Standing |
+|---|---|---|---|
+| 0 | Option E: Qwen Image 2512, Lightning, Fun ControlNet Union 2602 | Apache 2.0 (read 1 December) | benchmark; clear |
+| 1 | Blender only | our own renders; Blender's licence leaves an artist's output his own | clear |
+| 2 | Option E with a second guide (our own line picture), or started from Blender's colour render | as 0: no new model | clear |
+| 3 | Z-Image Turbo, Fun ControlNet Union 2.1 | Apache 2.0 (read 1 December) | clear |
+| 4 | Qwen Image Edit 2511, with its Lightning adapter | Apache 2.0 on the model's card; the adapter is from the publisher of the 2512 one and its licence is to be read on its own page before any adoption | clear to test |
+| 4 | MiniMax H3 edit | a paid outside service | left out unless a result justifies it |
+| 5 | **Qwen Image 2.1 pose transfer** | **Qwen Research License: no commercial use without a separate licence from Alibaba** | **ruled out. Not run.** John's own research was right |
+| 6 | MOSS-Image | Apache 2.0, weights and code | the model is clear |
+| 6 | The depth control adapter Floyo's MOSS workflow uses | a community adapter, published as Apache 2.0, whose author says its training depth maps were made with Depth Anything V2 Large, a non-commercial model | **an unresolved concern.** Tested for information only; not to be adopted unless this is settled |
+| | Qwen Image 3 pose transfer | a closed model, hosted only, paid per picture; not in the agreed list | left out unless John asks |
+
+**No estimator in any route.** Every control picture is Blender's own: its depth map, its colour render, and a line picture made by our own script from Blender's material map (`stage-r/prep_inputs_r.py`). Floyo's MOSS workflow estimates depth with a model of its own; that step is taken out and our depth map goes straight in.
+
+**The poses and animations authored** (`tools/visual-rnd/stage-r/poses-r.js`, on the game's own skeleton; exported to `joints-r.json`, which holds every pose of the game unchanged and these):
+
+| Name | Frames | What |
+|---|---|---|
+| `run12` | 12 | the game's own run sampled twice as finely: the in-between frames, nothing else changed |
+| `stride` | 12 | a fuller run: plant, mid-stance, toe-off, the heel folding up, the knee driving through, reach; the planted foot travels back at an even rate, which is what lets the game move the figure over it without slip |
+| `accel` | 6 | the first steps of a sprint: low, far forward, a short driving stride |
+| `cut` | 3 | a change of direction: the outside foot planted wide, the push across, the first step away |
+| `dribble` | 3 | a touch with the right foot, the head over the ball |
+| `walljump` | 2 | set in a wall, and the jump |
+| `throwin` | 3 | back behind the head, the release, the follow-through |
+| `bicycle` | 4 | take-off, laid back in the air, the strike with the body level, the landing |
+| `diveheader` | 3 | the launch, the level flight, the landing |
+
+**Round 1's still test set** (`stage-r/frames-round1.json`): eight paintings. In the game already: a run (its eight headings include the one towards the camera), the parry whose head was once cut off, a cropped-hair run. New: the dribbling touch, the wall set and jumping, the throw-in, the strike of the bicycle kick, the flight of the diving header.
+
+**Round 1's candidates** (`stage-r/make_runs_r.py`): e0 the benchmark; e1 the benchmark with our line picture as a second guide; e2 the benchmark started from Blender's colour render; z Z-Image Turbo; qe Qwen Image Edit 2511 redrawing Blender's colour render; m MOSS-Image (for information). One Floyo run a candidate: all eight paintings and their contact sheet. The Blender-only control needs no run.

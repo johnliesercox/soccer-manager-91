@@ -158,3 +158,22 @@ John asked for it on 1 December: which Depth Anything V2 model was used and on w
 | T3 ComfyUI and Floyo | GPL v3 for ComfyUI; Floyo's terms of service for the platform | `floyo.ai/policies/terms` (last updated 7 May 2026). What they mean for commercial use of outputs is John's to confirm (section 8, point 2) |
 
 Two cautions. A licence on a model's weights says what may be done with the model; it is general practice, and the Apache 2.0 text does not say otherwise, that pictures made with such a model may be used commercially, but that is a reading and not legal advice. And a publisher can change a card: the date above is the date these were read.
+
+## 10. Stage R: the licence of every candidate (read on 2 December 2026)
+
+For Milestone 4, Stage R (`MATCHDAY-STAGE-R.md`). Nothing below is in the game. A candidate is adopted for production only with John's word, and not while a concern in this table is open.
+
+| Candidate | Model or adapter | Licence found | Where it was read | Standing |
+|---|---|---|---|---|
+| Benchmark and its variants | rows M1 to M5 of section 2 | Apache 2.0 | section 9 | clear |
+| Blender only | T2 | the artist's own output | section 9 | clear |
+| Z-Image Turbo route | M6, M7 | Apache 2.0 | section 9 | clear |
+| Qwen Image Edit 2511 | `qwen_image_edit_2511_bf16.safetensors` | Apache 2.0 | `huggingface.co/Qwen/Qwen-Image-Edit-2511`: the card's header and its licence section | clear |
+| | `Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors` (lightx2v) | not yet read on its own page; the same publisher's 2512 adapter is Apache 2.0 | to be read before adoption | open, minor |
+| Qwen Image 2.1 pose transfer | Qwen-Image-2.1 | **Qwen Research License Agreement: commercial use needs a separate licence** (its section 2(b), as quoted by several reports of the release of 20 September 2026) | reports of the model card and licence; the card itself was not opened from this session | **ruled out; not run** |
+| MOSS-Image | `moss_image_sft` (OpenMOSS), its text encoder and the FLUX.2 VAE it uses | Apache 2.0 for the model's weights and code, by its card and repository. The FLUX.2 VAE's own licence is to be read before adoption | `github.com/OpenMOSS/MOSS-Image`; `huggingface.co/OpenMOSS-Team/MOSS-Image-Base` | the model clear; the VAE to be read |
+| | the colour and depth control adapter in Floyo's MOSS workflow (`moss_image_color_depth_control-...`) | a community adapter (author "darask0"), published as Apache 2.0. A page that shares it again states that its training depth maps came from Depth Anything V2 Large, which is CC BY-NC 4.0. Whether Floyo's file is that adapter is an inference from its name | a re-share of the adapter (`civitai.com/models/3010285`); the author's own page was not opened | **unresolved: tested for information only** |
+| Qwen Image 3 pose transfer | Qwen-Image-3.0 | closed: no weights and no licence published; a hosted, paid service | several reports of its release of 21 July 2026 | outside the agreed list; left out |
+| MiniMax H3 edit | an outside service | its provider's terms | not read | left out unless a result justifies it |
+
+The two cautions of section 9 apply here as well: a licence on weights says what may be done with the model, and a publisher can change a card.

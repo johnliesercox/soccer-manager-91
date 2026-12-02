@@ -1,0 +1,118 @@
+{
+ "tag": "r1",
+ "size": [
+  864,
+  1144
+ ],
+ "grids": {
+  "run-1+run-2": {
+   "name": "sm91-r1-run-1_run-2",
+   "own": [
+    864,
+    1024
+   ],
+   "frames": [
+    "run:1",
+    "run:2"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "parry-1": {
+   "name": "sm91-r1-parry-1",
+   "own": [
+    864,
+    1024
+   ],
+   "frames": [
+    "parry:1"
+   ],
+   "wide": true,
+   "hair": 0,
+   "gk": false
+  },
+  "run-1+run-2-h1": {
+   "name": "sm91-r1-run-1_run-2-h1",
+   "own": [
+    864,
+    1024
+   ],
+   "frames": [
+    "run:1",
+    "run:2"
+   ],
+   "wide": false,
+   "hair": 1,
+   "gk": false
+  },
+  "dribble-0+dribble-1": {
+   "name": "sm91-r1-dribble-0_dribble-1",
+   "own": [
+    864,
+    1024
+   ],
+   "frames": [
+    "dribble:0",
+    "dribble:1"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "walljump-0+walljump-1": {
+   "name": "sm91-r1-walljump-0_walljump-1",
+   "own": [
+    864,
+    1144
+   ],
+   "frames": [
+    "walljump:0",
+    "walljump:1"
+   ],
+   "wide": false,
+   "hair": 2,
+   "gk": false
+  },
+  "throwin-0+throwin-1": {
+   "name": "sm91-r1-throwin-0_throwin-1",
+   "own": [
+    864,
+    1064
+   ],
+   "frames": [
+    "throwin:0",
+    "throwin:1"
+   ],
+   "wide": false,
+   "hair": 0,
+   "gk": false
+  },
+  "bicycle-2": {
+   "name": "sm91-r1-bicycle-2",
+   "own": [
+    864,
+    1024
+   ],
+   "frames": [
+    "bicycle:2"
+   ],
+   "wide": true,
+   "hair": 0,
+   "gk": false
+  },
+  "diveheader-1": {
+   "name": "sm91-r1-diveheader-1",
+   "own": [
+    864,
+    1024
+   ],
+   "frames": [
+    "diveheader:1"
+   ],
+   "wide": true,
+   "hair": 1,
+   "gk": false
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "note": "Milestone 4, Stage R, round one: the still test set. Three paintings that exist in the game (a run with its heading towards the camera among the eight, the parry whose head was once cut off, a cropped-hair run), three the later stages need (a dribbling touch, a jump in a defensive wall, a throw-in) and two hard poses (the strike of a bicycle kick, the flight of a diving header). Poses from stage-r/joints-r.json (poses-r.js).",
+ "groups": [
+  {
+   "stem": "run-1+run-2",
+   "frames": [
+    "run:1",
+    "run:2"
+   ],
+   "hair": 0
+  },
+  {
+   "stem": "parry-1",
+   "frames": [
+    "parry:1"
+   ],
+   "wide": true,
+   "hair": 0
+  },
+  {
+   "stem": "run-1+run-2-h1",
+   "frames": [
+    "run:1",
+    "run:2"
+   ],
+   "hair": 1
+  },
+  {
+   "stem": "dribble-0+dribble-1",
+   "frames": [
+    "dribble:0",
+    "dribble:1"
+   ],
+   "hair": 0
+  },
+  {
+   "stem": "walljump-0+walljump-1",
+   "frames": [
+    "walljump:0",
+    "walljump:1"
+   ],
+   "hair": 2
+  },
+  {
+   "stem": "throwin-0+throwin-1",
+   "frames": [
+    "throwin:0",
+    "throwin:1"
+   ],
+   "hair": 0
+  },
+  {
+   "stem": "bicycle-2",
+   "frames": [
+    "bicycle:2"
+   ],
+   "wide": true,
+   "hair": 0
+  },
+  {
+   "stem": "diveheader-1",
+   "frames": [
+    "diveheader:1"
+   ],
+   "wide": true,
+   "hair": 1
+  }
+ ]
+}
