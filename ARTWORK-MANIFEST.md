@@ -23,13 +23,13 @@ Opened 30 November 2026 at Milestone 4, Stage A2, at John's request (decision 13
 | M3 | Qwen 2.5 VL 7B text encoder | `qwen_2.5_vl_7b.safetensors` | Reads the prompt for M1 | Alibaba (Qwen) | Apache 2.0 |
 | M4 | Qwen Image 2512 Lightning, 8 steps | `Qwen-Image-2512-Lightning-8steps-V1.0-bf16.safetensors` | Speed adapter for M1 | lightx2v | Apache 2.0 |
 | M5 | Qwen Image 2512 Fun ControlNet Union 2602 | `Qwen-Image-2512-Fun-Controlnet-Union-2602.safetensors` | Makes the painter follow the depth map | Alibaba PAI | Apache 2.0 |
-| M6 | Z-Image Turbo | `z_image_turbo_bf16.safetensors`, with `ae.safetensors` and `qwen_3_4b.safetensors` | The painter for the older style B. In the shipped game only the advertising boards still come from it | Alibaba (Tongyi) | Apache 2.0 |
+| M6 | Z-Image Turbo | `z_image_turbo_bf16.safetensors`, with `ae.safetensors` and `qwen_3_4b.safetensors` | The painter for the older style B. Nothing in the game as built comes from it since 2 December 2026, when the advertising boards were replaced (section 9) | Alibaba (Tongyi) | Apache 2.0 |
 | M7 | Z-Image Turbo Fun ControlNet Union 2.1 | `Z-Image-Turbo-Fun-Controlnet-Union-2.1.safetensors` | Depth control for M6 | Alibaba PAI | Apache 2.0 |
 | M8 | Depth Anything V2, as the `DepthAnythingV2Preprocessor` of ComfyUI's ControlNet Auxiliary Preprocessors, called through the `AIO_Preprocessor` node | not named in our workflow, so the node's own default: `depth_anything_v2_vitl.pth`, the **Large** model | Estimated a depth map from the colour render of the advertising boards before M6 painted them | Depth Anything V2 authors | **Not suitable.** The Large model is under CC BY-NC 4.0, a non-commercial licence (only the Small model is Apache 2.0). The boards are to be replaced by the style E route, which uses no estimator (section 9) |
 
 Not used for anything in the game: the Flux and Nano Banana routes tried on the visual R&D day (`PHASE-3-VISUAL-RND.md`). The file `assets/matchday/isometric/rnd-styles-CDF.zip` holds three trial styles from that work (C, D and F: Qwen and Blender only); the build does not read it.
 
-**The one line that failed.** Row M8 is the only place where a model with a non-commercial licence touched something that ships: the advertising boards (`assets/matchday/isometric/B/piece-boards-*.png`), painted on 14 November 2026. Section 9 has the finding and the cure.
+**The one line that failed, and its cure.** Row M8 was the only place where a model with a non-commercial licence touched something in the game: the advertising boards painted on 14 November 2026. They were replaced on 2 December 2026 by boards made with no estimator at all (section 9), so nothing in the game as built on the matchday branch now comes through M6, M7 or M8.
 
 ## 3. The workflows
 
@@ -51,13 +51,14 @@ Prompts are in the scripts named, word for word, so a run can be made again to t
 | Footballers and referee, painted | `E/overrides-*.png`, `E/overrides-keepers-*.png` | T2 figure, route q, converted to template codes; hair repaired by `tools/hair_repair.py` (1.7.1) | `tools/visual-rnd/blender_figure.py`, `joints.json`, `stage1/frames.json` | `tools/visual-rnd/stage1/runs-stage1.json` |
 | The parry and getting-up pictures facing E and W (24 pictures a size) | cells within the two sheets above | T2 figure in a wider cell, route q, converted | `tools/visual-rnd/stage-a2/frames.json` | `tools/visual-rnd/stage-a2/runs-stage-a2.json` |
 | Footballers and keepers, the sheets under the painted cells | `E/players-*`, `E/patterns-*`, `B/keepers-*` | no model: T1, and for style E's own sheet the layout written by the converter | `tools/iso-art.js`, `tools/iso_paint.py` | none needed |
-| Main stand, near terrace, right end | `E/stand-*`, `E/piece-near-*`, `E/piece-right-*` | T2, route i, crowd only | `blender_pieces.py`, `stadium-geometry.json`, `refs-pieces/` | `tools/visual-rnd/stage2b/runs-stage2b.json` (option 1) |
+| Main stand | `E/stand-*` | T2, route i, crowd only. Repainted at the closeout of Stage A2 with the crowd facing the camera, from a Blender render with a clear stairway at each section's end (`blender_pieces.py --gangway 1.6`). John chose the painting ("p2") from two rounds of eight trials | `blender_pieces.py`, `stadium-geometry.json`, `refs-pieces/` | `stage-a2/runs-stage-a2-closeout.json`; the November painting is in `stage2b/runs-stage2b.json` |
+| Near terrace, right end | `E/piece-near-*`, `E/piece-right-*` | T2, route i, crowd only | as above | `tools/visual-rnd/stage2b/runs-stage2b.json` (option 1) |
 | Left end | `E/piece-left-*` | T2, route i, crowd only. Repainted at Stage A2 from the same Blender render with wording that asks for a crowd facing the camera (the November painting showed their backs), and cut by the Blender outline so that its top rows and back wall are kept. John chose the painting ("g5") from nine trials | as above, and `corner_paint.py left` | `stage-a2/runs-stage-a2.json`; the November painting is in `stage2b/runs-stage2b.json` |
-| The four corners | `E/piece-cornerA..D-*` | T2 fans of terrace, route i, crowd only | `tools/visual-rnd/blender_corners.py`, `corner_paint.py` | `stage-a2/runs-stage-a2.json` |
+| The four corners | `E/piece-cornerA..D-*` | T2 fans of terrace, route i, crowd only. All four repainted at the closeout of Stage A2 from the same Blender renders, each chosen by John from trials shown in the game: A "j6", B "k2", C "q2", D "n1" | `tools/visual-rnd/blender_corners.py`, `corner_paint.py` | `stage-a2/runs-stage-a2-closeout.json`; the first paintings are in `stage-a2/runs-stage-a2.json` |
 | End walls and floodlight pylons | `E/piece-endB-*`, `E/piece-endD-*`, `E/piece-pylonA-*`, `E/piece-pylonB-*` | T2 only, no model | `blender_corners.py` | none needed |
 | Goals and nets (18 pieces an end), dugout | `E/piece-goal*`, `E/piece-dugout-*` | T2 only, no model | `blender_pieces.py` | none needed |
 | Crowd strips and grass, fallback and pitch | `B/crowd-*`, `B/grass-*` | T1 only, no model | `tools/iso-art.js` | none needed |
-| Advertising boards | `B/piece-boards-*` | T1 reference, M8 depth estimate, route z | `tools/iso-piece-ref.js` | `tools/floyo/jobs-2026-11-14.json` |
+| Advertising boards | `B/piece-boards-*` | T2, route i, with no estimator. A Blender model of the boards carrying a made-up emblem and letter-like blocks drawn by our own seeded script (`blender_pieces.py --only boards --board-marks`), rendered twice and styled by the painter; two paintings laid end to end. John chose "pair 4" from four. Replaced the November boards on 2 December 2026 (section 9) | `blender_pieces.py`, `refs-pieces/piece-boards-*`, `tools/iso_paint.py --piece boards` | `stage-a2/runs-stage-a2-closeout.json`; the November boards, no longer in the game, are in `tools/floyo/jobs-2026-11-14.json` |
 | Everything else on the match screen (pitch markings, scoreboard, tags, the ball, shadows, the marker and tactics views) | none: drawn by code | the game's own code | `src/matchday/` | none |
 | Every other screen (menus, icons, badges) | none: drawn by code and CSS | the game's own code | `ui.html` | none |
 
@@ -68,6 +69,7 @@ Style B's own painted footballers and stands (`B/overrides-*`, `B/stand-*`, `B/p
 * **Scripts, geometry, prompts, run records:** in this repository, under `tools/` and `tools/visual-rnd/`.
 * **The Blender reference renders** (what the painter was given) for the first production set: nine zip files, described in `ART-PIPELINE-ARCHIVES.md`. They can be rendered again from the scripts.
 * **Stage A2's reference renders** (the four corner fans, two end walls, two pylons, and the twelve wide figure grids): rendered by `blender_corners.py` and `blender_figure.py` from the files named above in about four minutes; the inputs as uploaded are in John's Floyo files at `#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs`.
+* **The closeout's reference renders** (the main stand with its stairways, and the boards with their marks): rendered by `blender_pieces.py --only far --samples 24 --crowd 2 --gangway 1.6` and `--only boards --samples 24 --board-marks`; the inputs as uploaded are in the same Floyo folder (`sm91-a2-far2*.png`, `sm91-a2-boards3*.png`, `sm91-a2-boards4*.png`).
 * **The raw paintings:** in John's Floyo files (outputs), named in each run record. They are not in the repository.
 
 ## 6. Floyo usage, by stage
@@ -79,6 +81,7 @@ Style B's own painted footballers and stands (`B/overrides-*`, `B/stand-*`, `B/p
 | Option E, stages 0 to 2 | Look test, 124 figure grids, stands and corners, re-rolls, sheets | 35.7 min | none |
 | Option E, crowd pass | Second-generation crowd, two options; a goal test | 6.4 min | none |
 | **Milestone 4, Stage A2, 30 November and 1 December 2026** | Four corner fans, corner D three more ways, twelve wide figure grids, the left end ten times, six contact sheets, one probe | 11.7 min (the balance fell by 4.9 min) | none |
+| **Milestone 4, the closeout of Stage A2, 1 and 2 December 2026** | The main stand sixteen times in two rounds, corner A eight times, corners B and D eight times each (B twice over: its first eight never reached storage), corner C twenty-four times in two rounds, the boards sixteen times in two rounds, their contact sheets, one probe | 16.7 min (the balance fell by 10.0 min, 273.5 to 263.5) | none |
 
 ## 7. Stage A2 in detail
 
@@ -95,13 +98,28 @@ All of it by the routes in section 3, through John's Personal Team, on 30 Novemb
 | End walls (`endB`, `endD`) and pylons (`pylonA`, `pylonB`) | Blender only | none | as rendered |
 | Contact sheets and one probe | no model | none | not art |
 
+**The closeout, 1 and 2 December 2026.** Run ids, every trial's seed and strength, the prompts word for word and John's choices are in `tools/visual-rnd/stage-a2/runs-stage-a2-closeout.json`. All by route i, every trial of a run in one graph with its contact sheet, each trial put into the game for John to choose from.
+
+| What | Trials | In the game |
+|---|---|---|
+| The main stand facing the camera, round one | 8 | not used (the model had no stairway and each painting invented one) |
+| The main stand, round two, from the render with a stairway | 8 | `stand-*` from "p2": seed 19910558, denoise 0.5 |
+| Corner A | 8 | `piece-cornerA-*` from "j6": seed 19910551, denoise 0.45 |
+| Corners B, C and D, round one | 24 (B's eight never reached storage) | `piece-cornerD-*` from "n1": seed 19910509, denoise 0.5 |
+| Corner B again | 8 | `piece-cornerB-*` from "k2": seed 19910509, denoise 0.4 |
+| Corner C, round two, wording against fences and bare concrete | 16 | `piece-cornerC-*` from "q2": seed 19910551, denoise 0.4 |
+| The boards, round one: plain boards for the painter to letter | 8 (four pairs) | not used (left almost plain) |
+| The boards, round two: marks of our own drawing, styled by the painter | 8 (four pairs) | `B/piece-boards-*` from "pair 4": seed 19910530, denoise 0.35 |
+
+No name of a club, player, brand or artist is in any prompt. The boards' prompt asks for made-up emblems and letter shapes that spell nothing and names "real words, brand names, trademarks" as unwanted; the painter nonetheless turned some of our blocks into letters, so that some panels read like abbreviations and two read as words: "BARRE", which is in the pair John chose, and "EHRE", which is not. John was told this, looked at every pair in the game, and chose pair 4: he prefers the look of abbreviations and none of them looks like a real company. If a panel is ever to be changed, the boards can be drawn again from the script with other marks.
+
 Inputs: `#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs` in John's Floyo files; the left end was painted from the November render already there (`#inputs/soccer-manager/sm91-stage2b/sm91-left.png` and `sm91-left-c.png`). Prompts: `make_runs_pieces.py` (`PROMPTS_FAN`, `CROWD`, `STYLE`) and `make_runs_rnd.py`, word for word; the left end's facing-the-camera wording is recorded in full in the run record. No name of a club, player, brand or artist is in any of them.
 
 Nothing from the November route (row M6 to M8) was added or changed at this stage.
 
 ## 8. Open points
 
-1. **Replace the advertising boards** (section 9). Waiting only for Floyo.
+1. ~~Replace the advertising boards~~ **Done on 2 December 2026** (section 9).
 2. Floyo's own terms for commercial use of outputs. John is best placed to answer this one. Floyo publishes a guide to licensing for commercial work and a list of models marked for commercial use (`https://trust.floyo.ai/verified-models`); the models in this file should be looked up there as a second check.
 3. John's question about Qwen Image 2.1, carried from Stage A1 (Stage R).
 4. Every model, adapter and node that Stage R tries is to be added to section 2 with its licence read the same way **before** anything made with it is proposed for the game.
@@ -118,8 +136,9 @@ John asked for it on 1 December: which Depth Anything V2 model was used and on w
 * The Depth Anything V2 authors state that the Small model is under Apache 2.0 and that the Base, Large and Giant models are under CC BY-NC 4.0, which does not allow commercial use.
 * I could not ask Floyo's own system which file its copy of the node loaded: the Floyo connection was not available on 1 December. Nothing I found suggests it differs from the published default.
 * Floyo's own guide to licensing says that a non-commercial model anywhere in a workflow makes the whole output unsafe to use commercially.
-* So the exact model is not established beyond doubt, the likely one is non-commercial, and by John's instruction of 1 December the boards are to be **replaced**: painted again by the style E route (M1 to M5) from a Blender depth map, with no estimator at all. One painting, with a few trials and a contact sheet. It needs Floyo, so it waits for Floyo to be available, and it will be recorded here when it is done.
-* Until then the game on the matchday branch still carries the November boards. Nothing has been released with them commercially: live 1.7.0 is the free hobby game.
+* So the exact model is not established beyond doubt, the likely one is non-commercial, and by John's instruction of 1 December the boards were **replaced**: painted again by the style E route (M1 to M5) from our own Blender colour render and depth map, with no estimator at all.
+* **Done on 2 December 2026.** Two rounds of trials (sections 4 and 7). The marks on the boards are our own drawing, made by a seeded script, and the painter only styled them. John chose the pair that is in the game.
+* The November boards are still in live 1.7.0, the frozen 1.8.0 candidate and the Milestone 3 branch, none of which John has allowed to change. Nothing has been released with them commercially: live 1.7.0 is the free hobby game. They leave with whichever release next takes the matchday branch's art.
 * Nothing else in the game came through that estimator. Style E's figures, stands and corners were painted from Blender's own depth maps with no preprocessor (`graph_q` and `graph_qi` take the depth picture as it is). Style B's own stands and dugout did use it, and they are not in the game as built (section 4).
 
 **Every other line: a permissive licence, as each publisher states it.**

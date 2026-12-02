@@ -29,7 +29,7 @@ Live at https://johnliesercox.github.io/soccer-manager-91/
 | 1 | Tactics | Approved; frozen as the 1.8.0 release candidate; not released | `milestone-1-tactics` and `release-1.8.0-rc1` at `6baa8d0` |
 | 2 | Training and player development | Complete and approved; not released | `milestone-2-training` at `37e642f` |
 | 3 | Player ratings, match reports and opposition scouting | **Complete and approved, 30 November 2026;** not released | `milestone-3-ratings`, at its closing commit `747543d` (the approved build is `1.8.0-scouting2`, as at `5a20711`) |
-| 4 | The matchday experience | **In hand.** Roadmap approved 30 November 2026. Stage A1 approved that day; Stage A2 is at its checkpoint (1 December); the later stages are approved in principle and not started | `milestone-4-matchday`, made from `milestone-3-ratings` at `747543d` |
+| 4 | The matchday experience | **In hand.** Roadmap approved 30 November 2026. Stage A1 approved that day; Stage A2 approved on 1 December subject to a closeout, which is built and waits for John's word (2 December; `MATCHDAY-STAGE-A2.md`, section 14); the later stages are approved in principle and not started | `milestone-4-matchday`, made from `milestone-3-ratings` at `747543d` |
 
 Each milestone was built on the one before, so `milestone-4-matchday` holds all of them.
 
@@ -173,10 +173,13 @@ node tools/frame-reference.js . out.json tools/reference/frames-1.7.1.json      
 Since Milestone 4, Stage A2 (the corners rebuilt, names, the new legs, three script cures) the pictures are held to references recorded at that stage. The older ones above are kept and are still what the game draws when it is asked to draw as it did (`?pictures=m3` with the art of commit `bc69b6a`); `MATCHDAY-STAGE-A2.md` section 7 has the whole account.
 
 ```
-node tools/tile-reference.js . out.json tools/reference/ground-tiles-stage-a2.json                       # every ground tile as Stage A2 paints it
+node tools/tile-reference.js . out.json tools/reference/ground-tiles-stage-a2-closeout.json              # every ground tile as the game paints it now (the closeout of Stage A2, 2 December 2026: main stand, corners and boards repainted, stands at true size)
+node tools/frame-reference.js . out.json tools/reference/frames-stage-a2-closeout.json                   # 186 whole frames of one match, as now
+python3 tools/tiles-changed.py tools/reference/ground-tiles-stage-a2.json out.json --old <the art of 30527af> --new assets/matchday/isometric/E --pieces cornerA,cornerB,cornerC,cornerD,endB,endD,pylonA,pylonB --stands far,left,right,near --expect tools/reference/ground-tiles-changed-stage-a2-closeout.json   # against the Stage A2 reference: exactly the 598 tiles where a stand, a corner or the boards stands or stood
+node tools/tile-reference.js . out.json tools/reference/ground-tiles-stage-a2.json                       # every ground tile as the Stage A2 checkpoint painted it (kept; it differs now in the 598 tiles named above)
 python3 tools/tiles-changed.py tools/reference/ground-tiles-before-smoothness-pass.json out.json --old <the art of bc69b6a> --new assets/matchday/isometric/E --pieces cornerA,cornerB,cornerC,cornerD,endB,endD,pylonA,pylonB --stands left --expect tools/reference/ground-tiles-changed-stage-a2.json   # against the OLD reference: exactly the 264 recorded tiles differ, all at the corners and the left end
 node tools/sprite-reference.js . out.json tools/reference/player-pictures-stage-a2.json                  # 61,248 player pictures (792 differ from 1.7.1: the 24 repainted cells a size)
-node tools/frame-reference.js . out.json tools/reference/frames-stage-a2.json                            # 186 whole frames of one match
+node tools/frame-reference.js . out.json tools/reference/frames-stage-a2.json                            # 186 whole frames of one match as at the Stage A2 checkpoint (kept; 35 are still identical, named in frames-changed-stage-a2-closeout.json)
 node tools/scene-reference.js --check tools/reference/scene-stage-a2.json --exact                        # 36 matches, every event and position
 node tools/defect-audit.js --seeds 40                                                                    # corners never taken, goal kicks lost as placed, corner takers out of reach: all none
 node test-crowd-rise.js                                                                                  # the crowd's rise for a goal shows nothing but crowd: every stand and corner has its masks, and tools/crowd-rise-audit.js passes at the middle size (about fifteen seconds; run the tool itself for all three sizes)

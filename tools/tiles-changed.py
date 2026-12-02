@@ -27,7 +27,11 @@ def piece_box(d, name, P, margin):
     return (x - g, y - g, x + w*k + g, y + h*k + g)
 
 def stand_poly(P, name):
-    sm = 4.7; box = { 'left': (-15.5, -sm + 0.6, -5.5, W + 5.5, 0, 11.5) }[name]   # X from, X to, Y from, Y to, Z from, Z to
+    # X from, X to, Y from, Y to, Z from, Z to. 'left' is the box of Stage A2; the other three were added at its closeout, when
+    # the main stand was repainted, every stand was drawn at its true size and the hoardings were moved ('near' takes in the
+    # hoardings, where they stood and where they stand)
+    sm = 4.7; box = { 'left': (-15.5, -sm + 0.6, -5.5, W + 5.5, 0, 11.5), 'far': (-8.0, L + 8.0, -22.0, -sm + 0.6, 0, 17.0),
+                      'right': (L + sm - 0.6, L + 15.5, -sm + 0.6, W + 5.5, 0, 7.0), 'near': (-4.0, L + 4.0, W + 1.8, W + 16.0, 0, 6.0) }[name]
     pts = [proj(P, X, Y, Z) for X in box[0:2] for Y in box[2:4] for Z in box[4:6]]
     pts = sorted(set(pts)); cross = lambda o, a, b: (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]); lo, up = [], []
     for p in pts:

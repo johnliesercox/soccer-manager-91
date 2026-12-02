@@ -75,6 +75,8 @@ Paintings: `celebrate-1+booked-0-h1`, `run-5+kick-0-h1`, `walk-3+run-0-h1`, `whi
 
 ## E. The main stand's crowd has its back to the camera
 
+**Cured on 2 December 2026, at the closeout of Milestone 4, Stage A2.** John asked for it on 1 December. The main stand was repainted with its crowd facing the camera, from a Blender render given a clear stairway at each section's end; he chose the painting ("p2") from two rounds of eight trials shown in the game. `MATCHDAY-STAGE-A2.md`, section 14.3; `ARTWORK-MANIFEST.md`, sections 4 and 7. One thing carried forward: its people are a little larger than the people of the corners and the other stands, which John saw before he chose. The entry is kept below as it was written.
+
 Found on 1 December 2026 at Milestone 4, Stage A2. The crowd of every stand was painted with wording that asks for people seen from behind. Two stands face the camera, so their people should show faces: the left-hand end terrace and the main stand. John noticed the left-hand end; it was repainted facing the camera at that stage (he chose the painting from nine trials). **The main stand has the same fault and is as it was.** It is the largest painting in the ground (`stand-*`, with the roof and pillars), tiled along the touchline.
 
 **What a cure would take.** The same as the left-hand end: paint it again from its Blender render with the facing-the-camera wording recorded in `tools/visual-rnd/stage-a2/runs-stage-a2.json`, several trials a round (the seed mattered more than the wording), a contact sheet for John to bring down, his choice, then `tools/tiles-changed.py` to show that only that stand's tiles moved. Not authorised; it is a decision in `MATCHDAY-STAGE-A2.md`.

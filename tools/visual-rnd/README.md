@@ -231,6 +231,20 @@ python3 build.py
 node test-crowd-rise.js               # and tools/crowd-rise-audit.js . for all three sizes
 ```
 
+**The closeout of Stage A2 (1 and 2 December 2026): the main stand, the corners and the boards.** Each was repainted from trials: one Floyo run holds every trial of a round and its contact sheet, John brings the sheet down, the sheet is cut back into its paintings exactly, and each trial is converted into a scratch copy of the game and shown to him beside its neighbours.
+
+```
+bpyenv/bin/python tools/visual-rnd/blender_pieces.py --geometry tools/visual-rnd/stadium-geometry.json --out <dir> --only far --samples 24 --crowd 2 --gangway 1.6   # the main stand with a clear stairway at each section's end (without it the painter invents one at every join)
+bpyenv/bin/python tools/visual-rnd/blender_pieces.py --geometry tools/visual-rnd/stadium-geometry.json --out <dir> --only boards --samples 24 --board-marks        # the boards, twice (boards and boards2, the colours in a different order), each panel carrying a made-up emblem and letter-like blocks from a seeded script
+python3 -I tools/visual-rnd/split_grid.py --sheet <downloaded sheet.png> --names <sheets.json> [--index 0] --out <dir>   # a sheet laid out as a grid, cut back exactly (a sheet wider than 8,000 px is shrunk by a chat attachment: lay it out as a grid, or zip it)
+python3 -I tools/visual-rnd/paint_pieces.py --blender <the far render's dir> --painted <dir holding the one chosen sm91-qs-far-i*.png> --route i --style E --pieces far
+python3 -I tools/visual-rnd/corner_paint.py apply --blender <the corner renders' dir> --painted <dir holding one painting for each of the four corners> --out assets/matchday/isometric/E
+python3 -I tools/iso_paint.py --ref tools/visual-rnd/refs-pieces --piece boards --painted-piece <boards painting>,<boards2 painting> --piececrop 1,14 --style B
+# then the masks, as above: crowd_masks.py --blender <the far render's dir> --only far; build; rise-masks.js; build; test-crowd-rise.js
+```
+
+The run record is `stage-a2/runs-stage-a2-closeout.json`. Downloaded sheets are untrusted files: each goes in its own new folder and is read with `python3 -I`.
+
 Run all of it again after any change to a stand's or corner's art, or to where anything on the ground stands. A stand that
 is converted again (`iso_paint.stand`, `corner_paint.py left` or `apply`) has its metadata written afresh and loses its
 masks until this is done; `test-crowd-rise.js` fails until it is.

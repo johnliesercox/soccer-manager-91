@@ -263,7 +263,7 @@ All of this was run on the final build, with the final art, on 1 December.
 **The cure.**
 
 * Every stand's painting now knows where its people are (a crowd mask taken from Blender's own crowd pass, as the corners already had). Only people rise; walls, steps, roof, pillars, barriers and cut ends stay where they are.
-* Every placing of a rising piece (the sixteen sections of the four stands and the four corner fans) has a rise mask worked out from the game itself: the ground is painted as it is the moment that section is drawn, and again finished, and anything painted later stands in front. A person rises only if he is in view and nothing in front of him lies within the height of the tallest wave above him. Between 1% and 9% of a stand's people are held still this way, and about a quarter of corners A and B, whose lower rows are behind the stands beside them. The near terrace's front row still rises behind the hoardings, which are drawn over it as before.
+* Every placing of a rising piece (the sixteen sections of the four stands and the four corner fans) has a rise mask worked out from the game itself: the ground is painted as it is the moment that section is drawn, and again finished, and anything painted later stands in front. A person rises only if he is in view and nothing in front of him lies within the height of the tallest wave above him. Between 1% and 9% of a stand's people are held still this way, and about a quarter of corners A and B, whose lower rows are behind the stands beside them. The near terrace's front row still rises behind the hoardings, which are drawn over it as before. (That was so on 1 December. On 2 December the hoardings were moved behind that row, which now rises in front of them: 14.5.)
 * A lifted band is now whole rows of the still picture moved up a whole number of pixels, so nothing is blended.
 
 **The measure.** A new check paints every tile of the ground still and risen, for both sides' goals, at fifteen moments of the tallest wave (a big goal's), with the small generated crowd both sitting and standing, at all three sizes: 5,520 pictures. Every changed pixel must be a piece of the still crowd lifted a little. The crowd seed it uses is one the masks were not made with.
@@ -308,35 +308,112 @@ The 12 MB of test screenshots are gone from the history of `milestone-4-matchday
 * **GitHub may keep the old commits for a while** where nothing points to them. They are not in the branch, and a fresh copy of the repository does not fetch them.
 * **So that it cannot happen again.** Audit output folders are ignored by git, and `test-presentation-only.js` now fails if any picture or recording is tracked or staged outside the art folders (`assets/`, `legacy/`, the Blender reference measurements in `tools/visual-rnd/refs-pieces/`, and the two app icons). I also stopped adding files wholesale: each commit names its files.
 
-### 14.3 The main stand's crowd: waiting for Floyo
+### 14.3 The main stand's crowd: repainted facing the camera (your choice, p2)
 
-Eight controlled trials are prepared (the November render, wording that asks for a crowd facing the camera with the barriers, roof and pillars named, five seeds and three strengths) with their contact sheet, exactly as for the left-hand end. The painting will be let in only where the people are, so the stand's geometry, roof, pillars and barriers stay Blender's own pixels. **It has not been run**: the Floyo connection asked for a sign-in on 1 December and was still refusing at the time of writing. Nothing has been spent.
+**What you asked.** Repaint the main stand's crowd facing the camera, by the method that worked for the left-hand end: controlled trials and a contact sheet; keep the stand's geometry, roof, pillars and barriers; keep the crowd consistent with the stands and corners round it.
 
-### 14.4 The licence check
+**What was done.**
 
-Done on 1 December; `ARTWORK-MANIFEST.md`, section 9. In short: every model and adapter in the current route (style E) and the older one is under Apache 2.0 as its publisher states it, **except the depth estimator behind the advertising boards**. Our November workflow did not name a model file, the node's published default is the Large Depth Anything V2 model, and that one is non-commercial. By your instruction the boards will be replaced through the style E route from our own Blender depth map, with no estimator. That is prepared too: a plain Blender model of the boards (six coloured panels under a white rail, `blender_pieces.py --only boards`), rendered twice with the colours in a different order so that two paintings can be laid end to end as the November ones were, and a run of eight trials with their contact sheet for you to choose from. It needs Floyo, so it waits with the main stand.
+* **Round one, 1 December: eight trials** (five seeds, two strengths) from the November render, shown to you in the game. You liked the people of the seventh ("h7") and saw something odd at the stairwell in every one. The cause was the model, not the painter: the Blender stand had no stairway, so each painting invented one where two sections met.
+* **The model was given a stairway.** `blender_pieces.py --gangway 1.6` leaves a clear flight of pale steps at the end of each 24 m section and seats nobody on it. Nothing else of the stand changed.
+* **Round two, 2 December: eight trials** round h7's recipe (its seed at three strengths, and five other seeds), shown in the game at two places along the stand and at the join with corner A. The stairway is a clean, empty flight of steps in the trials built on h7's seed. **You chose the second ("p2": seed 19910558, strength 0.5).**
+* The painting is let in only where the Blender crowd is, so the roof, pillars, back wall, steps and section ends are the model's own pixels.
 
-### 14.5 Floyo, for the closeout (kept apart from Stage R)
+**What you should know about it.**
+
+* The people of p2 are a little larger than the people of the corners and the other three stands. I showed you the join with corner A before you chose. Of the three trials on h7's seed, p2 has the smallest people.
+* The painter added a low fence along the front of the terrace that was not asked for. It lies inside the crowd's area, so it is in the game.
+* Floyo refused the second round four times on 1 December (its own fault that day, section 14.6) and took it at the first attempt on 2 December.
+
+### 14.4 The corners: all four repainted, and the stands drawn at their true size
+
+This was not in your message of 13:40. You raised it at 15:41 on 1 December with a picture of corner A, and I record here what you then asked for and chose.
+
+**The join of corner A and the left-hand end** (your picture of 16:22, the two stands "do not join correctly"). The cause was in how the game placed the stands, not in the painting. Three of the four stands were squeezed a little so that a whole number of sections filled their length, which drew their back walls and rows a few pixels short of where the corners expect them. **Every stand is now drawn at its true size**, the last section laid over the one before it. You approved this at 16:33 ("Yes adopt it"). The ragged line of pale figures at the foot of corner A beside the main stand (the generated crowd's first strip showing past the painted corner) is also gone.
+
+**The four corners, repainted** as the left-hand end was: controlled trials, each put into the game beside its neighbours, and you chose.
+
+| Corner | Faces | Trials | Your choice |
+|---|---|---|---|
+| A | the camera | 8 | **j6** (1 December): "natural blend across the other stands and the continued railing". I had proposed j1; on a closer look its people were smaller and squarer than the stands' and you were right |
+| B | side on, towards the pitch | 8 | **k2** (1 December) |
+| C | away from the camera | 8, none good enough; then 16 more at your request, with wording against fences, steps and bare concrete | **q2** (2 December) |
+| D | side on, towards the pitch | 8 | **n1** (1 December) |
+
+Corner B's first eight paintings were made by Floyo and never reached its storage; the run was made again.
+
+### 14.5 The advertising boards: replaced, and moved behind the front row
+
+**The licence** (your instruction: if the depth model cannot be shown to be fit for commercial use, replace the boards from our own Blender depth maps by a verified route). `ARTWORK-MANIFEST.md`, section 9: the November boards came through a depth estimator whose default model is non-commercial, and our record does not show which model file ran. **They are gone from the game.**
+
+**The new boards.**
+
+* Round one (1 December): plain coloured Blender boards for the painter to letter. Not good enough: the painter left the panels almost plain.
+* Round two (2 December): **the marks are our own drawing.** `blender_pieces.py --only boards --board-marks` puts a made-up emblem and a row of letter-like blocks on each panel, from a seeded script; they spell nothing. The boards are also a little taller and brighter than the first model's.
+* You asked to see both ways: the boards as we drew them, with no painter at all, and the same boards styled by the painter (four pairs). The painter turned some of the blocks into letters, so some panels read like abbreviations and two like words ("BARRE", which is on a panel of pair 4, and "EHRE", which is not). I told you so. **You chose painter pair 4** (seed 19910530, strength 0.35, the gentlest of the four): you prefer the look of abbreviations, and none of them looks like a real company.
+* The route is the style E route with **no depth estimator anywhere**: our own colour render is the starting picture and our own Blender depth map is the guide.
+
+**The crowd under the boards** (your picture of 11:19 on 2 December: the crowd "sit under the advertising boards"). The game had always drawn the boards last, over the heads of the near terrace's front row, although the boards stand on the pitch side of that row. It was so with the November boards too; the new ones are bolder and showed it. Drawn in the true order where they stood, the front row's heads hide the boards almost completely, because the boards were only 1.2 m in front of the row. I showed you four ways. **You chose: the front row in front, the boards 1.2 m nearer the pitch** (2.3 m from the touchline, where they were 3.5 m). When the near terrace rises for a goal its people now rise in front of the boards.
+
+The old place and order are kept for the Milestone 3 control (`?pictures=m3`), which still matches Milestone 3 pixel for pixel (14.8).
+
+### 14.6 Floyo, for the closeout (kept apart from Stage R)
+
+All through your Personal Team. Run ids, seeds, strengths, prompts and what went into the game are in `tools/visual-rnd/stage-a2/runs-stage-a2-closeout.json`.
 
 | | Runs | FloTime by the runs' clocks | Balance | Partner Nodes |
 |---|---|---|---|---|
 | Stage A2 to the checkpoint | 29 paintings, 6 sheets, 1 probe | 11.7 min | 276.7 to 271.8 min | none; $19.69 |
-| Closeout so far | none | 0 | not read (no connection) | none |
+| The closeout, 1 December | main stand round one (8), corner A (8), corners B, C and D (24), corner B again (8), boards round one (8), their sheets; one probe that failed and one run that failed in half a second | 12.2 min | 273.5 min at 15:42 to 266.5 min | none |
+| The closeout, 2 December | main stand round two (8), corner C round two (16), boards round two (8), their sheets | 4.5 min | 266.5 to 263.5 min | none |
+| **The closeout in all** | **88 paintings in 8 runs** | **16.7 min** | **273.5 to 263.5 min: 10.0 min deducted** | **none; $19.69 untouched** |
 
-### 14.6 Tests on the closeout build so far (`1.8.0-matchday2b`, the celebration cure; the main stand and the boards still to come)
+Three things about Floyo on these two days, plainly:
+
+* On 1 December Floyo's own records of our earlier runs and the balance changed without anything of ours (the balance read 271.8 min at the checkpoint and 273.5 min when the connection came back). The closeout is counted from the 273.5.
+* From 17:28 on 1 December Floyo refused every run (one failed after 0.4 seconds, the others were turned away before a run was made). I stopped after a last timed attempt and waited for you. Nothing was charged for the refusals beyond the 0.4 seconds.
+* Its storage could not be read from here, as before, so you downloaded each contact sheet. Sheets wider than 8,000 pixels are shrunk by the chat when attached, so they are now laid out as grids, or zipped.
+
+**Stage R has not started and nothing has been spent on it.** Its caps (60 minutes of FloTime, $10 of Partner Nodes) are untouched.
+
+### 14.7 The reference measurements at the closeout
+
+Your decision 11: keep the old references, say which are updated and why, and do not simply replace an expected result that fails. **No reference file was changed or removed.** Two new ones stand beside the Stage A2 ones.
+
+| Reference | Against the Stage A2 reference | Why | Held from now on by |
+|---|---|---|---|
+| Ground tiles (1,716 at Stage A2) | 598 differ, 1,118 are identical. `tools/tiles-changed.py` places every one of the 598 where a stand, a corner, an end wall, a pylon or the boards stands or stood; none lies elsewhere | The main stand and corners repainted; every stand at its true size; the boards replaced and moved | `ground-tiles-stage-a2-closeout.json`; the 598 are named in `ground-tiles-changed-stage-a2-closeout.json` |
+| One tile's risen picture (`24|7|0|-3|j`) is no longer in the set: 1,715 tiles | That tile no longer holds any of the small generated crowd (the strip at the foot of corner A was taken out), so it has no risen picture of its own | as above | the same file |
+| Match frames (186) | 151 differ, 35 are identical. All 62 whole-pitch frames differ, as they must; the 35 are close and follow frames with no stand, corner or board in view | as above, and only the people rising for a goal | `frames-stage-a2-closeout.json`; the 35 are named in `frames-changed-stage-a2-closeout.json` |
+| Player pictures (61,248) | identical | nothing of the players changed | `player-pictures-stage-a2.json`, unchanged |
+| The 36 reference matches, every event and position | identical | nothing of the match changed | `scene-stage-a2.json`, unchanged |
+
+The two new references were recorded twice on the final build and were the same both times.
+
+`tools/tiles-changed.py` knew only the left-hand end as a whole stand. It now knows the other three as well (the near terrace's box takes in the boards, where they stood and where they stand). `test-presentation-only.js` names two more sets of art as changed on purpose: the main stand's picture, and the boards.
+
+### 14.8 Tests on the final closeout build (`1.8.0-matchday2c`, commit `508263c`, 2 December 2026)
 
 | Check | Result |
 |---|---|
-| All 40 suites (the 39 of the checkpoint and `test-crowd-rise.js`) | pass |
-| The control: this code with the Milestone 3 art, against Milestone 3 | 186 frames, 61,248 player pictures, 1,717 ground tiles pixel for pixel (run twice: after the cure, and again on the final build) |
-| The still ground against Stage A2 | all 1,716 tiles identical |
-| Match frames against Stage A2 | 145 of 186 identical; the 41 that differ are all goal celebrations |
-| `tools/crowd-rise-audit.js`, three sizes | pass (the table in 14.1) |
-| `test-presentation-only.js` | pass: engine byte for byte Milestone 3; no picture tracked outside the art folders |
-| Phone probe | pass (the figures in 14.1) |
-| Engine | `cff65a75...`, unchanged since Milestone 3 |
+| All 40 suites | pass (run twice: with the main stand and corners in, and again on the final build with the boards) |
+| The control: this code with the Milestone 3 art, drawn the Milestone 3 way, against Milestone 3 | 186 frames, 61,248 player pictures and 1,717 ground tiles, pixel for pixel |
+| `tools/crowd-rise-audit.js`, three sizes, 5,520 pictures | pass. Not lifted crowd: 0.007%, 0.008%, 0.015% of the moved pixels; largest block 43, 23 and 16 pixels (the check fails over 64) |
+| `test-presentation-only.js` | pass: engine byte for byte Milestone 3 (`cff65a75...`); every art file is Milestone 3's or one a stage said it would change |
+| Screen parity against Stage A1 | 392 stops: no differences but the two that gained the Names button, as at the checkpoint |
+| Match screen boxes, eleven sizes | every box where it was and the size it was |
+| Layout, five sizes | nothing wider than the screen, off it, cut short or too small |
+| Keyboard | every control reached, named, ringed and in view (4,241 and 4,444 controls) |
+| Viewport audit | pass |
+| Saved games: Stage A1 to this build, Milestone 3 to this build, this build back to Stage A1 | all three pass |
+| Soak | pass (44 checks) |
+| Hair audit | pass |
+| Phone probe (your Galaxy's size, processor slowed six times, one minute) | 57.1 frames a second; 14 of 3,424 frames slower than 30 a second (0.4%; the check allows 1%); the page's own work 6.3 ms a frame. At the celebration cure: 57.2, 11 frames, 6.1 ms. I read the difference as noise |
 
-One thing to know. `test-phase25.js` holds a time limit (a match's scenes built in under 400 ms). It passed in the full run. Run again later on its own, when the machine these tests run on was busier, it measured 413 to 425 ms and failed that one line; the approved checkpoint's code measured 401 to 435 ms in the same minutes. Nothing in the closeout touches how scenes are built, so I read it as the machine and not the game, but it is a red line in a log and you should know of it.
+`test-phase25.js`, whose time limit failed once under load at the celebration cure, passed in both full runs this time.
 
-Still to run before I call the closeout finished, on the build with the new main stand and boards: the screen parity record against Stage A1, the layout, keyboard and viewport audits, the saved-game checks both ways, the soak, the hair audit, and all of the above again. The reference tiles and frames will be recorded again then, with the reasons, and the old ones kept.
+**Size.** The game is 7.85 MB (7.77 MB at the celebration cure; 7.62 MB at the Stage A2 checkpoint).
 
+### 14.9 What is left of the closeout
+
+Nothing of the work. It waits for you: play the revised preview on your Galaxy and say whether the main stand, the corners and the boards are as you want them. If they are, Stage A2 is complete by your own test, and Stage R begins under its caps.

@@ -61,6 +61,8 @@ The phone camera after Stage B is no worse than after Stage A on any figure (`TA
 
 It was not in the Stage A2 list, so it was recorded and not cured at the checkpoint.
 
+**Also found and cured at the closeout (1 and 2 December 2026), each raised by John from the preview.** The join of corner A and the left-hand end did not meet: three stands were drawn a little squeezed, and every stand is now drawn at its true size. The crowd looked tucked under the advertising boards: the boards were drawn over the near terrace's front row, and now stand 1.2 m nearer the pitch, behind that row. `MATCHDAY-STAGE-A2.md`, sections 14.4 and 14.5.
+
 ## 4. How a maintenance milestone would start
 
 Any cure for an item in section 1 changes matches played with the default plan, so it changes the baseline the tactics milestone was held to. Before work starts, agree which items, and expect to record new baselines for: the identity test against the 1.7.1 pictures (`test-style.js`, part 1), the 198 reference frames (`tools/reference/frames-1.7.1.json`), and the fingerprint of the approved 1.8.0 pictures (`tools/reference/scene-1.8.0.json`, checked by `test-shape.js`). That last file was recorded from the 1.8.0 release candidate on 26 November 2026: 36 matches, every event and every player's position once a second. It is how later work shows it has left the approved football alone, or shows exactly what it moved.

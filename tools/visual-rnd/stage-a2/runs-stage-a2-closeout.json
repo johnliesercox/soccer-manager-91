@@ -1,0 +1,508 @@
+{
+ "folder": "#inputs/soccer-manager/sm91-stage-a2/sm91-stage-a2-floyo-inputs",
+ "team": "Personal Team",
+ "date": "2026-12-01 and 2026-12-02",
+ "note": "The closeout of Milestone 4, Stage A2: the main stand, the four corners and the advertising boards, each chosen by John from controlled trials shown in the game. Route i (image to image: the Blender colour render, the file ending -c, as the starting picture and the Blender depth map as the control picture, preprocessor none, control strength 0.85, Qwen Image 2512 with the Lightning 8-step adapter, cfg 1, euler/simple, 8 steps); every trial of a run in one graph with its contact sheet. The painting is let in only where the Blender crowd is. Kept apart from Stage R.",
+ "partner_nodes_usd": 0,
+ "main stand facing the camera, round one (1 December)": {
+  "run": "run_TMmA3dmEKcZWpDH5",
+  "flotime_ms": 72296,
+  "inputs": [
+   "sm91-far-c.png",
+   "sm91-far.png"
+  ],
+  "trials": {
+   "h1": {
+    "seed": 19910509,
+    "denoise": 0.5
+   },
+   "h2": {
+    "seed": 19910509,
+    "denoise": 0.6
+   },
+   "h3": {
+    "seed": 19910530,
+    "denoise": 0.6
+   },
+   "h4": {
+    "seed": 19910530,
+    "denoise": 0.5
+   },
+   "h5": {
+    "seed": 19910544,
+    "denoise": 0.6
+   },
+   "h6": {
+    "seed": 19910551,
+    "denoise": 0.6
+   },
+   "h7": {
+    "seed": 19910558,
+    "denoise": 0.55
+   },
+   "h8": {
+    "seed": 19910502,
+    "denoise": 0.6
+   }
+  },
+  "sheets": [
+   "sm91-sheet-a2-far-00_00001_.png"
+  ],
+  "prompt": "Isometric view from above of one section of the main stand at a 1990s English football ground: sixteen rows of concrete terrace packed with standing supporters seen from above and from the front, all facing the viewer and looking down towards the pitch in front of them, their small faces showing under woolly hats, scarves at their necks, a colourful crowd in winter coats of many colours, navy, brown and grey with plenty of bright red, yellow, royal blue, green and white ones scattered among them, each person a small distinct figure, no two alike, nobody with his back to the viewer, white crush barriers across the rows, a corrugated grey roof on slim steel pillars over the back rows, a dark back wall. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, cel shading with a lit side and a shadow side, a limited palette, clean readable shapes, no anti-aliasing blur, no text, no logos, no lettering of any kind, flat light grey background around the structure.",
+  "negative": "blurry, photographic, realistic, smooth gradients, text, letters, numbers, signs, watermark, people on the pitch, grass",
+  "in the game": "not used. John liked the people of h7 but each painting invented something odd at the section joins: the Blender model had no stairway there"
+ },
+ "main stand facing the camera, round two (2 December)": {
+  "run": "run_rTuhMUQfJuvQt1w5",
+  "flotime_ms": 86997,
+  "inputs": [
+   "sm91-a2-far2-c.png",
+   "sm91-a2-far2.png"
+  ],
+  "trials": {
+   "p1": {
+    "seed": 19910558,
+    "denoise": 0.55
+   },
+   "p2": {
+    "seed": 19910558,
+    "denoise": 0.5
+   },
+   "p3": {
+    "seed": 19910558,
+    "denoise": 0.6
+   },
+   "p4": {
+    "seed": 19910565,
+    "denoise": 0.55
+   },
+   "p5": {
+    "seed": 19910572,
+    "denoise": 0.55
+   },
+   "p6": {
+    "seed": 19910579,
+    "denoise": 0.55
+   },
+   "p7": {
+    "seed": 19910530,
+    "denoise": 0.55
+   },
+   "p8": {
+    "seed": 19910509,
+    "denoise": 0.55
+   }
+  },
+  "sheets": [
+   "sm91-sheet-a2-far-20_00001_.png"
+  ],
+  "prompt": "Isometric view from above of one section of the main stand at a 1990s English football ground: sixteen rows of concrete terrace packed with standing supporters seen from above and from the front, all facing the viewer and looking down towards the pitch in front of them, their small faces showing under woolly hats, scarves at their necks, a colourful crowd in winter coats of many colours, navy, brown and grey with plenty of bright red, yellow, royal blue, green and white ones scattered among them, each person a distinct figure, no two alike, nobody with his back to the viewer, a few lengths of white steel crush barrier across the rows among the crowd, a plain empty concrete stairway of pale steps running up the right-hand end of the terrace with nobody standing on it and nothing built on it, no fence and no railings along the front of the terrace or on the stairway, a corrugated grey roof on slim steel pillars over the back rows, a dark back wall. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, cel shading with a lit side and a shadow side, a limited palette, clean readable shapes, no anti-aliasing blur, no text, no logos, no lettering of any kind, flat light grey background around the structure.",
+  "negative": "blurry, photographic, realistic, smooth gradients, text, letters, numbers, signs, watermark, people on the pitch, grass, picket fence, railings along the front, people on the stairway",
+  "in the game": "stand-* from p2 (seed 19910558, denoise 0.5), John's choice of 2 December",
+  "model": "the far stand rendered again with a clear stairway at each section's end: blender_pieces.py --only far --samples 24 --crowd 2 --gangway 1.6",
+  "refused first": "run_Ajb6Ru7AHoiYV2FG failed after 427 ms on 1 December (Floyo's own error), and three more submissions that day were refused before a run was made"
+ },
+ "corner A facing the camera (1 December)": {
+  "run": "run_WzqteRSRQLCBcLDj",
+  "flotime_ms": 82231,
+  "inputs": [
+   "sm91-a2-cornerA-c.png",
+   "sm91-a2-cornerA.png"
+  ],
+  "trials": {
+   "j1": {
+    "seed": 19910509,
+    "denoise": 0.5
+   },
+   "j2": {
+    "seed": 19910509,
+    "denoise": 0.4
+   },
+   "j3": {
+    "seed": 19910530,
+    "denoise": 0.5
+   },
+   "j4": {
+    "seed": 19910530,
+    "denoise": 0.4
+   },
+   "j5": {
+    "seed": 19910544,
+    "denoise": 0.45
+   },
+   "j6": {
+    "seed": 19910551,
+    "denoise": 0.45
+   },
+   "j7": {
+    "seed": 19910502,
+    "denoise": 0.5
+   },
+   "j8": {
+    "seed": 19910516,
+    "denoise": 0.35
+   }
+  },
+  "sheets": [
+   "sm91-sheet-a2-cornerA-01_00001_.png"
+  ],
+  "prompt": "Isometric view from above of a corner terrace at a 1990s English football ground: ten curved rows of steep concrete terrace turning a corner of the ground, packed with standing supporters seen from above and from the front, all facing the viewer and looking down towards the pitch in front of them, their small faces showing under woolly hats, scarves at their necks, a colourful crowd in winter coats of many colours, navy, brown and grey with plenty of bright red, yellow, royal blue, green and white ones scattered among them, each person a small distinct figure, the same size and in the same place as the figures in the given picture, no two alike, nobody with his back to the viewer, white steel crush barriers curving along the rows, a dark curved back wall, no roof, no tower. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, cel shading with a lit side and a shadow side, a limited palette, clean readable shapes, no anti-aliasing blur, no text, no logos, no lettering of any kind, flat light grey background around the structure.",
+  "negative": "blurry, photographic, realistic, smooth gradients, text, letters, numbers, signs, watermark, people on the pitch, grass",
+  "in the game": "piece-cornerA-* from j6 (seed 19910551, denoise 0.45), John's choice of 1 December"
+ },
+ "corners B, C and D, round one (1 December)": {
+  "run": "run_NmwfNR7Cc4EzKXbM",
+  "flotime_ms": 270313,
+  "inputs": [
+   "sm91-a2-cornerB-c.png",
+   "sm91-a2-cornerB.png",
+   "sm91-a2-cornerC-c.png",
+   "sm91-a2-cornerC.png",
+   "sm91-a2-cornerD-c.png",
+   "sm91-a2-cornerD.png"
+  ],
+  "trials": {
+   "k1": {
+    "seed": 19910509,
+    "denoise": 0.5
+   },
+   "k2": {
+    "seed": 19910509,
+    "denoise": 0.4
+   },
+   "k3": {
+    "seed": 19910530,
+    "denoise": 0.5
+   },
+   "k4": {
+    "seed": 19910530,
+    "denoise": 0.4
+   },
+   "k5": {
+    "seed": 19910544,
+    "denoise": 0.45
+   },
+   "k6": {
+    "seed": 19910551,
+    "denoise": 0.45
+   },
+   "k7": {
+    "seed": 19910502,
+    "denoise": 0.4
+   },
+   "k8": {
+    "seed": 19910516,
+    "denoise": 0.35
+   },
+   "m1": {
+    "seed": 19910509,
+    "denoise": 0.5
+   },
+   "m2": {
+    "seed": 19910509,
+    "denoise": 0.4
+   },
+   "m3": {
+    "seed": 19910530,
+    "denoise": 0.5
+   },
+   "m4": {
+    "seed": 19910530,
+    "denoise": 0.4
+   },
+   "m5": {
+    "seed": 19910544,
+    "denoise": 0.45
+   },
+   "m6": {
+    "seed": 19910551,
+    "denoise": 0.45
+   },
+   "m7": {
+    "seed": 19910502,
+    "denoise": 0.4
+   },
+   "m8": {
+    "seed": 19910516,
+    "denoise": 0.35
+   },
+   "n1": {
+    "seed": 19910509,
+    "denoise": 0.5
+   },
+   "n2": {
+    "seed": 19910509,
+    "denoise": 0.4
+   },
+   "n3": {
+    "seed": 19910530,
+    "denoise": 0.5
+   },
+   "n4": {
+    "seed": 19910530,
+    "denoise": 0.4
+   },
+   "n5": {
+    "seed": 19910544,
+    "denoise": 0.45
+   },
+   "n6": {
+    "seed": 19910551,
+    "denoise": 0.45
+   },
+   "n7": {
+    "seed": 19910502,
+    "denoise": 0.4
+   },
+   "n8": {
+    "seed": 19910516,
+    "denoise": 0.35
+   }
+  },
+  "sheets": [
+   "sm91-sheet-a2-cornerB-01_00001_.png",
+   "sm91-sheet-a2-cornerC-01_00001_.png",
+   "sm91-sheet-a2-cornerD-01_00001_.png"
+  ],
+  "prompt": {
+   "111B": "Isometric view from above of a corner terrace at a 1990s English football ground: ten curved rows of shallow concrete terrace turning a corner of the ground, packed with standing supporters seen from above and from the side, every one of them turned towards the pitch on the left of the picture, faces in profile under woolly hats, scarves at their necks, a colourful crowd in winter coats of many colours, navy, brown and grey with plenty of bright red, yellow, royal blue, green and white ones scattered among them, each person a small distinct figure with fine outlines, the same size and in the same place as the figures in the given picture, no two alike, white steel crush barriers curving along the rows exactly as in the given picture, a dark curved back wall, no roof, no tower. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, cel shading with a lit side and a shadow side, a limited palette, clean readable shapes, no anti-aliasing blur, no text, no logos, no lettering of any kind, flat light grey background around the structure.",
+   "111C": "Isometric view from above of a corner terrace at a 1990s English football ground: ten curved rows of shallow concrete terrace turning a corner of the ground, seen from outside over its low back wall, packed with standing supporters seen from above and behind their shoulders, their backs to the viewer, every one of them looking away towards the pitch beyond them, scarves at their necks, a colourful crowd in winter coats of many colours, navy, brown and grey with plenty of bright red, yellow, royal blue, green and white ones scattered among them, each person a small distinct figure with fine outlines, the same size and in the same place as the figures in the given picture, no two alike, white steel crush barriers curving along the rows exactly as in the given picture, a dark curved back wall, no roof, no tower. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, cel shading with a lit side and a shadow side, a limited palette, clean readable shapes, no anti-aliasing blur, no text, no logos, no lettering of any kind, flat light grey background around the structure.",
+   "111D": "Isometric view from above of a corner terrace at a 1990s English football ground: ten curved rows of shallow concrete terrace turning a corner of the ground, seen from outside over its low back wall, packed with standing supporters seen from above and from the side, every one of them turned towards the pitch on the right of the picture, faces in profile under woolly hats, scarves at their necks, a colourful crowd in winter coats of many colours, navy, brown and grey with plenty of bright red, yellow, royal blue, green and white ones scattered among them, each person a small distinct figure with fine outlines, the same size and in the same place as the figures in the given picture, no two alike, white steel crush barriers curving along the rows exactly as in the given picture, a dark curved back wall, no roof, no tower. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, cel shading with a lit side and a shadow side, a limited palette, clean readable shapes, no anti-aliasing blur, no text, no logos, no lettering of any kind, flat light grey background around the structure."
+  },
+  "negative": "blurry, photographic, realistic, smooth gradients, text, letters, numbers, signs, watermark, people on the pitch, grass",
+  "in the game": "piece-cornerD-* from n1 (seed 19910509, denoise 0.5), John's choice of 1 December. Corner B's eight paintings were made but never reached Floyo's storage; none of corner C's was good enough (invented fences, steps, bare concrete)"
+ },
+ "corner B again (1 December)": {
+  "run": "run_8wadFBC7UNnVGHBX",
+  "flotime_ms": 148496,
+  "inputs": [
+   "sm91-a2-cornerB-c.png",
+   "sm91-a2-cornerB.png"
+  ],
+  "trials": {
+   "k1": {
+    "seed": 19910509,
+    "denoise": 0.5
+   },
+   "k2": {
+    "seed": 19910509,
+    "denoise": 0.4
+   },
+   "k3": {
+    "seed": 19910530,
+    "denoise": 0.5
+   },
+   "k4": {
+    "seed": 19910530,
+    "denoise": 0.4
+   },
+   "k5": {
+    "seed": 19910544,
+    "denoise": 0.45
+   },
+   "k6": {
+    "seed": 19910551,
+    "denoise": 0.45
+   },
+   "k7": {
+    "seed": 19910502,
+    "denoise": 0.4
+   },
+   "k8": {
+    "seed": 19910516,
+    "denoise": 0.35
+   }
+  },
+  "sheets": [
+   "sm91-sheet-a2-cornerB-11_00001_.png"
+  ],
+  "prompt": "as corner B in round one",
+  "negative": "as round one",
+  "in the game": "piece-cornerB-* from k2 (seed 19910509, denoise 0.4), John's choice of 1 December"
+ },
+ "corner C, round two (2 December)": {
+  "run": "run_KsEJ632Z7H3CUND7",
+  "flotime_ms": 119433,
+  "inputs": [
+   "sm91-a2-cornerC-c.png",
+   "sm91-a2-cornerC.png"
+  ],
+  "trials": {
+   "q1": {
+    "seed": 19910551,
+    "denoise": 0.45
+   },
+   "q10": {
+    "seed": 19910593,
+    "denoise": 0.4
+   },
+   "q11": {
+    "seed": 19910600,
+    "denoise": 0.4
+   },
+   "q12": {
+    "seed": 19910607,
+    "denoise": 0.4
+   },
+   "q13": {
+    "seed": 19910614,
+    "denoise": 0.5
+   },
+   "q14": {
+    "seed": 19910621,
+    "denoise": 0.5
+   },
+   "q15": {
+    "seed": 19910628,
+    "denoise": 0.35
+   },
+   "q16": {
+    "seed": 19910635,
+    "denoise": 0.55
+   },
+   "q2": {
+    "seed": 19910551,
+    "denoise": 0.4
+   },
+   "q3": {
+    "seed": 19910551,
+    "denoise": 0.5
+   },
+   "q4": {
+    "seed": 19910509,
+    "denoise": 0.45
+   },
+   "q5": {
+    "seed": 19910558,
+    "denoise": 0.45
+   },
+   "q6": {
+    "seed": 19910565,
+    "denoise": 0.45
+   },
+   "q7": {
+    "seed": 19910572,
+    "denoise": 0.45
+   },
+   "q8": {
+    "seed": 19910579,
+    "denoise": 0.45
+   },
+   "q9": {
+    "seed": 19910586,
+    "denoise": 0.4
+   }
+  },
+  "sheets": [
+   "sm91-sheet-a2-cornerC-20_00001_.png"
+  ],
+  "prompt": "Isometric view from above of a corner terrace at a 1990s English football ground: ten curved rows of shallow concrete terrace turning a corner of the ground, seen from outside over its low back wall, every row packed shoulder to shoulder with standing supporters seen from above and from behind, their backs to the viewer, every one of them looking away towards the pitch beyond them, the backs of woolly hats and bare heads, scarves at their necks, a colourful crowd in winter coats of many colours, navy, brown and grey with plenty of bright red, yellow, royal blue, green and white ones scattered among them, each person a small distinct figure with fine outlines, the same size and in the same place as the figures in the given picture, no two alike, the crowd filling the whole terrace from the back wall to the front with no empty concrete showing, no fences, no railings, no gates and no stairways anywhere, a dark curved back wall, no roof, no tower. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, cel shading with a lit side and a shadow side, a limited palette, clean readable shapes, no anti-aliasing blur, no text, no logos, no lettering of any kind, flat light grey background around the structure.",
+  "negative": "blurry, photographic, realistic, smooth gradients, text, letters, numbers, signs, watermark, people on the pitch, grass, white fence, railings, gates, hurdles, white frames, stairs, steps, empty concrete, gaps in the crowd, faces towards the viewer",
+  "in the game": "piece-cornerC-* from q2 (seed 19910551, denoise 0.4), John's choice of 2 December",
+  "why": "sixteen trials at John's request, with wording against fences, steps and bare concrete"
+ },
+ "advertising boards, round one: plain Blender boards for the painter to letter (1 December)": {
+  "run": "run_29WG8CuuyYPreTH9",
+  "flotime_ms": 133962,
+  "inputs": [
+   "sm91-a2-boards-c.png",
+   "sm91-a2-boards.png",
+   "sm91-a2-boards2-c.png",
+   "sm91-a2-boards2.png"
+  ],
+  "trials": {
+   "a1": {
+    "seed": 19910502,
+    "denoise": 0.6
+   },
+   "a2": {
+    "seed": 19910509,
+    "denoise": 0.7
+   },
+   "a3": {
+    "seed": 19910516,
+    "denoise": 0.8
+   },
+   "a4": {
+    "seed": 19910523,
+    "denoise": 0.7
+   },
+   "b1": {
+    "seed": 19910502,
+    "denoise": 0.6
+   },
+   "b2": {
+    "seed": 19910509,
+    "denoise": 0.7
+   },
+   "b3": {
+    "seed": 19910516,
+    "denoise": 0.8
+   },
+   "b4": {
+    "seed": 19910523,
+    "denoise": 0.7
+   }
+  },
+  "sheets": [
+   "sm91-sheet-a2-boards-10_00001_.png"
+  ],
+  "prompt": "Isometric view from above of a run of pitch-side advertising hoardings at a 1990s English football ground, matching the given layout exactly: a low row of six rectangular boards between grey posts under a white top rail, each board one bold flat colour (red, white, blue, yellow, green, purple), each carrying a simple made-up abstract emblem and a few blocky made-up letter shapes that spell nothing, in white or in a dark contrasting colour, no real words, no real brand names, no people. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, cel shading with a lit side and a shadow side, a limited palette, clean readable shapes, no anti-aliasing blur, flat light grey background around the structure.",
+  "negative": "blurry, photographic, realistic, smooth gradients, real words, readable text, brand names, trademarks, watermark, people, grass",
+  "in the game": "not used: the painter left the panels almost plain",
+  "model": "blender_pieces.py --only boards (rendered twice, the colours in a different order, to be laid end to end)",
+  "probes": "run_5e4uDU9G7j1AD1oA (24,763 ms, failed: Floyo's own error); run_v8mEsrJahwCk9d2h and run_o5DHzyZRc5mGiFFC refused before running (files uploaded minutes earlier not yet found), no FloTime"
+ },
+ "advertising boards, round two: boards carrying marks of our own drawing, styled by the painter (2 December)": {
+  "run": "run_dPuFhad1JNwg877N",
+  "flotime_ms": 66050,
+  "inputs": [
+   "sm91-a2-boards3-c.png",
+   "sm91-a2-boards3.png",
+   "sm91-a2-boards4-c.png",
+   "sm91-a2-boards4.png"
+  ],
+  "trials": {
+   "a1": {
+    "seed": 19910523,
+    "denoise": 0.4
+   },
+   "a2": {
+    "seed": 19910523,
+    "denoise": 0.5
+   },
+   "a3": {
+    "seed": 19910509,
+    "denoise": 0.45
+   },
+   "a4": {
+    "seed": 19910530,
+    "denoise": 0.35
+   },
+   "b1": {
+    "seed": 19910523,
+    "denoise": 0.4
+   },
+   "b2": {
+    "seed": 19910523,
+    "denoise": 0.5
+   },
+   "b3": {
+    "seed": 19910509,
+    "denoise": 0.45
+   },
+   "b4": {
+    "seed": 19910530,
+    "denoise": 0.35
+   }
+  },
+  "sheets": [
+   "sm91-sheet-a2-boards-20_00001_.png"
+  ],
+  "prompt": "Isometric view from above of a run of pitch-side advertising hoardings at a 1990s English football ground, matching the given picture exactly: a low row of six rectangular boards under a slim white top rail, each board one bold flat colour, each carrying the same blocky made-up emblem and the same row of chunky made-up letter shapes as in the given picture, in the same places and the same colours, bold and crisp, spelling nothing, no real words, no real brand names, no people. Detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games: crisp dark outlines, cel shading with a lit side and a shadow side, a limited palette, clean readable shapes, no anti-aliasing blur, flat light grey background around the structure.",
+  "negative": "blurry, photographic, realistic, smooth gradients, real words, brand names, trademarks, watermark, people, grass, plain empty boards",
+  "in the game": "B/piece-boards-* from pair 4 (c4 and d4: seed 19910530, denoise 0.35), John's choice of 2 December, laid end to end by iso_paint.py --piece boards --piececrop 1,14",
+  "model": "blender_pieces.py --only boards --board-marks: each panel carries a made-up emblem and a row of letter-like blocks drawn by our own script (seeded, spelling nothing). The painter turned some of the blocks into letters; John looked at each pair and chose pair 4. No depth estimator is used anywhere in this route."
+ },
+ "flotime_ms_total_by_the_runs_clocks": 1004968
+}
