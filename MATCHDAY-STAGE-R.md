@@ -1,6 +1,6 @@
 # Milestone 4, Stage R: the Blender and Floyo visual R&D checkpoint
 
-**Status, 2 December 2026: approved to begin; round 0 done; round 1 run through Floyo at 15:25 and waiting for John to bring down its seven contact sheets (both below).** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
+**Status, 2 December 2026: approved to begin; round 0 done; round 1 run, brought down and measured (below); waiting for John's word on which candidates go to round 2.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
 
 ## John's brief (2 December 2026, 14:36), in his words
 
@@ -196,4 +196,36 @@ The cap is counted against the clocks, the larger of the two figures.
 
 **Kept.** Blender's reference renders for the round (colour, depth, mask, material map and layout for the eight grids): `tools/visual-rnd/archives/stage-r-refs-round1.zip`, 3.3 MB. They are our own renders, not paintings, and they sit with the tools, outside the asset library. The paintings are in John's Floyo files (outputs), named in the run record; none is in the repository.
 
-**Waiting on:** the seven contact sheets, which only John can bring down from Floyo: `sm91-sheet-r1-e0_00001_.png`, `-e1`, `-e2`, `-z`, `-qe`, `-q3` and `-m`. Then each painting is cut into its cells, measured, and laid beside the art in the game at match size and beside the Blender-only control.
+### Round 1: what came back (2 December 2026, 16:23)
+
+John brought the seven sheets down and sent them at 16:23; each matched Floyo's file to the byte. They were cut into their paintings (`split_grid.py`), brought back to each grid's own size, and put through three things. Results: `tools/visual-rnd/stage-r/results-round1.json`.
+
+**1. The production defect audit** (`audit_cells.py`, the thresholds used for the art in the game): the painted figure against Blender's silhouette, paint outside it, limbs left out.
+
+**2. Head direction.** Of the round's 104 figures, 21 have their back to the camera. `measure_r.py --heads` cuts out the head of each, a row a candidate, and the heads painted with a face are counted by eye. (Reading the head by colour was tried first and is too weak to count with: a painted face is a few shaded pixels.)
+
+**3. As the game would draw it** (`match_size_r.py`). A painting is not what the game shows: the converter files each painted pixel under a material and one of five tones, shrinks the cell to 24 pixels a metre and outlines it, and the game colours it from the kit. The tool runs the converter's own steps on every painting and lays the candidates one under another at match size, with the art in the game today where the pose exists, and with Blender's own render put through the same steps as the control.
+
+| | Candidate | Cells the audit flags | Mean match to Blender's silhouette | Back views painted with a face | What it looks like |
+|---|---|---|---|---|---|
+| | Blender only | 0 of 104 | 0.99 | 0 of 21 | exact by construction; plain, with flat shading and a doll's face. At match size it holds up far better than it does enlarged |
+| e0 | The benchmark | 1 of 104 | 0.94 | **17 of 21** | the best-looking painting. Its fault is the one John named: the head faces the camera whichever way the body goes |
+| e1 | Benchmark + line guide | 6 of 104 | 0.95 | 0 of 21 | as set up, a failure: no faces at all, flat, socks painted dark brown |
+| e2 | Benchmark from the colour render | **0 of 104** | 0.94 | 7 of 21 | follows Blender most closely of the benchmark family; softer, less detail in the face; one front view lost its face |
+| z | Z-Image Turbo | 4 of 104 | 0.91 | 10 of 21 | not the game's style; sleeves and forearms discoloured; the parry lost in two cells |
+| qe | Qwen Image Edit 2511 | 92 of 104 | 0.72 | **2 of 21** | the most faithful to pose and head direction, but it paints a black shadow under every figure and a heavy outline, which is what the audit is flagging |
+| q3 | Qwen Image 3 | 46 of 104 | 0.73 | about 10 of 18 | crisp, because it copies the benchmark's runner; but it follows a pose only when the pose is near the runner's. The bicycle kick failed outright, the dribble came out as an upright run, and figures change size |
+| m | MOSS-Image (3 grids) | 12 of 40 | 0.87 | 4 of 15 | a different style: illustration, muscled arms; shadows on the ground |
+
+**What the round says.**
+
+* **The converter levels the candidates.** Because the game redraws every figure in its own colours and five tones, most of what separates the paintings when enlarged is gone at match size. What survives is the silhouette, the shading, and whether there is a face, and on which side of the head.
+* **The benchmark's weakness is measured for the first time:** 17 of 21 back views carry a face, and the faces survive into the game's drawing.
+* **Starting from Blender's colour render (e2) is the cheapest cure found:** the same model and licence, no more Floyo time, no audit flags, and the wrong heads fall from 17 to 7. It costs some crispness at the strength tried (0.75), which is one setting of several.
+* **Blender alone is a serious candidate at match size,** which was not expected: exact poses, exact heads, no cost, no licence question, and the same figure in every frame by construction.
+* **Qwen Image 3 does not do what this job needs.** It keeps a character well and a pose badly, and the job is the reverse. With its unresolved terms and its slowness on Floyo's clock, it is not recommended for round 2.
+
+**Sent to John:** eight match-size sheets and the sheet of back-view heads (`sm91-stage-r-round1-results.zip`).
+
+**Proposed for round 2, for John's word before any more Floyo time:** a short tuning step first (one grid, about a minute: the colour-render start at three strengths, and Qwen Image Edit asked again without its shadow and outline), then whole sequences for three: Blender only, the benchmark, and the better of the tuned two. Dropped: e1, Z-Image Turbo, Qwen Image 3, MOSS.
+

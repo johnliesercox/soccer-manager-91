@@ -1,0 +1,369 @@
+{
+ "round": 1,
+ "date": "2026-12-02",
+ "audit": {
+  "tool": "tools/visual-rnd/audit_cells.py, thresholds as in production (iou 0.72, extra 0.06)",
+  "by_candidate": {
+   "blender": {
+    "grids": 8,
+    "cells": 104,
+    "mean_iou": 0.994,
+    "flagged": 0,
+    "pose_lost": 0,
+    "extra_paint": 0,
+    "limb_missing": 0,
+    "reroll": []
+   },
+   "e0": {
+    "grids": 8,
+    "cells": 104,
+    "mean_iou": 0.941,
+    "flagged": 1,
+    "pose_lost": 0,
+    "extra_paint": 1,
+    "limb_missing": 0,
+    "reroll": [
+     "bicycle-2"
+    ]
+   },
+   "e1": {
+    "grids": 8,
+    "cells": 104,
+    "mean_iou": 0.948,
+    "flagged": 6,
+    "pose_lost": 0,
+    "extra_paint": 4,
+    "limb_missing": 1,
+    "reroll": [
+     "bicycle-2",
+     "parry-1"
+    ]
+   },
+   "e2": {
+    "grids": 8,
+    "cells": 104,
+    "mean_iou": 0.939,
+    "flagged": 0,
+    "pose_lost": 0,
+    "extra_paint": 0,
+    "limb_missing": 0,
+    "reroll": []
+   },
+   "z": {
+    "grids": 8,
+    "cells": 104,
+    "mean_iou": 0.911,
+    "flagged": 4,
+    "pose_lost": 2,
+    "extra_paint": 4,
+    "limb_missing": 0,
+    "reroll": [
+     "parry-1"
+    ]
+   },
+   "qe": {
+    "grids": 8,
+    "cells": 104,
+    "mean_iou": 0.72,
+    "flagged": 92,
+    "pose_lost": 51,
+    "extra_paint": 92,
+    "limb_missing": 7,
+    "reroll": [
+     "bicycle-2",
+     "diveheader-1",
+     "dribble-0+dribble-1",
+     "parry-1",
+     "run-1+run-2-h1",
+     "run-1+run-2",
+     "throwin-0+throwin-1",
+     "walljump-0+walljump-1"
+    ]
+   },
+   "q3": {
+    "grids": 8,
+    "cells": 104,
+    "mean_iou": 0.733,
+    "flagged": 46,
+    "pose_lost": 37,
+    "extra_paint": 46,
+    "limb_missing": 28,
+    "reroll": [
+     "bicycle-2",
+     "diveheader-1",
+     "dribble-0+dribble-1",
+     "parry-1",
+     "throwin-0+throwin-1"
+    ]
+   },
+   "m": {
+    "grids": 3,
+    "cells": 40,
+    "mean_iou": 0.87,
+    "flagged": 12,
+    "pose_lost": 0,
+    "extra_paint": 12,
+    "limb_missing": 0,
+    "reroll": [
+     "dribble-0+dribble-1"
+    ]
+   }
+  }
+ },
+ "heads": {
+  "note": "heads painted with a face on a figure whose back is to the camera, of the 21 such figures in the round (15 for MOSS). Counted by eye from the sheet measure_r.py --heads writes; reading the head by colour was tried and is too weak to count with.",
+  "blender": [
+   0,
+   21
+  ],
+  "e0": [
+   17,
+   21
+  ],
+  "e1": [
+   0,
+   21
+  ],
+  "e2": [
+   7,
+   21
+  ],
+  "z": [
+   10,
+   21
+  ],
+  "qe": [
+   2,
+   21
+  ],
+  "q3": [
+   "about 10",
+   18,
+   "its three bicycle-kick heads are not counted: the pose itself failed"
+  ],
+  "m": [
+   4,
+   15
+  ]
+ },
+ "kit_median_colours": {
+  "blender": {
+   "SHIRT": {
+    "painted": [
+     172,
+     27,
+     29
+    ],
+    "distance": 45.0
+   },
+   "SHORTS": {
+    "painted": [
+     27,
+     47,
+     157
+    ],
+    "distance": 50.0
+   },
+   "SOCKS": {
+    "painted": [
+     188,
+     160,
+     23
+    ],
+    "distance": 67.0
+   }
+  },
+  "e0": {
+   "SHIRT": {
+    "painted": [
+     169,
+     12,
+     16
+    ],
+    "distance": 58.0
+   },
+   "SHORTS": {
+    "painted": [
+     1,
+     47,
+     158
+    ],
+    "distance": 61.0
+   },
+   "SOCKS": {
+    "painted": [
+     110,
+     91,
+     8
+    ],
+    "distance": 172.0
+   }
+  },
+  "e1": {
+   "SHIRT": {
+    "painted": [
+     169,
+     30,
+     33
+    ],
+    "distance": 47.0
+   },
+   "SHORTS": {
+    "painted": [
+     4,
+     46,
+     150
+    ],
+    "distance": 66.0
+   },
+   "SOCKS": {
+    "painted": [
+     36,
+     27,
+     18
+    ],
+    "distance": 268.0
+   }
+  },
+  "e2": {
+   "SHIRT": {
+    "painted": [
+     171,
+     27,
+     29
+    ],
+    "distance": 46.0
+   },
+   "SHORTS": {
+    "painted": [
+     5,
+     58,
+     164
+    ],
+    "distance": 51.0
+   },
+   "SOCKS": {
+    "painted": [
+     142,
+     115,
+     13
+    ],
+    "distance": 131.0
+   }
+  },
+  "m": {
+   "SHIRT": {
+    "painted": [
+     212,
+     46,
+     39
+    ],
+    "distance": 6.0
+   },
+   "SHORTS": {
+    "painted": [
+     21,
+     76,
+     165
+    ],
+    "distance": 40.0
+   },
+   "SOCKS": {
+    "painted": [
+     168,
+     161,
+     25
+    ],
+    "distance": 81.0
+   }
+  },
+  "q3": {
+   "SHIRT": {
+    "painted": [
+     186,
+     12,
+     9
+    ],
+    "distance": 50.0
+   },
+   "SHORTS": {
+    "painted": [
+     5,
+     57,
+     165
+    ],
+    "distance": 51.0
+   },
+   "SOCKS": {
+    "painted": [
+     179,
+     143,
+     8
+    ],
+    "distance": 89.0
+   }
+  },
+  "qe": {
+   "SHIRT": {
+    "painted": [
+     214,
+     2,
+     1
+    ],
+    "distance": 54.0
+   },
+   "SHORTS": {
+    "painted": [
+     3,
+     30,
+     130
+    ],
+    "distance": 89.0
+   },
+   "SOCKS": {
+    "painted": [
+     171,
+     151,
+     3
+    ],
+    "distance": 92.0
+   }
+  },
+  "z": {
+   "SHIRT": {
+    "painted": [
+     163,
+     13,
+     22
+    ],
+    "distance": 60.0
+   },
+   "SHORTS": {
+    "painted": [
+     18,
+     32,
+     158
+    ],
+    "distance": 60.0
+   },
+   "SOCKS": {
+    "painted": [
+     141,
+     108,
+     31
+    ],
+    "distance": 135.0
+   }
+  }
+ },
+ "seen": {
+  "e0": "the best-looking painting; 17 of 21 back views painted with a face; one stray mark on the bicycle kick; paints extra figures into the empty strip below a short grid (harmless: outside every cell)",
+  "e1": "as set up, a failure: no faces at all, flat shading, socks painted dark brown",
+  "e2": "follows Blender most closely of the benchmark family, 7 of 21 heads wrong against 17, no audit flags; softer, with less detail in the face, and one front view lost its face (run 1, facing the camera)",
+  "z": "not the game's style (painterly, curled hair); sleeves and forearms discoloured; the parry lost in two cells; every wall figure given a face",
+  "qe": "the most faithful to Blender's pose and head direction (2 of 21 wrong), but paints a black shadow under every figure and a heavy outline, which is why 92 of 104 cells fail the audit; hair comes out near black",
+  "q3": "crisp and in the game's style because it copies the benchmark's runner; but it follows the pose only when the pose is near the runner's: the bicycle kick failed outright (standing runners left in), the dribble came out as an upright run, figures change size; 46 of 104 cells flagged",
+  "m": "a different style (illustration, muscled arms, striped socks); head direction mostly right; shadows on the ground",
+  "blender": "exact by construction; plain: flat shading and a doll's face. At match size, after the converter, it holds up far better than it does enlarged"
+ }
+}
