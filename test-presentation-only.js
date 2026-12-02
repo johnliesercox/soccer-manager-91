@@ -36,6 +36,7 @@ const ART_CHANGED = [           // the painted art a stage has deliberately chan
   /^assets\/matchday\/isometric\/E\/overrides(-keepers)?-(24|16|12)\.png$/,                           // A2: the parry and getting-up pictures facing E and W, whose heads were cut off
   /^assets\/matchday\/isometric\/E\/(stand|piece-(near|right))-(24|16|12)\.json$/,                     // A2 closeout: a crowd mask and rise masks in the metadata of the three stands whose pictures did not change, so only their people rise for a goal (the pictures themselves are still held)
   /^assets\/matchday\/isometric\/E\/stand-(24|16|12)\.png$/,                                             // A2 closeout: the main stand's crowd repainted facing the camera (John's choice p2 of 2 Dec), with a clear stairway at each section's end; the stand's geometry, roof, pillars and barriers are the Blender model's
+  /^assets\/matchday\/isometric\/B\/piece-boards-(24|16|12)\.(png|json)$/,                                // A2 closeout: the advertising boards replaced (the licence check of 1 December): our own Blender boards with marks of our own drawing, styled through the style E route with no depth estimator (John's choice, painter pair 4, 2 Dec)
 ];
 
 ok(REF.commit === '747543d' && /^[0-9a-f]{32}$/.test(REF.engine), 'the reference is the Milestone 3 checkpoint, 747543d');

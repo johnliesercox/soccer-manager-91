@@ -80,8 +80,8 @@ function png1(bits, w, h){
           g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2B3036'; g.fillRect(0, 0, W, H);
           let A = null; const real = g.drawImage.bind(g);
           g.drawImage = (img, ...a) => { if (again && img === again.image) drewAgain = true; const out = real(img, ...a); if (img === tex.image && a.length === 4 && a[0] === 1 && a[1] === M && !A){ A = new Uint32Array(g.getImageData(0, 0, W, H).data.buffer.slice(0)); hit++; } return out; };
-          // the ground a layer at a time. A layer the celebration itself paints again afterwards is left out: the hoardings
-          // in front of the near terrace (its front row rises behind them and they are drawn over it, as they always were)
+          // the ground a layer at a time. The hoardings' layer is left out for the near terrace: they stand behind its
+          // front row now and cover none of it (drawn the old way, ?pictures=m3, they are painted again over the risen row)
           for (const step of ISO.stadium.groundSteps(g, cam, seed, jump, clip, { colours: ['#C8102E', '#1D5BA4'] })){
             if (!again){ step(); continue; }
             const before = g.getImageData(0, 0, W, H); drewAgain = false; step(); if (drewAgain) g.putImageData(before, 0, 0);

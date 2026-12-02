@@ -9,8 +9,9 @@
 // The rule. Paint the ground still (S) and risen (R). A pixel of R that differs from S must be a pixel of S from a little
 // lower down: R(x, y) = S(x + dx, y + d) for some dx of -1, 0 or 1 and some d from -1 to the wave's height plus two. A
 // lifted spectator passes (he is himself, a few pixels up); a wall, a roof, a cut end or a gap that was not there does not.
-// (The near terrace's front row stands behind the hoardings and rises behind them, so there the still ground without its
-// hoardings is allowed as well: a shoulder coming up over a hoarding is that man's shoulder.)
+// (Drawn the old way, ?pictures=m3, the near terrace's front row stands behind the hoardings and rises behind them, so there
+// the still ground without its hoardings is allowed as well: a shoulder coming up over a hoarding is that man's shoulder.
+// From the closeout of Stage A2 the hoardings stand behind that row and are drawn before it, and no such allowance is made.)
 // The pixels that fail are gathered into blobs, and a blob of more than a few pixels is reported with its place.
 //
 //   node tools/crowd-rise-audit.js <site dir> [--scales 24,16,12] [--out <dir for pictures of the worst places>] [--json out.json] [--limit 64]
@@ -46,7 +47,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (const P of SCALES){
     const res = await page.evaluate(({ P, keep }) => {
       const MD = window.Matchday, ISO = MD.iso, PR = ISO.projection, DIM = PR.DIM, T = 512, WAVE = ISO.stadium.WAVE;
-      const BIG = 1.5, D = Math.ceil(P*WAVE.amp*BIG) + 2, H = T + D + 2; const boardsTex = MD.isoAssets.pieceTexture(P, 'boards');
+      const BIG = 1.5, D = Math.ceil(P*WAVE.amp*BIG) + 2, H = T + D + 2; const boardsTex = MD.isoAssets.pieceTexture(P, 'boards'); const nearTex = MD.isoAssets.pieceTexture(P, 'near');
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const X of [-34, DIM.L + 34]) for (const Y of [-34, DIM.W + 30]) for (const Z of [0, 32]){ const p = PR.project(X, Y, Z, { P, ox: 0, oy: 0 }); x0 = Math.min(x0, p.sx); x1 = Math.max(x1, p.sx); y0 = Math.min(y0, p.sy); y1 = Math.max(y1, p.sy); }
       const still = document.createElement('canvas'); still.width = T + 2; still.height = H; const sg = still.getContext('2d', { willReadFrequently: true }); sg.imageSmoothingEnabled = false;
       const risen = document.createElement('canvas'); risen.width = T + 2; risen.height = H; const rg = risen.getContext('2d', { willReadFrequently: true }); rg.imageSmoothingEnabled = false;
@@ -60,8 +61,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         for (const jump of [false, true]){
         // the still ground, and the still ground without its hoardings (the layer that draws the hoardings' texture undone)
         sg.setTransform(1, 0, 0, 1, 0, 0); sg.fillStyle = '#2B3036'; sg.fillRect(0, 0, W2, H); let crowd = false, S2 = null;
-        { const real = sg.drawImage.bind(sg); let drewBoards = false; sg.drawImage = (img, ...a) => { if (boardsTex && img === boardsTex.image) drewBoards = true; return real(img, ...a); };
-          for (const step of ISO.stadium.groundSteps(sg, cam, 12345, jump, clip, { colours: ['#C8102E', '#1D5BA4'] })){ const before = sg.getImageData(0, 0, W2, H); drewBoards = false; crowd = step() || crowd; if (drewBoards) S2 = new Uint32Array(before.data.buffer); }
+        { const real = sg.drawImage.bind(sg); let drewBoards = false, nearDrawn = false, nearNow = false; sg.drawImage = (img, ...a) => { if (boardsTex && img === boardsTex.image) drewBoards = true; if (nearTex && img === nearTex.image) nearNow = true; return real(img, ...a); };
+          for (const step of ISO.stadium.groundSteps(sg, cam, 12345, jump, clip, { colours: ['#C8102E', '#1D5BA4'] })){ const before = sg.getImageData(0, 0, W2, H); drewBoards = false; crowd = step() || crowd; if (drewBoards && nearDrawn) S2 = new Uint32Array(before.data.buffer); nearDrawn = nearDrawn || nearNow; }
           delete sg.drawImage; }
         if (!crowd) break; if (!counted){ counted = true; }
         const S = new Uint32Array(sg.getImageData(0, 0, W2, H).data.buffer);

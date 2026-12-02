@@ -129,7 +129,7 @@
   }
   // Painted in the ground's own order from back to front, so each rising crowd covers what stands behind it and is
   // covered by what stands in front: fan A, the main stand, the X=0 end, fan B, the X=105 end, fan D, the near terrace
-  // and its hoardings, fan C. A fan of the other support that stands in front of a rising stand's end (C before the near
+  // (its hoardings stand behind it), fan C. A fan of the other support that stands in front of a rising stand's end (C before the near
   // terrace, D before... nothing: it is behind it) is painted again, still, so the stand's lifted bands do not show over it.
   function drawCrowdReaction(ctx, cam, side, age, intensity, clip){
     const amp = cam.P*WAVE.amp*(intensity||1)*Math.min(1, age/WAVE.rise)*Math.max(0, 1 - age/WAVE.span);
@@ -155,8 +155,10 @@
     cover('B', box => still('right', -m - 1, W + m - 2, along => [L + sm, along, 0], box));
     if (stands.indexOf('right') >= 0) drew = paintedRun(ctx, cam, 'right', -m - 1, W + m - 2, along => [L + sm, along, 0], clip, bounce) || drew;
     fan('D', -1);
-    cover('D', box => { still('near', -m + 2, L + m - 2, along => [along, W + sm, 0], box); still('boards', -m, L + m, along => [along, W + m, 0], box); });
-    if (stands.indexOf('near') >= 0 && paintedRun(ctx, cam, 'near', -m + 2, L + m - 2, along => [along, W + sm, 0], clip, bounce)){ drew = true; paintedRun(ctx, cam, 'boards', -m, L + m, along => [along, W + m, 0], clip); }   // the hoardings stand in front of it
+    // the hoardings now stand behind the near terrace's first row, which rises in front of them; drawn the old way
+    // (cropEnds(false)) they stand in front of it and are painted again over the risen row
+    cover('D', box => { still('near', -m + 2, L + m - 2, along => [along, W + sm, 0], box); if (!cropEnds) still('boards', -m, L + m, along => [along, boardsY(), 0], box); });
+    if (stands.indexOf('near') >= 0 && paintedRun(ctx, cam, 'near', -m + 2, L + m - 2, along => [along, W + sm, 0], clip, bounce)){ drew = true; if (!cropEnds) paintedRun(ctx, cam, 'boards', -m, L + m, along => [along, boardsY(), 0], clip); }
     if (isFan(cam, 'C')){ if (stands.length && fans.indexOf('C') < 0) placedPiece(ctx, cam, 'cornerC', clip); else fan('C', 4); }
     return drew;
   }
@@ -186,6 +188,11 @@
   // cropEnds(false) draws the generated crowd as it was before Milestone 4 Stage A2 (the last strip of a row running on past
   // the end of its stand): the ?pictures=m3 test aid uses it to show that nothing else on the ground has moved
   let cropEnds = true;
+  // The hoardings. Until the closeout of Stage A2 they stood at the edge of the run-off and were drawn over the near terrace's
+  // first row, whose people looked tucked under them. They now stand BOARDS_IN metres nearer the pitch and are drawn before
+  // the terrace, so its first row stands in front of them, as it does on the ground (seen from behind the crowd a board at
+  // the run-off's edge would be hidden by the first row's heads, hence the move). cropEnds(false) puts them back.
+  const BOARDS_IN = 1.2; const boardsY = () => DIM.W + DIM.runoff - (cropEnds? BOARDS_IN : 0);
   const SEAM_STRIPS = 1;     // how many generated crowd strips to leave out of each row at the end of the main stand that a corner fan stands against
   function terrace(ctx, cam, rnd, axis, from, to, rows, jump, clip, colours){
     const m = DIM.runoff + STAND.gap; let drewCrowd = false;
@@ -283,7 +290,7 @@
 
   function boards(ctx, cam){
     // advertising boards along the near touchline, plain colour blocks (no brands)
-    const y = DIM.W + DIM.runoff, h = 0.9, seg = 7.5;
+    const y = boardsY(), h = 0.9, seg = 7.5;
     for (let x=-DIM.runoff; x<DIM.L + DIM.runoff; x+=seg){
       const x1 = Math.min(x+seg, DIM.L + DIM.runoff);
       PITCH.poly(ctx, cam, [[x, y, h],[x1, y, h],[x1, y, 0],[x, y, 0]], BOARD[Math.floor((x + 100)/seg)%BOARD.length]);
@@ -434,8 +441,10 @@
     if (on('pitch')){ step(() => PITCH.drawGrass(ctx, cam)); step(() => PITCH.drawMarkings(ctx, cam)); }
     if (on('right')) step(() => { const crowd = terrace(ctx, cam, rnd, 'X+', -m - 1, W + m - 2, STAND.endRows, jump, clip, colours.slice(0, 1)); if (!only) paintedRun(ctx, cam, 'right', -m - 1, W + m - 2, along => [L + sm, along, 0], clip); return crowd; });   // nearer the viewer than the pitch, so after it
     if (on('corners')) step(() => fanStep(ctx, cam, 'near', clip, only));
+    const boardsStep = () => { boards(ctx, cam); if (!only) paintedRun(ctx, cam, 'boards', -m, L + m, along => [along, boardsY(), 0], clip); };
+    if (on('boards') && cropEnds) step(boardsStep);    // the hoardings, behind the near terrace's first row
     if (on('near')) step(() => { const crowd = terrace(ctx, cam, rnd, 'Y+', -m + 2, L + m - 2, STAND.nearRows, jump, clip, colours); if (!only) paintedRun(ctx, cam, 'near', -m + 2, L + m - 2, along => [along, W + sm, 0], clip); return crowd; });
-    if (on('boards')) step(() => { boards(ctx, cam); if (!only) paintedRun(ctx, cam, 'boards', -m, L + m, along => [along, W + m, 0], clip); });   // the hoardings stand in front of the near terrace's first row
+    if (on('boards') && !cropEnds) step(boardsStep);   // the old way: in front of it
     if (on('corners')) step(() => cornersStep(ctx, cam, rnd, true, jump, clip, colours, only));   // the near corners, in front of the stands' painted ends
     if (on('corners')) step(() => fanStep(ctx, cam, 'end', clip, only));
     return steps;
