@@ -510,7 +510,7 @@ While giving the new frames their stripes: the library's shirt-pattern layer los
 |---|---|
 | Floyo time by the finished runs' clocks | 23.2 min of the 60 min cap (the balance fell by 16.8 min). Round 3: none |
 | Partner Nodes | $0.3168 of the $10 cap. Round 3: none |
-| Paintings made | 92, in 10 runs; no re-rolls; one run stopped by John before it started, not charged |
+| Paintings made | 92, in 11 runs; no re-rolls; one run stopped by John before it started, not charged |
 | Cost of an accepted animation by the benchmark | The 12-frame stride and the 6-frame sprint start are 9 paintings of the 18 in one run of 198 s: about 1.7 min of FloTime for the two animations, one hairstyle. By Blender alone: none |
 | Licences | Qwen Image 2512 with its control adapter (the benchmark): as recorded in `ARTWORK-MANIFEST.md`. Blender alone: the project's own work. Unresolved and not recommended: Qwen Image 3 (closed), the MOSS depth adapter |
 | Kept | The figure, every pose as joints (`joints-r.json`, `poses-r.js`), the frame lists, the reference renders of both rounds (`tools/visual-rnd/archives/`), the research sheets of this round (same folder), every run record |
