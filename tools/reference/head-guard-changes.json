@@ -1,0 +1,3979 @@
+{
+"what": "The head guard on the painted players (Milestone 4, Stage R, correction 2, approved by John on 3 December 2026): exactly what changed. Made by tools/visual-rnd/stage-r/guard_library_r.py; the six sheets as they were are in tools/visual-rnd/archives/overrides-before-head-guard-2026-12-03.zip.",
+"by size": {
+"24": {
+"hair 0": {
+"painted": 464,
+"turned away": 148,
+"a face painted": 24,
+"corrected": 24,
+"pixels changed": 646,
+"changed beside skin that stays": 24,
+"the back of a head already, left alone": 124
+},
+"hair 1": {
+"painted": 464,
+"turned away": 148,
+"a face painted": 41,
+"corrected": 41,
+"pixels changed": 1073,
+"changed beside skin that stays": 41,
+"the back of a head already, left alone": 107
+},
+"hair 2": {
+"painted": 464,
+"turned away": 148,
+"a face painted": 31,
+"corrected": 31,
+"pixels changed": 837,
+"changed beside skin that stays": 19,
+"the back of a head already, left alone": 117
+},
+"keeper": {
+"painted": 464,
+"turned away": 154,
+"the back of a head already, left alone": 132,
+"a face painted": 22,
+"corrected": 22,
+"pixels changed": 590,
+"changed beside skin that stays": 22
+},
+"all": {
+"painted": 1856,
+"turned away": 598,
+"a face painted": 118,
+"corrected": 118,
+"pixels changed": 3146,
+"changed beside skin that stays": 106,
+"the back of a head already, left alone": 480
+}
+},
+"16": {
+"hair 0": {
+"painted": 464,
+"turned away": 148,
+"a face painted": 24,
+"corrected": 24,
+"pixels changed": 274,
+"changed beside skin that stays": 23,
+"the back of a head already, left alone": 124
+},
+"hair 1": {
+"painted": 464,
+"turned away": 148,
+"a face painted": 41,
+"corrected": 38,
+"pixels changed": 406,
+"changed beside skin that stays": 40,
+"the back of a head already, left alone": 107,
+"a pixel or two tidied": 2,
+"a face painted, not reached at this size": 1
+},
+"hair 2": {
+"painted": 464,
+"turned away": 148,
+"a face painted": 31,
+"corrected": 31,
+"pixels changed": 371,
+"changed beside skin that stays": 21,
+"the back of a head already, left alone": 117
+},
+"keeper": {
+"painted": 464,
+"turned away": 154,
+"the back of a head already, left alone": 132,
+"a face painted": 22,
+"corrected": 22,
+"pixels changed": 251,
+"changed beside skin that stays": 22
+},
+"all": {
+"painted": 1856,
+"turned away": 598,
+"a face painted": 118,
+"corrected": 115,
+"pixels changed": 1302,
+"changed beside skin that stays": 106,
+"the back of a head already, left alone": 480,
+"a pixel or two tidied": 2,
+"a face painted, not reached at this size": 1
+}
+},
+"12": {
+"hair 0": {
+"painted": 464,
+"turned away": 148,
+"a face painted": 24,
+"corrected": 19,
+"pixels changed": 82,
+"changed beside skin that stays": 22,
+"the back of a head already, left alone": 124,
+"a pixel or two tidied": 4,
+"a face painted, not reached at this size": 1
+},
+"hair 1": {
+"painted": 464,
+"turned away": 148,
+"a face painted": 41,
+"corrected": 28,
+"pixels changed": 156,
+"changed beside skin that stays": 35,
+"the back of a head already, left alone": 107,
+"a face painted, nothing found to change at this size": 5,
+"a pixel or two tidied": 7,
+"a face painted, not reached at this size": 1
+},
+"hair 2": {
+"painted": 464,
+"turned away": 148,
+"a face painted": 31,
+"corrected": 30,
+"pixels changed": 176,
+"changed beside skin that stays": 23,
+"the back of a head already, left alone": 117,
+"a face painted, not reached at this size": 1
+},
+"keeper": {
+"painted": 464,
+"turned away": 154,
+"the back of a head already, left alone": 132,
+"a face painted": 22,
+"corrected": 16,
+"pixels changed": 87,
+"changed beside skin that stays": 21,
+"a pixel or two tidied": 5,
+"a face painted, not reached at this size": 1
+},
+"all": {
+"painted": 1856,
+"turned away": 598,
+"a face painted": 118,
+"corrected": 93,
+"pixels changed": 501,
+"changed beside skin that stays": 101,
+"the back of a head already, left alone": 480,
+"a pixel or two tidied": 16,
+"a face painted, not reached at this size": 4,
+"a face painted, nothing found to change at this size": 5
+}
+}
+},
+"cells changed: [size, hairstyle or keeper, pose, frame, heading, pixels changed, eye pixels painted in the head, pixels of the change that touch skin that stays]": [
+[
+24,
+"hair 0",
+"idle",
+0,
+"NW",
+22,
+0,
+6
+],
+[
+24,
+"hair 1",
+"idle",
+0,
+"NW",
+50,
+4,
+1
+],
+[
+24,
+"hair 1",
+"idle",
+0,
+"NE",
+36,
+0,
+7
+],
+[
+24,
+"hair 2",
+"idle",
+0,
+"NW",
+27,
+0,
+2
+],
+[
+24,
+"hair 0",
+"walk",
+0,
+"NW",
+24,
+0,
+6
+],
+[
+24,
+"hair 1",
+"walk",
+0,
+"NW",
+50,
+3,
+6
+],
+[
+24,
+"hair 2",
+"walk",
+0,
+"NW",
+25,
+0,
+0
+],
+[
+24,
+"hair 0",
+"walk",
+1,
+"NW",
+26,
+0,
+1
+],
+[
+24,
+"hair 0",
+"walk",
+1,
+"NE",
+23,
+0,
+6
+],
+[
+24,
+"hair 1",
+"walk",
+1,
+"NW",
+43,
+1,
+1
+],
+[
+24,
+"hair 1",
+"walk",
+1,
+"NE",
+29,
+2,
+7
+],
+[
+24,
+"hair 2",
+"walk",
+1,
+"NW",
+18,
+0,
+2
+],
+[
+24,
+"hair 0",
+"walk",
+3,
+"NW",
+28,
+1,
+3
+],
+[
+24,
+"hair 0",
+"walk",
+3,
+"NE",
+27,
+0,
+6
+],
+[
+24,
+"hair 1",
+"walk",
+3,
+"NW",
+28,
+2,
+1
+],
+[
+24,
+"hair 1",
+"walk",
+3,
+"N",
+13,
+2,
+8
+],
+[
+24,
+"hair 1",
+"walk",
+3,
+"NE",
+33,
+3,
+1
+],
+[
+24,
+"hair 2",
+"walk",
+3,
+"NW",
+27,
+0,
+3
+],
+[
+24,
+"hair 2",
+"walk",
+3,
+"NE",
+24,
+0,
+2
+],
+[
+24,
+"hair 0",
+"run",
+1,
+"NW",
+22,
+0,
+4
+],
+[
+24,
+"hair 0",
+"run",
+1,
+"N",
+23,
+0,
+4
+],
+[
+24,
+"hair 0",
+"run",
+1,
+"NE",
+22,
+0,
+3
+],
+[
+24,
+"hair 1",
+"run",
+1,
+"NW",
+22,
+0,
+4
+],
+[
+24,
+"hair 1",
+"run",
+1,
+"N",
+13,
+2,
+8
+],
+[
+24,
+"hair 1",
+"run",
+1,
+"NE",
+18,
+2,
+8
+],
+[
+24,
+"hair 2",
+"run",
+1,
+"NW",
+27,
+0,
+2
+],
+[
+24,
+"hair 2",
+"run",
+1,
+"N",
+31,
+0,
+1
+],
+[
+24,
+"hair 2",
+"run",
+1,
+"NE",
+25,
+0,
+1
+],
+[
+24,
+"hair 0",
+"run",
+2,
+"NW",
+22,
+0,
+6
+],
+[
+24,
+"hair 1",
+"run",
+2,
+"NW",
+17,
+0,
+7
+],
+[
+24,
+"hair 2",
+"run",
+2,
+"NW",
+26,
+0,
+0
+],
+[
+24,
+"hair 2",
+"run",
+2,
+"N",
+33,
+0,
+1
+],
+[
+24,
+"hair 0",
+"run",
+4,
+"NW",
+31,
+0,
+4
+],
+[
+24,
+"hair 1",
+"run",
+4,
+"NW",
+17,
+4,
+8
+],
+[
+24,
+"hair 2",
+"run",
+4,
+"NW",
+29,
+0,
+1
+],
+[
+24,
+"hair 0",
+"run",
+5,
+"NW",
+20,
+0,
+3
+],
+[
+24,
+"hair 0",
+"run",
+5,
+"N",
+21,
+1,
+7
+],
+[
+24,
+"hair 0",
+"run",
+5,
+"NE",
+23,
+0,
+4
+],
+[
+24,
+"hair 1",
+"run",
+5,
+"NW",
+28,
+2,
+3
+],
+[
+24,
+"hair 1",
+"run",
+5,
+"N",
+15,
+4,
+7
+],
+[
+24,
+"hair 1",
+"run",
+5,
+"NE",
+16,
+0,
+8
+],
+[
+24,
+"hair 2",
+"run",
+5,
+"NW",
+13,
+0,
+0
+],
+[
+24,
+"hair 2",
+"run",
+5,
+"N",
+17,
+0,
+0
+],
+[
+24,
+"hair 2",
+"run",
+5,
+"NE",
+17,
+0,
+0
+],
+[
+24,
+"hair 1",
+"kick",
+0,
+"NE",
+28,
+6,
+7
+],
+[
+24,
+"hair 0",
+"kick",
+1,
+"N",
+27,
+0,
+1
+],
+[
+24,
+"hair 1",
+"kick",
+1,
+"N",
+25,
+1,
+9
+],
+[
+24,
+"hair 2",
+"kick",
+1,
+"N",
+27,
+0,
+0
+],
+[
+24,
+"hair 1",
+"kick",
+2,
+"N",
+26,
+3,
+8
+],
+[
+24,
+"hair 2",
+"kick",
+2,
+"N",
+26,
+0,
+0
+],
+[
+24,
+"hair 1",
+"kick",
+3,
+"NW",
+16,
+5,
+10
+],
+[
+24,
+"hair 0",
+"shoot",
+1,
+"N",
+16,
+0,
+6
+],
+[
+24,
+"hair 1",
+"shoot",
+1,
+"N",
+23,
+2,
+9
+],
+[
+24,
+"hair 2",
+"shoot",
+1,
+"N",
+27,
+0,
+0
+],
+[
+24,
+"hair 1",
+"shoot",
+2,
+"N",
+25,
+2,
+12
+],
+[
+24,
+"hair 2",
+"shoot",
+2,
+"N",
+24,
+0,
+0
+],
+[
+24,
+"hair 1",
+"shoot",
+3,
+"NW",
+19,
+8,
+7
+],
+[
+24,
+"hair 2",
+"shoot",
+3,
+"NW",
+22,
+0,
+7
+],
+[
+24,
+"hair 2",
+"receive",
+0,
+"NW",
+18,
+0,
+3
+],
+[
+24,
+"hair 1",
+"receive",
+1,
+"NW",
+14,
+1,
+7
+],
+[
+24,
+"hair 1",
+"receive",
+1,
+"N",
+22,
+5,
+6
+],
+[
+24,
+"hair 2",
+"receive",
+1,
+"N",
+28,
+0,
+0
+],
+[
+24,
+"hair 1",
+"slide",
+1,
+"NW",
+11,
+3,
+14
+],
+[
+24,
+"hair 1",
+"slide",
+1,
+"NE",
+12,
+0,
+5
+],
+[
+24,
+"hair 1",
+"celebrate",
+1,
+"NW",
+28,
+5,
+22
+],
+[
+24,
+"hair 1",
+"celebrate",
+1,
+"N",
+38,
+4,
+10
+],
+[
+24,
+"hair 2",
+"celebrate",
+1,
+"NW",
+26,
+1,
+14
+],
+[
+24,
+"hair 1",
+"booked",
+0,
+"NW",
+26,
+5,
+17
+],
+[
+24,
+"hair 0",
+"whistle",
+0,
+"NW",
+59,
+2,
+9
+],
+[
+24,
+"hair 0",
+"whistle",
+0,
+"N",
+62,
+4,
+13
+],
+[
+24,
+"hair 1",
+"whistle",
+0,
+"NW",
+79,
+10,
+14
+],
+[
+24,
+"hair 1",
+"whistle",
+0,
+"N",
+78,
+9,
+16
+],
+[
+24,
+"hair 2",
+"whistle",
+0,
+"NW",
+39,
+0,
+9
+],
+[
+24,
+"hair 2",
+"whistle",
+0,
+"N",
+41,
+2,
+12
+],
+[
+24,
+"hair 1",
+"point",
+0,
+"NW",
+29,
+4,
+16
+],
+[
+24,
+"hair 0",
+"volley",
+0,
+"NW",
+26,
+0,
+5
+],
+[
+24,
+"hair 0",
+"volley",
+0,
+"N",
+25,
+0,
+1
+],
+[
+24,
+"hair 0",
+"volley",
+0,
+"NE",
+30,
+1,
+16
+],
+[
+24,
+"hair 1",
+"volley",
+0,
+"NW",
+25,
+0,
+8
+],
+[
+24,
+"hair 1",
+"volley",
+0,
+"N",
+21,
+1,
+8
+],
+[
+24,
+"hair 1",
+"volley",
+0,
+"NE",
+22,
+0,
+11
+],
+[
+24,
+"hair 2",
+"volley",
+0,
+"NW",
+29,
+0,
+0
+],
+[
+24,
+"hair 2",
+"volley",
+0,
+"N",
+27,
+0,
+0
+],
+[
+24,
+"hair 2",
+"volley",
+0,
+"NE",
+37,
+0,
+10
+],
+[
+24,
+"hair 1",
+"volley",
+2,
+"NW",
+13,
+2,
+22
+],
+[
+24,
+"hair 1",
+"volley",
+2,
+"N",
+13,
+2,
+11
+],
+[
+24,
+"hair 1",
+"volley",
+2,
+"NE",
+11,
+2,
+16
+],
+[
+24,
+"hair 0",
+"runcheer",
+0,
+"NW",
+21,
+1,
+5
+],
+[
+24,
+"hair 2",
+"runcheer",
+0,
+"NW",
+28,
+0,
+8
+],
+[
+24,
+"hair 0",
+"runcheer",
+2,
+"NW",
+24,
+1,
+5
+],
+[
+24,
+"hair 1",
+"runcheer",
+2,
+"NW",
+21,
+0,
+2
+],
+[
+24,
+"hair 2",
+"runcheer",
+2,
+"NW",
+28,
+0,
+4
+],
+[
+24,
+"hair 0",
+"runcheer",
+3,
+"NW",
+22,
+0,
+4
+],
+[
+24,
+"hair 1",
+"runcheer",
+3,
+"NW",
+20,
+6,
+16
+],
+[
+24,
+"hair 2",
+"runcheer",
+3,
+"NW",
+28,
+0,
+1
+],
+[
+24,
+"hair 2",
+"appeal",
+0,
+"NW",
+43,
+0,
+11
+],
+[
+24,
+"keeper",
+"walk",
+1,
+"NW",
+20,
+0,
+6
+],
+[
+24,
+"keeper",
+"walk",
+3,
+"NW",
+16,
+0,
+4
+],
+[
+24,
+"keeper",
+"run",
+1,
+"NW",
+19,
+0,
+5
+],
+[
+24,
+"keeper",
+"run",
+1,
+"N",
+25,
+0,
+7
+],
+[
+24,
+"keeper",
+"run",
+1,
+"NE",
+20,
+0,
+7
+],
+[
+24,
+"keeper",
+"run",
+2,
+"NW",
+20,
+0,
+6
+],
+[
+24,
+"keeper",
+"run",
+4,
+"NW",
+24,
+0,
+9
+],
+[
+24,
+"keeper",
+"run",
+5,
+"NW",
+21,
+0,
+3
+],
+[
+24,
+"keeper",
+"run",
+5,
+"N",
+20,
+1,
+4
+],
+[
+24,
+"keeper",
+"run",
+5,
+"NE",
+21,
+1,
+4
+],
+[
+24,
+"keeper",
+"celebrate",
+1,
+"NW",
+22,
+0,
+10
+],
+[
+24,
+"keeper",
+"celebrate",
+1,
+"N",
+36,
+0,
+9
+],
+[
+24,
+"keeper",
+"booked",
+0,
+"NW",
+13,
+0,
+8
+],
+[
+24,
+"keeper",
+"whistle",
+0,
+"NW",
+68,
+0,
+17
+],
+[
+24,
+"keeper",
+"whistle",
+0,
+"N",
+66,
+0,
+18
+],
+[
+24,
+"keeper",
+"volley",
+0,
+"NW",
+27,
+0,
+5
+],
+[
+24,
+"keeper",
+"volley",
+0,
+"N",
+31,
+0,
+7
+],
+[
+24,
+"keeper",
+"volley",
+0,
+"NE",
+30,
+3,
+9
+],
+[
+24,
+"keeper",
+"parry",
+1,
+"NW",
+21,
+2,
+9
+],
+[
+24,
+"keeper",
+"runcheer",
+0,
+"NW",
+23,
+2,
+7
+],
+[
+24,
+"keeper",
+"runcheer",
+2,
+"NW",
+23,
+2,
+6
+],
+[
+24,
+"keeper",
+"runcheer",
+3,
+"NW",
+24,
+2,
+7
+],
+[
+16,
+"hair 0",
+"idle",
+0,
+"NW",
+10,
+0,
+6
+],
+[
+16,
+"hair 1",
+"idle",
+0,
+"NW",
+14,
+1,
+5
+],
+[
+16,
+"hair 1",
+"idle",
+0,
+"NE",
+19,
+1,
+8
+],
+[
+16,
+"hair 2",
+"idle",
+0,
+"NW",
+12,
+0,
+1
+],
+[
+16,
+"hair 0",
+"walk",
+0,
+"NW",
+9,
+0,
+6
+],
+[
+16,
+"hair 1",
+"walk",
+0,
+"NW",
+15,
+0,
+5
+],
+[
+16,
+"hair 2",
+"walk",
+0,
+"NW",
+10,
+0,
+1
+],
+[
+16,
+"hair 0",
+"walk",
+1,
+"NW",
+12,
+0,
+2
+],
+[
+16,
+"hair 0",
+"walk",
+1,
+"NE",
+9,
+0,
+5
+],
+[
+16,
+"hair 1",
+"walk",
+1,
+"NW",
+13,
+0,
+4
+],
+[
+16,
+"hair 1",
+"walk",
+1,
+"NE",
+9,
+0,
+5
+],
+[
+16,
+"hair 2",
+"walk",
+1,
+"NW",
+10,
+0,
+1
+],
+[
+16,
+"hair 0",
+"walk",
+3,
+"NW",
+12,
+0,
+2
+],
+[
+16,
+"hair 0",
+"walk",
+3,
+"NE",
+14,
+0,
+5
+],
+[
+16,
+"hair 1",
+"walk",
+3,
+"NW",
+7,
+2,
+6
+],
+[
+16,
+"hair 1",
+"walk",
+3,
+"N",
+2,
+1,
+2
+],
+[
+16,
+"hair 1",
+"walk",
+3,
+"NE",
+11,
+3,
+5
+],
+[
+16,
+"hair 2",
+"walk",
+3,
+"NW",
+12,
+0,
+2
+],
+[
+16,
+"hair 2",
+"walk",
+3,
+"NE",
+11,
+0,
+2
+],
+[
+16,
+"hair 0",
+"run",
+1,
+"NW",
+11,
+0,
+4
+],
+[
+16,
+"hair 0",
+"run",
+1,
+"N",
+11,
+0,
+2
+],
+[
+16,
+"hair 0",
+"run",
+1,
+"NE",
+10,
+0,
+4
+],
+[
+16,
+"hair 1",
+"run",
+1,
+"NW",
+7,
+0,
+4
+],
+[
+16,
+"hair 1",
+"run",
+1,
+"N",
+9,
+2,
+5
+],
+[
+16,
+"hair 1",
+"run",
+1,
+"NE",
+9,
+1,
+6
+],
+[
+16,
+"hair 2",
+"run",
+1,
+"NW",
+12,
+0,
+0
+],
+[
+16,
+"hair 2",
+"run",
+1,
+"N",
+12,
+0,
+0
+],
+[
+16,
+"hair 2",
+"run",
+1,
+"NE",
+12,
+0,
+2
+],
+[
+16,
+"hair 0",
+"run",
+2,
+"NW",
+10,
+0,
+1
+],
+[
+16,
+"hair 1",
+"run",
+2,
+"NW",
+7,
+0,
+5
+],
+[
+16,
+"hair 2",
+"run",
+2,
+"NW",
+9,
+0,
+0
+],
+[
+16,
+"hair 2",
+"run",
+2,
+"N",
+15,
+0,
+0
+],
+[
+16,
+"hair 0",
+"run",
+4,
+"NW",
+10,
+0,
+5
+],
+[
+16,
+"hair 1",
+"run",
+4,
+"NW",
+9,
+2,
+9
+],
+[
+16,
+"hair 2",
+"run",
+4,
+"NW",
+12,
+0,
+1
+],
+[
+16,
+"hair 0",
+"run",
+5,
+"NW",
+7,
+0,
+2
+],
+[
+16,
+"hair 0",
+"run",
+5,
+"N",
+8,
+0,
+4
+],
+[
+16,
+"hair 0",
+"run",
+5,
+"NE",
+10,
+0,
+4
+],
+[
+16,
+"hair 1",
+"run",
+5,
+"NW",
+10,
+1,
+7
+],
+[
+16,
+"hair 1",
+"run",
+5,
+"N",
+8,
+2,
+4
+],
+[
+16,
+"hair 1",
+"run",
+5,
+"NE",
+7,
+0,
+5
+],
+[
+16,
+"hair 2",
+"run",
+5,
+"NW",
+8,
+0,
+0
+],
+[
+16,
+"hair 2",
+"run",
+5,
+"N",
+8,
+0,
+0
+],
+[
+16,
+"hair 2",
+"run",
+5,
+"NE",
+9,
+0,
+1
+],
+[
+16,
+"hair 1",
+"kick",
+0,
+"NE",
+9,
+2,
+5
+],
+[
+16,
+"hair 0",
+"kick",
+1,
+"N",
+10,
+0,
+4
+],
+[
+16,
+"hair 1",
+"kick",
+1,
+"N",
+12,
+0,
+5
+],
+[
+16,
+"hair 2",
+"kick",
+1,
+"N",
+10,
+0,
+0
+],
+[
+16,
+"hair 1",
+"kick",
+2,
+"N",
+14,
+0,
+5
+],
+[
+16,
+"hair 2",
+"kick",
+2,
+"N",
+11,
+0,
+1
+],
+[
+16,
+"hair 1",
+"kick",
+3,
+"NW",
+4,
+2,
+3
+],
+[
+16,
+"hair 0",
+"shoot",
+1,
+"N",
+10,
+0,
+3
+],
+[
+16,
+"hair 1",
+"shoot",
+1,
+"N",
+11,
+0,
+5
+],
+[
+16,
+"hair 2",
+"shoot",
+1,
+"N",
+13,
+0,
+0
+],
+[
+16,
+"hair 1",
+"shoot",
+2,
+"N",
+11,
+1,
+7
+],
+[
+16,
+"hair 2",
+"shoot",
+2,
+"N",
+10,
+0,
+2
+],
+[
+16,
+"hair 1",
+"shoot",
+3,
+"NW",
+7,
+3,
+7
+],
+[
+16,
+"hair 2",
+"shoot",
+3,
+"NW",
+8,
+0,
+5
+],
+[
+16,
+"hair 2",
+"receive",
+0,
+"NW",
+9,
+0,
+4
+],
+[
+16,
+"hair 1",
+"receive",
+1,
+"NW",
+7,
+0,
+5
+],
+[
+16,
+"hair 1",
+"receive",
+1,
+"N",
+6,
+2,
+5
+],
+[
+16,
+"hair 2",
+"receive",
+1,
+"N",
+10,
+0,
+0
+],
+[
+16,
+"hair 1",
+"slide",
+1,
+"NW",
+4,
+0,
+1
+],
+[
+16,
+"hair 1",
+"slide",
+1,
+"NE",
+5,
+0,
+2
+],
+[
+16,
+"hair 1",
+"celebrate",
+1,
+"NW",
+12,
+1,
+11
+],
+[
+16,
+"hair 1",
+"celebrate",
+1,
+"N",
+16,
+0,
+6
+],
+[
+16,
+"hair 2",
+"celebrate",
+1,
+"NW",
+15,
+0,
+8
+],
+[
+16,
+"hair 1",
+"booked",
+0,
+"NW",
+9,
+1,
+6
+],
+[
+16,
+"hair 0",
+"whistle",
+0,
+"NW",
+24,
+1,
+9
+],
+[
+16,
+"hair 0",
+"whistle",
+0,
+"N",
+26,
+0,
+7
+],
+[
+16,
+"hair 1",
+"whistle",
+0,
+"NW",
+29,
+3,
+10
+],
+[
+16,
+"hair 1",
+"whistle",
+0,
+"N",
+31,
+5,
+16
+],
+[
+16,
+"hair 2",
+"whistle",
+0,
+"NW",
+16,
+0,
+8
+],
+[
+16,
+"hair 2",
+"whistle",
+0,
+"N",
+15,
+0,
+7
+],
+[
+16,
+"hair 1",
+"point",
+0,
+"NW",
+11,
+1,
+10
+],
+[
+16,
+"hair 0",
+"volley",
+0,
+"NW",
+10,
+0,
+2
+],
+[
+16,
+"hair 0",
+"volley",
+0,
+"N",
+10,
+0,
+0
+],
+[
+16,
+"hair 0",
+"volley",
+0,
+"NE",
+12,
+0,
+8
+],
+[
+16,
+"hair 1",
+"volley",
+0,
+"NW",
+9,
+0,
+5
+],
+[
+16,
+"hair 1",
+"volley",
+0,
+"N",
+6,
+0,
+5
+],
+[
+16,
+"hair 1",
+"volley",
+0,
+"NE",
+10,
+0,
+6
+],
+[
+16,
+"hair 2",
+"volley",
+0,
+"NW",
+14,
+0,
+1
+],
+[
+16,
+"hair 2",
+"volley",
+0,
+"N",
+14,
+0,
+0
+],
+[
+16,
+"hair 2",
+"volley",
+0,
+"NE",
+17,
+0,
+6
+],
+[
+16,
+"hair 1",
+"volley",
+2,
+"NW",
+2,
+0,
+5
+],
+[
+16,
+"hair 1",
+"volley",
+2,
+"N",
+8,
+2,
+8
+],
+[
+16,
+"hair 0",
+"runcheer",
+0,
+"NW",
+7,
+0,
+3
+],
+[
+16,
+"hair 2",
+"runcheer",
+0,
+"NW",
+11,
+0,
+3
+],
+[
+16,
+"hair 0",
+"runcheer",
+2,
+"NW",
+11,
+1,
+5
+],
+[
+16,
+"hair 1",
+"runcheer",
+2,
+"NW",
+9,
+1,
+8
+],
+[
+16,
+"hair 2",
+"runcheer",
+2,
+"NW",
+15,
+0,
+3
+],
+[
+16,
+"hair 0",
+"runcheer",
+3,
+"NW",
+11,
+0,
+4
+],
+[
+16,
+"hair 1",
+"runcheer",
+3,
+"NW",
+8,
+2,
+8
+],
+[
+16,
+"hair 2",
+"runcheer",
+3,
+"NW",
+12,
+0,
+3
+],
+[
+16,
+"hair 2",
+"appeal",
+0,
+"NW",
+19,
+0,
+7
+],
+[
+16,
+"keeper",
+"walk",
+1,
+"NW",
+7,
+0,
+6
+],
+[
+16,
+"keeper",
+"walk",
+3,
+"NW",
+9,
+0,
+2
+],
+[
+16,
+"keeper",
+"run",
+1,
+"NW",
+11,
+0,
+4
+],
+[
+16,
+"keeper",
+"run",
+1,
+"N",
+9,
+0,
+4
+],
+[
+16,
+"keeper",
+"run",
+1,
+"NE",
+10,
+0,
+4
+],
+[
+16,
+"keeper",
+"run",
+2,
+"NW",
+9,
+0,
+4
+],
+[
+16,
+"keeper",
+"run",
+4,
+"NW",
+9,
+0,
+4
+],
+[
+16,
+"keeper",
+"run",
+5,
+"NW",
+7,
+0,
+3
+],
+[
+16,
+"keeper",
+"run",
+5,
+"N",
+10,
+0,
+5
+],
+[
+16,
+"keeper",
+"run",
+5,
+"NE",
+10,
+0,
+4
+],
+[
+16,
+"keeper",
+"celebrate",
+1,
+"NW",
+8,
+0,
+8
+],
+[
+16,
+"keeper",
+"celebrate",
+1,
+"N",
+17,
+0,
+7
+],
+[
+16,
+"keeper",
+"booked",
+0,
+"NW",
+7,
+0,
+6
+],
+[
+16,
+"keeper",
+"whistle",
+0,
+"NW",
+27,
+0,
+11
+],
+[
+16,
+"keeper",
+"whistle",
+0,
+"N",
+28,
+0,
+11
+],
+[
+16,
+"keeper",
+"volley",
+0,
+"NW",
+12,
+0,
+2
+],
+[
+16,
+"keeper",
+"volley",
+0,
+"N",
+15,
+0,
+2
+],
+[
+16,
+"keeper",
+"volley",
+0,
+"NE",
+12,
+0,
+2
+],
+[
+16,
+"keeper",
+"parry",
+1,
+"NW",
+6,
+0,
+2
+],
+[
+16,
+"keeper",
+"runcheer",
+0,
+"NW",
+9,
+0,
+4
+],
+[
+16,
+"keeper",
+"runcheer",
+2,
+"NW",
+8,
+1,
+4
+],
+[
+16,
+"keeper",
+"runcheer",
+3,
+"NW",
+11,
+0,
+6
+],
+[
+12,
+"hair 0",
+"idle",
+0,
+"NW",
+2,
+0,
+5
+],
+[
+12,
+"hair 1",
+"idle",
+0,
+"NW",
+9,
+0,
+4
+],
+[
+12,
+"hair 1",
+"idle",
+0,
+"NE",
+7,
+0,
+3
+],
+[
+12,
+"hair 2",
+"idle",
+0,
+"NW",
+4,
+0,
+2
+],
+[
+12,
+"hair 0",
+"walk",
+0,
+"NW",
+3,
+0,
+6
+],
+[
+12,
+"hair 1",
+"walk",
+0,
+"NW",
+10,
+0,
+4
+],
+[
+12,
+"hair 2",
+"walk",
+0,
+"NW",
+4,
+0,
+3
+],
+[
+12,
+"hair 0",
+"walk",
+1,
+"NW",
+2,
+0,
+3
+],
+[
+12,
+"hair 0",
+"walk",
+1,
+"NE",
+2,
+0,
+5
+],
+[
+12,
+"hair 1",
+"walk",
+1,
+"NW",
+6,
+0,
+4
+],
+[
+12,
+"hair 1",
+"walk",
+1,
+"NE",
+6,
+0,
+3
+],
+[
+12,
+"hair 2",
+"walk",
+1,
+"NW",
+4,
+0,
+2
+],
+[
+12,
+"hair 0",
+"walk",
+3,
+"NW",
+4,
+0,
+6
+],
+[
+12,
+"hair 0",
+"walk",
+3,
+"NE",
+5,
+0,
+5
+],
+[
+12,
+"hair 1",
+"walk",
+3,
+"NW",
+3,
+0,
+4
+],
+[
+12,
+"hair 1",
+"walk",
+3,
+"NE",
+3,
+0,
+3
+],
+[
+12,
+"hair 2",
+"walk",
+3,
+"NW",
+5,
+0,
+1
+],
+[
+12,
+"hair 2",
+"walk",
+3,
+"NE",
+6,
+0,
+3
+],
+[
+12,
+"hair 0",
+"run",
+1,
+"NW",
+3,
+0,
+3
+],
+[
+12,
+"hair 0",
+"run",
+1,
+"N",
+2,
+0,
+4
+],
+[
+12,
+"hair 0",
+"run",
+1,
+"NE",
+1,
+0,
+3
+],
+[
+12,
+"hair 1",
+"run",
+1,
+"NW",
+3,
+0,
+3
+],
+[
+12,
+"hair 1",
+"run",
+1,
+"N",
+3,
+0,
+4
+],
+[
+12,
+"hair 1",
+"run",
+1,
+"NE",
+5,
+1,
+4
+],
+[
+12,
+"hair 2",
+"run",
+1,
+"NW",
+6,
+0,
+0
+],
+[
+12,
+"hair 2",
+"run",
+1,
+"N",
+7,
+0,
+3
+],
+[
+12,
+"hair 2",
+"run",
+1,
+"NE",
+5,
+0,
+2
+],
+[
+12,
+"hair 0",
+"run",
+2,
+"NW",
+3,
+0,
+3
+],
+[
+12,
+"hair 1",
+"run",
+2,
+"NW",
+4,
+1,
+4
+],
+[
+12,
+"hair 2",
+"run",
+2,
+"NW",
+6,
+0,
+0
+],
+[
+12,
+"hair 2",
+"run",
+2,
+"N",
+7,
+0,
+3
+],
+[
+12,
+"hair 0",
+"run",
+4,
+"NW",
+2,
+0,
+4
+],
+[
+12,
+"hair 1",
+"run",
+4,
+"NW",
+3,
+1,
+4
+],
+[
+12,
+"hair 2",
+"run",
+4,
+"NW",
+5,
+0,
+4
+],
+[
+12,
+"hair 0",
+"run",
+5,
+"NW",
+1,
+0,
+2
+],
+[
+12,
+"hair 0",
+"run",
+5,
+"N",
+2,
+0,
+4
+],
+[
+12,
+"hair 0",
+"run",
+5,
+"NE",
+2,
+0,
+4
+],
+[
+12,
+"hair 1",
+"run",
+5,
+"NW",
+3,
+0,
+4
+],
+[
+12,
+"hair 1",
+"run",
+5,
+"N",
+4,
+1,
+4
+],
+[
+12,
+"hair 1",
+"run",
+5,
+"NE",
+4,
+0,
+4
+],
+[
+12,
+"hair 2",
+"run",
+5,
+"NW",
+3,
+0,
+0
+],
+[
+12,
+"hair 2",
+"run",
+5,
+"N",
+4,
+0,
+0
+],
+[
+12,
+"hair 2",
+"run",
+5,
+"NE",
+5,
+0,
+1
+],
+[
+12,
+"hair 1",
+"kick",
+0,
+"NE",
+4,
+0,
+5
+],
+[
+12,
+"hair 0",
+"kick",
+1,
+"N",
+1,
+0,
+3
+],
+[
+12,
+"hair 1",
+"kick",
+1,
+"N",
+4,
+1,
+5
+],
+[
+12,
+"hair 2",
+"kick",
+1,
+"N",
+6,
+0,
+0
+],
+[
+12,
+"hair 1",
+"kick",
+2,
+"N",
+6,
+0,
+4
+],
+[
+12,
+"hair 2",
+"kick",
+2,
+"N",
+5,
+0,
+2
+],
+[
+12,
+"hair 0",
+"shoot",
+1,
+"N",
+1,
+0,
+3
+],
+[
+12,
+"hair 1",
+"shoot",
+1,
+"N",
+3,
+0,
+2
+],
+[
+12,
+"hair 2",
+"shoot",
+1,
+"N",
+6,
+0,
+0
+],
+[
+12,
+"hair 1",
+"shoot",
+2,
+"N",
+6,
+0,
+4
+],
+[
+12,
+"hair 2",
+"shoot",
+2,
+"N",
+5,
+0,
+2
+],
+[
+12,
+"hair 2",
+"shoot",
+3,
+"NW",
+4,
+0,
+3
+],
+[
+12,
+"hair 2",
+"receive",
+0,
+"NW",
+3,
+0,
+5
+],
+[
+12,
+"hair 1",
+"receive",
+1,
+"NW",
+1,
+0,
+3
+],
+[
+12,
+"hair 1",
+"receive",
+1,
+"N",
+2,
+0,
+4
+],
+[
+12,
+"hair 2",
+"receive",
+1,
+"N",
+6,
+0,
+2
+],
+[
+12,
+"hair 1",
+"slide",
+1,
+"NW",
+1,
+0,
+1
+],
+[
+12,
+"hair 1",
+"slide",
+1,
+"NE",
+1,
+0,
+2
+],
+[
+12,
+"hair 1",
+"celebrate",
+1,
+"NW",
+10,
+0,
+7
+],
+[
+12,
+"hair 1",
+"celebrate",
+1,
+"N",
+11,
+1,
+6
+],
+[
+12,
+"hair 2",
+"celebrate",
+1,
+"NW",
+12,
+0,
+8
+],
+[
+12,
+"hair 1",
+"booked",
+0,
+"NW",
+7,
+0,
+7
+],
+[
+12,
+"hair 0",
+"whistle",
+0,
+"NW",
+14,
+0,
+9
+],
+[
+12,
+"hair 1",
+"whistle",
+0,
+"NW",
+14,
+1,
+7
+],
+[
+12,
+"hair 2",
+"whistle",
+0,
+"NW",
+10,
+0,
+7
+],
+[
+12,
+"hair 1",
+"point",
+0,
+"NW",
+3,
+0,
+6
+],
+[
+12,
+"hair 0",
+"volley",
+0,
+"NW",
+5,
+0,
+4
+],
+[
+12,
+"hair 0",
+"volley",
+0,
+"N",
+7,
+0,
+0
+],
+[
+12,
+"hair 0",
+"volley",
+0,
+"NE",
+6,
+0,
+8
+],
+[
+12,
+"hair 1",
+"volley",
+0,
+"NW",
+1,
+0,
+3
+],
+[
+12,
+"hair 1",
+"volley",
+0,
+"NE",
+1,
+0,
+3
+],
+[
+12,
+"hair 2",
+"volley",
+0,
+"NW",
+6,
+0,
+1
+],
+[
+12,
+"hair 2",
+"volley",
+0,
+"N",
+9,
+0,
+0
+],
+[
+12,
+"hair 2",
+"volley",
+0,
+"NE",
+9,
+0,
+5
+],
+[
+12,
+"hair 1",
+"volley",
+2,
+"NW",
+1,
+1,
+3
+],
+[
+12,
+"hair 1",
+"volley",
+2,
+"NE",
+1,
+0,
+3
+],
+[
+12,
+"hair 0",
+"runcheer",
+0,
+"NW",
+4,
+0,
+3
+],
+[
+12,
+"hair 2",
+"runcheer",
+0,
+"NW",
+6,
+0,
+2
+],
+[
+12,
+"hair 0",
+"runcheer",
+2,
+"NW",
+5,
+0,
+3
+],
+[
+12,
+"hair 1",
+"runcheer",
+2,
+"NW",
+3,
+1,
+6
+],
+[
+12,
+"hair 2",
+"runcheer",
+2,
+"NW",
+4,
+0,
+2
+],
+[
+12,
+"hair 0",
+"runcheer",
+3,
+"NW",
+5,
+0,
+3
+],
+[
+12,
+"hair 1",
+"runcheer",
+3,
+"NW",
+3,
+1,
+6
+],
+[
+12,
+"hair 2",
+"runcheer",
+3,
+"NW",
+5,
+0,
+2
+],
+[
+12,
+"hair 2",
+"appeal",
+0,
+"NW",
+9,
+0,
+7
+],
+[
+12,
+"keeper",
+"walk",
+1,
+"NW",
+3,
+0,
+6
+],
+[
+12,
+"keeper",
+"walk",
+3,
+"NW",
+1,
+0,
+5
+],
+[
+12,
+"keeper",
+"run",
+1,
+"NW",
+2,
+0,
+3
+],
+[
+12,
+"keeper",
+"run",
+1,
+"N",
+1,
+0,
+3
+],
+[
+12,
+"keeper",
+"run",
+1,
+"NE",
+1,
+0,
+3
+],
+[
+12,
+"keeper",
+"run",
+2,
+"NW",
+3,
+0,
+4
+],
+[
+12,
+"keeper",
+"run",
+4,
+"NW",
+2,
+0,
+4
+],
+[
+12,
+"keeper",
+"run",
+5,
+"NW",
+1,
+0,
+2
+],
+[
+12,
+"keeper",
+"run",
+5,
+"N",
+2,
+0,
+4
+],
+[
+12,
+"keeper",
+"run",
+5,
+"NE",
+1,
+0,
+3
+],
+[
+12,
+"keeper",
+"celebrate",
+1,
+"NW",
+9,
+0,
+6
+],
+[
+12,
+"keeper",
+"celebrate",
+1,
+"N",
+12,
+0,
+4
+],
+[
+12,
+"keeper",
+"booked",
+0,
+"NW",
+5,
+0,
+5
+],
+[
+12,
+"keeper",
+"whistle",
+0,
+"NW",
+11,
+0,
+8
+],
+[
+12,
+"keeper",
+"volley",
+0,
+"NW",
+5,
+0,
+3
+],
+[
+12,
+"keeper",
+"volley",
+0,
+"N",
+5,
+0,
+3
+],
+[
+12,
+"keeper",
+"volley",
+0,
+"NE",
+5,
+0,
+3
+],
+[
+12,
+"keeper",
+"parry",
+1,
+"NW",
+5,
+1,
+5
+],
+[
+12,
+"keeper",
+"runcheer",
+0,
+"NW",
+4,
+0,
+6
+],
+[
+12,
+"keeper",
+"runcheer",
+2,
+"NW",
+4,
+0,
+5
+],
+[
+12,
+"keeper",
+"runcheer",
+3,
+"NW",
+5,
+0,
+5
+]
+],
+"pixels changed in all": 4949,
+"player pictures": {
+"compared, one by one, before and after (tools/sprite-reference.js with SM91_FULL=1: 12 kits, 4 looks, every cell and heading, 3 sizes)": 61248,
+"differ": 3760,
+"that are not a picture of one of the cells above": 0,
+"of the cells above, seen to change": 344
+},
+"hair audit": {
+"hair drawn black, hair colour away from the head, patches inside the hair, heads off the common lightness level": "0, 0, 0, 0 before and after",
+"facing away, a face shown": {
+"before": 79,
+"after": 6,
+"still listed (pictures the guard did not touch: the painted head stands away from where the generated figure has it, so the guard does not see a face there)": [
+"12|player|card|0|1|NW",
+"12|player|parry|0|1|NW",
+"16|player|volley|2|1|NE",
+"24|keeper|parry|0|0|NW",
+"24|player|card|0|1|NW",
+"24|player|celebrate|1|0|NW"
+]
+},
+"taken off the list of known oddities": [
+[
+"12|player|celebrate|1|1|N",
+"facing away, a face shown"
+],
+[
+"12|player|kick|1|1|N",
+"facing away, a face shown"
+],
+[
+"12|player|runcheer|2|1|NW",
+"facing away, a face shown"
+],
+[
+"12|player|runcheer|3|1|NW",
+"facing away, a face shown"
+],
+[
+"12|player|run|2|1|NW",
+"facing away, a face shown"
+],
+[
+"12|player|run|5|1|N",
+"facing away, a face shown"
+],
+[
+"12|player|whistle|0|0|NW",
+"far less hair than the hairstyle has in this direction"
+],
+[
+"12|player|whistle|0|1|NW",
+"far less hair than the hairstyle has in this direction"
+],
+[
+"12|player|whistle|0|1|NW",
+"facing away, a face shown"
+],
+[
+"16|keeper|runcheer|2|0|NW",
+"facing away, a face shown"
+],
+[
+"16|player|booked|0|1|NW",
+"facing away, a face shown"
+],
+[
+"16|player|idle|0|1|NE",
+"facing away, a face shown"
+],
+[
+"16|player|idle|0|1|NW",
+"facing away, a face shown"
+],
+[
+"16|player|kick|0|1|NE",
+"facing away, a face shown"
+],
+[
+"16|player|kick|3|1|NW",
+"facing away, a face shown"
+],
+[
+"16|player|point|0|1|NW",
+"facing away, a face shown"
+],
+[
+"16|player|receive|1|1|N",
+"facing away, a face shown"
+],
+[
+"16|player|runcheer|2|0|NW",
+"facing away, a face shown"
+],
+[
+"16|player|runcheer|2|1|NW",
+"facing away, a face shown"
+],
+[
+"16|player|runcheer|3|1|NW",
+"facing away, a face shown"
+],
+[
+"16|player|run|1|1|N",
+"facing away, a face shown"
+],
+[
+"16|player|run|1|1|NE",
+"facing away, a face shown"
+],
+[
+"16|player|run|4|1|NW",
+"facing away, a face shown"
+],
+[
+"16|player|run|5|1|N",
+"facing away, a face shown"
+],
+[
+"16|player|run|5|1|NW",
+"facing away, a face shown"
+],
+[
+"16|player|shoot|2|1|N",
+"facing away, a face shown"
+],
+[
+"16|player|shoot|3|1|NW",
+"facing away, a face shown"
+],
+[
+"16|player|walk|3|1|N",
+"facing away, a face shown"
+],
+[
+"16|player|walk|3|1|NE",
+"facing away, a face shown"
+],
+[
+"16|player|walk|3|1|NW",
+"facing away, a face shown"
+],
+[
+"16|player|whistle|0|0|NW",
+"facing away, a face shown"
+],
+[
+"16|player|whistle|0|1|N",
+"far less hair than the hairstyle has in this direction"
+],
+[
+"16|player|whistle|0|1|N",
+"facing away, a face shown"
+],
+[
+"16|player|whistle|0|1|NW",
+"far less hair than the hairstyle has in this direction"
+],
+[
+"16|player|whistle|0|1|NW",
+"facing away, a face shown"
+],
+[
+"24|keeper|parry|1|0|NW",
+"facing away, a face shown"
+],
+[
+"24|keeper|runcheer|0|0|NW",
+"facing away, a face shown"
+],
+[
+"24|keeper|runcheer|2|0|NW",
+"facing away, a face shown"
+],
+[
+"24|keeper|runcheer|3|0|NW",
+"facing away, a face shown"
+],
+[
+"24|keeper|run|5|0|N",
+"facing away, a face shown"
+],
+[
+"24|keeper|run|5|0|NE",
+"facing away, a face shown"
+],
+[
+"24|keeper|volley|0|0|NE",
+"facing away, a face shown"
+],
+[
+"24|player|booked|0|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|celebrate|1|1|N",
+"facing away, a face shown"
+],
+[
+"24|player|celebrate|1|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|idle|0|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|kick|0|1|NE",
+"facing away, a face shown"
+],
+[
+"24|player|kick|1|1|N",
+"facing away, a face shown"
+],
+[
+"24|player|kick|2|1|N",
+"facing away, a face shown"
+],
+[
+"24|player|kick|3|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|point|0|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|receive|1|1|N",
+"facing away, a face shown"
+],
+[
+"24|player|receive|1|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|runcheer|0|0|NW",
+"facing away, a face shown"
+],
+[
+"24|player|runcheer|2|0|NW",
+"facing away, a face shown"
+],
+[
+"24|player|runcheer|3|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|run|1|1|N",
+"facing away, a face shown"
+],
+[
+"24|player|run|1|1|NE",
+"facing away, a face shown"
+],
+[
+"24|player|run|4|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|run|5|0|N",
+"facing away, a face shown"
+],
+[
+"24|player|run|5|1|N",
+"facing away, a face shown"
+],
+[
+"24|player|run|5|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|shoot|1|1|N",
+"facing away, a face shown"
+],
+[
+"24|player|shoot|2|1|N",
+"facing away, a face shown"
+],
+[
+"24|player|shoot|3|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|volley|0|1|N",
+"facing away, a face shown"
+],
+[
+"24|player|volley|2|1|NE",
+"facing away, a face shown"
+],
+[
+"24|player|walk|0|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|walk|1|1|NE",
+"facing away, a face shown"
+],
+[
+"24|player|walk|1|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|walk|3|0|NW",
+"facing away, a face shown"
+],
+[
+"24|player|walk|3|1|N",
+"facing away, a face shown"
+],
+[
+"24|player|walk|3|1|NE",
+"facing away, a face shown"
+],
+[
+"24|player|walk|3|1|NW",
+"facing away, a face shown"
+],
+[
+"24|player|whistle|0|0|NW",
+"facing away, a face shown"
+],
+[
+"24|player|whistle|0|1|N",
+"far less hair than the hairstyle has in this direction"
+],
+[
+"24|player|whistle|0|1|N",
+"facing away, a face shown"
+],
+[
+"24|player|whistle|0|1|NW",
+"far less hair than the hairstyle has in this direction"
+],
+[
+"24|player|whistle|0|1|NW",
+"facing away, a face shown"
+]
+],
+"put on it": [
+{
+"cell": "12|player|dive|0|2|NE",
+"kind": "far less hair than the hairstyle has in this direction",
+"hair pixels before": 21,
+"hair pixels after": 21,
+"middle of its group before": 38,
+"after": 40,
+"the 55 per cent line before": 20.9,
+"after ": 22.0,
+"touched by the guard": false
+},
+{
+"cell": "16|player|dive|1|0|N",
+"kind": "far less hair than the hairstyle has in this direction",
+"hair pixels before": 33,
+"hair pixels after": 33,
+"middle of its group before": 60,
+"after": 61,
+"the 55 per cent line before": 33.0,
+"after ": 33.6,
+"touched by the guard": false
+},
+{
+"cell": "24|player|dive|0|0|NE",
+"kind": "far less hair than the hairstyle has in this direction",
+"hair pixels before": 74,
+"hair pixels after": 74,
+"middle of its group before": 134,
+"after": 137,
+"the 55 per cent line before": 73.7,
+"after ": 75.4,
+"touched by the guard": false
+}
+]
+},
+"silhouettes": "identical: no pixel added or removed in any of the six sheets"
+}

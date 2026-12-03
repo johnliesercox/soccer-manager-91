@@ -702,3 +702,35 @@ Recorded as sent. His section headings are shown in bold, and the 6 long dashes 
 **The regression suite.** All 40 suites pass on this change. `test-presentation-only.js`, the safeguard that holds the engine and every art file to the Milestone 3 checkpoint, failed first, as it is meant to when art changes: its lists now name this correction (the nine pattern sheets, their nine manifests, and `iso-assets.js`, which was already on its list), and the engine is still byte for byte the Milestone 3 engine. One thing about the machine, for whoever runs the suites next: three of them draw with the node canvas library, and from version 0.1.100 of `@napi-rs/canvas` each small canvas keeps its drawing commands and those suites run out of memory; with 0.1.80 they pass as before. That is the test tool, not the game.
 
 **New frames.** The enhanced Blender figure of round 4 makes its own pattern layer (a pattern pass in `tools/visual-rnd/blender_figure.py --model d`) by the same three bits and the same band widths, measured on the trunk itself, so that stripes run down the body and hoops round it whichever way the body lies. Standing upright the two rules are the same. The first Blender figure's frames (options B and C of the preview) still borrow the library's layer, now the corrected one.
+
+## Round 4, correction 2: the head guard on the painted players (3 December 2026, approved by John that day)
+
+**What it does.** Where a painted player's head is turned away from the camera and the painting shows a face all the same, the face becomes the back of a head: painted skin and eyes lying where the generated figure has the hair on the back of its head become hair, shaded as that figure shades it and kept on the painting's own lightness. Nothing is added to or taken from any outline. The tool is `tools/visual-rnd/stage-r/guard_library_r.py`; round 3 describes its rule and its dry run.
+
+**The exceptions John asked to have looked into before it was applied.**
+
+1. *The one pixel at the smallest size* (walk 3, hairstyle 2, facing NW, size 12). The last pixel of a painted chin was left with the guard's new hair above it and the painting's own long hair on the other three sides, so the audit rightly called it a patch shut inside the hair. The guard looked for such patches only within the head's own reach, and the hair below it hangs past that. It now looks at all the hair in the picture for a patch that its own change has shut in, and fills it. That one pixel is the only difference this made (501 pixels change at size 12 where the dry run had 500); sizes 24 and 16 are as the dry run had them.
+2. *The three newly listed cells* (dive 0, hairstyle 0, NE at size 24; dive 1, hairstyle 0, N at size 16; dive 0, hairstyle 2, NE at size 12, each called "far less hair than the hairstyle has in this direction"). The guard does not touch these three pictures: they are pixel for pixel what they were. The audit calls a head short of hair when it has under 55% of the middle head of hair for its size, hairstyle and heading. These three had 74, 33 and 21 pixels of hair where the line stood at 73.7, 33.0 and 20.9: within a pixel of it. Four to six other pictures in each of their groups gained hair from the guard, the middle rose by 1 to 3 pixels (134 to 137, 60 to 61, 38 to 40), the line rose to 75.4, 33.6 and 22.0, and the three fell under it. They are a diving figure whose head is partly behind his shoulder: an oddity of the same kind as the 61 others still listed, newly counted, not newly made.
+3. *What still shows a face.* The audit's "facing away, a face shown" falls from 79 cells to 6. The 6 are pictures the guard does not touch (card, hairstyle 1, NW at sizes 24 and 12; celebrate 1, NW; the goalkeeper's parry 0, NW; parry 0, hairstyle 1, NW at size 12; volley 2, hairstyle 1, NE at size 16): the painted head stands away from where the generated figure has its head, so the guard's test does not find a face there. They stay on the list, as before. John did not expect every old defect to go; none is new.
+
+**What changed, exactly.** `tools/reference/head-guard-changes.json` is the record, cell by cell.
+
+| | Size 24 | Size 16 | Size 12 |
+|---|---|---|---|
+| Painted pictures | 1,856 | 1,856 | 1,856 |
+| Head turned away | 598 | 598 | 598 |
+| Already the back of a head, left alone | 480 | 480 | 480 |
+| Show a face (decided once, at size 24) | 118 | 118 | 118 |
+| Corrected | 118 | 115 | 93 |
+| A pixel or two tidied | 0 | 2 | 16 |
+| Nothing reached or found at that size | 0 | 1 | 9 |
+| Pixels changed | 3,146 | 1,302 | 501 |
+
+* 4,949 pixels in 344 cells of the six painted sheets; every silhouette identical.
+* Every player picture was compared before and after, one by one (`tools/sprite-reference.js` in its full form: 12 kits, 4 looks, every cell and heading, 3 sizes, 61,248 pictures). 3,760 differ. Every one of them is a picture of one of the 344 cells, and all 344 are among them. Nothing else moved.
+* The hair audit: no hair drawn black, no hair colour away from the head, no patch inside the hair, every head on the common lightness level: all at nought, as before. Its list of known oddities goes from 618 cells to 547: 79 off (73 faces on heads turned away, and 6 heads "with far less hair", which was the face), 3 on (above), each named in the record. The list is recorded again with that account written into it.
+* The contact audit (`test-contact.js`) passes.
+
+**Kept, so that the change can be checked or undone.** The six sheets as they were: `tools/visual-rnd/archives/overrides-before-head-guard-2026-12-03.zip`. The audit's list as it was: `tools/reference/hair-shape-known-stage-a2.json`. The pictures before: `tools/reference/player-pictures-stage-r-patterns.json`. New: `tools/reference/player-pictures-stage-r-head-guard.json`, the reference from here. Why it was updated: the 344 cells are meant to differ; nothing else does.
+
+**The build.** Labelled `1.8.0-matchday2d` (it was `2c`): the two corrections of this round and nothing else. `test-presentation-only.js` names the change; the engine is byte for byte the Milestone 3 engine. All 40 suites pass on it. (One check of `test-phase25.js`, that a match's scene is built in under 400 ms, read 414 ms while other work was running on the machine, and passes when the suite is run alone.)

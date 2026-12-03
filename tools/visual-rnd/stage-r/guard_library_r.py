@@ -102,6 +102,13 @@ def guard_cell(ref, ov, spr, ref0=None, marks=False):
             for q in range(1, kh + 1):
                 comp = labh == q
                 if comp.sum() <= cap: nm[comp] = HAIR; hit |= comp; ch = True
+            # the same, counting hair beyond the head's reach (long hair hanging past it), for a patch that the change itself
+            # shut in: found by the hair audit at size 12 (walk 3, hairstyle 2, NW), where the last pixel of a chin was left
+            # with new hair above it and the painting's own hair on the other three sides
+            ha = nm == HAIR; holes = ndimage.binary_fill_holes(ha) & ~ha & solid; labh, kh = ndimage.label(holes); grown = ndimage.binary_dilation(hit, structure=np.array([[0,1,0],[1,1,1],[0,1,0]], bool))
+            for q in range(1, kh + 1):
+                comp = labh == q
+                if comp.sum() <= cap and (comp & grown).any() and (comp & zone).any(): nm[comp] = HAIR; hit |= comp; ch = True
             if not ch and not loose.any(): break
     else:
         nm[hit & (nm == HAIR)] = SKIN if marks else om[hit & (nm == HAIR)]
