@@ -187,3 +187,20 @@ For Milestone 4, Stage R (`MATCHDAY-STAGE-R.md`). Nothing below is in the game. 
 | MiniMax H3 edit | an outside service | its provider's terms | not read | left out unless a result justifies it |
 
 The two cautions of section 9 apply here as well: a licence on weights says what may be done with the model, and a publisher can change a card.
+
+## 11. The Blender player library (style D), from 3 December 2026
+
+John adopted the Blender-only route for all player, goalkeeper and referee artwork on 3 December 2026 and approved the figure D2 as the definitive player model the same day. Floyo is not part of this route: no image model touches a player picture, so there is no model licence to carry for them. Floyo stays in use for the stadium, the stands, the crowd and the advertising boards.
+
+| | |
+|---|---|
+| Where it is in the game | `assets/matchday/isometric/D/`: `blender-24.png`, `blender-16.png`, `blender-12.png`, their `.json` indexes, and `inherit` (naming style E for everything the library does not hold yet). Style E, the painted library, is not changed by it |
+| Made by | Our own Blender figure, built by script on the game's skeleton (`tools/visual-rnd/blender_figure.py --model d2`), rendered with Cycles, and converted by `tools/visual-rnd/stage-r/blender_sheet_r.py`. All of it is our own work: no outside model, texture, mesh or picture |
+| Software | Blender as a Python module (`bpy` 5.0.1; tool T2 of section 2, whose licence note applies: GPL for the program, pictures rendered with it the author's own), Python 3.11.18; numpy 2.5.3, Pillow 12.3.0, scipy 1.18.1 for conversion |
+| The lock | `tools/blender-library/model-d2.lock.json`, lock `4a2a9fc2f4b2`; held by `test-blender-library.js` |
+| How to make more | `BLENDER-LIBRARY.md` |
+| What it holds | Checkpoint 1 (3 December 2026): standing, an eight-frame walk, the twelve-frame run, the six-frame sprint start; three hairstyles; outfield and goalkeeper; eight headings; three sizes. 3,888 pictures, 771,105 bytes |
+| Sources kept | The scripts, the joints and their source (`tools/visual-rnd/stage-r/poses-r.js`, `joints-r.json`), the frame list, the render command, the audit and its baseline, in the repository. Blender scene files of the figure are in `tools/visual-rnd/archives/stage-r-round4-figure-d-blend.zip`. The renders are not kept in the repository: they are the exact output of the render command |
+| Audit | `tools/blender-library/audit.py`, baseline `tools/reference/blender-library-audit.json`: separate from the painted library's audits and backlog |
+| In the released game | Not yet. The release build carries style E alone until John approves the library |
+

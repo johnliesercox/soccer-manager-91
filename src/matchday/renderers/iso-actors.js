@@ -46,8 +46,11 @@
     let pose = 'idle', frame = 0, lift = 0;
     const mv = pl.movement || 'idle';
     const runFrame = n => GAIT.frame(a, n);
-    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); }
-    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); }
+    // a style with its own walk, run and sprint start (the Blender library; iso-moves.js) is drawn in those, by the same
+    // distance covered; the painted library is drawn as it always was
+    const lib = MD.isoMoves? MD.isoMoves.active() : null; if (lib && lib.moves.walk) MD.isoMoves.settle(a, mv);
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); if (lib && lib.moves.walk){ const q = MD.isoMoves.walk(lib, a); pose = q.pose; frame = q.frame; } }
+    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, pl, a, t); pose = q.pose; frame = q.frame; } }
     const ph = pl.actionPhase||0; const d = pl.actionDetail||{}; const v = d.variant||0;
     const moving = (pl.speedMs||0) >= 0.7;
     const act = pl.action||'none'; const dv = (pl.actionDetail && pl.actionDetail.variant)||0;
@@ -99,8 +102,9 @@
   function refPose(r, a){
     let pose = 'idle', frame = 0;
     const mv = r.movement || 'idle';
-    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); }
-    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); }
+    const lib = MD.isoMoves? MD.isoMoves.active() : null; if (lib && lib.moves.walk) MD.isoMoves.settle(a, mv);
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); if (lib && lib.moves.walk){ const q = MD.isoMoves.walk(lib, a); pose = q.pose; frame = q.frame; } }
+    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, null, a); pose = q.pose; frame = q.frame; } }   // the referee keeps to the run: no sprint start
     if (r.signal==='yellow' || r.signal==='red') pose = 'card';
     else if (r.signal==='whistle') pose = 'whistle';
     else if (r.signal==='goal') pose = 'point';
@@ -138,10 +142,12 @@
     // a pose is asked for by a frame it has: an action taken while walking or running came with the stride's frame, which a
     // one-frame pose (set, poke, block, booked, kneel, the referee's card) does not have, so the painted picture was not
     // found and the generated figure was drawn for those moments (found by tools/hair-audit.js, fixed in 1.7.1)
-    const frame = (pf.frame||0) % (SP.POSES[pose]||1);
+    const frame = (pf.frame||0) % ((MD.isoMoves && MD.isoMoves.count(pose)) || SP.POSES[pose] || 1);   // by the drawn style's own count where it has the pose (its walk has eight frames)
     const k = kind==='ref' && pose==='card'? Object.assign({}, kit, { card: pl.signal }) : kit;
     const m = PR.toMetres(pl.x, pl.y); const g = PR.project(m.X, m.Y, 0, cam); const p = lift? PR.project(m.X, m.Y, lift, cam) : g;
-    const sprite = (MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, pose, frame, spr)) || SP.get(k, variant, a.dir, pose, frame, spr);
+    let sprite = MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, pose, frame, spr);
+    if (!sprite && MD.isoMoves){ const fb = MD.isoMoves.fallback(pose, frame); if (fb) sprite = (MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, fb.pose, fb.frame, spr)) || SP.get(k, variant, a.dir, fb.pose, fb.frame, spr); }   // a style's own movement asked for before its sheet is read
+    if (!sprite) sprite = SP.get(k, variant, a.dir, pose, frame, spr);
     return { kind, key: kind+':'+(pl.id||'ref'), pl, depth: goalmouthDepth(m.X, m.Y), sx: Math.round(p.sx), sy: Math.round(p.sy), gsx: Math.round(g.sx), gsy: Math.round(g.sy), lift: lift||0, sprite, dir: a.dir, pose };
   }
 

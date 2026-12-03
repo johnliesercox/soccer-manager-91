@@ -13,6 +13,9 @@
 //   seven modules of the viewer and the listed art are changed, and every other module and every other art file is held.
 //   STAGE R, the two corrections John approved on 3 December 2026 (striped and hooped shirts; the head guard on the painted
 //   players): the engine is untouched; one module of the viewer (already on the list) and the listed art are changed.
+//   STAGE R, the Blender player library (John adopted option D on 3 December 2026 and approved model D2 the same day): the
+//   engine is untouched; the library is a NEW style folder (D) beside the painted one, which is held file by file as before;
+//   one new module of the viewer (iso-moves.js) and two already on the list draw it, and only when a build carries style D.
 // A later stage that means to change the viewer or the art edits the STAGE lists below and says why in its report; a stage that
 // means to change the engine (only stage B's record of penalties and free kicks is approved to) replaces the engine check with the
 // whole-game identity test, as Milestone 3 did. Nothing here is to be re-recorded simply because it fails.
@@ -27,10 +30,11 @@ const VIEWER_CHANGED = [        // paths under src/matchday/ that a stage has de
   'src/matchday/timeline.js',                 // A2: the three cures of the script (a corner never taken, a goal kick lost as it is placed, a corner taker who cannot reach the flag)
   'src/matchday/scene.js',                    // A2: who a picture may name (the man on the ball, the scorer)
   'src/matchday/matchday-ui.js',              // A2: the Names setting and its button
-  'src/matchday/iso-assets.js',               // A2: a corner fan's crowd mask; closeout: every stand's, and the rise mask of each section; Stage R correction 1 (3 Dec): the shirt-pattern layer is read at the scale its sheet's manifest gives
-  'src/matchday/renderers/iso-actors.js',     // A2: the legs keep a cadence (the foot-slip cure)
+  'src/matchday/iso-moves.js',                // Stage R, the Blender library (3 Dec): NEW. The skeletons of its walk, run and sprint start and which picture a moving man is shown in; unused unless the drawn style has its own library
+  'src/matchday/iso-assets.js',               // A2: a corner fan's crowd mask; closeout: every stand's, and the rise mask of each section; Stage R correction 1 (3 Dec): the shirt-pattern layer is read at the scale its sheet's manifest gives; the Blender library (3 Dec): a style's own library sheet is asked first, two styles that hold the same sheets share one copy, and a style with a library keeps more of its (smaller) pictures
+  'src/matchday/renderers/iso-actors.js',     // A2: the legs keep a cadence (the foot-slip cure); the Blender library (3 Dec): a style with its own walk, run and sprint start is drawn in them
   'src/matchday/renderers/iso-stadium.js',    // A2: the corner fans, end walls and pylons in the ground's depth order, and their crowd rising; closeout: only a stand's people rise, in whole rows
-  'src/matchday/renderers/isometric.js',      // A2: the name over the man on the ball
+  'src/matchday/renderers/isometric.js',      // A2: the name over the man on the ball; the Blender library (3 Dec): a review build can change the players' style while a match is on the screen
 ];
 const ART_CHANGED = [           // the painted art a stage has deliberately changed or added (everything else is held file by file)
   /^assets\/matchday\/isometric\/E\/piece-(corner[A-D]|end[BD]|pylon[AB])-(24|16|12)\.(png|json)$/,   // A2: the four corners rebuilt, two end walls, two pylons
@@ -40,6 +44,7 @@ const ART_CHANGED = [           // the painted art a stage has deliberately chan
   /^assets\/matchday\/isometric\/E\/stand-(24|16|12)\.png$/,                                             // A2 closeout: the main stand's crowd repainted facing the camera (John's choice p2 of 2 Dec), with a clear stairway at each section's end; the stand's geometry, roof, pillars and barriers are the Blender model's
   /^assets\/matchday\/isometric\/(A|B|E)\/patterns-(24|16|12)\.png$/,                                    // Stage R correction 1 (John, 3 Dec): the shirt-pattern layer written at a scale that holds all three bits, so stripes and hoops are whole (they were lost on the quarters' half of a shirt); the same geometry, pixel for pixel, in every value that was not lost
   /^assets\/matchday\/isometric\/(A|B|E)\/players-(24|16|12)\.json$/,                                    // Stage R correction 1: the manifests name that scale (patternScale) and nothing else in them changes
+  /^assets\/matchday\/isometric\/D\/(inherit|blender-(24|16|12)\.(png|json))$/,                             // Stage R (John, 3 Dec): the Blender player library, model D2, a NEW style beside the painted one; nothing of style E is changed by it
   /^assets\/matchday\/isometric\/B\/piece-boards-(24|16|12)\.(png|json)$/,                                // A2 closeout: the advertising boards replaced (the licence check of 1 December): our own Blender boards with marks of our own drawing, styled through the style E route with no depth estimator (John's choice, painter pair 4, 2 Dec)
 ];
 

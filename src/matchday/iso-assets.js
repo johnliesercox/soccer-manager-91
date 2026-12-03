@@ -18,7 +18,7 @@
   const MATS = ['SKIN','HAIR','SHIRT','TRIM','SHORTS','SOCKS','BOOTS','GLOVE','EYE','CARD','LINE','COAT','HAT','SCARF'];
   const SKINS = MD.sprites.SKINS, HAIRS = MD.sprites.HAIRS;
   const sheets = {};                               // style -> spr -> { img, manifest, keepers, crowd, grass, index }
-  const cache = new Map(); const CACHE_MAX = 2400; let builtCount = 0;   // builtCount: every frame recoloured since the page loaded (for tools)
+  const cache = new Map(); const CACHE_MAX = 2400, LIB_CACHE_MAX = 5600; let builtCount = 0, libCount = 0;   // builtCount: every frame recoloured since the page loaded (for tools)
   let createCanvas = (w, h) => { const c = root.document.createElement('canvas'); c.width = w; c.height = h; return c; };
   let style = 'B';
 
@@ -62,8 +62,17 @@
       }
       cv.overrideCells = cells; return cv;
     };
-    if (parts.overrides){ try { parts = Object.assign({}, parts, { img: overlay(parts.img, parts.overrides, parts.manifest.rows) }); } catch(e){ /* keep the generated sheet */ } }
-    if (parts.overridesKeepers){ try { parts = Object.assign({}, parts, { keepers: overlay(parts.keepers, parts.overridesKeepers, parts.manifest.keepers.rows) }); } catch(e){ /* keep the generated sheet */ } }
+    // (a style that takes its painted players from another, D from E, is handed the very same images: the sheet put together
+    // for the first is the second's too, so a build that carries both holds one copy and reads it once)
+    const overlaid = (base, over, rows) => { let m = overlays.get(base); if (!m){ m = new Map(); overlays.set(base, m); } let cv = m.get(over); if (!cv){ cv = overlay(base, over, rows); m.set(over, cv); } return cv; };
+    if (parts.overrides){ try { parts = Object.assign({}, parts, { img: overlaid(parts.img, parts.overrides, parts.manifest.rows) }); } catch(e){ /* keep the generated sheet */ } }
+    if (parts.overridesKeepers){ try { parts = Object.assign({}, parts, { keepers: overlaid(parts.keepers, parts.overridesKeepers, parts.manifest.keepers.rows) }); } catch(e){ /* keep the generated sheet */ } }
+    // a style's own library of player pictures (the Blender library, tools/blender-library/build_sheets.py): one sheet with
+    // its own index, asked before the sheets above. A picture it does not hold is drawn from them as before.
+    let lib = null;
+    if (parts.blender && parts.blenderMeta && parts.blenderMeta.rows){ const li = new Map(); const ld = parts.blenderMeta.dirs || dirs;
+      for (const [key, y, cellW, cellH, feet] of parts.blenderMeta.rows) ld.forEach((dir, i) => li.set(key+'|'+dir, { x: i*cellW, y, w: cellW, h: cellH, feet }));
+      lib = { img: parts.blender, meta: parts.blenderMeta, index: li, plane: undefined }; }
     // painted stadium pieces: { name: { image, meta } }; the far stand may arrive on the older stand/standMeta fields
     const pieces = Object.assign({}, parts.pieces || {});
     if (parts.stand && parts.standMeta && !pieces.far) pieces.far = { image: parts.stand, meta: parts.standMeta, crowdImg: parts.standCrowd || null, riseImgs: parts.standRise || null };   // standCrowd: the main stand's crowd mask, as a piece's crowdImg
@@ -71,8 +80,9 @@
     const idx = new Map();
     const expand = (rows, prefix) => { for (const [pose, frame, hair, y, cellW, cellH, feet] of rows) dirs.forEach((dir, i) => idx.set(prefix+pose+'|'+frame+'|'+hair+'|'+dir, { x: i*cellW, y, w: cellW, h: cellH, feet })); };
     expand(parts.manifest.rows, ''); expand(parts.manifest.keepers.rows, 'gk|');
-    sheets[st] = sheets[st] || {}; sheets[st][spr] = Object.assign({ index: idx }, parts); cache.clear(); texCache.clear();
+    sheets[st] = sheets[st] || {}; sheets[st][spr] = Object.assign({ index: idx, lib }, parts); cache.clear(); texCache.clear();
   }
+  const overlays = new Map(); const planes = new Map();   // sheets and their one-byte copies shared between styles that hold the same images
   // load from the inlined data (build) or from files; resolves when done, never rejects (missing assets = fallback)
   // per style: how many sheet sets the build carries and how many have landed (decoded or failed), so a renderer can wait
   // for its own style and draw nothing generated in the meantime
@@ -96,13 +106,13 @@
       const [st, sprS] = key.split('/'); const spr = +sprS; const d = data[key];
       jobs.push((async () => { try {
         const f = k => deref(d[k]);
-        const [img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand] = await Promise.all([loadShared(f('players')), loadShared(f('patterns')), loadShared(f('keepers')), loadShared(f('crowd')), loadShared(f('grass')), loadShared(f('overrides')), loadShared(f('overridesKeepers')), loadShared(f('stand'))]);
+        const [img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand, blender] = await Promise.all([loadShared(f('players')), loadShared(f('patterns')), loadShared(f('keepers')), loadShared(f('crowd')), loadShared(f('grass')), loadShared(f('overrides')), loadShared(f('overridesKeepers')), loadShared(f('stand')), loadShared(f('blender'))]);
         // painted pieces load one by one so a single bad texture costs only that piece
         const pieces = {}; const pd = d.pieces || {}; const names = Object.keys(pd);
         await Promise.all(names.map(async n => { try { const p = deref(pd[n]); const image = await loadShared(p.image); let crowdImg = null; if (p.meta && p.meta.crowdMask){ try { crowdImg = await loadShared(p.meta.crowdMask); } catch(e){ crowdImg = null; } } pieces[n] = { image, meta: p.meta, crowdImg, riseImgs: await riseImages(p.meta, loadShared) }; } catch(e){ /* generated art for this piece */ } }));   // crowdImg: where a corner fan's people are (its meta.crowdMask), or null
         let standCrowd = null; { const sm = f('standMeta'); if (stand && sm && sm.crowdMask){ try { standCrowd = await loadShared(sm.crowdMask); } catch(e){ standCrowd = null; } } }
         const standRise = stand? await riseImages(f('standMeta'), loadShared) : null;
-        register(st, spr, { img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand, standMeta: f('standMeta'), standCrowd, standRise, pieces, manifest: f('manifest') }); } catch(e){ /* fallback */ }
+        register(st, spr, { img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand, standMeta: f('standMeta'), standCrowd, standRise, pieces, manifest: f('manifest'), blender, blenderMeta: f('blenderMeta') }); } catch(e){ /* fallback */ }
         finally { const sd = noteStyle(st); sd.done++; if (sd.done >= sd.expected) sd.resolve(); } })());
       if (st===first){ firstJobs.push(jobs[jobs.length-1]); if (firstJobs.length===list.filter(k => k.split('/')[0]===first).length) await Promise.all(firstJobs); }   // the default style lands before the rest start decoding
     }
@@ -150,12 +160,29 @@
     }
     return { w, h, data, patterned: !!usePat };
   }
+  // the library sheet the same way: its pattern value is in its own blue channel (128 + the value on a shirt pixel)
+  async function libPlaneOf(src){
+    const w = src.width, h = src.height; if (!w || !h) return null; const data = new Uint8Array(w*h);
+    const cv = createCanvas(w, Math.min(BAND, h)); const ctx = cv.getContext('2d', { willReadFrequently: true });
+    for (let y0=0; y0<h; y0+=BAND){
+      const bh = Math.min(BAND, h - y0); ctx.clearRect(0, 0, w, BAND); ctx.drawImage(src, 0, y0, w, bh, 0, 0, w, bh); const d = ctx.getImageData(0, 0, w, bh).data;
+      for (let i=0, o=y0*w; i<d.length; i+=4, o++){
+        const a = d[i+3]; if (a===0) continue; if (a!==255) return null;
+        const m = d[i] >> 4; if (m >= MATS.length) return null; const k = Math.max(0, Math.min(7, Math.round((d[i+1] - 20)/40)));
+        data[o] = m===2? PLANE_SHIRT + (Math.max(0, d[i+2] - 128) & 7)*8 + k : 1 + m*8 + k;
+      }
+      await pause();
+    }
+    return { w, h, data, patterned: true };
+  }
+  const sharedPlane = (img, make) => { let p = planes.get(img); if (!p){ p = make(); planes.set(img, p); } return p; };
   // reads the sheets of one scale; resolves when they are ready (or cannot be held this way), never rejects
   function prime(spr, st){
     const set = sheets[st||style] && sheets[st||style][spr]; if (!set) return Promise.resolve(false);
     if (!set.priming) set.priming = (async () => {
-      try { set.plane = set.img? await planeOf(set.img, set.patterns, false, patternScaleOf(set.manifest)) : null; } catch(e){ set.plane = null; }
-      try { set.keeperPlane = set.keepers? await planeOf(set.keepers, null, true) : null; } catch(e){ set.keeperPlane = null; }
+      try { set.plane = set.img? await sharedPlane(set.img, () => planeOf(set.img, set.patterns, false, patternScaleOf(set.manifest))) : null; } catch(e){ set.plane = null; }
+      try { set.keeperPlane = set.keepers? await sharedPlane(set.keepers, () => planeOf(set.keepers, null, true)) : null; } catch(e){ set.keeperPlane = null; }
+      if (set.lib){ try { set.lib.plane = await sharedPlane(set.lib.img, () => libPlaneOf(set.lib.img)); } catch(e){ set.lib.plane = null; } cache.clear(); }   // pictures made before the library was read are made again from it
       // a striped kit asked of a sheet that came with no pattern sheet is plain either way; pictures made the old way stay as they are
       return !!(set.plane && set.keeperPlane);
     })();
@@ -174,15 +201,18 @@
     const pattern = kit.gk? 'plain' : (kit.pattern||'plain'); const hs = (variant.style||0);
     const key = style+'|'+spr+'|'+kit.primary+'|'+kit.secondary+'|'+pattern+'|'+(kit.gk?'g':'')+'|'+(kit.card||'')+'|'+variant.skin+'|'+variant.hair+'|'+hs+'|'+dir+'|'+pose+'|'+frame;
     let cv = cache.get(key); if (cv){ cache.delete(key); cache.set(key, cv); return cv; }   // the one given up when the cache is full is the one longest unused
-    const f = kit.gk? set.index.get('gk|'+pose+'|'+frame+'|0|'+dir) : (set.index.get(pose+'|'+frame+'|'+hs+'|'+dir) || set.index.get(pose+'|'+frame+'|0|'+dir));
+    // the style's own library first (a goalkeeper has a row for each hairstyle there), then the sheets
+    const lib = set.lib && set.lib.plane? set.lib : null; const lk = (kit.gk? 'gk|' : '')+pose+'|'+frame+'|';
+    const fl = lib? (lib.index.get(lk+hs+'|'+dir) || lib.index.get(lk+'0|'+dir)) : null;
+    const f = fl || (kit.gk? set.index.get('gk|'+pose+'|'+frame+'|0|'+dir) : (set.index.get(pose+'|'+frame+'|'+hs+'|'+dir) || set.index.get(pose+'|'+frame+'|0|'+dir)));
     if (!f) return null;
-    builtCount++;
+    builtCount++; if (fl) libCount++;
     const bit = pattern==='stripes'? 1 : pattern==='hoops'? 2 : pattern==='quarters' || pattern==='halves'? 4 : 0;
     const SHIRT = 2, TRIM = 3;
-    const plane = kit.gk? set.keeperPlane : set.plane;
+    const plane = fl? lib.plane : (kit.gk? set.keeperPlane : set.plane);
     if (plane && f.x >= 0 && f.y >= 0 && f.x + f.w <= plane.w && f.y + f.h <= plane.h){
       // the quick way: the cell is read from the sheet's one-byte-a-pixel copy and written straight to its canvas
-      cv = createCanvas(f.w, f.h); const ctx = cv.getContext('2d'); const img = scratchImage(ctx, f.w, f.h); const d = img.data; const src = plane.data, W = plane.w; const table = tableFor(kit, variant, set.manifest.tones);
+      cv = createCanvas(f.w, f.h); const ctx = cv.getContext('2d'); const img = scratchImage(ctx, f.w, f.h); const d = img.data; const src = plane.data, W = plane.w; const table = tableFor(kit, variant, fl? (lib.meta.tones || set.manifest.tones) : set.manifest.tones);
       const stripe = !kit.gk && pattern!=='plain' && plane.patterned? bit : 0;
       for (let y=0, o=0; y<f.h; y++){ let i = (f.y + y)*W + f.x; for (let x=0; x<f.w; x++, i++, o+=4){
         const v = src[i]; if (!v){ d[o] = 0; d[o+1] = 0; d[o+2] = 0; d[o+3] = 0; continue; }
@@ -198,7 +228,10 @@
     for (let i=0;i<d.length;i+=4){ if (d[i+3]===0) continue; let m = d[i] >> 4; const k = Math.round((d[i+1] - 20)/40); if (mask && m===SHIRT && mask[i+3] && (Math.round(mask[i]/pscale) & bit)) m = TRIM; const c = table[m*8 + Math.max(0, Math.min(7, k))]; if (!c) continue; d[i] = c[0]; d[i+1] = c[1]; d[i+2] = c[2]; }
     ctx.putImageData(img, 0, 0); cv.feet = f.feet; cv.spr = spr;
     }
-    if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
+    // A style with its own library moves in more frames (an eight-frame walk and a twelve-frame run against four and six),
+    // so one match's working set of pictures is over twice as many, each a smaller canvas: it is given room for them, so
+    // that pictures are not made, thrown away and made again all match (which the browser pays for in long frames)
+    if (cache.size >= (set.lib? LIB_CACHE_MAX : CACHE_MAX)) cache.delete(cache.keys().next().value);
     cache.set(key, cv); return cv;
   }
 
@@ -288,5 +321,8 @@
 
   MD.isoAssets = { MATS, load, register, has, get, crowdStrip, crowdReach, grass, standTexture, pieceTexture, pieceMask, pieceCrowd, maskAt, MASK_N, available, paletteFor, toneRGB,
     setStyle(s){ style = s; cache.clear(); texCache.clear(); }, getStyle(){ return style; },
-    setCanvasFactory(f){ createCanvas = f; cache.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, prime, planeState, clear(){ cache.clear(); texCache.clear(); }, styleReady, isReady, expects };
+    setCanvasFactory(f){ createCanvas = f; cache.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, libBuilt(){ return libCount; },
+    // the index of the drawn style's own library of player pictures (its poses, frame counts and movement), or null
+    library(st){ const by = sheets[st||style]; if (!by) return null; for (const k in by) if (by[k].lib) return by[k].lib.meta; return null; },
+    prime, planeState, clear(){ cache.clear(); texCache.clear(); }, styleReady, isReady, expects };
 })(typeof window!=='undefined'? window : globalThis);

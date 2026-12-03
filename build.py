@@ -4,7 +4,7 @@ import os
 # PWA links and is what GitHub Pages serves, alongside manifest.webmanifest, sw.js, the icons and worker/.
 MATCHDAY_FILES = ['schema.js', 'capture.js', 'timeline.js', 'behaviour.js', 'trajectories.js', 'interactions.js', 'scene.js', 'playback.js', 'sprites.js',
                   'renderers/canvas2d.js', 'renderers/pixelart.js', 'renderers/wireframe.js',
-                  'renderers/iso-projection.js', 'iso-sprites.js', 'iso-assets.js', 'renderers/iso-pitch.js', 'renderers/iso-stadium.js', 'renderers/iso-camera.js', 'renderers/iso-actors.js', 'renderers/isometric.js',
+                  'renderers/iso-projection.js', 'iso-sprites.js', 'iso-moves.js', 'iso-assets.js', 'renderers/iso-pitch.js', 'renderers/iso-stadium.js', 'renderers/iso-camera.js', 'renderers/iso-actors.js', 'renderers/isometric.js',
                   'audio.js', 'matchday-ui.js']
 eng = open('engine.js').read()
 ui = open('ui.html').read()
@@ -22,6 +22,7 @@ for f in MATCHDAY_FILES:
 import base64, json
 styles = [s for s in os.environ.get('ISO_STYLES', 'E').split(',') if s]
 assets = {}
+carried = {}   # a file already in the build under another style (D takes from E what E took from B): path -> its '@style/spr/field' reference
 for style in styles:
     base = os.path.join('assets/matchday/isometric', style)
     # a style folder may hold an `inherit` file naming another style: any file it lacks is taken from that style, and
@@ -37,17 +38,23 @@ for style in styles:
             seen.add(st); st = parent_of(st)
         return None, None
     for spr in (24, 16, 12):
-        man, _ = find('players-%d.json' % spr)
+        man, mansrc = find('players-%d.json' % spr)
         if not man: continue
         def ref_or(path, src, field, make):
-            return ('@%s/%d/%s' % (src, spr, field)) if (src and src in styles) else make(path)
+            if src and src in styles: return '@%s/%d/%s' % (src, spr, field)
+            if path in carried: return carried[path]
+            carried[path] = '@%s/%d/%s' % (style, spr, field); return make(path)
         datauri = lambda mime: (lambda path: 'data:%s;base64,' % mime + base64.b64encode(open(path, 'rb').read()).decode('ascii'))
-        entry = { 'manifest': json.load(open(man)) }
+        entry = { 'manifest': ref_or(man, mansrc, 'manifest', lambda p: json.load(open(p))) }   # one copy when the style it is taken from ships in the same build
         optional = { 'overrides': 'overrides', 'overrides-keepers': 'overridesKeepers', 'stand': 'stand' }   # painted cells and textures, same layout; absent = generated art
         for name in ('players', 'patterns', 'keepers', 'crowd', 'grass', 'overrides', 'overrides-keepers', 'stand'):
             png, src = find('%s-%d.png' % (name, spr))
             if not png: continue
             entry[optional.get(name, name)] = ref_or(png, src, optional.get(name, name), datauri('image/png'))
+        # a style's own library of player pictures (tools/blender-library/build_sheets.py): one sheet and its index
+        lib, lsrc = find('blender-%d.png' % spr); libMeta, lmsrc = find('blender-%d.json' % spr)
+        if lib and libMeta and lsrc == lmsrc:
+            entry['blender'] = ref_or(lib, lsrc, 'blender', datauri('image/png')); entry['blenderMeta'] = ref_or(libMeta, lmsrc, 'blenderMeta', lambda p: json.load(open(p)))
         standMeta, src = find('stand-%d.json' % spr)
         if 'stand' in entry and standMeta: entry['standMeta'] = ref_or(standMeta, src, 'standMeta', lambda p: json.load(open(p)))
         # painted stadium pieces (tools/iso_paint.py --piece): piece-<name>-<spr>.png or .webp plus its json
@@ -60,7 +67,8 @@ for style in styles:
                 img, isrc = find('piece-%s-%d.%s' % (name, spr, ext))
                 if img:
                     if isrc and isrc in styles and msrc == isrc: pieces[name] = '@%s/%d/pieces/%s' % (isrc, spr, name)
-                    else: pieces[name] = { 'image': datauri(mime)(img), 'meta': json.load(open(meta)) }
+                    elif (img, meta) in carried: pieces[name] = carried[(img, meta)]
+                    else: carried[(img, meta)] = '@%s/%d/pieces/%s' % (style, spr, name); pieces[name] = { 'image': datauri(mime)(img), 'meta': json.load(open(meta)) }
                     break
         if pieces: entry['pieces'] = pieces
         assets['%s/%d' % (style, spr)] = entry

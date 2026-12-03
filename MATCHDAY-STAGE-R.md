@@ -1081,3 +1081,105 @@ So D is not really larger: it is the same head and 2% taller. It is squarer: its
 **My view:** D2. It brings the shoulders and shirt most of the way to the painted figure's measure and reads as a footballer rather than a man in a padded top; it costs nothing else. But it is a matter of the eye, and D as it stands is John's stated fallback.
 
 **The test tools, pinned as John asked.** `package.json` and `package-lock.json` name exact versions (`@napi-rs/canvas` 0.1.80, `jsdom` 24.1.3, `playwright` 1.63.0); the cause and what remains open are in `TESTING-BACKLOG.md`, entry 5, and `README.md`, "To run the tests". All 40 suites pass from a clean copy of the branch installed with `npm ci` and nothing else on the search path (3 December 2026). The game itself is unchanged by this: the built file is byte for byte the one of the head guard commit.
+
+## John approves D2 as the definitive player model and asks for checkpoint 1, in his words (3 December 2026, 18:09)
+
+> D2 is definitely my preference.
+>
+> The slimmer shoulders and upper body look more natural, and I think we've now achieved a good balance between the appearance of the original painted players and the consistency and control of the enhanced Blender model.
+>
+> I'm happy to approve D2 as our definitive player model for the new Blender animation library.
+>
+> Please lock in the proportions, materials, lighting, hairstyles and clothing so that all subsequent animations maintain a consistent appearance.
+>
+> There is no need for any further experimentation with the player model at this stage.
+>
+> Please proceed with Checkpoint 1, Standing and Movement, including:
+>
+> * Standing and idle poses.
+> * Walking.
+> * The new 12-frame running cycle.
+> * The new 6-frame sprint-start animation.
+> * Natural transitions between these movements.
+> * All three hairstyles.
+> * Appropriate goalkeeper and referee variants.
+> * All existing kit patterns and player colours.
+> * All eight headings and three rendering sizes.
+>
+> Please retain the existing painted style alongside D2 so that I can compare identical passages of play.
+>
+> I'm also pleased that the test dependencies are now pinned and all 40 regression suites pass from a clean installation.
+>
+> Please continue with our agreed testing requirements, particularly foot contact, animation transitions, visual consistency and mobile performance.
+>
+> Stop at Checkpoint 1 with a playable offline preview for my Galaxy before proceeding to Checkpoint 2.
+>
+> As always, production and all previous milestone checkpoints remain untouched. Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> I'm happy with the direction we've taken and am looking forward to seeing a complete, consistent Blender player library in action.
+
+(The heading of his list read "Checkpoint 1" followed by a dash and "Standing and Movement"; the dash is written as a comma here, as this project's documents carry no long dashes.)
+
+## Checkpoint 1 of the Blender library: standing and movement (3 December 2026)
+
+**What was built.** The Blender library now exists as a style of its own, D, beside the painted style, E, which is untouched. It holds, for the approved figure D2: standing; an eight-frame walk; the twelve-frame run; the six-frame sprint start. Each is there for the three hairstyles, for an outfield player and for a goalkeeper with gloves (a goalkeeper in all three hairstyles, which the painted library never had), in eight headings and at the three sizes: 162 rows of eight, 1,296 pictures a size, 3,888 in all. The referee is the same figure in his own colours, as he is in the painted library; his whistle, cards and pointing come at checkpoint 3. Stripes, hoops and quarters come from the figure's own pattern pass, and any club's colours are put on by the game as before.
+
+**The model is locked.** `tools/blender-library/model-d2.lock.json` (lock `4a2a9fc2f4b2`) holds a fingerprint of the four scripts that decide a player's look and of the finished pixels of five reference rows. `test-blender-library.js`, a new suite (the 41st), fails if a locked script changes. `BLENDER-LIBRARY.md` is the workflow John asked for: the model, materials, lighting, proportions, conversion, exact software versions, and the steps to add an animation.
+
+**In the game.** A style may now bring its own library sheet (`blender-24.png`, `-16`, `-12` and their indexes in `assets/matchday/isometric/D/`), which is asked first; a picture it does not hold is drawn from the painted library. So at this checkpoint a man standing, walking, running or starting a sprint is the Blender figure, and a man passing, shooting, tackling, heading, celebrating or keeping goal is still painted. That mix is the checkpoint, not the destination. `src/matchday/iso-moves.js` is new: the three skeletons and which picture a moving man is shown in. The game as built for release (`python3 build.py`) carries style E alone and draws exactly as before: all 61,248 pictures of the painted library are pixel for pixel the reference of the head guard commit. The label is `1.8.0-matchday2e`.
+
+**The preview.** `tools/blender-library/preview.py` builds a scratch copy carrying both styles, with two buttons above the pitch, Painted and Blender D2, that change the players' art while a match plays or is paused. Photographed at the same paused moment, the two differ only where players are, and going back to Painted gives the same picture as before.
+
+**Two things done that John should know about, because they are choices.**
+
+1. *The walk is a new walk.* The painted library's walk is a sine swing in four frames: a foot on the ground travels back and then forward again under the body, so it cannot stand still on the grass. Re-rendering that motion would have carried the fault into the new library, against "foot contact" and "natural transitions". The Blender walk is cut the way the approved run is: a foot lands ahead, stays down for six tenths of the cycle, lifts a little and swings through; eight frames; the step a little longer (0.30 m either side of the body against 0.16 m). The old motion can be rendered instead in about ten minutes if John prefers it.
+2. *Two small rules for changes of movement*, in the Blender style only. The walk's cycle is turned so that the same foot leads in the walk, the run and the sprint start at every point of the game's cycle, so a man changing pace never changes feet in one frame. And a man who sets off from standing begins his walk with his feet passing, not half way through a step.
+
+**Measured in the game** (`node tools/foot-slip.js` and `--style D`, the same eight matches, sixty three-second windows each, thirty pictures a second; `tools/blender-library/results-checkpoint-1.json`):
+
+| | Painted | Blender D2 |
+|---|---|---|
+| Walking (32% of moving time, 1.56 m/s): the planted foot slides, per metre travelled | 0.82 m | 0.40 m |
+| Jogging (67%, 3.42 m/s): the same | 0.75 m | 0.32 m |
+| Running (under 1%, 5.6 m/s) | 0.82 m | 0.56 m |
+| Sprinting (under 1%, 7.9 m/s) | 0.83 m | 0.78 m |
+| A walking man is held in one picture for, on average | 0.29 m | 0.18 m |
+| A jogging man is held in one picture for, on average | 0.51 m | 0.18 m |
+| Standing to walking: the feet jump by | 0.04 m | 0.05 m |
+| Walking to running | 0.21 m | 0.17 m |
+| Running to walking | 0.11 m | 0.17 m |
+| Walking to standing | 0.09 m | 0.17 m |
+| Run to sprint start, and back | no such picture | 0.11 m, 0.16 m |
+| The leading foot changes sides in that one frame | never | never |
+
+The feet slide half as far. Three of the four common changes of movement are as smooth as the painted library's or smoother; stopping from a walk, and slowing from a run to a walk, are a little less smooth (0.17 m against 0.09 m and 0.11 m), because the new walk's step is longer and a man stops wherever he is in it. That lasts one frame. Before the two rules above were added the leading foot changed sides in 59% of changes from walk to run; after, in none.
+
+**The audit, and the Blender style's own baseline** (`python3 tools/blender-library/audit.py`; baseline `tools/reference/blender-library-audit.json`; the painted style keeps `ARTWORK-BACKLOG.md` and its own audits). Every one of the 3,888 pictures was checked for: a whole figure in one piece with every part of its kit; a face when the head faces the camera and none when it does not; the hair of a hairstyle keeping its shape whatever the man does; a head of one size; the kit in its usual amounts; stripes, hoops and quarters covering a fair share of the shirt on both sides; no sinking into the grass; and no render cut by the edge of its cell.
+
+| Class of defect John listed | Result |
+|---|---|
+| Head-facing directions, missing facial details | None. Two eyes on every picture facing SE, S or SW, none on any facing NW, N or NE, one or two from the side, at all three sizes |
+| Inconsistent hairstyles | None. Hair area in every pose is within the band of the standing picture's for that hairstyle and heading |
+| Clipped anatomy | None in the sheets. The first render had 40 pictures (the run and the sprint start facing away) whose crown touched the top of the render cell, by about a centimetre at render size: the room allowed for a head was the first figure's, and D2's head carries more hair. The allowance was corrected and the whole checkpoint rendered again; none of the 1,296 renders now reaches an edge |
+| Kit patterns | Whole, on both sides of the shirt, in all but 2 pictures of 3,888: the sprint start, long hair, facing E, at the smallest size, where stripes cover 18 and 19% of a shirt of about twenty pixels (the long hair and the leading arm cover the rest) |
+| Appearance changing between poses | None found: one figure, one light. The head's area stays within 0.84 to 1.13 of the standing picture's at size 24 |
+| Goalkeeper hairstyle limitation | Gone: a goalkeeper has all three hairstyles |
+
+**Remaining limitations, written into the baseline rather than hidden.**
+
+* *Boots do not show from behind.* In every picture facing N, and some facing NW and NE (750 of 3,888), no pixel is boot: the figure's boot has almost no heel behind the sock, and at match size what there is loses to the sock. From the front and the side the boots are there. This is how D2 looked when John approved it, and the model is locked, so it has not been changed. A heel on the boot should cure it and change nothing else, but it is a change to the model and so is John's to approve; it would mean rendering this checkpoint again (about half an hour).
+* *A goalkeeper's gloves are small.* They are his hands and nothing more (6 to 16 pixels at the largest size). At the smallest size, in 12 pictures of a goalkeeper running or starting a sprint with his back to the camera, no pixel is glove: his hands are in front of him.
+* *The mix of styles* described above, until checkpoints 2 and 3.
+* *Sprint starts are rare* in these matches (22 in the 24 minutes of play the measure looked at), as round 3 found. John has said this is for Stage C1.
+
+**Size and memory.** The three library sheets are 771,105 bytes (431,737, 218,384 and 120,984). The review preview is 8,966,229 bytes against the game's 7,913,594: 1.05 MB more, for a quarter of the eventual library. A build that carries two styles used to carry two copies of everything they share; `build.py` now carries one (the release build, with one style, is byte for byte what it was before that change).
+
+**Phone stand-in.** `tools/phone-probe.js` (John's Galaxy size, the processor slowed six times, one minute of play from kick-off, the same match). The painted style: 58.9 frames a second, 0.2% of frames slower than 30 a second, 4.1 ms to draw a frame, 4,059 player pictures made, longest frame 200 ms. The Blender style, measured as a build that starts in it would run (two runs): 59.0 and 59.1 frames a second, 0.2% and 0.2% slow frames, 4.6 and 4.5 ms a frame, about 5,870 pictures made, 95% of them from the library, longest frame 67 and 100 ms. The gate is 1%.
+
+One thing was found and cured on the way. The first two runs of the Blender style gave 57.7 and 56.9 frames a second with four and six frames of 130 to 620 ms on the slowed stand-in, against two for the painted style. The cause: the game keeps the 2,400 player pictures most recently used, which holds a match's worth of the painted library; the Blender style's walk and run have twice the frames, so a match needs about 5,000, and pictures were being made, thrown away and made again all match (8,850 in the minute), which the browser paid for in long frames. A style with its own library is now given room for 5,600 (`LIB_CACHE_MAX` in `iso-assets.js`; the painted style keeps 2,400). The Blender pictures are smaller canvases, because their cells are cut to the figure: at a phone's close size 5,600 of them are at most 29 MB against 24 MB for 2,400 painted ones, at the largest size 66 MB against 53 MB. Changing style with the preview's switch during a match makes the new style's pictures afresh, so the first second after a switch is not a fair measure of either.
+
+**Regression.** All 41 suites pass from a clean copy of the branch installed with `npm ci` (the 40 of before and the new `test-blender-library.js`). The safeguard `test-presentation-only.js` holds the engine byte for byte to the Milestone 3 checkpoint, so no result, statistic or saved game can have changed; its lists name the one new module, the three changed ones and the new style folder, and every file of the painted style is still held. Saves are format 4 and nothing clears storage.
+
+**Renders.** The 1,296 renders at 108 pixels a metre (colour, depth, mask, material, pattern) are not in the repository; they are the exact output of `tools/blender-library/render.sh` and can be made again. No Floyo time was used: Floyo is not part of the player route. Ledger unchanged: 23.2 minutes of the 60 by the runs' clocks, $0.3168 of the $10.
+
+**Stopped here for John's review.** Checkpoint 2 (passing, shooting, receiving, tackling, heading, volleys) has not been started. Nothing is merged, deployed or tagged.

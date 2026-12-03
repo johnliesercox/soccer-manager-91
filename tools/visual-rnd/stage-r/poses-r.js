@@ -47,8 +47,29 @@ function stride(frame, n, reach, lean, armSwing){
   const bob = 0.035*Math.cos(u*Math.PI*4);                            // lowest at each plant, highest in each flight
   leanBody(j, lean, -0.03 + bob); return j;
 }
+// ---- walking, for the Blender library (checkpoint 1, 3 December 2026): eight frames with the feet planted ----
+// The game's walk is a sine swing in four frames: a foot on the ground travels back and then forward again under the body,
+// so it cannot stand still on the grass. walk8 is a walk cut the way the stride is: a foot lands ahead (the same foot leads
+// at the same point of the game's cycle as in the stride and the sprint start, so a man going from a walk to a run does
+// not change feet: WALK_TURN), travels back at an even rate for six tenths of the cycle (so both feet are down as one lands and
+// the other leaves), then lifts a little and swings through. Upright, a small sway of the arms opposite the legs, hands low.
+function walkLeg(u, reach){
+  u = ((u % 1) + 1) % 1; const K = [ [0, reach, 0.05, 0.0], [0.6, -reach, 0.05, 0.0], [0.8, -0.02, 0.13, 0.08], [1, reach, 0.05, 0.0] ];
+  for (let i=0;i<K.length-1;i++) if (u <= K[i+1][0]){ const a = K[i], b = K[i+1], t = (u - a[0])/(b[0] - a[0]), s = t*t*(3 - 2*t), e = (i < 1)? t : s;
+    return [a[1] + (b[1]-a[1])*e, a[2] + (b[2]-a[2])*(i===1? Math.sin(t*Math.PI/2) : i===2? 1 - Math.sin((1 - t)*Math.PI/2) : s), a[3] + (b[3]-a[3])*s]; }
+  return [reach, 0.05, 0.0];
+}
+const WALK_TURN = 0.165;   // how far round its own cycle the walk's first frame is, so that the same foot leads in the walk and in the run at every point of the game's cycle
+function walk8(frame){
+  const u = frame/8 + WALK_TURN, j = skeleton(); const L = walkLeg(u, 0.3), R = walkLeg(u + 0.5, 0.3);
+  leg(j, 'L', L[0], L[1], L[2]); leg(j, 'R', R[0], R[1], R[2]);
+  const a = 0.11*Math.cos(u*Math.PI*2);                              // the left hand is forward as the right foot lands (half way round)
+  arm(j, 'L', -a + 0.04, -0.3, 0.98, -0.4*a + 0.01, -0.32, 1.2); arm(j, 'R', a + 0.04, 0.3, 0.98, 0.4*a + 0.01, 0.32, 1.2);
+  leanBody(j, 0.03, -0.02 - 0.015*Math.cos(u*Math.PI*4)); return j;  // lowest with both feet down, highest over the standing foot
+}
 // ---- the new poses ----
 const NEW = {
+  walk8: [8, walk8],
   run12: [12, run12],
   stride: [12, f => stride(f, 12, 0.36, 0.12, 0.3)],
   // acceleration: the first steps of a sprint. Low, far forward over a short driving stride, the arms pumping hard

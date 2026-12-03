@@ -6624,6 +6624,118 @@ if (typeof module!=='undefined') module.exports = Engine;
 })(typeof window!=='undefined'? window : globalThis);
 
 // ============================================================================
+//  Matchday: the movement of the Blender player library (Milestone 4, Stage R)
+//
+//  A style of art may bring its own pictures for walking, running and the
+//  first steps of a sprint (the Blender library, style D, does: an eight-frame
+//  walk, a twelve-frame run and a six-frame sprint start; its sheet's index
+//  says so). This module holds what the view needs in order to draw them:
+//
+//    the three skeletons, so that tools can measure where the feet are
+//    (tools/foot-slip.js) and the generated figure can stand in for a picture
+//    that has not arrived. They are the ones the pictures were rendered from
+//    (tools/visual-rnd/stage-r/poses-r.js; test-blender-library.js holds the
+//    two in step);
+//
+//    which picture a moving man is shown in: the frame by the distance he has
+//    covered, exactly as the game already does it, and the sprint start when he
+//    has just put on speed.
+//
+//  A style without such pictures (the painted library, style E) is drawn as it
+//  always was: active() is null and nothing here is used. Presentation only:
+//  nothing reads a clock or a random number, and nothing is stored.
+// ============================================================================
+(function(root){
+  const MD = root.Matchday; if (!MD || !MD.isoSprites) return;
+  const SP = MD.isoSprites;
+  const skeleton = () => SP.pose('idle', 0);     // idle is the bare skeleton
+  function leg(j, side, f, z, kneeAhead){ const hip = j['hip'+side]; j['foot'+side] = [f, hip[1], z]; j['knee'+side] = [(hip[0]+f)/2 + (kneeAhead||0), hip[1], (hip[2]+z)/2 + 0.02]; }
+  function arm(j, side, f, s, z, elF, elS, elZ){ j['hand'+side] = [f, s, z]; j['el'+side] = [elF, elS, elZ]; }
+  const UPPER = ['pelvis','chest','neck','head','shL','shR','elL','elR','handL','handR'];
+  function leanBody(j, f, dz){ for (const k of UPPER){ j[k][0] += f*(j[k][2]/1.5); j[k][2] += dz||0; } }
+  const drop = (j, dz) => { for (const k of UPPER.concat(['hipL','hipR'])) j[k][2] += dz; };
+  // the run: a foot lands ahead, travels back at an even rate while it is on the ground, folds up behind and drives through
+  function strideLeg(u, reach){
+    u = ((u % 1) + 1) % 1; const K = [ [0, reach, 0.05, 0.02], [0.15, 0.06, 0.05, 0.05], [0.35, -reach, 0.07, 0.0], [0.5, -reach*0.75, 0.34, -0.05], [0.7, 0.12, 0.3, 0.2], [0.9, reach*0.95, 0.14, 0.1], [1, reach, 0.05, 0.02] ];
+    for (let i=0;i<K.length-1;i++) if (u <= K[i+1][0]){ const a = K[i], b = K[i+1], t = (u - a[0])/(b[0] - a[0]), s = t*t*(3 - 2*t), e = (i < 2)? t : s;
+      return [a[1] + (b[1]-a[1])*e, a[2] + (b[2]-a[2])*s, a[3] + (b[3]-a[3])*s]; }
+    return [reach, 0.05, 0.02];
+  }
+  function stride(frame, n, reach, lean, armSwing){
+    const u = frame/n, j = skeleton(); const L = strideLeg(u, reach), Rr = strideLeg(u + 0.5, reach);
+    leg(j, 'L', L[0], L[1], L[2]); leg(j, 'R', Rr[0], Rr[1], Rr[2]);
+    const a = Math.sin((u - 0.02)*Math.PI*2)*armSwing;
+    arm(j, 'L', -a + 0.06, -0.27, 1.12 + 0.1*Math.max(0, -a/armSwing), -0.45*a - 0.06, -0.31, 1.22);
+    arm(j, 'R', a + 0.06, 0.27, 1.12 + 0.1*Math.max(0, a/armSwing), 0.45*a - 0.06, 0.31, 1.22);
+    const bob = 0.035*Math.cos(u*Math.PI*4); leanBody(j, lean, -0.03 + bob); return j;
+  }
+  // the walk: the same foot lands at the same point of the cycle as in the run (so a man going from a walk to a run does
+  // not change feet), stays down for six tenths of the cycle, then lifts a little and swings through
+  function walkLeg(u, reach){
+    u = ((u % 1) + 1) % 1; const K = [ [0, reach, 0.05, 0.0], [0.6, -reach, 0.05, 0.0], [0.8, -0.02, 0.13, 0.08], [1, reach, 0.05, 0.0] ];
+    for (let i=0;i<K.length-1;i++) if (u <= K[i+1][0]){ const a = K[i], b = K[i+1], t = (u - a[0])/(b[0] - a[0]), s = t*t*(3 - 2*t), e = (i < 1)? t : s;
+      return [a[1] + (b[1]-a[1])*e, a[2] + (b[2]-a[2])*(i===1? Math.sin(t*Math.PI/2) : i===2? 1 - Math.sin((1 - t)*Math.PI/2) : s), a[3] + (b[3]-a[3])*s]; }
+    return [reach, 0.05, 0.0];
+  }
+  const WALK_TURN = 0.165;   // how far round its own cycle the walk's first frame is, so that the same foot leads in the walk and in the run at every point of the game's cycle
+  function walk8(frame){
+    const u = frame/8 + WALK_TURN, j = skeleton(); const L = walkLeg(u, 0.3), Rr = walkLeg(u + 0.5, 0.3);
+    leg(j, 'L', L[0], L[1], L[2]); leg(j, 'R', Rr[0], Rr[1], Rr[2]);
+    const a = 0.11*Math.cos(u*Math.PI*2);
+    arm(j, 'L', -a + 0.04, -0.3, 0.98, -0.4*a + 0.01, -0.32, 1.2); arm(j, 'R', a + 0.04, 0.3, 0.98, 0.4*a + 0.01, 0.32, 1.2);
+    leanBody(j, 0.03, -0.02 - 0.015*Math.cos(u*Math.PI*4)); return j;
+  }
+  // the skeletons by the names the pictures were rendered under, with their frame counts
+  const SOURCE = { walk8: [8, walk8], stride: [12, f => stride(f, 12, 0.36, 0.12, 0.3)], accel: [6, f => { const j = stride(f, 6, 0.26, 0.3, 0.36); drop(j, -0.07); j.head[0] -= 0.03; j.head[2] += 0.02; return j; }] };
+  const RENDERED_AS = { walk: 'walk8' };          // the library's walk is its own eight-frame walk, not the game's four-frame one
+
+  // ---- the active style's movement, or null ----
+  // { poses: { idle: 1, walk: 8, stride: 12, accel: 6 }, moves: { walk: 'walk', run: 'stride', start: 'accel' } } from the sheet's index
+  const library = () => (MD.isoAssets && MD.isoAssets.library && MD.isoAssets.library()) || null;
+  const frac = a => { const c = a.cyc || 0; return c - Math.floor(c); };
+  // A sprint start: at 4 m/s or more, and 2 m/s or more faster than half a second of match time ago. It is shown for his
+  // next three metres, or until he slows below 3 m/s. (Players in these matches jog at about 3.6 m/s for two fifths of
+  // the time and are rarely any faster, so the rule is by the gain in speed, not by the engine's word "sprint".)
+  const RISE = 2.0, FAST = 4.0, WINDOW = 0.5, HOLD_M = 3.0, EASE = 3.0;
+  function note(pl, a, t){
+    let h = a.mvh; if (!h || (h.length && (t < h[h.length-1][0] || t - h[h.length-1][0] > 1))){ h = a.mvh = []; a.start = false; }
+    const v = pl.speedMs || 0; if (!h.length || t > h[h.length-1][0]) h.push([t, v]);
+    while (h.length > 1 && h[1][0] <= t - WINDOW) h.shift();
+    if (!a.start && v >= FAST && v - h[0][1] >= RISE){ a.start = true; a.startAt = a.dist || 0; }
+    else if (a.start && (v < EASE || (a.dist || 0) - a.startAt >= HOLD_M)) a.start = false;
+  }
+  // A man who sets off from standing starts his walk with his feet passing (the walk's second picture), not half way
+  // through a step: the cycle is turned to that point as he leaves the idle picture. Only for a style with its own walk.
+  const STEP_OFF = 0.13;
+  function settle(a, mv){ if (mv==='idle') a.rest = true; else if (a.rest){ a.rest = false; a.cyc = Math.floor(a.cyc || 0) + STEP_OFF; } }
+  const M = MD.isoMoves = {
+    settle,
+    SOURCE: { walk8: 8, stride: 12, accel: 6 }, RULE: { RISE, FAST, WINDOW, HOLD_M, EASE, STEP_OFF, WALK_TURN },
+    // null unless the style being drawn brings its own movement
+    active(){ const lib = library(); return lib && lib.moves && (lib.moves.run || lib.moves.walk)? lib : null; },
+    // how many frames a pose has in the style being drawn (0: the style has no pictures of its own for it)
+    count(pose){ const lib = library(); return (lib && lib.poses && lib.poses[pose]) || 0; },
+    // the pose and frame of a man who is walking or running, for the active style (lib is active()'s answer)
+    walk(lib, a){ const n = lib.poses[lib.moves.walk]; return { pose: lib.moves.walk, frame: Math.floor(frac(a)*n) % n }; },
+    run(lib, pl, a, t){
+      if (pl && lib.moves.start){ note(pl, a, t); if (a.start){ const n = lib.poses[lib.moves.start]; return { pose: lib.moves.start, frame: Math.floor(frac(a)*n) % n }; } }
+      const n = lib.poses[lib.moves.run]; return { pose: lib.moves.run, frame: Math.floor(frac(a)*n) % n };
+    },
+    // the painted library's picture nearest to one of the style's own, for the moment before the style's sheet has been
+    // read: the same point of the cycle in the game's own walk or run
+    fallback(pose, frame){
+      const lib = library(); if (!lib || !lib.moves) return null; const n = (lib.poses && lib.poses[pose]) || 0; if (!n) return null;
+      const to = pose===lib.moves.walk? 'walk' : (pose===lib.moves.run || pose===lib.moves.start)? 'run' : null; if (!to) return null;
+      if (to===pose && SP.POSES[to]===n) return null; return { pose: to, frame: Math.floor(frame*SP.POSES[to]/n) % SP.POSES[to] };
+    },
+    // the skeleton of a pose as the style being drawn shows it (the game's own for every pose the style does not replace)
+    pose(name, frame){ const src = SOURCE[name] || (library() && SOURCE[RENDERED_AS[name]] && M.count(name)===SOURCE[RENDERED_AS[name]][0]? SOURCE[RENDERED_AS[name]] : null); if (!src) return SP.pose(name, frame); const n = src[0]; return src[1](((frame % n) + n) % n); },
+    // by the name it was rendered under, whatever style is being drawn (for the tools that keep the pictures' source in step)
+    source(name, frame){ const src = SOURCE[name]; if (!src) return null; const n = src[0]; return src[1](((frame % n) + n) % n); },
+  };
+})(typeof window!=='undefined'? window : globalThis);
+
+// ============================================================================
 //  Matchday: isometric art assets (Phase 3, Milestone 2A)
 //  Loads the sprite sheets and textures rendered by tools/iso-art.js and
 //  serves frames with the same contract as the procedural generator:
@@ -6643,7 +6755,7 @@ if (typeof module!=='undefined') module.exports = Engine;
   const MATS = ['SKIN','HAIR','SHIRT','TRIM','SHORTS','SOCKS','BOOTS','GLOVE','EYE','CARD','LINE','COAT','HAT','SCARF'];
   const SKINS = MD.sprites.SKINS, HAIRS = MD.sprites.HAIRS;
   const sheets = {};                               // style -> spr -> { img, manifest, keepers, crowd, grass, index }
-  const cache = new Map(); const CACHE_MAX = 2400; let builtCount = 0;   // builtCount: every frame recoloured since the page loaded (for tools)
+  const cache = new Map(); const CACHE_MAX = 2400, LIB_CACHE_MAX = 5600; let builtCount = 0, libCount = 0;   // builtCount: every frame recoloured since the page loaded (for tools)
   let createCanvas = (w, h) => { const c = root.document.createElement('canvas'); c.width = w; c.height = h; return c; };
   let style = 'B';
 
@@ -6687,8 +6799,17 @@ if (typeof module!=='undefined') module.exports = Engine;
       }
       cv.overrideCells = cells; return cv;
     };
-    if (parts.overrides){ try { parts = Object.assign({}, parts, { img: overlay(parts.img, parts.overrides, parts.manifest.rows) }); } catch(e){ /* keep the generated sheet */ } }
-    if (parts.overridesKeepers){ try { parts = Object.assign({}, parts, { keepers: overlay(parts.keepers, parts.overridesKeepers, parts.manifest.keepers.rows) }); } catch(e){ /* keep the generated sheet */ } }
+    // (a style that takes its painted players from another, D from E, is handed the very same images: the sheet put together
+    // for the first is the second's too, so a build that carries both holds one copy and reads it once)
+    const overlaid = (base, over, rows) => { let m = overlays.get(base); if (!m){ m = new Map(); overlays.set(base, m); } let cv = m.get(over); if (!cv){ cv = overlay(base, over, rows); m.set(over, cv); } return cv; };
+    if (parts.overrides){ try { parts = Object.assign({}, parts, { img: overlaid(parts.img, parts.overrides, parts.manifest.rows) }); } catch(e){ /* keep the generated sheet */ } }
+    if (parts.overridesKeepers){ try { parts = Object.assign({}, parts, { keepers: overlaid(parts.keepers, parts.overridesKeepers, parts.manifest.keepers.rows) }); } catch(e){ /* keep the generated sheet */ } }
+    // a style's own library of player pictures (the Blender library, tools/blender-library/build_sheets.py): one sheet with
+    // its own index, asked before the sheets above. A picture it does not hold is drawn from them as before.
+    let lib = null;
+    if (parts.blender && parts.blenderMeta && parts.blenderMeta.rows){ const li = new Map(); const ld = parts.blenderMeta.dirs || dirs;
+      for (const [key, y, cellW, cellH, feet] of parts.blenderMeta.rows) ld.forEach((dir, i) => li.set(key+'|'+dir, { x: i*cellW, y, w: cellW, h: cellH, feet }));
+      lib = { img: parts.blender, meta: parts.blenderMeta, index: li, plane: undefined }; }
     // painted stadium pieces: { name: { image, meta } }; the far stand may arrive on the older stand/standMeta fields
     const pieces = Object.assign({}, parts.pieces || {});
     if (parts.stand && parts.standMeta && !pieces.far) pieces.far = { image: parts.stand, meta: parts.standMeta, crowdImg: parts.standCrowd || null, riseImgs: parts.standRise || null };   // standCrowd: the main stand's crowd mask, as a piece's crowdImg
@@ -6696,8 +6817,9 @@ if (typeof module!=='undefined') module.exports = Engine;
     const idx = new Map();
     const expand = (rows, prefix) => { for (const [pose, frame, hair, y, cellW, cellH, feet] of rows) dirs.forEach((dir, i) => idx.set(prefix+pose+'|'+frame+'|'+hair+'|'+dir, { x: i*cellW, y, w: cellW, h: cellH, feet })); };
     expand(parts.manifest.rows, ''); expand(parts.manifest.keepers.rows, 'gk|');
-    sheets[st] = sheets[st] || {}; sheets[st][spr] = Object.assign({ index: idx }, parts); cache.clear(); texCache.clear();
+    sheets[st] = sheets[st] || {}; sheets[st][spr] = Object.assign({ index: idx, lib }, parts); cache.clear(); texCache.clear();
   }
+  const overlays = new Map(); const planes = new Map();   // sheets and their one-byte copies shared between styles that hold the same images
   // load from the inlined data (build) or from files; resolves when done, never rejects (missing assets = fallback)
   // per style: how many sheet sets the build carries and how many have landed (decoded or failed), so a renderer can wait
   // for its own style and draw nothing generated in the meantime
@@ -6721,13 +6843,13 @@ if (typeof module!=='undefined') module.exports = Engine;
       const [st, sprS] = key.split('/'); const spr = +sprS; const d = data[key];
       jobs.push((async () => { try {
         const f = k => deref(d[k]);
-        const [img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand] = await Promise.all([loadShared(f('players')), loadShared(f('patterns')), loadShared(f('keepers')), loadShared(f('crowd')), loadShared(f('grass')), loadShared(f('overrides')), loadShared(f('overridesKeepers')), loadShared(f('stand'))]);
+        const [img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand, blender] = await Promise.all([loadShared(f('players')), loadShared(f('patterns')), loadShared(f('keepers')), loadShared(f('crowd')), loadShared(f('grass')), loadShared(f('overrides')), loadShared(f('overridesKeepers')), loadShared(f('stand')), loadShared(f('blender'))]);
         // painted pieces load one by one so a single bad texture costs only that piece
         const pieces = {}; const pd = d.pieces || {}; const names = Object.keys(pd);
         await Promise.all(names.map(async n => { try { const p = deref(pd[n]); const image = await loadShared(p.image); let crowdImg = null; if (p.meta && p.meta.crowdMask){ try { crowdImg = await loadShared(p.meta.crowdMask); } catch(e){ crowdImg = null; } } pieces[n] = { image, meta: p.meta, crowdImg, riseImgs: await riseImages(p.meta, loadShared) }; } catch(e){ /* generated art for this piece */ } }));   // crowdImg: where a corner fan's people are (its meta.crowdMask), or null
         let standCrowd = null; { const sm = f('standMeta'); if (stand && sm && sm.crowdMask){ try { standCrowd = await loadShared(sm.crowdMask); } catch(e){ standCrowd = null; } } }
         const standRise = stand? await riseImages(f('standMeta'), loadShared) : null;
-        register(st, spr, { img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand, standMeta: f('standMeta'), standCrowd, standRise, pieces, manifest: f('manifest') }); } catch(e){ /* fallback */ }
+        register(st, spr, { img, patterns, keepers, crowd, grass, overrides, overridesKeepers, stand, standMeta: f('standMeta'), standCrowd, standRise, pieces, manifest: f('manifest'), blender, blenderMeta: f('blenderMeta') }); } catch(e){ /* fallback */ }
         finally { const sd = noteStyle(st); sd.done++; if (sd.done >= sd.expected) sd.resolve(); } })());
       if (st===first){ firstJobs.push(jobs[jobs.length-1]); if (firstJobs.length===list.filter(k => k.split('/')[0]===first).length) await Promise.all(firstJobs); }   // the default style lands before the rest start decoding
     }
@@ -6775,12 +6897,29 @@ if (typeof module!=='undefined') module.exports = Engine;
     }
     return { w, h, data, patterned: !!usePat };
   }
+  // the library sheet the same way: its pattern value is in its own blue channel (128 + the value on a shirt pixel)
+  async function libPlaneOf(src){
+    const w = src.width, h = src.height; if (!w || !h) return null; const data = new Uint8Array(w*h);
+    const cv = createCanvas(w, Math.min(BAND, h)); const ctx = cv.getContext('2d', { willReadFrequently: true });
+    for (let y0=0; y0<h; y0+=BAND){
+      const bh = Math.min(BAND, h - y0); ctx.clearRect(0, 0, w, BAND); ctx.drawImage(src, 0, y0, w, bh, 0, 0, w, bh); const d = ctx.getImageData(0, 0, w, bh).data;
+      for (let i=0, o=y0*w; i<d.length; i+=4, o++){
+        const a = d[i+3]; if (a===0) continue; if (a!==255) return null;
+        const m = d[i] >> 4; if (m >= MATS.length) return null; const k = Math.max(0, Math.min(7, Math.round((d[i+1] - 20)/40)));
+        data[o] = m===2? PLANE_SHIRT + (Math.max(0, d[i+2] - 128) & 7)*8 + k : 1 + m*8 + k;
+      }
+      await pause();
+    }
+    return { w, h, data, patterned: true };
+  }
+  const sharedPlane = (img, make) => { let p = planes.get(img); if (!p){ p = make(); planes.set(img, p); } return p; };
   // reads the sheets of one scale; resolves when they are ready (or cannot be held this way), never rejects
   function prime(spr, st){
     const set = sheets[st||style] && sheets[st||style][spr]; if (!set) return Promise.resolve(false);
     if (!set.priming) set.priming = (async () => {
-      try { set.plane = set.img? await planeOf(set.img, set.patterns, false, patternScaleOf(set.manifest)) : null; } catch(e){ set.plane = null; }
-      try { set.keeperPlane = set.keepers? await planeOf(set.keepers, null, true) : null; } catch(e){ set.keeperPlane = null; }
+      try { set.plane = set.img? await sharedPlane(set.img, () => planeOf(set.img, set.patterns, false, patternScaleOf(set.manifest))) : null; } catch(e){ set.plane = null; }
+      try { set.keeperPlane = set.keepers? await sharedPlane(set.keepers, () => planeOf(set.keepers, null, true)) : null; } catch(e){ set.keeperPlane = null; }
+      if (set.lib){ try { set.lib.plane = await sharedPlane(set.lib.img, () => libPlaneOf(set.lib.img)); } catch(e){ set.lib.plane = null; } cache.clear(); }   // pictures made before the library was read are made again from it
       // a striped kit asked of a sheet that came with no pattern sheet is plain either way; pictures made the old way stay as they are
       return !!(set.plane && set.keeperPlane);
     })();
@@ -6799,15 +6938,18 @@ if (typeof module!=='undefined') module.exports = Engine;
     const pattern = kit.gk? 'plain' : (kit.pattern||'plain'); const hs = (variant.style||0);
     const key = style+'|'+spr+'|'+kit.primary+'|'+kit.secondary+'|'+pattern+'|'+(kit.gk?'g':'')+'|'+(kit.card||'')+'|'+variant.skin+'|'+variant.hair+'|'+hs+'|'+dir+'|'+pose+'|'+frame;
     let cv = cache.get(key); if (cv){ cache.delete(key); cache.set(key, cv); return cv; }   // the one given up when the cache is full is the one longest unused
-    const f = kit.gk? set.index.get('gk|'+pose+'|'+frame+'|0|'+dir) : (set.index.get(pose+'|'+frame+'|'+hs+'|'+dir) || set.index.get(pose+'|'+frame+'|0|'+dir));
+    // the style's own library first (a goalkeeper has a row for each hairstyle there), then the sheets
+    const lib = set.lib && set.lib.plane? set.lib : null; const lk = (kit.gk? 'gk|' : '')+pose+'|'+frame+'|';
+    const fl = lib? (lib.index.get(lk+hs+'|'+dir) || lib.index.get(lk+'0|'+dir)) : null;
+    const f = fl || (kit.gk? set.index.get('gk|'+pose+'|'+frame+'|0|'+dir) : (set.index.get(pose+'|'+frame+'|'+hs+'|'+dir) || set.index.get(pose+'|'+frame+'|0|'+dir)));
     if (!f) return null;
-    builtCount++;
+    builtCount++; if (fl) libCount++;
     const bit = pattern==='stripes'? 1 : pattern==='hoops'? 2 : pattern==='quarters' || pattern==='halves'? 4 : 0;
     const SHIRT = 2, TRIM = 3;
-    const plane = kit.gk? set.keeperPlane : set.plane;
+    const plane = fl? lib.plane : (kit.gk? set.keeperPlane : set.plane);
     if (plane && f.x >= 0 && f.y >= 0 && f.x + f.w <= plane.w && f.y + f.h <= plane.h){
       // the quick way: the cell is read from the sheet's one-byte-a-pixel copy and written straight to its canvas
-      cv = createCanvas(f.w, f.h); const ctx = cv.getContext('2d'); const img = scratchImage(ctx, f.w, f.h); const d = img.data; const src = plane.data, W = plane.w; const table = tableFor(kit, variant, set.manifest.tones);
+      cv = createCanvas(f.w, f.h); const ctx = cv.getContext('2d'); const img = scratchImage(ctx, f.w, f.h); const d = img.data; const src = plane.data, W = plane.w; const table = tableFor(kit, variant, fl? (lib.meta.tones || set.manifest.tones) : set.manifest.tones);
       const stripe = !kit.gk && pattern!=='plain' && plane.patterned? bit : 0;
       for (let y=0, o=0; y<f.h; y++){ let i = (f.y + y)*W + f.x; for (let x=0; x<f.w; x++, i++, o+=4){
         const v = src[i]; if (!v){ d[o] = 0; d[o+1] = 0; d[o+2] = 0; d[o+3] = 0; continue; }
@@ -6823,7 +6965,10 @@ if (typeof module!=='undefined') module.exports = Engine;
     for (let i=0;i<d.length;i+=4){ if (d[i+3]===0) continue; let m = d[i] >> 4; const k = Math.round((d[i+1] - 20)/40); if (mask && m===SHIRT && mask[i+3] && (Math.round(mask[i]/pscale) & bit)) m = TRIM; const c = table[m*8 + Math.max(0, Math.min(7, k))]; if (!c) continue; d[i] = c[0]; d[i+1] = c[1]; d[i+2] = c[2]; }
     ctx.putImageData(img, 0, 0); cv.feet = f.feet; cv.spr = spr;
     }
-    if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
+    // A style with its own library moves in more frames (an eight-frame walk and a twelve-frame run against four and six),
+    // so one match's working set of pictures is over twice as many, each a smaller canvas: it is given room for them, so
+    // that pictures are not made, thrown away and made again all match (which the browser pays for in long frames)
+    if (cache.size >= (set.lib? LIB_CACHE_MAX : CACHE_MAX)) cache.delete(cache.keys().next().value);
     cache.set(key, cv); return cv;
   }
 
@@ -6913,7 +7058,10 @@ if (typeof module!=='undefined') module.exports = Engine;
 
   MD.isoAssets = { MATS, load, register, has, get, crowdStrip, crowdReach, grass, standTexture, pieceTexture, pieceMask, pieceCrowd, maskAt, MASK_N, available, paletteFor, toneRGB,
     setStyle(s){ style = s; cache.clear(); texCache.clear(); }, getStyle(){ return style; },
-    setCanvasFactory(f){ createCanvas = f; cache.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, prime, planeState, clear(){ cache.clear(); texCache.clear(); }, styleReady, isReady, expects };
+    setCanvasFactory(f){ createCanvas = f; cache.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, libBuilt(){ return libCount; },
+    // the index of the drawn style's own library of player pictures (its poses, frame counts and movement), or null
+    library(st){ const by = sheets[st||style]; if (!by) return null; for (const k in by) if (by[k].lib) return by[k].lib.meta; return null; },
+    prime, planeState, clear(){ cache.clear(); texCache.clear(); }, styleReady, isReady, expects };
 })(typeof window!=='undefined'? window : globalThis);
 
 // ============================================================================
@@ -7810,8 +7958,11 @@ if (typeof module!=='undefined') module.exports = Engine;
     let pose = 'idle', frame = 0, lift = 0;
     const mv = pl.movement || 'idle';
     const runFrame = n => GAIT.frame(a, n);
-    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); }
-    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); }
+    // a style with its own walk, run and sprint start (the Blender library; iso-moves.js) is drawn in those, by the same
+    // distance covered; the painted library is drawn as it always was
+    const lib = MD.isoMoves? MD.isoMoves.active() : null; if (lib && lib.moves.walk) MD.isoMoves.settle(a, mv);
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); if (lib && lib.moves.walk){ const q = MD.isoMoves.walk(lib, a); pose = q.pose; frame = q.frame; } }
+    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, pl, a, t); pose = q.pose; frame = q.frame; } }
     const ph = pl.actionPhase||0; const d = pl.actionDetail||{}; const v = d.variant||0;
     const moving = (pl.speedMs||0) >= 0.7;
     const act = pl.action||'none'; const dv = (pl.actionDetail && pl.actionDetail.variant)||0;
@@ -7863,8 +8014,9 @@ if (typeof module!=='undefined') module.exports = Engine;
   function refPose(r, a){
     let pose = 'idle', frame = 0;
     const mv = r.movement || 'idle';
-    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); }
-    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); }
+    const lib = MD.isoMoves? MD.isoMoves.active() : null; if (lib && lib.moves.walk) MD.isoMoves.settle(a, mv);
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); if (lib && lib.moves.walk){ const q = MD.isoMoves.walk(lib, a); pose = q.pose; frame = q.frame; } }
+    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, null, a); pose = q.pose; frame = q.frame; } }   // the referee keeps to the run: no sprint start
     if (r.signal==='yellow' || r.signal==='red') pose = 'card';
     else if (r.signal==='whistle') pose = 'whistle';
     else if (r.signal==='goal') pose = 'point';
@@ -7902,10 +8054,12 @@ if (typeof module!=='undefined') module.exports = Engine;
     // a pose is asked for by a frame it has: an action taken while walking or running came with the stride's frame, which a
     // one-frame pose (set, poke, block, booked, kneel, the referee's card) does not have, so the painted picture was not
     // found and the generated figure was drawn for those moments (found by tools/hair-audit.js, fixed in 1.7.1)
-    const frame = (pf.frame||0) % (SP.POSES[pose]||1);
+    const frame = (pf.frame||0) % ((MD.isoMoves && MD.isoMoves.count(pose)) || SP.POSES[pose] || 1);   // by the drawn style's own count where it has the pose (its walk has eight frames)
     const k = kind==='ref' && pose==='card'? Object.assign({}, kit, { card: pl.signal }) : kit;
     const m = PR.toMetres(pl.x, pl.y); const g = PR.project(m.X, m.Y, 0, cam); const p = lift? PR.project(m.X, m.Y, lift, cam) : g;
-    const sprite = (MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, pose, frame, spr)) || SP.get(k, variant, a.dir, pose, frame, spr);
+    let sprite = MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, pose, frame, spr);
+    if (!sprite && MD.isoMoves){ const fb = MD.isoMoves.fallback(pose, frame); if (fb) sprite = (MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, fb.pose, fb.frame, spr)) || SP.get(k, variant, a.dir, fb.pose, fb.frame, spr); }   // a style's own movement asked for before its sheet is read
+    if (!sprite) sprite = SP.get(k, variant, a.dir, pose, frame, spr);
     return { kind, key: kind+':'+(pl.id||'ref'), pl, depth: goalmouthDepth(m.X, m.Y), sx: Math.round(p.sx), sy: Math.round(p.sy), gsx: Math.round(g.sx), gsy: Math.round(g.sy), lift: lift||0, sprite, dir: a.dir, pose };
   }
 
@@ -8349,6 +8503,10 @@ if (typeof module!=='undefined') module.exports = Engine;
       // is missing (each takes over as it arrives)
       proceed(){ unpainted = true; if (lastScene) redraw(); },
       redraw(){ redraw(); },   // a setting that changes the picture (Names) has changed: draw it again now, playing or paused
+      // a review build that carries two styles of player art can change between them while a match is on the screen: the
+      // style's sheets are read and the picture is drawn again where it stands (the ground is the same in both and is kept)
+      setStyle(st){ if (!MD.isoAssets || !MD.isoAssets.expects(st) || opts.style==='none') return false; opts.style = st; MD.isoAssets.setStyle(st); readSheets().then(() => { if (canvas && opts.style===st) redraw(); }); redraw(); return true; },
+      style(){ return opts.style || 'B'; },
       prepare, warm, expectWave(){ waveBy = nowMs() + 6000; }, aheadCount(){ return ahead.length + (pending? 1 : 0) + (building? 1 : 0) + (warming? 1 : 0); }, tilesPainted(){ let n = 0; for (const wld of worlds.values()) n += wld.painted(); return n + gone; }, worldTiles(){ let n = 0; for (const wld of worlds.values()) n += wld.size(); return n; },
       render(scene, hud){
         if (!ctx) return;
@@ -8865,7 +9023,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday2d';   // a development build: milestone 4 (the matchday experience), after Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-matchday2e';   // a development build: milestone 4 (the matchday experience), able to draw the Blender player library (style D) beside the painted one when a build carries it; this build carries the painted library alone and draws as 2d did. Before it 2d: Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',

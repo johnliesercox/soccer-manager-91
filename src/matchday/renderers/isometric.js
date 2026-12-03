@@ -383,6 +383,10 @@
       // is missing (each takes over as it arrives)
       proceed(){ unpainted = true; if (lastScene) redraw(); },
       redraw(){ redraw(); },   // a setting that changes the picture (Names) has changed: draw it again now, playing or paused
+      // a review build that carries two styles of player art can change between them while a match is on the screen: the
+      // style's sheets are read and the picture is drawn again where it stands (the ground is the same in both and is kept)
+      setStyle(st){ if (!MD.isoAssets || !MD.isoAssets.expects(st) || opts.style==='none') return false; opts.style = st; MD.isoAssets.setStyle(st); readSheets().then(() => { if (canvas && opts.style===st) redraw(); }); redraw(); return true; },
+      style(){ return opts.style || 'B'; },
       prepare, warm, expectWave(){ waveBy = nowMs() + 6000; }, aheadCount(){ return ahead.length + (pending? 1 : 0) + (building? 1 : 0) + (warming? 1 : 0); }, tilesPainted(){ let n = 0; for (const wld of worlds.values()) n += wld.painted(); return n + gone; }, worldTiles(){ let n = 0; for (const wld of worlds.values()) n += wld.size(); return n; },
       render(scene, hud){
         if (!ctx) return;

@@ -340,7 +340,9 @@ def main():
         jj = J['poses'][spec]['joints']; up = dn = 0.0
         for k, v in jj.items():
             if not (isinstance(v, (list, tuple)) and len(v) == 3): continue
-            r = HEAD_R + 0.06 if k == 'head' else 0.12; h = 0.7072*math.hypot(v[0], v[1]); up = max(up, v[2] + h + r); dn = max(dn, h - v[2] + r)
+            # (the enhanced figure's head is larger and carries hair up to 0.055 m beyond it: its allowance is its own, so that the
+            # crown of a man leaning away from the camera is not cut by the top of his cell. Checkpoint 1, 3 December 2026.)
+            r = ((HEAD_R_D + 0.12) if a.model in ('d', 'd2') else (HEAD_R + 0.06)) if k == 'head' else 0.12; h = 0.7072*math.hypot(v[0], v[1]); up = max(up, v[2] + h + r); dn = max(dn, h - v[2] + r)
         return up, dn
     for g in groups:
         wide = bool(g.get('wide')); gk = bool(g.get('gk')); hair = int(g.get('hair', a.hair))   # the hair style per grid when frames.json says so

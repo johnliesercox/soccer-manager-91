@@ -1,0 +1,31 @@
+{
+ "model": "d2",
+ "id": "4a2a9fc2f4b2",
+ "settings": {
+  "approved": "John, 3 December 2026: 'I'm happy to approve D2 as our definitive player model for the new Blender animation library. Please lock in the proportions, materials, lighting, hairstyles and clothing so that all subsequent animations maintain a consistent appearance.'",
+  "figure": "blender_figure.py --model d2 (build_figure_d with slim=True): the game's own skeleton (tools/visual-rnd/stage-r/joints-r.json), head radius 0.19 m, yoke, shoulders, sleeves and cuffs 0.84 of option D's, chest 0.93, sleeve to 0.42 of the upper arm; three hairstyles (hair_d); a goalkeeper is the same figure with gloves",
+  "materials": "flat colours a material (skin, hair, shirt, trim, shorts, socks, boots, gloves, eyes, card), no textures; the kit's colours are put on by the game, so one picture serves every club",
+  "lighting": "one sun of strength 4.4 and a sky of 0.3 (--sun 4.4 --sky 0.3), Cycles at 6 samples (--samples 6), cells grown to fit a pose (--fit), 108 pixels a metre before conversion",
+  "conversion": "blender_sheet_r.convert_blender: the material from the material pass, five tones through one fixed gain a material (GAINS), one pixel an eye when at least two fifths of it shows, creases two tones darker where one part stands 0.1 m in front of another, the shirt pattern read from the figure's own pattern pass, the game's one-pixel outline",
+  "software": "bpy 5.0.1 (Blender as a Python module) under Python 3.11.18 for rendering; Python 3 with numpy 2.5.3, Pillow 12.3.0 and scipy 1.18.1 for conversion; Node 22 for the game's tools"
+ },
+ "conversionVersions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pillow": "12.3.0",
+  "scipy": "1.18.1"
+ },
+ "files": {
+  "tools/visual-rnd/blender_figure.py": "d7efb4ea2ab67abdc369e516bed133a750ff9edc21bcf64b185e5bdc2bf16a04",
+  "tools/visual-rnd/stage-r/blender_sheet_r.py": "e401c52eb5facffc703649de8d546c8d357d356bf23e0eac0dbb296acaee53d6",
+  "tools/iso_paint.py": "3e86060943299b10a00c94c8e991307578695693ca8c7fcbf9dcc94f3c05ccea",
+  "tools/blender-library/render.sh": "d51542833f70b4767b598c9784b861947d7c6138105f8efbe4c4ef1c47ec28d1"
+ },
+ "reference": {
+  "idle-0": "de005a33ef095f2141a224ec2cac85853de48f5997eea99b07f08e0c13e48944",
+  "idle-0-h1": "c4f2789eacdfbd57272444be97ce1bf4f363128828743941548b0f14d6b2561c",
+  "idle-0-h2": "db40909dc1032ef5b9d41e9c66725b4d2f8bde8934aae028bb3e3d4b5ac67027",
+  "idle-0-gk": "e10bdc8fa566b6f9d91026db8b070ab2516cb558384dd7d6cb5811bb0b0c4b76",
+  "stride-0+stride-1": "6c44172bdc3577fa45bf7f093a52d4987c0eaddd07c9e8a48c6194313ff0884c"
+ }
+}

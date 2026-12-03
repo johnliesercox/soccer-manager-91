@@ -1,0 +1,800 @@
+{
+"what": "The Blender player library (model D2, approved by John on 3 December 2026): every grid to render, by checkpoint. Rendered by tools/blender-library/render.sh, which holds the locked settings; turned into the game's sheets by tools/blender-library/build_sheets.py. Each pose is rendered for the three hairstyles and for a goalkeeper (gloves) in the three hairstyles. Checkpoint 1: standing (idle), walking (walk8, eight frames, in the game as 'walk'), the run (stride, twelve frames) and the sprint start (accel, six).",
+"names": {
+"walk8": "walk"
+},
+"groups": [
+{
+"stem": "idle-0",
+"frames": [
+"idle:0"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "idle-0-h1",
+"frames": [
+"idle:0"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "idle-0-h2",
+"frames": [
+"idle:0"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "idle-0-gk",
+"frames": [
+"idle:0"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "idle-0-gk-h1",
+"frames": [
+"idle:0"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "idle-0-gk-h2",
+"frames": [
+"idle:0"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-0+walk8-1",
+"frames": [
+"walk8:0",
+"walk8:1"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "walk8-2+walk8-3",
+"frames": [
+"walk8:2",
+"walk8:3"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "walk8-4+walk8-5",
+"frames": [
+"walk8:4",
+"walk8:5"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "walk8-6+walk8-7",
+"frames": [
+"walk8:6",
+"walk8:7"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "walk8-0+walk8-1-h1",
+"frames": [
+"walk8:0",
+"walk8:1"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "walk8-2+walk8-3-h1",
+"frames": [
+"walk8:2",
+"walk8:3"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "walk8-4+walk8-5-h1",
+"frames": [
+"walk8:4",
+"walk8:5"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "walk8-6+walk8-7-h1",
+"frames": [
+"walk8:6",
+"walk8:7"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "walk8-0+walk8-1-h2",
+"frames": [
+"walk8:0",
+"walk8:1"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "walk8-2+walk8-3-h2",
+"frames": [
+"walk8:2",
+"walk8:3"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "walk8-4+walk8-5-h2",
+"frames": [
+"walk8:4",
+"walk8:5"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "walk8-6+walk8-7-h2",
+"frames": [
+"walk8:6",
+"walk8:7"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "walk8-0+walk8-1-gk",
+"frames": [
+"walk8:0",
+"walk8:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-2+walk8-3-gk",
+"frames": [
+"walk8:2",
+"walk8:3"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-4+walk8-5-gk",
+"frames": [
+"walk8:4",
+"walk8:5"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-6+walk8-7-gk",
+"frames": [
+"walk8:6",
+"walk8:7"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-0+walk8-1-gk-h1",
+"frames": [
+"walk8:0",
+"walk8:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-2+walk8-3-gk-h1",
+"frames": [
+"walk8:2",
+"walk8:3"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-4+walk8-5-gk-h1",
+"frames": [
+"walk8:4",
+"walk8:5"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-6+walk8-7-gk-h1",
+"frames": [
+"walk8:6",
+"walk8:7"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-0+walk8-1-gk-h2",
+"frames": [
+"walk8:0",
+"walk8:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-2+walk8-3-gk-h2",
+"frames": [
+"walk8:2",
+"walk8:3"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-4+walk8-5-gk-h2",
+"frames": [
+"walk8:4",
+"walk8:5"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "walk8-6+walk8-7-gk-h2",
+"frames": [
+"walk8:6",
+"walk8:7"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-0+stride-1",
+"frames": [
+"stride:0",
+"stride:1"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "stride-2+stride-3",
+"frames": [
+"stride:2",
+"stride:3"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "stride-4+stride-5",
+"frames": [
+"stride:4",
+"stride:5"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "stride-6+stride-7",
+"frames": [
+"stride:6",
+"stride:7"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "stride-8+stride-9",
+"frames": [
+"stride:8",
+"stride:9"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "stride-10+stride-11",
+"frames": [
+"stride:10",
+"stride:11"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "stride-0+stride-1-h1",
+"frames": [
+"stride:0",
+"stride:1"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "stride-2+stride-3-h1",
+"frames": [
+"stride:2",
+"stride:3"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "stride-4+stride-5-h1",
+"frames": [
+"stride:4",
+"stride:5"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "stride-6+stride-7-h1",
+"frames": [
+"stride:6",
+"stride:7"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "stride-8+stride-9-h1",
+"frames": [
+"stride:8",
+"stride:9"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "stride-10+stride-11-h1",
+"frames": [
+"stride:10",
+"stride:11"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "stride-0+stride-1-h2",
+"frames": [
+"stride:0",
+"stride:1"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "stride-2+stride-3-h2",
+"frames": [
+"stride:2",
+"stride:3"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "stride-4+stride-5-h2",
+"frames": [
+"stride:4",
+"stride:5"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "stride-6+stride-7-h2",
+"frames": [
+"stride:6",
+"stride:7"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "stride-8+stride-9-h2",
+"frames": [
+"stride:8",
+"stride:9"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "stride-10+stride-11-h2",
+"frames": [
+"stride:10",
+"stride:11"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "stride-0+stride-1-gk",
+"frames": [
+"stride:0",
+"stride:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-2+stride-3-gk",
+"frames": [
+"stride:2",
+"stride:3"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-4+stride-5-gk",
+"frames": [
+"stride:4",
+"stride:5"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-6+stride-7-gk",
+"frames": [
+"stride:6",
+"stride:7"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-8+stride-9-gk",
+"frames": [
+"stride:8",
+"stride:9"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-10+stride-11-gk",
+"frames": [
+"stride:10",
+"stride:11"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-0+stride-1-gk-h1",
+"frames": [
+"stride:0",
+"stride:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-2+stride-3-gk-h1",
+"frames": [
+"stride:2",
+"stride:3"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-4+stride-5-gk-h1",
+"frames": [
+"stride:4",
+"stride:5"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-6+stride-7-gk-h1",
+"frames": [
+"stride:6",
+"stride:7"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-8+stride-9-gk-h1",
+"frames": [
+"stride:8",
+"stride:9"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-10+stride-11-gk-h1",
+"frames": [
+"stride:10",
+"stride:11"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-0+stride-1-gk-h2",
+"frames": [
+"stride:0",
+"stride:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-2+stride-3-gk-h2",
+"frames": [
+"stride:2",
+"stride:3"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-4+stride-5-gk-h2",
+"frames": [
+"stride:4",
+"stride:5"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-6+stride-7-gk-h2",
+"frames": [
+"stride:6",
+"stride:7"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-8+stride-9-gk-h2",
+"frames": [
+"stride:8",
+"stride:9"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "stride-10+stride-11-gk-h2",
+"frames": [
+"stride:10",
+"stride:11"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "accel-0+accel-1",
+"frames": [
+"accel:0",
+"accel:1"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "accel-2+accel-3",
+"frames": [
+"accel:2",
+"accel:3"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "accel-4+accel-5",
+"frames": [
+"accel:4",
+"accel:5"
+],
+"hair": 0,
+"checkpoint": 1
+},
+{
+"stem": "accel-0+accel-1-h1",
+"frames": [
+"accel:0",
+"accel:1"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "accel-2+accel-3-h1",
+"frames": [
+"accel:2",
+"accel:3"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "accel-4+accel-5-h1",
+"frames": [
+"accel:4",
+"accel:5"
+],
+"hair": 1,
+"checkpoint": 1
+},
+{
+"stem": "accel-0+accel-1-h2",
+"frames": [
+"accel:0",
+"accel:1"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "accel-2+accel-3-h2",
+"frames": [
+"accel:2",
+"accel:3"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "accel-4+accel-5-h2",
+"frames": [
+"accel:4",
+"accel:5"
+],
+"hair": 2,
+"checkpoint": 1
+},
+{
+"stem": "accel-0+accel-1-gk",
+"frames": [
+"accel:0",
+"accel:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "accel-2+accel-3-gk",
+"frames": [
+"accel:2",
+"accel:3"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "accel-4+accel-5-gk",
+"frames": [
+"accel:4",
+"accel:5"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "accel-0+accel-1-gk-h1",
+"frames": [
+"accel:0",
+"accel:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "accel-2+accel-3-gk-h1",
+"frames": [
+"accel:2",
+"accel:3"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "accel-4+accel-5-gk-h1",
+"frames": [
+"accel:4",
+"accel:5"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "accel-0+accel-1-gk-h2",
+"frames": [
+"accel:0",
+"accel:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "accel-2+accel-3-gk-h2",
+"frames": [
+"accel:2",
+"accel:3"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+},
+{
+"stem": "accel-4+accel-5-gk-h2",
+"frames": [
+"accel:4",
+"accel:5"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 1
+}
+]
+}

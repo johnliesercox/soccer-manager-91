@@ -1,0 +1,333 @@
+{
+ "what": "Milestone 4, Stage R, the Blender player library, checkpoint 1 (standing and movement), 3 December 2026. Measurements behind MATCHDAY-STAGE-R.md, 'Checkpoint 1 of the Blender library'.",
+ "lock": "4a2a9fc2f4b2",
+ "sheets": {
+  "24": {
+   "rows": 162,
+   "pictures": 1296,
+   "sheet": [
+    384,
+    9924
+   ],
+   "pngBytes": 431737,
+   "figurePixels": 1001191,
+   "sha256": "79806c9c339aeaae144eee6944c30f3090b5a2e437352ba7c6c2be42645fd23e"
+  },
+  "16": {
+   "rows": 162,
+   "pictures": 1296,
+   "sheet": [
+    256,
+    6630
+   ],
+   "pngBytes": 218384,
+   "figurePixels": 488279,
+   "sha256": "997c62387b3909417244d11e30f9459f6129288fee0e243c3e8b483e744f3ce4"
+  },
+  "12": {
+   "rows": 162,
+   "pictures": 1296,
+   "sheet": [
+    192,
+    4962
+   ],
+   "pngBytes": 120984,
+   "figurePixels": 294504,
+   "sha256": "6680cba9e2a6c8dd3411fdb08475c38f8d981265987024306f5c7a147b5f6262"
+  }
+ },
+ "sheetBytes": 771105,
+ "build": {
+  "release": {
+   "file": "soccer-manager-91.html",
+   "bytes": 7913594,
+   "styles": "E",
+   "label": "1.8.0-matchday2e"
+  },
+  "preview": {
+   "file": "soccer-manager-91-1.8.0-blender-checkpoint-1.html",
+   "bytes": 8966229,
+   "styles": "E,D",
+   "label": "1.8.0-matchday2e-checkpoint1"
+  }
+ },
+ "paintedPicturesUnchanged": {
+  "tool": "tools/sprite-reference.js",
+  "reference": "tools/reference/player-pictures-stage-r-head-guard.json",
+  "pictures": 61248,
+  "different": 0
+ },
+ "footSlip": {
+  "painted": {
+   "gait": "cadence",
+   "style": "the painted library",
+   "matches": 8,
+   "classes": {
+    "walk": {
+     "share": 0.32416058494135647,
+     "speed": 1.5561191966536967,
+     "stepsPerSecond": 2.1514139671702774,
+     "holdMean": 0.2894911830691883,
+     "hold95": 0.4858911443893629,
+     "slidePerMetre": 0.8159536665337209,
+     "slidePerStep": 0.39717930671850027
+    },
+    "jog": {
+     "share": 0.6704051900427421,
+     "speed": 3.4223491735893363,
+     "stepsPerSecond": 3.4522178946701305,
+     "holdMean": 0.5121483452152482,
+     "hold95": 0.8399985517086719,
+     "slidePerMetre": 0.7519057920931488,
+     "slidePerStep": 0.6271686312447902
+    },
+    "run": {
+     "share": 0.004268038275547536,
+     "speed": 5.632193148285106,
+     "stepsPerSecond": 3.389423076923165,
+     "holdMean": 0.8322492108551065,
+     "hold95": 1.2055005305442144,
+     "slidePerMetre": 0.8171798055755827,
+     "slidePerStep": 1.092525102610262
+    },
+    "sprint": {
+     "share": 0.0011661867403539793,
+     "speed": 7.930332914812629,
+     "stepsPerSecond": 3.9149560117301556,
+     "holdMean": 0.9988810832711363,
+     "hold95": 1.3333333847770616,
+     "slidePerMetre": 0.8328785684336855,
+     "slidePerStep": 1.2534682300704432
+    }
+   },
+   "changes": {
+    "idle to run": {
+     "count": 1,
+     "jump": 4.409482288682899e-17,
+     "swaps": 0
+    },
+    "idle to walk": {
+     "count": 5785,
+     "jump": 0.039870683575498354,
+     "swaps": 0
+    },
+    "run to walk": {
+     "count": 6806,
+     "jump": 0.10514800448418804,
+     "swaps": 0
+    },
+    "walk to idle": {
+     "count": 5860,
+     "jump": 0.08931566509598364,
+     "swaps": 0
+    },
+    "walk to run": {
+     "count": 6697,
+     "jump": 0.21333551750845614,
+     "swaps": 0
+    }
+   }
+  },
+  "blender": {
+   "gait": "cadence",
+   "style": "D (the Blender library, model D2)",
+   "matches": 8,
+   "classes": {
+    "walk": {
+     "share": 0.32416058494135647,
+     "speed": 1.5561191966536967,
+     "stepsPerSecond": 1.7646500292692728,
+     "holdMean": 0.17743700089927983,
+     "hold95": 0.2691860537434942,
+     "slidePerMetre": 0.3997405494438715,
+     "slidePerStep": 0.23631865864171453
+    },
+    "jog": {
+     "share": 0.6704051900427421,
+     "speed": 3.4223491735893363,
+     "stepsPerSecond": 3.1078072034760917,
+     "holdMean": 0.1800691782338128,
+     "hold95": 0.24000047081030218,
+     "slidePerMetre": 0.31671111784700834,
+     "slidePerStep": 0.29956788720162675
+    },
+    "run": {
+     "share": 0.004268038275547536,
+     "speed": 5.632193148285106,
+     "stepsPerSecond": 3.1971153846154676,
+     "holdMean": 0.30304445966650734,
+     "hold95": 0.5859573394990256,
+     "slidePerMetre": 0.5617606461278548,
+     "slidePerStep": 0.8205041942529256
+    },
+    "sprint": {
+     "share": 0.0011661867403539793,
+     "speed": 7.930332914812629,
+     "stepsPerSecond": 4.090909090909039,
+     "holdMean": 0.6702640691396411,
+     "hold95": 1.0666677203323993,
+     "slidePerMetre": 0.7757957068673798,
+     "slidePerStep": 1.1921192933619404
+    }
+   },
+   "changes": {
+    "accel to stride": {
+     "count": 21,
+     "jump": 0.16235276874030913,
+     "swaps": 0
+    },
+    "idle to stride": {
+     "count": 1,
+     "jump": 0.2473335896145329,
+     "swaps": 0
+    },
+    "idle to walk": {
+     "count": 5785,
+     "jump": 0.046370048313683965,
+     "swaps": 0
+    },
+    "stride to accel": {
+     "count": 23,
+     "jump": 0.10625053399214657,
+     "swaps": 0
+    },
+    "stride to walk": {
+     "count": 6806,
+     "jump": 0.174230140557591,
+     "swaps": 0
+    },
+    "walk to idle": {
+     "count": 5860,
+     "jump": 0.16578464875719945,
+     "swaps": 0
+    },
+    "walk to stride": {
+     "count": 6697,
+     "jump": 0.17111843430062185,
+     "swaps": 0
+    }
+   }
+  }
+ },
+ "audit": {
+  "pictures": 3888,
+  "counts": {
+   "whole": 762,
+   "patterns": 2
+  },
+  "measures": {
+   "24": {
+    "headAreaAgainstStanding": [
+     0.841,
+     1.126
+    ],
+    "pictures": 1296
+   },
+   "16": {
+    "headAreaAgainstStanding": [
+     0.806,
+     1.129
+    ],
+    "pictures": 1296
+   },
+   "12": {
+    "headAreaAgainstStanding": [
+     0.857,
+     1.267
+    ],
+    "pictures": 1296
+   },
+   "rendersChecked": 1296
+  },
+  "bootsNotSeenFromBehind": 750,
+  "noGloveAtSize12": 12,
+  "rendersReachingACellEdge": 0
+ },
+ "phoneStandIn": {
+  "tool": "tools/phone-probe.js, rate 6, seed 91",
+  "painted (the preview, starting in E)": {
+   "frames": 3537,
+   "framesPerSecond": 58.9,
+   "slowerThan30aSecond": 0.0017,
+   "framesOver100ms": 2,
+   "worstFrameMs": 199.9,
+   "players": {
+    "style": "E",
+    "made": 4059,
+    "fromLibrary": 0
+   }
+  },
+  "blender (a build starting in D), room for 5,600 pictures, run 1": {
+   "frames": 3538,
+   "framesPerSecond": 59.0,
+   "slowerThan30aSecond": 0.002,
+   "framesOver100ms": 0,
+   "worstFrameMs": 66.7,
+   "players": {
+    "style": "D",
+    "made": 5869,
+    "fromLibrary": 5585
+   }
+  },
+  "blender, room for 5,600 pictures, run 2": {
+   "frames": 3547,
+   "framesPerSecond": 59.1,
+   "slowerThan30aSecond": 0.002,
+   "framesOver100ms": 1,
+   "worstFrameMs": 100.1,
+   "players": {
+    "style": "D",
+    "made": 5873,
+    "fromLibrary": 5586
+   }
+  },
+  "before the picture store was enlarged (2,400), run 1": {
+   "frames": 3463,
+   "framesPerSecond": 57.7,
+   "slowerThan30aSecond": 0.0026,
+   "framesOver100ms": 4,
+   "worstFrameMs": 616.7,
+   "players": {
+    "style": "D",
+    "made": 8876,
+    "fromLibrary": 8580
+   }
+  },
+  "before, run 2": {
+   "frames": 3440,
+   "framesPerSecond": 56.9,
+   "slowerThan30aSecond": 0.0029,
+   "framesOver100ms": 6,
+   "worstFrameMs": 550,
+   "players": {
+    "style": "D",
+    "made": 8830,
+    "fromLibrary": 8532
+   }
+  },
+  "pictureStore": {
+   "painted": 2400,
+   "styleWithLibrary": 5600,
+   "atMostMB": {
+    "size 16": {
+     "painted": 23.7,
+     "blender": 29.3
+    },
+    "size 24": {
+     "painted": 53.2,
+     "blender": 65.9
+    },
+    "size 12": {
+     "painted": 13.3,
+     "blender": 16.5
+    }
+   }
+  }
+ },
+ "regression": {
+  "suites": 41,
+  "passed": 41,
+  "from": "a clean copy installed with npm ci",
+  "new": "test-blender-library.js"
+ }
+}

@@ -6,6 +6,8 @@
 // phone frame pacing between his measurements. The game is the same game every run (the page's random numbers are
 // seeded here), so two builds are compared on the same match.
 //   node tools/phone-probe.js <site dir> [rate=6] [out.json] [seed=91]      (after python3 build.py; needs playwright)
+// PLAYERS=D in the environment opens a review preview (tools/blender-library/preview.py) in its Blender style; the
+// report then says how many of the pictures made came from the style's own library.
 // Exit code 1 when more than 1% of frames are slower than 30 a second (longer than 34 ms).
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const SITE = path.resolve(process.argv[2] || '.'); const RATE = +process.argv[3] || 6; const OUT = process.argv[4] || ''; const SEED = +process.argv[5] || 91;
@@ -29,7 +31,7 @@ const INIT = seed => {
   await ctx.addInitScript(INIT, SEED);
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
   const click = async (sel, ms = 150) => { await page.click(sel); await sleep(ms); }; const has = sel => page.$(sel).then(x => !!x);
-  await page.goto(URL); await sleep(600); await click('[data-a="whatsnew"]', 250); await click('[data-a="md-measure"]', 250); await click('[data-a="title"]', 250);
+  await page.goto(URL + (process.env.PLAYERS? '?players=' + process.env.PLAYERS : '')); await sleep(600); await click('[data-a="whatsnew"]', 250); await click('[data-a="md-measure"]', 250); await click('[data-a="title"]', 250);
   await click('[data-a="setup"]', 200); const ins = await page.$$('.mgrname'); if (ins[0]) await ins[0].fill('Probe'); await click('[data-a="start"]', 500);
   if (await has('[data-a="preseason"]')){ await click('[data-a="preseason"]'); await click('[data-a="sponsor"]'); await click('[data-a="tickets"][data-m="12"]'); await click('[data-a="home"]'); }
   await click('[data-a="play"]', 400);
@@ -48,7 +50,7 @@ const INIT = seed => {
   const cdp = await ctx.newCDPSession(page); if (RATE > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
   await click('[data-a="md-watch"]', 300);
   const done = await page.waitForFunction(() => { const m = document.querySelector('#md-meter'); return m && /card/.test(m.className); }, null, { timeout: 400000 }).then(() => true, () => false);
-  const res = await page.evaluate(() => { window.__stopHook(); const M = window.__sm91.S.md.viewer.meter; return { stats: window.Matchday.ui.lastMeasure || null, log: window.__log, js: window.__js.map(x => ({ t: +x.ts.toFixed(1), d: +x.d.toFixed(2) })), deltas: M? M.deltas.map(x => +x.toFixed(2)) : [], tasks: window.__tasks, warm: window.__warm || null, teams: (document.querySelector('#md-stage canvas') || { getAttribute(){ return ''; } }).getAttribute('aria-label') }; });
+  const res = await page.evaluate(() => { window.__stopHook(); const M = window.__sm91.S.md.viewer.meter; return { players: { style: window.Matchday.isoAssets.getStyle(), made: window.Matchday.isoAssets.built(), fromLibrary: window.Matchday.isoAssets.libBuilt? window.Matchday.isoAssets.libBuilt() : 0 }, stats: window.Matchday.ui.lastMeasure || null, log: window.__log, js: window.__js.map(x => ({ t: +x.ts.toFixed(1), d: +x.d.toFixed(2) })), deltas: M? M.deltas.map(x => +x.toFixed(2)) : [], tasks: window.__tasks, warm: window.__warm || null, teams: (document.querySelector('#md-stage canvas') || { getAttribute(){ return ''; } }).getAttribute('aria-label') }; });
   res.done = done; res.errors = errors; res.rate = RATE; res.seed = SEED; if (OUT) fs.writeFileSync(OUT, JSON.stringify(res));
   await browser.close(); server.close();
   // ---- the report ----
@@ -67,6 +69,7 @@ const INIT = seed => {
   const js = res.js.map(x => x.d); console.log('  the page\'s code in a frame: ' + (js.reduce((x, y) => x + y, 0)/Math.max(1, js.length)).toFixed(1) + ' ms on average, ' + pct(js, 0.95).toFixed(1) + ' for the slowest 5%, ' + pct(js, 0.99).toFixed(1) + ' for the slowest 1%, ' + (js.length? Math.max(...js) : 0).toFixed(1) + ' at worst');
   const t0 = L.length? L[0].t : 0, t1 = L.length? L[L.length - 1].t : 0; const inPlay = (res.tasks || []).filter(x => x.t >= t0 && x.t <= t1);
   console.log('  tasks of 50 ms or more during play: ' + inPlay.length + (inPlay.length? ' (longest ' + Math.max(...inPlay.map(x => x.d)) + ' ms)' : '') + (res.warm? '; before the clock started, ' + res.warm.pictures + ' pictures made over ' + res.warm.moments + ' moments of the opening in ' + res.warm.ms + ' ms' : ''));
+  if (res.players && res.players.fromLibrary) console.log('  players drawn in style ' + res.players.style + ': ' + res.players.fromLibrary + ' of the ' + res.players.made + ' pictures made came from the style\'s own library');
   const pass = done && !errors.length && over(34) <= 0.01*D.length; console.log(pass? 'ok   no more than 1% of frames slower than 30 a second' : 'FAIL more than 1% of frames slower than 30 a second (or the run did not finish)');
   process.exit(pass? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });
