@@ -820,7 +820,7 @@ Adopting D's run and sprint start whole would add about 0.5 MB to the file as st
 * At the smallest size (12) the cuffs and the collar are a pixel or less and come and go with the heading.
 * The hands are simple.
 * Beside the painted figure it stands a little larger and squarer (`sm91-stage-r-round4-option-D-beside-the-painted-library.png` sets the two side by side in the same poses).
-* In the preview it runs beside painted pictures of everything else, so a player changes look slightly as he stops running. John could not tell A, B and C apart on his phone in round 3; D is a larger step away from the painted look than C was, and this is the thing to look for.
+* In the preview it runs beside painted pictures of everything else, so a player changes look slightly as he stops running. John could not tell A, B and C apart on his phone in round 3. D is nearer the painted look than C was, but in D every player and goalkeeper runs in his own hairstyle, so there is more of it on the pitch; this is the thing to look for.
 
 ### Should the painted player library be replaced with Blender renders? An assessment (not authorised, not begun)
 
@@ -846,7 +846,7 @@ Adopting D's run and sprint start whole would add about 0.5 MB to the file as st
 * *Dependency on AI painting:* none for players. The stadium, crowd and boards are another matter and are not touched by this.
 * *Reuse for 3D:* the figure, its proportions, its three heads of hair and every pose are already three-dimensional data. A real-time 3D player would need a proper rig and mesh, but would start from these, not from paintings.
 
-**What is given up:** the hand-made look of the painted players, which John and I both like at close range, and which is the reason option E was chosen in Phase 3. On the phone, at match size, round 3 says it is not seen.
+**What is given up:** the hand-made look of the painted players, which is why option E was chosen in Phase 3. On the phone, at match size, John's round 3 review says it is not seen.
 
 **Timing.** If it is to be done, before the new animations of Stages B, C1, C2 and D is the time: otherwise those are made twice, or the library ends as two looks.
 
