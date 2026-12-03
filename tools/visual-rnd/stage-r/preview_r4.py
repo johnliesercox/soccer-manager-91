@@ -93,8 +93,10 @@ def edit(path, pairs):
         assert s.count(a) == 1, (path, a[:70], s.count(a)); s = s.replace(a, b)
     open(path, 'w').write(s)
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--ref', required=True); ap.add_argument('--painted-b', required=True); ap.add_argument('--painted-c', required=True)
-    ap.add_argument('--ref-d', required=True); ap.add_argument('--out', required=True); ap.add_argument('--name', default='soccer-manager-91-stage-r4.html'); ap.add_argument('--worktree', action='store_true'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--ref', default=''); ap.add_argument('--painted-b', default=''); ap.add_argument('--painted-c', default='')
+    ap.add_argument('--ref-d', required=True); ap.add_argument('--out', required=True); ap.add_argument('--name', default='soccer-manager-91-stage-r4.html'); ap.add_argument('--worktree', action='store_true')
+    ap.add_argument('--ref-d2', default='', help='a second set of round 4 style references (blender_figure.py --model d2): the preview then offers A, D and D2 only, for the proportions question of 3 December 2026, and --ref, --painted-b and --painted-c are not read')
+    a = ap.parse_args()
     assert not os.path.exists(a.out) or not os.listdir(a.out), '--out must be new or empty'; os.makedirs(a.out, exist_ok=True)
     if a.worktree:
         files = subprocess.run(['git', '-C', a.root, 'ls-files', '-z'], check=True, capture_output=True).stdout; subprocess.run(['tar', '-C', a.root, '--null', '-T', '-', '-cf', '-'], input=files, check=True, stdout=open(os.path.join(a.out, '.src.tar'), 'wb'))
@@ -104,11 +106,17 @@ def main():
     rd = os.path.join(a.out, 'research-r4'); os.makedirs(rd); data = { 'tones': 5, 'B': {}, 'C': {}, 'D': {} }; stats = { 'png': {}, 'pixels': {}, 'cells': {} }
     for spr in (24, 16, 12):
         patterns = pattern_of(a.root, spr)
-        for grp, painted, guard in (('B', a.painted_b, True), ('C', a.painted_c, False)):
+        for grp, painted, guard in ((('B', a.painted_b, True), ('C', a.painted_c, False)) if not a.ref_d2 else ()):
             sh, idx = sheet_for(a.ref, painted, spr, guard, patterns); b = png_bytes(sh); name = f'research-{grp}-{spr}.png'; open(os.path.join(rd, name), 'wb').write(b)
             data[grp][spr] = dict(idx, png='data:image/png;base64,' + base64.b64encode(b).decode('ascii')); stats['png'][name] = len(b); stats['pixels'][name] = [sh.shape[1], sh.shape[0]]; stats['cells'][name] = len(idx['rows'])*len(DIRS)
         sh, idx = sheet_d(a.ref_d, spr); b = png_bytes(sh); name = f'research-D-{spr}.png'; open(os.path.join(rd, name), 'wb').write(b)
+        if a.ref_d2:
+            sh2, idx2 = sheet_d(a.ref_d2, spr); b2 = png_bytes(sh2); name2 = f'research-D2-{spr}.png'; open(os.path.join(rd, name2), 'wb').write(b2)
+            data.setdefault('D2', {})[spr] = dict(idx2, png='data:image/png;base64,' + base64.b64encode(b2).decode('ascii')); stats['png'][name2] = len(b2); stats['pixels'][name2] = [sh2.shape[1], sh2.shape[0]]; stats['cells'][name2] = len(idx2['rows'])*len(DIRS)
         data['D'][spr] = dict(idx, png='data:image/png;base64,' + base64.b64encode(b).decode('ascii')); stats['png'][name] = len(b); stats['pixels'][name] = [sh.shape[1], sh.shape[0]]; stats['cells'][name] = len(idx['rows'])*len(DIRS)
+    if a.ref_d2:
+        del data['B'], data['C']; data['modes'] = ['A', 'D', 'D2']; data['full'] = ['D', 'D2']
+        data['says'] = { 'A': 'A: the painted library', 'D': 'D: as shown in round 4', 'D2': 'D2: slimmer shoulders, sleeves, chest' }
     json.dump(stats, open(os.path.join(rd, 'stats.json'), 'w'), indent=1)
     md = os.path.join(a.out, 'src/matchday')
     open(os.path.join(md, 'research-r4-data.js'), 'w').write("(function(root){ root.Matchday.researchR3Data = " + json.dumps(data, separators=(',', ':')) + "; })(typeof window!=='undefined'? window : globalThis);\n")
@@ -120,7 +128,7 @@ def main():
         "    const set = sheets[style] && sheets[style][spr]; if (!set) return null;\n    const pattern = kit.gk? 'plain' : (kit.pattern||'plain'); const hs = (variant.style||0);")])
     # 2. the run's pose and frame; 3. the fall-back to the library's run
     act = os.path.join(md, 'renderers/iso-actors.js')
-    edit(act, [("    const runFrame = n => GAIT.frame(a, n);\n", "    const runFrame = n => GAIT.frame(a, n);\n    const RS3 = MD.researchR3; const r3 = RS3 && RS3.mode!=='A' && (pl.role!=='GK' || RS3.mode==='D'); if (r3) RS3.note(pl, a, t);\n"),
+    edit(act, [("    const runFrame = n => GAIT.frame(a, n);\n", "    const runFrame = n => GAIT.frame(a, n);\n    const RS3 = MD.researchR3; const r3 = RS3 && RS3.mode!=='A' && (pl.role!=='GK' || RS3.full()); if (r3) RS3.note(pl, a, t);\n"),
                ("    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); }\n", "    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); if (r3){ const q = RS3.runPose(pl, a); pose = q.pose; frame = q.frame; } }\n"),
                ("    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); }\n", "    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); const RS3 = MD.researchR3; if (RS3 && RS3.mode!=='A'){ const q = RS3.stridePose(a); pose = q.pose; frame = q.frame; } }\n"),
                ("    const frame = (pf.frame||0) % (SP.POSES[pose]||1);\n", "    const frame = (pf.frame||0) % (SP.POSES[pose] || (MD.researchR3 && MD.researchR3.POSES[pose]) || 1);\n"),

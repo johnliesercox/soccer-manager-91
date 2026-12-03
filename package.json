@@ -1,6 +1,8 @@
 {
   "dependencies": {
-    "@napi-rs/canvas": "^1.1.1",
-    "jsdom": "^24.1.3"
-  }
+    "@napi-rs/canvas": "0.1.80",
+    "jsdom": "24.1.3",
+    "playwright": "1.63.0"
+  },
+  "//": "Test tools only (the game itself has no dependencies). Exact versions, pinned on 3 December 2026: with @napi-rs/canvas 1.0 and later (and 0.1.100) every small canvas keeps its drawing commands, and test-ahead, test-isometric and test-names need more than 6 GB of memory; with 0.1.80 they need a small fraction of that. playwright opens the built game in a headless browser for test-crowd-rise and the tools under tools/. Install with `npm ci` (and, once, `npx playwright install chromium`). See README.md, 'To run the tests'."
 }

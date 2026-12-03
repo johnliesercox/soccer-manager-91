@@ -865,3 +865,219 @@ Adopting D's run and sprint start whole would add about 0.5 MB to the file as st
 | Floyo time by the finished runs' clocks | 23.2 min of the 60 min cap. Rounds 3 and 4: none |
 | Partner Nodes | $0.3168 of the $10 cap. Rounds 3 and 4: none |
 | Kept in a reusable form | The figure as code (`blender_figure.py`, both models) and as Blender files for each hairstyle and the goalkeeper (`tools/visual-rnd/archives/stage-r-round4-figure-d-blend.zip`); every pose as joints (`joints-r.json`, `poses-r.js`); the frame lists of every round; the converter; the research sheets of rounds 3 and 4. Round 4's reference renders are 28 MB and are not in the repository: they are remade exactly by `blender_figure.py --joints stage-r/joints-r.json --frames stage-r/frames-round4.json --model d --fit --sun 4.4 --sky 0.3 --samples 6` in about 20 minutes, and can be added if John wants them kept |
+
+## After round 4: John adopts option D and approves the library's recreation, in his words (3 December 2026, 16:22)
+
+Recorded as sent. His section headings are shown in bold, and the 7 long dashes in them are written as colons. (At 16:04 the round 4 message of 13:22 arrived a second time by mistake; nothing was done on it.)
+
+> Thanks for completing Round 4.
+>
+> I'm pleased with the striped and hooped shirt correction and the head guard improvements. I'm also satisfied with your explanations of the remaining audit findings and how you've preserved the previous artwork and references.
+>
+> Having reviewed the options, **Option D is the direction I'd like us to take.**
+>
+> I think the advantages of producing our player animations directly in Blender are now sufficiently compelling, particularly given the number of new animations we want to introduce throughout the remainder of this milestone.
+>
+> **1. Option D: Preferred player model**
+>
+> I'd like to adopt the enhanced Blender figure as the basis for our future player artwork and animations.
+>
+> I'm particularly pleased that we now have:
+>
+> - Consistent facial details and correct head direction.
+> - Three distinct hairstyles.
+> - Improved clothing geometry and shading.
+> - Proper goalkeeper variants.
+> - Correctly aligned kit patterns.
+> - Greater consistency between animation frames.
+> - A repeatable production workflow without AI painting.
+>
+> The only thing I'd like you to review before rendering the full library is the observation that D stands slightly larger and squarer than the existing painted figure.
+>
+> Please ensure the players retain natural footballer proportions, particularly around the shoulders, chest and arms.
+>
+> I don't want another substantial visual redesign. If a minor refinement would improve the proportions, please show me the comparison before committing to it. Otherwise, I'm happy to proceed with D as it is.
+>
+> I don't think we need to spend time adding detailed cloth folds, fingers or other features that aren't meaningfully visible at normal match size.
+>
+> **2. Existing player library: Approved for recreation**
+>
+> I'm happy to authorise rendering the existing player animation library using Option D.
+>
+> I agree that now is the right time to do this, rather than developing all the new animations and subsequently having to recreate the older ones.
+>
+> I'd like the entire player library to have a consistent appearance, without players visibly changing style when transitioning from running to passing, shooting or other actions.
+>
+> Please include:
+>
+> - All existing player poses and animations.
+> - All eight headings.
+> - All three rendering sizes.
+> - All three hairstyles.
+> - Goalkeeper variants with gloves.
+> - Referee animations and cards.
+> - All existing kit patterns and player colours.
+> - The new 12-frame running cycle.
+> - The new 6-frame sprint-start animation.
+>
+> Please retain the original Option E painted library as a separate selectable style during development, so we can directly compare the same passages of play and revert if necessary.
+>
+> Do not delete or overwrite the approved painted assets.
+>
+> **3. Development checkpoints**
+>
+> I'm happy with your suggestion to divide the library review into three checkpoints:
+>
+> **Checkpoint 1: Standing and movement**
+>
+> Standing, walking, running, sprint starts and transitions between these movements.
+>
+> **Checkpoint 2: Football actions**
+>
+> Passing, shooting, receiving, tackling, heading, volleys and other existing ball actions.
+>
+> **Checkpoint 3: Remaining player artwork**
+>
+> Goalkeepers, referees, celebrations, disciplinary animations and any remaining poses.
+>
+> Please provide playable previews at each checkpoint, allowing me to compare Option D with the existing painted style during identical passages of play.
+>
+> As before, my primary consideration will be how the players look and move within the actual game, rather than how individual sprites look when substantially enlarged.
+>
+> **4. Existing artwork defects**
+>
+> I'd like the new Blender library to address the existing artwork limitations wherever they are naturally resolved by the new workflow.
+>
+> In particular:
+>
+> - Incorrect head-facing directions.
+> - Missing facial details.
+> - Inconsistent hairstyles.
+> - Clipped anatomy.
+> - Incorrect kit patterns during dives and sliding animations.
+> - Changes in appearance between different poses.
+> - Goalkeeper hairstyle limitations.
+>
+> Please retain the existing artwork backlog for the painted style, but create a separate audit baseline for the Blender style.
+>
+> I don't expect the new library to automatically be perfect simply because it comes directly from Blender. Please verify the results and report any remaining limitations.
+>
+> There is no need to undertake further substantial corrections to the old painted library where the new Blender workflow resolves the same issue.
+>
+> **5. Production animation workflow**
+>
+> Going forward, my preference is:
+>
+> **Blender-only rendering for all player, goalkeeper and referee animations.**
+>
+> Please retain Floyo for environmental artwork where it has demonstrated clear benefits, such as:
+>
+> - Stadiums and stands.
+> - Crowds.
+> - Advertising boards.
+> - Other environmental graphics where appropriate.
+>
+> I think this gives us the best combination of visual quality, consistency, production efficiency and cost.
+>
+> Please document the new workflow so that future animations can be created using the same model, materials, lighting, proportions and conversion process.
+>
+> **6. Reference renders and repository size**
+>
+> I agree with leaving the 28 MB of Round 4 reference renders out of the Git branch.
+>
+> As they can be reproduced, there is no need to add unnecessary bulk to the repository.
+>
+> However, please ensure we retain everything necessary to reproduce them:
+>
+> - Blender source files.
+> - Player models and hairstyles.
+> - Skeleton and joint definitions.
+> - Animation poses.
+> - Materials and lighting settings.
+> - Rendering and conversion scripts.
+> - Exact software versions and rendering parameters.
+> - Relevant audit results and approved reference images.
+>
+> Please keep the larger research renders in a separate project archive if they are useful for future reference.
+>
+> I'd also like these assets kept in a form that could eventually contribute towards our longer-term true 3D match engine ambitions.
+>
+> **7. Testing and performance**
+>
+> Please retain all our existing regression safeguards.
+>
+> In particular, I want to ensure:
+>
+> - Official match results and player statistics remain unchanged.
+> - Ball contact remains accurate across every animation.
+> - Feet are correctly positioned relative to the ground.
+> - Player anatomy remains complete.
+> - Hair, skin and kit colours are correct.
+> - All hairstyles and kit patterns work across all directions and sizes.
+> - Animation transitions are visually consistent.
+> - Mobile performance remains within our agreed limits.
+> - Offline functionality and save compatibility are unaffected.
+>
+> Please also ensure the test-tool dependency issue is documented and the working version is pinned so that the full regression suite can be reproduced reliably.
+>
+> Keep the existing visual references and document the intended differences introduced by the new library.
+>
+> **8. Stage R completion**
+>
+> Once the three library checkpoints have been completed and approved, I'd like us to formally close Stage R.
+>
+> At that point, we should have our definitive player model and animation production workflow ready for the remaining matchday stages.
+>
+> Please provide a final Stage R report covering:
+>
+> - The visual research undertaken.
+> - The reasons for selecting Option D.
+> - Final artwork and animation measurements.
+> - Mobile performance and game-size implications.
+> - Remaining limitations.
+> - The final production workflow.
+> - Floyo expenditure and commercial licensing findings.
+>
+> I'm pleased that the research has remained comfortably within our agreed Floyo budget and that we have established an approach which should require no further Floyo expenditure for player animations.
+>
+> **9. Next stages**
+>
+> Once Stage R is complete and approved, we'll move into Stage B: penalties, free kicks and penalty shoot-outs: using the new Blender workflow.
+>
+> I don't want Stage B implementation to begin until the new library has been reviewed and approved.
+>
+> **10. Production controls**
+>
+> As always, everything remains on `milestone-4-matchday`.
+>
+> Live 1.7.0, main, the frozen 1.8.0 candidate, Training and Milestone 3 must remain untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> I'm happy for you to proceed with the first library checkpoint, subject to settling any minor refinements to the Option D figure.
+>
+> I'm really pleased with where this research has taken us. I think establishing a consistent, directly controlled Blender player model is going to make the remainder of our matchday development considerably easier.
+
+## Before the library is rendered: option D's proportions, and a slimmer D2 for John to choose between (3 December 2026)
+
+John asked that the observation "D stands slightly larger and squarer than the painted figure" be looked at before the library is rendered, and that any refinement be shown to him before it is committed to. Nothing is committed to: both figures are in the script (`blender_figure.py --model d` and `--model d2`) and the library waits on his choice.
+
+**Measured** at match size 24 over the standing picture and the four frames of a pass, eight headings each (40 pictures a figure; `tools/visual-rnd/stage-r/proportions-d-d2.json`):
+
+| | Painted library | D, as shown in round 4 | D2, slimmer |
+|---|---|---|---|
+| Height, pixels | 50.6 | 51.6 (2% more) | 51.6 (2% more) |
+| Head, widest, pixels | 14.4 | 14.6 | 14.6 |
+| Shoulder line, pixels | 16.4 | 19.9 (21% more) | 17.9 (9% more) |
+| Shirt, pixels of it | 165 | 206 (24% more) | 178 (8% more) |
+| The whole figure, pixels | 613 | 631 (3% more) | 609 (1% less) |
+
+So D is not really larger: it is the same head and 2% taller. It is squarer: its shoulder line is about three and a half pixels wider at the largest size and there is a quarter more shirt.
+
+**D2** changes four things and nothing else: the yoke, the shoulders, the sleeves and their cuffs are a sixth slimmer; the chest is 7% slimmer and the waist 3 to 4%; the sleeve ends a little higher up the arm; the upper arm is a touch slimmer. The skeleton, the head, the hair, the legs, the shorts, the light and the converter are the same, so every measurement of round 4 other than these stands. The painted figure cannot be matched exactly without moving the skeleton's shoulders, which the game's own contact points hang from, and that is not proposed.
+
+**For John to look at:** `sm91-stage-r-option-D-proportions-D-and-D2.png` (the painted library, D and D2 in the same poses) and the preview `soccer-manager-91-1.8.0-stage-r-proportions.html`, which switches between A (the painted library), D and D2 during a match, the run and the sprint start only, as in round 4.
+
+**My view:** D2. It brings the shoulders and shirt most of the way to the painted figure's measure and reads as a footballer rather than a man in a padded top; it costs nothing else. But it is a matter of the eye, and D as it stands is John's stated fallback.
+
+**The test tools, pinned as John asked.** `package.json` and `package-lock.json` name exact versions (`@napi-rs/canvas` 0.1.80, `jsdom` 24.1.3, `playwright` 1.63.0); the cause and what remains open are in `TESTING-BACKLOG.md`, entry 5, and `README.md`, "To run the tests". All 40 suites pass from a clean copy of the branch installed with `npm ci` and nothing else on the search path (3 December 2026). The game itself is unchanged by this: the built file is byte for byte the one of the head guard commit.

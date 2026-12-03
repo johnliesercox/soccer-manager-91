@@ -103,7 +103,7 @@ python3 build.py
 That rewrites `index.html` (and `soccer-manager-91.html`). From 1.6.0 the plain command is the release build: style E alone,
 the painted art, about 7.1 MB. `ISO_STYLES=B python3 build.py` makes the 1.5.0 look; `ISO_STYLES=B,E ISO_DEFAULT=E` a
 review build with both (the View button then offers the other style). Nothing but `ISO_STYLES` and `ISO_DEFAULT` changes
-what the build contains. To run the tests (Node 18 or later; the first time run `npm install` to fetch the headless canvas and DOM):
+what the build contains. To run the tests (Node 18 or later; the first time run `npm ci` to fetch the headless canvas and DOM at the exact versions `package.json` pins: `@napi-rs/canvas` 0.1.80 and `jsdom` 24.1.3. The canvas version matters: from 1.0, and in 0.1.100, every small canvas keeps its drawing commands in memory, and `test-ahead.js`, `test-isometric.js` and `test-names.js` then need more than 6 GB; with 0.1.80 they need a small fraction of that. `test-crowd-rise.js` and the tools under `tools/` that open the built game in a browser use `playwright`, pinned at 1.63.0; the first time, also run `npx playwright install chromium` to fetch its browser):
 
 ```
 node test-matchday.js

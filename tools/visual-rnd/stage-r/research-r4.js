@@ -20,10 +20,13 @@
 (function(root){
   const MD = root.Matchday; if (!MD || !MD.isoSprites) return;
   const SP = MD.isoSprites; const DATA = MD.researchR3Data || null;
-  const LABEL = { A: 'A', B: 'B', C: 'C', D: 'D' };
-  const SAYS = { A: 'A: today\'s 6-frame run', B: 'B: new run, painted', C: 'C: new run, first Blender figure', D: 'D: new run, enhanced Blender figure' };
+  // a preview may carry its own set of options (preview_r4.py --ref-d2: A, D and D2 for the proportions question of 3 December):
+  // DATA.modes names them in order, DATA.says describes them, DATA.full lists those with a row for each hairstyle and the keeper
+  const MODES = (DATA && DATA.modes) || ['A', 'B', 'C', 'D']; const FULL = (DATA && DATA.full) || ['D']; const full = m => FULL.indexOf(m) >= 0;
+  const LABEL = {}; MODES.forEach(m => { LABEL[m] = m; });
+  const SAYS = (DATA && DATA.says) || { A: 'A: today\'s 6-frame run', B: 'B: new run, painted', C: 'C: new run, first Blender figure', D: 'D: new run, enhanced Blender figure' };
   const R = MD.researchR3 = { mode: 'A', mark: false, ready: false, LABEL, POSES: { stride: 12, accel: 6 }, counts: { starts: 0 }, bytes: {} };
-  try { const m = root.location && /[?&]anim=([abcd])/i.exec(root.location.search || ''); if (m) R.mode = m[1].toUpperCase(); if (root.location && /[?&]mark=1/.test(root.location.search || '')) R.mark = true; } catch(e){ /* no address: a tool */ }
+  try { const m = root.location && /[?&]anim=([a-z0-9]+)/i.exec(root.location.search || ''); if (m && LABEL[m[1].toUpperCase()]) R.mode = m[1].toUpperCase(); if (root.location && /[?&]mark=1/.test(root.location.search || '')) R.mark = true; } catch(e){ /* no address: a tool */ }
   if (root.__sm91Research) R.mode = String(root.__sm91Research);
 
   // ---- the two animations' skeletons (from poses-r.js; here so that tools/foot-slip.js can measure them in the game) ----
@@ -69,12 +72,12 @@
   R.stridePose = a => ({ pose: 'stride', frame: Math.floor(frac(a)*12) % 12 });
 
   // ---- the pictures ----
-  const S = { B: {}, C: {}, D: {} };                 // group -> scale -> { w, plane (one byte a pixel: 0 clear, else material*8 + tone + 1), pat (a shirt pixel's pattern value), ... }
+  const S = {}; MODES.forEach(m => { if (m!=='A') S[m] = {}; }); R.full = () => full(R.mode);                 // group -> scale -> { w, plane (one byte a pixel: 0 clear, else material*8 + tone + 1), pat (a shirt pixel's pattern value), ... }
   const doc = root.document || null;
   function decode(src){ return new Promise(res => { const im = new root.Image(); im.onload = () => { const cv = doc.createElement('canvas'); cv.width = im.width; cv.height = im.height; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0); res({ w: im.width, h: im.height, data: cx.getImageData(0, 0, im.width, im.height).data }); }; im.onerror = () => res(null); im.src = src; }); }
   async function loadAll(){
     if (!DATA || !doc) return;
-    for (const grp of ['B', 'C', 'D']) for (const spr of Object.keys(DATA[grp] || {})){
+    for (const grp of Object.keys(S)) for (const spr of Object.keys(DATA[grp] || {})){
       const e = DATA[grp][spr]; const img = await decode(e.png); if (!img) continue; const plane = new Uint8Array(img.w*img.h), pat = new Uint8Array(img.w*img.h);
       for (let i=0, o=0; o<plane.length; i+=4, o++) if (img.data[i+3]){ plane[o] = 1 + (img.data[i] >> 4)*8 + Math.max(0, Math.min(7, Math.round((img.data[i+1] - 20)/40))); pat[o] = Math.max(0, img.data[i+2] - 128) & 7; }   // blue: 128 + the pattern value
       const set = S[grp][spr] = Object.assign({ w: img.w, h: img.h, plane, pat }, e); delete set.png;
@@ -88,7 +91,7 @@
   // in B and C: hairstyle 0 for everybody but the keepers; in D nobody is changed
   const looks = new Map();
   R.dress = function(kit, variant){
-    if (kit.gk || R.mode==='D') return [kit, variant];
+    if (kit.gk || full(R.mode)) return [kit, variant];
     if (variant.style){ const k = variant.skin+'|'+variant.hair; let v = looks.get(k); if (!v){ v = Object.assign({}, variant, { style: 0 }); looks.set(k, v); } variant = v; }
     return [kit, variant];
   };
@@ -98,8 +101,8 @@
     if (pose!=='stride' && pose!=='accel') return null;
     grp = R.mode; set = S[grp][spr]; if (!set) return null;
     // D has a row for each hairstyle and for the goalkeeper; B and C one row for everybody
-    const row = grp==='D'? (kit.gk? 'gk|'+pose+'|'+frame : pose+'|'+frame+'|'+(variant.style || 0)) : pose+'|'+frame;
-    let r = set.rowOf[row]; const c = set.colOf[dir]; if (r===undefined && grp==='D' && !kit.gk) r = set.rowOf[pose+'|'+frame+'|0'];   // a hairstyle with no row of its own: the first, as the game does
+    const row = full(grp)? (kit.gk? 'gk|'+pose+'|'+frame : pose+'|'+frame+'|'+(variant.style || 0)) : pose+'|'+frame;
+    let r = set.rowOf[row]; const c = set.colOf[dir]; if (r===undefined && full(grp) && !kit.gk) r = set.rowOf[pose+'|'+frame+'|0'];   // a hairstyle with no row of its own: the first, as the game does
     if (r===undefined || c===undefined) return null; x = c*set.cw; y = r*set.ch; w = set.cw; h = set.ch; feet = set.feet;
     const pattern = kit.gk? 'plain' : (kit.pattern || 'plain'); const bit = pattern==='stripes'? 1 : pattern==='hoops'? 2 : pattern==='quarters' || pattern==='halves'? 4 : 0;
     const key = grp+'|'+row+'|'+spr+'|'+kit.primary+'|'+kit.secondary+'|'+pattern+'|'+(kit.gk? 'g' : '')+'|'+(kit.card||'')+'|'+variant.skin+'|'+variant.hair+'|'+dir;
@@ -124,12 +127,12 @@
     if (!stage){ if (el) el.remove(); return; } if (el && el.nextSibling===stage){ paint(); return; } if (el) el.remove();
     el = doc.createElement('div'); el.id = 'r3-bar'; el.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;margin:2px 0 4px;font:12px/1.2 system-ui,sans-serif';
     const btn = 'border:1px solid rgba(255,255,255,0.35);border-radius:6px;padding:6px 4px;flex:1 1 0;min-width:0;white-space:nowrap;cursor:pointer;font:inherit';
-    el.innerHTML = ['A', 'B', 'C', 'D'].map(m => '<button type="button" data-r3="'+m+'" style="'+btn+'">'+LABEL[m]+'</button>').join('')+'<button type="button" data-r3mark="1" style="'+btn+'"></button><span data-r3n="1" style="flex-basis:100%;text-align:center;color:#C9CDD2;font-size:11px"></span>';
+    el.innerHTML = MODES.map(m => '<button type="button" data-r3="'+m+'" style="'+btn+'">'+LABEL[m]+'</button>').join('')+'<button type="button" data-r3mark="1" style="'+btn+'"></button><span data-r3n="1" style="flex-basis:100%;text-align:center;color:#C9CDD2;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>';
     el.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.hasAttribute('data-r3')) R.set(b.getAttribute('data-r3')); else { R.mark = !R.mark; paint(); redraw(); } });
     stage.parentNode.insertBefore(el, stage); paint(); }
   if (doc){
     root.setInterval(bar, 400);
-    doc.addEventListener('keydown', e => { const t = e.target; if (t && t.matches && t.matches('input,textarea,select')) return; if (!doc.getElementById('md-stage')) return; const m = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' }[e.key]; if (m) R.set(m); });
+    doc.addEventListener('keydown', e => { const t = e.target; if (t && t.matches && t.matches('input,textarea,select')) return; if (!doc.getElementById('md-stage')) return; const m = MODES[+e.key - 1]; if (m) R.set(m); });
     loadAll();
   }
 })(typeof window!=='undefined'? window : globalThis);

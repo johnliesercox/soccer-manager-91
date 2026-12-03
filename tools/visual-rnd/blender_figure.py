@@ -152,8 +152,12 @@ PELVIS_UP = 0.95          # the pelvis's height standing (set from the joints fi
 def trunk_frame(j):
     P = Vector(j['pelvis']); up = (Vector(j['neck']) - P).normalized(); across = Vector(j['shR']) - Vector(j['shL']); side = (across - up*across.dot(up)).normalized(); fwd = side.cross(up)
     M = Matrix((fwd, side, up)).transposed().to_4x4(); M.translation = P; return M
-def build_figure_d(mats, j, gk, hair_style, pose=None):
-    F = Figure(mats); HR = HEAD_R_D
+def build_figure_d(mats, j, gk, hair_style, pose=None, slim=False):
+    # slim (model d2, shown to John on 3 December 2026 beside d before either was committed to): the yoke, the shoulders,
+    # the sleeves and their cuffs a sixth slimmer, the chest and waist a little slimmer, the sleeves a little shorter, so
+    # that the figure's shoulders and shirt come nearer the painted figure's measure. The skeleton, the head, the legs and
+    # everything else are the same.
+    F = Figure(mats); HR = HEAD_R_D; k = 0.84 if slim else 1.0; cut = 0.42 if slim else 0.5; c_ = 0.93 if slim else 1.0
     fr = bpy.data.objects.new('frame', None); bpy.context.scene.collection.objects.link(fr); fr.matrix_world = trunk_frame(j); F.objs.append(fr); F.frame = fr
     pelvis, chest, neck, head = j['pelvis'], j['chest'], j['neck'], j['head']
     for s in ('L', 'R'):
@@ -169,21 +173,21 @@ def build_figure_d(mats, j, gk, hair_style, pose=None):
     F.chain(pelvis, [pelvis[0], pelvis[1], pelvis[2] - 0.12], 0.178, 0.172, 'SHORTS')
     # the trunk: across the shoulders wider than deep, narrowing to the waist; the shirt's hem stands a little off the shorts
     waist = mid(pelvis, chest, 0.12)
-    F.chain(waist, mid(pelvis, chest, 0.3), 0.178, 0.168, 'SHIRT')
-    F.chain(mid(pelvis, chest, 0.3), chest, 0.164, 0.176, 'SHIRT')
+    F.chain(waist, mid(pelvis, chest, 0.3), 0.178*(0.97 if slim else 1.0), 0.168*(0.96 if slim else 1.0), 'SHIRT')
+    F.chain(mid(pelvis, chest, 0.3), chest, 0.164*(0.96 if slim else 1.0), 0.176*c_, 'SHIRT')
     shL, shR = j['shL'], j['shR']
     for u in (0.0, 0.25, 0.5, 0.75, 1.0):
-        c = mid(shL, shR, u); F.ball((c[0], c[1], c[2] - 0.05), 0.086 + 0.032*math.sin(u*math.pi), 'SHIRT')   # the yoke, shoulder to shoulder
-    F.chain(chest, mid(chest, neck, 0.7), 0.176, 0.125, 'SHIRT')
+        c = mid(shL, shR, u); F.ball((c[0], c[1], c[2] - 0.05), (0.086 + 0.032*math.sin(u*math.pi))*k, 'SHIRT')   # the yoke, shoulder to shoulder
+    F.chain(chest, mid(chest, neck, 0.7), 0.176*c_, 0.125, 'SHIRT')
     F.chain(mid(chest, neck, 0.75), mid(neck, head, 0.5), 0.062, 0.058, 'SKIN')
     for i in range(14):
         a = i/14*math.pi*2; F.ball((neck[0] + 0.088*math.cos(a) + 0.008, neck[1] + 0.088*math.sin(a), neck[2] - 0.012), 0.04, 'TRIM')   # the collar
     for s in ('L', 'R'):
         sh, el, hd = j['sh'+s], j['el'+s], j['hand'+s]
-        F.ball(sh, 0.067, 'SHIRT')
-        F.chain(sh, mid(sh, el, 0.5), 0.062, 0.066, 'SHIRT')                               # the sleeve, a little wider at its end
-        F.chain(mid(sh, el, 0.5), mid(sh, el, 0.6), 0.069, 0.069, 'TRIM')                  # the cuff
-        F.chain(mid(sh, el, 0.55), el, 0.055, 0.05, 'SKIN')
+        F.ball(sh, 0.067*k, 'SHIRT')
+        F.chain(sh, mid(sh, el, cut), 0.062*k, 0.066*k, 'SHIRT')                           # the sleeve, a little wider at its end
+        F.chain(mid(sh, el, cut), mid(sh, el, cut + 0.1), 0.069*k, 0.069*k, 'TRIM')        # the cuff
+        F.chain(mid(sh, el, cut + 0.05), el, 0.052 if slim else 0.055, 0.049 if slim else 0.05, 'SKIN')
         F.chain(el, hd, 0.05, 0.044, 'SKIN')
         F.ball(hd, 0.078 if gk else 0.056, 'GLOVE' if gk else 'SKIN')
     h = F.sphere_mesh(head, HR, 'SKIN', 'head'); h.scale = (0.97, 0.93, 1.08)
@@ -306,7 +310,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--joints', required=True); ap.add_argument('--frames', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('--only', default=''); ap.add_argument('--refspr', type=int, default=108); ap.add_argument('--samples', type=int, default=48)
-    ap.add_argument('--engine', default='CYCLES'); ap.add_argument('--hair', type=int, default=0); ap.add_argument('--cols', type=int, default=4); ap.add_argument('--model', default='c', choices=['c', 'd'], help='c: the first figure, as every reference so far; d: the enhanced figure of Stage R round 4, which also writes a pattern pass (<stem>-pat.png)')
+    ap.add_argument('--engine', default='CYCLES'); ap.add_argument('--hair', type=int, default=0); ap.add_argument('--cols', type=int, default=4); ap.add_argument('--model', default='c', choices=['c', 'd', 'd2'], help='c: the first figure, as every reference so far; d: the enhanced figure of Stage R round 4, which also writes a pattern pass (<stem>-pat.png)')
     ap.add_argument('--sun', type=float, default=3.2); ap.add_argument('--sky', type=float, default=0.55)
     ap.add_argument('--blend', default='', help='also save the scene of the first cell rendered (the figure posed, the camera, the light) as a .blend file, to open in Blender')
     ap.add_argument('--passes', default='all', choices=['all', 'pattern'], help='pattern: render the pattern pass again for grids already rendered (model d), leaving their other files as they are')
@@ -355,7 +359,7 @@ def main():
                 i = idx; idx += 1; x0, y0 = (i % cols)*cellW, (i//cols)*cellH
                 reset_scene(); mats = { m: make_material(m, KIT[m]) for m in KIT }
                 camera_canvas(cellW, cellH, cellW/2, FEET, refspr); add_sun(a.sun, a.sky)
-                F = (build_figure_d if a.model == 'd' else build_figure)(mats, joints, gk, hair, pose); rotate_all(F.objs, headings[d]); reflect_all_but_camera_and_lights()
+                F = build_figure_d(mats, joints, gk, hair, pose, slim=(a.model == 'd2')) if a.model in ('d', 'd2') else build_figure(mats, joints, gk, hair, pose); rotate_all(F.objs, headings[d]); reflect_all_but_camera_and_lights()
                 base = os.path.join(tmp, f'{g["stem"].replace("+","_")}-{d}-{frame}')
                 if a.blend: bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend), compress=True); a.blend = ''
                 if a.passes == 'pattern':
@@ -373,7 +377,7 @@ def main():
                     zmin, zmax = float(zz.min()), float(zz.max()); span = max(1.0, zmax - zmin); zspan = span*4.0/255.0     # the figure's depth in metres (the pass maps 4 m to the byte)
                     dz[al] = np.clip(60 + 195*(1 - (z[al] - zmin)/span), 0, 255).astype(np.uint8)
                 m = Image.open(base + '-m.png').convert('RGBA'); marr = np.array(m).copy(); marr[~al] = 0; marr[al, 3] = 255
-                if a.model == 'd':
+                if a.model in ('d', 'd2'):
                     render_pattern(base + '-p.png', F.objs, F.frame); pa = np.array(Image.open(base + '-p.png').convert('RGB'))[..., 0].copy(); pa[~al] = 0; patimg.paste(Image.fromarray(pa), (x0, y0))
                 colour.paste(Image.fromarray(rgb), (x0, y0)); depth.paste(Image.fromarray(dz), (x0, y0)); mask.paste(Image.fromarray((al*255).astype(np.uint8)), (x0, y0)); matimg.paste(Image.fromarray(marr), (x0, y0))
                 cells.append({ 'pose': pose, 'frame': int(frame), 'dir': d, 'x': x0, 'y': y0, 'w': cellW, 'h': cellH, 'feet': FEET, 'zspan': round(zspan, 4) })
@@ -381,9 +385,9 @@ def main():
         stem = g['stem']
         if a.passes == 'pattern': patimg.save(os.path.join(a.out, f'{stem}-pat.png')); print(f'pattern {stem}', flush=True); continue
         colour.save(os.path.join(a.out, f'{stem}-colour.png')); depth.save(os.path.join(a.out, f'{stem}-depth.png')); mask.save(os.path.join(a.out, f'{stem}-mask.png')); matimg.save(os.path.join(a.out, f'{stem}-mat.png'))
-        if a.model == 'd': patimg.save(os.path.join(a.out, f'{stem}-pat.png'))
+        if a.model in ('d', 'd2'): patimg.save(os.path.join(a.out, f'{stem}-pat.png'))
         json.dump({ 'frames': [{ 'pose': s.split(':')[0], 'frame': int(s.split(':')[1]) } for s in g['frames']], 'gk': gk, 'hair': hair, 'refspr': refspr, 'cellW': cellW, 'cellH': cellH, 'feet': FEET,
-                    'width': W, 'height': H, 'cols': cols, 'cells': cells, 'kit': { k: list(v) for k, v in KIT.items() }, 'bg': list(BG), 'source': 'blender', 'model': a.model, 'patternScale': 36 if a.model == 'd' else None }, open(os.path.join(a.out, f'{stem}.json'), 'w'))
+                    'width': W, 'height': H, 'cols': cols, 'cells': cells, 'kit': { k: list(v) for k, v in KIT.items() }, 'bg': list(BG), 'source': 'blender', 'model': a.model, 'patternScale': 36 if a.model in ('d', 'd2') else None }, open(os.path.join(a.out, f'{stem}.json'), 'w'))
         print(f'ref {stem}: {W}x{H}, {len(cells)} cells', flush=True)
 
 if __name__ == '__main__':

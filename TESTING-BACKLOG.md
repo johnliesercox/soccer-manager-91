@@ -40,3 +40,14 @@ A rule for this list: an entry says what was seen, on which build, how often, wh
 ## 4. Two colour-counting rules of thumb in the suites
 
 Recorded in `MATCHDAY-BACKLOG.md`, section 3, and noted here only so that this list is complete: `test-touch.js` judges "the picture after a paused tap is complete" by counting colours at 120 points and wants more than four, which a lone man on open grass can fail without anything being wrong. It is the same kind of measure as entry 2.
+
+## 5. The headless canvas used by the suites: newer versions need more memory than the test machine has
+
+**John's decision, 3 December 2026:** document the issue and pin the working version, so that the full regression suite can be reproduced reliably.
+
+| | |
+|---|---|
+| Seen | 3 December 2026, in Stage R, on the matchday build. `test-ahead.js`, `test-isometric.js` and `test-names.js` were stopped by the machine for using too much memory (exit code 137, on a machine that allows about 6 GB). |
+| The cause | Not the game and not the suites. The suites draw the match with a headless canvas, the package `@napi-rs/canvas`. From its version 1.0, and already in 0.1.100, every small canvas keeps the list of drawing commands made on it (about 370 KB each, measured), and these suites make many thousands of small canvases. With 0.1.80 the same suites need a small fraction of the memory and pass. `package.json` had asked for "any 0.1 version or later", so a fresh install picked the newest. |
+| What was done | `package.json` and `package-lock.json` now name exact versions: `@napi-rs/canvas` 0.1.80, `jsdom` 24.1.3 (the newest jsdom asks for canvas 1.0 or later, so it is held at the version this project has always been locked to) and `playwright` 1.63.0 (the headless browser that `test-crowd-rise.js` and the tools under `tools/` use; it was not listed at all before). Install with `npm ci`, which installs exactly what the lock file says. The whole suite was run from a clean copy installed that way, with nothing else on the machine's search path. `README.md`, "To run the tests", says the same. |
+| Still open | Staying on an old canvas version is a holding position. A later, deliberate look would either have the suites reuse a few canvases instead of making thousands, or test a newer canvas version once it frees those commands. Until then the pins should not be raised without rerunning the three suites named above and watching their memory. |
