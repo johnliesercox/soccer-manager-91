@@ -1,0 +1,103 @@
+{
+ "round": 2,
+ "date": "2026-12-03",
+ "sequences": "28 frames in 18 grids: stride 12, accel 6, cut 3 (frame 0 painted twice), bicycle 4, diveheader 3; 232 figures",
+ "tuning": {
+  "colour start 0.60": "0 of 16 flagged; backs right; the camera-facing face lost",
+  "colour start 0.85": "0 flagged; two back views with a face",
+  "colour start 0.92": "0 flagged; two back views with a face",
+  "qwen edit, new words, 8 steps": "16 flagged; heads right; grey shadow",
+  "qwen edit, new words, 4 steps": "15 flagged, 0 once its outline is taken off; heads right; no shadow",
+  "verdict": "the colour start cannot keep both faces and head direction; qb went forward on one clean painting"
+ },
+ "audit": {
+  "blender": {
+   "flagged": 0,
+   "of": 232,
+   "paintings_clean": 18,
+   "of_paintings": 18,
+   "mean_iou": 0.994
+  },
+  "e0": {
+   "flagged": 3,
+   "of": 232,
+   "paintings_clean": 15,
+   "of_paintings": 18,
+   "mean_iou": 0.933,
+   "reroll": [
+    "accel-4+accel-5",
+    "bicycle-0",
+    "diveheader-0"
+   ]
+  },
+  "qb": {
+   "flagged": 147,
+   "of": 232,
+   "paintings_clean": 5,
+   "of_paintings": 18,
+   "mean_iou": 0.826,
+   "note": "after its outline is taken off; shadows are back in most paintings and poses are loosened"
+  }
+ },
+ "heads_by_eye": {
+  "note": "heads painted with a face on a figure whose back is to the camera, of 76; counted by eye from the sheet, so approximate",
+  "blender": 0,
+  "e0": "about 35",
+  "qb": "about 14"
+ },
+ "head_guard": {
+  "what": "a trial in match_size_r.py (guard_heads), not in the production converter: in a cell where Blender's figure is turned away, pixels the painting filed as skin or eye within the head's reach are filed as hair",
+  "cells_changed": 83,
+  "of": 232,
+  "seen": "on the stride's away-facing frames the faces are gone; a few lighter specks stay in the hair"
+ },
+ "steadiness": {
+  "note": "share of the figure's pixels that change between one frame and the next at match size, all headings; Blender only is what movement alone changes. The bicycle kick and diving header change almost every pixel whoever paints them and say nothing here",
+  "stride": {
+   "blender": 0.436,
+   "e0": 0.582,
+   "e0+guard": 0.582,
+   "qb": 0.61
+  },
+  "accel": {
+   "blender": 0.496,
+   "e0": 0.652,
+   "e0+guard": 0.651,
+   "qb": 0.672
+  },
+  "cut": {
+   "blender": 0.746,
+   "e0": 0.817,
+   "e0+guard": 0.817,
+   "qb": 0.803
+  }
+ },
+ "repeatability": "the change of direction's frame 0 was painted twice by each painter: Qwen Image Edit gave one clean painting and one with shadows on all 16 figures",
+ "runs": {
+  "tune": "run_1qH6T4raKiWVLwGD 137,755 ms",
+  "qb": "run_BWJJD8gvvzNypCct 140,509 ms",
+  "e0 first": "run_7teE5hDHF9H4BPGK accepted 10:04:46, never started, stopped by John about 10:18; its clock read 812,056 ms and the balance did not move",
+  "e0": "run_uceikv6bBWGGMsL3 198,266 ms"
+ },
+ "ledger": {
+  "flotime_ms_by_clocks_of_finished_runs": 1389434,
+  "flotime_min": 23.2,
+  "stopped_run_clock_ms_not_charged": 812056,
+  "balance_before_stage_ms": 15810808,
+  "balance_now_ms": 14800182,
+  "balance_fell_min": 16.8,
+  "partner_spent_usd": 0.3168,
+  "paintings": 92,
+  "rerolls": 0,
+  "failed_or_stopped_runs": 1,
+  "caps": {
+   "flotime_min": 60,
+   "partner_usd": 10
+  }
+ },
+ "cost": {
+  "benchmark": "18 paintings in 198 s: 11 s a painting with the model's loading. A 12-frame cycle in eight headings is 6 paintings, about 1.1 minutes for one hair style; 3 of 18 paintings would be painted again (one in six)",
+  "qwen edit": "7.8 s a painting, but 13 of 18 would be painted again",
+  "blender only": "no Floyo time"
+ }
+}

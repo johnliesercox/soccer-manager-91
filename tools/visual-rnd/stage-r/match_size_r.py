@@ -27,13 +27,33 @@ def colour(tmat, ttone, kit):
             name = MATS[m]; c = LINE if name == 'LINE' else tuple(kit['EYE']) if name == 'EYE' else tone_rgb(kit.get(name, (128, 128, 128)), k)
             out[z] = (*c, 255)
     return out
-def convert(refdir, stem, painted_path, spr):
+def guard_heads(mat, mat_p, meta, s, ppm):
+    """the head guard (a Stage R trial, not in the production converter): where Blender's figure has its back to the camera, its
+    head is hair and nothing else; a painter likes to put a face there all the same. In those cells every pixel the painting
+    filed as skin or eye within the head's reach is filed as hair instead. Front and side views are left alone."""
+    from scipy import ndimage
+    n = 0
+    for cell in meta['cells']:
+        x0, y0 = int(round(cell['x']*s)), int(round(cell['y']*s)); x1, y1 = int(round((cell['x'] + cell['w'])*s)), int(round((cell['y'] + cell['h'])*s))
+        r = mat_p[y0:y1, x0:x1]; hair = r == MAT['HAIR']
+        if hair.sum() < 30: continue
+        lab, k = ndimage.label(hair); big = lab == (1 + np.argmax(ndimage.sum(hair, lab, range(1, k + 1)))); near = ndimage.binary_dilation(big, iterations=max(3, int(0.11*ppm)))
+        skin = ndimage.binary_opening((r == MAT['SKIN']) | (r == MAT['EYE']), iterations=2); lab2, k2 = ndimage.label(skin & near); face = np.zeros_like(big)      # opened: the map's soft edges read as specks of skin round the hair
+        for j in range(1, k2 + 1):
+            comp = lab2 == j
+            if (ndimage.binary_dilation(comp, iterations=2) & big).any(): face |= comp
+        if face.sum()/max(1, (big | face).sum()) >= 0.08: continue      # he is not turned away
+        zone = ndimage.binary_dilation(big, iterations=max(3, int(0.13*ppm))); m = mat[y0:y1, x0:x1]; hit = zone & ((m == MAT['SKIN']) | (m == MAT['EYE']))
+        m[hit] = MAT['HAIR']; n += 1
+    return n
+def convert(refdir, stem, painted_path, spr, guard=False):
     """the converter's steps for one painting: {(pose, frame, dir): RGBA at match size, feet (x, y) in it}"""
     meta, mask, refmat = load_ref(refdir, stem); painted = np.array(Image.open(painted_path).convert('RGB')); H, W, _ = painted.shape; s = W/meta['width']
     mask_p = np.array(Image.fromarray(mask.astype(np.uint8)*255).resize((W, H), Image.NEAREST)) > 127
     mat_p = np.array(Image.fromarray((refmat + 1).astype(np.uint8)).resize((W, H), Image.NEAREST)).astype(np.int32) - 1
     ppm = meta['refspr']*s; figure = extract_figure(painted, meta, mask_p, s); kit = meta['kit']
     mat, tone = classify(painted, figure, nearest_fill(np.where(figure | mask_p, mat_p, -1), figure), kit); out = {}
+    if guard: guard_heads(mat, mat_p, meta, s, ppm)
     for cell in meta['cells']:
         x0, y0 = int(round(cell['x']*s)), int(round(cell['y']*s)); x1, y1 = int(round((cell['x'] + cell['w'])*s)), int(round((cell['y'] + cell['h'])*s))
         cm = mat[y0:y1, x0:x1]; ct = tone[y0:y1, x0:x1]; k = spr/ppm; tw, th = max(1, int(round((x1 - x0)*k))), max(1, int(round((y1 - y0)*k)))

@@ -116,19 +116,28 @@
   {
    "cand": "e0",
    "id": "run_7teE5hDHF9H4BPGK",
-   "what": "the benchmark on the 18 sequence grids",
-   "requested": "2026-12-03T10:04:46Z",
-   "status": "see MATCHDAY-STAGE-R.md"
+   "what": "the benchmark on the 18 sequence grids: accepted 10:04:46, never started, stopped by John about 10:18",
+   "clock_ms": 812056,
+   "charged": "no: the balance did not move",
+   "paintings": 0
   },
   {
    "cand": "qb",
    "id": "run_BWJJD8gvvzNypCct",
    "what": "Qwen Image Edit 2511, the new words, four steps, on the 18 sequence grids",
-   "requested": "2026-12-03T10:07:31Z",
    "flotime_ms": 140509,
    "partner_usd": 0,
    "paintings": 18,
    "sheet_bytes": 16877202
+  },
+  {
+   "cand": "e0",
+   "id": "run_uceikv6bBWGGMsL3",
+   "what": "the benchmark on the 18 sequence grids, sent again at 10:20:58 on John's word",
+   "flotime_ms": 198266,
+   "partner_usd": 0,
+   "paintings": 18,
+   "sheet_bytes": 15731370
   }
  ],
  "notes": [

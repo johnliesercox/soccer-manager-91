@@ -1,6 +1,6 @@
 # Milestone 4, Stage R: the Blender and Floyo visual R&D checkpoint
 
-**Status, 2 December 2026: approved to begin; round 0 done; round 2 in hand. The tuning step is judged (Qwen Image Edit with the new words at four steps goes forward); its sequences are painted; the benchmark's sequence run was accepted by Floyo at 10:04 on 3 December and had not started by 10:15. Waiting for John on that run and for the sheets (below).** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
+**Status, 2 December 2026: approved to begin; round 0 done; round 2 run and measured (below). Waiting for John's word on round 3, the playable preview.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
 
 ## John's brief (2 December 2026, 14:36), in his words
 
@@ -272,11 +272,12 @@ Built by `stage-r/make_runs_r.py` from round 2's control pictures; record `stage
 
 | | Candidate | Run | State |
 |---|---|---|---|
-| e0 | The benchmark on the 18 grids | `run_7teE5hDHF9H4BPGK` | accepted 10:04:46; at 10:15 still marked running, with no pictures and no clock running on the team's balance. **Not sent again**: John to look at it in Floyo |
+| e0 | The benchmark on the 18 grids | `run_7teE5hDHF9H4BPGK` | accepted 10:04:46 and never started. John stopped it at about 10:18. Its clock read 13.5 minutes; the balance did not move, so it was not charged |
+| e0 | the same, sent again on John's word ("I stopped the stuck run so you can submit it again") | `run_uceikv6bBWGGMsL3` | complete: 18 paintings, 198.3 s, sheet `sm91-sheet-r2-e0_00001_.png` (15.7 MB) |
 | qb | Qwen Image Edit 2511, new words, four steps, on the 18 grids | `run_BWJJD8gvvzNypCct` | complete: 18 paintings, 140.5 s, sheet `sm91-sheet-r2-qb_00001_.png` (16.9 MB) |
 | | Blender only | needs no run | |
 
-**Ledger: 19.9 minutes of the 60 by the clocks of the runs that have finished** (the balance has fallen 14.4 minutes since the stage began: 263.5 to 249.2); $0.3168 of the $10. The benchmark's sequence run will add its own time when it runs.
+**Ledger after round 2: 23.2 minutes of the 60 by the clocks of the runs that finished** (the balance has fallen 16.8 minutes since the stage began: 263.5 to 246.7); $0.3168 of the $10. 92 paintings; no rerolls; one run stopped without charge.
 
 **Foot slip** (`stage-r/foot_slip_r.py`, results `stage-r/foot-slip-round2.json`). It belongs to the poses, not to who paints them. The game moves a runner smoothly and shows his legs as held pictures: while a picture is held the planted foot is carried along the grass, and at the next picture it jumps. At the game's largest drawing size, flat out (4.05 m a cycle):
 
@@ -288,5 +289,24 @@ Built by `stage-r/make_runs_r.py` from round 2's control pictures; record `stage
 
 At a jog (2.7 m a cycle) the fuller stride's jump is 1.3 px against the game's 10.8. Twice the frames halves the slide; a stride whose planted foot really travels back under the body takes most of the jump away as well.
 
-**Waiting on John:** the benchmark's run looked at in Floyo (stopped and sent again, or left to run), and the two sheets brought down when both exist: `sm91-sheet-r2-qb_00001_.png` now, `sm91-sheet-r2-e0_00001_.png` when its run has finished. Then: each sequence is cut, audited and laid out frame by frame at match size, the three candidates one under another, with the heads counted and the frame-to-frame steadiness measured.
+### Round 2: what the sequences say (3 December 2026, 10:37)
+
+John sent both sheets (each byte for byte Floyo's). Every painting was cut, audited, counted for heads and laid out frame by frame as the game would draw it (`stage-r/seq_strip_r.py`; sheets sent to John in `sm91-stage-r-round2-results.zip`). Results: `stage-r/results-round2.json`.
+
+| | Blender only | The benchmark | Qwen Image Edit (qb) |
+|---|---|---|---|
+| Figures the audit flags, of 232 | 0 | 3 | 147 |
+| Paintings with nothing flagged, of 18 | 18 | 15 | 5 |
+| Back views painted with a face, of 76 (by eye) | 0 | about 35 | about 14 |
+| Pixels that change from frame to frame in the stride | 44% | 58% | 61% |
+| The same in the sprint | 50% | 65% | 67% |
+| Floyo time for a 12-frame cycle, one hair style | none | about 1.1 minutes, one painting in six painted again | not usable |
+
+* **Qwen Image Edit does not hold over a sequence.** The one tuning painting was clean; over eighteen, the shadows came back in most, sprinting figures were drawn upright, the bicycle kick became a standing figure in some frames, and the frame painted twice came out clean once and shadowed on all sixteen figures the other time. It is dropped.
+* **The benchmark holds its poses** (3 flags in 232) and has the most character, but in the stride it turns the runner who is going away into one who is coming towards the camera in most frames, and it flickers: a third more of the figure changes from frame to frame than the movement itself accounts for.
+* **Blender only is exact and the steadiest,** at no cost. It is plainer: a simpler face, flatter shading.
+
+**A head guard, tried in the converter.** The benchmark's head fault can be cured without any painter: in a cell where Blender's figure is turned away, anything the painting filed as skin or eye within the head's reach is filed as hair instead (`guard_heads` in `stage-r/match_size_r.py`; a trial, not in the production converter). It changed 83 of the 232 cells, and on the stride's away-facing frames the faces are gone. It costs nothing, needs no new painting, and would apply to the existing library's paintings as well as new ones, which makes it the first practical way found to improve existing artwork. Whether to apply it to existing art is John's separate decision.
+
+**Proposed for round 3, for John's word before it is built:** a playable preview, in a scratch copy with nothing added to the asset library, in which the outfield players' run is the fuller 12-frame stride, with a switch between three: the game as it is today; the benchmark's paintings with the head guard; Blender only. One hair style has been painted, so the preview would use that one figure for every outfield player while the switch is on. No more Floyo time is needed for it.
 
