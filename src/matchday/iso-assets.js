@@ -128,7 +128,11 @@
   // way and keeps the old way, as does any picture asked for before its sheet has been read.
   const PLANE_SHIRT = 113, BAND = 96;   // 1..112: material*8 + tone + 1; 113..255: a shirt pixel, pattern value*8 + tone
   const pause = () => new Promise(r => (root.setTimeout || (f => f()))(r, 0));
-  async function planeOf(src, patterns, gk){
+  // The pattern layer holds a value of three bits (1 stripes, 2 hoops, 4 quarters) as value*scale in one channel. Sheets made
+  // before 3 December 2026 were written at 60, where 5, 6 and 7 did not fit and came back as 4 (stripes and hoops lost on
+  // the quarters' half of a shirt); sheets since are written at 36 and say so in their manifest (patternScale).
+  const patternScaleOf = manifest => (manifest && manifest.patternScale) || 60;
+  async function planeOf(src, patterns, gk, scale){
     const w = src.width, h = src.height; if (!w || !h) return null; const data = new Uint8Array(w*h);
     if (!gk && patterns && (patterns.width!==w || patterns.height!==h)) return null;   // a pattern sheet of another size: the old way
     const usePat = !gk && !!patterns;
@@ -140,7 +144,7 @@
         const a = d[i+3]; if (a===0) continue; if (a!==255) return null;                       // a half-clear pixel: the old way keeps its alpha
         const m = d[i] >> 4; if (m >= MATS.length) return null;                                 // outside the table: the old way leaves it as drawn
         const k = Math.max(0, Math.min(7, Math.round((d[i+1] - 20)/40)));
-        if (m===2){ const pat = md && md[i+3]? Math.round(md[i]/60) : 0; if (pat > 17) return null; data[o] = PLANE_SHIRT + pat*8 + k; } else data[o] = 1 + m*8 + k;
+        if (m===2){ const pat = md && md[i+3]? Math.round(md[i]/(scale || 60)) : 0; if (pat > 17) return null; data[o] = PLANE_SHIRT + pat*8 + k; } else data[o] = 1 + m*8 + k;
       }
       await pause();
     }
@@ -150,7 +154,7 @@
   function prime(spr, st){
     const set = sheets[st||style] && sheets[st||style][spr]; if (!set) return Promise.resolve(false);
     if (!set.priming) set.priming = (async () => {
-      try { set.plane = set.img? await planeOf(set.img, set.patterns, false) : null; } catch(e){ set.plane = null; }
+      try { set.plane = set.img? await planeOf(set.img, set.patterns, false, patternScaleOf(set.manifest)) : null; } catch(e){ set.plane = null; }
       try { set.keeperPlane = set.keepers? await planeOf(set.keepers, null, true) : null; } catch(e){ set.keeperPlane = null; }
       // a striped kit asked of a sheet that came with no pattern sheet is plain either way; pictures made the old way stay as they are
       return !!(set.plane && set.keeperPlane);
@@ -189,9 +193,9 @@
     const src = kit.gk? set.keepers : set.img;
     cv = createCanvas(f.w, f.h); const ctx = cv.getContext('2d'); ctx.drawImage(src, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
     const img = ctx.getImageData(0, 0, f.w, f.h); const d = img.data; const table = paletteFor(kit, variant, set.manifest.tones);
-    let mask = null;
+    let mask = null; const pscale = patternScaleOf(set.manifest);
     if (!kit.gk && pattern!=='plain' && set.patterns){ const mc = createCanvas(f.w, f.h); const mx = mc.getContext('2d'); mx.drawImage(set.patterns, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); mask = mx.getImageData(0, 0, f.w, f.h).data; }
-    for (let i=0;i<d.length;i+=4){ if (d[i+3]===0) continue; let m = d[i] >> 4; const k = Math.round((d[i+1] - 20)/40); if (mask && m===SHIRT && mask[i+3] && (Math.round(mask[i]/60) & bit)) m = TRIM; const c = table[m*8 + Math.max(0, Math.min(7, k))]; if (!c) continue; d[i] = c[0]; d[i+1] = c[1]; d[i+2] = c[2]; }
+    for (let i=0;i<d.length;i+=4){ if (d[i+3]===0) continue; let m = d[i] >> 4; const k = Math.round((d[i+1] - 20)/40); if (mask && m===SHIRT && mask[i+3] && (Math.round(mask[i]/pscale) & bit)) m = TRIM; const c = table[m*8 + Math.max(0, Math.min(7, k))]; if (!c) continue; d[i] = c[0]; d[i+1] = c[1]; d[i+2] = c[2]; }
     ctx.putImageData(img, 0, 0); cv.feet = f.feet; cv.spr = spr;
     }
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);

@@ -1,6 +1,6 @@
 # Milestone 4, Stage R: the Blender and Floyo visual R&D checkpoint
 
-**Status, 3 December 2026: rounds 0 to 3 are done and the stage is stopped at its checkpoint, waiting for John. Round 3 (approved by him on 3 December at 11:27; his words are near the end of this document) is reported in the last section: the playable preview with three options and the sprint start, the measurements, the head guard's dry run on the existing library, thoughts on Blender only, and a recommendation.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
+**Status, 3 December 2026, 13:22: John has reviewed round 3 and approved round 4 (his words are the last section of this document): Blender only is the preferred way to make new player animations; the 12-frame run and the sprint start are adopted, to be drawn by whichever Blender approach is approved next; an enhanced Blender figure is to be shown as option D beside A, B and C; the head guard and the shirt-pattern fix are approved as separate corrections. Round 4 is in hand. What follows on this line is the state before that.** **Rounds 0 to 3 are done. Round 3 (approved by him on 3 December at 11:27; his words are near the end of this document) is reported in the last section: the playable preview with three options and the sprint start, the measurements, the head guard's dry run on the existing library, thoughts on Blender only, and a recommendation.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
 
 ## John's brief (2 December 2026, 14:36), in his words
 
@@ -514,3 +514,191 @@ While giving the new frames their stripes: the library's shirt-pattern layer los
 | Cost of an accepted animation by the benchmark | The 12-frame stride and the 6-frame sprint start are 9 paintings of the 18 in one run of 198 s: about 1.7 min of FloTime for the two animations, one hairstyle. By Blender alone: none |
 | Licences | Qwen Image 2512 with its control adapter (the benchmark): as recorded in `ARTWORK-MANIFEST.md`. Blender alone: the project's own work. Unresolved and not recommended: Qwen Image 3 (closed), the MOSS depth adapter |
 | Kept | The figure, every pose as joints (`joints-r.json`, `poses-r.js`), the frame lists, the reference renders of both rounds (`tools/visual-rnd/archives/`), the research sheets of this round (same folder), every run record |
+
+## Round 4: John's decisions and approval, in his words (3 December 2026, 13:22)
+
+Recorded as sent. His section headings are shown in bold, and the 6 long dashes in them are written as colons.
+
+> Thanks for completing Round 3.
+>
+> I've tried all three options on my phone, and if I'm honest, I couldn't notice a meaningful visual difference between A, B and C during normal gameplay.
+>
+> Given that, I think the technical advantages of Blender-only rendering become particularly significant.
+>
+> My decisions are below.
+>
+> **1. Blender-only rendering: Preferred approach**
+>
+> I'd like us to move towards **Option C (Blender only)** as our preferred approach for producing new player animations.
+>
+> If the additional AI-painted detail isn't noticeable during normal gameplay, I don't think it justifies the additional generation time, costs, flickering, inconsistencies and manual corrections.
+>
+> The advantages of Blender-only rendering are particularly attractive given the number of new animations we still want to introduce.
+>
+> However, before making our final production workflow decision, I'd like to explore your suggestion of improving the Blender figure itself.
+>
+> **2. New running and acceleration animations: Approved**
+>
+> I'm happy to adopt the new 12-frame running cycle and the 6-frame sprint-start animation.
+>
+> Although the visual difference wasn't particularly noticeable on my phone, the measured improvements in foot slip are significant, and the performance impact appears acceptable.
+>
+> I'm also comfortable with the estimated increase in game size.
+>
+> Please ensure the eventual production implementation supports all three hairstyles, existing kit patterns and player colours, with appropriate goalkeeper and referee variants.
+>
+> The final artwork should use whichever Blender approach we approve following the next visual checkpoint.
+>
+> I also noted your findings about how infrequently players currently sprint.
+>
+> I'd like us to revisit this during Stage C1, particularly when introducing dribbling, acceleration, changes of pace and players beating opponents.
+>
+> There's no need to change the underlying movement behaviour at this stage.
+>
+> **3. Round 4: Improved Blender model**
+>
+> I'd like you to proceed with a short Blender visual improvement pass, creating a fourth option in the existing research preview.
+>
+> **Option D: Enhanced Blender.**
+>
+> Please investigate the four improvements you've proposed:
+>
+> - Facial details that correctly follow the direction of the head.
+> - Three distinct hairstyles modelled directly in Blender.
+> - Improved stepped lighting and shading.
+> - Better clothing geometry, including shorts, collars and sleeve ends.
+>
+> Please also review the overall body proportions, shoulders and arms, retaining the natural player appearance we've established.
+>
+> I'm particularly interested in whether we can capture more of the character of our existing Option E artwork without sacrificing the consistency and accuracy of Blender-only rendering.
+>
+> Please keep A, B and C available in the preview so I can compare all four options during identical passages of play.
+>
+> As well as the run and sprint start, I'd like to see representative standing, passing, shooting and more difficult poses, such as a bicycle kick or diving header, using the improved model.
+>
+> These can be shown through controlled examples using the existing research poses rather than building new gameplay features.
+>
+> I want to understand whether the improved Blender figure works across our different animation types, not just running.
+>
+> Please keep this a focused visual R&D exercise rather than a full redesign of the players.
+>
+> **4. Potential replacement of the existing artwork library**
+>
+> If Option D is successful, I'd also be interested in understanding whether we should eventually replace the existing AI-painted player library with Blender-only renders.
+>
+> Potentially, this could:
+>
+> - Improve consistency across every animation.
+> - Eliminate many of our existing artwork defects.
+> - Improve facial and hairstyle consistency.
+> - Simplify the production of new animations.
+> - Reduce our dependency on AI painting.
+> - Make the player assets more reusable for our eventual 3D ambitions.
+>
+> Please provide your assessment of the feasibility, workload and advantages of doing this.
+>
+> I am not authorising a full replacement of the library yet.
+>
+> If it is relatively straightforward to render our existing poses using an improved Blender model, it may be worth considering before we begin producing the substantial number of new animations required for Stages B, C1, C2 and D.
+>
+> **5. Head guard: Approved**
+>
+> I'm happy to approve the head guard correction for the existing painted artwork.
+>
+> The dry-run results are encouraging, and I'd like to correct these existing defects.
+>
+> Before permanently applying it, please investigate the remaining audit exceptions, including the three newly flagged hair-shape cells and the problematic pixel at the smallest size.
+>
+> Please retain the existing artwork and reference measurements so that we can verify exactly what changed.
+>
+> I don't expect every historical artwork defect to be eliminated by this correction, but I don't want us introducing new ones or simply re-recording the audit baseline without understanding the differences.
+>
+> Please keep this as a separate, identifiable correction, particularly as we may eventually decide to replace more of the painted library with Blender renders.
+>
+> **6. Striped and hooped shirts: Approved**
+>
+> Please fix the shirt-pattern issue now.
+>
+> Correctly displaying striped, hooped and quartered shirts is important, and this sounds like a relatively straightforward correction.
+>
+> Please test all existing kit patterns, colours and player directions, including at the three rendering sizes.
+>
+> I'd also like the new Blender animation workflow to produce correctly aligned kit patterns for its own frames rather than relying permanently on patterns copied from the old animation library.
+>
+> Please ensure the correction works consistently with both existing and new artwork.
+>
+> **7. Testing and performance**
+>
+> I noted that some of the test suites requiring jsdom could not run during this session.
+>
+> I'm comfortable with that limitation for an experimental preview, but please ensure the complete regression suite can run successfully before any of the approved changes are incorporated into our main development build.
+>
+> Please retain our existing safeguards around:
+>
+> - Official match results and statistics.
+> - Ball contact and animation timing.
+> - Player anatomy and silhouettes.
+> - Kit colours and hairstyles.
+> - Mobile performance.
+> - Offline functionality.
+> - Save compatibility and hot-seat multiplayer.
+> - Existing camera options.
+>
+> Please keep the original visual references, documenting each intentional change separately.
+>
+> **8. Floyo budget**
+>
+> I'm pleased that we have completed this research while remaining comfortably within the agreed spending limits.
+>
+> The Stage R caps remain at 60 minutes of FloTime and $10 of Partner Nodes.
+>
+> As the next round is focused on improving Blender itself, I wouldn't expect any further Floyo expenditure unless there is a specific reason to use it.
+>
+> There is no need to spend the remaining budget simply because it is available.
+>
+> **9. Next checkpoint**
+>
+> Please proceed with Round 4 and the targeted artwork corrections approved above.
+>
+> I'd like:
+>
+> - A playable preview containing A, B, C and the enhanced Blender Option D.
+> - Representative examples of the improved model across different poses and animations.
+> - Updated visual and performance measurements.
+> - Confirmation of the head guard and kit-pattern corrections.
+> - Your assessment of whether replacing the existing player library with Blender-only renders would be worthwhile.
+> - Your final recommendation for our production animation workflow.
+>
+> Please preserve all Blender rigs, source animations and rendering scripts in a reusable form.
+>
+> **Please stop at the Round 4 checkpoint for my review.**
+>
+> No full animation-library replacement or Stage B implementation until I've approved the final visual approach.
+>
+> As always, everything remains on `milestone-4-matchday`, with production, main and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged, deployed or tagged without my explicit approval.
+>
+> I'm increasingly encouraged by the possibilities of Blender-only rendering. If we can achieve the right visual quality while maintaining precise control over the animations, I think it could make the remainder of our matchday development considerably easier and put us in a stronger position for the future.
+
+## Round 4, correction 1: striped and hooped shirts (3 December 2026, approved by John that day)
+
+**What was wrong.** The shirt-pattern layer holds, for each shirt pixel, a value of three bits: 1 stripes, 2 hoops, 4 quarters. `tools/iso-art.js` wrote it into one colour channel as the value times 60. The values 5, 6 and 7 come to 300 and more, which a channel cannot hold; they were stored as 255 and read back as 4. So wherever a shirt pixel lay in the quarters' two opposite quarters and also in a stripe or a hoop, the stripe or hoop was lost. A striped or hooped shirt was patterned on half its area only.
+
+**The fix.** The value is written times 36 (7 times 36 is 252), each sheet's manifest says so (`patternScale`), and the game reads a sheet at the scale its manifest gives, or at 60 if it gives none (`src/matchday/iso-assets.js`). The nine pattern sheets (styles A, B and E, three sizes each) were made again by the tool and packed with `tools/iso_pack.py`.
+
+**What changed, exactly.**
+
+* The tool, run before the fix with the arguments the library was made with, reproduces the library's generated player, keeper and pattern sheets pixel for pixel. So the new pattern sheets are the same geometry, written at the new scale.
+* In the new sheets every pixel that held 0 to 4 holds the same value. Only the pixels that were 255 changed, and each of them is now 5, 6 or 7: 127,432 pixels at size 24, 57,014 at 16 and 31,330 at 12 in style E (36% of the layer).
+* The generated player and keeper sheets, the painted sheets, the crowd and the grass are untouched.
+* Of the 36 groups of the player-picture reference (`tools/sprite-reference.js`: 12 kits at 3 sizes, every cell, heading and look), the 9 striped and hooped groups differ from `tools/reference/player-pictures-stage-a2.json` and the other 27 (plain, halves, quarters, the white shirt, both goalkeepers, the referee with and without each card) are pixel for pixel the same.
+* The built game is 22,685 bytes larger (7,870,132).
+
+**The test.** `tools/pattern-audit.js` is new. It draws every outfield cell in every heading at the three sizes in three looks, plain and in each of the four patterns, in four pairs of colours (44,544 pictures), and holds the game to five things: a pattern changes shirt pixels to the trim's tones and nothing else; the pattern is the same pixels whatever the colours; halves and quarters are the same pixels; stripes and hoops lie on both sides of the quarters' line in every heading at every size; a goalkeeper's shirt is plain whatever his kit says. On the fixed build it passes (of the striped pixels, 38% to 57% lie in the quarters' half, by heading and size; of the hooped, 47% to 54%). On the build before the fix it fails on exactly the fourth (0% and 0%).
+
+**References.** Kept: `tools/reference/player-pictures-stage-a2.json` (the pictures before) and the nine pattern sheets as they were, in `tools/visual-rnd/archives/patterns-before-2026-12-03.zip` (a zip, because the repository keeps no picture outside its art folders). New: `tools/reference/player-pictures-stage-r-patterns.json`, the pictures with the fix, which is the reference from here until the head guard's own (correction 2). Why it was updated: striped and hooped shirts are meant to differ; nothing else does.
+
+**The regression suite.** All 40 suites pass on this change. `test-presentation-only.js`, the safeguard that holds the engine and every art file to the Milestone 3 checkpoint, failed first, as it is meant to when art changes: its lists now name this correction (the nine pattern sheets, their nine manifests, and `iso-assets.js`, which was already on its list), and the engine is still byte for byte the Milestone 3 engine. One thing about the machine, for whoever runs the suites next: three of them draw with the node canvas library, and from version 0.1.100 of `@napi-rs/canvas` each small canvas keeps its drawing commands and those suites run out of memory; with 0.1.80 they pass as before. That is the test tool, not the game.
+
+**New frames.** The enhanced Blender figure of round 4 makes its own pattern layer (a pattern pass in `tools/visual-rnd/blender_figure.py --model d`) by the same three bits and the same band widths, measured on the trunk itself, so that stripes run down the body and hoops round it whichever way the body lies. Standing upright the two rules are the same. The first Blender figure's frames (options B and C of the preview) still borrow the library's layer, now the corrected one.

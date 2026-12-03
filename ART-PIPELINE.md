@@ -9,6 +9,8 @@ tools/iso-art.js                      the generator (Node, @napi-rs/canvas): mod
 assets/matchday/isometric/<style>/    the production assets, one folder per visual style (A, B)
   players-<spr>.png                   player sheet in TEMPLATE colours, 8 headings across, one row per (pose, frame, hair)
   patterns-<spr>.png                  same layout: per shirt pixel, which of stripes / hoops / quarters would show trim
+                                      (three bits, written as value*36; the manifest says so as patternScale. Until
+                                      3 December 2026 it was value*60, which lost stripes and hoops on half a shirt)
   keepers-<spr>.png                   the same poses with gloves on
   crowd-<spr>.png                     32 crowd strips: four families (far, near, left, right) x four variants x still / standing
   grass-<spr>.png                     a tileable 4 m grass tile

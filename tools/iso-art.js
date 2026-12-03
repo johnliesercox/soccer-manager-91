@@ -174,6 +174,12 @@ function sheetRows(spr, hairs){
   }
   return { rows, sheetW, sheetH: rowY };
 }
+// The pattern value is three bits (1 stripes, 2 hoops, 4 quarters), so it runs to 7, and it is written into one colour
+// channel as value*PATTERN_SCALE. At the first scale, 60, the values 5, 6 and 7 did not fit the channel (300 and more), were
+// stored as 255 and read back as 4: stripes and hoops were lost wherever the quarters bit was also set, half of every
+// shirt (found 3 December 2026, Stage R). 36 keeps all eight values apart (7*36 = 252). The manifest carries the scale as
+// patternScale, and the game reads a sheet whose manifest has none at the old 60.
+const PATTERN_SCALE = 36;
 function renderRows(style, spr, rows, sheetW, sheetH, gk, withMask){
   const st = STYLE[style]; const cv = createCanvas(sheetW, sheetH); const ctx = cv.getContext('2d'); const frames = [];
   const mcv = withMask? createCanvas(sheetW, sheetH) : null; const mctx = mcv? mcv.getContext('2d') : null;
@@ -183,7 +189,7 @@ function renderRows(style, spr, rows, sheetW, sheetH, gk, withMask){
       const fx = Math.cos(angle), fy = Math.sin(angle); const toLocal = p => [p[0]*fx + p[1]*fy, -p[0]*fy + p[1]*fx, p[2]];
       const grid = renderGrid(prims, row.cellW, row.cellH, row.FEET, spr, st, { local: toLocal, mask: !!mctx });
       blit(ctx, grid, row.cellW, row.cellH, i*row.cellW, row.y);
-      if (mctx){ const img = mctx.createImageData(row.cellW, row.cellH); const md = img.data; for (let k=0;k<grid.length;k++){ const g = grid[k]; if (!g || g.m===undefined) continue; md[k*4] = g.m*60; md[k*4+1] = g.m*60; md[k*4+2] = g.m*60; md[k*4+3] = 255; } mctx.putImageData(img, i*row.cellW, row.y); }
+      if (mctx){ const img = mctx.createImageData(row.cellW, row.cellH); const md = img.data; for (let k=0;k<grid.length;k++){ const g = grid[k]; if (!g || g.m===undefined) continue; md[k*4] = g.m*PATTERN_SCALE; md[k*4+1] = g.m*PATTERN_SCALE; md[k*4+2] = g.m*PATTERN_SCALE; md[k*4+3] = 255; } mctx.putImageData(img, i*row.cellW, row.y); }
       frames.push({ pose: row.pose, frame: row.f, hair: row.hs, gk: !!gk, dir, x: i*row.cellW, y: row.y, w: row.cellW, h: row.cellH, feet: row.FEET });
     });
   }
@@ -323,7 +329,7 @@ for (const style of STYLES){
     fs.writeFileSync(path.join(dir, `keepers-${spr}.png`), gs.canvas.toBuffer('image/png'));
     const cs = crowdStrips(style, spr); fs.writeFileSync(path.join(dir, `crowd-${spr}.png`), cs.canvas.toBuffer('image/png'));
     const gt = grassTexture(style, spr); fs.writeFileSync(path.join(dir, `grass-${spr}.png`), gt.canvas.toBuffer('image/png'));
-    const manifest = Object.assign(ps.manifest, { keepers: { rows: gs.rows, width: gs.width, height: gs.height }, crowd: { strips: cs.strips, width: cs.width, height: cs.height }, grass: { size: gt.size, metres: 4 }, template: 'R = material*16+8, G = tone*40+20, B = 128 (crowd: 129+person); patterns: bit0 stripes, bit1 hoops, bit2 quarters, value*60' });
+    const manifest = Object.assign(ps.manifest, { keepers: { rows: gs.rows, width: gs.width, height: gs.height }, crowd: { strips: cs.strips, width: cs.width, height: cs.height }, grass: { size: gt.size, metres: 4 }, patternScale: PATTERN_SCALE, template: 'R = material*16+8, G = tone*40+20, B = 128 (crowd: 129+person); patterns: bit0 stripes, bit1 hoops, bit2 quarters, value*' + PATTERN_SCALE });
     fs.writeFileSync(path.join(dir, `players-${spr}.json`), JSON.stringify(manifest));
     console.log(`style ${style} @${spr}px/m: ${ps.manifest.count} player frames (${ps.manifest.width}x${ps.manifest.height}), ${gs.count} keeper frames, ${cs.strips.length} crowd strips (${cs.width}x${cs.height}), grass ${gt.size}px, ${((Date.now()-t0)/1000).toFixed(1)}s`);
   }
