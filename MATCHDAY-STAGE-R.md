@@ -1,6 +1,6 @@
 # Milestone 4, Stage R: the Blender and Floyo visual R&D checkpoint
 
-**Status, 2 December 2026: approved to begin; round 0 done; round 1 measured; round 2 approved by John at 17:17 ("Round 2 approved"); its tuning step is run and its sequence grids are rendered (below). Waiting for John to bring down the tuning sheet and upload round 2's control pictures.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
+**Status, 2 December 2026: approved to begin; round 0 done; round 2 in hand. The tuning step is judged (Qwen Image Edit with the new words at four steps goes forward); its sequences are painted; the benchmark's sequence run was accepted by Floyo at 10:04 on 3 December and had not started by 10:15. Waiting for John on that run and for the sheets (below).** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
 
 ## John's brief (2 December 2026, 14:36), in his words
 
@@ -249,5 +249,44 @@ Run `run_1qH6T4raKiWVLwGD`: 137.8 s by its clock, no Partner Nodes. **Ledger: 17
 
 The same check on round 1's renders found that **the game's own run loses about five pixels off the top of the hair in the three headings that face away**, at the reference size (about one pixel at match size): the figure leans forward, which carries the head up the picture and past the top of the cell. The production references were rendered the same way, so the art in the game probably has it too. It is small. It is noted here as a possible improvement to existing art, which is John's separate decision, and nothing has been done about it.
 
-**Waiting on John:** the tuning sheet brought down, and round 2's 36 control pictures (`sm91-stage-r-round2-inputs.zip`: depth and colour for each grid, names beginning `sm91-r2-`) uploaded to `inputs/soccer-manager/sm91-stage-a2/`. Then: the better of the tuned settings is chosen from the sheet, and the sequences are painted by it and by the benchmark, with the Blender-only control beside them.
+### Round 2: the tuning step judged (3 December 2026, 10:01)
+
+John sent the tuning sheet (byte for byte Floyo's) and uploaded the control pictures as a folder, `inputs/soccer-manager/sm91-stage-a2/sm91-stage-r-round2-inputs/` (all 36 checked there). The five paintings were audited and shown as the game would draw them (`sm91-stage-r-round2-tuning-match-size.png`, sent to John).
+
+| | Audit, of 16 | Heads, as the game would draw them |
+|---|---|---|
+| Colour start 0.60 | 0 flagged | backs right; **the figure facing the camera has lost its face** |
+| Colour start 0.75 (round 1) | 0 | one back view with a face; the camera-facing face lost |
+| Colour start 0.85 | 0 | two back views with a face, as the benchmark |
+| Colour start 0.92 | 0 | two back views with a face, as the benchmark |
+| Qwen Image Edit, new words, 8 steps | 16 flagged | every head right; a grey shadow still under the figures |
+| Qwen Image Edit, new words, 4 steps | 15 flagged, **0 once its outline is taken off** | **every head right; no shadow** |
+
+**The colour start cannot do it.** Weak enough to keep the head the right way round, it loses faces and goes soft; strong enough to be crisp, it turns heads to the camera like the benchmark. There is no setting between.
+
+**Qwen Image Edit at four steps goes forward** (candidate `qb`). The new words removed the shadow at four steps and not at eight. What the audit was flagging turned out to be its outline: it draws in fat pixels (about five of ours to one of its own) and puts a black line one fat pixel wide round the outside of every figure, which makes the figure a third bigger in area than Blender's. The game draws its own outline, so the painted one is simply taken off before conversion: `stage-r/prep_painted_r.py --strip` turns near-black and grey-edge pixels reached from the open background into background, never inside Blender's own silhouette, so a black boot stays. After that the tuning painting passes the audit on all 16 figures (mean match to the silhouette 0.90).
+
+### Round 2: the sequences
+
+Built by `stage-r/make_runs_r.py` from round 2's control pictures; record `stage-r/runs-round2.json`. Sheets six across, three down.
+
+| | Candidate | Run | State |
+|---|---|---|---|
+| e0 | The benchmark on the 18 grids | `run_7teE5hDHF9H4BPGK` | accepted 10:04:46; at 10:15 still marked running, with no pictures and no clock running on the team's balance. **Not sent again**: John to look at it in Floyo |
+| qb | Qwen Image Edit 2511, new words, four steps, on the 18 grids | `run_BWJJD8gvvzNypCct` | complete: 18 paintings, 140.5 s, sheet `sm91-sheet-r2-qb_00001_.png` (16.9 MB) |
+| | Blender only | needs no run | |
+
+**Ledger: 19.9 minutes of the 60 by the clocks of the runs that have finished** (the balance has fallen 14.4 minutes since the stage began: 263.5 to 249.2); $0.3168 of the $10. The benchmark's sequence run will add its own time when it runs.
+
+**Foot slip** (`stage-r/foot_slip_r.py`, results `stage-r/foot-slip-round2.json`). It belongs to the poses, not to who paints them. The game moves a runner smoothly and shows his legs as held pictures: while a picture is held the planted foot is carried along the grass, and at the next picture it jumps. At the game's largest drawing size, flat out (4.05 m a cycle):
+
+| Cycle | Foot carried while a frame is held | Planted foot's jump between frames |
+|---|---|---|
+| The game's run, 6 frames | 16.2 px | 16.2 px on average, up to 0.97 m |
+| The game's run sampled twice as often, 12 frames | 8.1 px | 8.1 px, up to 0.51 m |
+| The fuller stride, 12 frames | 8.1 px | **4.0 px, up to 0.17 m** |
+
+At a jog (2.7 m a cycle) the fuller stride's jump is 1.3 px against the game's 10.8. Twice the frames halves the slide; a stride whose planted foot really travels back under the body takes most of the jump away as well.
+
+**Waiting on John:** the benchmark's run looked at in Floyo (stopped and sent again, or left to run), and the two sheets brought down when both exist: `sm91-sheet-r2-qb_00001_.png` now, `sm91-sheet-r2-e0_00001_.png` when its run has finished. Then: each sequence is cut, audited and laid out frame by frame at match size, the three candidates one under another, with the heads counted and the frame-to-frame steadiness measured.
 

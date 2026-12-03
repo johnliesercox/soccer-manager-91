@@ -85,6 +85,26 @@ def g_e1(depth, line, prompt, prefix, seed):
     w['166'] = { 'class_type': 'ImageScale', 'inputs': { 'crop': 'center', 'image': ['129', 0], 'width': ['163', 0], 'height': ['163', 1], 'upscale_method': 'lanczos' } }
     w['153'] = { 'class_type': 'ControlNetApplyAdvanced', 'inputs': { 'vae': ['103', 0], 'image': ['166', 0], 'negative': ['152', 1], 'positive': ['152', 0], 'strength': 0.6, 'control_net': ['151', 0], 'end_percent': 0.8, 'start_percent': 0 } }
     w['110']['inputs']['positive'] = ['153', 0]; w['110']['inputs']['negative'] = ['153', 1]; return w
+def edit_prompt2(g):
+    """round 2: Qwen Image Edit asked for a thin outline and for nothing at all on the ground (round 1's painted a black shadow under every figure)"""
+    return ('Redraw this sprite sheet as detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games. Keep the grid layout, every cell position, '
+            'every pose, every limb and the camera angle exactly as they are. It is the same footballer in every cell, seen from eight directions in an isometric three-quarter view from above: '
+            f'{KIT}, {HAIR[g["hair"]]}, light skin, a clearly drawn face. Athletic build with natural proportions. A thin dark outline one pixel wide, strong cel shading with a lit side and a shadow side, '
+            'a limited palette, no anti-aliasing blur, no gradients. The background is one plain flat light grey everywhere, also under and beside every figure: nothing is drawn on the ground, '
+            'no cast shadow, no dark patch, no silhouette. No ball, no text, no logos.')
+def dedupe(out):
+    """two nodes that are the same node (same kind, same inputs) become one, and what read the second reads the first: a sequence's
+    grids share their words, so its prompt is encoded once. A SaveImage is never merged."""
+    while True:
+        seen = {}; ren = {}
+        for k, v in out.items():
+            if v['class_type'] == 'SaveImage': continue
+            key = json.dumps([v['class_type'], v['inputs']], sort_keys=True)
+            if key in seen: ren[k] = seen[key]
+            else: seen[key] = k
+        if not ren: return
+        for k in ren: del out[k]
+        for v in out.values(): v['inputs'] = { n: ([ren.get(x[0], x[0]), x[1]] if isinstance(x, list) and len(x) == 2 and isinstance(x[0], str) else x) for n, x in v['inputs'].items() }
 def g_qe(colour, prompt, prefix, seed):
     return {
       'U': { 'class_type': 'UNETLoader', 'inputs': { 'unet_name': 'qwen_image_edit_2511_bf16.safetensors', 'weight_dtype': 'default' } },
@@ -165,6 +185,10 @@ def share_words(out):
     encoder reads is letter for letter the same and the graph is shorter"""
     slots = [(k, a) for k, v in out.items() for a in ('text', 'prompt') if v['class_type'] in ('CLIPTextEncode', 'TextEncodeQwenImageEditPlus', 'QwenImage3Unified_floyo') and isinstance(v['inputs'].get(a), str) and len(v['inputs'][a]) > 300]
     texts = [out[k]['inputs'][a] for k, a in slots]
+    if len(texts) > 1 and len(set(texts)) == 1:      # every long text is the same text: it is held once
+        out['PRE'] = { 'class_type': 'StringConcatenate', 'inputs': { 'string_a': texts[0], 'string_b': '', 'delimiter': '' } }
+        for k, a_ in slots: out[k]['inputs'][a_] = ['PRE', 0]
+        return
     if len(set(texts)) < 2: return
     pre = os.path.commonprefix(texts); suf = os.path.commonprefix([t[::-1] for t in texts])[::-1]
     if len(pre) < 150: pre = ''
@@ -191,6 +215,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--inputs', required=True); ap.add_argument('--out', required=True); ap.add_argument('--cands', default='e0,e1,e2,z,qe,m'); ap.add_argument('--seed', type=int, default=19910502)
     ap.add_argument('--input-prefix', default='#inputs/soccer-manager/sm91-stage-a2')   # where John put round one's pictures; Stage R's files begin sm91-r
     ap.add_argument('--denoise', type=float, default=0.75)
+    ap.add_argument('--across', type=int, default=4, help='paintings across the contact sheet; choose it so the last row is full, or the stitch stretches that row')
     ap.add_argument('--q3-done', default='', help='grids Qwen Image 3 has already painted (their stems, comma separated): read back, not paid for twice')
     ap.add_argument('--template', default=os.path.join(HERE, '..', '..', 'floyo', 'z-image-turbo-controlnet.template.json'))
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); rec = json.load(open(os.path.join(a.inputs, 'inputs.json'))); tag = rec['tag']; tpl = json.load(open(a.template)); runs = { 'tag': tag, 'seed': a.seed, 'input_prefix': a.input_prefix, 'padded': rec['size'], 'cands': {} }
@@ -202,20 +227,28 @@ def main():
             print(c, len(out), 'nodes'); continue
         graphs = []; names = []; prompts = {}
         for stem, g in rec['grids'].items():
-            f = lambda k: f'{a.input_prefix}/{g["name"]}-{k}.png'; prefix = f'sm91-{tag}-{c}-' + stem.replace('+', '_'); p = edit_prompt(g) if c == 'qe' else cn_prompt(g)
+            f = lambda k: f'{a.input_prefix}/{g["name"]}-{k}.png'; prefix = f'sm91-{tag}-{c}-' + stem.replace('+', '_'); p = edit_prompt(g) if c == 'qe' else edit_prompt2(g) if c == 'qb' else cn_prompt(g)
             W, H = rec['size']
             if c == 'e0': w = fixed(graph_q(f('d'), p, prefix, a.seed), W, H)
             elif c == 'e1': w = fixed(g_e1(f('d'), f('l'), p, prefix, a.seed), W, H)
             elif c == 'e2': w = fixed(graph_qi(f('d'), f('c'), p, prefix, a.seed, a.denoise), W, H, start=True)
             elif c == 'z': w = graph_z(tpl, f('d'), p, prefix, a.seed)
             elif c == 'qe': w = g_qe(f('c'), p, prefix, a.seed)
+            elif c == 'qb': w = g_qe(f('c'), p, prefix, a.seed); w['K']['inputs']['steps'] = 4      # the tuning step's choice: the new words, four steps
             elif c == 'm': w = g_m(f('d'), p, prefix, a.seed)
             else: raise SystemExit('unknown candidate ' + c)
             graphs.append(w); names.append(prefix + '_00001_.png'); prompts[stem] = p
-        out, finals = merge(graphs); sheet(out, finals, f'sm91-sheet-{tag}-{c}')
-        if c not in ('e0', 'e1'): share_words(out)      # e0 and e1 were run on 2 December with their prompts written out in full
+        out, finals = merge(graphs)
+        if tag != 'r1':      # from round 2: same nodes merged (a sequence's grids share their words), and the sheet as wide as asked
+            dedupe(out); assert all(x[0] in out for x in finals)
+            if c in ('qe', 'qb'):      # every picture of a round is padded to one size, so every empty canvas the edit graph measures out is the same canvas: one is kept
+                for k in [k for k in out if k.startswith(('Z_', 'E_')) and k not in ('Z_0', 'E_0')]: del out[k]
+                for k, v in out.items():
+                    if k.startswith('K_'): v['inputs']['latent_image'] = ['E_0', 0]
+        sheet(out, finals, f'sm91-sheet-{tag}-{c}', across=a.across)
+        if c not in ('e0', 'e1') or tag != 'r1': share_words(out)      # round 1's e0 and e1 were run on 2 December with their prompts written out in full
         json.dump(out, open(os.path.join(a.out, f'run-{tag}-{c}.json'), 'w'), separators=(',', ':'))
-        runs['cands'][c] = { 'nodes': len(out), 'sheet': { 'prefix': f'sm91-sheet-{tag}-{c}', 'grid': [4, (len(names) + 3)//4], 'names': names }, 'prompts': prompts, 'denoise': a.denoise if c == 'e2' else None }
+        runs['cands'][c] = { 'nodes': len(out), 'sheet': { 'prefix': f'sm91-sheet-{tag}-{c}', 'grid': [a.across, (len(names) + a.across - 1)//a.across], 'names': names }, 'prompts': prompts, 'denoise': a.denoise if c == 'e2' else None }
         print(c, len(out), 'nodes')
     json.dump(runs, open(os.path.join(a.out, 'runs.json'), 'w'), indent=1)
 if __name__ == '__main__': main()

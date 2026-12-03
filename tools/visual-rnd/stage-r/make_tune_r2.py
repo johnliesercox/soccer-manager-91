@@ -10,12 +10,7 @@ import argparse, copy, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
 import make_runs_r as M
 from make_runs_rnd import graph_qi, HAIR
-def edit_prompt2(g):
-    return ('Redraw this sprite sheet as detailed 16-bit pixel art in the style of classic 1990s Amiga and SNES football games. Keep the grid layout, every cell position, '
-            'every pose, every limb and the camera angle exactly as they are. It is the same footballer in every cell, seen from eight directions in an isometric three-quarter view from above: '
-            f'{M.KIT}, {HAIR[g["hair"]]}, light skin, a clearly drawn face. Athletic build with natural proportions. A thin dark outline one pixel wide, strong cel shading with a lit side and a shadow side, '
-            'a limited palette, no anti-aliasing blur, no gradients. The background is one plain flat light grey everywhere, also under and beside every figure: nothing is drawn on the ground, '
-            'no cast shadow, no dark patch, no silhouette. No ball, no text, no logos.')
+edit_prompt2 = M.edit_prompt2      # the words moved to make_runs_r.py when round 2's sequences took them up
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--inputs', required=True); ap.add_argument('--out', required=True); ap.add_argument('--grid', default='run-1+run-2'); ap.add_argument('--seed', type=int, default=19910502)
     ap.add_argument('--input-prefix', default='#inputs/soccer-manager/sm91-stage-a2')
