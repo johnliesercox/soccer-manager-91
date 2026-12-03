@@ -46,8 +46,9 @@ def guard_heads(mat, mat_p, meta, s, ppm):
         zone = ndimage.binary_dilation(big, iterations=max(3, int(0.13*ppm))); m = mat[y0:y1, x0:x1]; hit = zone & ((m == MAT['SKIN']) | (m == MAT['EYE']))
         m[hit] = MAT['HAIR']; n += 1
     return n
-def convert(refdir, stem, painted_path, spr, guard=False):
-    """the converter's steps for one painting: {(pose, frame, dir): RGBA at match size, feet (x, y) in it}"""
+def convert(refdir, stem, painted_path, spr, guard=False, raw=False):
+    """the converter's steps for one painting: {(pose, frame, dir): RGBA at match size, feet (x, y) in it}; raw: the cell
+    as (material, tone) arrays, as a sheet holds it, instead of in the reference kit's colours"""
     meta, mask, refmat = load_ref(refdir, stem); painted = np.array(Image.open(painted_path).convert('RGB')); H, W, _ = painted.shape; s = W/meta['width']
     mask_p = np.array(Image.fromarray(mask.astype(np.uint8)*255).resize((W, H), Image.NEAREST)) > 127
     mat_p = np.array(Image.fromarray((refmat + 1).astype(np.uint8)).resize((W, H), Image.NEAREST)).astype(np.int32) - 1
@@ -62,7 +63,7 @@ def convert(refdir, stem, painted_path, spr, guard=False):
             c = np.array(Image.fromarray((cm == MAT[m]).astype(np.float32)).resize((tw, th), Image.BOX))*BOOST.get(m, 1.0); better = c > bestc; bestc = np.where(better, c, bestc); best = np.where(better, MAT[m], best)
         tsum = np.array(Image.fromarray((np.clip(ct, 0, TONES - 1)*has).astype(np.float32)).resize((tw, th), Image.BOX)); tmean = np.where(cov > 0, tsum/np.maximum(cov, 1e-6), 2)
         tmat, ttone = outline(np.where(cov >= 0.5, best, -1), np.rint(tmean).astype(np.int32))
-        out[(cell['pose'], cell['frame'], cell['dir'])] = (colour(tmat, ttone, kit), (cell['w']*s/2*k, cell['feet']*s*k))
+        out[(cell['pose'], cell['frame'], cell['dir'])] = ((tmat, ttone) if raw else colour(tmat, ttone, kit), (cell['w']*s/2*k, cell['feet']*s*k))
     return out, meta
 def game_cells(meta, spr, style='E'):
     """the cells the game draws today for this grid's poses, from the painted overrides (the generated sheet where a cell is not painted)"""

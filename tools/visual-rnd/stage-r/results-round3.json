@@ -1,0 +1,373 @@
+{
+ "what": "Milestone 4, Stage R, round 3 (3 December 2026): the three-way playable preview, the sprint start, and the head guard's dry run on the existing library. No Floyo time. Nothing in the game or its art library is changed.",
+ "preview": {
+  "file": "soccer-manager-91-1.8.0-stage-r3.html",
+  "bytes": 8396682,
+  "the game as built on the branch": 7847447,
+  "built by": "tools/visual-rnd/stage-r/preview_r3.py from commit 8020a86 plus the tools of this round",
+  "options": {
+   "A": "the game as it is, 6-frame run",
+   "B": "12-frame run and 6-frame sprint start, painted (Qwen Image 2512 benchmark, head guard on)",
+   "C": "the same two animations from the Blender figure alone"
+  },
+  "in B and C": "hairstyle 0 for every outfield player and the referee; goalkeepers keep their own run; the library's other pictures with the guard's 46 corrected cells a size laid over (hairstyle 0 and keepers); stripes, hoops and quarters borrowed from the library's layer for today's run",
+  "sprint start rule": "speed at least 4 m/s and at least 2 m/s faster than half a second of match time before; shown for his next 3 m or until he slows below 3 m/s"
+ },
+ "how players move in the scenes (3 matches, 12 minutes each sampled, outfield players)": {
+  "standing": "36.5%",
+  "walking": "21.4%",
+  "jogging (2.4 to 4.8 m/s, typically 3.6)": "41.7%",
+  "running (4.8 to 7.2)": "0.4%",
+  "sprinting": "under 0.05%"
+ },
+ "foot slip in the game (tools/foot-slip.js on the preview, 4 matches)": {
+  "jog": {
+   "A": {
+    "held per picture, mean m": 0.51,
+    "95% m": 0.84,
+    "foot slide per metre": 0.75
+   },
+   "B and C": {
+    "held per picture, mean m": 0.18,
+    "95% m": 0.24,
+    "foot slide per metre": 0.34
+   }
+  },
+  "run": {
+   "A": {
+    "held per picture, mean m": 0.83,
+    "95% m": 1.2,
+    "foot slide per metre": 0.82
+   },
+   "B and C": {
+    "held per picture, mean m": 0.3,
+    "95% m": 0.54,
+    "foot slide per metre": 0.56
+   }
+  },
+  "sprint (very little of it)": {
+   "A": {
+    "held per picture, mean m": 1.0,
+    "foot slide per metre": 0.83
+   },
+   "B and C": {
+    "held per picture, mean m": 0.73,
+    "foot slide per metre": 0.78
+   }
+  },
+  "note": "the tool's steps-a-second column counts a step at each new picture with the feet apart and is not meaningful for a 12-frame cycle; the cadence itself is the game's and is unchanged"
+ },
+ "phone stand-in (tools/phone-probe.js, processor slowed 6x, one minute from kick-off, two runs each)": {
+  "A": {
+   "frames a second": [
+    59,
+    58.5
+   ],
+   "frames slower than 30 a second": [
+    "0.2%",
+    "0.2%"
+   ],
+   "drawing a frame, average ms": [
+    3.8,
+    3.9
+   ],
+   "slowest 5% ms": [
+    9.6,
+    10.0
+   ],
+   "player pictures made": [
+    3829,
+    3782
+   ]
+  },
+  "B": {
+   "frames a second": [
+    58.6,
+    58.6
+   ],
+   "frames slower than 30 a second": [
+    "0.2%",
+    "0.3%"
+   ],
+   "drawing a frame, average ms": [
+    4.5,
+    4.5
+   ],
+   "slowest 5% ms": [
+    10.4,
+    10.4
+   ],
+   "player pictures made": [
+    5603,
+    5603
+   ]
+  },
+  "C": {
+   "frames a second": [
+    58.7,
+    58.7
+   ],
+   "frames slower than 30 a second": [
+    "0.3%",
+    "0.3%"
+   ],
+   "drawing a frame, average ms": [
+    4.4,
+    4.7
+   ],
+   "slowest 5% ms": [
+    10.3,
+    10.4
+   ],
+   "player pictures made": [
+    5593,
+    5564
+   ]
+  },
+  "gate": "no more than 1% of frames slower than 30 a second: all six runs pass"
+ },
+ "sizes": {
+  "research png bytes": {
+   "research-B-24.png": 92939,
+   "research-C-24.png": 78434,
+   "guard-24.png": 36824,
+   "research-B-16.png": 51387,
+   "research-C-16.png": 47108,
+   "guard-16.png": 19067,
+   "research-B-12.png": 31094,
+   "research-C-12.png": 27390,
+   "guard-12.png": 11738
+  },
+  "pixels": {
+   "research-B-24.png": [
+    384,
+    1152
+   ],
+   "research-C-24.png": [
+    384,
+    1152
+   ],
+   "guard-24.png": [
+    110,
+    3404
+   ],
+   "research-B-16.png": [
+    256,
+    774
+   ],
+   "research-C-16.png": [
+    256,
+    774
+   ],
+   "guard-16.png": [
+    74,
+    2300
+   ],
+   "research-B-12.png": [
+    192,
+    576
+   ],
+   "research-C-12.png": [
+    192,
+    576
+   ],
+   "guard-12.png": [
+    55,
+    1628
+   ]
+  },
+  "B, three sizes, one hairstyle": 175420,
+  "C, three sizes, one hairstyle": 152932,
+  "guard patches, three sizes": 67629,
+  "library painted player sheets (overrides, three sizes, 174 rows)": 891639,
+  "library pattern sheets": 268679,
+  "memory, one byte a pixel for material and one for pattern": {
+   "B or C, three sizes": 1502208,
+   "B or C, the phone's two sizes (16 and 12)": 617472,
+   "library players sheets on the phone (16 and 12), one byte a pixel": 7983120
+  }
+ },
+ "head guard dry run (tools/visual-rnd/stage-r/guard_library_r.py)": {
+  "by size": {
+   "24": {
+    "hair 0": {
+     "painted": 464,
+     "turned away": 148,
+     "a face painted": 24,
+     "corrected": 24,
+     "pixels changed": 646,
+     "changed beside skin that stays": 24,
+     "the back of a head already, left alone": 124
+    },
+    "hair 1": {
+     "painted": 464,
+     "turned away": 148,
+     "a face painted": 41,
+     "corrected": 41,
+     "pixels changed": 1073,
+     "changed beside skin that stays": 41,
+     "the back of a head already, left alone": 107
+    },
+    "hair 2": {
+     "painted": 464,
+     "turned away": 148,
+     "a face painted": 31,
+     "corrected": 31,
+     "pixels changed": 837,
+     "changed beside skin that stays": 19,
+     "the back of a head already, left alone": 117
+    },
+    "keeper": {
+     "painted": 464,
+     "turned away": 154,
+     "the back of a head already, left alone": 132,
+     "a face painted": 22,
+     "corrected": 22,
+     "pixels changed": 590,
+     "changed beside skin that stays": 22
+    },
+    "all": {
+     "painted": 1856,
+     "turned away": 598,
+     "a face painted": 118,
+     "corrected": 118,
+     "pixels changed": 3146,
+     "changed beside skin that stays": 106,
+     "the back of a head already, left alone": 480
+    }
+   },
+   "16": {
+    "hair 0": {
+     "painted": 464,
+     "turned away": 148,
+     "a face painted": 24,
+     "corrected": 24,
+     "pixels changed": 274,
+     "changed beside skin that stays": 23,
+     "the back of a head already, left alone": 124
+    },
+    "hair 1": {
+     "painted": 464,
+     "turned away": 148,
+     "a face painted": 41,
+     "corrected": 38,
+     "pixels changed": 406,
+     "changed beside skin that stays": 40,
+     "the back of a head already, left alone": 107,
+     "a pixel or two tidied": 2,
+     "a face painted, not reached at this size": 1
+    },
+    "hair 2": {
+     "painted": 464,
+     "turned away": 148,
+     "a face painted": 31,
+     "corrected": 31,
+     "pixels changed": 371,
+     "changed beside skin that stays": 21,
+     "the back of a head already, left alone": 117
+    },
+    "keeper": {
+     "painted": 464,
+     "turned away": 154,
+     "the back of a head already, left alone": 132,
+     "a face painted": 22,
+     "corrected": 22,
+     "pixels changed": 251,
+     "changed beside skin that stays": 22
+    },
+    "all": {
+     "painted": 1856,
+     "turned away": 598,
+     "a face painted": 118,
+     "corrected": 115,
+     "pixels changed": 1302,
+     "changed beside skin that stays": 106,
+     "the back of a head already, left alone": 480,
+     "a pixel or two tidied": 2,
+     "a face painted, not reached at this size": 1
+    }
+   },
+   "12": {
+    "hair 0": {
+     "painted": 464,
+     "turned away": 148,
+     "a face painted": 24,
+     "corrected": 19,
+     "pixels changed": 82,
+     "changed beside skin that stays": 22,
+     "the back of a head already, left alone": 124,
+     "a pixel or two tidied": 4,
+     "a face painted, not reached at this size": 1
+    },
+    "hair 1": {
+     "painted": 464,
+     "turned away": 148,
+     "a face painted": 41,
+     "corrected": 28,
+     "pixels changed": 156,
+     "changed beside skin that stays": 35,
+     "the back of a head already, left alone": 107,
+     "a face painted, nothing found to change at this size": 5,
+     "a pixel or two tidied": 7,
+     "a face painted, not reached at this size": 1
+    },
+    "hair 2": {
+     "painted": 464,
+     "turned away": 148,
+     "a face painted": 31,
+     "corrected": 30,
+     "pixels changed": 175,
+     "changed beside skin that stays": 23,
+     "the back of a head already, left alone": 117,
+     "a face painted, not reached at this size": 1
+    },
+    "keeper": {
+     "painted": 464,
+     "turned away": 154,
+     "the back of a head already, left alone": 132,
+     "a face painted": 22,
+     "corrected": 16,
+     "pixels changed": 87,
+     "changed beside skin that stays": 21,
+     "a pixel or two tidied": 5,
+     "a face painted, not reached at this size": 1
+    },
+    "all": {
+     "painted": 1856,
+     "turned away": 598,
+     "a face painted": 118,
+     "corrected": 93,
+     "pixels changed": 500,
+     "changed beside skin that stays": 101,
+     "the back of a head already, left alone": 480,
+     "a pixel or two tidied": 16,
+     "a face painted, not reached at this size": 4,
+     "a face painted, nothing found to change at this size": 5
+    }
+   }
+  },
+  "hair audit today": "passes; 618 cells on the known list, 79 of them 'facing away, a face shown'",
+  "hair audit with the guard": {
+   "hair drawn black": 0,
+   "hair colour away from the head": 0,
+   "patch inside the hair": "1 px in 1 cell (12|player|walk|3|2|NW)",
+   "off the common lightness level": 0,
+   "facing away, a face shown": 6,
+   "known list": "3 cells new to it (dive pictures, 'far less hair than the hairstyle has in this direction': the norm moved), 79 of the 618 recorded no longer differ; the list would be recorded again on adoption"
+  },
+  "outlines": "every silhouette identical (no pixel added or removed, asserted); 90 line pixels inside heads (mouths) become hair across the six sheets; no outline pixel on a figure's edge is changed",
+  "contact audit": "node test-contact.js on the guarded copy: passes (exit 0)",
+  "first attempt": "a guard let at every turned-away picture changed 360 at size 24 and ran hair over the necks of pictures that were right already; the rule now asks first whether the painting shows a face"
+ },
+ "floyo": {
+  "this round": "none",
+  "stage so far": {
+   "finished-run clocks, min": 23.2,
+   "cap min": 60,
+   "partner nodes": 0.3168,
+   "cap": 10
+  }
+ },
+ "not run here": "the suites that need jsdom (it is not installed in this session); the game's source on the branch is unchanged by this round",
+ "a finding outside the stage": "tools/iso-art.js writes the shirt-pattern layer as value*60 in the red channel, and values 5, 6 and 7 clip at 255 and read back as 4, so stripes and hoops are lost on the half of a shirt that the quarters bit also covers (36% of the layer's pixels are at 255). Reported, not changed."
+}

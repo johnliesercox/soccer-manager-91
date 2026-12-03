@@ -1,6 +1,6 @@
 # Milestone 4, Stage R: the Blender and Floyo visual R&D checkpoint
 
-**Status, 2 December 2026: approved to begin; round 0 done; round 3 approved by John on 3 December at 11:27 and in hand (his words are at the end of this document): the playable preview with three options, the sprint start, a dry run of the head guard on the existing library. Stop at its checkpoint.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
+**Status, 3 December 2026: rounds 0 to 3 are done and the stage is stopped at its checkpoint, waiting for John. Round 3 (approved by him on 3 December at 11:27; his words are near the end of this document) is reported in the last section: the playable preview with three options and the sprint start, the measurements, the head guard's dry run on the existing library, thoughts on Blender only, and a recommendation.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
 
 ## John's brief (2 December 2026, 14:36), in his words
 
@@ -394,3 +394,123 @@ John sent both sheets (each byte for byte Floyo's). Every painting was cut, audi
 >
 > Please proceed with Round 3 and stop at the checkpoint for my review.
 
+## Round 3 (3 December 2026): the playable preview, the sprint start, the head guard's dry run
+
+No Floyo time was used. Nothing in the game, in its art library or on `main` is changed: the preview is built in a scratch copy, the guard's dry run reads the library and writes its results elsewhere. The record is `tools/visual-rnd/stage-r/results-round3.json`.
+
+### The preview
+
+`soccer-manager-91-1.8.0-stage-r3.html` (8.4 MB), built by `tools/visual-rnd/stage-r/preview_r3.py` from this branch. It is the whole game with one addition: a row of four buttons above the pitch on the match screen (and the keys 1, 2 and 3).
+
+| | What it shows |
+|---|---|
+| **A today** | The game as it is: the 6-frame run from the approved library. The hair audit run on the preview in A passes exactly as on the branch, so A is the approved pictures and nothing else |
+| **B painted** | The new 12-frame run and the 6-frame sprint start, painted by the benchmark (Qwen Image 2512 with the pose and depth control) and put through the game's converter with the head guard on |
+| **C Blender** | The same two animations from the Blender figure alone, put through the same converter. Nothing painted |
+| **Mark** | Draws a small yellow bar over a player while he is shown making a sprint start, so that they can be found. Off to begin with |
+
+Switching changes the pictures and nothing else. The match, its events, the clock and the camera are the same whichever is shown; a paused match is drawn again where it stands (checked: the same paused moment in A, B and C differs only where players are drawn, on the phone and on the desktop camera). Nothing is stored.
+
+**What is the same in B and C, so that only the run is being compared.** Every picture that is not the run or the sprint start is the approved library's, with the head guard's corrections from the dry run below laid over it. Every outfield player and the referee wear hairstyle 0 (John agreed to one hairstyle for this preview; hair colour and skin still vary). Goalkeepers keep today's run, because the new frames have no gloves. Stripes, hoops and quarters on the new frames are the library's own layer for the matching frame of today's run, laid at the same place over the feet, so a shirt looks the same running as standing.
+
+**When the sprint start shows.** The matches as the engine plays them have very little sprinting: over three matches, outfield players stood for 36.5% of the time, walked for 21.4%, jogged for 41.7% (almost always at 3.6 m/s), ran for 0.4% and sprinted for less than 0.05%. So "into a sprint" is read as: a player now moving at 4 m/s or more who is at least 2 m/s faster than he was half a second of match time before. The sprint start is then shown for his next three metres, or until he slows, and hands over to the stride at the same point of the leg cycle, so the legs do not jump. Watching one match at normal speed it was drawn 31 times in 75 seconds (the viewer shows the passages with most happening in them). The rule reads match time, never a clock.
+
+### What was measured
+
+**Foot slip, in the game** (`tools/foot-slip.js` on the preview, the same four matches; B and C share one skeleton, so one figure serves both):
+
+| | Travelled while one picture is held, mean (95%) | Foot slide for each metre travelled |
+|---|---|---|
+| Jog, today (A) | 0.51 m (0.84 m) | 0.75 m |
+| Jog, new run (B, C) | 0.18 m (0.24 m) | 0.34 m |
+| Run, today (A) | 0.83 m (1.20 m) | 0.82 m |
+| Run, new run (B, C) | 0.30 m (0.54 m) | 0.56 m |
+
+Jogging is two thirds of all the time players spend moving, and there the planted foot slides less than half as far. The cadence (steps a second) is the game's own and is not changed.
+
+**Speed on the phone stand-in** (`tools/phone-probe.js`, processor slowed six times, one minute from kick-off, two runs each):
+
+| | Frames a second | Frames slower than 30 a second | Drawing a frame, average (slowest 5%) | Player pictures made in the minute |
+|---|---|---|---|---|
+| A | 59.0, 58.5 | 0.2%, 0.2% | 3.8 ms (9.6), 3.9 ms (10.0) | 3,829, 3,782 |
+| B | 58.6, 58.6 | 0.2%, 0.3% | 4.5 ms (10.4), 4.5 ms (10.4) | 5,603, 5,603 |
+| C | 58.7, 58.7 | 0.3%, 0.3% | 4.4 ms (10.3), 4.7 ms (10.4) | 5,593, 5,564 |
+
+All six runs pass the gate (no more than 1% of frames slower than 30 a second). Twelve frames instead of six means about 46% more pictures are coloured in the first minute, and a frame costs about 0.7 ms more to draw on average; the frame rate does not move. B and C cost the same.
+
+**Size and memory.**
+
+| | Bytes |
+|---|---|
+| The game as built on the branch | 7,847,447 |
+| The preview (carries B and C, one hairstyle each, and the guard's patches) | 8,396,682 (549,235 more, 7.0%) |
+| B's pictures as PNG, three sizes, one hairstyle (18 frames, 8 headings) | 175,420 |
+| C's pictures as PNG, the same | 152,932 |
+| For scale: the library's painted player sheets, three sizes, 58 frames in three hairstyles | 891,639 |
+
+A new frame costs about 10 KB as PNG across the three sizes for one hairstyle when painted, about 8.5 KB from Blender alone; the library's own frames cost about 6.7 KB with their pattern layer. Adopting the run and the sprint start for three hairstyles would add roughly 0.5 MB of pictures (about 0.65 MB in the file, which stores them as text), less the 6-frame run it replaces: about 6 to 7% on the file. In memory the new frames take about 0.6 MB a hairstyle on the phone (it holds two sizes) beside about 8 MB for the library's player sheets.
+
+**From round 2, still the measured difference between B and C.** Over the 232 figures of the sequences: Blender alone, none flagged, no face on any of 76 back views, steadiness 0.436 on the stride; the benchmark, 3 flagged, a face on about 35 of 76 back views before the head guard and none after it, steadiness 0.582. Looked at on the sheets at match size, B has more modelling in the shirt and shorts, and on several frames that face the camera its eyes come out as one dark band; C is plainer and its face has no marks at all.
+
+### The head guard on the existing library: a dry run
+
+`tools/visual-rnd/stage-r/guard_library_r.py` reads the six painted sheets and writes guarded copies to a scratch folder. The library is not written.
+
+**The first attempt was wrong, and is worth knowing about.** Let at every picture whose head is turned away, the guard changed 360 pictures at the largest size and ran hair down over the necks of pictures that were right already. Most of the library's turned-away pictures are right: of 598 at each size, 480 show the back of a head. So the guard now asks first whether the painting shows a face (skin or eyes in the middle of where the back of the head should be), decides that once from the largest size, and only then acts; and what it turns to hair is kept inside the shape of the back of the head, so a neck, a shoulder or a hand at the mouth stays skin.
+
+| | Hairstyle 0 | Hairstyle 1 | Hairstyle 2 | Goalkeepers | All |
+|---|---|---|---|---|---|
+| Painted pictures at each size | 464 | 464 | 464 | 464 | 1,856 |
+| Head turned away | 148 | 148 | 148 | 154 | 598 |
+| Already the back of a head: left alone | 124 | 107 | 117 | 132 | 480 |
+| Show a face: the guard acts | 24 | 41 | 31 | 22 | 118 |
+
+Of the 118: at size 24 all 118 are corrected; at size 16, 115 are corrected, 2 have a pixel or two tidied and 1 is not reached; at size 12, 93 are corrected, 16 tidied and 9 not reached or with nothing found (at that size a face is two or three pixels). 3,146 pixels change at size 24, 1,302 at 16 and 500 at 12. So the answer to "how many would it correct" is 118 pictures in each of three sizes, 354 cells in all, of which 326 are plainly corrected.
+
+**John's four questions.**
+
+1. *How many pictures it would correct:* as above.
+2. *Whether it works across the three hairstyles and the goalkeepers:* yes, by one rule for all four. Hairstyle 1 has the most to correct.
+3. *Whether it changes legitimate skin, ears or neck:* by construction it never touches a picture that already shows the back of a head, and in the pictures it does change, skin outside the back of the head stays skin. Looking at the before and after examples: every corrected head reads as the back of a head; in a few a little skin is left under the hairline where the chin was, and the head keeps the outline the painter gave it (a face's outline, slightly narrower than a true back of a head). No ear or arm was seen changed.
+4. *Whether the existing audits still pass,* run on a scratch copy of the game with the guarded sheets in place:
+   * **Outlines (the limb check):** every silhouette is identical, pixel for pixel; no pixel is added or removed. 90 line pixels inside heads (mouths drawn as a line) become hair across the six sheets; no outline pixel on a figure's edge is changed.
+   * **Contact audit** (`test-contact.js`): passes.
+   * **Hair audit** (`tools/hair-audit.js`): no hair drawn black, no hair colour away from the head, every head on the common lightness level, as today. One pixel in one cell at the smallest size is counted as a patch inside the hair. "Facing away, a face shown" falls from 79 cells to 6. The audit's last check compares against its recorded list of known oddities, and that list would have to be recorded again on adoption: 79 of its 618 entries no longer apply and 3 cells are new to it (dive pictures called "far less hair than the hairstyle has in this direction", because the average head of hair in those directions has grown).
+
+Nothing is adopted. Before and after examples: `sm91-stage-r-round3-head-guard-before-after.png`.
+
+### Thoughts on Blender only, as John asked (no new experiment has been started)
+
+What the measurements say for Blender alone: it is the steadiest from frame to frame, it cannot put a face on the back of a head, nothing in it was flagged, every frame can be made again exactly, it uses no Floyo time, and it raises no licence question. What it lacks beside the painting is what John named: modelling in the cloth and a face.
+
+Both could be given to the Blender figure itself, once, after which every animation inherits them:
+
+* **A face that turns with the head.** Two eye marks and a brow shadow as part of the head. At match size a face is three to five pixels wide, so this is one dark pixel an eye, and it is all a face needs there. It would be on every frame that faces the camera and on none that faces away.
+* **Three heads of hair.** The three hairstyles as three shapes on the figure, so that each hairstyle is rendered and not shared. This also removes the need for a head guard on anything new.
+* **Shading in steps.** The game draws in five tones. The render can be lit to give stepped tones directly (a firm light from one side, a shadow under the arms, between the legs and under the shorts) in place of the smooth shading it has now, which the converter flattens.
+* **Cloth.** Shorts that stand off the leg, a collar and sleeve ends on the figure, which is most of what the painting adds at this size.
+
+The risk to weigh: in C the new run sits beside painted pictures for everything else, so a player changes look slightly as he stops running. The preview shows exactly that, and it is the thing to judge by eye. If it jars, the choice is between painting the run (B) and, later and separately approved, rendering more of the library from Blender.
+
+### Recommendation
+
+1. **Adopt the 12-frame run and the sprint start, whichever way they are drawn.** The planted foot slides less than half as far at a jog, and the phone's frame rate does not move.
+2. **Between B and C, the measurements favour C** (steadier, no wrong faces, no reliance on a guard, no Floyo cost). B has more in the cloth and a face, with the dark eye band as its weak point. This is John's decision from what he sees in motion.
+3. **If C, a short Blender look pass before any library is made** (the four points above), shown as one more option in this same preview. To be approved separately; not begun.
+4. **The head guard is fit to adopt for the existing library** as its own approved step: 118 pictures a size, silhouettes untouched, the audits holding, the hair audit's list recorded again.
+5. **Qwen Image Edit, Z-Image Turbo, MOSS-Image and Qwen Image 3 are not recommended** (rounds 1 and 2).
+
+### A finding outside the stage, reported and not changed
+
+While giving the new frames their stripes: the library's shirt-pattern layer loses stripes and hoops on half of every shirt. `tools/iso-art.js` writes the layer as the pattern value times 60 in one colour channel; values 5, 6 and 7 (stripes or hoops together with the quarters half) are too large for the channel, are stored as 255 and are read back as 4, which is quarters alone. 36% of the layer's pixels are affected. A striped or hooped shirt is therefore striped or hooped on one half only. The new frames copy the library's layer, so they match it. The cure is a small change to the tool and the reader and a rebuild of the three pattern sheets; it changes approved artwork, so it is for John to approve. Noted in `ARTWORK-BACKLOG.md`.
+
+### Stage R so far, for the checkpoint
+
+| | |
+|---|---|
+| Floyo time by the finished runs' clocks | 23.2 min of the 60 min cap (the balance fell by 16.8 min). Round 3: none |
+| Partner Nodes | $0.3168 of the $10 cap. Round 3: none |
+| Paintings made | 92, in 10 runs; no re-rolls; one run stopped by John before it started, not charged |
+| Cost of an accepted animation by the benchmark | The 12-frame stride and the 6-frame sprint start are 9 paintings of the 18 in one run of 198 s: about 1.7 min of FloTime for the two animations, one hairstyle. By Blender alone: none |
+| Licences | Qwen Image 2512 with its control adapter (the benchmark): as recorded in `ARTWORK-MANIFEST.md`. Blender alone: the project's own work. Unresolved and not recommended: Qwen Image 3 (closed), the MOSS depth adapter |
+| Kept | The figure, every pose as joints (`joints-r.json`, `poses-r.js`), the frame lists, the reference renders of both rounds (`tools/visual-rnd/archives/`), the research sheets of this round (same folder), every run record |

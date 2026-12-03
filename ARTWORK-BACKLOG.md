@@ -88,3 +88,9 @@ Found on 1 December 2026 at Milestone 4, Stage A2. The crowd of every stand was 
 3. Every conversion now ends with the hair repair (`tools/iso_paint.py` runs `tools/hair_repair.py`), and `tools/hair-audit.js` must pass, with the known list recorded again and shorter, not longer.
 4. The limb and ball-contact audits and the player-picture and frame references apply as for any change to the sheets.
 5. The raw paintings and Blender references are in the nine art archives (`ART-PIPELINE-ARCHIVES.md`); where those are kept for good is still to be decided.
+
+## Added 3 December 2026 (Milestone 4, Stage R, round 3). Not authorised work
+
+**Stripes and hoops are lost on half of every shirt.** Found while giving trial frames their stripes; nothing was changed. `tools/iso-art.js` writes the shirt-pattern layer (`patterns-<size>.png`) as the pattern value times 60 in the red channel. The value is three bits (1 stripes, 2 hoops, 4 quarters), so 5, 6 and 7 come to 300 and more, are stored as 255, and are read back by `src/matchday/iso-assets.js` as 4: quarters alone. Wherever the quarters half of a shirt also carries a stripe or a hoop, the stripe or hoop is gone; 36% of the layer's pixels are at 255 at every size. A striped or hooped shirt is therefore patterned on one half only. The cure is a smaller multiplier in the tool and the reader (36, say) and a rebuild of the three pattern sheets, with the player-picture references recorded again for striped and hooped kits. It changes approved artwork as drawn, so it needs John's approval.
+
+**The head guard for the existing library** (the same round): a dry run found 118 painted pictures at each size that show a face on a head turned away, and corrects them with silhouettes untouched and the audits holding. `MATCHDAY-STAGE-R.md`, "The head guard on the existing library: a dry run"; the tool is `tools/visual-rnd/stage-r/guard_library_r.py`. Not adopted: John approves that separately.
