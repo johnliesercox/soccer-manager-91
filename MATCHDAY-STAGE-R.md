@@ -1,6 +1,6 @@
 # Milestone 4, Stage R: the Blender and Floyo visual R&D checkpoint
 
-**Status, 2 December 2026: approved to begin; round 0 done; round 2 run and measured (below). Waiting for John's word on round 3, the playable preview.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
+**Status, 2 December 2026: approved to begin; round 0 done; round 3 approved by John on 3 December at 11:27 and in hand (his words are at the end of this document): the playable preview with three options, the sprint start, a dry run of the head guard on the existing library. Stop at its checkpoint.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
 
 ## John's brief (2 December 2026, 14:36), in his words
 
@@ -309,4 +309,88 @@ John sent both sheets (each byte for byte Floyo's). Every painting was cut, audi
 **A head guard, tried in the converter.** The benchmark's head fault can be cured without any painter: in a cell where Blender's figure is turned away, anything the painting filed as skin or eye within the head's reach is filed as hair instead (`guard_heads` in `stage-r/match_size_r.py`; a trial, not in the production converter). It changed 83 of the 232 cells, and on the stride's away-facing frames the faces are gone. It costs nothing, needs no new painting, and would apply to the existing library's paintings as well as new ones, which makes it the first practical way found to improve existing artwork. Whether to apply it to existing art is John's separate decision.
 
 **Proposed for round 3, for John's word before it is built:** a playable preview, in a scratch copy with nothing added to the asset library, in which the outfield players' run is the fuller 12-frame stride, with a switch between three: the game as it is today; the benchmark's paintings with the head guard; Blender only. One hair style has been painted, so the preview would use that one figure for every outfield player while the switch is on. No more Floyo time is needed for it.
+
+## Round 3: John's approval, in his words (3 December 2026, 11:27)
+
+> Thanks for the Round 2 results.
+>
+> I'm very encouraged by the findings, particularly the improvement from the 12-frame running cycle, the consistency of Blender-only rendering and the discovery of the head guard.
+>
+> I agree with dropping Qwen Image Edit. The results clearly don't justify further experimentation with that workflow for our player animations.
+>
+> **1. Round 3: Approved**
+>
+> Please proceed with the playable preview containing all three options:
+>
+> * A - The existing game and current running animation.
+> * B - The new 12-frame running animation using Option E with the head guard.
+> * C - The new 12-frame running animation using Blender-only rendering.
+>
+> Please make it easy to switch between all three during the same match, so I can compare identical passages of play.
+>
+> I'm happy for every outfield player to temporarily share the same hairstyle for this research preview.
+>
+> **2. Include the sprint-start animation**
+>
+> I'd also like to include the new sprint-start animation in Round 3, provided this can be achieved using the artwork and Blender references already produced.
+>
+> Acceleration and changes of pace will be particularly important when we reach Stage C1 and introduce dribbling and players beating opponents.
+>
+> I'd like to see how naturally a player transitions from standing or jogging into a sprint, rather than simply judging the running cycle in isolation.
+>
+> Please compare the same movements under Option E and Blender-only.
+>
+> **3. Head guard**
+>
+> This looks like a particularly useful discovery. Please include it in the experimental Option E preview. I'd also like you to investigate its potential application to the existing artwork library through a dry-run audit.
+>
+> Please establish:
+>
+> * How many existing player pictures it would correct.
+> * Whether it works across all three hairstyles and the goalkeeper artwork.
+> * Whether it unintentionally changes legitimate skin, ears or neck areas.
+> * Whether the existing hair, limb and contact audits continue to pass.
+>
+> Please provide some before-and-after examples. Do not permanently modify the existing artwork library yet. I'll approve that separately once we've reviewed the results.
+>
+> **4. Blender-only rendering**
+>
+> I'm more interested in Blender-only rendering than I was at the beginning of this research. Although Option E has additional visual character, the advantages of Blender in terms of consistency, accuracy, cost and future animation development are considerable.
+>
+> I don't want us to assume that AI-painted artwork is necessarily the better option.
+>
+> If Blender-only looks sufficiently good in motion and at actual match size, I would seriously consider it. If the primary difference is simpler shading and facial detail, I'd also be interested in whether we could improve those aspects directly within Blender, without compromising consistency.
+>
+> Please bring me your thoughts on this after Round 3, rather than beginning another large artwork experiment now.
+>
+> **5. Comparison requirements**
+>
+> The most important things for me to assess in the playable preview are:
+>
+> * Natural running and acceleration.
+> * Reduced foot slip and gliding.
+> * Smooth transitions between animations.
+> * Consistency of player appearance.
+> * Head direction and facial appearance.
+> * Flickering between frames.
+> * Overall visual quality within our stadium.
+> * Appearance on both the phone and desktop cameras.
+>
+> Please retain identical match events and camera conditions when switching between options, wherever possible. I'd also like your measured comparison of rendering performance, memory usage and estimated asset sizes.
+>
+> **6. Budget and scope**
+>
+> I'm pleased that Round 3 can be completed without additional Floyo expenditure.
+> The existing Stage R caps remain at 60 minutes of FloTime and $10 of Partner Nodes, using my Personal Team.
+>
+> Please keep all experimental assets separate from the approved artwork library.
+> No full library generation, permanent artwork replacement or Stage B implementation is authorised yet.
+>
+> **7. Next checkpoint**
+>
+> Please provide the offline playable Round 3 preview for my Galaxy, together with your findings and recommendation. I'll make a decision based primarily on what I see in motion within the game.
+>
+> As always, keep all work on the development branch, with production and the previous milestone checkpoints untouched. Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> Please proceed with Round 3 and stop at the checkpoint for my review.
 
