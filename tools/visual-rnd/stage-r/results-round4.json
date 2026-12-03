@@ -1,0 +1,167 @@
+{
+ "what": "Milestone 4, Stage R, round 4 (3 December 2026): two approved corrections (commits 2f2afad and 0784d3c) and the enhanced Blender figure, option D. No Floyo time.",
+ "corrections": {
+  "striped and hooped shirts": "MATCHDAY-STAGE-R.md, 'Round 4, correction 1'; tools/pattern-audit.js; tools/reference/player-pictures-stage-r-patterns.json",
+  "head guard": "MATCHDAY-STAGE-R.md, 'Round 4, correction 2'; tools/reference/head-guard-changes.json; tools/reference/player-pictures-stage-r-head-guard.json",
+  "regression": "all 40 suites pass on each; @napi-rs/canvas 0.1.80 and jsdom 31.0.1 for the node suites (0.1.100 runs three of them out of memory)"
+ },
+ "preview": {
+  "file": "soccer-manager-91-1.8.0-stage-r4.html",
+  "bytes": 9354696,
+  "the game as built on the branch": 7898768,
+  "built by": "tools/visual-rnd/stage-r/preview_r4.py from commit 0784d3c",
+  "options": {
+   "A": "the game on the branch",
+   "B": "12-frame run and sprint start, painted",
+   "C": "the same, first Blender figure",
+   "D": "the same, enhanced Blender figure: three hairstyles, goalkeeper, its own pattern layer"
+  }
+ },
+ "figure": "tools/visual-rnd/blender_figure.py --model d --fit --sun 4.4 --sky 0.3 --samples 6 on stage-r/joints-r.json and stage-r/frames-round4.json (50 grids, 720 cells, about 17 minutes on two cores); sheets by stage-r/blender_sheet_r.py",
+ "steadiness at size 24": {
+  "C": {
+   "stride": 0.436,
+   "sprint start": 0.496
+  },
+  "D": {
+   "stride": {
+    "hairstyle 0": 0.496,
+    "hairstyle 1": 0.51,
+    "hairstyle 2": 0.472,
+    "goalkeeper": 0.503
+   },
+   "sprint start": {
+    "hairstyle 0": 0.54,
+    "hairstyle 1": 0.554,
+    "hairstyle 2": 0.515,
+    "goalkeeper": 0.545
+   }
+  },
+  "B": {
+   "stride": 0.582,
+   "sprint start": 0.652
+  }
+ },
+ "eyes on the 216 frames of D's run and sprint start, by heading, the same at sizes 24, 16 and 12": {
+  "SE, S, SW (72 frames each)": "two eyes on every frame",
+  "E": "one on every frame",
+  "W": "one on 54, two on 18",
+  "NW, N, NE": "none on any frame"
+ },
+ "phone stand-in (processor slowed 6x, one minute from kick-off, two runs each)": {
+  "A": {
+   "frames a second": [
+    58.2,
+    58.6
+   ],
+   "slower than 30 a second": [
+    "0.3%",
+    "0.2%"
+   ],
+   "drawing a frame, average ms": [
+    4.3,
+    4.4
+   ],
+   "slowest 5% ms": [
+    10.3,
+    10.3
+   ],
+   "player pictures made": [
+    3821,
+    3808
+   ]
+  },
+  "B": {
+   "frames a second": [
+    58.5,
+    57.5
+   ],
+   "slower than 30 a second": [
+    "0.3%",
+    "0.3%"
+   ],
+   "drawing a frame, average ms": [
+    4.5,
+    5.2
+   ],
+   "slowest 5% ms": [
+    10.7,
+    11.6
+   ],
+   "player pictures made": [
+    5210,
+    5179
+   ]
+  },
+  "C": {
+   "frames a second": [
+    58.4,
+    57.4
+   ],
+   "slower than 30 a second": [
+    "0.2%",
+    "0.4%"
+   ],
+   "drawing a frame, average ms": [
+    4.7,
+    5.3
+   ],
+   "slowest 5% ms": [
+    10.8,
+    11.6
+   ],
+   "player pictures made": [
+    5135,
+    5154
+   ]
+  },
+  "D": {
+   "frames a second": [
+    57.2,
+    57.6
+   ],
+   "slower than 30 a second": [
+    "0.3%",
+    "0.3%"
+   ],
+   "drawing a frame, average ms": [
+    5.3,
+    5.4
+   ],
+   "slowest 5% ms": [
+    11.8,
+    12.1
+   ],
+   "player pictures made": [
+    7253,
+    7206
+   ]
+  },
+  "gate": "no more than 1% of frames slower than 30 a second: all eight runs pass"
+ },
+ "sizes": {
+  "research png bytes in the preview": {
+   "research-B-24.png": 96838,
+   "research-C-24.png": 83010,
+   "research-D-24.png": 376544,
+   "research-B-16.png": 53667,
+   "research-C-16.png": 49654,
+   "research-D-16.png": 229328,
+   "research-B-12.png": 32415,
+   "research-C-12.png": 28658,
+   "research-D-12.png": 126934
+  },
+  "D packed as the library is (three sizes, 72 rows of 8 headings, pattern layer included)": 378315,
+  "D one byte a pixel on the phone (sizes 16 and 12)": 1234944
+ },
+ "foot slip": "as round 3 (the same skeleton): jog 0.34 m of slide a metre against 0.75 m today",
+ "floyo": {
+  "this round": "none",
+  "stage so far": {
+   "finished-run clocks, min": 23.2,
+   "cap min": 60,
+   "partner nodes": 0.3168,
+   "cap": 10
+  }
+ }
+}

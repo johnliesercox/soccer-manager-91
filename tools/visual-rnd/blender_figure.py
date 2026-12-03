@@ -133,6 +133,132 @@ def build_figure(mats, j, gk, hair_style, pose=None):
         o = bpy.data.objects.new('card', me); bpy.context.scene.collection.objects.link(o); F.objs.append(o)
     return F
 
+# ---- model D (Stage R, round 4): the enhanced figure ----
+# The same skeleton and the same materials, so everything downstream reads it as it reads the first figure. What differs:
+#   proportions   a slightly smaller head, a chest that is wider than it is deep, real shoulders, fuller arms and hands
+#   clothes       shorts that stand off the thigh with a hem, a shirt with a hem over the waistband, short sleeves that
+#                 end in a cuff standing off the arm, a collar that shows from every side, sock tops
+#   hair          three heads of hair with their own outlines: 0 short with a parting, 1 cropped close with the temples
+#                 and nape bare, 2 long over the ears and collar with a fringe
+#   face          eyes large and dark enough to be found in the material map; the sheet builder places one pixel an eye
+#                 from where they are seen, so a face is there when the head faces the camera and never when it does not
+#   frame         an empty set on the trunk (at the pelvis, its up along the spine, its side across the shoulders), turned
+#                 with the figure: the pattern pass reads the trunk's own coordinates from it, so stripes run down the
+#                 body and hoops round it whichever way the body lies. Standing upright this is the game's own rule
+#                 (tools/iso-art.js: side and height in the figure's frame); the generator, which uses height above
+#                 the ground, draws hoops along a body laid out in a dive, and this does not.
+HEAD_R_D = 0.19
+PELVIS_UP = 0.95          # the pelvis's height standing (set from the joints file in main): hoops and quarters count height from it
+def trunk_frame(j):
+    P = Vector(j['pelvis']); up = (Vector(j['neck']) - P).normalized(); across = Vector(j['shR']) - Vector(j['shL']); side = (across - up*across.dot(up)).normalized(); fwd = side.cross(up)
+    M = Matrix((fwd, side, up)).transposed().to_4x4(); M.translation = P; return M
+def build_figure_d(mats, j, gk, hair_style, pose=None):
+    F = Figure(mats); HR = HEAD_R_D
+    fr = bpy.data.objects.new('frame', None); bpy.context.scene.collection.objects.link(fr); fr.matrix_world = trunk_frame(j); F.objs.append(fr); F.frame = fr
+    pelvis, chest, neck, head = j['pelvis'], j['chest'], j['neck'], j['head']
+    for s in ('L', 'R'):
+        hip, knee, foot = j['hip'+s], j['knee'+s], j['foot'+s]
+        hem = mid(hip, knee, 0.56)
+        F.chain(hip, hem, 0.104, 0.114, 'SHORTS')                                          # the leg of the shorts widens to its hem
+        F.chain(mid(hip, knee, 0.5), knee, 0.082, 0.07, 'SKIN')
+        F.chain(knee, mid(knee, foot, 0.1), 0.068, 0.068, 'SKIN')
+        F.chain(mid(knee, foot, 0.1), mid(knee, foot, 0.24), 0.076, 0.074, 'TRIM')         # the sock top, turned over
+        F.chain(mid(knee, foot, 0.24), mid(knee, foot, 0.6), 0.073, 0.066, 'SOCKS')        # the calf
+        F.chain(mid(knee, foot, 0.6), foot, 0.066, 0.055, 'SOCKS')
+        F.ellipsoid((foot[0] + 0.05, foot[1], foot[2] - 0.004), 0.07, 1.8, 0.62, 'BOOTS')
+    F.chain(pelvis, [pelvis[0], pelvis[1], pelvis[2] - 0.12], 0.178, 0.172, 'SHORTS')
+    # the trunk: across the shoulders wider than deep, narrowing to the waist; the shirt's hem stands a little off the shorts
+    waist = mid(pelvis, chest, 0.12)
+    F.chain(waist, mid(pelvis, chest, 0.3), 0.178, 0.168, 'SHIRT')
+    F.chain(mid(pelvis, chest, 0.3), chest, 0.164, 0.176, 'SHIRT')
+    shL, shR = j['shL'], j['shR']
+    for u in (0.0, 0.25, 0.5, 0.75, 1.0):
+        c = mid(shL, shR, u); F.ball((c[0], c[1], c[2] - 0.05), 0.086 + 0.032*math.sin(u*math.pi), 'SHIRT')   # the yoke, shoulder to shoulder
+    F.chain(chest, mid(chest, neck, 0.7), 0.176, 0.125, 'SHIRT')
+    F.chain(mid(chest, neck, 0.75), mid(neck, head, 0.5), 0.062, 0.058, 'SKIN')
+    for i in range(14):
+        a = i/14*math.pi*2; F.ball((neck[0] + 0.088*math.cos(a) + 0.008, neck[1] + 0.088*math.sin(a), neck[2] - 0.012), 0.04, 'TRIM')   # the collar
+    for s in ('L', 'R'):
+        sh, el, hd = j['sh'+s], j['el'+s], j['hand'+s]
+        F.ball(sh, 0.067, 'SHIRT')
+        F.chain(sh, mid(sh, el, 0.5), 0.062, 0.066, 'SHIRT')                               # the sleeve, a little wider at its end
+        F.chain(mid(sh, el, 0.5), mid(sh, el, 0.6), 0.069, 0.069, 'TRIM')                  # the cuff
+        F.chain(mid(sh, el, 0.55), el, 0.055, 0.05, 'SKIN')
+        F.chain(el, hd, 0.05, 0.044, 'SKIN')
+        F.ball(hd, 0.078 if gk else 0.056, 'GLOVE' if gk else 'SKIN')
+    h = F.sphere_mesh(head, HR, 'SKIN', 'head'); h.scale = (0.97, 0.93, 1.08)
+    for sy in (-HR*0.95, HR*0.95): F.sphere_mesh((head[0] - 0.012, head[1] + sy, head[2] - 0.015), 0.032, 'SKIN', 'ear')
+    F.sphere_mesh((head[0] + HR*0.93, head[1], head[2] - 0.03), 0.028, 'SKIN', 'nose')
+    F.ellipsoid((head[0] + HR*0.8, head[1], head[2] + 0.06), 0.03, 1.0, 0.5, 'SKIN')
+    hair_d(F, head, HR, hair_style)
+    for sy in (-0.07, 0.07):
+        e = F.sphere_mesh((head[0] + HR*0.8, head[1] + sy, head[2] + 0.05), 0.034, 'EYE', 'eye'); e.scale = (0.6, 1.0, 1.0)
+    if pose == 'card':
+        hd = j['handR']; bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+        for v in bm.verts: v.co = Vector((hd[0] + v.co.x*0.012, hd[1] + v.co.y*0.16, hd[2] + 0.14 + v.co.z*0.22))
+        me = bpy.data.meshes.new('card'); bm.to_mesh(me); bm.free(); me.materials.append(mats['CARD'])
+        o = bpy.data.objects.new('card', me); bpy.context.scene.collection.objects.link(o); F.objs.append(o)
+    return F
+
+def clipped_sphere(F, c, r, keep, name, scale=(1.0, 1.0, 1.0)):
+    o = F.sphere_mesh(c, r, 'HAIR', name); o.scale = scale; bpy.context.view_layer.update()
+    bm = bmesh.new(); bm.from_mesh(o.data); kill = [v for v in bm.verts if not keep(o.matrix_world @ v.co)]
+    bmesh.ops.delete(bm, geom=kill, context='VERTS'); bm.to_mesh(o.data); bm.free(); return o
+def hair_d(F, head, HR, style):
+    H = Vector(head)
+    if style == 1:
+        # cropped: a close cap on the crown; the temples, the ears and the nape are bare
+        clipped_sphere(F, (head[0] - 0.012, head[1], head[2] + 0.02), HR + 0.014, lambda w: (w - H).z > (0.115 if (w - H).x > 0.04 else 0.03 if (w - H).x > -0.1 else -0.02), 'hair', (0.99, 0.95, 1.07))
+    elif style == 2:
+        # long: over the ears and down to the collar behind, full at the back, a fringe over the brow
+        def keep(w):
+            r = w - H
+            if r.x > 0.045: return r.z > 0.14 or (abs(r.y) > 0.14 and r.z > -0.06)        # the fringe, and the sides in front of the ears
+            return r.z > -0.2
+        clipped_sphere(F, (head[0] - 0.03, head[1], head[2] + 0.005), HR + 0.055, keep, 'hair', (1.02, 1.0, 1.1))
+        clipped_sphere(F, (head[0] - 0.1, head[1], head[2] - 0.12), 0.125, lambda w: (w - H).x < -0.02, 'hair-back', (0.8, 1.15, 1.0))
+    else:
+        # short: off the ears, to the hairline behind, with a quiff to one side of a parting
+        def keep(w):
+            r = w - H
+            return (r.x < -0.03 and r.z > -0.075) or r.z > (0.125 if r.x > 0.05 else 0.07)
+        clipped_sphere(F, (head[0] - 0.015, head[1], head[2] + 0.02), HR + 0.034, keep, 'hair', (1.0, 0.97, 1.08))
+        clipped_sphere(F, (head[0] + 0.06, head[1] + 0.035, head[2] + HR*0.9), 0.08, lambda w: (w - H).z > 0.125, 'quiff', (1.1, 1.25, 0.6))
+
+def pattern_material(frame):
+    """emission = the shirt-pattern value at this point of the figure, as the generator defines it (tools/iso-art.js): bit 1
+    stripes down the body in 0.1 m bands of the side coordinate, bit 2 hoops in 0.11 m bands of height, bit 4 quarters,
+    written as value*36 (the scale the pattern sheets use). Side and height are the trunk's own, from the frame empty."""
+    m = bpy.data.materials.new('pattern'); m.use_nodes = True; nt = m.node_tree
+    for n in list(nt.nodes): nt.nodes.remove(n)
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); em = nt.nodes.new('ShaderNodeEmission'); tc = nt.nodes.new('ShaderNodeTexCoord'); tc.object = frame; sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Object'], sep.inputs['Vector'])
+    def math_(op, a, b=None, c=None):
+        n = nt.nodes.new('ShaderNodeMath'); n.operation = op
+        for i, v in enumerate((a, b, c)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: nt.links.new(v, n.inputs[i])
+        return n.outputs[0]
+    even = lambda x: math_('LESS_THAN', math_('ABSOLUTE', math_('MODULO', math_('FLOOR', x), 2.0)), 0.5)
+    height = math_('ADD', sep.outputs['Z'], PELVIS_UP)
+    stripes = even(math_('DIVIDE', math_('ADD', sep.outputs['Y'], 2.0), 0.1)); hoops = even(math_('DIVIDE', math_('SUBTRACT', height, 0.9), 0.11))
+    quarters = math_('ABSOLUTE', math_('SUBTRACT', math_('LESS_THAN', sep.outputs['Y'], 0.0), math_('GREATER_THAN', height, 1.22)))
+    val = math_('ADD', math_('ADD', stripes, math_('MULTIPLY', hoops, 2.0)), math_('MULTIPLY', quarters, 4.0))
+    nt.links.new(math_('MULTIPLY', val, 36.0/255.0), em.inputs['Color']); em.inputs['Strength'].default_value = 1.0
+    nt.links.new(em.outputs['Emission'], out.inputs['Surface']); return m
+
+def render_pattern(path, objs, frame):
+    """the pattern pass: one sample at each pixel's middle, no filtering, written raw, so the file holds the codes exactly"""
+    s = bpy.context.scene; pm = pattern_material(frame)
+    for o in objs:
+        if getattr(o, 'data', None) is not None and hasattr(o.data, 'materials'):
+            for i in range(len(o.data.materials)): o.data.materials[i] = pm
+    s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 1; s.cycles.use_denoising = False; s.cycles.use_adaptive_sampling = False
+    s.cycles.max_bounces = 0; s.cycles.filter_width = 0.01; s.view_settings.view_transform = 'Raw'
+    if s.world: s.world.node_tree.nodes.get('Background').inputs['Strength'].default_value = 0.0
+    s.render.filepath = path; bpy.ops.render.render(write_still=True)
+
 def rotate_all(objs, angle):
     R = Matrix.Rotation(angle, 4, 'Z')
     for o in objs: o.matrix_world = R @ o.matrix_world
@@ -152,7 +278,7 @@ def depth_material():
 def render_depth(path, objs):
     s = bpy.context.scene; dm = depth_material()
     for o in objs:
-        if hasattr(o.data, 'materials'):
+        if getattr(o, 'data', None) is not None and hasattr(o.data, 'materials'):
             for i in range(len(o.data.materials)): o.data.materials[i] = dm
     s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 1; s.cycles.use_denoising = False; s.cycles.use_adaptive_sampling = False
     s.cycles.max_bounces = 0; s.view_settings.view_transform = 'Raw'
@@ -180,9 +306,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--joints', required=True); ap.add_argument('--frames', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('--only', default=''); ap.add_argument('--refspr', type=int, default=108); ap.add_argument('--samples', type=int, default=48)
-    ap.add_argument('--engine', default='CYCLES'); ap.add_argument('--hair', type=int, default=0); ap.add_argument('--cols', type=int, default=4); ap.add_argument('--fit', action='store_true', help='grow a cell above and below for a pose laid out in the air or on the ground (Stage R); off, every grid is sized as before')
+    ap.add_argument('--engine', default='CYCLES'); ap.add_argument('--hair', type=int, default=0); ap.add_argument('--cols', type=int, default=4); ap.add_argument('--model', default='c', choices=['c', 'd'], help='c: the first figure, as every reference so far; d: the enhanced figure of Stage R round 4, which also writes a pattern pass (<stem>-pat.png)')
+    ap.add_argument('--sun', type=float, default=3.2); ap.add_argument('--sky', type=float, default=0.55)
+    ap.add_argument('--blend', default='', help='also save the scene of the first cell rendered (the figure posed, the camera, the light) as a .blend file, to open in Blender')
+    ap.add_argument('--passes', default='all', choices=['all', 'pattern'], help='pattern: render the pattern pass again for grids already rendered (model d), leaving their other files as they are')
+    ap.add_argument('--fit', action='store_true', help='grow a cell above and below for a pose laid out in the air or on the ground (Stage R); off, every grid is sized as before')
     a = ap.parse_args()
     J = json.load(open(a.joints)); groups = json.load(open(a.frames))['groups']
+    global PELVIS_UP
+    if 'idle:0' in J['poses']: PELVIS_UP = J['poses']['idle:0']['joints']['pelvis'][2]
     if a.only: groups = [g for g in groups if g['stem'] in a.only.split(',')]
     os.makedirs(a.out, exist_ok=True)
     from PIL import Image
@@ -215,16 +347,20 @@ def main():
         if a.fit: above = max(above, max(reach(s)[0] for s in g['frames']) + 0.06); below = max(below, max(reach(s)[1] for s in g['frames']) + 0.06)
         cellH = round((above + below)*refspr); FEET = cellH - round(refspr*below)
         n = len(g['frames'])*len(dirs); rows = math.ceil(n/cols); W, H = cellW*cols, cellH*rows
-        colour = Image.new('RGB', (W, H), BG); depth = Image.new('L', (W, H), 0); mask = Image.new('L', (W, H), 0); matimg = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        colour = Image.new('RGB', (W, H), BG); depth = Image.new('L', (W, H), 0); mask = Image.new('L', (W, H), 0); matimg = Image.new('RGBA', (W, H), (0, 0, 0, 0)); patimg = Image.new('L', (W, H), 0)
         cells = []; idx = 0
         for spec in g['frames']:
             pose, frame = spec.split(':'); joints = J['poses'][spec]['joints']
             for d in dirs:
                 i = idx; idx += 1; x0, y0 = (i % cols)*cellW, (i//cols)*cellH
                 reset_scene(); mats = { m: make_material(m, KIT[m]) for m in KIT }
-                camera_canvas(cellW, cellH, cellW/2, FEET, refspr); add_sun()
-                F = build_figure(mats, joints, gk, hair, pose); rotate_all(F.objs, headings[d]); reflect_all_but_camera_and_lights()
+                camera_canvas(cellW, cellH, cellW/2, FEET, refspr); add_sun(a.sun, a.sky)
+                F = (build_figure_d if a.model == 'd' else build_figure)(mats, joints, gk, hair, pose); rotate_all(F.objs, headings[d]); reflect_all_but_camera_and_lights()
                 base = os.path.join(tmp, f'{g["stem"].replace("+","_")}-{d}-{frame}')
+                if a.blend: bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend), compress=True); a.blend = ''
+                if a.passes == 'pattern':
+                    al = np.array(Image.open(os.path.join(a.out, f'{g["stem"]}-mask.png')).convert('L'))[y0:y0 + cellH, x0:x0 + cellW] > 127
+                    render_pattern(base + '-p.png', F.objs, F.frame); pa = np.array(Image.open(base + '-p.png').convert('RGB'))[..., 0].copy(); pa[~al] = 0; patimg.paste(Image.fromarray(pa), (x0, y0)); print(f'  {g["stem"]} {spec} {d} (pattern)', flush=True); continue
                 render(base + '-c.png', a.engine, a.samples)
                 render_mat(base + '-m.png', mats)
                 c = Image.open(base + '-c.png').convert('RGBA'); al = np.array(c)[..., 3] > 32
@@ -232,18 +368,22 @@ def main():
                 # depth from the emission render (nearest = brightest, 60..255 over the figure's own range)
                 render_depth(base + '-z.png', F.objs)
                 z = np.array(Image.open(base + '-z.png').convert('RGB'))[..., 0].astype(np.float32)
-                dz = np.zeros(al.shape, dtype=np.uint8); zz = z[al]
+                dz = np.zeros(al.shape, dtype=np.uint8); zz = z[al]; zspan = 0.0
                 if zz.size:
-                    zmin, zmax = float(zz.min()), float(zz.max()); span = max(1.0, zmax - zmin)
+                    zmin, zmax = float(zz.min()), float(zz.max()); span = max(1.0, zmax - zmin); zspan = span*4.0/255.0     # the figure's depth in metres (the pass maps 4 m to the byte)
                     dz[al] = np.clip(60 + 195*(1 - (z[al] - zmin)/span), 0, 255).astype(np.uint8)
                 m = Image.open(base + '-m.png').convert('RGBA'); marr = np.array(m).copy(); marr[~al] = 0; marr[al, 3] = 255
+                if a.model == 'd':
+                    render_pattern(base + '-p.png', F.objs, F.frame); pa = np.array(Image.open(base + '-p.png').convert('RGB'))[..., 0].copy(); pa[~al] = 0; patimg.paste(Image.fromarray(pa), (x0, y0))
                 colour.paste(Image.fromarray(rgb), (x0, y0)); depth.paste(Image.fromarray(dz), (x0, y0)); mask.paste(Image.fromarray((al*255).astype(np.uint8)), (x0, y0)); matimg.paste(Image.fromarray(marr), (x0, y0))
-                cells.append({ 'pose': pose, 'frame': int(frame), 'dir': d, 'x': x0, 'y': y0, 'w': cellW, 'h': cellH, 'feet': FEET })
+                cells.append({ 'pose': pose, 'frame': int(frame), 'dir': d, 'x': x0, 'y': y0, 'w': cellW, 'h': cellH, 'feet': FEET, 'zspan': round(zspan, 4) })
                 print(f'  {g["stem"]} {spec} {d}', flush=True)
         stem = g['stem']
+        if a.passes == 'pattern': patimg.save(os.path.join(a.out, f'{stem}-pat.png')); print(f'pattern {stem}', flush=True); continue
         colour.save(os.path.join(a.out, f'{stem}-colour.png')); depth.save(os.path.join(a.out, f'{stem}-depth.png')); mask.save(os.path.join(a.out, f'{stem}-mask.png')); matimg.save(os.path.join(a.out, f'{stem}-mat.png'))
+        if a.model == 'd': patimg.save(os.path.join(a.out, f'{stem}-pat.png'))
         json.dump({ 'frames': [{ 'pose': s.split(':')[0], 'frame': int(s.split(':')[1]) } for s in g['frames']], 'gk': gk, 'hair': hair, 'refspr': refspr, 'cellW': cellW, 'cellH': cellH, 'feet': FEET,
-                    'width': W, 'height': H, 'cols': cols, 'cells': cells, 'kit': { k: list(v) for k, v in KIT.items() }, 'bg': list(BG), 'source': 'blender' }, open(os.path.join(a.out, f'{stem}.json'), 'w'))
+                    'width': W, 'height': H, 'cols': cols, 'cells': cells, 'kit': { k: list(v) for k, v in KIT.items() }, 'bg': list(BG), 'source': 'blender', 'model': a.model, 'patternScale': 36 if a.model == 'd' else None }, open(os.path.join(a.out, f'{stem}.json'), 'w'))
         print(f'ref {stem}: {W}x{H}, {len(cells)} cells', flush=True)
 
 if __name__ == '__main__':

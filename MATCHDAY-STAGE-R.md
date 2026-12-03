@@ -1,6 +1,6 @@
 # Milestone 4, Stage R: the Blender and Floyo visual R&D checkpoint
 
-**Status, 3 December 2026, 13:22: John has reviewed round 3 and approved round 4 (his words are the last section of this document): Blender only is the preferred way to make new player animations; the 12-frame run and the sprint start are adopted, to be drawn by whichever Blender approach is approved next; an enhanced Blender figure is to be shown as option D beside A, B and C; the head guard and the shirt-pattern fix are approved as separate corrections. Round 4 is in hand. What follows on this line is the state before that.** **Rounds 0 to 3 are done. Round 3 (approved by him on 3 December at 11:27; his words are near the end of this document) is reported in the last section: the playable preview with three options and the sprint start, the measurements, the head guard's dry run on the existing library, thoughts on Blender only, and a recommendation.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
+**Status, 3 December 2026, evening: round 4 is done and the stage is stopped at its checkpoint, waiting for John. The two corrections he approved are in the branch as two separate commits (striped and hooped shirts whole, `2f2afad`; the head guard on the painted players, `0784d3c`; build label `1.8.0-matchday2d`), each with all 40 suites passing. Option D, the enhanced Blender figure, is in a four-way preview beside A, B and C, with example sheets across the kinds of pose, measurements, an assessment of replacing the painted library, and a recommendation: the sections headed "Round 4" near the end. No library replacement and no Stage B work is begun. What follows on this line is the state before that.** **Status, 3 December 2026, 13:22: John has reviewed round 3 and approved round 4 (his words are the last section of this document): Blender only is the preferred way to make new player animations; the 12-frame run and the sprint start are adopted, to be drawn by whichever Blender approach is approved next; an enhanced Blender figure is to be shown as option D beside A, B and C; the head guard and the shirt-pattern fix are approved as separate corrections. Round 4 is in hand. What follows on this line is the state before that.** **Rounds 0 to 3 are done. Round 3 (approved by him on 3 December at 11:27; his words are near the end of this document) is reported in the last section: the playable preview with three options and the sprint start, the measurements, the head guard's dry run on the existing library, thoughts on Blender only, and a recommendation.** Branch `milestone-4-matchday`. No game change is made at this stage and no experimental artwork goes into the game's asset library (`assets/matchday/isometric/`) before John has agreed an approach. The stage stops at its checkpoint. No full animation library and no Stage B until he has approved the results.
 
 ## John's brief (2 December 2026, 14:36), in his words
 
@@ -734,3 +734,134 @@ Recorded as sent. His section headings are shown in bold, and the 6 long dashes 
 **Kept, so that the change can be checked or undone.** The six sheets as they were: `tools/visual-rnd/archives/overrides-before-head-guard-2026-12-03.zip`. The audit's list as it was: `tools/reference/hair-shape-known-stage-a2.json`. The pictures before: `tools/reference/player-pictures-stage-r-patterns.json`. New: `tools/reference/player-pictures-stage-r-head-guard.json`, the reference from here. Why it was updated: the 344 cells are meant to differ; nothing else does.
 
 **The build.** Labelled `1.8.0-matchday2d` (it was `2c`): the two corrections of this round and nothing else. `test-presentation-only.js` names the change; the engine is byte for byte the Milestone 3 engine. All 40 suites pass on it. (One check of `test-phase25.js`, that a match's scene is built in under 400 ms, read 414 ms while other work was running on the machine, and passes when the suite is run alone.)
+
+## Round 4 (3 December 2026): the enhanced Blender figure, option D
+
+No Floyo time was used. Apart from the two corrections above, which John approved, nothing in the game or its art library is changed: the preview is built in a scratch copy. The record is `tools/visual-rnd/stage-r/results-round4.json`.
+
+### What was done to the figure
+
+The figure is the same skeleton and the same materials as before, so every pose the game or the research has (106 of them) can be rendered with it unchanged. It is `--model d` of `tools/visual-rnd/blender_figure.py`; the first figure is still there as `--model c`.
+
+| John asked for | What was done |
+|---|---|
+| A face that follows the head | The eyes are part of the head, large and dark enough to be found in the render's material map. The sheet builder then places exactly one pixel for each eye that is in view, where its middle falls. Over the 216 frames of the run and the sprint start (three hairstyles and the goalkeeper), at each of the three sizes: every frame facing the camera (SE, S, SW) has two eyes, side on has one (two on a few facing W), and every frame facing away (NW, N, NE) has none |
+| Three hairstyles modelled in Blender | Three heads of hair with their own outlines: 0 short with a quiff to one side, 1 cropped close with the temples and nape bare, 2 long over the ears and collar with a fringe. Each is rendered; none is shared |
+| Stepped lighting and shading | A firmer light (the same direction as the game's) with less fill, so the lit and shadowed sides part clearly. Each material's lightness is then set once, for the figure and its light, so that its tones average what the library's do (a shirt 1.67 on the game's scale of 0 to 4, hair 1.44, skin 1.82, and so on), and never fitted frame by frame. Where one part of the body stands in front of another by 0.1 m or more (an arm across the chest, one leg before the other) the part behind is drawn two tones darker along the step, which is the line a painter puts there |
+| Clothing | Shorts that widen to a hem and stand off the thigh; a shirt with a hem over the waistband; short sleeves that end in a cuff standing off the arm; a collar that shows from every side; sock tops turned over |
+| Proportions, shoulders, arms | A chest wider than it is deep, real shoulders, fuller arms and hands. The first attempt had the shoulders of an American footballer and was taken back by about an eighth; the head is the size it was |
+| Kit patterns from Blender | A pattern pass: for every shirt pixel the three bits of the game's own rule (0.1 m stripes, 0.11 m hoops, quarters), measured on the trunk itself, so stripes run down the body and hoops round it whichever way the body lies. Standing, it is the game's rule exactly. The generator behind the library measures height from the ground, so on a body laid out in a dive its hoops run along the body; these do not |
+
+**How a frame is made now** (`tools/visual-rnd/stage-r/blender_sheet_r.py`): the material of each pixel is read from the render's material map, exactly, not judged from colours; the tone from the render's lightness in the game's five steps; the eyes and the pattern as above; the outline is the game's own. Nothing is painted and nothing is corrected afterwards. The same input gives the same sheet every time.
+
+### The preview
+
+`soccer-manager-91-1.8.0-stage-r4.html` (9.4 MB), built by `tools/visual-rnd/stage-r/preview_r4.py` from this branch after the two corrections. Above the pitch: **A**, **B**, **C**, **D** and **Mark** (keys 1 to 4).
+
+| | |
+|---|---|
+| **A** | The game as it is on the branch now: the 6-frame run, with striped and hooped shirts whole and the head guard's corrections in the library |
+| **B** | The 12-frame run and the sprint start, painted (as in round 3) |
+| **C** | The same from the first Blender figure (as in round 3) |
+| **D** | The same from the enhanced figure: each player in his own hairstyle, the goalkeepers too (with gloves), stripes, hoops and quarters from the figure itself |
+
+As before the switch changes pictures only: the match, the clock, the events and the camera are the same in all four, checked on a paused moment. In B and C everybody still shares one hairstyle and the goalkeepers keep the old run; in D nothing is shared or borrowed. Every picture that is not the run or the sprint start is the library's painted one in all four, so D shows the enhanced figure running beside painted pictures of everything else.
+
+**The other kinds of pose** are on sheets, not in play, as John asked:
+
+* `sm91-stage-r-round4-option-D-standing-passing-shooting.png`: standing in the three hairstyles, the goalkeeper, a pass in four frames, a shot in four frames.
+* `sm91-stage-r-round4-option-D-bicycle-kick-diving-header.png`: the bicycle kick in four frames and the diving header in three.
+* `sm91-stage-r-round4-option-D-kit-patterns.png`: stripes, hoops and quarters standing, running and laid out.
+* `sm91-stage-r-round4-option-D-three-sizes.png`: one frame of the run in the three hairstyles at the three match sizes.
+
+All eight headings, at match size, three times enlarged, straight from the same converter the preview uses.
+
+### What was measured
+
+**Steadiness** (the share of the figure's pixels that change from one frame to the next at size 24; movement alone accounts for most of it):
+
+| | The 12-frame run | The sprint start |
+|---|---|---|
+| C, the first Blender figure | 0.436 | 0.496 |
+| D, the enhanced figure (hairstyles 0, 1, 2, goalkeeper) | 0.496, 0.510, 0.472, 0.503 | 0.540, 0.554, 0.515, 0.545 |
+| B, painted | 0.582 | 0.652 |
+
+D has more on it to move (cuffs, collar, creases, eyes) and sits between the two, nearer to C.
+
+**Faces and heads.** By construction and by count: no face on any frame facing away, a face on every frame facing the camera, at every size. No head guard is needed and none is applied.
+
+**Foot slip.** D uses the same skeleton as B and C, so round 3's figures stand: at a jog the planted foot slides 0.34 m for each metre against 0.75 m today.
+
+**Speed on the phone stand-in** (`tools/phone-probe.js`, processor slowed six times, one minute from kick-off):
+
+| | Frames a second | Frames slower than 30 a second | Drawing a frame, average (slowest 5%) | Player pictures made in the minute |
+|---|---|---|---|---|
+| A | 58.2, 58.6 | 0.3%, 0.2% | 4.3 ms (10.3), 4.4 ms (10.3) | 3,821, 3,808 |
+| B | 58.5, 57.5 | 0.3%, 0.3% | 4.5 ms (10.7), 5.2 ms (11.6) | 5,210, 5,179 |
+| C | 58.4, 57.4 | 0.2%, 0.4% | 4.7 ms (10.8), 5.3 ms (11.6) | 5,135, 5,154 |
+| D | 57.2, 57.6 | 0.3%, 0.3% | 5.3 ms (11.8), 5.4 ms (12.1) | 7,253, 7,206 |
+
+All eight runs pass the gate (no more than 1% of frames slower than 30 a second). D makes the most pictures, because every hairstyle and the goalkeepers have their own run in it: about 90% more than today in the first minute, and a frame costs about 1 ms more to draw on average. The frame rate moves by one frame a second at most. The preview's switch colours its pictures by a plainer route than the game's own, so production should cost a little less than this, not more.
+
+**Size and memory.**
+
+| | |
+|---|---|
+| The game as built on the branch, after the two corrections | 7,898,768 bytes |
+| The preview (carries B, C and D) | 9,354,696 bytes |
+| D's pictures, packed as the library is: the run and the sprint start in three hairstyles and for the goalkeeper, three sizes, with their pattern layer (72 rows of 8 headings) | 378,315 bytes, about 5.3 KB a row |
+| For scale: a row of the library's painted players with its share of the pattern layer | about 6.7 KB |
+
+Adopting D's run and sprint start whole would add about 0.5 MB to the file as stored, less the 6-frame run it replaces: about 4% on the file. In memory it is about 1.2 MB on the phone beside about 8 MB for the library's player sheets.
+
+### What D still lacks, said plainly
+
+* It is a clean figure, not a painted one. There are no folds in the cloth and no brush in the shading; the hair is three smooth shapes.
+* At the smallest size (12) the cuffs and the collar are a pixel or less and come and go with the heading.
+* The hands are simple.
+* Beside the painted figure it stands a little larger and squarer (`sm91-stage-r-round4-option-D-beside-the-painted-library.png` sets the two side by side in the same poses).
+* In the preview it runs beside painted pictures of everything else, so a player changes look slightly as he stops running. John could not tell A, B and C apart on his phone in round 3; D is a larger step away from the painted look than C was, and this is the thing to look for.
+
+### Should the painted player library be replaced with Blender renders? An assessment (not authorised, not begun)
+
+**Feasibility: high.** Every one of the library's 58 pose frames exists as joints the figure can already be posed by, and so do the referee's card, the goalkeeper's gloves and the research poses. The game already holds its pictures in styles that can be switched (it is how B and E were compared in Phase 3), so a Blender style would sit beside the painted one, not over it: the painted library would stay in the repository and in the build's switch until John chose to retire it, and going back would be one setting.
+
+**Workload.**
+
+| Step | What it takes |
+|---|---|
+| Render the library with the enhanced figure: 58 frames in three hairstyles and for the goalkeeper, 8 headings (1,856 cells) | About three quarters of an hour of this machine's time, going by round 4 (its 720 cells took about 17 minutes on two cores). No Floyo |
+| Build the three sheets a size, with their pattern layer, and pack them | Minutes; the tools exist |
+| A Blender style in the build, with the style switch in a preview | Small: the picture store reads any style. The cell sizes differ from the painted sheets', which the manifest already carries |
+| Audits re-based for the new style: hair, limb outlines, ball contact, picture and frame references, phone speed | A working session. The hair audit's list of 547 known oddities belongs to the painted style and would not carry over; the Blender style would start its own, expected to be short |
+| John's review, pose group by pose group, and the changes that come out of it | The real cost, and not one to estimate for him. Three checkpoints would be sensible: standing and moving; the ball actions; goalkeepers, the referee and the celebrations |
+| The figure itself, from this round's review | Open: whatever John wants changed in the look is changed once and every picture inherits it |
+
+**Advantages**, taking John's list:
+
+* *Consistency across every animation:* yes, measured. One figure, one light, one converter.
+* *Existing artwork defects:* the hair audit's 547 known oddities are properties of painting (473 pictures facing the camera with no face shown, 72 heads with far more or far less hair than their hairstyle, 6 faces left on heads turned away; a few pictures are of two kinds). They cannot occur in a render: the head faces where the skeleton says, and its hair is the hairstyle's.
+* *Faces and hairstyles:* decided by the figure, the same in every pose.
+* *New animations:* a new animation is a set of joints and a render. The 12-frame run and the sprint start in three hairstyles and for a goalkeeper, 576 cells, were rendered in round 4 in about a quarter of an hour with no painting, no re-rolls and nothing to correct. Stages B, C1, C2 and D ask for many.
+* *Dependency on AI painting:* none for players. The stadium, crowd and boards are another matter and are not touched by this.
+* *Reuse for 3D:* the figure, its proportions, its three heads of hair and every pose are already three-dimensional data. A real-time 3D player would need a proper rig and mesh, but would start from these, not from paintings.
+
+**What is given up:** the hand-made look of the painted players, which John and I both like at close range, and which is the reason option E was chosen in Phase 3. On the phone, at match size, round 3 says it is not seen.
+
+**Timing.** If it is to be done, before the new animations of Stages B, C1, C2 and D is the time: otherwise those are made twice, or the library ends as two looks.
+
+### Recommendation for the production workflow
+
+1. **Blender only for every new player animation,** by the route of this round: joints, `blender_figure.py --model d`, `blender_sheet_r.py`, the game's packer. No painting, no Floyo, no head guard.
+2. **Settle the look of the figure first,** from John's review of this checkpoint. Changes to the figure are cheap now and dear once a library has been rendered and reviewed.
+3. **Then render the existing 58 pose frames with it as a second style behind the switch,** and review it against the painted style in play, in the three groups above. This is the "replace the library" question answered by looking, with the painted library untouched and one setting away throughout. It needs John's approval and is not begun.
+4. **Bring the 12-frame run and the sprint start into the game with that style,** in the three hairstyles and for the goalkeeper and referee, with their own pattern layer, when the look is approved: as John decided, the production frames use whichever Blender approach is approved at this checkpoint.
+5. **Keep Floyo for what Blender does not do well:** crowds, stands and boards, where painting earned its place.
+
+### Stage R so far
+
+| | |
+|---|---|
+| Floyo time by the finished runs' clocks | 23.2 min of the 60 min cap. Rounds 3 and 4: none |
+| Partner Nodes | $0.3168 of the $10 cap. Rounds 3 and 4: none |
+| Kept in a reusable form | The figure as code (`blender_figure.py`, both models) and as Blender files for each hairstyle and the goalkeeper (`tools/visual-rnd/archives/stage-r-round4-figure-d-blend.zip`); every pose as joints (`joints-r.json`, `poses-r.js`); the frame lists of every round; the converter; the research sheets of rounds 3 and 4. Round 4's reference renders are 28 MB and are not in the repository: they are remade exactly by `blender_figure.py --joints stage-r/joints-r.json --frames stage-r/frames-round4.json --model d --fit --sun 4.4 --sky 0.3 --samples 6` in about 20 minutes, and can be added if John wants them kept |

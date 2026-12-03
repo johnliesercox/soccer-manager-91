@@ -1,0 +1,411 @@
+{
+"what": "Stage R, round 4: the enhanced Blender figure (blender_figure.py --model d --fit --sun 4.4 --sky 0.3 --samples 6). The 12-frame stride and the 6-frame sprint start in the three hairstyles and for a goalkeeper; standing in the three hairstyles; passing (kick), shooting, the bicycle kick and the diving header as controlled examples.",
+"groups": [
+{
+"stem": "stride-0+stride-1",
+"frames": [
+"stride:0",
+"stride:1"
+],
+"hair": 0
+},
+{
+"stem": "stride-2+stride-3",
+"frames": [
+"stride:2",
+"stride:3"
+],
+"hair": 0
+},
+{
+"stem": "stride-4+stride-5",
+"frames": [
+"stride:4",
+"stride:5"
+],
+"hair": 0
+},
+{
+"stem": "stride-6+stride-7",
+"frames": [
+"stride:6",
+"stride:7"
+],
+"hair": 0
+},
+{
+"stem": "stride-8+stride-9",
+"frames": [
+"stride:8",
+"stride:9"
+],
+"hair": 0
+},
+{
+"stem": "stride-10+stride-11",
+"frames": [
+"stride:10",
+"stride:11"
+],
+"hair": 0
+},
+{
+"stem": "accel-0+accel-1",
+"frames": [
+"accel:0",
+"accel:1"
+],
+"hair": 0
+},
+{
+"stem": "accel-2+accel-3",
+"frames": [
+"accel:2",
+"accel:3"
+],
+"hair": 0
+},
+{
+"stem": "accel-4+accel-5",
+"frames": [
+"accel:4",
+"accel:5"
+],
+"hair": 0
+},
+{
+"stem": "stride-0+stride-1-h1",
+"frames": [
+"stride:0",
+"stride:1"
+],
+"hair": 1
+},
+{
+"stem": "stride-2+stride-3-h1",
+"frames": [
+"stride:2",
+"stride:3"
+],
+"hair": 1
+},
+{
+"stem": "stride-4+stride-5-h1",
+"frames": [
+"stride:4",
+"stride:5"
+],
+"hair": 1
+},
+{
+"stem": "stride-6+stride-7-h1",
+"frames": [
+"stride:6",
+"stride:7"
+],
+"hair": 1
+},
+{
+"stem": "stride-8+stride-9-h1",
+"frames": [
+"stride:8",
+"stride:9"
+],
+"hair": 1
+},
+{
+"stem": "stride-10+stride-11-h1",
+"frames": [
+"stride:10",
+"stride:11"
+],
+"hair": 1
+},
+{
+"stem": "accel-0+accel-1-h1",
+"frames": [
+"accel:0",
+"accel:1"
+],
+"hair": 1
+},
+{
+"stem": "accel-2+accel-3-h1",
+"frames": [
+"accel:2",
+"accel:3"
+],
+"hair": 1
+},
+{
+"stem": "accel-4+accel-5-h1",
+"frames": [
+"accel:4",
+"accel:5"
+],
+"hair": 1
+},
+{
+"stem": "stride-0+stride-1-h2",
+"frames": [
+"stride:0",
+"stride:1"
+],
+"hair": 2
+},
+{
+"stem": "stride-2+stride-3-h2",
+"frames": [
+"stride:2",
+"stride:3"
+],
+"hair": 2
+},
+{
+"stem": "stride-4+stride-5-h2",
+"frames": [
+"stride:4",
+"stride:5"
+],
+"hair": 2
+},
+{
+"stem": "stride-6+stride-7-h2",
+"frames": [
+"stride:6",
+"stride:7"
+],
+"hair": 2
+},
+{
+"stem": "stride-8+stride-9-h2",
+"frames": [
+"stride:8",
+"stride:9"
+],
+"hair": 2
+},
+{
+"stem": "stride-10+stride-11-h2",
+"frames": [
+"stride:10",
+"stride:11"
+],
+"hair": 2
+},
+{
+"stem": "accel-0+accel-1-h2",
+"frames": [
+"accel:0",
+"accel:1"
+],
+"hair": 2
+},
+{
+"stem": "accel-2+accel-3-h2",
+"frames": [
+"accel:2",
+"accel:3"
+],
+"hair": 2
+},
+{
+"stem": "accel-4+accel-5-h2",
+"frames": [
+"accel:4",
+"accel:5"
+],
+"hair": 2
+},
+{
+"stem": "stride-0+stride-1-gk",
+"frames": [
+"stride:0",
+"stride:1"
+],
+"hair": 0,
+"gk": true
+},
+{
+"stem": "stride-2+stride-3-gk",
+"frames": [
+"stride:2",
+"stride:3"
+],
+"hair": 0,
+"gk": true
+},
+{
+"stem": "stride-4+stride-5-gk",
+"frames": [
+"stride:4",
+"stride:5"
+],
+"hair": 0,
+"gk": true
+},
+{
+"stem": "stride-6+stride-7-gk",
+"frames": [
+"stride:6",
+"stride:7"
+],
+"hair": 0,
+"gk": true
+},
+{
+"stem": "stride-8+stride-9-gk",
+"frames": [
+"stride:8",
+"stride:9"
+],
+"hair": 0,
+"gk": true
+},
+{
+"stem": "stride-10+stride-11-gk",
+"frames": [
+"stride:10",
+"stride:11"
+],
+"hair": 0,
+"gk": true
+},
+{
+"stem": "accel-0+accel-1-gk",
+"frames": [
+"accel:0",
+"accel:1"
+],
+"hair": 0,
+"gk": true
+},
+{
+"stem": "accel-2+accel-3-gk",
+"frames": [
+"accel:2",
+"accel:3"
+],
+"hair": 0,
+"gk": true
+},
+{
+"stem": "accel-4+accel-5-gk",
+"frames": [
+"accel:4",
+"accel:5"
+],
+"hair": 0,
+"gk": true
+},
+{
+"stem": "idle-0",
+"frames": [
+"idle:0"
+],
+"hair": 0
+},
+{
+"stem": "idle-0-h1",
+"frames": [
+"idle:0"
+],
+"hair": 1
+},
+{
+"stem": "idle-0-h2",
+"frames": [
+"idle:0"
+],
+"hair": 2
+},
+{
+"stem": "kick-0+kick-1",
+"frames": [
+"kick:0",
+"kick:1"
+],
+"hair": 0
+},
+{
+"stem": "kick-2+kick-3",
+"frames": [
+"kick:2",
+"kick:3"
+],
+"hair": 0
+},
+{
+"stem": "shoot-0+shoot-1-h1",
+"frames": [
+"shoot:0",
+"shoot:1"
+],
+"hair": 1
+},
+{
+"stem": "shoot-2+shoot-3-h1",
+"frames": [
+"shoot:2",
+"shoot:3"
+],
+"hair": 1
+},
+{
+"stem": "bicycle-0",
+"frames": [
+"bicycle:0"
+],
+"hair": 0,
+"wide": true
+},
+{
+"stem": "bicycle-1",
+"frames": [
+"bicycle:1"
+],
+"hair": 0,
+"wide": true
+},
+{
+"stem": "bicycle-2",
+"frames": [
+"bicycle:2"
+],
+"hair": 0,
+"wide": true
+},
+{
+"stem": "bicycle-3",
+"frames": [
+"bicycle:3"
+],
+"hair": 0,
+"wide": true
+},
+{
+"stem": "diveheader-0-h2",
+"frames": [
+"diveheader:0"
+],
+"hair": 2,
+"wide": true
+},
+{
+"stem": "diveheader-1-h2",
+"frames": [
+"diveheader:1"
+],
+"hair": 2,
+"wide": true
+},
+{
+"stem": "diveheader-2-h2",
+"frames": [
+"diveheader:2"
+],
+"hair": 2,
+"wide": true
+}
+]
+}
