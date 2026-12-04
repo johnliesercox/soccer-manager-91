@@ -24,7 +24,8 @@ Blender style's sheets alone, picture by picture, at the three sizes. For every 
                in play is measured in the game, by tools/foot-slip.js
   not clipped  (with --refs) no render reaches the edge of its cell, so nothing of the figure was cut off
 
-A man on the ground (a slide, getting up) is held to the first check only: seen from above or along his length, the
+A man on the ground (a slide, getting up, a goalkeeper's dive and parry, the knee slide, a man on his knees) is held to the
+first check only: seen from above or along his length, the
 standing picture's face, head, kit amounts and feet line do not apply to him.
 
 A finding is not necessarily a defect: a hand hidden behind the body has no glove to show. --record writes every finding
@@ -41,7 +42,10 @@ MATS = ['SKIN', 'HAIR', 'SHIRT', 'TRIM', 'SHORTS', 'SOCKS', 'BOOTS', 'GLOVE', 'E
 FRONT, BACK, SIDE = ('SE', 'S', 'SW'), ('NW', 'N', 'NE'), ('E', 'W')
 # On the ground (a slide, getting up) a man is seen from above or along his length: he is held to being whole and in one piece,
 # and not to the standing picture's face, head, kit amounts, pattern shares or feet line, which do not apply to a man lying down.
-FLOOR = { 'slide', 'slide_b', 'getup', 'getup_b' }
+FLOOR = { 'slide', 'slide_b', 'getup', 'getup_b', 'dive', 'dive_b', 'parry', 'parry_b', 'kneeslide', 'kneeslide_b', 'kneel' }   # with a goalkeeper's dive and parry, the knee slide and the man on his knees (checkpoint 3)
+# With his hands at his head (a goalkeeper reaching for a high ball, a man with his head in his hands) the face and hair are
+# partly covered and the arms stand beside the head: the face, hair and head-size checks do not apply; the rest do.
+SHIELDED = { 'catch', 'catch_b', 'dismay' }
 AIRBORNE = { 'header', 'header_b' }       # in a header's jump the lower legs are tucked up behind: from the front the socks may be hidden
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--dir', default=os.path.join(ROOT, 'assets/matchday/isometric/D')); ap.add_argument('--refs', default=''); ap.add_argument('--record', default=''); ap.add_argument('--baseline', default=''); ap.add_argument('--out', default=''); a = ap.parse_args()
@@ -76,12 +80,13 @@ def main():
                 if not (mat == M[name]).any(): note('whole', spr, key, d, 'no ' + name.lower())
             if not gk and (mat == M['GLOVE']).any(): note('whole', spr, key, d, 'gloves on an outfield player')
             eyes = int((mat == M['EYE']).sum()); want = (2, 2) if d in FRONT else (0, 0) if d in BACK else (1, 2)
-            if not floor and not want[0] <= eyes <= want[1]: note('face', spr, key, d, f'{eyes} eye pixels, {want[0]} to {want[1]} expected')
+            shielded = pose in SHIELDED
+            if not floor and not shielded and not want[0] <= eyes <= want[1]: note('face', spr, key, d, f'{eyes} eye pixels, {want[0]} to {want[1]} expected')
             h0, h1 = area(stand, d, ['HAIR']), area(key, d, ['HAIR'])
-            if not floor and h0 and not 0.6 <= h1/h0 <= 1.5 and abs(h1 - h0) > 3: note('hair', spr, key, d, f'{h1} hair pixels against {h0} standing')
+            if not floor and not shielded and h0 and not 0.6 <= h1/h0 <= 1.5 and abs(h1 - h0) > 3: note('hair', spr, key, d, f'{h1} hair pixels against {h0} standing')
             k0, k1 = head(stand, d), head(key, d)
-            if not floor: heads.append(k1/max(1, k0))
-            if not floor and k0 and not 0.75 <= k1/k0 <= 1.3: note('head', spr, key, d, f'head of {k1} pixels against {k0} standing')
+            if not floor and not shielded: heads.append(k1/max(1, k0))
+            if not floor and not shielded and k0 and not 0.75 <= k1/k0 <= 1.3: note('head', spr, key, d, f'head of {k1} pixels against {k0} standing')
             for name, lo, hi in (() if floor else (('SHIRT', 0.55, 1.6), ('SHORTS', 0.4, 2.4), ('SOCKS', 0.0 if pose in AIRBORNE else 0.3, 2.8))):
                 s0, s1 = area(stand, d, [name]), area(key, d, [name])
                 if s0 and not lo <= s1/s0 <= hi and abs(s1 - s0) > 4: note('kit', spr, key, d, f'{s1} {name.lower()} pixels against {s0} standing')

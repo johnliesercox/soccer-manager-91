@@ -39,13 +39,24 @@ const metas = {}; for (const spr of [24, 16, 12]) metas[spr] = J(`${D}/blender-$
   ok(m.moves.walk === 'walk' && m.moves.run === 'stride' && m.moves.start === 'accel' && m.poses.walk === 8 && m.poses.stride === 12 && m.poses.accel === 6 && m.poses.idle === 1, 'checkpoint 1 is all there: standing, the eight-frame walk, the twelve-frame run and the six-frame sprint start');
   const ACTIONS = { kick: 4, shoot: 4, receive: 2, poke: 1, slide: 2, block: 1, getup: 2, header: 3, volley: 3 }, BETWEEN = { kick: 3, shoot: 3, volley: 2, header: 2, receive: 1, slide: 1, getup: 1 };
   ok(Object.entries(ACTIONS).every(([p, n]) => m.poses[p] === n) && Object.entries(BETWEEN).every(([p, n]) => m.poses[p + '_b'] === n), 'checkpoint 2 is all there: every ball action in the game\'s own number of key pictures (pass 4, shot 4, touch 2, poke 1, slide 2, block 1, getting up 2, header 3, volley 3) and one picture half way between each two');
+  // complete: every picture the game can ask of a player, a goalkeeper or the referee is in the library, so the Blender style
+  // takes nothing from the painted library (John, 4 December 2026: "without any remaining dependency on painted player
+  // animations when the Blender style is selected. Please verify this explicitly")
+  { globalThis.window = undefined; globalThis.Matchday = globalThis.Matchday || {}; for (const f of ['schema', 'sprites', 'renderers/iso-projection', 'iso-sprites']) require(R('src/matchday/' + f + '.js'));
+    const SPp = globalThis.Matchday.isoSprites.POSES; const keys = new Set(m.rows.map(r => r[0])); const lacking = [];
+    const asked = Object.entries(SPp).filter(([p]) => p !== 'walk' && p !== 'run').concat([['walk', m.poses.walk], [m.moves.run, m.poses[m.moves.run]], [m.moves.start, m.poses[m.moves.start]]]);
+    for (const [p, n] of asked) for (let f = 0; f < n; f++) for (const h of [0, 1, 2]) for (const pre of ['', 'gk|']) if (!keys.has(`${pre}${p}|${f}|${h}`)) lacking.push(`${pre}${p}|${f}|${h}`);
+    ok(lacking.length === 0 && asked.length >= 28 && m.moves.walk === 'walk' && !SPp.stride, `the library is complete: all ${asked.length} poses the game shows (every pose of the painted library, with the game's four-frame walk and six-frame run replaced by the library's own walk, run and sprint start) are there in every frame, hairstyle and heading, for an outfield player and a goalkeeper; the referee is drawn from the outfield rows` + (lacking.length? ' | lacking: ' + lacking.slice(0, 8).join(', ') : '')); }
+  // the finished sheets are the reference for the Blender library: a sheet that differs from it has changed
+  { const ref = J('tools/reference/blender-library-sheets.json'); const same = [24, 16, 12].every(spr => sha(`${D}/blender-${spr}.png`) === ref.sizes[spr].sha256 && metas[spr].rows.length === ref.sizes[spr].rows);
+    ok(same && ref.lock === lock.id, `the three sheets are the ones recorded as the Blender library's own reference (tools/reference/blender-library-sheets.json: ${ref.sizes[24].pictures} pictures a size, made under lock ${ref.lock})`); }
   ok(m.keeperHair === true, 'a goalkeeper has a row for each hairstyle (the painted library has one hairstyle for goalkeepers)'); }
 // the skeletons the game holds are the ones the pictures were rendered from
-{ globalThis.window = undefined; globalThis.Matchday = {}; for (const f of ['schema', 'sprites', 'renderers/iso-projection', 'iso-sprites', 'iso-moves']) require(R('src/matchday/' + f + '.js'));
+{ globalThis.window = undefined; globalThis.Matchday = globalThis.Matchday || {}; for (const f of ['schema', 'sprites', 'renderers/iso-projection', 'iso-sprites', 'iso-moves']) require(R('src/matchday/' + f + '.js'));
   const MV = globalThis.Matchday.isoMoves; const joints = J('tools/visual-rnd/stage-r/joints-r.json'); let worst = 0, n = 0;
   for (const [name, count] of Object.entries(MV.SOURCE)) for (let f = 0; f < count; f++){ const a = MV.source(name, f), b = joints.poses[name + ':' + f].joints; for (const k of Object.keys(b)){ if (!Array.isArray(b[k])){ if (b[k] !== a[k]) worst = 1; continue; } for (let i = 0; i < b[k].length; i++){ worst = Math.max(worst, Math.abs(a[k][i] - b[k][i])); n++; } } }
   ok(worst < 1e-9 && n > 1000, `the game's skeletons for the walk, the run and the sprint start are the ones the pictures were rendered from (${n} coordinates, largest difference ${worst.toExponential(1)} m)`);
-  const frames = J(LIB + '/frames-library.json'); const lost = frames.groups.flatMap(g => g.frames).filter(k => !joints.poses[k]); ok(lost.length === 0 && frames.groups.length >= 216, `every grid the library renders (${frames.groups.length}) has its pose in the joints file`);
+  const frames = J(LIB + '/frames-library.json'); const lost = frames.groups.flatMap(g => g.frames).filter(k => !joints.poses[k]); ok(lost.length === 0 && frames.groups.length >= 342, `every grid the library renders (${frames.groups.length}) has its pose in the joints file`);
   // the same foot leads in the walk and in the run at every point of the game's cycle, so a change of pace does not change feet
   const lead = j => { const d = j.footL[0] - j.footR[0]; return Math.abs(d) <= 0.1? 0 : Math.sign(d); }; let clash = 0;
   for (let i = 0; i < 240; i++){ const u = i/240; const a = lead(MV.source('walk8', Math.floor(u*8))), b = lead(MV.source('stride', Math.floor(u*12))), c = lead(MV.source('accel', Math.floor(u*6))); if ((a && b && a !== b) || (b && c && b !== c)) clash++; }
@@ -61,7 +72,7 @@ const metas = {}; for (const spr of [24, 16, 12]) metas[spr] = J(`${D}/blender-$
   // before the next key picture
   { for (const f of ['iso-assets', 'renderers/iso-pitch', 'renderers/iso-stadium', 'renderers/iso-actors']) require(R('src/matchday/' + f + '.js'));
     const MD = globalThis.Matchday, ACT = MD.iso.actors; const lib0 = MD.isoAssets.library; let wrong = 0, shown = 0, early = 0, n3 = 0; const seen = {};
-    for (const [action, detail] of [['pass', {}], ['shoot', {}], ['volley', {}], ['header', { z: 0.3 }], ['receive', {}], ['tackle', {}], ['tackle', { slide: false }], ['block', {}], ['block', { slide: true }], ['getup', {}]]){
+    for (const [action, detail] of [['pass', {}], ['shoot', {}], ['volley', {}], ['header', { z: 0.3 }], ['receive', {}], ['tackle', {}], ['tackle', { slide: false }], ['block', {}], ['block', { slide: true }], ['getup', {}], ['dive', {}], ['dive', { parry: true, z: 0.5 }], ['dive', { parry: true, z: 0 }], ['catch', {}], ['catch', { z: 0.5 }], ['celebrate', { variant: 1 }], ['celebrate', { variant: 2 }]]){
       for (let i = 0; i <= 1000; i++){ const ph = i/1000; const pl = () => ({ movement: 'idle', speedMs: 0, action, actionPhase: ph, actionDetail: detail, x: 0.5, y: 0.5 });
         MD.isoAssets.library = () => null; const p = ACT.poseFor(pl(), { dir: 'S', cyc: 0 }, 10); const pLater = ACT.poseFor(Object.assign(pl(), { actionPhase: Math.min(1, ph + MV.RULE.LEAD) }), { dir: 'S', cyc: 0 }, 10);
         MD.isoAssets.library = () => metas[24]; const q = ACT.poseFor(pl(), { dir: 'S', cyc: 0 }, 10); n3++;
@@ -69,7 +80,7 @@ const metas = {}; for (const spr of [24, 16, 12]) metas[spr] = J(`${D}/blender-$
         if (between){ shown++; seen[q.pose] = 1; if (!(pLater.pose === p.pose && pLater.frame === p.frame + 1)) early++; } } }
     MD.isoAssets.library = lib0;
     const pass = ph => { MD.isoAssets.library = () => metas[24]; const r = ACT.poseFor({ movement: 'idle', speedMs: 0, action: 'pass', actionPhase: ph, actionDetail: {}, x: 0.5, y: 0.5 }, { dir: 'S', cyc: 0 }, 10); MD.isoAssets.library = lib0; return r.pose + ':' + r.frame; };
-    ok(wrong === 0 && early === 0 && shown > 0 && Object.keys(seen).length === 7, `in play, every ball action shows the game's own key picture at the game's own moment (${n3} phases of ten actions compared with the painted library), and each of the 7 kinds of half-way picture appears only in the last ${MV.RULE.LEAD} of phase before the next key picture`);
+    ok(wrong === 0 && early === 0 && shown > 0 && Object.keys(seen).length >= 9, `in play, every action shows the game's own key picture at the game's own moment (${n3} phases of seventeen actions, a goalkeeper's dive, parry and catch among them, compared with the painted library), and each kind of half-way picture seen (${Object.keys(seen).sort().join(', ')}) appears only in the last ${MV.RULE.LEAD} of phase before the next key picture`);
     ok(pass(0.59) === 'kick:1' && pass(0.52) === 'kick_b:0' && pass(0.49) === 'kick:0' && pass(0.56) === 'kick:1', 'a pass: the ball leaves the foot at phase 0.59 with the contact picture showing, as before; the half-way picture is the instant before it'); }
   ok(MV.active() === null && MV.count('walk') === 0, 'with no style of its own being drawn, nothing of this is used: the painted library is drawn as before'); }
 

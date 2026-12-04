@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools', 'visual-rnd', 'stage-r')); sys.pa
 import blender_sheet_r as BS
 import iso_pack
 DIRS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE']
-ORDER = ['idle', 'walk', 'stride', 'accel', 'kick', 'kick_b', 'shoot', 'shoot_b', 'receive', 'receive_b', 'poke', 'slide', 'slide_b', 'block', 'getup', 'getup_b', 'header', 'header_b', 'volley', 'volley_b']   # rows in this order, then any other pose by name
+ORDER = ['idle', 'walk', 'stride', 'accel', 'kick', 'kick_b', 'shoot', 'shoot_b', 'receive', 'receive_b', 'poke', 'slide', 'slide_b', 'block', 'getup', 'getup_b', 'header', 'header_b', 'volley', 'volley_b', 'set', 'dive', 'dive_b', 'parry', 'parry_b', 'catch', 'catch_b', 'celebrate', 'runcheer', 'kneeslide', 'kneeslide_b', 'hug', 'booked', 'dismay', 'kneel', 'appeal', 'whistle', 'card', 'point']   # rows in this order, then any other pose by name
 MOVES = { 'walk': 'walk', 'run': 'stride', 'start': 'accel' }    # which pose the style draws for walking, running and a sprint start
 LOCK = os.path.join(HERE, 'model-d2.lock.json')
 def lock_id():
@@ -40,7 +40,7 @@ def lock_id():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--refs', required=True); ap.add_argument('--out', default=os.path.join(ROOT, 'assets/matchday/isometric/D'))
     ap.add_argument('--frames', default=os.path.join(HERE, 'frames-library.json')); ap.add_argument('--checkpoint', type=int, default=99, help='only the grids of checkpoints up to this one')
-    ap.add_argument('--report', default=''); a = ap.parse_args()
+    ap.add_argument('--report', default=''); ap.add_argument('--reference', default='', help='record the finished sheets as the library\'s reference (tools/reference/blender-library-sheets.json)'); a = ap.parse_args()
     doc = json.load(open(a.frames)); names = doc.get('names', {}); groups = [g for g in doc['groups'] if g.get('checkpoint', 1) <= a.checkpoint]
     os.makedirs(a.out, exist_ok=True); report = { 'lock': lock_id(), 'sizes': {} }
     for spr in (24, 16, 12):
@@ -79,4 +79,5 @@ def main():
     inh = os.path.join(a.out, 'inherit')
     if not os.path.exists(inh): open(inh, 'w').write('E\n')
     if a.report: json.dump(report, open(a.report, 'w'), indent=1)
+    if a.reference: json.dump(dict(report, what="The Blender player library's own reference: the finished sheets (tools/blender-library/build_sheets.py --reference). Separate from the painted library's references. test-blender-library.js fails if a sheet differs."), open(a.reference, 'w'), indent=1)
 if __name__ == '__main__': main()

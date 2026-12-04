@@ -1,0 +1,410 @@
+{
+ "what": "Milestone 4, Stage R, the Blender player library: checkpoint 3 (goalkeepers, the referee, celebrations, the rest; the library complete), 4 December 2026. Measurements behind MATCHDAY-STAGE-R.md, 'Checkpoint 3 of the Blender library'.",
+ "lock": "2500c5a44a16",
+ "lockHistory": [
+  "4a2a9fc2f4b2",
+  "38634bd836ac",
+  "2500c5a44a16"
+ ],
+ "sheets": {
+  "24": {
+   "rows": 552,
+   "pictures": 4416,
+   "sheet": [
+    768,
+    23178
+   ],
+   "pngBytes": 1740627,
+   "figurePixels": 3414842,
+   "sha256": "eeba20694762e3fe10bd5ebd558e5a197e6466141f995f1b412ede026a2d24a0"
+  },
+  "16": {
+   "rows": 552,
+   "pictures": 4416,
+   "sheet": [
+    512,
+    15498
+   ],
+   "pngBytes": 702731,
+   "figurePixels": 1674619,
+   "sha256": "8ee441f4cc8cc99a086718391120c86ff08f3b160842b1a37a80c261a727c8b7"
+  },
+  "12": {
+   "rows": 552,
+   "pictures": 4416,
+   "sheet": [
+    384,
+    11609
+   ],
+   "pngBytes": 355078,
+   "figurePixels": 1015715,
+   "sha256": "34dfff62b40862bb3c8a3530ceb9438ba1284f1c59ef186c35372b471e3c3db7"
+  }
+ },
+ "sheetBytes": 2798436,
+ "build": {
+  "release": {
+   "file": "soccer-manager-91.html",
+   "bytes": 7921806,
+   "styles": "E",
+   "label": "1.8.0-matchday2g"
+  },
+  "preview": {
+   "file": "soccer-manager-91-1.8.0-blender-checkpoint-3.html",
+   "bytes": 11719277,
+   "styles": "E,D",
+   "label": "1.8.0-matchday2g-checkpoint3"
+  }
+ },
+ "complete": {
+  "posesTheGameShows": 28,
+  "inTheSuite": "every frame of each, three hairstyles, outfield and goalkeeper",
+  "inPlay": {
+   "kinds": 97,
+   "times": 960960,
+   "lacking": {}
+  },
+  "inTheBrowser": {
+   "picturesMade": 5858,
+   "fromTheLibrary": 5858
+  }
+ },
+ "paintedPicturesUnchanged": {
+  "tool": "tools/sprite-reference.js",
+  "reference": "tools/reference/player-pictures-stage-r-head-guard.json",
+  "pictures": 61248,
+  "different": 0
+ },
+ "footSlipAndChangesOfMovement": {
+  "blender": {
+   "gait": "cadence",
+   "style": "D (the complete Blender library)",
+   "matches": 8,
+   "classes": {
+    "walk": {
+     "share": 0.32416058494135647,
+     "speed": 1.5561191966536967,
+     "stepsPerSecond": 1.7847478280063545,
+     "holdMean": 0.1776174464215012,
+     "hold95": 0.2690948730943762,
+     "slidePerMetre": 0.40183700132232236,
+     "slidePerStep": 0.23561789618188755
+    },
+    "jog": {
+     "share": 0.6704051900427421,
+     "speed": 3.4223491735893363,
+     "stepsPerSecond": 3.1069654977211183,
+     "holdMean": 0.18006633736543431,
+     "hold95": 0.24000047085736442,
+     "slidePerMetre": 0.3167081363848349,
+     "slidePerStep": 0.2995990211146803
+    },
+    "run": {
+     "share": 0.004268038275547536,
+     "speed": 5.632193148285106,
+     "stepsPerSecond": 3.1971153846154676,
+     "holdMean": 0.30321430200097077,
+     "hold95": 0.5859573394990218,
+     "slidePerMetre": 0.5621544401734514,
+     "slidePerStep": 0.8222293479834781
+    },
+    "sprint": {
+     "share": 0.0011661867403539793,
+     "speed": 7.930332914812629,
+     "stepsPerSecond": 4.090909090909039,
+     "holdMean": 0.6702640691396411,
+     "hold95": 1.0666677203323993,
+     "slidePerMetre": 0.7757957068673798,
+     "slidePerStep": 1.1921192933619404
+    }
+   },
+   "changes": {
+    "a ball action to a ball action": {
+     "count": 7,
+     "jump": 0.21627979428335237,
+     "swaps": 0
+    },
+    "a ball action to idle": {
+     "count": 232,
+     "jump": 0.10030717657058548,
+     "swaps": 0
+    },
+    "a ball action to runcheer": {
+     "count": 5,
+     "jump": 0.04000000000000001,
+     "swaps": 0
+    },
+    "a ball action to stride": {
+     "count": 1,
+     "jump": 0.3175362711529778,
+     "swaps": 0
+    },
+    "a ball action to walk": {
+     "count": 301,
+     "jump": 0.16282700444659895,
+     "swaps": 0
+    },
+    "accel to stride": {
+     "count": 21,
+     "jump": 0.17031712923904005,
+     "swaps": 0
+    },
+    "idle to a ball action": {
+     "count": 292,
+     "jump": 0.2263197406064751,
+     "swaps": 0
+    },
+    "idle to stride": {
+     "count": 1,
+     "jump": 0.2473335896145329,
+     "swaps": 0
+    },
+    "idle to walk": {
+     "count": 5785,
+     "jump": 0.046370048313683965,
+     "swaps": 0
+    },
+    "runcheer to a ball action": {
+     "count": 11,
+     "jump": 0.2619204176506132,
+     "swaps": 0
+    },
+    "stride to a ball action": {
+     "count": 26,
+     "jump": 0.3794443301633708,
+     "swaps": 0.38461538461538464
+    },
+    "stride to accel": {
+     "count": 23,
+     "jump": 0.10969317639509019,
+     "swaps": 0
+    },
+    "stride to walk": {
+     "count": 6806,
+     "jump": 0.17404483086162947,
+     "swaps": 0
+    },
+    "walk to a ball action": {
+     "count": 208,
+     "jump": 0.2727352105324795,
+     "swaps": 0.28365384615384615
+    },
+    "walk to idle": {
+     "count": 5860,
+     "jump": 0.16588261411192606,
+     "swaps": 0
+    },
+    "walk to stride": {
+     "count": 6697,
+     "jump": 0.17101986055764917,
+     "swaps": 0
+    },
+    "within a ball action, a change of picture": {
+     "count": 1590,
+     "jump": 0.13687555749400618,
+     "swaps": 0
+    }
+   }
+  }
+ },
+ "glovePixels": {
+  "what": "glove pixels in a goalkeeper row, eight headings, now and with the proposed glove (a scratch render, not in the library)",
+  "size 24 ready stance": {
+   "now": [
+    16,
+    16,
+    16,
+    18,
+    17,
+    13,
+    10,
+    10
+   ],
+   "proposed": [
+    32,
+    39,
+    38,
+    35,
+    33,
+    21,
+    22,
+    24
+   ]
+  },
+  "size 12 ready stance": {
+   "now": [
+    3,
+    3,
+    6,
+    3,
+    3,
+    3,
+    2,
+    4
+   ],
+   "proposed": [
+    8,
+    8,
+    11,
+    8,
+    8,
+    6,
+    7,
+    6
+   ]
+  }
+ },
+ "audit": {
+  "pictures": 13248,
+  "counts": {
+   "patterns": 5,
+   "whole": 208,
+   "head": 1
+  },
+  "measures": {
+   "24": {
+    "headAreaAgainstStanding": [
+     0.872,
+     1.231
+    ],
+    "pictures": 4416
+   },
+   "16": {
+    "headAreaAgainstStanding": [
+     0.821,
+     1.302
+    ],
+    "pictures": 4416
+   },
+   "12": {
+    "headAreaAgainstStanding": [
+     0.784,
+     1.241
+    ],
+    "pictures": 4416
+   },
+   "rendersChecked": 4416
+  },
+  "rendersReachingACellEdge": 0
+ },
+ "phoneStandIn": {
+  "painted": [
+   {
+    "framesPerSecond": 57.2,
+    "slowerThan30aSecond": 0.005,
+    "worstFrameMs": 233,
+    "players": {
+     "style": "E",
+     "made": 4000,
+     "fromLibrary": 0,
+     "held": {
+      "pictures": 2400,
+      "bytes": 16359520,
+      "heldOver": 0,
+      "heldOverLongest": 0
+     }
+    }
+   },
+   {
+    "framesPerSecond": 57.9,
+    "slowerThan30aSecond": 0.0035,
+    "worstFrameMs": 250,
+    "players": {
+     "style": "E",
+     "made": 4051,
+     "fromLibrary": 0,
+     "held": {
+      "pictures": 2400,
+      "bytes": 16504240,
+      "heldOver": 0,
+      "heldOverLongest": 0
+     }
+    }
+   },
+   {
+    "framesPerSecond": 57.0,
+    "slowerThan30aSecond": 0.0047,
+    "worstFrameMs": 150,
+    "players": {
+     "style": "E",
+     "made": 4013,
+     "fromLibrary": 0,
+     "held": {
+      "pictures": 2400,
+      "bytes": 16431880,
+      "heldOver": 0,
+      "heldOverLongest": 0
+     }
+    }
+   }
+  ],
+  "blender": [
+   {
+    "framesPerSecond": 57.8,
+    "slowerThan30aSecond": 0.002,
+    "worstFrameMs": 100,
+    "players": {
+     "style": "D",
+     "made": 5858,
+     "fromLibrary": 5858,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21238144,
+      "heldOver": 1028,
+      "heldOverLongest": 1
+     }
+    }
+   },
+   {
+    "framesPerSecond": 58.0,
+    "slowerThan30aSecond": 0.0034,
+    "worstFrameMs": 117,
+    "players": {
+     "style": "D",
+     "made": 5854,
+     "fromLibrary": 5854,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21244704,
+      "heldOver": 1040,
+      "heldOverLongest": 1
+     }
+    }
+   },
+   {
+    "framesPerSecond": 55.5,
+    "slowerThan30aSecond": 0.006,
+    "worstFrameMs": 100,
+    "players": {
+     "style": "D",
+     "made": 5779,
+     "fromLibrary": 5779,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21358976,
+      "heldOver": 1005,
+      "heldOverLongest": 1
+     }
+    }
+   }
+  ],
+  "tool": "tools/phone-probe.js, rate 6, seed 91; styles run alternately",
+  "newPicturesAFrame": 4
+ },
+ "memoryAtAPhonesTwoSizes": {
+  "librarySheetsHeldMB": {
+   "checkpoint1": 2.7,
+   "checkpoint2": 7.6,
+   "checkpoint3": 12.4
+  },
+  "pictureStore": {
+   "limit": 5600,
+   "bytesWhenFull": 21238144
+  }
+ },
+ "regression": {
+  "suites": 41,
+  "passed": 41,
+  "from": "a clean copy installed with npm ci"
+ }
+}

@@ -34,7 +34,7 @@ const sigCache = {}; const sigOf = (pose, frame) => { const k = pose + ':' + fra
   const round = v => Array.isArray(v)? v.map(x => Math.round(x*1000)/1000) : v; const jr = {}; for (const q of Object.keys(j)) jr[q] = round(j[q]);   // two frames a rounding error apart are one picture
   sigCache[k] = { sig: pose + '|' + JSON.stringify(jr), apart: Math.abs(L[0] - R[0]) > 0.1, L, R }; } return sigCache[k]; };
 const CLASSES = ['walk', 'jog', 'run', 'sprint']; const T = {}; for (const c of CLASSES) T[c] = { time: 0, dist: 0, steps: 0, holds: [], slide: 0, slideDist: 0, stances: 0 };
-let matches = 0; const CH = {};
+let matches = 0; const CH = {}; const HAVE = (LIB && LIB.rows)? new Set(LIB.rows.map(r => r[0])) : null, ASKED = {}, LACKS = {};   // with a style's index: every picture the game asks for, and any the library does not hold
 const st = E.newGame({ seed: 4242, userClub: 3 });
 outer: for (let w = 0; w < 6; w++){ const res = E.advanceWeek(st);
   for (let i = 0; i < res.length; i += 7){ if (matches >= MATCHES) break outer;
@@ -48,6 +48,7 @@ outer: for (let w = 0; w < 6; w++){ const res = E.advanceWeek(st);
           const moved = Math.hypot((pl.x - a.lx)*105, (pl.y - a.ly)*68); const cut = moved >= 12;
           if (!cut){ a.dist += moved; if (GAIT) GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;
           const pf = ACT.poseFor(pl, a, t); const loco = !!LOCO[pf.pose]; const mv = pl.movement;
+          if (HAVE){ const key = (pl.role === 'GK'? 'gk|' : '') + pf.pose + '|' + (pf.frame % countOf(pf.pose)) + '|0'; ASKED[key] = (ASKED[key] || 0) + 1; if (!HAVE.has(key)) LACKS[key] = (LACKS[key] || 0) + 1; }
           // a change of movement: the feet's jump from the last picture of one to the first of the next
           { const now = sigOf(pf.pose, pf.frame % countOf(pf.pose)); const was = a.last; const cls = p => (LOCO[p] || p === 'idle')? p : 'a ball action'; const base = p => p.replace(/_b$/, '');
             if (now && was && !cut && f > 0 && (was.pose !== pf.pose || (was.frame !== pf.frame && !LOCO[pf.pose]))){
@@ -86,4 +87,6 @@ for (const c of CLASSES){ const x = T[c]; if (!x.time) continue;
   console.log(`${c.padEnd(8)}   ${(row.share*100).toFixed(0).padStart(3)}%   ${row.speed.toFixed(2)}    ${row.stepsPerSecond.toFixed(2)}      ${row.holdMean.toFixed(2)} m   ${row.hold95.toFixed(2)} m       ${row.slidePerStep.toFixed(2)} m       ${row.slidePerMetre.toFixed(2)} m`); }
 console.log('changes of movement              count   feet jump   leading foot changes sides');
 for (const k of Object.keys(CH).sort()){ const x = CH[k]; out.changes[k] = { count: x.n, jump: x.jump/x.n, swaps: x.swaps/x.n }; console.log(`${k.padEnd(42)}   ${String(x.n).padStart(6)}    ${(x.jump/x.n).toFixed(2)} m      ${(100*x.swaps/x.n).toFixed(0)}%`); }
+if (HAVE){ const asked = Object.keys(ASKED).length, n = Object.values(ASKED).reduce((x, y) => x + y, 0), lacks = Object.keys(LACKS); out.asked = { kinds: asked, times: n, lacking: LACKS };
+  console.log(`pictures the game asked this style for: ${n} times, ${asked} different (pose, frame, outfield or goalkeeper); not in its library: ${lacks.length}` + (lacks.length? ' (' + lacks.slice(0, 12).join(', ') + ')' : '')); }
 if (JSONOUT) fs.writeFileSync(JSONOUT, JSON.stringify(out, null, 1));

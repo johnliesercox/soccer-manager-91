@@ -157,10 +157,14 @@
     // (a man in an action, a pass or a save or a celebration, always has his picture made now: only walking, running and
     // standing pictures wait a frame under the allowance, so the picture showing as the ball is played is never late)
     const acting = kind!=='ref' && !!pl.action && pl.action!=='none';
-    let sprite = MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, pose, frame, spr, acting);
+    // (and no man waits twice running: one who was shown his last picture again in the frame before has this one made now)
+    let sprite = MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, pose, frame, spr, acting || a.stale > 0);
     // over this frame's allowance of new pictures (a style with its own library; iso-assets.js): the picture he was last shown
     // in at this size, once more, and failing that the picture is made after all. A man is never left without one.
-    if (!sprite && MD.isoAssets && MD.isoAssets.refused && MD.isoAssets.refused()) sprite = (a.shown && a.shownSpr===spr)? a.shown : MD.isoAssets.get(k, variant, a.dir, pose, frame, spr, true);
+    if (!sprite && MD.isoAssets && MD.isoAssets.refused && MD.isoAssets.refused()){
+      if (a.shown && a.shownSpr===spr){ sprite = a.shown; a.stale = (a.stale||0) + 1; if (MD.isoAssets.heldOver) MD.isoAssets.heldOver(a.stale); }
+      else sprite = MD.isoAssets.get(k, variant, a.dir, pose, frame, spr, true);
+    } else a.stale = 0;
     if (!sprite && MD.isoMoves){ const fb = MD.isoMoves.fallback(pose, frame); if (fb) sprite = (MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, fb.pose, fb.frame, spr)) || SP.get(k, variant, a.dir, fb.pose, fb.frame, spr); }   // a style's own movement asked for before its sheet is read
     if (!sprite) sprite = SP.get(k, variant, a.dir, pose, frame, spr);
     a.shown = sprite; a.shownSpr = spr;

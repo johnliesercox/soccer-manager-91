@@ -1335,3 +1335,196 @@ All 41 suites pass from a clean copy of the branch installed with `npm ci`; `tes
 ### Stopped here for John's review
 
 Checkpoint 3 (goalkeepers' saves, with the glove review John asked for; the referee and his cards; celebrations; the disciplinary pictures; the rest) has not been started. Nothing is merged, deployed or tagged.
+
+## John approves checkpoint 2 and asks for checkpoint 3 and the final report, in his words (4 December 2026, 12:24)
+
+> Thanks for completing Checkpoint 2.
+>
+> I'm happy with the heel correction and the progress we've made with the Blender D2 animation library.
+>
+> **I formally approve Checkpoint 2 as complete.**
+>
+> ### 1. Football boot heel: Approved
+>
+> I'm happy with the correction as implemented.
+>
+> I'm comfortable accepting the remaining instances where the boots aren't visible at the smallest rendering size, given that we're dealing with one or two pixels.
+>
+> There is no need to make any further changes to the locked D2 model for this.
+>
+> ### 2. Intermediate animation frames: Approved
+>
+> I'm happy to retain the additional half-way frames.
+>
+> The measured improvements in animation smoothness are significant, and I think this is a worthwhile enhancement over the original painted library.
+>
+> Please continue using this approach for other animations where it provides a genuine improvement without compromising contact accuracy or performance.
+>
+> ### 3. Movement transitions
+>
+> I'm pleased with the improved transitions from football actions back into movement, particularly the elimination of the wrong foot leading.
+>
+> I'm comfortable leaving the slightly less smooth transitions into actions for now.
+>
+> Please retain these in the Stage C1 backlog alongside:
+>
+> - Stopping from a walk.
+> - Slowing from a run.
+> - Sprint frequency.
+> - Acceleration and changes of direction.
+>
+> I'd prefer to address these together when we're focusing on more sophisticated football movement and dribbling.
+>
+> ### 4. Performance and memory
+>
+> I'm happy with the current performance measurements and the estimated final library size.
+>
+> Please continue monitoring memory consumption as the library grows.
+>
+> I'd also like to ensure that the new limit on generating pictures per frame doesn't introduce visible animation delays or frozen poses during normal movement.
+>
+> I'm pleased that the ball-contact pictures are exempt from this limit.
+>
+> ### 5. Checkpoint 3: Approved to begin
+>
+> Please proceed with **Checkpoint 3: Goalkeepers, Referees, Celebrations and Remaining Animations.**
+>
+> Please include:
+>
+> - Goalkeeper catches, saves, dives and parries.
+> - Goalkeeper recovery and getting-up animations.
+> - Referee whistles, pointing and other existing signals.
+> - Yellow and red-card animations.
+> - Player appeals and disciplinary reactions.
+> - Existing goalscoring celebrations.
+> - All remaining poses and animations from the painted library.
+>
+> As previously agreed, please review the size and appearance of goalkeeper gloves. I'd like them to be clearly identifiable and naturally proportioned, particularly during catches, dives and parries.
+>
+> If any adjustment to the locked model is required, please show me the proposed change before committing to it.
+>
+> Please retain the improved animation approach, using intermediate frames where appropriate, while preserving accurate hand, foot, head and ball-contact positions.
+>
+> ### 6. Complete Blender library
+>
+> By the end of Checkpoint 3, I'd like the entire Blender D2 player library to be complete, without any remaining dependency on painted player animations when the Blender style is selected.
+>
+> Please verify this explicitly.
+>
+> The existing painted style should remain available for comparison during the final review.
+>
+> I'd particularly like to see how the complete Blender library looks during an entire match, without players changing appearance between different actions.
+>
+> ### 7. Testing and regression
+>
+> Please retain all our existing safeguards, including:
+>
+> - Official match results and player statistics.
+> - Ball-contact accuracy.
+> - Complete anatomy and consistent hairstyles.
+> - Correct kit patterns and colours.
+> - Animation transitions.
+> - Mobile performance and memory consumption.
+> - Offline functionality.
+> - Save compatibility and hot-seat multiplayer.
+>
+> Please preserve the original painted artwork and reference measurements, with separate references for the completed Blender library.
+>
+> ### 8. Next checkpoint
+>
+> Please provide a playable offline preview of the completed Blender library and the relevant regression results.
+>
+> I'd also like the final Stage R report to be prepared, summarising the research, our reasons for selecting Blender D2, the completed artwork library, the production workflow, remaining limitations, performance, licensing and expenditure.
+>
+> Please stop at the Checkpoint 3 review before formally closing Stage R.
+>
+> No Stage B implementation until I've approved the complete Blender library and Stage R closeout.
+>
+> As always, everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> I'm very pleased with the progress. We're now close to having a complete, consistent and reusable player animation library, which should put us in a much stronger position for the remaining matchday development.
+
+## Checkpoint 3 of the Blender library: goalkeepers, the referee, celebrations and the rest. The library is complete (4 December 2026)
+
+### What checkpoint 3 adds
+
+Everything else the painted library shows, for the three hairstyles, an outfield player and a goalkeeper, eight headings, three sizes:
+
+| | Key pictures (the game's own) | Half-way pictures |
+|---|---|---|
+| Goalkeeper: the ready stance | 1 | |
+| Goalkeeper: the dive (the save) | 3 | 2 |
+| Goalkeeper: the parry | 2 | 1 |
+| Goalkeeper: the catch (high, at the chest, low) | 2 | 1 |
+| Goalkeeper's recovery and getting up | the getting-up pictures of checkpoint 2, which a goalkeeper has in his own rows | |
+| Referee: the whistle, pointing, the card (yellow and red: one picture, the game colours the card) | 3 | |
+| The booked player; dismay, on his knees, appealing | 4 | |
+| Celebrations: arms up, the run with arms up, the knee slide, the hug | 2, 4, 2, 2 | 1 (the knee slide) |
+
+The half-way pictures are used where the game moves through an action's pictures in order (the dive, the parry, the catch, the knee slide), as John asked on 4 December ("where it provides a genuine improvement without compromising contact accuracy or performance"). They are not used for the celebration gestures, which alternate between two pictures on purpose, nor for single pictures.
+
+**The library is now complete: 552 rows of eight, 4,416 pictures a size, 13,248 in all, 2,798,436 bytes.**
+
+### No dependency on the painted players, verified three ways (John: "Please verify this explicitly")
+
+1. *By count, in the suite.* `test-blender-library.js` lists every pose the game can show (the 28 of the painted library, with the game's four-frame walk and six-frame run replaced by the library's own walk, run and sprint start) and finds every frame of each in the library, for each hairstyle, outfield and goalkeeper.
+2. *By play, in the engine.* `node tools/foot-slip.js --style D` over eight matches: the game asked the Blender style for a player's picture 960,960 times, 97 different pictures by pose, frame and outfield or goalkeeper. Not in the library: none.
+3. *By play, in the browser.* On the phone stand-in, with the Blender style drawing, 5,858 of the 5,858 player pictures made in the minute came from the library (at checkpoint 2 it was 5,500 of 5,646; the rest were painted). The referee is drawn from the outfield rows in his own colours.
+
+So with the Blender style selected no player, goalkeeper or referee is drawn from a painted picture at any point, and a player does not change appearance between one action and the next. The painted style is still in the preview, on its own button, for comparison. (The stadium, the crowd and the boards are the same in both styles and are not part of this library.)
+
+### The goalkeeper's gloves: reviewed, and a change proposed but not made
+
+As the model stands (locked), a goalkeeper's glove is his hand and nothing more: a ball a little larger than an outfield player's hand, in the glove colour. In the catch, the dive and the parry the gloves are there and in the right place (the hands are where the game's own skeleton puts them, so the ball meets them as before), but they are small: 16 to 22 pixels at the largest size, 3 to 6 at the smallest. They read as white dots at the ends of bare forearms.
+
+A proposal was rendered from a scratch copy of the figure, outside the repository, so the locked model is untouched: a slightly larger glove (a hand of 0.086 m against 0.078 m) with a cuff over the wrist. It roughly doubles the glove in every picture (the ready stance from 16 to about 36 pixels at the largest size and from 3 to about 8 at the smallest) and leaves everything else, the hands' positions included, as it is. `sm91-blender-goalkeeper-gloves-proposal.png` shows both. **It is for John to decide.** If he approves, only the goalkeeper rows need rendering again (about 45 minutes), and the lock is taken again with his approval recorded.
+
+### The limit of four new pictures a frame: does it delay or freeze a pose? (John's question)
+
+Measured in the game (the phone stand-in reports it now): under the limit a walking, running or standing man was shown his previous picture for one more frame about 1,030 times in the first minute of a match, which is about one in every eighty pictures drawn, and never for two frames running. That is by construction as well as by count: a man who waited in one frame has his picture made in the next whatever the allowance (added at this checkpoint), and a man in any action, a pass or a save or a celebration, never waits. So the longest a pose can lag is one frame, a thirtieth of a second, and only early in a match while pictures are still being made for the first time.
+
+### The audit (the Blender style's own baseline, recorded again for the complete library)
+
+All 13,248 pictures. No wrong face, no hairstyle changing shape, no kit part missing or out of proportion on an upright player, nothing sinking, nothing cut.
+
+* *Found and cured:* the referee's card was cut at its top in two headings (the room allowed above a raised hand did not include the card). The room was added and the card rendered again. That edit changed the script's fingerprint, so the lock was taken again (`2500c5a44a16`); the check before it confirmed every reference picture is pixel for pixel what it was, so the figure itself has not changed. The lock's history lists all three locks and why.
+* *Remaining, in the baseline:* boots at the smallest size in 138 of 4,416 pictures facing away (John accepted this on 4 December); a goalkeeper's gloves hidden in 60 pictures where his hands are in front of his body; 5 striped or hooped shirts covered to under a fifth or over three quarters by hair or an arm; one picture of the booking referee at the middle size whose head measures large because his raised arm stands beside it.
+* A man on the ground (the slide, getting up, the dive, the parry, the knee slide, on his knees) is held to being whole and in one piece only, and a man with his hands at his head (the high catch, dismay) is not held to the face, hair and head checks: the audit says so in its own notes.
+
+### Separate references for the Blender library
+
+The painted library's references are untouched (`tools/reference/player-pictures-*.json`, `hair-shape-known*.json`). The Blender library has its own: `tools/reference/blender-library-sheets.json` (a fingerprint of each finished sheet; the suite fails if a sheet differs), `tools/reference/blender-library-audit.json` (the audit's baseline), and the lock.
+
+### Contact accuracy
+
+Every key picture is rendered from the game's own skeleton (the suite compares all 2,784 coordinates) and is shown at the game's own moment: over 17,017 phases of seventeen actions, the goalkeeper's dive, both parries and both catches among them, the Blender style shows the same key picture as the painted style. The ball-contact audit (20 matches) is as before: 16,566 of 16,569 kicks, 28 of 28 headers, 5 of 5 volleys, 60 of 60 catches, 33 of 38 parries and 33 of 33 blocks.
+
+### Performance and memory
+
+The two styles were run alternately, three times each (the machine is not steady from run to run).
+
+| Phone stand-in, one minute from kick-off | Painted | Blender D2, complete |
+|---|---|---|
+| Frames a second | 57.0 to 57.9 | 55.5 to 58.0 |
+| Frames slower than 30 a second (gate 1%) | 0.3 to 0.5% | 0.2 to 0.6% |
+| Longest frame | 150 to 250 ms | 100 to 117 ms |
+| Player pictures kept ready at the end | 2,400, 16.4 MB | 5,600, 21.2 MB |
+
+| Memory at a phone's two sizes | Checkpoint 1 | Checkpoint 2 | Checkpoint 3 (complete) |
+|---|---|---|---|
+| Library sheets in the file | 0.77 MB | 1.94 MB | 2.80 MB |
+| Library sheets held for drawing | 2.7 MB | 7.6 MB | 12.4 MB |
+| Picture store | limit 5,600 | 21.7 MB | 21.2 MB (the limit has not been raised) |
+| Review preview against the game | 8.97 against 7.91 MB | 10.56 against 7.92 MB | 11.72 against 7.92 MB |
+
+The sheets held for drawing came out at 12.4 MB against the 10 to 11 estimated at checkpoint 2 (the dives and parries are wide pictures). The file size is as estimated. A build that carried the Blender style alone would leave out the painted players' sheets (2.3 MB in the file, about 8 MB held), so the game would be about half a megabyte larger than it is today and hold about 4 MB more for its players' sheets; that build is a decision for after Stage R and is not made here.
+
+### Regression
+
+All 41 suites pass from a clean copy of the branch installed with `npm ci`; `test-blender-library.js` now has 27 checks. The release build carries the painted style alone, and all 61,248 of its pictures are pixel for pixel the reference. The engine is byte for byte the Milestone 3 engine, so official results, statistics, saves and hot-seat play are as they were; nothing clears storage; the game is the single offline file it was. The label is `1.8.0-matchday2g`. No Floyo time was used at any checkpoint.
+
+### Stopped here for John's review
+
+The final report John asked for is prepared: `MATCHDAY-STAGE-R-FINAL-REPORT.md`. Stage R is not closed. Stage B has not been started. Nothing is merged, deployed or tagged.

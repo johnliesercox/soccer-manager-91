@@ -196,7 +196,7 @@
 
   // ---- frames ----
   // a recoloured frame for a kit and variant; null when the sheet or frame is missing (caller falls back)
-  let allowance = Infinity, refusedLast = false;
+  let allowance = Infinity, refusedLast = false, heldOverCount = 0, heldOverLongest = 0;
   function get(kit, variant, dir, pose, frame, spr, must){
     refusedLast = false;
     const set = sheets[style] && sheets[style][spr]; if (!set) return null;
@@ -330,8 +330,10 @@
     setCanvasFactory(f){ createCanvas = f; cache.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, libBuilt(){ return libCount; },
     // the view's allowance of new pictures for the frame it is about to draw (Infinity: no limit), and whether the last picture asked for was refused under it
     allow(n){ allowance = n; }, refused(){ return refusedLast; },
+    // a man was shown his last picture once more under the allowance (n: how many frames running, never more than one)
+    heldOver(n){ heldOverCount++; if (n > heldOverLongest) heldOverLongest = n; },
     // how many player pictures are being kept ready and what they hold in memory (four bytes a pixel): watched as the library grows
-    held(){ let px = 0; for (const cv of cache.values()) px += cv.width*cv.height; return { pictures: cache.size, bytes: px*4 }; },
+    held(){ let px = 0; for (const cv of cache.values()) px += cv.width*cv.height; return { pictures: cache.size, bytes: px*4, heldOver: heldOverCount, heldOverLongest }; },
     // the index of the drawn style's own library of player pictures (its poses, frame counts and movement), or null
     library(st){ const by = sheets[st||style]; if (!by) return null; for (const k in by) if (by[k].lib) return by[k].lib.meta; return null; },
     prime, planeState, clear(){ cache.clear(); texCache.clear(); }, styleReady, isReady, expects };

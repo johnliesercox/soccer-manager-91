@@ -1,6 +1,6 @@
 {
  "model": "d2",
- "id": "38634bd836ac",
+ "id": "2500c5a44a16",
  "settings": {
   "approved": "John, 4 December 2026, on the heel: 'I'm happy to authorise the necessary modification to the locked D2 model and the re-rendering of Checkpoint 1. Once corrected, please update the model lock and its documentation so that all subsequent animations use the revised figure. No other changes to the player model are required.' John, 3 December 2026: 'I'm happy to approve D2 as our definitive player model for the new Blender animation library. Please lock in the proportions, materials, lighting, hairstyles and clothing so that all subsequent animations maintain a consistent appearance.'",
   "figure": "blender_figure.py --model d2 (build_figure_d with slim=True): the game's own skeleton (tools/visual-rnd/stage-r/joints-r.json), head radius 0.19 m, yoke, shoulders, sleeves and cuffs 0.84 of option D's, chest 0.93, sleeve to 0.42 of the upper arm; three hairstyles (hair_d); a goalkeeper is the same figure with gloves; boots with a toe and, from 4 December 2026 (John: 'please add a heel to the football boots so that they are visible when viewing players from behind'), a heel cup behind the foot joint",
@@ -16,7 +16,7 @@
   "scipy": "1.18.1"
  },
  "files": {
-  "tools/visual-rnd/blender_figure.py": "e3ce2223fbfa37618707e3d443bcb860d5de3fb7e4c3cff356a4f456e362b327",
+  "tools/visual-rnd/blender_figure.py": "28834084431f7ae295ce3c3a86b50ec72e7e130e4bb13de8ad07e0829e1fdcea",
   "tools/visual-rnd/stage-r/blender_sheet_r.py": "e401c52eb5facffc703649de8d546c8d357d356bf23e0eac0dbb296acaee53d6",
   "tools/iso_paint.py": "3e86060943299b10a00c94c8e991307578695693ca8c7fcbf9dcc94f3c05ccea",
   "tools/blender-library/render.sh": "d51542833f70b4767b598c9784b861947d7c6138105f8efbe4c4ef1c47ec28d1"
@@ -36,6 +36,10 @@
   {
    "id": "38634bd836ac",
    "why": "4 December 2026: a heel cup added to the boot so that boots show from behind, approved by John the same day as a change to the locked model; no other change"
+  },
+  {
+   "id": "2500c5a44a16",
+   "why": "4 December 2026, checkpoint 3: room in a render cell for the referee's card above his hand (its top was cut in two headings). The figure and every reference picture are unchanged: only the fingerprint of the script moved"
   }
  ]
 }

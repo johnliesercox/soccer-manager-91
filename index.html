@@ -6691,7 +6691,7 @@ if (typeof module!=='undefined') module.exports = Engine;
   // was. A style may hold one more between each two (name_b, frame i, between frames i and i + 1 of name): every joint
   // midway, except that a leg does not shrink as it swings: its foot is put half way round the arc about the hip and the
   // knee is found from the thigh's and the shin's own lengths. (The same function as tools/visual-rnd/stage-r/poses-r.js.)
-  const BETWEEN = { kick: 3, shoot: 3, volley: 2, header: 2, receive: 1, slide: 1, getup: 1 };
+  const BETWEEN = { kick: 3, shoot: 3, volley: 2, header: 2, receive: 1, slide: 1, getup: 1, dive: 2, parry: 1, catch: 1, kneeslide: 1 };   // the last four from checkpoint 3: a goalkeeper's dive, parry and catch, and the knee slide
   const midway = (p, q) => {
     const j = {}; for (const k of Object.keys(p)) j[k] = Array.isArray(p[k])? p[k].map((x, i) => (x + q[k][i])/2) : p[k];
     for (const s of ['L', 'R']){
@@ -6977,7 +6977,7 @@ if (typeof module!=='undefined') module.exports = Engine;
 
   // ---- frames ----
   // a recoloured frame for a kit and variant; null when the sheet or frame is missing (caller falls back)
-  let allowance = Infinity, refusedLast = false;
+  let allowance = Infinity, refusedLast = false, heldOverCount = 0, heldOverLongest = 0;
   function get(kit, variant, dir, pose, frame, spr, must){
     refusedLast = false;
     const set = sheets[style] && sheets[style][spr]; if (!set) return null;
@@ -7111,8 +7111,10 @@ if (typeof module!=='undefined') module.exports = Engine;
     setCanvasFactory(f){ createCanvas = f; cache.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, libBuilt(){ return libCount; },
     // the view's allowance of new pictures for the frame it is about to draw (Infinity: no limit), and whether the last picture asked for was refused under it
     allow(n){ allowance = n; }, refused(){ return refusedLast; },
+    // a man was shown his last picture once more under the allowance (n: how many frames running, never more than one)
+    heldOver(n){ heldOverCount++; if (n > heldOverLongest) heldOverLongest = n; },
     // how many player pictures are being kept ready and what they hold in memory (four bytes a pixel): watched as the library grows
-    held(){ let px = 0; for (const cv of cache.values()) px += cv.width*cv.height; return { pictures: cache.size, bytes: px*4 }; },
+    held(){ let px = 0; for (const cv of cache.values()) px += cv.width*cv.height; return { pictures: cache.size, bytes: px*4, heldOver: heldOverCount, heldOverLongest }; },
     // the index of the drawn style's own library of player pictures (its poses, frame counts and movement), or null
     library(st){ const by = sheets[st||style]; if (!by) return null; for (const k in by) if (by[k].lib) return by[k].lib.meta; return null; },
     prime, planeState, clear(){ cache.clear(); texCache.clear(); }, styleReady, isReady, expects };
@@ -8123,10 +8125,14 @@ if (typeof module!=='undefined') module.exports = Engine;
     // (a man in an action, a pass or a save or a celebration, always has his picture made now: only walking, running and
     // standing pictures wait a frame under the allowance, so the picture showing as the ball is played is never late)
     const acting = kind!=='ref' && !!pl.action && pl.action!=='none';
-    let sprite = MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, pose, frame, spr, acting);
+    // (and no man waits twice running: one who was shown his last picture again in the frame before has this one made now)
+    let sprite = MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, pose, frame, spr, acting || a.stale > 0);
     // over this frame's allowance of new pictures (a style with its own library; iso-assets.js): the picture he was last shown
     // in at this size, once more, and failing that the picture is made after all. A man is never left without one.
-    if (!sprite && MD.isoAssets && MD.isoAssets.refused && MD.isoAssets.refused()) sprite = (a.shown && a.shownSpr===spr)? a.shown : MD.isoAssets.get(k, variant, a.dir, pose, frame, spr, true);
+    if (!sprite && MD.isoAssets && MD.isoAssets.refused && MD.isoAssets.refused()){
+      if (a.shown && a.shownSpr===spr){ sprite = a.shown; a.stale = (a.stale||0) + 1; if (MD.isoAssets.heldOver) MD.isoAssets.heldOver(a.stale); }
+      else sprite = MD.isoAssets.get(k, variant, a.dir, pose, frame, spr, true);
+    } else a.stale = 0;
     if (!sprite && MD.isoMoves){ const fb = MD.isoMoves.fallback(pose, frame); if (fb) sprite = (MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, fb.pose, fb.frame, spr)) || SP.get(k, variant, a.dir, fb.pose, fb.frame, spr); }   // a style's own movement asked for before its sheet is read
     if (!sprite) sprite = SP.get(k, variant, a.dir, pose, frame, spr);
     a.shown = sprite; a.shownSpr = spr;
@@ -9098,7 +9104,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday2f';   // a development build: milestone 4 (the matchday experience), after checkpoint 2 of the Blender player library (style D): a style with its own library may hold half-way pictures of the ball actions. This build carries the painted library alone and draws as 2d did. Before it 2e: able to draw a style's own library beside the painted one. Before it 2d: Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-matchday2g';   // a development build: milestone 4 (the matchday experience), after checkpoint 3 of the Blender player library (style D), which is now complete. This build carries the painted library alone and draws as 2d did. Before it 2f: a style with its own library may hold half-way pictures of the ball actions. Before it 2e: able to draw a style's own library beside the painted one. Before it 2d: Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',

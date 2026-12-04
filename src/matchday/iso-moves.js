@@ -66,7 +66,7 @@
   // was. A style may hold one more between each two (name_b, frame i, between frames i and i + 1 of name): every joint
   // midway, except that a leg does not shrink as it swings: its foot is put half way round the arc about the hip and the
   // knee is found from the thigh's and the shin's own lengths. (The same function as tools/visual-rnd/stage-r/poses-r.js.)
-  const BETWEEN = { kick: 3, shoot: 3, volley: 2, header: 2, receive: 1, slide: 1, getup: 1 };
+  const BETWEEN = { kick: 3, shoot: 3, volley: 2, header: 2, receive: 1, slide: 1, getup: 1, dive: 2, parry: 1, catch: 1, kneeslide: 1 };   // the last four from checkpoint 3: a goalkeeper's dive, parry and catch, and the knee slide
   const midway = (p, q) => {
     const j = {}; for (const k of Object.keys(p)) j[k] = Array.isArray(p[k])? p[k].map((x, i) => (x + q[k][i])/2) : p[k];
     for (const s of ['L', 'R']){

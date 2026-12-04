@@ -1,0 +1,39 @@
+{
+ "lock": "2500c5a44a16",
+ "sizes": {
+  "24": {
+   "rows": 552,
+   "pictures": 4416,
+   "sheet": [
+    768,
+    23178
+   ],
+   "pngBytes": 1740627,
+   "figurePixels": 3414842,
+   "sha256": "eeba20694762e3fe10bd5ebd558e5a197e6466141f995f1b412ede026a2d24a0"
+  },
+  "16": {
+   "rows": 552,
+   "pictures": 4416,
+   "sheet": [
+    512,
+    15498
+   ],
+   "pngBytes": 702731,
+   "figurePixels": 1674619,
+   "sha256": "8ee441f4cc8cc99a086718391120c86ff08f3b160842b1a37a80c261a727c8b7"
+  },
+  "12": {
+   "rows": 552,
+   "pictures": 4416,
+   "sheet": [
+    384,
+    11609
+   ],
+   "pngBytes": 355078,
+   "figurePixels": 1015715,
+   "sha256": "34dfff62b40862bb3c8a3530ceb9438ba1284f1c59ef186c35372b471e3c3db7"
+  }
+ },
+ "what": "The Blender player library's own reference: the finished sheets (tools/blender-library/build_sheets.py --reference). Separate from the painted library's references. test-blender-library.js fails if a sheet differs."
+}

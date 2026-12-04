@@ -24,7 +24,7 @@ John's words: "Please lock in the proportions, materials, lighting, hairstyles a
 | Sizes | 24, 16 and 12 pixels a metre, each converted from the same render. |
 | Headings | Eight, by turning the figure, so every heading is the same man. |
 
-The lock is `tools/blender-library/model-d2.lock.json`. It was first taken on 3 December 2026 and taken again on 4 December for the heel, with John's approval; `history` inside it lists both. It holds a fingerprint of each script in the table and a fingerprint of the finished pixels of five reference rows (standing in each hairstyle, a goalkeeper standing, the first frame of the run). `test-blender-library.js`, part of the regression suite, fails if a locked script changes. A script may need a small edit for a later animation (a prop, an option). The rule is: render the reference rows again, run `python3 tools/blender-library/lock.py --check --refs <the renders>`, and only if the pictures are pixel for pixel the same may the lock be written again. If they differ, the model has changed, and that needs John's approval.
+The lock is `tools/blender-library/model-d2.lock.json`. It was first taken on 3 December 2026 and taken again on 4 December for the heel, with John's approval; `history` inside it lists every lock and why (a third was taken at checkpoint 3 when a render cell was given room for the referee's card: the figure and every reference picture unchanged). It holds a fingerprint of each script in the table and a fingerprint of the finished pixels of five reference rows (standing in each hairstyle, a goalkeeper standing, the first frame of the run). `test-blender-library.js`, part of the regression suite, fails if a locked script changes. A script may need a small edit for a later animation (a prop, an option). The rule is: render the reference rows again, run `python3 tools/blender-library/lock.py --check --refs <the renders>`, and only if the pictures are pixel for pixel the same may the lock be written again. If they differ, the model has changed, and that needs John's approval.
 
 ## Software, exactly
 
@@ -66,7 +66,11 @@ John approved recreating the library in three checkpoints, each stopping for his
 | Checkpoint | Holds | State |
 |---|---|---|
 | 1. Standing and movement | Standing, walking, the 12-frame run, the 6-frame sprint start, and the changes between them | Approved by John on 4 December 2026, subject to the heel; rendered again with it the same day |
-| 2. Football actions | Passing, shooting, receiving, tackling, heading, volleys and other ball actions: the game's own key pictures, and one picture half way between each two | Built 4 December 2026; awaiting John's review |
-| 3. Remaining player artwork | Goalkeepers' actions, the referee's signals and cards, celebrations, disciplinary pictures, the rest | Not started |
+| 2. Football actions | Passing, shooting, receiving, tackling, heading, volleys and other ball actions: the game's own key pictures, and one picture half way between each two | Approved by John on 4 December 2026 |
+| 3. Remaining player artwork | Goalkeepers' actions, the referee's signals and cards, celebrations, disciplinary pictures, the rest. The library is complete: the Blender style takes no player picture from the painted library | Built 4 December 2026; awaiting John's review |
 
-After all three are approved, Stage R is closed with a final report, and only then may Stage B begin.
+After all three are approved, Stage R is closed with a final report, and only then may Stage B begin. The final report is prepared: `MATCHDAY-STAGE-R-FINAL-REPORT.md`.
+
+## The library's own references
+
+Separate from the painted library's, which are untouched: `tools/reference/blender-library-sheets.json` (a fingerprint of each finished sheet, written by `build_sheets.py --reference`; the suite fails if a sheet differs), `tools/reference/blender-library-audit.json` (the audit's baseline) and the lock.

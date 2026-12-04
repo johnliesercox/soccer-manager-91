@@ -74,10 +74,11 @@ These are about how the players move, in the Blender player library (style D). T
 | A man going into a ball action from a walk or a run | He takes the action's first picture wherever his stride is: 0.28 m from a walk and 0.40 m from a run in the Blender style, 0.24 m and 0.43 m painted (checkpoint 2). The action's own pictures are the game's and its ball contact is exact, so the way in cannot be chosen without touching when the ball is played | Recorded at checkpoint 2 for the same stage |
 | Sprint starts are rare | About one a minute of play: players in these matches jog at about 3.4 m/s for two thirds of their moving time and are seldom faster | 3 December: revisit in Stage C1, no change to movement now. 4 December: "The frequency of sprinting and acceleration can remain as it is until Stage C1" |
 | Sprinting slides more than jogging | 0.78 m a metre against 0.32 m jogging: the run's stride is cut for a jog, and a sprint covers more ground in each | For Stage C1 with the above |
+| Acceleration and changes of direction | Not measured yet | 4 December, 12:24: to be retained in the Stage C1 backlog with the above. "I'd prefer to address these together when we're focusing on more sophisticated football movement and dribbling" |
 
 ## 3c. For checkpoint 3 of the Blender library (John, 4 December 2026)
 
-"Please review the size and appearance of goalkeeper gloves during Checkpoint 3, particularly when we introduce the goalkeeper's catching, parrying and diving animations." At checkpoints 1 and 2 the gloves are the goalkeeper's hands and nothing more (6 to 16 pixels at the largest size).
+"Please review the size and appearance of goalkeeper gloves during Checkpoint 3, particularly when we introduce the goalkeeper's catching, parrying and diving animations." At checkpoints 1 and 2 the gloves are the goalkeeper's hands and nothing more (6 to 16 pixels at the largest size). **Reviewed at checkpoint 3 (4 December 2026):** in the catch, the dive and the parry the gloves are in the right place but small (16 to 22 pixels at the largest size, 3 to 6 at the smallest). A larger glove with a cuff over the wrist was rendered from a scratch copy, outside the repository, and shown to John beside the present one (`sm91-blender-goalkeeper-gloves-proposal.png`); it is a change to the locked model and awaits his decision. John, 4 December, 12:24: "If any adjustment to the locked model is required, please show me the proposed change before committing to it."
 
 ## 4. How a maintenance milestone would start
 

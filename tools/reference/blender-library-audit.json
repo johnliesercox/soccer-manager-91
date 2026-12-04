@@ -1,33 +1,34 @@
 {
 "what": "The Blender player library, audit baseline (tools/blender-library/audit.py). Separate from the painted library's audits.",
-"pictures": 8928,
+"pictures": 13248,
 "counts": {
-"patterns": 4,
-"whole": 133
+"patterns": 5,
+"whole": 208,
+"head": 1
 },
 "measures": {
 "24": {
 "headAreaAgainstStanding": [
-0.906,
-1.13
+0.872,
+1.231
 ],
-"pictures": 2976
+"pictures": 4416
 },
 "16": {
 "headAreaAgainstStanding": [
 0.821,
-1.256
+1.302
 ],
-"pictures": 2976
+"pictures": 4416
 },
 "12": {
 "headAreaAgainstStanding": [
 0.784,
-1.24
+1.241
 ],
-"pictures": 2976
+"pictures": 4416
 },
-"rendersChecked": 2976
+"rendersChecked": 4416
 },
 "findings": [
 {
@@ -36,6 +37,188 @@
 "picture": "volley|2|2",
 "heading": "W",
 "said": "stripes cover 76% of the shirt"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|catch|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|catch|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|catch|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|catch_b|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|catch_b|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|catch_b|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|hug|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|hug|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|hug|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "patterns",
+"size": 24,
+"picture": "point|0|2",
+"heading": "E",
+"said": "stripes cover 24% of the shirt"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch|1|0",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch|1|0",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch|1|1",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch|1|1",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch|1|2",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch|1|2",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch_b|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch_b|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|catch_b|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|hug|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|hug|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|hug|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "card|0|0",
+"heading": "SE",
+"said": "head of 56 pixels against 43 standing"
 },
 {
 "check": "whole",
@@ -987,6 +1170,363 @@
 "size": 12,
 "picture": "gk|volley_b|1|2",
 "heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|catch|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|catch|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|catch|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|catch_b|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|catch_b|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|catch_b|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|1|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|2|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|3|0",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|1|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|2|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|3|1",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|0|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|1|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|2|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "runcheer|3|2",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|1|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|2|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|3|0",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|1|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|2|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|3|1",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|0|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|1|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|2|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|runcheer|3|2",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "hug|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "hug|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "hug|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|hug|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|hug|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|hug|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|hug|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|hug|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|hug|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|booked|0|0",
+"heading": "E",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|booked|0|0",
+"heading": "W",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|booked|0|1",
+"heading": "E",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|booked|0|1",
+"heading": "W",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|booked|0|2",
+"heading": "E",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|booked|0|2",
+"heading": "W",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "dismay|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "dismay|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "dismay|0|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|dismay|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|dismay|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|dismay|0|2",
+"heading": "N",
 "said": "no boots"
 }
 ]

@@ -70,7 +70,7 @@ const INIT = seed => {
   const t0 = L.length? L[0].t : 0, t1 = L.length? L[L.length - 1].t : 0; const inPlay = (res.tasks || []).filter(x => x.t >= t0 && x.t <= t1);
   console.log('  tasks of 50 ms or more during play: ' + inPlay.length + (inPlay.length? ' (longest ' + Math.max(...inPlay.map(x => x.d)) + ' ms)' : '') + (res.warm? '; before the clock started, ' + res.warm.pictures + ' pictures made over ' + res.warm.moments + ' moments of the opening in ' + res.warm.ms + ' ms' : ''));
   if (res.players && res.players.fromLibrary) console.log('  players drawn in style ' + res.players.style + ': ' + res.players.fromLibrary + ' of the ' + res.players.made + ' pictures made came from the style\'s own library');
-  if (res.players && res.players.held) console.log('  player pictures kept ready at the end: ' + res.players.held.pictures + ', ' + (res.players.held.bytes/1e6).toFixed(1) + ' MB');
+  if (res.players && res.players.held) console.log('  player pictures kept ready at the end: ' + res.players.held.pictures + ', ' + (res.players.held.bytes/1e6).toFixed(1) + ' MB' + (res.players.held.heldOver !== undefined? '; a man shown his last picture once more under the allowance: ' + res.players.held.heldOver + ' times, never more than ' + res.players.held.heldOverLongest + ' frame(s) running' : ''));
   const pass = done && !errors.length && over(34) <= 0.01*D.length; console.log(pass? 'ok   no more than 1% of frames slower than 30 a second' : 'FAIL more than 1% of frames slower than 30 a second (or the run did not finish)');
   process.exit(pass? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });

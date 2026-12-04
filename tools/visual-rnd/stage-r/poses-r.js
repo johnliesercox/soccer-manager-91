@@ -129,7 +129,7 @@ const NEW = {
 // was. Between two key pictures the Blender library has one more, half way: every joint midway between the two. It is
 // shown for the last instant of the earlier one (src/matchday/iso-moves.js). name_b, frame i, lies between frames i and
 // i + 1 of name.
-const BETWEEN = { kick: 3, shoot: 3, volley: 2, header: 2, receive: 1, slide: 1, getup: 1 };
+const BETWEEN = { kick: 3, shoot: 3, volley: 2, header: 2, receive: 1, slide: 1, getup: 1, dive: 2, parry: 1, catch: 1, kneeslide: 1 };   // the last four from checkpoint 3: a goalkeeper's dive, parry and catch, and the knee slide
 // (A leg does not shrink as it swings: its foot is put half way round the arc about the hip, by angle and by reach, and the
 // knee is found from the thigh's and the shin's own lengths, bending forward.)
 const midway = (p, q) => {
