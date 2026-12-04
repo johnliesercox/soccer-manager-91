@@ -353,7 +353,7 @@ Measured over 80 matches (the audit's usual 20 hold 38 parries; 80 hold 200):
 | 1.1 to 1.5 m | 71 | 0 | 0.23 m |
 | Above 1.5 m | 34 | 0 | 0.17 m |
 
-Every parry outside the limit is a low shot, and every low shot is outside it. It is not a fault of the measurement and not of the gloves or the Blender pictures: the painted library had the same picture and the same result. What is seen is a goalkeeper reaching at head height while the ball goes past at shin height. A shot between knee and waist height passes the limit but is still half a metre from the hand.
+Every parry outside the limit is a low shot, and every low shot is outside it. It is not a fault of the measurement and not of the gloves or the Blender pictures: the painted library had the same picture and the same result. What is seen is a goalkeeper reaching at shoulder height while the ball goes past at knee height or below. A shot between knee and waist height passes the limit but is still half a metre from the hand.
 
 Catches are not affected (245 of 245): a catch is only used for a ball at chest height or above.
 
