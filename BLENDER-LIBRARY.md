@@ -69,7 +69,7 @@ John approved recreating the library in three checkpoints, each stopping for his
 | 2. Football actions | Passing, shooting, receiving, tackling, heading, volleys and other ball actions: the game's own key pictures, and one picture half way between each two | Approved by John on 4 December 2026 |
 | 3. Remaining player artwork | Goalkeepers' actions, the referee's signals and cards, celebrations, disciplinary pictures, the rest. The library is complete: the Blender style takes no player picture from the painted library | Approved by John on 4 December 2026, with the larger gloves |
 
-**Stage R is closed (4 December 2026).** The final report is `MATCHDAY-STAGE-R-FINAL-REPORT.md`. The final checkpoint of the completed library is the closeout commit on `milestone-4-matchday`, named at the head of `PHASE-4-HANDOVER.md`: 13,248 pictures, 2.84 MB, lock `58a929fcc820`. Stage B's new animations are added from there, each set at its own checkpoint.
+**Stage R is closed (4 December 2026).** The final report is `MATCHDAY-STAGE-R-FINAL-REPORT.md`. The final checkpoint of the completed library is the closeout commit on `milestone-4-matchday`, **`42addc7`**: 13,248 pictures, 2.84 MB, lock `58a929fcc820`. Stage B's new animations are added from there, each set at its own checkpoint.
 
 ## The default build, verified
 

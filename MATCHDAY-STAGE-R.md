@@ -1745,6 +1745,6 @@ All 41 suites pass from a clean copy of the branch installed with `npm ci`, on t
 
 ### Closed
 
-Stage R is closed. The final checkpoint of the completed Blender library is the commit that carries this section, on `milestone-4-matchday`; its identifier is recorded in `PHASE-4-HANDOVER.md` and `BLENDER-LIBRARY.md` by the commit after it. Nothing is merged into main, deployed or tagged. Live 1.7.0, main (`cde3c8f`), the frozen 1.8.0 candidate (`6baa8d0`), Training (`37e642f`) and Milestone 3 (`747543d`) have not moved.
+Stage R is closed. The final checkpoint of the completed Blender library is the commit that carries this section, on `milestone-4-matchday`; it is `42addc7` (recorded here, in `PHASE-4-HANDOVER.md` and in `BLENDER-LIBRARY.md` by the commit after it). Nothing is merged into main, deployed or tagged. Live 1.7.0, main (`cde3c8f`), the frozen 1.8.0 candidate (`6baa8d0`), Training (`37e642f`) and Milestone 3 (`747543d`) have not moved.
 
 Stage B (penalties, free kicks and shoot-outs) is approved to begin. John: "Given the size of Stage B, I'm happy for you to propose smaller implementation checkpoints if that would make testing and visual review easier." A breakdown into four checkpoints is put to him with this closeout; no Stage B code is written until he has seen it.
