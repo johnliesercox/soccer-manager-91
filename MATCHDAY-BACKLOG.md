@@ -63,6 +63,22 @@ It was not in the Stage A2 list, so it was recorded and not cured at the checkpo
 
 **Also found and cured at the closeout (1 and 2 December 2026), each raised by John from the preview.** The join of corner A and the left-hand end did not meet: three stands were drawn a little squeezed, and every stand is now drawn at its true size. The crowd looked tucked under the advertising boards: the boards were drawn over the near terrace's front row, and now stand 1.2 m nearer the pitch, behind that row. `MATCHDAY-STAGE-A2.md`, sections 14.4 and 14.5.
 
+## 3b. Recorded for Milestone 4, Stage C1 (player movement, acceleration and changes of direction), by John's decisions of 3 and 4 December 2026
+
+These are about how the players move, in the Blender player library (style D). They are not defects to cure now: John has said each is for Stage C1.
+
+| What | Measured | John's decision |
+|---|---|---|
+| Stopping from a walk is a little less smooth than in the painted library | The feet jump 0.17 m in the one frame, against 0.09 m painted (`tools/foot-slip.js --style D`, checkpoint 1). The new walk has a longer step and a man stops wherever he is in it | 4 December: "I'm comfortable with the slightly less smooth transitions when slowing to a walk or stopping for now. Please record these for consideration during Stage C1" |
+| Slowing from a run to a walk, the same | 0.17 m against 0.11 m painted | The same |
+| A man going into a ball action from a walk or a run | He takes the action's first picture wherever his stride is: 0.28 m from a walk and 0.40 m from a run in the Blender style, 0.24 m and 0.43 m painted (checkpoint 2). The action's own pictures are the game's and its ball contact is exact, so the way in cannot be chosen without touching when the ball is played | Recorded at checkpoint 2 for the same stage |
+| Sprint starts are rare | About one a minute of play: players in these matches jog at about 3.4 m/s for two thirds of their moving time and are seldom faster | 3 December: revisit in Stage C1, no change to movement now. 4 December: "The frequency of sprinting and acceleration can remain as it is until Stage C1" |
+| Sprinting slides more than jogging | 0.78 m a metre against 0.32 m jogging: the run's stride is cut for a jog, and a sprint covers more ground in each | For Stage C1 with the above |
+
+## 3c. For checkpoint 3 of the Blender library (John, 4 December 2026)
+
+"Please review the size and appearance of goalkeeper gloves during Checkpoint 3, particularly when we introduce the goalkeeper's catching, parrying and diving animations." At checkpoints 1 and 2 the gloves are the goalkeeper's hands and nothing more (6 to 16 pixels at the largest size).
+
 ## 4. How a maintenance milestone would start
 
 Any cure for an item in section 1 changes matches played with the default plan, so it changes the baseline the tactics milestone was held to. Before work starts, agree which items, and expect to record new baselines for: the identity test against the 1.7.1 pictures (`test-style.js`, part 1), the 198 reference frames (`tools/reference/frames-1.7.1.json`), and the fingerprint of the approved 1.8.0 pictures (`tools/reference/scene-1.8.0.json`, checked by `test-shape.js`). That last file was recorded from the 1.8.0 release candidate on 26 November 2026: 36 matches, every event and every player's position once a second. It is how later work shows it has left the approved football alone, or shows exactly what it moved.

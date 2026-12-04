@@ -71,7 +71,7 @@
     // its own index, asked before the sheets above. A picture it does not hold is drawn from them as before.
     let lib = null;
     if (parts.blender && parts.blenderMeta && parts.blenderMeta.rows){ const li = new Map(); const ld = parts.blenderMeta.dirs || dirs;
-      for (const [key, y, cellW, cellH, feet] of parts.blenderMeta.rows) ld.forEach((dir, i) => li.set(key+'|'+dir, { x: i*cellW, y, w: cellW, h: cellH, feet }));
+      for (const [key, y, cellW, cellH, feet, x0] of parts.blenderMeta.rows) ld.forEach((dir, i) => li.set(key+'|'+dir, { x: (x0||0) + i*cellW, y, w: cellW, h: cellH, feet }));   // rows share shelves: x0 is where a row starts
       lib = { img: parts.blender, meta: parts.blenderMeta, index: li, plane: undefined }; }
     // painted stadium pieces: { name: { image, meta } }; the far stand may arrive on the older stand/standMeta fields
     const pieces = Object.assign({}, parts.pieces || {});
@@ -196,7 +196,9 @@
 
   // ---- frames ----
   // a recoloured frame for a kit and variant; null when the sheet or frame is missing (caller falls back)
-  function get(kit, variant, dir, pose, frame, spr){
+  let allowance = Infinity, refusedLast = false;
+  function get(kit, variant, dir, pose, frame, spr, must){
+    refusedLast = false;
     const set = sheets[style] && sheets[style][spr]; if (!set) return null;
     const pattern = kit.gk? 'plain' : (kit.pattern||'plain'); const hs = (variant.style||0);
     const key = style+'|'+spr+'|'+kit.primary+'|'+kit.secondary+'|'+pattern+'|'+(kit.gk?'g':'')+'|'+(kit.card||'')+'|'+variant.skin+'|'+variant.hair+'|'+hs+'|'+dir+'|'+pose+'|'+frame;
@@ -206,6 +208,10 @@
     const fl = lib? (lib.index.get(lk+hs+'|'+dir) || lib.index.get(lk+'0|'+dir)) : null;
     const f = fl || (kit.gk? set.index.get('gk|'+pose+'|'+frame+'|0|'+dir) : (set.index.get(pose+'|'+frame+'|'+hs+'|'+dir) || set.index.get(pose+'|'+frame+'|0|'+dir)));
     if (!f) return null;
+    // A style with its own library has twice the frames of movement, so early in a match more men need a picture that has
+    // not been made yet in the same frame. The view allows so many new pictures a frame (allow); past that, a picture is
+    // refused for this frame (the caller shows the man as he was last shown, once more) unless it must be made now.
+    if (set.lib){ if (!must && allowance <= 0){ refusedLast = true; return null; } allowance--; }
     builtCount++; if (fl) libCount++;
     const bit = pattern==='stripes'? 1 : pattern==='hoops'? 2 : pattern==='quarters' || pattern==='halves'? 4 : 0;
     const SHIRT = 2, TRIM = 3;
@@ -322,6 +328,10 @@
   MD.isoAssets = { MATS, load, register, has, get, crowdStrip, crowdReach, grass, standTexture, pieceTexture, pieceMask, pieceCrowd, maskAt, MASK_N, available, paletteFor, toneRGB,
     setStyle(s){ style = s; cache.clear(); texCache.clear(); }, getStyle(){ return style; },
     setCanvasFactory(f){ createCanvas = f; cache.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, libBuilt(){ return libCount; },
+    // the view's allowance of new pictures for the frame it is about to draw (Infinity: no limit), and whether the last picture asked for was refused under it
+    allow(n){ allowance = n; }, refused(){ return refusedLast; },
+    // how many player pictures are being kept ready and what they hold in memory (four bytes a pixel): watched as the library grows
+    held(){ let px = 0; for (const cv of cache.values()) px += cv.width*cv.height; return { pictures: cache.size, bytes: px*4 }; },
     // the index of the drawn style's own library of player pictures (its poses, frame counts and movement), or null
     library(st){ const by = sheets[st||style]; if (!by) return null; for (const k in by) if (by[k].lib) return by[k].lib.meta; return null; },
     prime, planeState, clear(){ cache.clear(); texCache.clear(); }, styleReady, isReady, expects };

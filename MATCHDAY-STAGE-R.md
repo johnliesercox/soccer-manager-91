@@ -1183,3 +1183,155 @@ One thing was found and cured on the way. The first two runs of the Blender styl
 **Renders.** The 1,296 renders at 108 pixels a metre (colour, depth, mask, material, pattern) are not in the repository; they are the exact output of `tools/blender-library/render.sh` and can be made again. No Floyo time was used: Floyo is not part of the player route. Ledger unchanged: 23.2 minutes of the 60 by the runs' clocks, $0.3168 of the $10.
 
 **Stopped here for John's review.** Checkpoint 2 (passing, shooting, receiving, tackling, heading, volleys) has not been started. Nothing is merged, deployed or tagged.
+
+## John approves checkpoint 1, the new walk and a heel on the boot, and asks for checkpoint 2, in his words (4 December 2026, 09:42)
+
+> Thanks for completing Checkpoint 1. My preference is definitely Blender D2, and I'm happy with the direction we're taking.
+>
+> 1. New walking animation: Approved
+>
+> I'm happy to retain the new 8-frame walking animation.
+> The measured improvements in foot slip during walking and jogging are significant, and I'd rather retain the improved motion than recreate the limitations of the original painted animation.
+> I'm comfortable with the slightly less smooth transitions when slowing to a walk or stopping for now. Please record these for consideration during Stage C1, when we'll be focusing more extensively on player movement, acceleration and changes of direction.
+>
+> 2. Football boots: Add the heel
+>
+> Yes, please add a heel to the football boots so that they are visible when viewing players from behind. I'd rather make this small correction now, before we render the remainder of the animation library. Please ensure the boots look natural from all eight headings and at all three rendering sizes, without compromising foot positioning, ground contact or ball-contact accuracy.
+> I'm happy to authorise the necessary modification to the locked D2 model and the re-rendering of Checkpoint 1. Once corrected, please update the model lock and its documentation so that all subsequent animations use the revised figure.
+>
+> No other changes to the player model are required.
+>
+> 3. Remaining limitations
+>
+> I'm comfortable with the two partially obscured shirt patterns, given that these result from the player's hair and arm covering the shirt.
+>
+> Please review the size and appearance of goalkeeper gloves during Checkpoint 3, particularly when we introduce the goalkeeper's catching, parrying and diving animations.
+> The frequency of sprinting and acceleration can remain as it is until Stage C1.
+>
+> 4. Performance and testing
+> I'm pleased that the performance issue has been identified and corrected, and that all 41 regression suites pass.
+> Please continue monitoring memory usage as the Blender animation library grows, particularly following the increase in the picture cache.
+> Please retain all our existing regression safeguards, including ball contact, foot positioning, anatomy, kit patterns, hairstyles, mobile performance and offline functionality.
+> The original painted library and reference measurements should remain untouched.
+>
+> 5. Checkpoint 2: Approved to begin
+> I'm happy to approve Checkpoint 1, subject to the heel correction and the relevant regression tests passing.
+>
+> Once that correction is complete, please proceed directly to Checkpoint 2: Football Actions, including:
+>
+> * Passing.
+> * Shooting.
+> * Receiving and controlling the ball.
+> * Tackling.
+> * Heading.
+> * Volleys.
+> * Existing ball-action animations and their transitions.
+>
+> Please use the revised D2 model consistently throughout, with all agreed hairstyles, headings, rendering sizes, kit patterns and player colours.
+> I'd particularly like to ensure that the ball-contact animations look natural and that players transition smoothly between running, controlling the ball, passing and shooting.
+> Please retain the Painted and Blender D2 comparison options in the playable preview.
+> Stop at the Checkpoint 2 review before proceeding to Checkpoint 3.
+>
+> As always, everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+> I'm pleased with the progress and am looking forward to seeing more of the football actions using the new Blender library.
+
+## The heel on the boot, and checkpoint 2 of the Blender library: the football actions (4 December 2026)
+
+### The heel (John's one change to the locked model)
+
+A heel cup was added to D2's boot: behind the foot joint, up to the ankle, barely wider than the sock. Nothing else of the figure was touched. Checkpoint 1 was rendered again with it, and checkpoint 2 was rendered with it from the start, so every picture of the library is the revised figure.
+
+| John asked that | Result |
+|---|---|
+| Boots are visible from behind | At the two larger sizes every picture of an upright player now has boot pixels, in every heading. At the smallest size (figures about twenty pixels tall, a boot is one or two pixels) 102 of 2,976 pictures facing away still have none; before the heel, none facing directly away had any at any size (750 of checkpoint 1's 3,888) |
+| They look natural from all eight headings | The heel sits behind the sock, so from the front and the side the boot is as it was: standing and facing the camera it is the same 16, 9 and 3 pixels at the three sizes |
+| Foot positioning and ground contact are not compromised | The heel's size was worked out so that, seen from behind and above as the game sees it, its lowest point is where the sock's already was. The standing pictures' feet line is unchanged in every heading at the two larger sizes; at the smallest size two headings (NW and NE) are one pixel lower, which brings them level with the other headings |
+| Ball contact is not compromised | The foot joint, which the ball is struck with, has not moved: every key picture is rendered from the game's own skeleton (`test-blender-library.js` compares all 2,784 coordinates) |
+| The lock and its documentation are updated | Lock `38634bd836ac`, taken on the revised figure; the first lock, `4a2a9fc2f4b2`, is kept in the lock's `history` with the reason for the change. `BLENDER-LIBRARY.md` describes the boot |
+
+### What checkpoint 2 holds
+
+Every ball action the game has, for the three hairstyles, an outfield player and a goalkeeper, eight headings, three sizes:
+
+| Action | Key pictures (the game's own) | Half-way pictures (new) |
+|---|---|---|
+| Passing (and clearing, crossing) | 4 | 3 |
+| Shooting | 4 | 3 |
+| Receiving and controlling | 2 | 1 |
+| Tackling: the poke | 1 | |
+| Tackling: the slide | 2 | 1 |
+| Blocking | 1 | |
+| Getting up after a slide | 2 | 1 |
+| Heading | 3 | 2 |
+| Volleys | 3 | 2 |
+
+With checkpoint 1 the library is now 372 rows of eight: 2,976 pictures a size, 8,928 in all, 1,943,188 bytes. Goalkeepers' saves, the referee's signals, celebrations and the disciplinary pictures are checkpoint 3 and are still painted.
+
+### How the actions were made to look natural without moving the ball contact
+
+*The key pictures are the game's own.* Each is rendered from the skeleton the game already uses for that picture, and appears at exactly the moment it always did. So the ball leaves the foot, the head or the hand where and when it did before. `test-blender-library.js` holds this: over 10,010 phases of ten actions the Blender style shows the same key picture as the painted style, and a pass's contact picture is the one showing as the ball leaves at phase 0.59.
+
+*One picture half way between each two key pictures.* The painted library goes from the wind-up of a pass to the contact in one jump. The Blender library has a picture between them, and between every other pair, which is shown for the last instant of the earlier key picture (the last 0.05 of the action's phase before the next one is due). A swinging leg keeps its length in it: the foot is put half way round its arc about the hip and the knee is found from the thigh and the shin.
+
+*The first stride after an action.* A man who has just played the ball sets off again on the stride nearest to how the action left his feet, as a man setting off from standing already did at checkpoint 1.
+
+Measured in the game (`tools/foot-slip.js`, the same eight matches for both styles; "ball action" here counts every action picture, including the saves and celebrations that are still painted in both):
+
+| | Painted | Blender D2 |
+|---|---|---|
+| Within an action, the feet's jump at each change of picture | 0.27 m (805 changes) | 0.14 m (1,589 changes) |
+| Action to walking, the feet's jump | 0.24 m | 0.16 m |
+| Action to walking, the leading foot changes sides in that frame | 23% | never |
+| Action to standing | 0.10 m | 0.10 m |
+| Standing into an action | 0.23 m | 0.23 m |
+| Walking into an action | 0.25 m, wrong foot 20% | 0.27 m, wrong foot 28% |
+| Running into an action (26 in the sample) | 0.34 m, 31% | 0.38 m, 38% |
+| Walking, the planted foot slides, per metre | 0.82 m | 0.40 m |
+| Jogging | 0.75 m | 0.32 m |
+
+So an action is twice as smooth inside, and the way out of it is cleaner. The way in is not better than the painted library's and, from a walk or a run, a little worse: the action's first picture is fixed by the moment the ball is to be played, so it cannot be fitted to where the man's stride happens to be without moving the contact. That is recorded for Stage C1 in `MATCHDAY-BACKLOG.md`, section 3b, with the two transitions John asked to have recorded there.
+
+Ball contact itself (`tools/ball-audit.js`, 20 matches; it measures the scene and the skeleton, which no style changes): 16,566 of 16,569 kicks, 28 of 28 headers, 5 of 5 volleys and 33 of 33 blocks have the ball at the striking part with the contact picture showing, as before.
+
+### The audit (the Blender style's own baseline, recorded again)
+
+All 8,928 pictures. No wrong face, no hairstyle changing shape, no head changing size (0.91 to 1.13 of the standing picture's at the largest size), no kit part missing or out of proportion on an upright player, nothing sinking, and no render cut by its cell.
+
+* *Found and cured:* in the first render four actions were cut at the side of their render cell in the two side-on headings: the poke (badly: the lunging leg), the shot's follow-through, its half-way picture, and the volley's strike (a few rows of the toe). A cell is as wide as a standing figure needs unless a grid is marked wide; those four are now marked wide and were rendered again. None of the 2,976 renders reaches an edge.
+* *Remaining, in the baseline:* boots at the smallest size as above (102); a goalkeeper's gloves not showing in a few pictures at the smallest size; 4 striped shirts covered to under a fifth or over three quarters by hair or an arm (John accepted the first two of these on 4 December).
+* A man on the ground (the slide, getting up) is held to being whole and in one piece only: seen from above or along his length, the standing picture's face, head and kit amounts do not apply to him. The audit says so in its own notes.
+
+### Performance and memory (John: "continue monitoring memory usage as the Blender animation library grows")
+
+The machine these readings are taken on was slower and less steady on 4 December than on the 3rd (the painted style, unchanged, read 58.9 frames a second then and 54.9 to 57.4 now), so the two styles were run alternately and are compared with each other, not with yesterday.
+
+| Phone stand-in, one minute from kick-off | Painted (4 runs) | Blender D2 (5 runs) |
+|---|---|---|
+| Frames a second | 54.9 to 57.4, mean 56.3 | 54.8 to 58.1, mean 56.4 |
+| Frames slower than 30 a second (gate 1%) | 0.5 to 0.7% | 0.2 to 0.8% |
+| Longest frame | 167 to 217 ms | 83 to 133 ms |
+| Player pictures made in the minute | about 4,000 | about 5,650 |
+| Player pictures kept ready at the end | 2,400, 16.3 MB | 5,600, 21.7 MB |
+
+One thing was found and cured. With the actions added, the Blender style at first read 54.1 to 57.1 frames a second with 0.3 to 1.0% slow frames, and one run in four missed the gate. The cause was not the picture store (enlarging it changed nothing) but that early in a match the Blender style has more pictures to make for the first time, each about one and a quarter milliseconds on the slowed stand-in, and several could fall in one frame. A style with its own library is now allowed four new pictures in a drawn frame; a walking, running or standing man who would be the fifth is shown as he was for one more frame. A man in an action always has his picture made at once, so the picture showing as the ball is played is never late. The painted style is not limited and is drawn as before.
+
+Memory, at a phone's two sizes:
+
+| | Checkpoint 1 | Checkpoint 2 |
+|---|---|---|
+| Library sheets in the file | 0.77 MB | 1.94 MB |
+| Library sheets held for drawing (a byte a pixel) | 2.7 MB | 7.6 MB |
+| Picture store when full | not read then (its limit, 5,600 pictures, was set at checkpoint 1) | 21.7 MB, read in the game (the limit has not been raised) |
+| Review preview against the game | 8.97 MB against 7.91 MB | 10.56 MB against 7.92 MB |
+
+The sheet's rows are now packed two to a shelf, which took a third off what the first layout of checkpoint 2 would have held. For comparison, the painted players' sheets are 2.3 MB in the file and about 8 MB held the same way, and both are carried only while both styles are in a build. Checkpoint 3 adds about 25 more key pictures to the 62 pictures of movement and action there are now, so the finished library should be near 2.7 MB in the file and 10 to 11 MB held.
+
+### Regression
+
+All 41 suites pass from a clean copy of the branch installed with `npm ci`; `test-blender-library.js` now has 25 checks. The release build carries the painted style alone and all 61,248 of its pictures are pixel for pixel the reference; the painted library, its backlog and its reference measurements are untouched. The engine is byte for byte the Milestone 3 engine (`test-presentation-only.js`), so results, statistics and saves are as they were; nothing clears storage and the offline build is the single file it was. The label is `1.8.0-matchday2f`. No Floyo time was used.
+
+### Stopped here for John's review
+
+Checkpoint 3 (goalkeepers' saves, with the glove review John asked for; the referee and his cards; celebrations; the disciplinary pictures; the rest) has not been started. Nothing is merged, deployed or tagged.

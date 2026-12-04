@@ -123,6 +123,28 @@ const NEW = {
     if (f === 1){ arm(j, 'L', 0.06, -0.62, 1.42, 0.04, -0.46, 1.44); arm(j, 'R', 0.06, 0.62, 1.42, 0.04, 0.46, 1.44); j.head[0] -= 0.1; j.head[2] += 0.02; pitch(j, -1.36, [0, 0.95]); lift(j, -0.2); return j; }
     arm(j, 'L', 0.16, -0.36, 1.7, 0.1, -0.42, 1.5); arm(j, 'R', 0.16, 0.36, 1.7, 0.1, 0.42, 1.5); j.head[0] -= 0.14; pitch(j, -1.5, [0, 0.95]); lift(j, -0.74); return j; }],
 };
+// ---- the pictures between the key pictures of a ball action (checkpoint 2 of the Blender library, 4 December 2026) ----
+// The game shows a pass in four pictures, a volley and a header in three, a touch, a slide and getting up in two. Each
+// key picture is the game's own and appears at exactly the moment it always did, so the ball is struck where and when it
+// was. Between two key pictures the Blender library has one more, half way: every joint midway between the two. It is
+// shown for the last instant of the earlier one (src/matchday/iso-moves.js). name_b, frame i, lies between frames i and
+// i + 1 of name.
+const BETWEEN = { kick: 3, shoot: 3, volley: 2, header: 2, receive: 1, slide: 1, getup: 1 };
+// (A leg does not shrink as it swings: its foot is put half way round the arc about the hip, by angle and by reach, and the
+// knee is found from the thigh's and the shin's own lengths, bending forward.)
+const midway = (p, q) => {
+  const j = {}; for (const k of Object.keys(p)) j[k] = Array.isArray(p[k])? p[k].map((x, i) => (x + q[k][i])/2) : p[k];
+  for (const s of ['L', 'R']){
+    const hip = j['hip'+s]; const pol = (h, f) => [Math.atan2(f[0] - h[0], h[2] - f[2]), Math.hypot(f[0] - h[0], f[2] - h[2])];
+    const a = pol(p['hip'+s], p['foot'+s]), b = pol(q['hip'+s], q['foot'+s]); const len = k => (Math.hypot(p['knee'+s][0] - p[k[0]+s][0], p['knee'+s][2] - p[k[0]+s][2]) + Math.hypot(q['knee'+s][0] - q[k[0]+s][0], q['knee'+s][2] - q[k[0]+s][2]))/2;
+    const L1 = len(['hip']), L2 = len(['foot']); const ang = (a[0] + b[0])/2, d = Math.min((a[1] + b[1])/2, L1 + L2 - 1e-6); const ux = Math.sin(ang), uz = -Math.cos(ang);
+    j['foot'+s] = [hip[0] + d*ux, j['foot'+s][1], Math.max(hip[2] + d*uz, Math.min(p['foot'+s][2], q['foot'+s][2]))];   // never lower than it is in either key picture
+    const along = (L1*L1 - L2*L2 + d*d)/(2*d), h = Math.sqrt(Math.max(0, L1*L1 - along*along));
+    j['knee'+s] = [hip[0] + along*ux + h*Math.cos(ang), j['knee'+s][1], Math.max(hip[2] + along*uz + h*Math.sin(ang), Math.min(p['knee'+s][2], q['knee'+s][2]))];
+  }
+  return j;
+};
+for (const [pose, n] of Object.entries(BETWEEN)) NEW[pose + '_b'] = [n, f => midway(SP.pose(pose, f), SP.pose(pose, f + 1))];
 const out = { headings: {}, dirs: PR.DIRS, poses: {}, new: {} };
 for (const d of PR.DIRS) out.headings[d] = SP.HEADING[d];
 for (const [pose, n] of Object.entries(SP.POSES)) for (let f=0; f<n; f++) out.poses[pose+':'+f] = { pose, frame: f, joints: SP.pose(pose, f) };

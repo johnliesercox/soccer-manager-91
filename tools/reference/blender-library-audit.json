@@ -1,3653 +1,41 @@
 {
 "what": "The Blender player library, audit baseline (tools/blender-library/audit.py). Separate from the painted library's audits.",
-"pictures": 3888,
+"pictures": 8928,
 "counts": {
-"whole": 762,
-"patterns": 2
+"patterns": 4,
+"whole": 133
 },
 "measures": {
 "24": {
 "headAreaAgainstStanding": [
-0.841,
-1.126
+0.906,
+1.13
 ],
-"pictures": 1296
+"pictures": 2976
 },
 "16": {
 "headAreaAgainstStanding": [
-0.806,
-1.129
+0.821,
+1.256
 ],
-"pictures": 1296
+"pictures": 2976
 },
 "12": {
 "headAreaAgainstStanding": [
-0.857,
-1.267
+0.784,
+1.24
 ],
-"pictures": 1296
+"pictures": 2976
 },
-"rendersChecked": 1296
+"rendersChecked": 2976
 },
 "findings": [
 {
-"check": "whole",
-"size": 24,
-"picture": "idle|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "idle|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "idle|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|idle|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|idle|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|idle|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|2|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|7|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|2|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|7|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|2|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "walk|7|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|2|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|7|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|2|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|7|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|2|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|walk|7|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|7|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|8|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|9|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|10|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|11|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|7|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|8|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|9|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|10|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|11|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|7|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|8|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|9|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|10|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "stride|11|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|7|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|8|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|9|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|10|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|11|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|7|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|8|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|9|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|10|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|11|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|7|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|8|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|9|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|10|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|stride|11|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "accel|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|accel|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "idle|0|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "idle|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "idle|0|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "idle|0|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "idle|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "idle|0|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "idle|0|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "idle|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "idle|0|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|idle|0|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|idle|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|idle|0|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|idle|0|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|idle|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|idle|0|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|idle|0|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|idle|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|idle|0|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|1|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|4|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|5|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|7|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|1|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|4|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|5|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|7|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|1|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|4|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|5|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "walk|7|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|1|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|4|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|5|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|7|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|1|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|4|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|5|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|7|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|1|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|4|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|5|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|walk|7|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|2|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|7|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|8|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|8|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|9|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|10|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|11|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|2|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|7|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|8|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|8|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|9|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|10|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|11|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|2|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|7|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|8|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|8|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|9|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|10|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "stride|11|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|2|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|7|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|8|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|8|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|9|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|10|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|11|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|2|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|7|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|8|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|8|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|9|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|10|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|11|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|2|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|7|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|8|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|8|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|9|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|10|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|stride|11|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|0|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|2|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|3|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|5|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|0|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|2|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|3|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|5|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|0|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|2|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|3|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|5|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "accel|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|0|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|2|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|3|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|5|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|0|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|2|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|3|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|5|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|0|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|2|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|3|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|5|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|accel|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "idle|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "idle|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "idle|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|idle|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|idle|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|idle|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|0|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|0|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|2|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|2|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|3|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|3|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|4|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|4|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|6|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|7|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|7|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|7|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|0|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|0|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|2|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|2|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|3|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|3|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|4|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|4|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|6|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|7|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|7|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|7|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|0|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|0|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|2|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|2|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|3|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|3|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|4|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|4|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|6|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|7|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|7|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "walk|7|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|0|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|0|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|0|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|2|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|2|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|3|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|3|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|4|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|4|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|5|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|6|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|7|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|7|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|7|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|0|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|0|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|2|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|2|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|3|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|3|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|4|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|4|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|5|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|6|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|7|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|7|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|7|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|0|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|0|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|2|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|2|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|3|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|3|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|4|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|4|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|6|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|7|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|7|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|walk|7|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|0|0",
-"heading": "N",
-"said": "no boots"
+"check": "patterns",
+"size": 24,
+"picture": "volley|2|2",
+"heading": "W",
+"said": "stripes cover 76% of the shirt"
 },
 {
 "check": "whole",
@@ -3660,77 +48,7 @@
 "check": "whole",
 "size": 12,
 "picture": "stride|1|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|1|0",
 "heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|2|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|3|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|4|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|5|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|5|0",
-"heading": "N",
 "said": "no boots"
 },
 {
@@ -3743,92 +61,8 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "stride|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "stride|7|0",
 "heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|7|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|7|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|8|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|8|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|9|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|9|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|10|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|10|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|11|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|11|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|0|1",
-"heading": "N",
 "said": "no boots"
 },
 {
@@ -3842,77 +76,7 @@
 "check": "whole",
 "size": 12,
 "picture": "stride|1|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|1|1",
 "heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|2|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|3|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|4|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|5|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|5|1",
-"heading": "N",
 "said": "no boots"
 },
 {
@@ -3925,92 +89,8 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "stride|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "stride|7|1",
 "heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|7|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|7|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|8|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|8|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|9|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|9|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|10|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|10|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|11|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|11|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|0|2",
-"heading": "N",
 "said": "no boots"
 },
 {
@@ -4024,77 +104,7 @@
 "check": "whole",
 "size": 12,
 "picture": "stride|1|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|1|2",
 "heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|2|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|3|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|4|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|5|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|5|2",
-"heading": "N",
 "said": "no boots"
 },
 {
@@ -4107,92 +117,8 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "stride|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "stride|7|2",
 "heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|7|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|7|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|8|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|8|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|9|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|9|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|10|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|10|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|11|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "stride|11|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|0|0",
-"heading": "N",
 "said": "no boots"
 },
 {
@@ -4206,20 +132,6 @@
 "check": "whole",
 "size": 12,
 "picture": "gk|stride|1|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|1|0",
 "heading": "N",
 "said": "no glove"
 },
@@ -4228,62 +140,6 @@
 "size": 12,
 "picture": "gk|stride|1|0",
 "heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|2|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|3|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|4|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|5|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|5|0",
-"heading": "N",
 "said": "no boots"
 },
 {
@@ -4296,22 +152,8 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|stride|6|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|stride|7|0",
 "heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|7|0",
-"heading": "N",
 "said": "no boots"
 },
 {
@@ -4320,76 +162,6 @@
 "picture": "gk|stride|7|0",
 "heading": "N",
 "said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|7|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|8|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|8|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|9|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|9|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|10|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|10|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|11|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|11|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|0|1",
-"heading": "N",
-"said": "no boots"
 },
 {
 "check": "whole",
@@ -4402,20 +174,6 @@
 "check": "whole",
 "size": 12,
 "picture": "gk|stride|1|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|1|1",
 "heading": "N",
 "said": "no glove"
 },
@@ -4424,62 +182,6 @@
 "size": 12,
 "picture": "gk|stride|1|1",
 "heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|2|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|3|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|4|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|5|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|5|1",
-"heading": "N",
 "said": "no boots"
 },
 {
@@ -4492,22 +194,8 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|stride|6|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|stride|7|1",
 "heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|7|1",
-"heading": "N",
 "said": "no boots"
 },
 {
@@ -4516,76 +204,6 @@
 "picture": "gk|stride|7|1",
 "heading": "N",
 "said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|7|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|8|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|8|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|9|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|9|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|10|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|10|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|11|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|11|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|0|2",
-"heading": "N",
-"said": "no boots"
 },
 {
 "check": "whole",
@@ -4598,20 +216,6 @@
 "check": "whole",
 "size": 12,
 "picture": "gk|stride|1|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|1|2",
 "heading": "N",
 "said": "no glove"
 },
@@ -4625,62 +229,6 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|stride|2|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|2|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|3|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|3|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|4|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|5|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|stride|6|2",
 "heading": "NW",
 "said": "no boots"
@@ -4688,22 +236,8 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|stride|6|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|stride|7|2",
 "heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|7|2",
-"heading": "N",
 "said": "no boots"
 },
 {
@@ -4716,76 +250,6 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|stride|7|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|8|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|8|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|9|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|9|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|10|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|10|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|11|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|11|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|0|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "accel|0|0",
 "heading": "N",
 "said": "no boots"
@@ -4793,70 +257,7 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "accel|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|1|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|2|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "accel|3|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|3|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|4|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|4|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|5|0",
 "heading": "N",
 "said": "no boots"
 },
@@ -4871,41 +272,6 @@
 "check": "whole",
 "size": 12,
 "picture": "accel|0|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|0|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|1|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|2|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|2|1",
 "heading": "N",
 "said": "no boots"
 },
@@ -4913,41 +279,6 @@
 "check": "whole",
 "size": 12,
 "picture": "accel|3|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|3|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|4|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|4|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|5|1",
 "heading": "N",
 "said": "no boots"
 },
@@ -4962,41 +293,6 @@
 "check": "whole",
 "size": 12,
 "picture": "accel|0|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|0|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|1|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|2|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|2|2",
 "heading": "N",
 "said": "no boots"
 },
@@ -5005,13 +301,6 @@
 "size": 12,
 "picture": "accel|3|2",
 "heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|3|2",
-"heading": "NE",
 "said": "no boots"
 },
 {
@@ -5020,27 +309,6 @@
 "picture": "accel|4|2",
 "heading": "E",
 "said": "stripes cover 19% of the shirt"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|4|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|4|2",
-"heading": "NE",
-"said": "no boots"
 },
 {
 "check": "patterns",
@@ -5053,21 +321,7 @@
 "check": "whole",
 "size": 12,
 "picture": "accel|5|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "accel|5|2",
 "heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|0|0",
-"heading": "NW",
 "said": "no boots"
 },
 {
@@ -5087,34 +341,6 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|accel|1|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|1|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|2|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|2|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|accel|3|0",
 "heading": "N",
 "said": "no boots"
@@ -5125,41 +351,6 @@
 "picture": "gk|accel|3|0",
 "heading": "N",
 "said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|3|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|4|0",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|4|0",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|4|0",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|5|0",
-"heading": "N",
-"said": "no boots"
 },
 {
 "check": "whole",
@@ -5172,13 +363,6 @@
 "check": "whole",
 "size": 12,
 "picture": "gk|accel|0|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|0|1",
 "heading": "N",
 "said": "no boots"
 },
@@ -5192,34 +376,6 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|accel|1|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|1|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|2|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|2|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|accel|3|1",
 "heading": "N",
 "said": "no boots"
@@ -5230,41 +386,6 @@
 "picture": "gk|accel|3|1",
 "heading": "N",
 "said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|3|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|4|1",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|4|1",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|4|1",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|5|1",
-"heading": "N",
-"said": "no boots"
 },
 {
 "check": "whole",
@@ -5277,13 +398,6 @@
 "check": "whole",
 "size": 12,
 "picture": "gk|accel|0|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|0|2",
 "heading": "N",
 "said": "no boots"
 },
@@ -5293,34 +407,6 @@
 "picture": "gk|accel|0|2",
 "heading": "N",
 "said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|1|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|1|2",
-"heading": "NE",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|2|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|2|2",
-"heading": "N",
-"said": "no boots"
 },
 {
 "check": "whole",
@@ -5339,42 +425,567 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|accel|3|2",
+"picture": "gk|accel|5|2",
 "heading": "NE",
 "said": "no boots"
 },
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|accel|4|2",
-"heading": "NW",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|4|2",
-"heading": "N",
-"said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|4|2",
+"picture": "kick|0|0",
 "heading": "NE",
 "said": "no boots"
 },
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|accel|5|2",
+"picture": "kick|1|0",
 "heading": "N",
 "said": "no boots"
 },
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|accel|5|2",
+"picture": "kick|0|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "kick|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "kick|0|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "kick|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|kick|0|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|kick|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|kick|0|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|kick|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|kick|0|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|kick|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "shoot|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "shoot|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "shoot|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "shoot|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "shoot|0|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "shoot|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|shoot|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|shoot|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|shoot|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|shoot|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|shoot|0|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|shoot|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "receive|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "receive|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "receive|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "receive|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "receive|0|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "receive|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|receive|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|receive|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|receive|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|receive|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|receive|0|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|receive|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "slide_b|0|2",
+"heading": "N",
+"said": "no shorts"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|slide_b|0|2",
+"heading": "N",
+"said": "no shorts"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "block|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "block|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "block|0|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|block|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|block|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|block|0|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "getup|0|2",
+"heading": "S",
+"said": "no shorts"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|getup|0|2",
+"heading": "S",
+"said": "no shorts"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "header|1|0",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "header|1|0",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "header|1|1",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "header|1|1",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "header|1|2",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "header|1|2",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|0|0",
+"heading": "S",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|1|0",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|1|0",
+"heading": "S",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|1|0",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|0|1",
+"heading": "S",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|1|1",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|1|1",
+"heading": "S",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|1|1",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|0|2",
+"heading": "S",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|1|2",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|1|2",
+"heading": "S",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header|1|2",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header_b|0|0",
+"heading": "S",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header_b|0|1",
+"heading": "S",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|header_b|0|2",
+"heading": "S",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "volley|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "volley|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "volley|0|2",
+"heading": "E",
+"said": "stripes cover 19% of the shirt"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "volley|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|volley|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|volley|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|volley|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "volley_b|1|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "volley_b|1|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "volley_b|1|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|volley_b|1|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|volley_b|1|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|volley_b|1|2",
 "heading": "NE",
 "said": "no boots"
 }

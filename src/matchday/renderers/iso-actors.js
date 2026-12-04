@@ -42,15 +42,24 @@
   // (a receiver on his way to the ball, a teammate running to the celebration, the beaten side walking back), and the
   // action pose takes over when he has slowed to take it
   const STANDING = { receive: true, set: true, celebrate: true, dismay: true, booked: true, block: true, getup: true };
+  // A style with its own library (the Blender library; iso-moves.js) may hold a picture half way between two key pictures
+  // of a ball action, and sets a man off again after one on the stride nearest to how it left his feet. The game's own
+  // choice of pose is poseBase, unchanged; asked again at another phase of the same action (peek: nothing is remembered),
+  // it tells iso-moves when the next key picture is due. The painted library is drawn by poseBase alone.
   function poseFor(pl, a, t){
+    const out = poseBase(pl, a, t, false); const lib = MD.isoMoves? MD.isoMoves.active() : null;
+    if (lib && MD.isoMoves.refine) MD.isoMoves.refine(lib, a, out, pl, ph => poseBase(Object.assign(Object.create(pl), { actionPhase: ph }), Object.assign({}, a), t, true));
+    return out;
+  }
+  function poseBase(pl, a, t, peek){
     let pose = 'idle', frame = 0, lift = 0;
     const mv = pl.movement || 'idle';
     const runFrame = n => GAIT.frame(a, n);
     // a style with its own walk, run and sprint start (the Blender library; iso-moves.js) is drawn in those, by the same
     // distance covered; the painted library is drawn as it always was
-    const lib = MD.isoMoves? MD.isoMoves.active() : null; if (lib && lib.moves.walk) MD.isoMoves.settle(a, mv);
+    const lib = MD.isoMoves? MD.isoMoves.active() : null; if (lib && lib.moves.walk && !peek) MD.isoMoves.settle(a, mv);
     if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); if (lib && lib.moves.walk){ const q = MD.isoMoves.walk(lib, a); pose = q.pose; frame = q.frame; } }
-    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, pl, a, t); pose = q.pose; frame = q.frame; } }
+    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, peek? null : pl, a, t); pose = q.pose; frame = q.frame; } }
     const ph = pl.actionPhase||0; const d = pl.actionDetail||{}; const v = d.variant||0;
     const moving = (pl.speedMs||0) >= 0.7;
     const act = pl.action||'none'; const dv = (pl.actionDetail && pl.actionDetail.variant)||0;
@@ -145,9 +154,16 @@
     const frame = (pf.frame||0) % ((MD.isoMoves && MD.isoMoves.count(pose)) || SP.POSES[pose] || 1);   // by the drawn style's own count where it has the pose (its walk has eight frames)
     const k = kind==='ref' && pose==='card'? Object.assign({}, kit, { card: pl.signal }) : kit;
     const m = PR.toMetres(pl.x, pl.y); const g = PR.project(m.X, m.Y, 0, cam); const p = lift? PR.project(m.X, m.Y, lift, cam) : g;
-    let sprite = MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, pose, frame, spr);
+    // (a man in an action, a pass or a save or a celebration, always has his picture made now: only walking, running and
+    // standing pictures wait a frame under the allowance, so the picture showing as the ball is played is never late)
+    const acting = kind!=='ref' && !!pl.action && pl.action!=='none';
+    let sprite = MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, pose, frame, spr, acting);
+    // over this frame's allowance of new pictures (a style with its own library; iso-assets.js): the picture he was last shown
+    // in at this size, once more, and failing that the picture is made after all. A man is never left without one.
+    if (!sprite && MD.isoAssets && MD.isoAssets.refused && MD.isoAssets.refused()) sprite = (a.shown && a.shownSpr===spr)? a.shown : MD.isoAssets.get(k, variant, a.dir, pose, frame, spr, true);
     if (!sprite && MD.isoMoves){ const fb = MD.isoMoves.fallback(pose, frame); if (fb) sprite = (MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, fb.pose, fb.frame, spr)) || SP.get(k, variant, a.dir, fb.pose, fb.frame, spr); }   // a style's own movement asked for before its sheet is read
     if (!sprite) sprite = SP.get(k, variant, a.dir, pose, frame, spr);
+    a.shown = sprite; a.shownSpr = spr;
     return { kind, key: kind+':'+(pl.id||'ref'), pl, depth: goalmouthDepth(m.X, m.Y), sx: Math.round(p.sx), sy: Math.round(p.sy), gsx: Math.round(g.sx), gsy: Math.round(g.sy), lift: lift||0, sprite, dir: a.dir, pose };
   }
 

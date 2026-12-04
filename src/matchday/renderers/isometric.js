@@ -94,6 +94,7 @@
 
   const NAME_TAG = { appear: 200, linger: 330, fade: 110 };   // milliseconds of real time
   const textW = (c, t) => { const m = c.measureText && c.measureText(t); return (m && m.width) || t.length * 7; };   // tolerant of stub contexts
+  const NEW_PICTURES_A_FRAME = 4;
   function drawFrame(ctx, w, h, scene, info){
     const st = info.state; const dt = info.dtReal===undefined? 1/60 : info.dtReal; const now = info.nowMs||0;
     const snap = !!info.snap || (info.sinceCut!==undefined && info.sinceCut < 0.02);
@@ -119,7 +120,11 @@
     // actors
     // sprites are generated at the camera's scale when following; the whole-pitch view keeps them readable
     const spr = cam.mode==='whole'? Math.max(7, Math.round(cam.P*1.5)) : Math.round(cam.P);
+    // a style with its own library is allowed so many new player pictures in a drawn frame (iso-assets.js); working out the
+    // pictures of moments still to come, outside a drawn frame, is not limited
+    if (MD.isoAssets && MD.isoAssets.allow) MD.isoAssets.allow(NEW_PICTURES_A_FRAME);
     const { items, shadows } = ISO.actors.build(scene, teams, st, now, cam, spr);
+    if (MD.isoAssets && MD.isoAssets.allow) MD.isoAssets.allow(Infinity);
     const rx = Math.max(2, Math.round(spr*0.55)), ry = Math.max(1, Math.round(rx/2));
     for (const s of shadows){
       if (s.ball){ shadow(ctx, s.sx, s.sy, Math.max(1, Math.round(cam.P*0.25)), Math.max(1, Math.round(cam.P*0.12)), 'rgba(0,0,0,0.4)'); continue; }

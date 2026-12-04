@@ -1,0 +1,652 @@
+{
+ "what": "Milestone 4, Stage R, the Blender player library: the heel on the boot and checkpoint 2 (the football actions), 4 December 2026. Measurements behind MATCHDAY-STAGE-R.md, 'The heel on the boot, and checkpoint 2'.",
+ "lock": "38634bd836ac",
+ "previousLock": "4a2a9fc2f4b2",
+ "sheets": {
+  "24": {
+   "rows": 372,
+   "pictures": 2976,
+   "sheet": [
+    768,
+    14166
+   ],
+   "pngBytes": 1177350,
+   "figurePixels": 2302745,
+   "sha256": "3b708447ca8a9b168c268fe5c995c58f468ed91cbc27ceca72a542894959691d"
+  },
+  "16": {
+   "rows": 372,
+   "pictures": 2976,
+   "sheet": [
+    512,
+    9471
+   ],
+   "pngBytes": 502353,
+   "figurePixels": 1128181,
+   "sha256": "feb792060b32a6c027eac41a2506fbcdd87caebcfb1d275c5ca83d2965d99355"
+  },
+  "12": {
+   "rows": 372,
+   "pictures": 2976,
+   "sheet": [
+    384,
+    7100
+   ],
+   "pngBytes": 263485,
+   "figurePixels": 684540,
+   "sha256": "5fff4851eddd22adca422d87f3772dd956389032fe9c036e65ebb8e430b31f67"
+  }
+ },
+ "sheetBytes": 1943188,
+ "build": {
+  "release": {
+   "file": "soccer-manager-91.html",
+   "bytes": 7921065,
+   "styles": "E",
+   "label": "1.8.0-matchday2f"
+  },
+  "preview": {
+   "file": "soccer-manager-91-1.8.0-blender-checkpoint-2.html",
+   "bytes": 10559305,
+   "styles": "E,D",
+   "label": "1.8.0-matchday2f-checkpoint2"
+  }
+ },
+ "paintedPicturesUnchanged": {
+  "tool": "tools/sprite-reference.js",
+  "reference": "tools/reference/player-pictures-stage-r-head-guard.json",
+  "pictures": 61248,
+  "different": 0
+ },
+ "heel": {
+  "bootPixelsStandingFacingTheCamera": {
+   "24": 16,
+   "16": 9,
+   "12": 3,
+   "changed": false
+  },
+  "bootPixelsStandingFacingAway": {
+   "before": {
+    "24": 0,
+    "16": 0,
+    "12": 0
+   },
+   "after": {
+    "24": 7,
+    "16": 4,
+    "12": 2
+   }
+  },
+  "picturesWithNoBoot": {
+   "checkpoint1Before": 750,
+   "now": {
+    "size 24": 0,
+    "size 16": 0,
+    "size 12": 102
+   }
+  },
+  "standingFeetLine": "unchanged at sizes 24 and 16; at size 12 NW and NE one pixel lower"
+ },
+ "footSlipAndChangesOfMovement": {
+  "painted": {
+   "gait": "cadence",
+   "style": "the painted library",
+   "matches": 8,
+   "classes": {
+    "walk": {
+     "share": 0.32416058494135647,
+     "speed": 1.5561191966536967,
+     "stepsPerSecond": 2.1514139671702774,
+     "holdMean": 0.2894911830691883,
+     "hold95": 0.4858911443893629,
+     "slidePerMetre": 0.8159536665337209,
+     "slidePerStep": 0.39717930671850027
+    },
+    "jog": {
+     "share": 0.6704051900427421,
+     "speed": 3.4223491735893363,
+     "stepsPerSecond": 3.4522178946701305,
+     "holdMean": 0.5121483452152482,
+     "hold95": 0.8399985517086719,
+     "slidePerMetre": 0.7519057920931488,
+     "slidePerStep": 0.6271686312447902
+    },
+    "run": {
+     "share": 0.004268038275547536,
+     "speed": 5.632193148285106,
+     "stepsPerSecond": 3.389423076923165,
+     "holdMean": 0.8322492108551065,
+     "hold95": 1.2055005305442144,
+     "slidePerMetre": 0.8171798055755827,
+     "slidePerStep": 1.092525102610262
+    },
+    "sprint": {
+     "share": 0.0011661867403539793,
+     "speed": 7.930332914812629,
+     "stepsPerSecond": 3.9149560117301556,
+     "holdMean": 0.9988810832711363,
+     "hold95": 1.3333333847770616,
+     "slidePerMetre": 0.8328785684336855,
+     "slidePerStep": 1.2534682300704432
+    }
+   },
+   "changes": {
+    "a ball action to a ball action": {
+     "count": 7,
+     "jump": 0.21627979428335237,
+     "swaps": 0
+    },
+    "a ball action to idle": {
+     "count": 232,
+     "jump": 0.10030717657058548,
+     "swaps": 0
+    },
+    "a ball action to run": {
+     "count": 1,
+     "jump": 0.8500044207222407,
+     "swaps": 1
+    },
+    "a ball action to runcheer": {
+     "count": 5,
+     "jump": 0.18315317691222377,
+     "swaps": 0
+    },
+    "a ball action to walk": {
+     "count": 301,
+     "jump": 0.23694054257069336,
+     "swaps": 0.23255813953488372
+    },
+    "idle to a ball action": {
+     "count": 292,
+     "jump": 0.2263197406064751,
+     "swaps": 0
+    },
+    "idle to run": {
+     "count": 1,
+     "jump": 4.409482288682899e-17,
+     "swaps": 0
+    },
+    "idle to walk": {
+     "count": 5785,
+     "jump": 0.039870683575498354,
+     "swaps": 0
+    },
+    "run to a ball action": {
+     "count": 26,
+     "jump": 0.34268043427709477,
+     "swaps": 0.3076923076923077
+    },
+    "run to walk": {
+     "count": 6806,
+     "jump": 0.10514800448418804,
+     "swaps": 0
+    },
+    "runcheer to a ball action": {
+     "count": 11,
+     "jump": 0.23946750031801234,
+     "swaps": 0
+    },
+    "walk to a ball action": {
+     "count": 208,
+     "jump": 0.24625996739052455,
+     "swaps": 0.20192307692307693
+    },
+    "walk to idle": {
+     "count": 5860,
+     "jump": 0.08931566509598364,
+     "swaps": 0
+    },
+    "walk to run": {
+     "count": 6697,
+     "jump": 0.21333551750845614,
+     "swaps": 0
+    },
+    "within a ball action, a change of picture": {
+     "count": 805,
+     "jump": 0.2674094310736136,
+     "swaps": 0
+    }
+   }
+  },
+  "blender": {
+   "gait": "cadence",
+   "style": "D (the Blender library, model D2 with the heel)",
+   "matches": 8,
+   "classes": {
+    "walk": {
+     "share": 0.32416058494135647,
+     "speed": 1.5561191966536967,
+     "stepsPerSecond": 1.7852225791576242,
+     "holdMean": 0.17760996168048424,
+     "hold95": 0.2690948730943762,
+     "slidePerMetre": 0.40186163177841233,
+     "slidePerStep": 0.23562378131201148
+    },
+    "jog": {
+     "share": 0.6704051900427421,
+     "speed": 3.4223491735893363,
+     "stepsPerSecond": 3.1069654977211183,
+     "holdMean": 0.18006633736543431,
+     "hold95": 0.24000047085736442,
+     "slidePerMetre": 0.3167081363848349,
+     "slidePerStep": 0.2995990211146803
+    },
+    "run": {
+     "share": 0.004268038275547536,
+     "speed": 5.632193148285106,
+     "stepsPerSecond": 3.1971153846154676,
+     "holdMean": 0.30321430200097077,
+     "hold95": 0.5859573394990218,
+     "slidePerMetre": 0.5621544401734514,
+     "slidePerStep": 0.8222293479834781
+    },
+    "sprint": {
+     "share": 0.0011661867403539793,
+     "speed": 7.930332914812629,
+     "stepsPerSecond": 4.090909090909039,
+     "holdMean": 0.6702640691396411,
+     "hold95": 1.0666677203323993,
+     "slidePerMetre": 0.7757957068673798,
+     "slidePerStep": 1.1921192933619404
+    }
+   },
+   "changes": {
+    "a ball action to a ball action": {
+     "count": 7,
+     "jump": 0.21627979428335237,
+     "swaps": 0
+    },
+    "a ball action to idle": {
+     "count": 232,
+     "jump": 0.10030717657058548,
+     "swaps": 0
+    },
+    "a ball action to runcheer": {
+     "count": 5,
+     "jump": 0.04000000000000001,
+     "swaps": 0
+    },
+    "a ball action to stride": {
+     "count": 1,
+     "jump": 0.3175362711529778,
+     "swaps": 0
+    },
+    "a ball action to walk": {
+     "count": 301,
+     "jump": 0.16385311025206886,
+     "swaps": 0
+    },
+    "accel to stride": {
+     "count": 21,
+     "jump": 0.17031712923904005,
+     "swaps": 0
+    },
+    "idle to a ball action": {
+     "count": 292,
+     "jump": 0.2263197406064751,
+     "swaps": 0
+    },
+    "idle to stride": {
+     "count": 1,
+     "jump": 0.2473335896145329,
+     "swaps": 0
+    },
+    "idle to walk": {
+     "count": 5785,
+     "jump": 0.046370048313683965,
+     "swaps": 0
+    },
+    "runcheer to a ball action": {
+     "count": 11,
+     "jump": 0.2619204176506132,
+     "swaps": 0
+    },
+    "stride to a ball action": {
+     "count": 26,
+     "jump": 0.3794443301633708,
+     "swaps": 0.38461538461538464
+    },
+    "stride to accel": {
+     "count": 23,
+     "jump": 0.10969317639509019,
+     "swaps": 0
+    },
+    "stride to walk": {
+     "count": 6806,
+     "jump": 0.17404483086162947,
+     "swaps": 0
+    },
+    "walk to a ball action": {
+     "count": 208,
+     "jump": 0.27244112786944663,
+     "swaps": 0.28365384615384615
+    },
+    "walk to idle": {
+     "count": 5860,
+     "jump": 0.16593463491999944,
+     "swaps": 0
+    },
+    "walk to stride": {
+     "count": 6697,
+     "jump": 0.17101986055764917,
+     "swaps": 0
+    },
+    "within a ball action, a change of picture": {
+     "count": 1589,
+     "jump": 0.13696169692603513,
+     "swaps": 0
+    }
+   }
+  }
+ },
+ "ballContact": {
+  "tool": "tools/ball-audit.js --matches 20",
+  "summary": {
+   "kick": {
+    "n": 16569,
+    "pass": 16566,
+    "frameOk": 16569,
+    "actionOk": 16569,
+    "median": 0.21,
+    "p95": 0.3
+   },
+   "parry": {
+    "n": 38,
+    "pass": 33,
+    "frameOk": 38,
+    "actionOk": 38,
+    "median": 0.45,
+    "p95": 1
+   },
+   "header": {
+    "n": 28,
+    "pass": 28,
+    "frameOk": 28,
+    "actionOk": 28,
+    "median": 0.3,
+    "p95": 0.32
+   },
+   "catch": {
+    "n": 60,
+    "pass": 60,
+    "frameOk": 60,
+    "actionOk": 60,
+    "median": 0.26,
+    "p95": 0.46
+   },
+   "block": {
+    "n": 33,
+    "pass": 33,
+    "frameOk": 33,
+    "actionOk": 33,
+    "median": 0.23,
+    "p95": 0.29
+   },
+   "volley": {
+    "n": 5,
+    "pass": 5,
+    "frameOk": 5,
+    "actionOk": 5,
+    "median": 0.17,
+    "p95": 0.19
+   }
+  }
+ },
+ "audit": {
+  "pictures": 8928,
+  "counts": {
+   "patterns": 4,
+   "whole": 133
+  },
+  "measures": {
+   "24": {
+    "headAreaAgainstStanding": [
+     0.906,
+     1.13
+    ],
+    "pictures": 2976
+   },
+   "16": {
+    "headAreaAgainstStanding": [
+     0.821,
+     1.256
+    ],
+    "pictures": 2976
+   },
+   "12": {
+    "headAreaAgainstStanding": [
+     0.784,
+     1.24
+    ],
+    "pictures": 2976
+   },
+   "rendersChecked": 2976
+  },
+  "rendersReachingACellEdge": 0
+ },
+ "phoneStandIn": {
+  "painted": [
+   {
+    "framesPerSecond": 56.0,
+    "slowerThan30aSecond": 0.0048,
+    "framesOver100ms": 2,
+    "worstFrameMs": 200,
+    "players": {
+     "style": "E",
+     "made": 3992,
+     "fromLibrary": 0,
+     "held": {
+      "pictures": 2400,
+      "bytes": 16319320
+     }
+    }
+   },
+   {
+    "framesPerSecond": 57.4,
+    "slowerThan30aSecond": 0.0046,
+    "framesOver100ms": 2,
+    "worstFrameMs": 217,
+    "players": {
+     "style": "E",
+     "made": 4009,
+     "fromLibrary": 0,
+     "held": {
+      "pictures": 2400,
+      "bytes": 16407760
+     }
+    }
+   },
+   {
+    "framesPerSecond": 56.8,
+    "slowerThan30aSecond": 0.0047,
+    "framesOver100ms": 2,
+    "worstFrameMs": 167,
+    "players": {
+     "style": "E",
+     "made": 3981,
+     "fromLibrary": 0,
+     "held": {
+      "pictures": 2400,
+      "bytes": 16307260
+     }
+    }
+   },
+   {
+    "framesPerSecond": 54.9,
+    "slowerThan30aSecond": 0.007,
+    "framesOver100ms": 2,
+    "worstFrameMs": 200,
+    "players": {
+     "style": "E",
+     "made": 3965,
+     "fromLibrary": 0,
+     "held": {
+      "pictures": 2400,
+      "bytes": 16299220
+     }
+    }
+   }
+  ],
+  "blenderBeforeAllowance": [
+   {
+    "framesPerSecond": 54.7,
+    "slowerThan30aSecond": 0.0073,
+    "framesOver100ms": 1,
+    "worstFrameMs": 150,
+    "players": {
+     "style": "D",
+     "made": 5903,
+     "fromLibrary": 5755,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21512648
+     }
+    }
+   },
+   {
+    "framesPerSecond": 54.1,
+    "slowerThan30aSecond": 0.0102,
+    "framesOver100ms": 0,
+    "worstFrameMs": 100,
+    "players": {
+     "style": "D",
+     "made": 5851,
+     "fromLibrary": 5707,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21543108
+     }
+    }
+   },
+   {
+    "framesPerSecond": 57.1,
+    "slowerThan30aSecond": 0.0032,
+    "framesOver100ms": 0,
+    "worstFrameMs": 100,
+    "players": {
+     "style": "D",
+     "made": 5925,
+     "fromLibrary": 5778,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21509644
+     }
+    }
+   },
+   {
+    "framesPerSecond": 55.6,
+    "slowerThan30aSecond": 0.0084,
+    "framesOver100ms": 0,
+    "worstFrameMs": 100,
+    "players": {
+     "style": "D",
+     "made": 5928,
+     "fromLibrary": 5781,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21478188
+     }
+    }
+   }
+  ],
+  "blenderWithAllowance": [
+   {
+    "framesPerSecond": 57.2,
+    "slowerThan30aSecond": 0.0032,
+    "framesOver100ms": 1,
+    "worstFrameMs": 117,
+    "players": {
+     "style": "D",
+     "made": 5677,
+     "fromLibrary": 5529,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21634632
+     }
+    }
+   },
+   {
+    "framesPerSecond": 57.0,
+    "slowerThan30aSecond": 0.0035,
+    "framesOver100ms": 0,
+    "worstFrameMs": 83,
+    "players": {
+     "style": "D",
+     "made": 5665,
+     "fromLibrary": 5518,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21645836
+     }
+    }
+   },
+   {
+    "framesPerSecond": 58.1,
+    "slowerThan30aSecond": 0.002,
+    "framesOver100ms": 0,
+    "worstFrameMs": 100,
+    "players": {
+     "style": "D",
+     "made": 5717,
+     "fromLibrary": 5571,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21628476
+     }
+    }
+   },
+   {
+    "framesPerSecond": 55.0,
+    "slowerThan30aSecond": 0.0079,
+    "framesOver100ms": 0,
+    "worstFrameMs": 100,
+    "players": {
+     "style": "D",
+     "made": 5646,
+     "fromLibrary": 5500,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21707548
+     }
+    }
+   },
+   {
+    "framesPerSecond": 54.8,
+    "slowerThan30aSecond": 0.0064,
+    "framesOver100ms": 1,
+    "worstFrameMs": 133,
+    "players": {
+     "style": "D",
+     "made": 5638,
+     "fromLibrary": 5494,
+     "held": {
+      "pictures": 5600,
+      "bytes": 21728504
+     }
+    }
+   }
+  ],
+  "tool": "tools/phone-probe.js, rate 6, seed 91; styles run alternately on 4 December",
+  "newPicturesAFrame": 4
+ },
+ "memoryAtAPhonesTwoSizes": {
+  "librarySheetsHeldMB": {
+   "checkpoint1": 2.7,
+   "checkpoint2": 7.6
+  },
+  "pictureStore": {
+   "limit": 5600,
+   "bytesWhenFull": 21728504,
+   "painted": {
+    "limit": 2400,
+    "bytesWhenFull": 16299220
+   }
+  },
+  "paintedPlayerSheetsHeldMB": 8.0
+ },
+ "regression": {
+  "suites": 41,
+  "passed": 41,
+  "from": "a clean copy installed with npm ci"
+ }
+}

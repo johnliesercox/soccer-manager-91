@@ -13,6 +13,7 @@ John's words: "Please lock in the proportions, materials, lighting, hairstyles a
 | | |
 |---|---|
 | Figure | `tools/visual-rnd/blender_figure.py --model d2`. Built on the game's own skeleton, so every joint is where the game's contact points expect it. Head radius 0.19 m. Shoulders, sleeves and cuffs 0.84 of the first enhanced figure's, chest 0.93. Short sleeves, shorts, socks, boots. |
+| Boots | A toe ahead of the foot joint and, from 4 December 2026, a heel cup behind it up to the ankle, so that the boots show when a player is seen from behind. John approved the heel as a change to the locked model on 4 December ("No other changes to the player model are required"). It is placed so that the front of the boot looks as it did and the figure stands on the same line; the foot joint, which the ball is struck with, has not moved |
 | Hairstyles | Three, one for each of the game's three hairstyles: 0 short with a parting, 1 cropped close, 2 long to the collar. A goalkeeper has all three as well. |
 | Goalkeeper | The same figure with gloves. |
 | Referee | The same figure. The game dresses him in his own colours, as it always has. |
@@ -23,7 +24,7 @@ John's words: "Please lock in the proportions, materials, lighting, hairstyles a
 | Sizes | 24, 16 and 12 pixels a metre, each converted from the same render. |
 | Headings | Eight, by turning the figure, so every heading is the same man. |
 
-The lock is `tools/blender-library/model-d2.lock.json`. It holds a fingerprint of each script in the table and a fingerprint of the finished pixels of five reference rows (standing in each hairstyle, a goalkeeper standing, the first frame of the run). `test-blender-library.js`, part of the regression suite, fails if a locked script changes. A script may need a small edit for a later animation (a prop, an option). The rule is: render the reference rows again, run `python3 tools/blender-library/lock.py --check --refs <the renders>`, and only if the pictures are pixel for pixel the same may the lock be written again. If they differ, the model has changed, and that needs John's approval.
+The lock is `tools/blender-library/model-d2.lock.json`. It was first taken on 3 December 2026 and taken again on 4 December for the heel, with John's approval; `history` inside it lists both. It holds a fingerprint of each script in the table and a fingerprint of the finished pixels of five reference rows (standing in each hairstyle, a goalkeeper standing, the first frame of the run). `test-blender-library.js`, part of the regression suite, fails if a locked script changes. A script may need a small edit for a later animation (a prop, an option). The rule is: render the reference rows again, run `python3 tools/blender-library/lock.py --check --refs <the renders>`, and only if the pictures are pixel for pixel the same may the lock be written again. If they differ, the model has changed, and that needs John's approval.
 
 ## Software, exactly
 
@@ -38,6 +39,7 @@ Rendering is repeatable: the same scripts and joints give the same pictures.
 ## Adding an animation, step by step
 
 1. **Pose it.** Every pose is a set of joint positions on the game's skeleton, in metres. The source is `tools/visual-rnd/stage-r/poses-r.js`: the game's own poses, read from the game, and the new ones written there. Run `node tools/visual-rnd/stage-r/poses-r.js > tools/visual-rnd/stage-r/joints-r.json`. If the pose is one the game must also know the skeleton of (a movement whose feet are measured, a contact point), put the same function in `src/matchday/iso-moves.js`; the suite checks the two agree.
+   *A ball action* keeps the game's own key pictures, on the game's own skeleton, so the ball is struck where and when it always was. The library adds one picture half way between each two key pictures (`name_b`; `BETWEEN` in `poses-r.js` and in `src/matchday/iso-moves.js`), which the game shows for the last instant of the earlier key picture. To give a new action its half-way pictures, add it to `BETWEEN` in both files.
 2. **List it.** Add its grids to `tools/blender-library/frames-library.json`: two frames a grid, once for each hairstyle and once for a goalkeeper in each hairstyle, with the checkpoint it belongs to.
 3. **Render it.** `BPY_PYTHON=<python with bpy> tools/blender-library/render.sh <a folder> --only <the new stems>`. The settings are inside that script and are the approved ones. About a second and a half a picture on one core.
 4. **Check the model has not moved.** `python3 tools/blender-library/lock.py --check --refs <the folder>` (the folder must also hold the five reference rows).
@@ -63,8 +65,8 @@ John approved recreating the library in three checkpoints, each stopping for his
 
 | Checkpoint | Holds | State |
 |---|---|---|
-| 1. Standing and movement | Standing, walking, the 12-frame run, the 6-frame sprint start, and the changes between them | Built 3 December 2026; awaiting John's review |
-| 2. Football actions | Passing, shooting, receiving, tackling, heading, volleys and other ball actions | Not started |
+| 1. Standing and movement | Standing, walking, the 12-frame run, the 6-frame sprint start, and the changes between them | Approved by John on 4 December 2026, subject to the heel; rendered again with it the same day |
+| 2. Football actions | Passing, shooting, receiving, tackling, heading, volleys and other ball actions: the game's own key pictures, and one picture half way between each two | Built 4 December 2026; awaiting John's review |
 | 3. Remaining player artwork | Goalkeepers' actions, the referee's signals and cards, celebrations, disciplinary pictures, the rest | Not started |
 
 After all three are approved, Stage R is closed with a final report, and only then may Stage B begin.

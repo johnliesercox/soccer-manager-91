@@ -40,8 +40,8 @@ def main():
     tab = table(a.shirt, a.trim); bit = { 'stripes': 1, 'hoops': 2, 'quarters': 4 }.get(a.pattern, 0); z = a.zoom
     cw = max(rows[k][2] for k in keys); ch = max(rows[k][3] for k in keys); pad = 110; img = Image.new('RGB', (pad + 8*cw*z, len(keys)*ch*z), (58, 122, 61)); dr = ImageDraw.Draw(img)
     for r, k in enumerate(keys):
-        _, y, w, h, feet = rows[k]; dr.rectangle([0, r*ch*z, pad - 1, (r + 1)*ch*z], fill=(24, 24, 24)); dr.text((4, r*ch*z + ch*z//2), k, fill=(240, 240, 240))
+        _, y, w, h, feet = rows[k][:5]; x0 = rows[k][5] if len(rows[k]) > 5 else 0; dr.rectangle([0, r*ch*z, pad - 1, (r + 1)*ch*z], fill=(24, 24, 24)); dr.text((4, r*ch*z + ch*z//2), k, fill=(240, 240, 240))
         for i in range(8):
-            c = Image.fromarray(colour(sh[y:y + h, i*w:(i + 1)*w], tab, bit)).resize((w*z, h*z), Image.NEAREST); img.paste(c, (pad + i*cw*z + (cw - w)*z//2, r*ch*z + (ch - h)*z), c)
+            c = Image.fromarray(colour(sh[y:y + h, x0 + i*w:x0 + (i + 1)*w], tab, bit)).resize((w*z, h*z), Image.NEAREST); img.paste(c, (pad + i*cw*z + (cw - w)*z//2, r*ch*z + (ch - h)*z), c)
     img.save(a.out); print('wrote', a.out, img.size)
 if __name__ == '__main__': main()

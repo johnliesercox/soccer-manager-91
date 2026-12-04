@@ -49,10 +49,12 @@ outer: for (let w = 0; w < 6; w++){ const res = E.advanceWeek(st);
           if (!cut){ a.dist += moved; if (GAIT) GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;
           const pf = ACT.poseFor(pl, a, t); const loco = !!LOCO[pf.pose]; const mv = pl.movement;
           // a change of movement: the feet's jump from the last picture of one to the first of the next
-          { const now = (loco || pf.pose === 'idle')? sigOf(pf.pose, pf.frame % countOf(pf.pose)) : null; const was = a.last;
-            if (now && was && !cut && f > 0 && was.pose !== pf.pose){ const key = was.pose + ' to ' + pf.pose; const x = CH[key] || (CH[key] = { n: 0, jump: 0, swaps: 0 }); const d = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2]);
-              x.n++; x.jump += (d(was.g.L, now.L) + d(was.g.R, now.R))/2; const lead = g => Math.abs(g.L[0] - g.R[0]) > 0.1? Math.sign(g.L[0] - g.R[0]) : 0; if (lead(was.g) && lead(now) && lead(was.g) !== lead(now)) x.swaps++; }
-            a.last = (now && !cut)? { pose: pf.pose, g: now } : null; }
+          { const now = sigOf(pf.pose, pf.frame % countOf(pf.pose)); const was = a.last; const cls = p => (LOCO[p] || p === 'idle')? p : 'a ball action'; const base = p => p.replace(/_b$/, '');
+            if (now && was && !cut && f > 0 && (was.pose !== pf.pose || (was.frame !== pf.frame && !LOCO[pf.pose]))){
+              const inside = !LOCO[pf.pose] && pf.pose !== 'idle' && base(was.pose) === base(pf.pose); const key = inside? 'within a ball action, a change of picture' : cls(was.pose) + ' to ' + cls(pf.pose);
+              const x = CH[key] || (CH[key] = { n: 0, jump: 0, swaps: 0 }); const d = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2]);
+              x.n++; x.jump += (d(was.g.L, now.L) + d(was.g.R, now.R))/2; const lead = g => Math.abs(g.L[0] - g.R[0]) > 0.1? Math.sign(g.L[0] - g.R[0]) : 0; if (!inside && lead(was.g) && lead(now) && lead(was.g) !== lead(now)) x.swaps++; }
+            a.last = (now && !cut)? { pose: pf.pose, frame: pf.frame, g: now } : null; }
           if (!loco || !T[mv] || cut || f === 0){ if (a.sig && a.cls && a.hold > 0) T[a.cls].holds.push(a.hold); a.sig = null; a.hold = 0; a.planted = null; a.both = false; a.stanceDist = 0; continue; }
           const c = T[mv]; const g = sigOf(pf.pose, pf.frame % countOf(pf.pose)); c.time += DT; c.dist += moved; a.s += moved;
           if (g.sig !== a.sig){ if (a.sig && a.hold > 0) T[a.cls].holds.push(a.hold); if (a.sig && g.apart && !LIB) c.steps++; a.sig = g.sig; a.hold = 0; }
@@ -83,5 +85,5 @@ for (const c of CLASSES){ const x = T[c]; if (!x.time) continue;
   out.classes[c] = row;
   console.log(`${c.padEnd(8)}   ${(row.share*100).toFixed(0).padStart(3)}%   ${row.speed.toFixed(2)}    ${row.stepsPerSecond.toFixed(2)}      ${row.holdMean.toFixed(2)} m   ${row.hold95.toFixed(2)} m       ${row.slidePerStep.toFixed(2)} m       ${row.slidePerMetre.toFixed(2)} m`); }
 console.log('changes of movement              count   feet jump   leading foot changes sides');
-for (const k of Object.keys(CH).sort()){ const x = CH[k]; out.changes[k] = { count: x.n, jump: x.jump/x.n, swaps: x.swaps/x.n }; console.log(`${k.padEnd(28)}   ${String(x.n).padStart(6)}    ${(x.jump/x.n).toFixed(2)} m      ${(100*x.swaps/x.n).toFixed(0)}%`); }
+for (const k of Object.keys(CH).sort()){ const x = CH[k]; out.changes[k] = { count: x.n, jump: x.jump/x.n, swaps: x.swaps/x.n }; console.log(`${k.padEnd(42)}   ${String(x.n).padStart(6)}    ${(x.jump/x.n).toFixed(2)} m      ${(100*x.swaps/x.n).toFixed(0)}%`); }
 if (JSONOUT) fs.writeFileSync(JSONOUT, JSON.stringify(out, null, 1));

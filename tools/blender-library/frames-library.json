@@ -1,5 +1,5 @@
 {
-"what": "The Blender player library (model D2, approved by John on 3 December 2026): every grid to render, by checkpoint. Rendered by tools/blender-library/render.sh, which holds the locked settings; turned into the game's sheets by tools/blender-library/build_sheets.py. Each pose is rendered for the three hairstyles and for a goalkeeper (gloves) in the three hairstyles. Checkpoint 1: standing (idle), walking (walk8, eight frames, in the game as 'walk'), the run (stride, twelve frames) and the sprint start (accel, six).",
+"what": "The Blender player library (model D2, approved by John on 3 December 2026): every grid to render, by checkpoint. Rendered by tools/blender-library/render.sh, which holds the locked settings; turned into the game's sheets by tools/blender-library/build_sheets.py. Each pose is rendered for the three hairstyles and for a goalkeeper (gloves) in the three hairstyles. Checkpoint 1: standing (idle), walking (walk8, eight frames, in the game as 'walk'), the run (stride, twelve frames) and the sprint start (accel, six). Checkpoint 2: the ball actions, each key picture the game's own (kick, shoot, receive, poke, slide, block, getup, header, volley) and the picture half way between each two (name_b). A grid marked wide is rendered in a cell twice as wide: the slide and getting up, which lie along the ground, and the four whose striking leg reaches past a normal cell (the poke, the shot's follow-through, the volley's strike); tools/blender-library/audit.py reports any render that touches the edge of its cell.",
 "names": {
 "walk8": "walk"
 },
@@ -795,6 +795,1254 @@
 "hair": 2,
 "gk": true,
 "checkpoint": 1
+},
+{
+"stem": "kick-0+kick-1",
+"frames": [
+"kick:0",
+"kick:1"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "kick-2+kick-3",
+"frames": [
+"kick:2",
+"kick:3"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "kick-0+kick-1-h1",
+"frames": [
+"kick:0",
+"kick:1"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "kick-2+kick-3-h1",
+"frames": [
+"kick:2",
+"kick:3"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "kick-0+kick-1-h2",
+"frames": [
+"kick:0",
+"kick:1"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "kick-2+kick-3-h2",
+"frames": [
+"kick:2",
+"kick:3"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "kick-0+kick-1-gk",
+"frames": [
+"kick:0",
+"kick:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "kick-2+kick-3-gk",
+"frames": [
+"kick:2",
+"kick:3"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "kick-0+kick-1-gk-h1",
+"frames": [
+"kick:0",
+"kick:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "kick-2+kick-3-gk-h1",
+"frames": [
+"kick:2",
+"kick:3"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "kick-0+kick-1-gk-h2",
+"frames": [
+"kick:0",
+"kick:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "kick-2+kick-3-gk-h2",
+"frames": [
+"kick:2",
+"kick:3"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-0+kick_b-1",
+"frames": [
+"kick_b:0",
+"kick_b:1"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-2",
+"frames": [
+"kick_b:2"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-0+kick_b-1-h1",
+"frames": [
+"kick_b:0",
+"kick_b:1"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-2-h1",
+"frames": [
+"kick_b:2"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-0+kick_b-1-h2",
+"frames": [
+"kick_b:0",
+"kick_b:1"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-2-h2",
+"frames": [
+"kick_b:2"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-0+kick_b-1-gk",
+"frames": [
+"kick_b:0",
+"kick_b:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-2-gk",
+"frames": [
+"kick_b:2"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-0+kick_b-1-gk-h1",
+"frames": [
+"kick_b:0",
+"kick_b:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-2-gk-h1",
+"frames": [
+"kick_b:2"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-0+kick_b-1-gk-h2",
+"frames": [
+"kick_b:0",
+"kick_b:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "kick_b-2-gk-h2",
+"frames": [
+"kick_b:2"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "shoot-0+shoot-1",
+"frames": [
+"shoot:0",
+"shoot:1"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "shoot-2+shoot-3",
+"frames": [
+"shoot:2",
+"shoot:3"
+],
+"hair": 0,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot-0+shoot-1-h1",
+"frames": [
+"shoot:0",
+"shoot:1"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "shoot-2+shoot-3-h1",
+"frames": [
+"shoot:2",
+"shoot:3"
+],
+"hair": 1,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot-0+shoot-1-h2",
+"frames": [
+"shoot:0",
+"shoot:1"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "shoot-2+shoot-3-h2",
+"frames": [
+"shoot:2",
+"shoot:3"
+],
+"hair": 2,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot-0+shoot-1-gk",
+"frames": [
+"shoot:0",
+"shoot:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "shoot-2+shoot-3-gk",
+"frames": [
+"shoot:2",
+"shoot:3"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot-0+shoot-1-gk-h1",
+"frames": [
+"shoot:0",
+"shoot:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "shoot-2+shoot-3-gk-h1",
+"frames": [
+"shoot:2",
+"shoot:3"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot-0+shoot-1-gk-h2",
+"frames": [
+"shoot:0",
+"shoot:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "shoot-2+shoot-3-gk-h2",
+"frames": [
+"shoot:2",
+"shoot:3"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot_b-0+shoot_b-1",
+"frames": [
+"shoot_b:0",
+"shoot_b:1"
+],
+"hair": 0,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot_b-2",
+"frames": [
+"shoot_b:2"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "shoot_b-0+shoot_b-1-h1",
+"frames": [
+"shoot_b:0",
+"shoot_b:1"
+],
+"hair": 1,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot_b-2-h1",
+"frames": [
+"shoot_b:2"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "shoot_b-0+shoot_b-1-h2",
+"frames": [
+"shoot_b:0",
+"shoot_b:1"
+],
+"hair": 2,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot_b-2-h2",
+"frames": [
+"shoot_b:2"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "shoot_b-0+shoot_b-1-gk",
+"frames": [
+"shoot_b:0",
+"shoot_b:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot_b-2-gk",
+"frames": [
+"shoot_b:2"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "shoot_b-0+shoot_b-1-gk-h1",
+"frames": [
+"shoot_b:0",
+"shoot_b:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot_b-2-gk-h1",
+"frames": [
+"shoot_b:2"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "shoot_b-0+shoot_b-1-gk-h2",
+"frames": [
+"shoot_b:0",
+"shoot_b:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "shoot_b-2-gk-h2",
+"frames": [
+"shoot_b:2"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "receive-0+receive-1",
+"frames": [
+"receive:0",
+"receive:1"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "receive-0+receive-1-h1",
+"frames": [
+"receive:0",
+"receive:1"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "receive-0+receive-1-h2",
+"frames": [
+"receive:0",
+"receive:1"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "receive-0+receive-1-gk",
+"frames": [
+"receive:0",
+"receive:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "receive-0+receive-1-gk-h1",
+"frames": [
+"receive:0",
+"receive:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "receive-0+receive-1-gk-h2",
+"frames": [
+"receive:0",
+"receive:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "receive_b-0",
+"frames": [
+"receive_b:0"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "receive_b-0-h1",
+"frames": [
+"receive_b:0"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "receive_b-0-h2",
+"frames": [
+"receive_b:0"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "receive_b-0-gk",
+"frames": [
+"receive_b:0"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "receive_b-0-gk-h1",
+"frames": [
+"receive_b:0"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "receive_b-0-gk-h2",
+"frames": [
+"receive_b:0"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "poke-0",
+"frames": [
+"poke:0"
+],
+"hair": 0,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "poke-0-h1",
+"frames": [
+"poke:0"
+],
+"hair": 1,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "poke-0-h2",
+"frames": [
+"poke:0"
+],
+"hair": 2,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "poke-0-gk",
+"frames": [
+"poke:0"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "poke-0-gk-h1",
+"frames": [
+"poke:0"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "poke-0-gk-h2",
+"frames": [
+"poke:0"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "slide-0+slide-1",
+"frames": [
+"slide:0",
+"slide:1"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "slide-0+slide-1-h1",
+"frames": [
+"slide:0",
+"slide:1"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "slide-0+slide-1-h2",
+"frames": [
+"slide:0",
+"slide:1"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "slide-0+slide-1-gk",
+"frames": [
+"slide:0",
+"slide:1"
+],
+"hair": 0,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "slide-0+slide-1-gk-h1",
+"frames": [
+"slide:0",
+"slide:1"
+],
+"hair": 1,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "slide-0+slide-1-gk-h2",
+"frames": [
+"slide:0",
+"slide:1"
+],
+"hair": 2,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "slide_b-0",
+"frames": [
+"slide_b:0"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "slide_b-0-h1",
+"frames": [
+"slide_b:0"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "slide_b-0-h2",
+"frames": [
+"slide_b:0"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "slide_b-0-gk",
+"frames": [
+"slide_b:0"
+],
+"hair": 0,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "slide_b-0-gk-h1",
+"frames": [
+"slide_b:0"
+],
+"hair": 1,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "slide_b-0-gk-h2",
+"frames": [
+"slide_b:0"
+],
+"hair": 2,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "block-0",
+"frames": [
+"block:0"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "block-0-h1",
+"frames": [
+"block:0"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "block-0-h2",
+"frames": [
+"block:0"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "block-0-gk",
+"frames": [
+"block:0"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "block-0-gk-h1",
+"frames": [
+"block:0"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "block-0-gk-h2",
+"frames": [
+"block:0"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "getup-0+getup-1",
+"frames": [
+"getup:0",
+"getup:1"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "getup-0+getup-1-h1",
+"frames": [
+"getup:0",
+"getup:1"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "getup-0+getup-1-h2",
+"frames": [
+"getup:0",
+"getup:1"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "getup-0+getup-1-gk",
+"frames": [
+"getup:0",
+"getup:1"
+],
+"hair": 0,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "getup-0+getup-1-gk-h1",
+"frames": [
+"getup:0",
+"getup:1"
+],
+"hair": 1,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "getup-0+getup-1-gk-h2",
+"frames": [
+"getup:0",
+"getup:1"
+],
+"hair": 2,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "getup_b-0",
+"frames": [
+"getup_b:0"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "getup_b-0-h1",
+"frames": [
+"getup_b:0"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "getup_b-0-h2",
+"frames": [
+"getup_b:0"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "getup_b-0-gk",
+"frames": [
+"getup_b:0"
+],
+"hair": 0,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "getup_b-0-gk-h1",
+"frames": [
+"getup_b:0"
+],
+"hair": 1,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "getup_b-0-gk-h2",
+"frames": [
+"getup_b:0"
+],
+"hair": 2,
+"gk": true,
+"wide": true,
+"checkpoint": 2
+},
+{
+"stem": "header-0+header-1",
+"frames": [
+"header:0",
+"header:1"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "header-2",
+"frames": [
+"header:2"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "header-0+header-1-h1",
+"frames": [
+"header:0",
+"header:1"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "header-2-h1",
+"frames": [
+"header:2"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "header-0+header-1-h2",
+"frames": [
+"header:0",
+"header:1"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "header-2-h2",
+"frames": [
+"header:2"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "header-0+header-1-gk",
+"frames": [
+"header:0",
+"header:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "header-2-gk",
+"frames": [
+"header:2"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "header-0+header-1-gk-h1",
+"frames": [
+"header:0",
+"header:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "header-2-gk-h1",
+"frames": [
+"header:2"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "header-0+header-1-gk-h2",
+"frames": [
+"header:0",
+"header:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "header-2-gk-h2",
+"frames": [
+"header:2"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "header_b-0+header_b-1",
+"frames": [
+"header_b:0",
+"header_b:1"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "header_b-0+header_b-1-h1",
+"frames": [
+"header_b:0",
+"header_b:1"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "header_b-0+header_b-1-h2",
+"frames": [
+"header_b:0",
+"header_b:1"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "header_b-0+header_b-1-gk",
+"frames": [
+"header_b:0",
+"header_b:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "header_b-0+header_b-1-gk-h1",
+"frames": [
+"header_b:0",
+"header_b:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "header_b-0+header_b-1-gk-h2",
+"frames": [
+"header_b:0",
+"header_b:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "volley-0+volley-1",
+"frames": [
+"volley:0",
+"volley:1"
+],
+"hair": 0,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "volley-2",
+"frames": [
+"volley:2"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "volley-0+volley-1-h1",
+"frames": [
+"volley:0",
+"volley:1"
+],
+"hair": 1,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "volley-2-h1",
+"frames": [
+"volley:2"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "volley-0+volley-1-h2",
+"frames": [
+"volley:0",
+"volley:1"
+],
+"hair": 2,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "volley-2-h2",
+"frames": [
+"volley:2"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "volley-0+volley-1-gk",
+"frames": [
+"volley:0",
+"volley:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "volley-2-gk",
+"frames": [
+"volley:2"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "volley-0+volley-1-gk-h1",
+"frames": [
+"volley:0",
+"volley:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "volley-2-gk-h1",
+"frames": [
+"volley:2"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "volley-0+volley-1-gk-h2",
+"frames": [
+"volley:0",
+"volley:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2,
+"wide": true
+},
+{
+"stem": "volley-2-gk-h2",
+"frames": [
+"volley:2"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "volley_b-0+volley_b-1",
+"frames": [
+"volley_b:0",
+"volley_b:1"
+],
+"hair": 0,
+"checkpoint": 2
+},
+{
+"stem": "volley_b-0+volley_b-1-h1",
+"frames": [
+"volley_b:0",
+"volley_b:1"
+],
+"hair": 1,
+"checkpoint": 2
+},
+{
+"stem": "volley_b-0+volley_b-1-h2",
+"frames": [
+"volley_b:0",
+"volley_b:1"
+],
+"hair": 2,
+"checkpoint": 2
+},
+{
+"stem": "volley_b-0+volley_b-1-gk",
+"frames": [
+"volley_b:0",
+"volley_b:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "volley_b-0+volley_b-1-gk-h1",
+"frames": [
+"volley_b:0",
+"volley_b:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 2
+},
+{
+"stem": "volley_b-0+volley_b-1-gk-h2",
+"frames": [
+"volley_b:0",
+"volley_b:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 2
 }
 ]
 }

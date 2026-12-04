@@ -33,21 +33,44 @@ const metas = {}; for (const spr of [24, 16, 12]) metas[spr] = J(`${D}/blender-$
     for (const [pose, n] of Object.entries(metas[spr].poses)) for (let f = 0; f < n; f++) for (const h of HAIRS) for (const pre of ['', 'gk|']){ const k = `${pre}${pose}|${f}|${h}`; cells += 8; if (!keys.has(k)) missing.push(spr + ':' + k); }
     ok(metas[spr].lock === lock.id && metas[spr].model === 'd2', `the size ${spr} sheet was made under the lock ${lock.id}`);
     ok(JSON.stringify(metas[spr].poses) === JSON.stringify(m.poses) && JSON.stringify(metas[spr].moves) === JSON.stringify(m.moves) && metas[spr].rows.length === m.rows.length && metas[spr].dirs.join() === 'E,SE,S,SW,W,NW,N,NE', `the size ${spr} index names the same poses, movement and eight headings as the others`);
-    const png = fs.readFileSync(R(`${D}/blender-${spr}.png`)); const w = png.readUInt32BE(16), h = png.readUInt32BE(20); const fit = metas[spr].rows.every(([k, y, cw, ch, feet]) => y >= 0 && y + ch <= h && cw*8 <= w && feet > 0 && feet <= ch); const stacked = metas[spr].rows.every((r, i, a) => i === 0? r[1] === 0 : r[1] === a[i-1][1] + a[i-1][3]);
-    ok(fit && stacked, `the size ${spr} sheet (${w} x ${h}) holds every row its index names, one under another`); }
+    const png = fs.readFileSync(R(`${D}/blender-${spr}.png`)); const w = png.readUInt32BE(16), h = png.readUInt32BE(20); const fit = metas[spr].rows.every(([k, y, cw, ch, feet, x]) => y >= 0 && y + ch <= h && x >= 0 && x + cw*8 <= w && feet > 0 && feet <= ch); const stacked = metas[spr].rows.every((r, i, a) => a.every((q, j) => j <= i || q[1] >= r[1] + r[3] || r[1] >= q[1] + q[3] || q[5] >= r[5] + r[2]*8 || r[5] >= q[5] + q[2]*8));
+    ok(fit && stacked, `the size ${spr} sheet (${w} x ${h}) holds every row its index names, none over another`); }
   ok(missing.length === 0, `every pose is whole: ${Object.entries(m.poses).map(([p, n]) => p + ' ' + n).join(', ')} frames, each for three hairstyles, outfield and goalkeeper, eight headings, three sizes (${cells} pictures)` + (missing.length? ' | missing: ' + missing.slice(0, 6).join(', ') : ''));
   ok(m.moves.walk === 'walk' && m.moves.run === 'stride' && m.moves.start === 'accel' && m.poses.walk === 8 && m.poses.stride === 12 && m.poses.accel === 6 && m.poses.idle === 1, 'checkpoint 1 is all there: standing, the eight-frame walk, the twelve-frame run and the six-frame sprint start');
+  const ACTIONS = { kick: 4, shoot: 4, receive: 2, poke: 1, slide: 2, block: 1, getup: 2, header: 3, volley: 3 }, BETWEEN = { kick: 3, shoot: 3, volley: 2, header: 2, receive: 1, slide: 1, getup: 1 };
+  ok(Object.entries(ACTIONS).every(([p, n]) => m.poses[p] === n) && Object.entries(BETWEEN).every(([p, n]) => m.poses[p + '_b'] === n), 'checkpoint 2 is all there: every ball action in the game\'s own number of key pictures (pass 4, shot 4, touch 2, poke 1, slide 2, block 1, getting up 2, header 3, volley 3) and one picture half way between each two');
   ok(m.keeperHair === true, 'a goalkeeper has a row for each hairstyle (the painted library has one hairstyle for goalkeepers)'); }
 // the skeletons the game holds are the ones the pictures were rendered from
 { globalThis.window = undefined; globalThis.Matchday = {}; for (const f of ['schema', 'sprites', 'renderers/iso-projection', 'iso-sprites', 'iso-moves']) require(R('src/matchday/' + f + '.js'));
   const MV = globalThis.Matchday.isoMoves; const joints = J('tools/visual-rnd/stage-r/joints-r.json'); let worst = 0, n = 0;
   for (const [name, count] of Object.entries(MV.SOURCE)) for (let f = 0; f < count; f++){ const a = MV.source(name, f), b = joints.poses[name + ':' + f].joints; for (const k of Object.keys(b)){ if (!Array.isArray(b[k])){ if (b[k] !== a[k]) worst = 1; continue; } for (let i = 0; i < b[k].length; i++){ worst = Math.max(worst, Math.abs(a[k][i] - b[k][i])); n++; } } }
   ok(worst < 1e-9 && n > 1000, `the game's skeletons for the walk, the run and the sprint start are the ones the pictures were rendered from (${n} coordinates, largest difference ${worst.toExponential(1)} m)`);
-  const frames = J(LIB + '/frames-library.json'); const lost = frames.groups.flatMap(g => g.frames).filter(k => !joints.poses[k]); ok(lost.length === 0 && frames.groups.length >= 84, `every grid the library renders (${frames.groups.length}) has its pose in the joints file`);
+  const frames = J(LIB + '/frames-library.json'); const lost = frames.groups.flatMap(g => g.frames).filter(k => !joints.poses[k]); ok(lost.length === 0 && frames.groups.length >= 216, `every grid the library renders (${frames.groups.length}) has its pose in the joints file`);
   // the same foot leads in the walk and in the run at every point of the game's cycle, so a change of pace does not change feet
   const lead = j => { const d = j.footL[0] - j.footR[0]; return Math.abs(d) <= 0.1? 0 : Math.sign(d); }; let clash = 0;
   for (let i = 0; i < 240; i++){ const u = i/240; const a = lead(MV.source('walk8', Math.floor(u*8))), b = lead(MV.source('stride', Math.floor(u*12))), c = lead(MV.source('accel', Math.floor(u*6))); if ((a && b && a !== b) || (b && c && b !== c)) clash++; }
   ok(clash === 0, 'the walk, the run and the sprint start keep the same foot forward at every point of the cycle (no change of feet on a change of pace)');
+  // a ball action's key pictures are the game's own skeletons, untouched, so the ball is struck where it always was: the
+  // joints file holds the game's pose for each, and the half-way picture has both feet no lower than in either key picture
+  { const SP = globalThis.Matchday.isoSprites; let off = 0, n2 = 0, sunk = 0;
+    for (const [p, c] of Object.entries(SP.POSES)) for (let f = 0; f < c; f++){ const a = SP.pose(p, f), b = joints.poses[p + ':' + f].joints; for (const k of Object.keys(b)) if (Array.isArray(b[k])) for (let i = 0; i < 3; i++){ off = Math.max(off, Math.abs(a[k][i] - b[k][i])); n2++; } }
+    for (const [p, c] of Object.entries(MV.BETWEEN)) for (let f = 0; f < c; f++){ const j = MV.source(p + '_b', f), a = SP.pose(p, f), b = SP.pose(p, f + 1); for (const ft of ['footL', 'footR']) if (j[ft][2] < Math.min(a[ft][2], b[ft][2]) - 1e-9) sunk++; }
+    ok(off < 1e-9 && n2 > 2500 && sunk === 0, `every key picture of every action is rendered from the game's own skeleton (${n2} coordinates, largest difference ${off.toExponential(1)} m), and no half-way picture puts a foot lower than its two key pictures do`); }
+  // In play: the key pictures of every ball action appear at exactly the phases they do in the painted library (so the
+  // picture showing as the ball is struck is the same one), and a half-way picture appears only in the last instant
+  // before the next key picture
+  { for (const f of ['iso-assets', 'renderers/iso-pitch', 'renderers/iso-stadium', 'renderers/iso-actors']) require(R('src/matchday/' + f + '.js'));
+    const MD = globalThis.Matchday, ACT = MD.iso.actors; const lib0 = MD.isoAssets.library; let wrong = 0, shown = 0, early = 0, n3 = 0; const seen = {};
+    for (const [action, detail] of [['pass', {}], ['shoot', {}], ['volley', {}], ['header', { z: 0.3 }], ['receive', {}], ['tackle', {}], ['tackle', { slide: false }], ['block', {}], ['block', { slide: true }], ['getup', {}]]){
+      for (let i = 0; i <= 1000; i++){ const ph = i/1000; const pl = () => ({ movement: 'idle', speedMs: 0, action, actionPhase: ph, actionDetail: detail, x: 0.5, y: 0.5 });
+        MD.isoAssets.library = () => null; const p = ACT.poseFor(pl(), { dir: 'S', cyc: 0 }, 10); const pLater = ACT.poseFor(Object.assign(pl(), { actionPhase: Math.min(1, ph + MV.RULE.LEAD) }), { dir: 'S', cyc: 0 }, 10);
+        MD.isoAssets.library = () => metas[24]; const q = ACT.poseFor(pl(), { dir: 'S', cyc: 0 }, 10); n3++;
+        const between = /_b$/.test(q.pose); if (q.pose.replace(/_b$/, '') !== p.pose || q.frame !== p.frame || q.lift !== p.lift) wrong++;
+        if (between){ shown++; seen[q.pose] = 1; if (!(pLater.pose === p.pose && pLater.frame === p.frame + 1)) early++; } } }
+    MD.isoAssets.library = lib0;
+    const pass = ph => { MD.isoAssets.library = () => metas[24]; const r = ACT.poseFor({ movement: 'idle', speedMs: 0, action: 'pass', actionPhase: ph, actionDetail: {}, x: 0.5, y: 0.5 }, { dir: 'S', cyc: 0 }, 10); MD.isoAssets.library = lib0; return r.pose + ':' + r.frame; };
+    ok(wrong === 0 && early === 0 && shown > 0 && Object.keys(seen).length === 7, `in play, every ball action shows the game's own key picture at the game's own moment (${n3} phases of ten actions compared with the painted library), and each of the 7 kinds of half-way picture appears only in the last ${MV.RULE.LEAD} of phase before the next key picture`);
+    ok(pass(0.59) === 'kick:1' && pass(0.52) === 'kick_b:0' && pass(0.49) === 'kick:0' && pass(0.56) === 'kick:1', 'a pass: the ball leaves the foot at phase 0.59 with the contact picture showing, as before; the half-way picture is the instant before it'); }
   ok(MV.active() === null && MV.count('walk') === 0, 'with no style of its own being drawn, nothing of this is used: the painted library is drawn as before'); }
 
 // ---- its place ----

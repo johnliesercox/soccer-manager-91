@@ -10,8 +10,8 @@ For each of the game's three sizes (24, 16 and 12 pixels a metre) it writes into
   blender-<size>.png    every picture of the library in the template colours (red: the material, green: the tone, blue:
                         128 + the shirt-pattern value on a shirt pixel, so stripes, hoops and quarters come from the
                         figure itself and need no second sheet). Packed losslessly as a palette PNG.
-  blender-<size>.json   where each picture is: rows of [key, y, cell width, cell height, feet line], eight headings
-                        across. A key is pose|frame|hairstyle for an outfield player (and the referee, who is an
+  blender-<size>.json   where each picture is: rows of [key, y, cell width, cell height, feet line, x], eight headings
+                        across from x. A key is pose|frame|hairstyle for an outfield player (and the referee, who is an
                         outfield figure in his own colours) and gk|pose|frame|hairstyle for a goalkeeper. It also
                         names the model and its lock, the poses with their frame counts, and which poses the style
                         uses for walking, running and the sprint start.
@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools', 'visual-rnd', 'stage-r')); sys.pa
 import blender_sheet_r as BS
 import iso_pack
 DIRS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE']
-ORDER = ['idle', 'walk', 'stride', 'accel']                      # rows in this order, then any other pose by name
+ORDER = ['idle', 'walk', 'stride', 'accel', 'kick', 'kick_b', 'shoot', 'shoot_b', 'receive', 'receive_b', 'poke', 'slide', 'slide_b', 'block', 'getup', 'getup_b', 'header', 'header_b', 'volley', 'volley_b']   # rows in this order, then any other pose by name
 MOVES = { 'walk': 'walk', 'run': 'stride', 'start': 'accel' }    # which pose the style draws for walking, running and a sprint start
 LOCK = os.path.join(HERE, 'model-d2.lock.json')
 def lock_id():
@@ -54,14 +54,21 @@ def main():
             p = key.split('|'); gk = p[0] == 'gk'; pose, frame, hair = p[1:] if gk else p
             return (ORDER.index(pose) if pose in ORDER else len(ORDER), pose, int(gk), int(hair), int(frame))
         keys = sorted(cells, key=rank); missing = [(k, d) for k in keys for d in DIRS if d not in cells[k]]; assert not missing, missing[:6]
-        rows = []; y = 0; width = 0
+        # Rows are laid on shelves as wide as the widest row (a slide's): a row of upright figures is half that, so two share
+        # a shelf. The game holds the sheet at a byte a pixel, and an empty half of a sheet is memory spent on nothing.
+        sized = []
         for k in keys:
             ims = cells[k]; half = max(max(fx, im.shape[1] - fx) for im, (fx, fy) in ims.values()); up = max(fy for im, (fx, fy) in ims.values()); down = max(im.shape[0] - fy for im, (fx, fy) in ims.values())
-            cw, ch = 2*half, up + down; rows.append([k, y, cw, ch, up]); y += ch; width = max(width, cw*len(DIRS))
+            sized.append((k, 2*half, up + down, up))
+        width = max(cw for k, cw, ch, up in sized)*len(DIRS); rows = []; y = 0; x = 0; shelf = 0
+        for k, cw, ch, up in sized:
+            if x and x + cw*len(DIRS) > width: y += shelf; x = 0; shelf = 0
+            rows.append([k, y, cw, ch, up, x]); x += cw*len(DIRS); shelf = max(shelf, ch)
+        y += shelf
         sh = np.zeros((y, width, 4), np.uint8); px = 0
-        for k, y0, cw, ch, up in rows:
+        for k, y0, cw, ch, up, x0 in rows:
             for c, d in enumerate(DIRS):
-                im, (fx, fy) = cells[k][d]; x = c*cw + cw//2 - fx; yy = y0 + up - fy; assert not sh[yy:yy + im.shape[0], x:x + im.shape[1], 3].any(); sh[yy:yy + im.shape[0], x:x + im.shape[1]] = im; px += int((im[..., 3] > 0).sum())
+                im, (fx, fy) = cells[k][d]; x = x0 + c*cw + cw//2 - fx; yy = y0 + up - fy; assert not sh[yy:yy + im.shape[0], x:x + im.shape[1], 3].any(); sh[yy:yy + im.shape[0], x:x + im.shape[1]] = im; px += int((im[..., 3] > 0).sum())
         png = os.path.join(a.out, f'blender-{spr}.png'); Image.fromarray(sh).save(png); said = iso_pack.pack(png); assert 'FAILED' not in said and 'more than' not in said, said
         meta = { 'what': "The Blender player library (model D2): tools/blender-library/build_sheets.py. Red material*16+8, green tone*40+20, blue 128 + the shirt-pattern value.",
                  'model': 'd2', 'lock': report['lock'], 'tones': BS.TONES, 'dirs': DIRS, 'poses': { p: counts[p] for p in sorted(counts, key=lambda p: (ORDER.index(p) if p in ORDER else len(ORDER), p)) },

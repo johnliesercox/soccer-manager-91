@@ -170,6 +170,16 @@ def build_figure_d(mats, j, gk, hair_style, pose=None, slim=False):
         F.chain(mid(knee, foot, 0.24), mid(knee, foot, 0.6), 0.073, 0.066, 'SOCKS')        # the calf
         F.chain(mid(knee, foot, 0.6), foot, 0.066, 0.055, 'SOCKS')
         F.ellipsoid((foot[0] + 0.05, foot[1], foot[2] - 0.004), 0.07, 1.8, 0.62, 'BOOTS')
+        # the heel (John, 4 December 2026: "please add a heel to the football boots so that they are visible when viewing
+        # players from behind"). The boot above is a toe: behind the foot joint it is hidden by the sock. This is the heel cup.
+        # The foot joint itself, which the ball is struck with, is where it was. D2 only: option D, of round 4, is kept as
+        # it was shown.
+        # It sits behind the foot joint and is barely wider than the sock, so from the front the boot looks as it did; its
+        # back is nearer a camera behind the man than the sock's, so from behind it is what is seen, up to the ankle. Its size is
+        # worked out so that, seen from behind and above as the game sees it, its lowest point is where the sock's was on the
+        # screen: 0.707 x 0.02 - 0.012 + the root of (0.707 x 0.05) squared + 0.056 squared = 0.068 m, against 0.067 m for
+        # the sock's ball of 0.055 m. So the figure stands on the same line.
+        if slim: F.ellipsoid((foot[0] - 0.02, foot[1], foot[2] + 0.012), 0.058, 0.05/0.058, 0.056/0.058, 'BOOTS')
     F.chain(pelvis, [pelvis[0], pelvis[1], pelvis[2] - 0.12], 0.178, 0.172, 'SHORTS')
     # the trunk: across the shoulders wider than deep, narrowing to the waist; the shirt's hem stands a little off the shorts
     waist = mid(pelvis, chest, 0.12)

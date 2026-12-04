@@ -60,8 +60,28 @@
     arm(j, 'L', -a + 0.04, -0.3, 0.98, -0.4*a + 0.01, -0.32, 1.2); arm(j, 'R', a + 0.04, 0.3, 0.98, 0.4*a + 0.01, 0.32, 1.2);
     leanBody(j, 0.03, -0.02 - 0.015*Math.cos(u*Math.PI*4)); return j;
   }
+  // ---- the picture half way between two key pictures of a ball action ----
+  // The game shows a pass in four pictures, a volley and a header in three, a touch, a slide and getting up in two. Each
+  // key picture is the game's own and appears at exactly the moment it always did, so the ball is struck where and when it
+  // was. A style may hold one more between each two (name_b, frame i, between frames i and i + 1 of name): every joint
+  // midway, except that a leg does not shrink as it swings: its foot is put half way round the arc about the hip and the
+  // knee is found from the thigh's and the shin's own lengths. (The same function as tools/visual-rnd/stage-r/poses-r.js.)
+  const BETWEEN = { kick: 3, shoot: 3, volley: 2, header: 2, receive: 1, slide: 1, getup: 1 };
+  const midway = (p, q) => {
+    const j = {}; for (const k of Object.keys(p)) j[k] = Array.isArray(p[k])? p[k].map((x, i) => (x + q[k][i])/2) : p[k];
+    for (const s of ['L', 'R']){
+      const hip = j['hip'+s]; const pol = (h, f) => [Math.atan2(f[0] - h[0], h[2] - f[2]), Math.hypot(f[0] - h[0], f[2] - h[2])];
+      const a = pol(p['hip'+s], p['foot'+s]), b = pol(q['hip'+s], q['foot'+s]); const len = k => (Math.hypot(p['knee'+s][0] - p[k[0]+s][0], p['knee'+s][2] - p[k[0]+s][2]) + Math.hypot(q['knee'+s][0] - q[k[0]+s][0], q['knee'+s][2] - q[k[0]+s][2]))/2;
+      const L1 = len(['hip']), L2 = len(['foot']); const ang = (a[0] + b[0])/2, d = Math.min((a[1] + b[1])/2, L1 + L2 - 1e-6); const ux = Math.sin(ang), uz = -Math.cos(ang);
+      j['foot'+s] = [hip[0] + d*ux, j['foot'+s][1], Math.max(hip[2] + d*uz, Math.min(p['foot'+s][2], q['foot'+s][2]))];
+      const along = (L1*L1 - L2*L2 + d*d)/(2*d), h = Math.sqrt(Math.max(0, L1*L1 - along*along));
+      j['knee'+s] = [hip[0] + along*ux + h*Math.cos(ang), j['knee'+s][1], Math.max(hip[2] + along*uz + h*Math.sin(ang), Math.min(p['knee'+s][2], q['knee'+s][2]))];
+    }
+    return j;
+  };
   // the skeletons by the names the pictures were rendered under, with their frame counts
   const SOURCE = { walk8: [8, walk8], stride: [12, f => stride(f, 12, 0.36, 0.12, 0.3)], accel: [6, f => { const j = stride(f, 6, 0.26, 0.3, 0.36); drop(j, -0.07); j.head[0] -= 0.03; j.head[2] += 0.02; return j; }] };
+  for (const name of Object.keys(BETWEEN)) SOURCE[name + '_b'] = [BETWEEN[name], f => midway(SP.pose(name, f), SP.pose(name, f + 1))];
   const RENDERED_AS = { walk: 'walk8' };          // the library's walk is its own eight-frame walk, not the game's four-frame one
 
   // ---- the active style's movement, or null ----
@@ -83,9 +103,33 @@
   // through a step: the cycle is turned to that point as he leaves the idle picture. Only for a style with its own walk.
   const STEP_OFF = 0.13;
   function settle(a, mv){ if (mv==='idle') a.rest = true; else if (a.rest){ a.rest = false; a.cyc = Math.floor(a.cyc || 0) + STEP_OFF; } }
+  // ---- a ball action in a style that holds the half-way pictures, and the first stride after it ----
+  // Called with the pose the game has chosen (out), for a style with its own library.
+  //   The half-way picture: for the last LEAD of an action's phase before the game moves on to the next key picture, the
+  //   picture between the two is shown. peekAt(phase) is the game's own choice at another phase of the same action, so the
+  //   moments the key pictures change are the game's and are not written down a second time here.
+  //   The first stride: a man who has just played the ball sets off again on the stride nearest to how the action left his
+  //   feet, not wherever his cycle happened to be (the cycle is turned to it, as it is when he sets off from standing).
+  const LEAD = 0.05;
+  const feetApart = (p, q) => Math.hypot(p.footL[0] - q.footL[0], p.footL[2] - q.footL[2]) + Math.hypot(p.footR[0] - q.footR[0], p.footR[2] - q.footR[2]);
+  const nearest = {};
+  function nearestFrame(lib, from, frame, to){
+    const key = from + ':' + frame + '>' + to; if (nearest[key] !== undefined) return nearest[key];
+    const n = lib.poses[to]; const p = M.pose(from, frame); let best = 0, bd = Infinity; for (let k=0; k<n; k++){ const d = feetApart(p, M.pose(to, k)); if (d < bd){ bd = d; best = k; } }
+    return (nearest[key] = best);
+  }
+  function refine(lib, a, out, pl, peekAt){
+    const loco = out.pose===lib.moves.walk || out.pose===lib.moves.run || out.pose===lib.moves.start;
+    if (!loco && pl && pl.action && lib.poses[out.pose + '_b'] && out.frame < lib.poses[out.pose + '_b']){
+      const ph = pl.actionPhase || 0; if (ph + LEAD <= 1){ const nx = peekAt(ph + LEAD); if (nx && nx.pose===out.pose && nx.frame===out.frame + 1) out.pose = out.pose + '_b'; }
+    }
+    if (loco){ if (a.was){ const n = lib.poses[out.pose], k = nearestFrame(lib, a.was.pose, a.was.frame, out.pose); a.cyc = Math.floor(a.cyc || 0) + (k + 0.02)/n; out.frame = k; a.was = null; } }
+    else a.was = (out.pose!=='idle' && out.pose!=='runcheer' && lib.poses[out.pose])? { pose: out.pose, frame: out.frame } : null;
+  }
   const M = MD.isoMoves = {
     settle,
-    SOURCE: { walk8: 8, stride: 12, accel: 6 }, RULE: { RISE, FAST, WINDOW, HOLD_M, EASE, STEP_OFF, WALK_TURN },
+    SOURCE: Object.fromEntries(Object.entries(SOURCE).map(([k, v]) => [k, v[0]])), RULE: { RISE, FAST, WINDOW, HOLD_M, EASE, STEP_OFF, WALK_TURN, LEAD }, BETWEEN,
+    refine,
     // null unless the style being drawn brings its own movement
     active(){ const lib = library(); return lib && lib.moves && (lib.moves.run || lib.moves.walk)? lib : null; },
     // how many frames a pose has in the style being drawn (0: the style has no pictures of its own for it)
