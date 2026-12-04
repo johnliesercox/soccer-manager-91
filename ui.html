@@ -50,6 +50,8 @@ table.figs3{table-layout:fixed}table.figs3 td.n,table.figs3 th.n{text-align:cent
 .shd-r .h{text-align:right}
 .shd-r .c{text-align:center;color:var(--grey);font-size:12px}
 .shd-i{display:block;overflow-wrap:anywhere}
+.spl{list-style:none;margin:0;padding:0}.spe{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:6px;padding:7px 0;border-top:1px solid var(--deep);font-size:13px;line-height:1.35}.spe:first-child{border-top:0}.spe .m{text-align:right}.spe.g span b{color:inherit}
+.pkt tr.x td{opacity:.72}.pkt td.wrap{white-space:normal}
 .shd-m{text-align:center;color:var(--grey);font-size:13px;padding-top:7px;border-top:1px solid var(--deep)}
 .shd-m .potm{display:block;color:var(--white)}
 .shd-x{margin:0 0 6px;text-align:center}
@@ -317,6 +319,7 @@ body.pd .shd-ft{color:var(--amber);font-weight:700;font-size:12.5px;letter-spaci
 body.pd .shd-r{border-top-color:var(--line2);font-size:13.5px;color:var(--tx)}
 body.pd .shd-r .c{color:var(--mut);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding-top:1px}
 body.pd .shd-i b{font-weight:700}
+body.pd .spe{border-top-color:var(--line2);font-size:13.5px;color:var(--tx)}
 body.pd .shd-m{border-top-color:var(--line2);color:var(--tx2)}body.pd .shd-m .potm{color:var(--tx)}
 body.pd .shd-x{color:var(--tx2);font-size:14.5px}body.pd .shd-x.hot{color:var(--warn)}
 body.pd .sb-key{font-weight:700;color:var(--tx)}
@@ -605,7 +608,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday2h';   // a development build: milestone 4 (the matchday experience), at the close of Stage R (4 December 2026): players, goalkeepers and the referee are drawn from the Blender D2 library alone, the default style from this build on (the painted library builds with ISO_STYLES=E). Before it 2g: the Blender library complete, the build still painted. Before it 2f: a style with its own library may hold half-way pictures of the ball actions. Before it 2e: able to draw a style's own library beside the painted one. Before it 2d: Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-matchday3a';   // a development build: milestone 4 (the matchday experience), stage B1 (4 December 2026): the match record now says which goals were penalties and which direct free kicks, any penalty not scored, the direct free kicks at goal, and a shoot-out kick by kick; the match report shows them. The match viewer does not draw them yet (stages B2 to B4). Before it 2h, at the close of Stage R (4 December 2026): players, goalkeepers and the referee are drawn from the Blender D2 library alone, the default style from this build on (the painted library builds with ISO_STYLES=E). Before it 2g: the Blender library complete, the build still painted. Before it 2f: a style with its own library may hold half-way pictures of the ball actions. Before it 2e: able to draw a style's own library beside the painted one. Before it 2d: Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -1363,7 +1366,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     if (!V) return { main: cards(`<h1>Match report</h1><p class="dim">No report was recorded for this match.</p>`), action: back };
     const { R, H, A } = V, club = side => side==='H' || side===0? H : A;
     const best = V.rows.find(x=>x.id===R.motm);
-    const head = scoreHead({ H, A, goals: V.goals, us: V.us, sc: R.sc, as: R.as, cd: R.cd, top: `${esc(V.comp)}, week ${V.w}`, state: ftWords(V.extra, H, A),
+    const head = scoreHead({ H, A, goals: V.goals, us: V.us, sc: R.sc, as: R.as, cd: R.cd, sp: E.setPieceRows(R), top: `${esc(V.comp)}, week ${V.w}`, state: ftWords(V.extra, H, A, E.shootOutRows(R)),
       foot: [best? `<span class="potm">Player of the match: <b>${repName(best.id)}</b> <span class="dim">(${esc(club(best.side).short)})</span> ${rtSpan(best.rating)}</span>` : ''] });
     const goalsOf = id => R.sc.filter(k=>k[1]===id).length, madeOf = id => R.as.filter(a=>a===id).length, cardsOf = id => R.cd.filter(c=>c[1]===id);
     const lineOrder = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
@@ -1379,6 +1382,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     return { main: `<h1 class="pg">Match report</h1>${head}
       <section class="card"><h2>The match in figures</h2>${statBars(V, ['sh', 'so', 'xg', 'mu'])}${V.extra? `
         <p class="dim note">Possession, xG and the projection are for the ninety minutes.</p>` : ''}</section>
+      ${spCard(R, club)}
       <section class="card"><h2>Player ratings</h2><div class="xig-h"><span>${esc(H.name)}</span><span>${esc(A.name)}</span></div><div class="xig">${grid}</div></section>`,
       action: back };
   },
@@ -1932,21 +1936,49 @@ function repShort(id){ const p = S.state.players[id]; return p? esc(shortName(p.
 // name with their minutes together, then who made the goals, who was booked and who was sent off. Everything in it is read from
 // what the match recorded (the half-time score is the goals timed at 45 minutes or before); nothing is worked out afresh.
 //   o: { H, A (clubs), goals [h, a], us (0, 1 or -1), sc [[side, id, min]], as [id or 0, one for each goal] or null,
-//        cd [[side, id, min, red]], top (a line above), state (the words under the score), foot [lines below] }
+//        cd [[side, id, min, red]], top (a line above), state (the words under the score), foot [lines below],
+//        sp (the match's penalties and direct free kicks as Engine.setPieceRows gives them, or null: milestone 4, stage B1) }
+// A goal that was a penalty or a direct free kick says so after its minute; a penalty that was not scored has a row of its own.
 function scoreHead(o){
-  const per = list => { const out = [[], []]; for (const s of [0, 1]){ const seen = new Map(); for (const k of list) if (k[0]===s){ if (!seen.has(k[1])) seen.set(k[1], []); seen.get(k[1]).push(k[2]); }
-      for (const [id, mins] of seen) out[s].push(`<span class="shd-i" data-p="${id}" data-m="${mins.join(',')}"><b>${repShort(id)}</b> (${mins.map(m=>m+"'").join(', ')})</span>`); } return out; };
+  const sp = o.sp || [], how = {}; for (const e of sp) if (e.outcome==='goal') how[e.goal] = e.kind==='pen'? ' pen' : ' free kick';
+  const per = list => { const out = [[], []]; for (const s of [0, 1]){ const seen = new Map(); for (const k of list) if (k[0]===s){ if (!seen.has(k[1])) seen.set(k[1], []); seen.get(k[1]).push([k[2], k[3]||'']); }
+      for (const [id, mins] of seen) out[s].push(`<span class="shd-i" data-p="${id}" data-m="${mins.map(m=>m[0]).join(',')}"><b>${repShort(id)}</b> (${mins.map(m=>m[0]+"'"+m[1]).join(', ')})</span>`); } return out; };
+  const notScored = sp.filter(e=>e.kind==='pen' && e.outcome!=='goal').map(e=>[e.side==='H'? 0 : 1, e.taker, e.min, ' '+penWords(e)]);
   const row = (k, label, pair, always) => (always || pair[0].length || pair[1].length)? `<div class="shd-r" data-k="${k}"><div class="h">${pair[0].join('')}</div><div class="c">${label}</div><div class="a">${pair[1].join('')}</div></div>` : '';
   const ht = [0, 1].map(s=>o.sc.filter(k=>k[0]===s && k[2]<=45).length);
   const made = o.as? o.sc.map((k,i)=>o.as[i]? [k[0], o.as[i], k[2]] : null).filter(Boolean) : [];
   return `<section class="card shd">${o.top? `<p class="shd-c">${o.top}</p>` : ''}
     <div class="shd-top"><div class="t h${o.us===0? ' us' : ''}">${esc(o.H.short)}</div><div class="sc"><b>${o.goals[0]}</b><i> - </i><b>${o.goals[1]}</b></div><div class="t a${o.us===1? ' us' : ''}">${esc(o.A.short)}</div></div>
     <div class="shd-ft">${o.state || 'Full time'}</div>
-    ${row('goals', `HT ${ht[0]}-${ht[1]}`, per(o.sc), true)}${row('assists', 'Assists', per(made))}${row('booked', 'Booked', per(o.cd.filter(c=>!c[3])))}${row('off', 'Sent off', per(o.cd.filter(c=>c[3])))}
+    ${row('goals', `HT ${ht[0]}-${ht[1]}`, per(o.sc.map((k,i)=>[k[0], k[1], k[2], how[i]||''])), true)}${row('assists', 'Assists', per(made))}${row('pens', 'Pen missed', per(notScored))}${row('booked', 'Booked', per(o.cd.filter(c=>!c[3]).map(c=>c.slice(0, 3))))}${row('off', 'Sent off', per(o.cd.filter(c=>c[3]).map(c=>c.slice(0, 3))))}
     ${(o.foot||[]).filter(Boolean).map(x=>`<div class="shd-m">${x}</div>`).join('')}</section>`;
 }
-// the words under the score: full time, after extra time, or who won on penalties
-function ftWords(extra, H, A){ return extra==='aet'? 'After extra time' : extra? `After extra time. ${esc((extra==='pens-H'? H : A).short)} won on penalties` : 'Full time'; }
+// the words under the score: full time, after extra time, or who won on penalties (with the shoot-out's score where the match has its record: pk as Engine.shootOutRows gives it)
+function ftWords(extra, H, A, pk){ return extra==='aet'? 'After extra time' : extra? `After extra time. ${esc((extra==='pens-H'? H : A).short)} won ${pk? Math.max(pk.score[0], pk.score[1])+'-'+Math.min(pk.score[0], pk.score[1])+' ' : ''}on penalties` : 'Full time'; }
+// ---- penalties, direct free kicks and the shoot-out, in words (milestone 4, stage B1). Everything is read from the match's record. ----
+// what became of a penalty that was not scored, in a word or two
+function penWords(e){ return e.outcome==='saved'? 'saved' : e.outcome==='woodwork'? (e.aim===1? 'hit the bar' : 'hit the post') : e.aim===1? 'over the bar' : 'wide'; }
+// one event as a sentence or two: what it was given for, who took it and what became of it. club: side => the club; cd: the match's cards [[side, id, min, red]]
+function spLine(e, club, cd){
+  const card = e.card>=0 && cd[e.card]? (cd[e.card][3]? ' (sent off)' : ' (booked)') : '';
+  const cause = e.why==='handball'? `Handball by ${repShort(e.fouler)}${card}` : e.why==='keeper'? `The goalkeeper, ${repShort(e.fouler)}, brought down ${repShort(e.fouled)}${card}` : `${repShort(e.fouler)}${card} fouled ${repShort(e.fouled)}`;
+  const d = Math.round(Math.hypot(e.x, e.y)), where = e.kind==='fk'? `, ${d} metres out${Math.abs(e.y)<5? '' : e.y<0? ' on the left' : ' on the right'}` : '';
+  const t = repShort(e.taker);
+  const end = e.kind==='pen'? (e.outcome==='goal'? `${t} scored` : e.outcome==='saved'? `${t}'s kick was saved` : e.outcome==='woodwork'? `${t} ${e.aim===1? 'hit the bar' : 'hit the post'}` : `${t} put it ${e.aim===1? 'over the bar' : 'wide'}`)
+    : (e.outcome==='goal'? `${t} scored direct` : e.outcome==='saved'? `${t}'s shot was saved` : e.outcome==='woodwork'? `${t} ${e.aim===1? 'hit the bar' : 'hit the post'}` : e.outcome==='wall'? `${t} hit the wall` : `${t} shot ${e.aim===1? 'over the bar' : 'wide'}`);
+  return `<li class="spe${e.outcome==='goal'? ' g' : ''}" data-k="${e.kind}" data-m="${e.min}" data-o="${e.outcome}" data-t="${e.taker}"><b class="m">${e.min}'</b><span><b>${e.kind==='pen'? 'Penalty' : 'Free kick'} to ${esc(club(e.side).short)}.</b> ${cause}${where}. ${end}.</span></li>`;
+}
+// the card of a report that lists them, and the shoot-out kick by kick. Nothing for a match that has no such record (an older one): none is made up
+function spCard(R, club){
+  const ev = E.setPieceRows(R), pk = E.shootOutRows(R); if (!ev && !pk) return '';
+  let out = '';
+  if (ev) out += `<section class="card spc"><h2>Penalties and free kicks</h2>${ev.length? `<ul class="spl">${ev.map(e=>spLine(e, club, R.cd)).join('')}</ul>` : '<p class="dim">No penalty and no direct free kick at goal in this match.</p>'}</section>`;
+  if (pk){ const sc = [0, 0]; const rows = pk.kicks.map((k, i)=>{ const s = k.side==='H'? 0 : 1; if (k.outcome==='goal') sc[s]++; const what = k.outcome==='goal'? 'Scored' : k.outcome==='saved'? 'Saved' : k.outcome==='woodwork'? (k.aim===1? 'Hit the bar' : 'Hit the post') : k.aim===1? 'Over the bar' : 'Wide';
+      return `<tr class="${k.outcome==='goal'? 'g' : 'x'}" data-s="${k.side}" data-o="${k.outcome}" data-p="${k.taker}"><td class="n">${i+1}</td><td>${esc(club(k.side).short)}</td><td class="wrap">${repShort(k.taker)}</td><td>${what}</td><td class="n">${sc[0]}-${sc[1]}</td></tr>`; }).join('');
+    out += `<section class="card pkc" data-f="${pk.first}" data-s="${pk.score.join('-')}"><h2>Penalty shoot-out</h2><p class="dim note">${esc(club(pk.first).short)} kicked first. ${pk.kicks.length>10? 'Level after five kicks each, it went to sudden death.' : pk.kicks.length<10? 'It was decided before all ten kicks were taken.' : 'It went to the tenth kick.'}</p>
+      <table class="tight pkt"><tr><th class="n">Kick</th><th>Side</th><th>Taker</th><th></th><th class="n">${esc(club('H').short)}-${esc(club('A').short)}</th></tr>${rows}</table></section>`; }
+  return out;
+}
 // The match in a ring and bars, from a report: possession as a ring, then a bar for each of the figures asked for. The bars grow
 // outward from the middle and each is as long as its side's share of the two; the larger figure is in bold. Stored figures only.
 function statBars(V, which){
@@ -1962,8 +1994,8 @@ function statBars(V, which){
 function fullTimeHead(m, extra){
   if (!recordsOn() || !m || !m.stats || !m.home || !m.away) return ''; const u = user();
   return scoreHead({ H: m.home, A: m.away, goals: [m.gH, m.gA], us: m.home.id===u.id? 0 : m.away.id===u.id? 1 : -1,
-    sc: m.scorers.map(k=>[k.side==='H'? 0 : 1, k.p.id, k.min]), as: m.stats.as, cd: (m.cards||[]).map(c=>[c.side==='H'? 0 : 1, c.p.id, c.min, c.type==='R'? 1 : 0]),
-    state: ftWords(m.extra, m.home, m.away), foot: (extra||[]).concat(m.att? ['Attendance '+E.fmt(m.att)] : []) });
+    sc: m.scorers.map(k=>[k.side==='H'? 0 : 1, k.p.id, k.min]), as: m.stats.as, cd: (m.cards||[]).map(c=>[c.side==='H'? 0 : 1, c.p.id, c.min, c.type==='R'? 1 : 0]), sp: E.setPieceRows(m.stats),
+    state: ftWords(m.extra, m.home, m.away, E.shootOutRows(m.stats)), foot: (extra||[]).concat(m.att? ['Attendance '+E.fmt(m.att)] : []) });
 }
 // the week summary's card for one of the manager's matches: the ring and bars, the player of the match, and the way to the report
 function weekStats(w, euro){

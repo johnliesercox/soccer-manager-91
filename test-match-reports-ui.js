@@ -32,17 +32,22 @@ const shortName = name => { const w = String(name || '').trim().split(/\s+/); re
 const readHead = root => { const sec = root.querySelector('.shd'); if (!sec) return null; const top = sec.querySelector('.shd-top');
   const row = k => { const r = sec.querySelector(`.shd-r[data-k="${k}"]`); if (!r) return null; const side = c => Array.from(r.querySelectorAll(`.${c} .shd-i`)).map(e => ({ id: +e.dataset.p, mins: e.dataset.m.split(',').map(Number), text: T(e) })); return { label: T(r.querySelector('.c')), H: side('h'), A: side('a') }; };
   return { top: T(sec.querySelector('.shd-c')), home: T(top.querySelector('.t.h')), away: T(top.querySelector('.t.a')), us: top.querySelector('.t.h').classList.contains('us')? 0 : top.querySelector('.t.a').classList.contains('us')? 1 : -1,
-    goals: Array.from(top.querySelectorAll('.sc b')).map(b => +T(b)), state: T(sec.querySelector('.shd-ft')), rows: { goals: row('goals'), assists: row('assists'), booked: row('booked'), off: row('off') }, foot: Array.from(sec.querySelectorAll('.shd-m')).map(T) }; };
+    goals: Array.from(top.querySelectorAll('.sc b')).map(b => +T(b)), state: T(sec.querySelector('.shd-ft')), rows: { goals: row('goals'), assists: row('assists'), pens: row('pens'), booked: row('booked'), off: row('off') }, foot: Array.from(sec.querySelectorAll('.shd-m')).map(T) }; };
 // the header against the match as the engine settled it: the score, the half-time score (the goals timed at 45 minutes or before), each
 // side's scorers with their minutes together, who made each goal as the record credits it, and the cards
 const checkHead = (seen, st, m) => { const bad = [], S = m.stats, name = id => st.players[id]? st.players[id].name : null; if (!seen) return ['no score header'];
   if (seen.home !== m.home.short || seen.away !== m.away.short || seen.goals[0] !== m.gH || seen.goals[1] !== m.gA) bad.push('score: ' + seen.home + ' ' + seen.goals.join('-') + ' ' + seen.away);
-  const state = m.extra === 'aet'? 'After extra time' : m.extra? 'After extra time. ' + (m.extra === 'pens-H'? m.home : m.away).short + ' won on penalties' : 'Full time'; if (seen.state !== state) bad.push('under the score: "' + seen.state + '" / "' + state + '"');
-  const group = list => { const out = { H: [], A: [] }; for (const [side, id, min] of list){ let g = out[side].find(x => x.id === id); if (!g) out[side].push(g = { id, mins: [] }); g.mins.push(min); } for (const k of ['H', 'A']) for (const g of out[k]) g.text = `${shortName(name(g.id))} (${g.mins.map(x => x + "'").join(', ')})`; return out; };
+  const pk = S.pk? Math.max(S.pk.s[0], S.pk.s[1]) + '-' + Math.min(S.pk.s[0], S.pk.s[1]) + ' ' : '';   // the shoot-out's score, where the match has its record (milestone 4, stage B1)
+  const state = m.extra === 'aet'? 'After extra time' : m.extra? 'After extra time. ' + (m.extra === 'pens-H'? m.home : m.away).short + ' won ' + pk + 'on penalties' : 'Full time'; if (seen.state !== state) bad.push('under the score: "' + seen.state + '" / "' + state + '"');
+  // a goal that was a penalty or a direct free kick says so after its minute; a penalty not scored has a row of its own (stage B1)
+  const SPE = S.sp || [], how = {}; for (const e of SPE) if (e[4] === 0) how[e[5]] = e[0] === 1? ' pen' : ' free kick';
+  const penWord = e => e[4] === 1? ' saved' : e[4] === 2? (e[12] === 1? ' hit the bar' : ' hit the post') : e[12] === 1? ' over the bar' : ' wide';
+  const group = list => { const out = { H: [], A: [] }; for (const [side, id, min, more] of list){ let g = out[side].find(x => x.id === id); if (!g) out[side].push(g = { id, mins: [], more: [] }); g.mins.push(min); g.more.push(more || ''); } for (const k of ['H', 'A']) for (const g of out[k]) g.text = `${shortName(name(g.id))} (${g.mins.map((x, i) => x + "'" + g.more[i]).join(', ')})`; return out; };
   const same = (row, want, what) => { const empty = !want.H.length && !want.A.length; if (!row){ if (!empty) bad.push(what + ': not shown'); return; } if (empty && what !== 'goals'){ bad.push(what + ': shown with nothing in it'); return; }
     for (const k of ['H', 'A']) if (JSON.stringify(row[k].map(x => [x.id, x.mins, x.text])) !== JSON.stringify(want[k].map(x => [x.id, x.mins, x.text]))) bad.push(what + ' ' + k + ': ' + JSON.stringify(row[k].map(x => x.text)) + ' / ' + JSON.stringify(want[k].map(x => x.text))); };
   const ht = ['H', 'A'].map(k => m.scorers.filter(x => x.side === k && x.min <= 45).length); if (!seen.rows.goals || seen.rows.goals.label !== `HT ${ht[0]}-${ht[1]}`) bad.push('half time: ' + (seen.rows.goals && seen.rows.goals.label) + ' / ' + ht.join('-'));
-  same(seen.rows.goals, group(m.scorers.map(k => [k.side, k.p.id, k.min])), 'goals');
+  same(seen.rows.goals, group(m.scorers.map((k, i) => [k.side, k.p.id, k.min, how[i]])), 'goals');
+  same(seen.rows.pens, group(SPE.filter(e => e[0] === 1 && e[4] !== 0).map(e => [e[1]? 'A' : 'H', e[3], e[2], penWord(e)])), 'penalties not scored'); if (seen.rows.pens && seen.rows.pens.label !== 'Pen missed') bad.push('penalty missed label');
   same(seen.rows.assists, group(m.scorers.map((k, i) => S.as[i]? [k.side, S.as[i], k.min] : null).filter(Boolean)), 'assists');
   same(seen.rows.booked, group(m.cards.filter(c => c.type !== 'R').map(c => [c.side, c.p.id, c.min])), 'booked'); same(seen.rows.off, group(m.cards.filter(c => c.type === 'R').map(c => [c.side, c.p.id, c.min])), 'sent off');
   if (seen.rows.assists && seen.rows.assists.label !== 'Assists') bad.push('assists label'); if (seen.rows.booked && seen.rows.booked.label !== 'Booked') bad.push('booked label'); if (seen.rows.off && seen.rows.off.label !== 'Sent off') bad.push('sent off label');
@@ -62,7 +67,9 @@ const checkBars = (F, m, which) => { const bad = [], S = m.stats; if (F.key[0] !
 // what the report screen says, read from the page
 const readReport = H => { const main = H.d.querySelector('#main'); const cells = q(H, '.xig > .xi').map((e, i) => e.classList.contains('none')? { none: true, col: i % 2 } : { col: i % 2, id: +e.dataset.id, side: e.dataset.s, slot: T(e.querySelector('.ps')), tap: e.tagName === 'BUTTON' && e.dataset.a === 'player', said: e.getAttribute('aria-label') || '', potm: e.classList.contains('potm'),
     name: ((e.querySelector('.nm').childNodes[0] || {}).textContent || '').trim(), tags: T(e.querySelector('.nm small:not(.wide)') || null), wide: T(e.querySelector('small.wide')), sh: +e.dataset.sh, ot: +e.dataset.so, rating: T(e.querySelector('.rt')) });
-  const head = readHead(main); return { head, title: head? head.top : '', potm: head? (head.foot.find(x => /^Player of the match/.test(x)) || '') : '', figs: main.querySelector('.sb-key')? readBars(main) : {}, cells, heads: q(H, '.xig-h span').map(T), text: T(main) }; };
+  const head = readHead(main); return { head, title: head? head.top : '', potm: head? (head.foot.find(x => /^Player of the match/.test(x)) || '') : '', figs: main.querySelector('.sb-key')? readBars(main) : {}, cells, heads: q(H, '.xig-h span').map(T), text: T(main),
+    sp: main.querySelector('.spc')? q(H, '.spc .spe').map(e => ({ kind: e.dataset.k, min: +e.dataset.m, outcome: e.dataset.o, taker: +e.dataset.t, text: T(e) })) : null,      // milestone 4, stage B1: the penalties and free kicks, and the shoot-out
+    pk: main.querySelector('.pkc')? { first: main.querySelector('.pkc').dataset.f, score: main.querySelector('.pkc').dataset.s, kicks: q(H, '.pkc tr[data-s]').map(e => ({ side: e.dataset.s, outcome: e.dataset.o, taker: +e.dataset.p, run: T(e.lastElementChild) })) } : null }; };
 // the same from the engine's own record of that match (m is the match as advanceWeek returned it)
 const check = (H, E, st, m, seen, mine) => { const S = m.stats, R = E.statRows(S); let bad = [];
   const name = id => st.players[id]? st.players[id].name : null;
@@ -83,6 +90,19 @@ const check = (H, E, st, m, seen, mine) => { const S = m.stats, R = E.statRows(S
       if (cs.some(k => k.type === 'R') !== tag('sent off') || (cs.length > 0 && !cs.some(k => k.type === 'R')) !== tag('booked')) bad.push('card mark on ' + name(r.id) + ': ' + c.tags);
       const p = st.players[r.id]; if (c.tap !== !!(p && p.club >= 0)) bad.push('whether ' + name(r.id) + ' opens a page'); if (c.tap && !c.said.startsWith(`${r.slot} ${name(r.id)}, rating ${r1(r.rating)}`)) bad.push('the name read out for ' + name(r.id) + ': ' + c.said); } }
   const best = R.find(r => r.id === S.motm); if (!best || !seen.potm.startsWith('Player of the match: ' + name(best.id)) || !seen.potm.endsWith(r1(best.rating))) bad.push('player of the match line: ' + seen.potm);
+  // milestone 4, stage B1: the report lists the match's penalties and direct free kicks exactly as recorded, and a shoot-out kick by kick
+  { const ev = E.setPieceRows(S), pk = E.shootOutRows(S);
+    if (!ev){ if (seen.sp) bad.push('penalties and free kicks listed for a match that has no such record'); }
+    else if (!seen.sp) bad.push('the penalties and free kicks are not listed');
+    else { if (seen.sp.length !== ev.length) bad.push('penalties and free kicks: ' + seen.sp.length + ' listed, ' + ev.length + ' recorded');
+      ev.forEach((e, i) => { const c = seen.sp[i]; if (!c) return; if (c.kind !== e.kind || c.min !== e.min || c.outcome !== e.outcome || c.taker !== e.taker) bad.push('a penalty or free kick listed differently from its record: ' + c.text);
+        const club = (e.side === 'H'? m.home : m.away).short; if (!c.text.startsWith(`${e.min}'${e.kind === 'pen'? 'Penalty' : 'Free kick'} to ${club}.`) && !c.text.startsWith(`${e.min}' ${e.kind === 'pen'? 'Penalty' : 'Free kick'} to ${club}.`)) bad.push('how it begins: ' + c.text);
+        if (!c.text.includes(shortName(name(e.taker))) || !c.text.includes(shortName(name(e.fouler))) || (e.fouled && !c.text.includes(shortName(name(e.fouled))))) bad.push('who was in it: ' + c.text);
+        if ((e.card >= 0) !== /\((booked|sent off)\)/.test(c.text)) bad.push('its card: ' + c.text); if ((e.why === 'handball') !== /^.*Handball by/.test(c.text)) bad.push('handball or not: ' + c.text); if (e.kind === 'fk' && !c.text.includes(Math.round(Math.hypot(e.x, e.y)) + ' metres out')) bad.push('where the free kick was: ' + c.text); }); }
+    if (!pk){ if (seen.pk) bad.push('a shoot-out shown for a match that had none recorded'); }
+    else if (!seen.pk) bad.push('the shoot-out is not shown');
+    else { if (seen.pk.first !== pk.first || seen.pk.score !== pk.score.join('-') || seen.pk.kicks.length !== pk.kicks.length) bad.push('the shoot-out: who kicked first, its score or its number of kicks');
+      const sc = [0, 0]; pk.kicks.forEach((k, i) => { const c = seen.pk.kicks[i]; if (!c) return; if (k.outcome === 'goal') sc[k.side === 'H'? 0 : 1]++; if (c.side !== k.side || c.outcome !== k.outcome || c.taker !== k.taker || c.run !== sc.join('-')) bad.push('shoot-out kick ' + (i + 1) + ' is shown differently from its record'); }); } }
   return bad; };
 const openReport = async (H, w, euro) => { const A = H.app(); A.go('home'); await H.sleep(10); await H.click('[data-a="fixtures"]', 20); const row = H.d.querySelector(`tr[data-a="report"][data-w="${w}"]${euro? '[data-e="1"]' : ':not([data-e])'}`); if (!row) return null; row.click(); await H.sleep(25); return readReport(H); };
 const toWeekdone = async H => { await H.preseason(); await H.click('[data-a="play"]', 150); await H.throughMatchday(); await H.sleep(30); };

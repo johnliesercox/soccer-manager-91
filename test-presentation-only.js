@@ -19,6 +19,8 @@
 // A later stage that means to change the viewer or the art edits the STAGE lists below and says why in its report; a stage that
 // means to change the engine (only stage B's record of penalties and free kicks is approved to) replaces the engine check with the
 // whole-game identity test, as Milestone 3 did. Nothing here is to be re-recorded simply because it fails.
+//   STAGE B1 (the record of penalties, direct free kicks and the shoot-out; John, 4 December 2026): the ENGINE is changed, as
+//   foreseen above, and is held by test-setpieces.js against the kept Milestone 3 engine. No module of the viewer and no art.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };
 const md5 = f => crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, f))).digest('hex');
@@ -49,7 +51,20 @@ const ART_CHANGED = [           // the painted art a stage has deliberately chan
 ];
 
 ok(REF.commit === '747543d' && /^[0-9a-f]{32}$/.test(REF.engine), 'the reference is the Milestone 3 checkpoint, 747543d');
-ok(md5('engine.js') === REF.engine, 'engine.js is byte for byte the engine of the approved Milestone 3 checkpoint: no result, scorer, card, injury, statistic, saved game or random number can have changed');
+// STAGE B1 (John, 4 December 2026, 18:42): the engine is changed, by the one change this file said was approved: it now writes the
+// record of penalties, direct free kicks and the shoot-out (CFG.RECORDS.SETPIECE). So the engine is no longer the same file. The
+// Milestone 3 engine is kept, byte for byte, as legacy/engine.milestone3.js and is held to the same fingerprint here, and
+// test-setpieces.js plays whole games on both: everything but the new record must be identical, to the letter, and with the
+// record switched off the saved game must be the Milestone 3 saved game. B1 changes no module of the match viewer and no art.
+ok(md5('legacy/engine.milestone3.js') === REF.engine, 'the Milestone 3 engine is kept byte for byte (legacy/engine.milestone3.js), for the whole-game identity test of test-setpieces.js: no result, scorer, card, injury, statistic, saved game or random number may differ from it');
+{ const src = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8'), old = fs.readFileSync(path.join(__dirname, 'legacy/engine.milestone3.js'), 'utf8');
+  // what B1 added, taken out again, leaves the Milestone 3 engine: so nothing else in the file was touched
+  const cut = (t, from, to) => { const i = t.indexOf(from), j = t.indexOf(to, i); return i < 0 || j < 0? null : t.slice(0, i) + t.slice(j); };
+  let back = src; back = cut(back, '    FORM: 5,\n    // ---- Penalties, direct free kicks and the shoot-out', '  SEAT_COST: 120,'); if (back) back = back.replace('  SEAT_COST: 120,', '    FORM: 5 },\n  SEAT_COST: 120,');
+  if (back) back = cut(back, '  // penalties, direct free kicks and the shoot-out: noted last', '  // each first-team player\'s season (clubs of the four divisions only)');
+  if (back) back = cut(back, '// ---------- Penalties, direct free kicks and the shoot-out (milestone 4, stage B1). See CFG.RECORDS.SETPIECE. ----------', 'const LINES = [\'GK\', \'DEF\', \'MID\', \'FWD\'];');
+  if (back) back = back.replace('  setPieceRows, shootOutRows,\n', '');
+  ok(back === old, 'engine.js is the Milestone 3 engine with stage B1\'s record added and nothing else changed: its settings, its two functions, the one line that calls them and their two names taken out again leave the Milestone 3 file to the letter'); }
 { const now = walk('src/matchday').sort(), then = Object.keys(REF.matchday).sort(); const moved = now.filter(f => !VIEWER_CHANGED.includes(f) && REF.matchday[f] !== md5(f)), gone = then.filter(f => !now.includes(f)), added = now.filter(f => !then.includes(f) && !VIEWER_CHANGED.includes(f));
   ok(moved.length === 0 && gone.length === 0 && added.length === 0, `the match viewer: all ${then.length} modules are the Milestone 3 ones, apart from the ${VIEWER_CHANGED.length} a stage has said it changed` + (moved.length || gone.length || added.length? ` | changed: ${moved.join(', ')} gone: ${gone.join(', ')} new: ${added.join(', ')}` : '')); }
 { const art = walk('assets/matchday').sort(); const allowed = f => ART_CHANGED.some(r => r.test(f)); const each = REF.art.each;

@@ -1,0 +1,67 @@
+PENALTIES, DIRECT FREE KICKS AND THE SHOOT-OUT: 12 worlds of 2 seasons, 28920 matches, 79370 goals (2.74 a match; the First Division of 1990/91 had 2.76), 8s
+(the alternative figures: about 6 goals in 100 from penalties, about 1 penalty in 4 not scored)
+
+1. What must never happen
+   ok     nothing: every record in 28920 matches passes every check in tools/setpiece-check.js
+
+2. Penalties
+   ok     goals that were penalties: 6.3%  (range 4.8 to 7%)
+   ok     penalties not scored: 24.9%  (range 22 to 30%)
+   ok     penalties a match: 0.23  (range 0.17 to 0.25)
+          so one penalty every: 4.4 matches; one scored every 5.8; one not scored every 18
+          of those not scored: saved 65%, off the post or bar 9%, wide or over 26%  (the Premier League 1992 to 1999: saved 66%, missed 34%)
+          of all penalties: scored 75.1%, saved 16.2%, the woodwork 2.2%, wide or over 6.6%
+          matches with a penalty: 20.4% (one in 4.9); with two or more 2.29% (one in 44); with three or more 0.16%; the most in one match 3
+          matches in which both sides had one: 1.07%
+          given for: a foul 83%, handball 15%, the goalkeeper bringing a man down 3%  (handball was about one in seven before the newest handball laws)
+          given away by: DEF 69%, MID 25%, GK 3%, FWD 4%
+          with a card for the foul: 13% (a booking 12%, a dismissal 1%)
+          scored by: FWD 54%, MID 41%, DEF 5%, GK 0%
+          a club's leading penalty scorer took: 55% of its penalty goals in a season, on average (clubs with three or more)
+          the most penalty goals by one player in a season: 5.4 on average across the whole game, 9 at most
+          by quarter of an hour: 1 to 15: 16%, 16 to 30: 17%, 31 to 45: 16%, 46 to 60: 17%, 61 to 75: 16%, 76 on: 18%; in the last ten minutes of the ninety 12%
+
+3. Direct free kicks at goal
+   ok     goals that were direct free kicks (John: about 3%; the Premier League 3.7% in 2013/14, fewer since): 3.3%  (range 2.4 to 3.8%)
+   ok     direct free kicks at goal a match, scored or not (the Premier League a little under 1 now, about 2 in 2008/09): 1.37  (range 0.9 to 2)
+   ok     of them, scored (the Premier League 3.6% to 6.8%): 6.6%  (range 3.6 to 7.5%)
+          so a direct free kick scored every: 11.0 matches; one not scored 1.28 times a match
+          of all of them: scored 6.6%, saved 25.0%, the woodwork 5.8%, wide or over 30.3%, into the wall 32.2%  (about a third into the wall, a third off target and a quarter saved)
+          matches with at least one: 73.5%; with a free-kick goal 8.8% (one in 11)
+          how many in a match: 0: 26.5%, 1: 34.2%, 2: 22.8%, 3: 10.7%, 4: 4.2%, 5: 1.2%, 6: 0.3%, 7: 0.1%, 8: 0.0%
+          given for: a foul 90%, handball 10%
+          with a card for the foul: 18% (a booking 17%, a dismissal 1%)
+          scored by: MID 64%, FWD 29%, DEF 7%, GK 0%
+
+4. All of them together
+          penalties and free kicks at goal in a match: 0: 21.3%, 1: 31.9%, 2: 24.6%, 3: 13.5%, 4: 5.9%, 5: 2.0%, 6 or more: 0.8%
+          matches with none at all: 21.3%
+          of the match's cards, tied to one of them: 10.9% (so 89% of bookings and dismissals lead to neither)
+          of all shots, penalties and free kicks at goal: 6.2%
+          Division 1: 5760 matches: penalty goals 6.3% of goals, a penalty every 4.4 matches; free-kick goals 3.3%, 1.38 free kicks at goal a match
+          Division 2: 5760 matches: penalty goals 6.1% of goals, a penalty every 4.7 matches; free-kick goals 3.4%, 1.34 free kicks at goal a match
+          Division 3: 5760 matches: penalty goals 6.5% of goals, a penalty every 4.4 matches; free-kick goals 3.4%, 1.37 free kicks at goal a match
+          Division 4: 5760 matches: penalty goals 6.3% of goals, a penalty every 4.3 matches; free-kick goals 3.3%, 1.35 free kicks at goal a match
+          Europe: 2856 matches: penalty goals 6.0% of goals, a penalty every 4.5 matches; free-kick goals 2.8%, 1.32 free kicks at goal a match
+          the cups: 3024 matches: penalty goals 6.2% of goals, a penalty every 3.8 matches; free-kick goals 3.5%, 1.52 free kicks at goal a match
+          the league: 23040 matches: penalty goals 6.3% of goals, a penalty every 4.4 matches; free-kick goals 3.3%, 1.36 free kicks at goal a match
+
+5. What one manager sees in a season (the club managed in these games; its own matches only)
+          matches: 34.8 a season on average (from 32 to 39 in 24 seasons)
+          penalties (either side): 6.8 a season on average (from 2 to 11 in 24 seasons)
+          penalties scored: 5.3 a season on average (from 1 to 9 in 24 seasons)
+          penalties not scored: 1.5 a season on average (from 0 to 4 in 24 seasons)
+          direct free kicks at goal: 45.5 a season on average (from 30 to 56 in 24 seasons)
+          direct free kicks scored: 2.9 a season on average (from 0 to 6 in 24 seasons)
+          matches with neither: 8.2 a season on average (from 5 to 14 in 24 seasons)
+          shoot-outs: 0.8 a season on average (from 0 to 3 in 24 seasons)
+
+6. The shoot-out
+          ties settled on penalties: 401 in 28920 matches (1.39%); 52% of the matches that went beyond ninety minutes
+   ok     kicks scored (about three in four in shoot-outs): 76.8%  (range 70 to 80%)
+          of the kicks: scored 76.8%, saved 15.4%, the woodwork 2.3%, wide or over 5.5%; taken by a goalkeeper 0.3%
+          kicks in a shoot-out: 10.7 on average, 22 at most; decided before ten kicks 45%; in ten exactly 25%; went to sudden death 29%
+          won by the side that kicked first: 48%  (51% in a study of more than 2,000 shoot-outs)
+          the scores: 5-4: 18%, 4-2: 17%, 4-3: 16%, 5-3: 15%, 7-6: 7%, 6-5: 7%, 4-1: 5%, 3-2: 5%, 8-7: 3%
+
+NOTHING MISSED

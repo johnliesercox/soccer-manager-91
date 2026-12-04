@@ -40,7 +40,7 @@
 //   9. Both rules switches turn the correction off, and the switch is used in one place in the engine.
 const fs = require('fs'), path = require('path');
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };
-const fresh = f => { delete require.cache[require.resolve(f)]; return require(f); };
+const fresh = f => { delete require.cache[require.resolve(f)]; const X = require(f); if (X.CFG && X.CFG.RECORDS && X.CFG.RECORDS.SETPIECE) X.CFG.RECORDS.SETPIECE.on = false; return X; };   // Milestone 4, stage B1 (4 December 2026) adds one more record that no older engine writes: penalties, direct free kicks and the shoot-out (CFG.RECORDS.SETPIECE). This suite compares the engine with engines from before it, so the engine is loaded with that record switched off. test-setpieces.js proves that switched off the engine is the Milestone 3 engine to the letter, and that switched on it adds that record and changes nothing else.
 const OLD = fresh('./legacy/engine.ratings2.js'), OLD2 = fresh('./legacy/engine.ratings2.js');   // two copies: an engine keeps one run of luck, so two games played side by side each need their own
 const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } };
 const whole = s => JSON.stringify(s, function(k, v){ return k === 'gameId'? 'x' : (k === 'form' && this === s)? undefined : v; });   // form: each club's latest results, kept since stage 4 for a scout's report. The stage 2 engine has no such record, so it is left out here by name and by place (the top of the game) and nothing else is

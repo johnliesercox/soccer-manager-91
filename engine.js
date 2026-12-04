@@ -196,7 +196,44 @@ const CFG = {
       LINE: { GK: { base: 0.04, make: 0, hold: 0.5, keep: 0.35 }, DEF: { base: 0.01, make: 0.1, hold: 0.8, keep: 0.1 }, MID: { base: 0.01, make: 0.5, hold: 0.5, keep: 0 }, FWD: { base: -0.17, make: 0.9, hold: 0.1, keep: 0 } },
       GOAL: [0.75, 0.6], GOAL_MAX: 2.55, ASSIST: [0.7, 0.4], ASSIST_MAX: 1.5, CLEAN: { GK: 0.45, DEF: 0.5, MID: 0, FWD: 0 },
       YELLOW: 0.3, RED: 1.5, CONDITION: 6.0, CONDITION_CLIP: 0.5 },
-    FORM: 5 },
+    FORM: 5,
+    // ---- Penalties, direct free kicks and the shoot-out (milestone 4, stage B1). A RECORD ONLY, written with the rest. ----
+    // After the shots, the assists and the ratings of a match have been written exactly as before, the engine notes: which of
+    // its goals were penalties and which were direct free kicks; any penalty that was not scored; the direct free kicks at goal
+    // that were not scored; and, where a tie was settled on penalties, the shoot-out kick by kick. See setPieces() and shootOut().
+    // What it can never change. It draws from a THIRD source of luck, seeded by the match and separate from the game's own and
+    // from the one the shots and assists use, and it is drawn last: so every result, scorer, minute, card, injury, shot, shot on
+    // target, assist, rating and player of the match is what it was without it, and the game's own run of luck is not touched.
+    //   A penalty or free-kick GOAL is one of the official goals, noted. Only a goal that already has no assist can be noted
+    //   (ASSIST.NONE of goals have none: "a penalty, a rebound, a run on his own"), so no assist is ever taken away.
+    //   A penalty or free kick NOT scored is one of its taker's recorded shots that were not goals: saved, one of his shots on
+    //   target; off the woodwork, wide, over or into the wall, one of his other shots. So shots never grow.
+    //   Nobody takes part after he has been sent off; a foul tied to a booking or a dismissal is that player's; a penalty's foul
+    //   is inside the area and a free kick's outside it; and no two of these, and no goal, share a minute.
+    //   The shoot-out is drawn until it is one the official winner wins: the winner is the game's own and is never changed.
+    // The figures are PROVISIONAL (John, 4 December 2026: about 8 goals in 100 from penalties, about 3 in 100 from direct free
+    // kicks, about 1 penalty in 5 not scored: "starting points, not fixed requirements"). tools/setpiece-balance.js measures them.
+    // on:false writes none of it: the record is then the Milestone 3 record to the letter.
+    SETPIECE: { on: true,
+      // of the goals that can be noted (no assist, and a minute with room for it), the share noted as a penalty and as a direct
+      // free kick, before the weights below. They are set so that about 8% and about 3% of ALL goals come out noted.
+      PEN: 0.185, FK: 0.090,
+      CARD: 12,               // a goal with a card for the other side in its minute or the minute before: that much likelier to be noted, and the card is its foul
+      TAKER: 5,             // the side's own taker (its best by the weights below, on the pitch) scoring it: that much likelier
+      PEN_BY: { FWD: 1.0, MID: 1.0, DEF: 0.55, GK: 0.3 }, FK_BY: { FWD: 0.9, MID: 1.3, DEF: 0.7, GK: 0 },   // who takes them
+      PEN_GOALS: 0.084, MISS: 0.20,                      // penalties not scored: MISS of all penalties, following a side's chances on the day
+      PEN_MAX: 3,                                        // and never more penalties than this in one match (a fourth is left as the plain goal, or the plain shot, it was)
+      PEN_OUT: [0.64, 0.10, 0.26],                       // a penalty not scored: saved, off the post or bar, wide or over
+      FK_SHOTS: 0.056,                                   // of a side's shots that were not goals, the share that were direct free kicks
+      FK_MAX: 4,                                         // and never more of them than this for one side
+      FK_OUT: [0.28, 0.06, 0.32, 0.34],                  // a free kick not scored: saved, off the post or bar, wide or over, into the wall
+      LINK_PEN: 0.30, LINK_FK: 0.28,                     // one not scored is tied to a booking or dismissal of the other side this often, where there is one
+      KEEPS: 0.75,                                       // the side's own taker takes one that is not scored this often, when he has a shot it can be
+      HANDBALL_PEN: 0.14, HANDBALL_FK: 0.10,             // given for handball and not for a foul
+      FOUL_PEN: { DEF: 6, MID: 2, GK: 1.2, FWD: 0.4 }, FOUL_FK: { DEF: 5, MID: 4, FWD: 0.8, GK: 0 },   // who gives it away
+      FOULED: { FWD: 3, MID: 2, DEF: 0.5, GK: 0 },       // who is fouled
+      // the shoot-out: who is likelier to score, and the order a side sends its men up (its best first, the goalkeeper late)
+      SO_SCORE: { FWD: 0.79, MID: 0.77, DEF: 0.70, GK: 0.62 }, SO_ORDER: { FWD: 1.0, MID: 0.95, DEF: 0.8, GK: 0.5 }, SO_OUT: [0.70, 0.08, 0.22] } },
   SEAT_COST: 120,
   BUILD_WEEKS: 10,
   SAFETY_COST_PER_SEAT: 0.4,
@@ -712,12 +749,128 @@ function matchStats(state, m){
   for (let i=0;i<rows.length;i++) if (bi<0 || better(i, bi)>0) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side
   const r2 = v => Math.round(100*v)/100;
   m.stats = { mu: [r2(pre.muH), r2(pre.muA)], sh: team.sh, so: team.so, as, nh, r: rows, motm: best? best[0] : 0 };
+  // penalties, direct free kicks and the shoot-out: noted last, from a source of their own, after everything above is settled (see CFG.RECORDS.SETPIECE)
+  if (C.SETPIECE && C.SETPIECE.on){ const rsp = mulberry32((matchSeed(state, m) ^ 0x5E7B1ECE)>>>0); m.stats.sp = setPieces(m, pre, shots, target, as, team, rsp); const pk = shootOut(m, pre, rsp); if (pk) m.stats.pk = pk; }
   // each first-team player's season (clubs of the four divisions only)
   rows.forEach((row, i) => { const p = state.players[row[0]], club = p && state.clubs[p.club]; if (!p || !club || !(club.div>=1)) return;
     const P = perfOf(state, p), gA = i<nh? m.gA : m.gH;
     P[PF.N]++; P[PF.T] += row[2]; if (row[2]>P[PF.BEST]) P[PF.BEST] = row[2]; P[PF.FORM].push(row[2]); while (P[PF.FORM].length>C.FORM) P[PF.FORM].shift();
     P[PF.G] += goalsOf(p.id); P[PF.A] += madeOf(p.id); P[PF.SH] += row[3]; P[PF.SO] += row[4]; if (m.stats.motm===p.id) P[PF.MOTM]++; if (gA===0 && row[1]<=1) P[PF.CS]++; });
   return m.stats; }
+// ---------- Penalties, direct free kicks and the shoot-out (milestone 4, stage B1). See CFG.RECORDS.SETPIECE. ----------
+// One event is a short list (setPieceRows() reads it back with names on):
+//   [ kind      1 a penalty, 2 a direct free kick at goal
+//     side      0 the home side took it, 1 the away side
+//     minute    1 to 90, or 91 to 120 in extra time
+//     taker     the id of the player who took it (for a goal, the official scorer)
+//     outcome   0 a goal, 1 saved, 2 off the post or bar, 3 wide or over, 4 into the wall (a free kick only)
+//     goal      which of the match's goals it is (its place in the list of scorers), or -1 when it was not scored
+//     why       0 a foul, 1 handball, 2 the goalkeeper brought his man down (a penalty only)
+//     fouled    the id of the player fouled (0 for handball)
+//     fouler    the id of the player who gave it away
+//     card      which of the match's cards was shown for it (its place in the list of cards), or -1 when none was
+//     x, y      where it was given, in whole metres from the middle of the goal attacked: x out from the goal line, y across
+//               (minus to the taker's left). A penalty's is inside the area; a free kick's is outside it.
+//     aim       where the kick went, as the taker sees it. A goal or a save: 0 low left, 1 low middle, 2 low right, 3 high left,
+//               4 high middle, 5 high right. The woodwork: 0 the left post, 1 the bar, 2 the right post. Wide or over: 0 wide
+//               left, 1 over, 2 wide right. The wall: 1.
+//     dive      what the goalkeeper did, as the taker sees it: 0 went left, 1 stayed, 2 went right
+//     how       a free kick only: 1 curled, 2 up and over the wall and down, 3 driven ]
+// The events are in the order of their minutes. No random number of the game's own, or of the shots' and assists', is drawn.
+function setPieces(m, pre, shots, target, as, team, rnd){
+  const C = CFG.RECORDS.SETPIECE, out = [];
+  const xiOf = s => s? m.xiA : m.xiH, sideOf = c => c==='H'? 0 : 1;
+  const redMin = {}; for (const c of m.cards) if (c.type==='R') redMin[c.p.id] = c.min;
+  const on = (x, min) => redMin[x.p.id]===undefined || redMin[x.p.id] > min;                 // on the pitch for the whole of that minute
+  const goalAt = {}, cardAt = {}, scored = {}; for (const k of m.scorers){ goalAt[k.min] = (goalAt[k.min]||0)+1; scored[k.p.id] = (scored[k.p.id]||0)+1; } for (const c of m.cards) cardAt[c.min] = (cardAt[c.min]||0)+1;
+  let pens = 0; const usedCard = new Set(), held = new Set(), usedOn = {}, usedOff = {};                    // cards already tied to one; minutes one is in; shots already said to be one
+  const pick = (list, w) => { const ws = list.map(w); let t = rnd()*ws.reduce((a, b) => a + b, 0); for (let i=0;i<list.length;i++){ t -= ws[i]; if (t<=0) return list[i]; } return list[list.length-1]; };
+  const among = shares => { let t = rnd(), i = 0; while (i<shares.length-1 && (t -= shares[i])>0) i++; return i; };
+  const best = (xi, min, W) => { let b = null, bv = 0; for (const x of xi){ if (!on(x, min)) continue; const v = (pre.e[x.p.id]||0)*(W[x.slot]||0); if (v>bv || (v===bv && b && v>0 && x.p.id<b.p.id)){ b = x; bv = v; } } return b; };   // the side's own taker
+  const free = (min, own) => !held.has(min-1) && !held.has(min) && !held.has(min+1) && (goalAt[min]||0)===(own? 1 : 0) && !goalAt[min-1];   // room for one in that minute: no other of these beside it, no other goal in it or in the minute before
+  // where it went and what the goalkeeper did
+  const kick = (kind, o) => { let col, high = 0, dive, how = 0;
+    if (kind===2) how = 1 + among([0.5, 0.3, 0.2]);
+    if (o===0){ col = among(kind===1? [0.4, 0.2, 0.4] : [0.45, 0.1, 0.45]); high = rnd()<(kind===1? 0.35 : 0.6)? 1 : 0;
+      dive = kind===1? (rnd()<0.72? (col===1? (rnd()<0.5? 0 : 2) : (rnd()<0.75? 2-col : 1)) : col) : (rnd()<0.6? col : 1); }
+    else if (o===1){ col = among([0.42, 0.16, 0.42]); high = rnd()<0.25? 1 : 0; dive = col; }
+    else if (o===2){ col = among([0.35, 0.3, 0.35]); dive = among([0.4, 0.2, 0.4]); }
+    else if (o===3){ col = among([0.3, 0.4, 0.3]); dive = among([0.4, 0.2, 0.4]); }
+    else { col = 1; dive = 1; if (how===2) how = 1; }
+    return [o<=1? col + 3*high : col, dive, how]; };
+  // one event, with who gave it away, who was fouled and where
+  const make = (kind, s, min, taker, o, goal, card) => { const xi = xiOf(s), opp = xiOf(1-s);
+    let fouler = card>=0? opp.find(x => x.p===m.cards[card].p) || null : null; const hand = rnd()<(kind===1? C.HANDBALL_PEN : C.HANDBALL_FK);
+    if (!fouler){ const W = kind===1? C.FOUL_PEN : C.FOUL_FK; let pool = opp.filter(x => on(x, min) && (W[x.slot]||0)>0 && !(hand && x.slot==='GK')); if (!pool.length) pool = opp.filter(x => on(x, min) && !(kind===2 && x.slot==='GK')); if (!pool.length) return null; fouler = pick(pool, x => W[x.slot]||0.1); }
+    const why = hand && fouler.slot!=='GK'? 1 : kind===1 && fouler.slot==='GK'? 2 : 0;
+    let fouled = 0; if (why!==1){ const pool = xi.filter(x => on(x, min) && (C.FOULED[x.slot]||0)>0); fouled = pool.length? pick(pool, x => C.FOULED[x.slot]).p.id : taker.p.id; }
+    let x, y; if (kind===1){ x = 2 + Math.floor(rnd()*14); y = Math.round((rnd()+rnd()-1)*17); }            // inside the area: 2 to 15 metres out, within 17 of the middle (the area is 16.5 deep and 20.16 either side)
+    else { const d = 18 + 12*Math.pow(rnd(), 1.4), a = (rnd()+rnd()-1)*0.66; x = Math.round(d*Math.cos(a)); y = Math.round(d*Math.sin(a)); if (x<18 && Math.abs(y)<22) x = 18 + Math.floor(rnd()*4); }   // outside it: 18 to 30 metres from goal, in front of it
+    const k = kick(kind, o);
+    return [kind, s, min, taker.p.id, o, goal, why, fouled, fouler.p.id, card, x, y, k[0], k[1], k[2]]; };
+  // 1. the goals: which were penalties, which direct free kicks. Two numbers are drawn for every goal, noted or not, so that one goal's note never moves another's.
+  m.scorers.forEach((k, i) => { const u = rnd(); rnd();
+    if (as[i]!==0) return; const s = sideOf(k.side), xi = xiOf(s), x = xi.find(v => v.p===k.p); if (!x || !free(k.min, true)) return;
+    let card = -1; m.cards.forEach((c, j) => { if (sideOf(c.side)!==s && (c.min===k.min || c.min===k.min-1) && !usedCard.has(j)) card = j; });   // the other side's card in its minute or the minute before (the later, if two)
+    const dP = best(xi, k.min, C.PEN_BY), dF = best(xi, k.min, C.FK_BY), cw = card>=0? C.CARD : 1;
+    const pP = Math.min(0.9, C.PEN*cw*(dP && dP.p===k.p? C.TAKER : 1)*(C.PEN_BY[x.slot]||0)), pF = Math.min(0.97-pP, C.FK*cw*(dF && dF.p===k.p? C.TAKER : 1)*(C.FK_BY[x.slot]||0));
+    const kind = u<pP? 1 : u<pP+pF? 2 : 0; if (!kind || (kind===1 && pens>=C.PEN_MAX)) return;
+    if (card>=0 && kind===2 && xiOf(1-s).some(v => v.p===m.cards[card].p && v.slot==='GK')) card = -1;                  // a goalkeeper's card is not a free kick's foul
+    if ((cardAt[k.min]||0) > (card>=0 && m.cards[card].min===k.min? 1 : 0)) return;                                     // another card in the goal's own minute: no room for it
+    const e = make(kind, s, k.min, x, 0, i, card); if (!e) return; out.push(e); held.add(k.min); if (card>=0) usedCard.add(card); if (kind===1) pens++; });
+  // 2. the ones that were not scored: each is one of its taker's recorded shots that were not goals
+  const spare = (x, onTarget) => onTarget? (target[x.p.id]||0) - (scored[x.p.id]||0) - (usedOn[x.p.id]||0) : (shots[x.p.id]||0) - (target[x.p.id]||0) - (usedOff[x.p.id]||0);
+  const span = m.extra? 120 : 90;
+  const missed = (kind, s) => { const xi = xiOf(s), W = kind===1? C.PEN_BY : C.FK_BY; let o = 1 + among(kind===1? C.PEN_OUT : C.FK_OUT);
+    for (let tries = 0; tries<6; tries++){ let card = -1, min = 0;
+      if (tries<2 && rnd()<(kind===1? C.LINK_PEN : C.LINK_FK)){ const cs = []; m.cards.forEach((c, j) => { if (sideOf(c.side)!==s && !usedCard.has(j) && cardAt[c.min]===1 && free(c.min, false) && !(kind===2 && xiOf(1-s).some(v => v.p===c.p && v.slot==='GK'))) cs.push(j); });
+        if (cs.length){ card = cs[Math.floor(rnd()*cs.length)]; min = m.cards[card].min; } }
+      if (card<0){ min = 1 + Math.floor(rnd()*span); if (cardAt[min] || !free(min, false)) continue; }
+      let pool = xi.filter(x => on(x, min) && (W[x.slot]||0)>0 && spare(x, o===1)>0);
+      if (!pool.length){ o = o===1? 2 + among(kind===1? [0.28, 0.72] : [0.08, 0.44, 0.48]) : 1; pool = xi.filter(x => on(x, min) && (W[x.slot]||0)>0 && spare(x, o===1)>0); }   // nobody has such a shot: the other kind of miss
+      if (!pool.length) continue;
+      const d = best(xi, min, W), taker = d && pool.includes(d) && rnd()<C.KEEPS? d : pick(pool, x => (pre.e[x.p.id]||0)*W[x.slot]);
+      const e = make(kind, s, min, taker, o, -1, card); if (!e) continue;
+      if (o===1) usedOn[taker.p.id] = (usedOn[taker.p.id]||0)+1; else usedOff[taker.p.id] = (usedOff[taker.p.id]||0)+1;
+      out.push(e); held.add(min); if (card>=0) usedCard.add(card); if (kind===1) pens++; return; } };
+  for (const s of [0, 1]){ const xg = s? m.xgA : m.xgH, g = s? m.gA : m.gH;
+    if (rnd() < Math.min(0.5, C.MISS/(1-C.MISS)*C.PEN_GOALS*xg) && pens<C.PEN_MAX) missed(1, s);
+    const n = Math.min(C.FK_MAX, poissonFrom(rnd, C.FK_SHOTS*Math.max(0, team.sh[s]-g))); for (let i=0;i<n;i++) missed(2, s); }
+  out.sort((a, b) => a[2]-b[2] || a[1]-b[1]);
+  return out; }
+// The shoot-out of a tie settled on penalties, kick by kick: { f: the side that kicked first (0 home, 1 away), k: the kicks in
+// order, each [side, the taker's id, outcome (0 scored, 1 saved, 2 the woodwork, 3 wide or over), aim, dive] as above,
+// s: [the home side's score, the away side's] }. THE WINNER IS THE GAME'S OWN (m.extra, drawn by the simulation as it always was)
+// and is never changed: whole shoot-outs are drawn, by the laws of 1991, until one comes out that the official winner wins.
+// Those laws: a toss for who kicks first; five kicks each, in turn; it stops as soon as one side cannot be caught; level after
+// five each, one kick each until one scores and the other does not; only players on the pitch at the end may kick (nobody sent
+// off), each side through its own men in its own order, nobody a second time until all of his side have kicked, the goalkeeper
+// included. (A side with more men did not have to leave any out before 2000.) Its goals are no player's goals and no shots.
+function shootOut(m, pre, rnd){
+  if (!m.extra || (m.extra!=='pens-H' && m.extra!=='pens-A')) return null; const C = CFG.RECORDS.SETPIECE, want = m.extra==='pens-H'? 0 : 1;
+  const off = new Set(m.cards.filter(c => c.type==='R').map(c => c.p.id));
+  const order = s => (s? m.xiA : m.xiH).filter(x => !off.has(x.p.id)).map(x => ({ x, v: (pre.e[x.p.id]||1)*(C.SO_ORDER[x.slot]||0.5)*(0.85+0.3*rnd()) })).sort((a, b) => b.v-a.v || a.x.p.id-b.x.p.id).map(o => o.x);
+  const men = [order(0), order(1)]; if (!men[0].length || !men[1].length) return null;
+  const among = shares => { let t = rnd(), i = 0; while (i<shares.length-1 && (t -= shares[i])>0) i++; return i; };
+  for (let attempt = 0; attempt<400; attempt++){ const f = rnd()<0.5? 0 : 1, k = [], sc = [0, 0], n = [0, 0]; let done = false;
+    while (!done && k.length<80){ const s = k.length%2===0? f : 1-f, x = men[s][n[s]%men[s].length]; n[s]++;
+      const o = rnd()<(C.SO_SCORE[x.slot]||0.7)? 0 : 1 + among(C.SO_OUT); let col, high = 0, dive;
+      if (o===0){ col = among([0.4, 0.2, 0.4]); high = rnd()<0.35? 1 : 0; dive = rnd()<0.72? (col===1? (rnd()<0.5? 0 : 2) : (rnd()<0.75? 2-col : 1)) : col; }
+      else if (o===1){ col = among([0.42, 0.16, 0.42]); high = rnd()<0.25? 1 : 0; dive = col; }
+      else { col = among(o===2? [0.35, 0.3, 0.35] : [0.3, 0.4, 0.3]); dive = among([0.4, 0.2, 0.4]); }
+      if (o===0) sc[s]++; k.push([s, x.p.id, o, o<=1? col + 3*high : col, dive]);
+      if (n[0]<=5 && n[1]<=5 && !(n[0]===5 && n[1]===5)){ if (sc[0] > sc[1] + (5-n[1]) || sc[1] > sc[0] + (5-n[0])) done = true; }   // one side cannot be caught
+      else if (n[0]===n[1] && sc[0]!==sc[1]) done = true; }                                                                         // level turns: one scored and the other did not
+    if (done && (sc[0]>sc[1]? 0 : 1)===want) return { f, k, s: sc }; }
+  return null; }
+// the events of a match record with names on, in order: { kind 'pen' or 'fk', side 'H' or 'A', min, taker, outcome ('goal',
+// 'saved', 'woodwork', 'wide', 'wall'), goal (its place among the scorers, or -1), why ('foul', 'handball', 'keeper'), fouled,
+// fouler, card (its place among the cards, or -1), x, y, aim, dive, how }. An older record, which has none, gives null (not an
+// empty list): nothing is made up for a match that was settled before these were kept.
+const SP_OUT = ['goal', 'saved', 'woodwork', 'wide', 'wall'], SP_WHY = ['foul', 'handball', 'keeper'];
+function setPieceRows(stats){ return stats && Array.isArray(stats.sp)? stats.sp.map(e => ({ kind: e[0]===1? 'pen' : 'fk', side: e[1]? 'A' : 'H', min: e[2], taker: e[3], outcome: SP_OUT[e[4]], goal: e[5], why: SP_WHY[e[6]], fouled: e[7], fouler: e[8], card: e[9], x: e[10], y: e[11], aim: e[12], dive: e[13], how: e[14] })) : null; }
+// the shoot-out of a match record with names on: { first 'H' or 'A', score [home, away], kicks [{ side, taker, outcome, aim, dive }] }, or null
+function shootOutRows(stats){ const p = stats && stats.pk; return p? { first: p.f? 'A' : 'H', score: p.s.slice(), kicks: p.k.map(e => ({ side: e[0]? 'A' : 'H', taker: e[1], outcome: SP_OUT[e[2]], aim: e[3], dive: e[4] })) } : null; }
 const LINES = ['GK', 'DEF', 'MID', 'FWD'];
 // the rows of a match record with names on: { id, side, slot, rating (tenths), shots, onTarget }
 function statRows(stats){ return stats? stats.r.map((r, i) => ({ id: r[0], side: i<stats.nh? 'H' : 'A', slot: LINES[r[1]], rating: r[2], shots: r[3], onTarget: r[4] })) : []; }
@@ -2244,6 +2397,7 @@ function restore(state){ let m=0; for (const id in state.players) m=Math.max(m, 
 const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, autoSelect, tableFor, squadOf, divClubs, expectedPos,
   buyFromList, bidForPlayer, acceptOffer, acceptJob, teamStrength, effSkill, fmt, seedRng, CUP_ROUND_NAMES, refreshValues, wageFor, valueFor,
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
+  setPieceRows, shootOutRows,
   setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, matchStats, statRows, rateMatch, matchSeed, expectedPoints, playerRecord, matchReport, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages,
   chooseSponsor, setSeasonTickets, seasonTicketForecast, takeLoan, repayLoan, loanMax, sponsorBase,
   takeSackOffer, resign, bottomClub, updatePositions,
