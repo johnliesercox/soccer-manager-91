@@ -199,7 +199,12 @@ def build_figure_d(mats, j, gk, hair_style, pose=None, slim=False):
         F.chain(mid(sh, el, cut), mid(sh, el, cut + 0.1), 0.069*k, 0.069*k, 'TRIM')        # the cuff
         F.chain(mid(sh, el, cut + 0.05), el, 0.052 if slim else 0.055, 0.049 if slim else 0.05, 'SKIN')
         F.chain(el, hd, 0.05, 0.044, 'SKIN')
-        F.ball(hd, 0.078 if gk else 0.056, 'GLOVE' if gk else 'SKIN')
+        # A goalkeeper's glove (John, 4 December 2026: "Please proceed with the proposed larger goalkeeper gloves with the wrist
+        # cuff. I'd like the gloves to be clearly identifiable during normal gameplay"): a cuff over the wrist, from seven tenths
+        # of the way down the forearm, and a hand of 0.086 m. The hand joint, which the ball meets, is where it was. D2 only:
+        # option D, of round 4, keeps the plain hand of 0.078 m it was shown with.
+        if gk and slim: F.chain(mid(el, hd, 0.7), hd, 0.055, 0.062, 'GLOVE'); F.ball(hd, 0.086, 'GLOVE')
+        else: F.ball(hd, 0.078 if gk else 0.056, 'GLOVE' if gk else 'SKIN')
     h = F.sphere_mesh(head, HR, 'SKIN', 'head'); h.scale = (0.97, 0.93, 1.08)
     for sy in (-HR*0.95, HR*0.95): F.sphere_mesh((head[0] - 0.012, head[1] + sy, head[2] - 0.015), 0.032, 'SKIN', 'ear')
     F.sphere_mesh((head[0] + HR*0.93, head[1], head[2] - 0.03), 0.028, 'SKIN', 'nose')

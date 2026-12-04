@@ -40,7 +40,7 @@ def lock_id():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--refs', required=True); ap.add_argument('--out', default=os.path.join(ROOT, 'assets/matchday/isometric/D'))
     ap.add_argument('--frames', default=os.path.join(HERE, 'frames-library.json')); ap.add_argument('--checkpoint', type=int, default=99, help='only the grids of checkpoints up to this one')
-    ap.add_argument('--report', default=''); ap.add_argument('--reference', default='', help='record the finished sheets as the library\'s reference (tools/reference/blender-library-sheets.json)'); a = ap.parse_args()
+    ap.add_argument('--report', default=''); ap.add_argument('--complete', action='store_true', help='mark the index complete: the library holds every picture the game asks for, so a build of this style alone leaves the painted players out (test-blender-library.js verifies the claim)'); ap.add_argument('--reference', default='', help='record the finished sheets as the library\'s reference (tools/reference/blender-library-sheets.json)'); a = ap.parse_args()
     doc = json.load(open(a.frames)); names = doc.get('names', {}); groups = [g for g in doc['groups'] if g.get('checkpoint', 1) <= a.checkpoint]
     os.makedirs(a.out, exist_ok=True); report = { 'lock': lock_id(), 'sizes': {} }
     for spr in (24, 16, 12):
@@ -72,7 +72,7 @@ def main():
         png = os.path.join(a.out, f'blender-{spr}.png'); Image.fromarray(sh).save(png); said = iso_pack.pack(png); assert 'FAILED' not in said and 'more than' not in said, said
         meta = { 'what': "The Blender player library (model D2): tools/blender-library/build_sheets.py. Red material*16+8, green tone*40+20, blue 128 + the shirt-pattern value.",
                  'model': 'd2', 'lock': report['lock'], 'tones': BS.TONES, 'dirs': DIRS, 'poses': { p: counts[p] for p in sorted(counts, key=lambda p: (ORDER.index(p) if p in ORDER else len(ORDER), p)) },
-                 'moves': { k: v for k, v in MOVES.items() if v in counts }, 'keeperHair': True, 'rows': rows }
+                 'moves': { k: v for k, v in MOVES.items() if v in counts }, 'keeperHair': True, 'complete': bool(a.complete), 'rows': rows }
         json.dump(meta, open(os.path.join(a.out, f'blender-{spr}.json'), 'w'), separators=(',', ':'))
         report['sizes'][spr] = { 'rows': len(rows), 'pictures': len(rows)*len(DIRS), 'sheet': [int(width), int(y)], 'pngBytes': os.path.getsize(png), 'figurePixels': px, 'sha256': hashlib.sha256(open(png, 'rb').read()).hexdigest() }
         print(spr, report['sizes'][spr], said)

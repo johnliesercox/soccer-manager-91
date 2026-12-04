@@ -20,7 +20,7 @@ for f in MATCHDAY_FILES:
 # release was B, still made by ISO_STYLES=B). A style's `inherit` file names the style it falls back on for any file it
 # lacks; when that parent is not in the build, only the files the child lacks are copied in, not the parent's whole set.
 import base64, json
-styles = [s for s in os.environ.get('ISO_STYLES', 'E').split(',') if s]
+styles = [s for s in os.environ.get('ISO_STYLES', 'D').split(',') if s]   # D, the Blender player library, from 4 December 2026 (John: "Blender D2 should become the default player style for all subsequent development builds"); the painted library is ISO_STYLES=E
 assets = {}
 carried = {}   # a file already in the build under another style (D takes from E what E took from B): path -> its '@style/spr/field' reference
 for style in styles:
@@ -47,9 +47,14 @@ for style in styles:
         datauri = lambda mime: (lambda path: 'data:%s;base64,' % mime + base64.b64encode(open(path, 'rb').read()).decode('ascii'))
         entry = { 'manifest': ref_or(man, mansrc, 'manifest', lambda p: json.load(open(p))) }   # one copy when the style it is taken from ships in the same build
         optional = { 'overrides': 'overrides', 'overrides-keepers': 'overridesKeepers', 'stand': 'stand' }   # painted cells and textures, same layout; absent = generated art
+        # A style whose own library of player pictures is complete (its index says so) needs none of the painted players'
+        # sheets: they are left out of the build unless the painted style is in the build as well, when they cost nothing
+        # (a reference). So a build of the Blender style alone carries one set of player artwork, not two.
+        libIdx, libIdxSrc = find('blender-%d.json' % spr); own_players = bool(libIdx) and libIdxSrc is None and bool(json.load(open(libIdx)).get('complete'))   # (find gives None as the source of a style's own file)
         for name in ('players', 'patterns', 'keepers', 'crowd', 'grass', 'overrides', 'overrides-keepers', 'stand'):
             png, src = find('%s-%d.png' % (name, spr))
             if not png: continue
+            if own_players and name in ('players', 'patterns', 'keepers', 'overrides', 'overrides-keepers') and not (src and src in styles): continue
             entry[optional.get(name, name)] = ref_or(png, src, optional.get(name, name), datauri('image/png'))
         # a style's own library of player pictures (tools/blender-library/build_sheets.py): one sheet and its index
         lib, lsrc = find('blender-%d.png' % spr); libMeta, lmsrc = find('blender-%d.json' % spr)

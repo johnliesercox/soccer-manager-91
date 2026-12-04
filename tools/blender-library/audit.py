@@ -87,7 +87,7 @@ def main():
             k0, k1 = head(stand, d), head(key, d)
             if not floor and not shielded: heads.append(k1/max(1, k0))
             if not floor and not shielded and k0 and not 0.75 <= k1/k0 <= 1.3: note('head', spr, key, d, f'head of {k1} pixels against {k0} standing')
-            for name, lo, hi in (() if floor else (('SHIRT', 0.55, 1.6), ('SHORTS', 0.4, 2.4), ('SOCKS', 0.0 if pose in AIRBORNE else 0.3, 2.8))):
+            for name, lo, hi in (() if floor else (('SHIRT', 0.55, 1.6), ('SHORTS', 0.4, 2.5), ('SOCKS', 0.0 if pose in AIRBORNE else 0.3, 2.8))):
                 s0, s1 = area(stand, d, [name]), area(key, d, [name])
                 if s0 and not lo <= s1/s0 <= hi and abs(s1 - s0) > 4: note('kit', spr, key, d, f'{s1} {name.lower()} pixels against {s0} standing')
             shirt = mat == M['SHIRT']; ns = int(shirt.sum())

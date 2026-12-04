@@ -3,20 +3,21 @@
 "pictures": 13248,
 "counts": {
 "patterns": 5,
-"whole": 208,
-"head": 1
+"whole": 169,
+"head": 1,
+"kit": 3
 },
 "measures": {
 "24": {
 "headAreaAgainstStanding": [
-0.872,
+0.795,
 1.231
 ],
 "pictures": 4416
 },
 "16": {
 "headAreaAgainstStanding": [
-0.821,
+0.766,
 1.302
 ],
 "pictures": 4416
@@ -69,13 +70,6 @@
 {
 "check": "whole",
 "size": 24,
-"picture": "gk|catch_b|0|1",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 24,
 "picture": "gk|catch_b|0|2",
 "heading": "N",
 "said": "no glove"
@@ -84,13 +78,6 @@
 "check": "whole",
 "size": 24,
 "picture": "gk|hug|1|0",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 24,
-"picture": "gk|hug|1|1",
 "heading": "N",
 "said": "no glove"
 },
@@ -112,28 +99,7 @@
 "check": "whole",
 "size": 16,
 "picture": "gk|catch|1|0",
-"heading": "NW",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|catch|1|0",
 "heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|catch|1|0",
-"heading": "NE",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|catch|1|1",
-"heading": "NW",
 "said": "no glove"
 },
 {
@@ -146,42 +112,14 @@
 {
 "check": "whole",
 "size": 16,
-"picture": "gk|catch|1|1",
-"heading": "NE",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|catch|1|2",
-"heading": "NW",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 16,
 "picture": "gk|catch|1|2",
 "heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|catch|1|2",
-"heading": "NE",
 "said": "no glove"
 },
 {
 "check": "whole",
 "size": 16,
 "picture": "gk|catch_b|0|0",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|catch_b|0|1",
 "heading": "N",
 "said": "no glove"
 },
@@ -196,13 +134,6 @@
 "check": "whole",
 "size": 16,
 "picture": "gk|hug|1|0",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 16,
-"picture": "gk|hug|1|1",
 "heading": "N",
 "said": "no glove"
 },
@@ -315,13 +246,6 @@
 "check": "whole",
 "size": 12,
 "picture": "gk|stride|1|0",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|1|0",
 "heading": "NE",
 "said": "no boots"
 },
@@ -342,23 +266,9 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|stride|7|0",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|stride|0|1",
 "heading": "NE",
 "said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|1|1",
-"heading": "N",
-"said": "no glove"
 },
 {
 "check": "whole",
@@ -384,23 +294,9 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|stride|7|1",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|stride|0|2",
 "heading": "NE",
 "said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|1|2",
-"heading": "N",
-"said": "no glove"
 },
 {
 "check": "whole",
@@ -422,13 +318,6 @@
 "picture": "gk|stride|7|2",
 "heading": "NW",
 "said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|stride|7|2",
-"heading": "N",
-"said": "no glove"
 },
 {
 "check": "whole",
@@ -517,23 +406,9 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|accel|0|0",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|accel|3|0",
 "heading": "N",
 "said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|3|0",
-"heading": "N",
-"said": "no glove"
 },
 {
 "check": "whole",
@@ -552,23 +427,9 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|accel|0|1",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|accel|3|1",
 "heading": "N",
 "said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|3|1",
-"heading": "N",
-"said": "no glove"
 },
 {
 "check": "whole",
@@ -587,23 +448,9 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|accel|0|2",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|accel|3|2",
 "heading": "N",
 "said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|accel|3|2",
-"heading": "N",
-"said": "no glove"
 },
 {
 "check": "whole",
@@ -865,6 +712,27 @@
 "said": "no boots"
 },
 {
+"check": "kit",
+"size": 12,
+"picture": "gk|poke|0|0",
+"heading": "E",
+"said": "41 shorts pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|poke|0|1",
+"heading": "E",
+"said": "41 shorts pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|poke|0|2",
+"heading": "E",
+"said": "41 shorts pixels against 16 standing"
+},
+{
 "check": "whole",
 "size": 12,
 "picture": "slide_b|0|2",
@@ -979,13 +847,6 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|header|0|0",
-"heading": "S",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|header|1|0",
 "heading": "S",
 "said": "no socks"
@@ -994,22 +855,8 @@
 "check": "whole",
 "size": 12,
 "picture": "gk|header|1|0",
-"heading": "S",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|header|1|0",
 "heading": "SW",
 "said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|header|0|1",
-"heading": "S",
-"said": "no glove"
 },
 {
 "check": "whole",
@@ -1022,22 +869,8 @@
 "check": "whole",
 "size": 12,
 "picture": "gk|header|1|1",
-"heading": "S",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|header|1|1",
 "heading": "SW",
 "said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|header|0|2",
-"heading": "S",
-"said": "no glove"
 },
 {
 "check": "whole",
@@ -1050,36 +883,8 @@
 "check": "whole",
 "size": 12,
 "picture": "gk|header|1|2",
-"heading": "S",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|header|1|2",
 "heading": "SW",
 "said": "no boots"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|header_b|0|0",
-"heading": "S",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|header_b|0|1",
-"heading": "S",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|header_b|0|2",
-"heading": "S",
-"said": "no glove"
 },
 {
 "check": "whole",
@@ -1197,13 +1002,6 @@
 "check": "whole",
 "size": 12,
 "picture": "gk|catch_b|0|0",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|catch_b|0|1",
 "heading": "N",
 "said": "no glove"
 },
@@ -1427,13 +1225,6 @@
 {
 "check": "whole",
 "size": 12,
-"picture": "gk|hug|1|1",
-"heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
 "picture": "gk|hug|1|2",
 "heading": "N",
 "said": "no boots"
@@ -1443,48 +1234,6 @@
 "size": 12,
 "picture": "gk|hug|1|2",
 "heading": "N",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|booked|0|0",
-"heading": "E",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|booked|0|0",
-"heading": "W",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|booked|0|1",
-"heading": "E",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|booked|0|1",
-"heading": "W",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|booked|0|2",
-"heading": "E",
-"said": "no glove"
-},
-{
-"check": "whole",
-"size": 12,
-"picture": "gk|booked|0|2",
-"heading": "W",
 "said": "no glove"
 },
 {

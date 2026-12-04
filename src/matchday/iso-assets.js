@@ -184,11 +184,13 @@
       try { set.keeperPlane = set.keepers? await sharedPlane(set.keepers, () => planeOf(set.keepers, null, true)) : null; } catch(e){ set.keeperPlane = null; }
       if (set.lib){ try { set.lib.plane = await sharedPlane(set.lib.img, () => libPlaneOf(set.lib.img)); } catch(e){ set.lib.plane = null; } cache.clear(); }   // pictures made before the library was read are made again from it
       // a striped kit asked of a sheet that came with no pattern sheet is plain either way; pictures made the old way stay as they are
-      return !!(set.plane && set.keeperPlane);
+      return !!((set.plane && set.keeperPlane) || ownPlayers(set));
     })();
     return set.priming;
   }
-  const planeState = (spr, st) => { const set = sheets[st||style] && sheets[st||style][spr]; return !set? 'no sheets' : !set.priming? 'not read' : (set.plane===undefined || set.keeperPlane===undefined)? 'reading' : (set.plane && set.keeperPlane)? 'ready' : 'old way'; };
+  const planeState = (spr, st) => { const set = sheets[st||style] && sheets[st||style][spr]; return !set? 'no sheets' : !set.priming? 'not read' : (set.plane===undefined || set.keeperPlane===undefined)? 'reading' : ((set.plane && set.keeperPlane) || ownPlayers(set))? 'ready' : 'old way'; };
+  // a build of a style with a complete library carries no painted players' sheets: its library sheet is all it reads
+  const ownPlayers = set => !set.img && !set.keepers && !!(set.lib && set.lib.plane);
   // a kit's table for one look, three bytes an entry, worked out once (a few hundred bytes each; a match uses about thirty)
   const tables = new Map(); const tableFor = (kit, variant, K) => { const k = style+'|'+kit.primary+'|'+kit.secondary+'|'+(kit.card||'')+'|'+variant.skin+'|'+variant.hair+'|'+K; let t = tables.get(k); if (!t){ if (tables.size >= 256) tables.clear(); const p = paletteFor(kit, variant, K); t = new Uint8Array(p.length*3); for (let i=0;i<p.length;i++){ t[i*3] = p[i][0]; t[i*3+1] = p[i][1]; t[i*3+2] = p[i][2]; } tables.set(k, t); } return t; };
   // one pixel buffer per cell size, written in full every time
@@ -208,6 +210,7 @@
     const fl = lib? (lib.index.get(lk+hs+'|'+dir) || lib.index.get(lk+'0|'+dir)) : null;
     const f = fl || (kit.gk? set.index.get('gk|'+pose+'|'+frame+'|0|'+dir) : (set.index.get(pose+'|'+frame+'|'+hs+'|'+dir) || set.index.get(pose+'|'+frame+'|0|'+dir)));
     if (!f) return null;
+    if (!fl && !(kit.gk? set.keepers : set.img)) return null;   // a build of a style with a complete library carries no painted players' sheets: there is nothing to draw a picture it lacks from
     // A style with its own library has twice the frames of movement, so early in a match more men need a picture that has
     // not been made yet in the same frame. The view allows so many new pictures a frame (allow); past that, a picture is
     // refused for this frame (the caller shows the man as he was last shown, once more) unless it must be made now.
@@ -334,6 +337,13 @@
     heldOver(n){ heldOverCount++; if (n > heldOverLongest) heldOverLongest = n; },
     // how many player pictures are being kept ready and what they hold in memory (four bytes a pixel): watched as the library grows
     held(){ let px = 0; for (const cv of cache.values()) px += cv.width*cv.height; return { pictures: cache.size, bytes: px*4, heldOver: heldOverCount, heldOverLongest }; },
+    // the players' sheets the drawn style holds: how many sheet images and their pixels (a browser may keep a sheet at four
+    // bytes a pixel while it is being read), and the bytes of the one-byte-a-pixel copies the pictures are made from
+    sheetsHeld(){ const by = sheets[style] || {}; const seen = new Set(); let images = 0, pixels = 0, copies = 0;
+      for (const k in by){ const s = by[k];
+        for (const im of [s.img, s.patterns, s.keepers, s.lib && s.lib.img]) if (im && !seen.has(im)){ seen.add(im); images++; pixels += (im.width||0)*(im.height||0); }
+        for (const pl of [s.plane, s.keeperPlane, s.lib && s.lib.plane]) if (pl && pl.data && !seen.has(pl)){ seen.add(pl); copies += pl.data.length; } }
+      return { images, pixels, copies }; },
     // the index of the drawn style's own library of player pictures (its poses, frame counts and movement), or null
     library(st){ const by = sheets[st||style]; if (!by) return null; for (const k in by) if (by[k].lib) return by[k].lib.meta; return null; },
     prime, planeState, clear(){ cache.clear(); texCache.clear(); }, styleReady, isReady, expects };

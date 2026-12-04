@@ -1,6 +1,6 @@
 {
  "model": "d2",
- "id": "2500c5a44a16",
+ "id": "58a929fcc820",
  "settings": {
   "approved": "John, 4 December 2026, on the heel: 'I'm happy to authorise the necessary modification to the locked D2 model and the re-rendering of Checkpoint 1. Once corrected, please update the model lock and its documentation so that all subsequent animations use the revised figure. No other changes to the player model are required.' John, 3 December 2026: 'I'm happy to approve D2 as our definitive player model for the new Blender animation library. Please lock in the proportions, materials, lighting, hairstyles and clothing so that all subsequent animations maintain a consistent appearance.'",
   "figure": "blender_figure.py --model d2 (build_figure_d with slim=True): the game's own skeleton (tools/visual-rnd/stage-r/joints-r.json), head radius 0.19 m, yoke, shoulders, sleeves and cuffs 0.84 of option D's, chest 0.93, sleeve to 0.42 of the upper arm; three hairstyles (hair_d); a goalkeeper is the same figure with gloves; boots with a toe and, from 4 December 2026 (John: 'please add a heel to the football boots so that they are visible when viewing players from behind'), a heel cup behind the foot joint",
@@ -16,7 +16,7 @@
   "scipy": "1.18.1"
  },
  "files": {
-  "tools/visual-rnd/blender_figure.py": "28834084431f7ae295ce3c3a86b50ec72e7e130e4bb13de8ad07e0829e1fdcea",
+  "tools/visual-rnd/blender_figure.py": "a8e0766f53005042c7f7c7e7d96d4837732fbcc2666aef9025a25fc2dc3c8baa",
   "tools/visual-rnd/stage-r/blender_sheet_r.py": "e401c52eb5facffc703649de8d546c8d357d356bf23e0eac0dbb296acaee53d6",
   "tools/iso_paint.py": "3e86060943299b10a00c94c8e991307578695693ca8c7fcbf9dcc94f3c05ccea",
   "tools/blender-library/render.sh": "d51542833f70b4767b598c9784b861947d7c6138105f8efbe4c4ef1c47ec28d1"
@@ -25,7 +25,7 @@
   "idle-0": "a0fb3eceaf86aa4a337710dd2548e098a8ecc282e6c7dc5b7c9b5933e224ab38",
   "idle-0-h1": "02bb9a4d4e8f2cba1853cbab4d90b50b382084ca2dd8b3c3004d629d4c8e422a",
   "idle-0-h2": "73ab801e019f497ef428052d711a261fc60d1b849df044ada1c2b1fe0ef2401b",
-  "idle-0-gk": "72ccd3c831eb3655f083d83c8cd665bbc381d1756b728635f1d43362190d91a9",
+  "idle-0-gk": "685e87e9daab939de866320d743898790a831e94d86ab9f1ae7b9907a0508fb1",
   "stride-0+stride-1": "486a568736ebc4dd269164bf955522805605986b3194059003c773cbcc153020"
  },
  "history": [
@@ -40,6 +40,10 @@
   {
    "id": "2500c5a44a16",
    "why": "4 December 2026, checkpoint 3: room in a render cell for the referee's card above his hand (its top was cut in two headings). The figure and every reference picture are unchanged: only the fingerprint of the script moved"
+  },
+  {
+   "id": "58a929fcc820",
+   "why": "4 December 2026: a larger goalkeeper's glove with a cuff over the wrist, approved by John that day as the final change to the locked model ('No further changes to the underlying player model are required'). Of the five reference rows only the goalkeeper's differs; the outfield figure is pixel for pixel unchanged"
   }
  ]
 }

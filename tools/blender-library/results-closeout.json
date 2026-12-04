@@ -1,0 +1,203 @@
+{
+ "what": "Milestone 4, Stage R: the closeout (4 December 2026). John's message of 14:30 is in MATCHDAY-STAGE-R.md in his words.",
+ "gloves": {
+  "approved": "4 December 2026, 14:30, as the final adjustment to the locked model",
+  "hand": "0.086 m (0.078 m before); a cuff over the last third of the forearm; goalkeeper only",
+  "lock": "58a929fcc820",
+  "locksInHistory": 4,
+  "referenceRowsChanged": [
+   "idle-0-gk"
+  ],
+  "gridsRenderedAgain": 171,
+  "glovePixelsReadyStance": {
+   "24": "32 to 39 (16 to 18 before)",
+   "12": "8 to 11 (3 to 6 before)"
+  },
+  "ballAudit20Matches": {
+   "catch": "60 of 60",
+   "parry": "33 of 38, as at checkpoint 3",
+   "kick": "16,569 contacts, 100% within the limit to the nearest whole per cent, as at checkpoint 3",
+   "header": "28 of 28",
+   "volley": "5 of 5",
+   "block": "33 of 33"
+  }
+ },
+ "library": {
+  "pictures": 13248,
+  "rows": 552,
+  "bytes": {
+   "24": 1758725,
+   "16": 715505,
+   "12": 364598,
+   "total": 2838828
+  },
+  "audit": {
+   "patterns": 5,
+   "whole": 169,
+   "head": 1,
+   "kit": 3,
+   "clipped": 0
+  }
+ },
+ "defaultBuild": {
+  "style": "D (Blender D2), players from the library alone",
+  "label": "1.8.0-matchday2h",
+  "bytes": 8250866,
+  "paintedBuildBytes": 7923388,
+  "paintedBuild": "ISO_STYLES=E python3 build.py, in a copy: all 61,248 painted pictures pixel for pixel tools/reference/player-pictures-stage-r-head-guard.json"
+ },
+ "verifyBuild": {
+  "checks": [
+   {
+    "ok": true,
+    "what": "offline, opened from the file with the network off: a new game starts and a match plays with no error",
+    "detail": ""
+   },
+   {
+    "ok": true,
+    "what": "offline: every player picture came from the Blender library",
+    "detail": "2027 of 2027; 2027 kept ready, 7.7 MB"
+   },
+   {
+    "ok": true,
+    "what": "offline: the game was saved on the device, and after closing and opening the file again, still offline, it offers to continue",
+    "detail": "104915 characters saved"
+   },
+   {
+    "ok": true,
+    "what": "offline: the continued game is the one that was being played (its manager is there)"
+   },
+   {
+    "ok": true,
+    "what": "a game started and saved by the painted build",
+    "detail": "112295 characters"
+   },
+   {
+    "ok": true,
+    "what": "the Blender build, opened on the same saved game, offers to continue and has not altered it: the same text to the byte"
+   },
+   {
+    "ok": true,
+    "what": "the Blender build continues the painted build's game (its manager is there) with no error",
+    "detail": ""
+   },
+   {
+    "ok": true,
+    "what": "in the continued game the match is drawn from the Blender library alone",
+    "detail": "1242 of 1242"
+   },
+   {
+    "ok": true,
+    "what": "what the Blender build then saves has the same format and the same parts as what the painted build saved",
+    "detail": "format 4: analytics,app,clubs,cupWinners,cups,cur,euro,euroSel,fixtures,form,freeAgents,gameId,gameOver,honour"
+   }
+  ],
+  "offline": {
+   "style": "D",
+   "made": 2027,
+   "fromLibrary": 2027,
+   "held": {
+    "pictures": 2027,
+    "bytes": 7694912,
+    "heldOver": 641,
+    "heldOverLongest": 1
+   },
+   "label": "1.8.0-matchday2h"
+  },
+  "saves": {
+   "painted": {
+    "style": "E",
+    "made": 496,
+    "fromLibrary": 0,
+    "held": {
+     "pictures": 496,
+     "bytes": 4563200,
+     "heldOver": 0,
+     "heldOverLongest": 0
+    },
+    "label": "1.8.0-matchday2h"
+   },
+   "blender": {
+    "style": "D",
+    "made": 1242,
+    "fromLibrary": 1242,
+    "held": {
+     "pictures": 1242,
+     "bytes": 5876768,
+     "heldOver": 223,
+     "heldOverLongest": 1
+    },
+    "label": "1.8.0-matchday2h"
+   },
+   "shapeBefore": "format 4: analytics,app,clubs,cupWinners,cups,cur,euro,euroSel,fixtures,form,freeAgents,gameId,gameOver,honours,jobOffer,lastResults,lastSlim,lastWeek,lastWeekInfo,loan,managerName,managers,news,offers,players,preseason,records,reports,sackOffer,schedule,scoutReport,season,seasonSummary,seasonTicket,sponsor,transferList,userClub,userEuro,userResults,userSel,v,week",
+   "shapeAfter": "format 4: analytics,app,clubs,cupWinners,cups,cur,euro,euroSel,fixtures,form,freeAgents,gameId,gameOver,honours,jobOffer,lastResults,lastSlim,lastWeek,lastWeekInfo,loan,managerName,managers,news,offers,players,preseason,records,reports,sackOffer,schedule,scoutReport,season,seasonSummary,seasonTicket,sponsor,transferList,userClub,userEuro,userResults,userSel,v,week"
+  },
+  "failures": 0
+ },
+ "phoneStandIn": {
+  "how": "tools/phone-probe.js, processor slowed six times, one minute from kick-off, the two builds run alternately three times each",
+  "blender": {
+   "fps": [
+    58.3,
+    58.8,
+    58.3
+   ],
+   "slowFramesPercent": [
+    0.3,
+    0.2,
+    0.2
+   ],
+   "longestFrameMs": [
+    117,
+    50,
+    67
+   ],
+   "picturesKept": 5600,
+   "picturesKeptMB": 21.2,
+   "sheetImages": 3,
+   "sheetPixelsMillion": 30.7,
+   "oneByteCopiesMB": 12.6,
+   "shownAgainUnderTheLimitAMinute": "1,012 to 1,037, never two frames running"
+  },
+  "painted": {
+   "fps": [
+    58.4,
+    58.7,
+    57.3
+   ],
+   "slowFramesPercent": [
+    0.3,
+    0.1,
+    0.5
+   ],
+   "longestFrameMs": [
+    383,
+    117,
+    133
+   ],
+   "picturesKept": 2400,
+   "picturesKeptMB": 16.4,
+   "sheetImages": 9,
+   "sheetPixelsMillion": 45.1,
+   "oneByteCopiesMB": 10.6
+  }
+ },
+ "picturesAsked": {
+  "matches": 8,
+  "requests": 960960,
+  "kinds": 97,
+  "notInTheLibrary": 0
+ },
+ "footContact": {
+  "walkSlidePerMetre": 0.4,
+  "jogSlidePerMetre": 0.32,
+  "withinAnActionJump": 0.14
+ },
+ "floyo": "none used",
+ "frozen": {
+  "main": "cde3c8f",
+  "release-1.8.0-rc1": "6baa8d0",
+  "milestone-2-training": "37e642f",
+  "milestone-3-ratings": "747543d"
+ }
+}

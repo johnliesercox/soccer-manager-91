@@ -100,12 +100,17 @@ The tactics milestone (Milestone 1 of the roadmap) has three slices. Slice 1, th
 python3 build.py
 ```
 
-That rewrites `index.html` (and `soccer-manager-91.html`). From 1.6.0 the plain command is the release build: style E alone,
-the painted art, about 7.1 MB. `ISO_STYLES=B python3 build.py` makes the 1.5.0 look; `ISO_STYLES=B,E ISO_DEFAULT=E` a
-review build with both (the View button then offers the other style). `ISO_STYLES=E,D ISO_DEFAULT=E` carries the Blender
-player library (style D, model D2; `BLENDER-LIBRARY.md`) beside the painted one; `tools/blender-library/preview.py` makes
-that build with a Painted and Blender switch above the pitch. Nothing but `ISO_STYLES` and `ISO_DEFAULT` changes
-what the build contains. To run the tests (Node 18 or later; the first time run `npm ci` to fetch the headless canvas and DOM at the exact versions `package.json` pins: `@napi-rs/canvas` 0.1.80 and `jsdom` 24.1.3. The canvas version matters: from 1.0, and in 0.1.100, every small canvas keeps its drawing commands in memory, and `test-ahead.js`, `test-isometric.js` and `test-names.js` then need more than 6 GB; with 0.1.80 they need a small fraction of that. `test-crowd-rise.js` and the tools under `tools/` that open the built game in a browser use `playwright`, pinned at 1.63.0; the first time, also run `npx playwright install chromium` to fetch its browser):
+That rewrites `index.html` (and `soccer-manager-91.html`). **From 4 December 2026 the plain command builds the game with
+the Blender players (style D, model D2; `BLENDER-LIBRARY.md`) and with them alone, about 8.3 MB:** John made Blender D2 the
+default player style of every development build when Stage R closed. The ground, the stands, the crowd and the boards are
+the painted art as before. The painted players (style E, the look of 1.6.0 to 1.7.1 and of the live game) stay in the
+repository as a historical reference and a fallback: `ISO_STYLES=E python3 build.py` builds the painted game exactly as
+before (run it in a copy, so the tracked build is not replaced), and the painted library's reference measurements are
+taken from that build. `ISO_STYLES=B python3 build.py` makes the 1.5.0 look; `ISO_STYLES=E,D ISO_DEFAULT=E` carries both
+player libraries, and `tools/blender-library/preview.py` makes that build with a Painted and Blender switch above the
+pitch. Nothing but `ISO_STYLES` and `ISO_DEFAULT` changes what the build contains. `node
+tools/blender-library/verify-build.js <the Blender build> <a painted build>` checks the default build offline and against a
+painted build's saved game. To run the tests (Node 18 or later; the first time run `npm ci` to fetch the headless canvas and DOM at the exact versions `package.json` pins: `@napi-rs/canvas` 0.1.80 and `jsdom` 24.1.3. The canvas version matters: from 1.0, and in 0.1.100, every small canvas keeps its drawing commands in memory, and `test-ahead.js`, `test-isometric.js` and `test-names.js` then need more than 6 GB; with 0.1.80 they need a small fraction of that. `test-crowd-rise.js` and the tools under `tools/` that open the built game in a browser use `playwright`, pinned at 1.63.0; the first time, also run `npx playwright install chromium` to fetch its browser):
 
 ```
 node test-matchday.js
@@ -189,6 +194,8 @@ node tools/foot-slip.js --matches 8                                             
 node tools/hair-audit.js .                                                                              # the hair audit: all 5,568 player pictures as the game draws them, and every player's look through 20 seeded matches (about eight minutes; --matches 0 for the pictures alone, about a minute)
 python3 tools/test_iso_paint_hair.py                                                                    # the converter's hair rule, on a made-up painting (a second)
 ```
+
+**From 4 December 2026 the plain build carries the Blender players** (the close of Milestone 4, Stage R), so the tools above that read the painted players' pictures (`tools/sprite-reference.js` with a `player-pictures` reference, `tools/hair-audit.js`) are given a painted build in place of `.`: copy the repository, run `ISO_STYLES=E python3 build.py` in the copy, and give that folder. The Blender library has its own checks: `test-blender-library.js`, `tools/blender-library/audit.py` and `tools/blender-library/verify-build.js`.
 
 The hair audit and the converter's test are part of the standard set from 1.7.1 (John's instruction, 19 November 2026): run them at every checkpoint and release, and after any change to the painted sheets, the converter, the palette or the recolouring. The player pictures and the frames were recorded again at 1.7.1, because that release changed the pictures on purpose (hair stored as hair): with the old sheets the new code draws all 198 frames and all 61,248 pictures exactly as 1.7.0 did, and in the sheets every changed pixel is hair before or after (`HAIR-FIX-1.7.1.md`). The ground tiles' reference is still the one from before the smoothness pass.
 

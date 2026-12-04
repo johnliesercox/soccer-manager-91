@@ -1,0 +1,38 @@
+# Soccer Manager '91: commercial release checklist
+
+Started 4 December 2026 at John's request, at the close of Milestone 4, Stage R. A list of things to settle before any commercial release, kept so that nothing agreed along the way is lost. It is not a plan to release and authorises nothing: no merge into main, deployment or tag happens without John's explicit approval.
+
+I am not a lawyer. Where an item is a legal question, this file records what was read and what is still to be confirmed, not advice.
+
+## 1. Artwork
+
+| # | Item | State | Where it is recorded |
+|---|---|---|---|
+| 1.1 | Players, goalkeepers and the referee are drawn from the Blender D2 library alone | Decided by John, 4 December 2026: "For our eventual commercial release, my preference is to include only the Blender player library rather than unnecessarily carrying two complete sets of player artwork." Development builds are Blender only from that day | `BLENDER-LIBRARY.md`; `MATCHDAY-STAGE-R-FINAL-REPORT.md` |
+| 1.2 | The painted player library (Option E) is not in the release | It stays in the repository as a historical reference and a recoverable fallback (`ISO_STYLES=E python3 build.py`), not in the build | `ARTWORK-MANIFEST.md`, section 11 |
+| 1.3 | The player artwork depends on no AI image model | True since Stage R: our own figure, scripts and renders | `ARTWORK-MANIFEST.md`, section 11 |
+| 1.4 | **Environmental artwork made with Floyo (the stadium, stands, crowd, advertising boards): Floyo's own terms for commercial use of outputs** | **Open. John is best placed to confirm.** Floyo publishes a guide to licensing for commercial work and a list of models marked for commercial use; each model in the manifest should be looked up there as a second check | `ARTWORK-MANIFEST.md`, section 8, point 2, and sections 9 and 10 |
+| 1.5 | The licence of every model, adapter and node used for artwork that ships | Read and recorded for everything in the game today (Apache 2.0 for the models behind the scenery). To be read again at release, since terms change | `ARTWORK-MANIFEST.md`, sections 2, 9 and 10 |
+| 1.6 | No club names, badges, kit designs, sponsors or real brands in any artwork or prompt | The rule every picture follows; the advertising boards were replaced with invented ones on 2 December 2026 | `ARTWORK-MANIFEST.md`, sections 1 and 9 |
+| 1.7 | The artwork production manifest is complete and current | Maintained at every stage, by John's standing decision | `ARTWORK-MANIFEST.md` |
+
+## 2. Store and disclosure
+
+| # | Item | State |
+|---|---|---|
+| 2.1 | **What a store asks a developer to declare about AI-made art** | **Open. To be checked at the time of a submission.** As I understand it Steam asks for a description when a game is submitted; that needs confirming then. The manifest is written so that the answer can be taken from it: which pictures an image model had a hand in (scenery), and which it did not (every player picture) |
+| 2.2 | Use of an AI assistant in writing the game's code | To be considered with 2.1 if a store asks |
+
+## 3. The game itself
+
+| # | Item | State |
+|---|---|---|
+| 3.1 | Names in the game. It uses real club names (Blackpool and Hartlepool United, for example), and it is a remake of a game published in 1991 | Raised here for John to consider; not something Stage R looked at. Whether either needs clearing for a commercial release is a question for whoever advises on it |
+| 3.2 | Saved games from every released version still load | Held by the regression suites at each stage; to be confirmed on the release build |
+| 3.3 | The game runs offline as a single file | Held at each stage; to be confirmed on the release build |
+| 3.4 | Phone performance and memory within limits | Measured at each stage; to be confirmed on the release build |
+| 3.5 | Tool licences: Blender (GPL, a tool: pictures made with it are their maker's), the test tools (not shipped) | Recorded in `ARTWORK-MANIFEST.md`, section 2 |
+
+## 4. How this file is kept
+
+An item is added when a stage raises something a release would need settled, and marked done only with a date and where the evidence is. Nothing here is closed by assumption.

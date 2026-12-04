@@ -24,6 +24,8 @@
 >
 > What was built from these is in `MATCHDAY-STAGE-A1.md`. His brief is `MATCHDAY-BRIEF.md`.
 >
+> **Where the roadmap stands (4 December 2026).** Stage A1: approved 30 November. Stage A2: approved complete 2 December. **Stage R: closed 4 December.** It went further than section 5 proposed: the whole player library was made again from one Blender figure (D2), with no image model, and John made it the default player style for all development builds from that day, with the painted library kept in the repository as a historical reference and a fallback that can be built at any time. All new player, goalkeeper and referee animations in the stages that follow use Blender D2; Floyo stays in use for the stadium, the stands, the crowd and the boards. His preference for a commercial release is to carry the Blender player library alone (`COMMERCIAL-RELEASE-CHECKLIST.md`). The summary is `MATCHDAY-STAGE-R-FINAL-REPORT.md`; the workflow is `BLENDER-LIBRARY.md`. **Stage B: approved to begin after the closeout (4 December, 14:30),** with smaller checkpoints allowed and a stop before Stage C1; the artwork section 6.4 names is now made in Blender, not painted. Stages C1, C2 and D follow as approved. The substitutions study stays after Stage B: "No substitution implementation is authorised."
+>
 > **Stage A1 approved and Stage A2 authorised (30 November 2026, 16:59):** the extra-time line stays on those matches, the Squad panels keep returning to their default, and the Stage A2 art is paid for from his balance (he is told if a top-up is needed). His four answers are at the head of `MATCHDAY-STAGE-A1.md`; what was built is in `MATCHDAY-STAGE-A2.md`.
 
 ## The short version

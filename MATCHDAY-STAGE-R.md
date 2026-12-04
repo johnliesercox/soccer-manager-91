@@ -1528,3 +1528,223 @@ All 41 suites pass from a clean copy of the branch installed with `npm ci`; `tes
 ### Stopped here for John's review
 
 The final report John asked for is prepared: `MATCHDAY-STAGE-R-FINAL-REPORT.md`. Stage R is not closed. Stage B has not been started. Nothing is merged, deployed or tagged.
+
+## John approves checkpoint 3, the larger gloves, the closeout of Stage R and Blender D2 as the default style, in his words (4 December 2026, 14:30)
+
+> Thanks for completing Checkpoint 3 and preparing the final Stage R report.
+>
+> I'm very happy with the progress and the direction we've taken with Blender D2.
+>
+> I think Stage R has achieved considerably more than we originally anticipated. We've established a complete, consistent and reusable player animation library, improved the existing animations and removed the need for AI painting when producing new player artwork.
+>
+> ### 1. Checkpoint 3: Approved
+>
+> I'm happy to approve the completed Blender D2 library.
+>
+> I'm particularly pleased that you've explicitly verified that no painted player pictures are required when the Blender style is selected.
+>
+> The consistency across player movements, football actions, goalkeepers, referees and celebrations is exactly what I wanted us to achieve.
+>
+> ### 2. Goalkeeper gloves: Approve the larger version
+>
+> Please proceed with the proposed larger goalkeeper gloves with the wrist cuff.
+>
+> I'd like the gloves to be clearly identifiable during normal gameplay, particularly when the goalkeeper catches, dives or parries the ball.
+>
+> Please ensure the correction preserves hand positions, ball-contact accuracy and natural proportions.
+>
+> I'm happy to authorise this final adjustment to the locked model and the necessary re-rendering of the goalkeeper pictures.
+>
+> Please update the model lock and documentation accordingly.
+>
+> No further changes to the underlying player model are required.
+>
+> ### 3. Performance and remaining limitations
+>
+> I'm comfortable with the reported performance and the increase in game size.
+>
+> I'm also happy to accept the remaining minor artwork limitations.
+>
+> Please continue monitoring mobile memory consumption as we introduce further animations during the remaining matchday stages.
+>
+> I'm satisfied with your explanation of the four-pictures-per-frame limit and the guarantee that a player cannot wait for two consecutive frames.
+>
+> Please retain the existing safeguards around contact animations.
+>
+> The movement transitions, sprint frequency, acceleration and changes of direction should remain recorded for Stage C1, as previously agreed.
+>
+> ### 4. Stage R: Approved for closeout
+>
+> Once the goalkeeper glove correction is complete and the relevant regression tests pass, I'm happy for you to formally close Stage R.
+>
+> Please update the final Stage R report, artwork production manifest, roadmap and relevant documentation.
+>
+> Please preserve the completed library, approved model lock, Blender source files, animation poses, rendering scripts and reference measurements.
+>
+> I'd like us to have a clearly identifiable final checkpoint for the completed Blender library before introducing new football actions.
+>
+> ### 5. Blender D2: Adopt as the default style
+>
+> I'd also like to make a decision now about which player style we use going forward.
+>
+> **Blender D2 should become the default player style for all subsequent development builds.**
+>
+> I don't think we need to continue developing new football actions for both the painted and Blender styles.
+>
+> Please retain the existing Option E painted library in the repository as a historical reference and recoverable fallback, but all new player, goalkeeper and referee animations should use Blender D2.
+>
+> For our eventual commercial release, my preference is to include only the Blender player library rather than unnecessarily carrying two complete sets of player artwork.
+>
+> We should continue using Floyo for environmental artwork where it has demonstrated clear benefits, including the stadium, crowds, stands and advertising boards.
+>
+> Please verify the default Blender-only development build before beginning Stage B, including its offline functionality, performance, memory consumption and save compatibility.
+>
+> ### 6. Commercial licensing
+>
+> I'm pleased that the new player artwork no longer depends on AI image models.
+>
+> Please retain the outstanding commercial licensing and store disclosure considerations for the environmental artwork in our commercial release checklist.
+>
+> The artwork production manifest should continue to be maintained throughout the remaining stages.
+>
+> ### 7. Stage B: Approved to begin after Stage R closeout
+>
+> Once the glove correction, Stage R closeout and adoption of Blender D2 are complete, I'm happy for you to proceed directly to **Stage B: Penalties, Free Kicks and Penalty Shoot-outs.**
+>
+> Please follow the scope and safeguards we previously agreed.
+>
+> I'm particularly looking forward to seeing:
+>
+> - Proper penalty awards and penalty-taking sequences.
+> - Players gathering around the penalty area.
+> - Convincing penalty-taker run-ups.
+> - Goalkeeper reactions, saves and misses.
+> - Direct free kicks from appropriate positions.
+> - Defensive walls assembling and reacting.
+> - Free-kick takers running up to the ball.
+> - Realistic curling, rising and dipping ball trajectories.
+> - Goals, saves, shots against the woodwork, shots hitting the wall and misses.
+> - Penalty shoot-outs being shown in the match viewer.
+> - Appropriate referee animations and crowd reactions.
+>
+> Please ensure all new animations use our definitive Blender D2 model.
+>
+> As previously agreed, penalties and direct free-kick goals should be recorded consistently in the official match records, with watched and unwatched matches agreeing.
+>
+> The existing match result remains authoritative.
+>
+> Please retain our previously agreed requirements regarding scorers, assists, shots, disciplinary events, penalty shoot-out statistics and the existing simulation's random-number sequence.
+>
+> The proposed penalty and free-kick frequencies remain provisional until we've reviewed the measured distributions.
+>
+> Given the size of Stage B, I'm happy for you to propose smaller implementation checkpoints if that would make testing and visual review easier.
+>
+> ### 8. Next checkpoint
+>
+> Please provide a playable offline preview for my Galaxy and the relevant testing and balancing results at the Stage B checkpoint.
+>
+> Please stop for my review before proceeding to Stage C1.
+>
+> The separate substitutions feasibility study remains scheduled after Stage B. No substitution implementation is authorised.
+>
+> ### 9. Production controls
+>
+> As always, nothing is to go to production.
+>
+> - Live 1.7.0 remains untouched.
+> - Main remains unchanged.
+> - The frozen 1.8.0 candidate remains at `6baa8d0`.
+> - Training remains at `37e642f`.
+> - Milestone 3 remains at `747543d`.
+> - All new work remains on `milestone-4-matchday`.
+>
+> No merges into main, public deployments or release tags without my explicit approval.
+>
+> I'm really pleased with what we've achieved during Stage R.
+>
+> Now that we have established our definitive player model and animation workflow, I'm looking forward to concentrating on introducing new football actions and making the matches considerably more exciting to watch.
+
+## The closeout of Stage R: the gloves, the Blender style as the default, and the default build verified (4 December 2026)
+
+John's message of 14:30 is above, in his words. This section is what was done on it. **Stage R is closed by the commit that carries this section.** Stage B has not been started; a breakdown of it into smaller checkpoints is put to John for his agreement first.
+
+### The goalkeeper's gloves (John's final change to the locked model)
+
+"I'm happy to authorise this final adjustment to the locked model and the necessary re-rendering of the goalkeeper pictures. Please update the model lock and documentation accordingly. No further changes to the underlying player model are required."
+
+* The change is the one shown to him at checkpoint 3 and nothing else: the glove is a hand of 0.086 m against 0.078 m, with a cuff over the last third of the forearm. It applies to a goalkeeper only. An outfield player and the referee are the figure they were.
+* **Hand positions.** The glove is centred on the same hand joint as before. The joints file the pictures are rendered from (`tools/visual-rnd/stage-r/joints-r.json`) is unchanged, and the suite still holds every key picture to the game's own pose at the game's own moment (17,017 moments over 17 actions).
+* **Ball contact.** The ball audit over 20 matches reads as it did at checkpoint 3: catches 60 of 60 within the limit, parries 33 of 38 (the same five as before; they come from where the game puts the ball, not from the picture), kicks, headers, volleys and blocks unchanged.
+* **Proportions.** The glove is a little under half the width of the head and about one and a half times an outfield player's hand. In the ready stance it covers 32 to 39 pixels at the largest size (16 to 18 before) and 8 to 11 at the smallest (3 to 6 before). `sm91-blender-goalkeeper-gloves-final.png` shows the same six rows before and now.
+* All 171 goalkeeper grids were rendered again. Two pairs of the goalkeeper's sprint-start pictures were given a wider render cell, because the larger glove touched the side of the old one; nothing is clipped.
+* **The lock** was taken again with his approval recorded: `58a929fcc820` (the earlier three are in its history). Before it was written, the check showed that of the five reference rows only the goalkeeper's had changed: the outfield figure is pixel for pixel what it was.
+* The audit's baseline was recorded again: nothing clipped; 169 pictures marked as not showing some part, against 208 before (138 of them the boots at the smallest size, as John has accepted; a glove is hidden in 21, fewer than before because the glove is larger); three new notes, all the same thing (a goalkeeper facing east at the smallest size, where the larger glove now hides some of his shorts in the standing picture the others are measured against).
+* The sheets: 2.84 MB in the file (2.80 before the gloves), 13,248 pictures as before.
+
+### Blender D2 is the default player style
+
+"Blender D2 should become the default player style for all subsequent development builds. Please retain the existing Option E painted library in the repository as a historical reference and recoverable fallback, but all new player, goalkeeper and referee animations should use Blender D2."
+
+* `python3 build.py` now builds the game with the Blender players, and with them alone: because the Blender library is complete, the build leaves out the painted players' sheets. Everything else in the picture (the ground, the stands, the crowd, the boards) is what it was.
+* The painted library is still in the repository, whole and untouched (`assets/matchday/isometric/E/` and `B/`), with its reference measurements. `ISO_STYLES=E python3 build.py` builds the painted game exactly as before: all 61,248 painted pictures in that build are pixel for pixel the reference. `tools/blender-library/preview.py` still builds a preview that switches between the two during a match.
+* The suite holds both: the default build must carry the Blender style, complete, and no painted player sheet; and the painted library's files must still be in the repository.
+* The build label is `1.8.0-matchday2h`.
+
+### The default build, verified (John: "including its offline functionality, performance, memory consumption and save compatibility")
+
+`tools/blender-library/verify-build.js` is new and repeatable. `tools/blender-library/results-closeout.json` holds the figures.
+
+**Offline.** The build was opened from the file itself with the network switched off. A new game started and a match played with no error; every player picture in it came from the Blender library; the game was saved on the device; the file was closed and opened again, still offline, and offered to continue; the continued game was the one being played.
+
+**Saves.** A game was started and saved by a painted build. The Blender build, opened on that saved game, offered to continue it and had not altered it (the same text to the byte). It continued the game with no error, played a match drawn from the Blender library alone, and what it then saved had the same format (format 4) and the same 42 parts as a save by the painted build after the same steps. The engine is byte for byte the Milestone 3 engine, so hot-seat play, results and statistics are as they were. Nothing clears storage.
+
+**Performance.** The phone stand-in (processor slowed six times, one minute from kick-off), the two builds run alternately three times each:
+
+| | Painted build | Blender build (the default) |
+|---|---|---|
+| Frames a second | 58.4, 58.7, 57.3 | 58.3, 58.8, 58.3 |
+| Frames slower than 30 a second (the gate is 1%) | 0.3, 0.1, 0.5% | 0.3, 0.2, 0.2% |
+| Longest frame | 383, 117, 133 ms | 117, 50, 67 ms |
+| A man shown his last picture once more under the limit of four new pictures a frame | | about 1,030 times a minute, never two frames running |
+
+**Memory.** Measured in the page (a new report, `Matchday.isoAssets.sheetsHeld()`, printed by the phone stand-in from now on):
+
+| At a phone's two sizes | Painted build | Blender build (the default) |
+|---|---|---|
+| The game's file | 7.92 MB | 8.25 MB |
+| Players' sheet images the page carries | 9 images, 45.1 million pixels | 3 images, 30.7 million pixels |
+| The one-byte-a-pixel copies the pictures are made from | 10.6 MB | 12.6 MB |
+| Player pictures kept ready | 2,400, 16.4 MB | 5,600, 21.2 MB |
+
+So the Blender build is a third of a megabyte larger as a file (estimated at half a megabyte in the checkpoint 3 report), carries fewer sheet pixels than the painted build did, and keeps about 7 MB more ready for drawing (2 MB of sheet copies and 5 MB of pictures). The review previews, which carried both libraries, were heavier than either. The limit of 5,600 ready pictures has not been raised. John: "Please continue monitoring mobile memory consumption as we introduce further animations": the phone stand-in now prints these figures on every run, and each new set of animations in Stage B will be reported against this table.
+
+**Pictures asked for.** Over eight matches the game asked the Blender style for 960,960 pictures of 97 kinds; none was missing from its library. Foot contact and the changes of movement read as at checkpoint 3 (walking, 0.40 m of slide for each metre; jogging, 0.32 m).
+
+### Kept, as John asked
+
+"Please preserve the completed library, approved model lock, Blender source files, animation poses, rendering scripts and reference measurements."
+
+| | Where |
+|---|---|
+| The completed library | `assets/matchday/isometric/D/` (three sheets and their indexes) |
+| The approved model lock | `tools/blender-library/model-d2.lock.json` (`58a929fcc820`, with its history) |
+| The figure and the conversion | `tools/visual-rnd/blender_figure.py`, `tools/visual-rnd/stage-r/blender_sheet_r.py`, `tools/iso_paint.py` |
+| Blender scene files | `tools/visual-rnd/archives/` (the figure posed, from round 4); any pose can be saved as a scene again with `blender_figure.py --blend` |
+| The poses | `tools/visual-rnd/stage-r/poses-r.js` and `joints-r.json`; the game's side in `src/matchday/iso-moves.js` |
+| The rendering scripts and the frame list | `tools/blender-library/render.sh`, `frames-library.json`, `build_sheets.py`, `audit.py`, `lock.py`, `preview.py`, `contact.py`, `verify-build.js` |
+| The reference measurements | `tools/reference/blender-library-sheets.json`, `tools/reference/blender-library-audit.json`; the painted library's references beside them, untouched |
+| The painted library | `assets/matchday/isometric/E/` and `B/`, as a historical reference and a fallback that can be built at any time |
+
+### The commercial release checklist
+
+`COMMERCIAL-RELEASE-CHECKLIST.md` is new. It holds John's preference that a commercial release carries the Blender player library alone, and the two open points he asked to be kept: Floyo's terms for commercial use of the scenery, and what a store asks a developer to declare about AI-made art. `ARTWORK-MANIFEST.md` continues to be kept at every stage.
+
+### Regression
+
+All 41 suites pass from a clean copy of the branch installed with `npm ci`, on the default Blender build. `test-blender-library.js` has 28 checks. No Floyo time was used.
+
+### Closed
+
+Stage R is closed. The final checkpoint of the completed Blender library is the commit that carries this section, on `milestone-4-matchday`; its identifier is recorded in `PHASE-4-HANDOVER.md` and `BLENDER-LIBRARY.md` by the commit after it. Nothing is merged into main, deployed or tagged. Live 1.7.0, main (`cde3c8f`), the frozen 1.8.0 candidate (`6baa8d0`), Training (`37e642f`) and Milestone 3 (`747543d`) have not moved.
+
+Stage B (penalties, free kicks and shoot-outs) is approved to begin. John: "Given the size of Stage B, I'm happy for you to propose smaller implementation checkpoints if that would make testing and visual review easier." A breakdown into four checkpoints is put to him with this closeout; no Stage B code is written until he has seen it.
