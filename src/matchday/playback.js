@@ -174,7 +174,26 @@
       t = x.b;
     }
     if (t<end) segs.push({ a:t, b:end, rate: ffRate, ff:true });
-    if (soRes && soEnd > end) segs.push({ a: end, b: soEnd, rate: opts.highlightRate, ff: false, so: true });
+    if (soRes && soEnd > end){
+      // A long sudden death (John, 5 December 2026, 21:00: "gradually shorten the preparation during extended sudden death,
+      // particularly the walk from the centre circle and the time spent collecting and placing the ball"). From the second round
+      // of sudden death (the thirteenth kick) the picture cuts, as television does, from the taker leaving the circle to him
+      // nearer the ball, a little more at each kick: first part of the walk, then the rest of it, then the carrying, and from the
+      // fifth such kick most of the walk back to his run-up as well. What is shown is played at the plain pace: the wait for the
+      // whistle, the run-up, the strike, the flight, the dive and the reactions are never shortened. The match time and every
+      // event are as before; only what is shown between them is cut.
+      const cuts = [];
+      for (const k of p.events.filter(e => e.type===EV.SHOOTOUT_KICK && e.so && e.so.n > 12)){
+        const d = k.so, j = d.n - 12, S = k.matchSecond, C = d.collect, T = MD.penTiming? MD.penTiming(d, S, k.kickAt) : null; if (!T) continue;
+        const shown = Math.max(2.4, 12 - 2.4*j);                                 // of the walk from the circle: 9.6, 7.2, 4.8, then 2.4 s
+        const land = j===1? C - 1.2 : j===2? C - 0.4 : j===3? C + 0.45 + 0.5*Math.max(0, T.placeFrom - C - 0.45) : T.placeFrom - 0.2;
+        if (land - (S + shown) > 0.5) cuts.push({ a: S + shown, b: land });
+        if (j >= 5){ const a2 = T.placeTo + 0.6, b2 = T.runFrom - T.pause - 1.5; if (b2 - a2 > 0.8) cuts.push({ a: a2, b: b2 }); }   // the walk back: its last second and a half shown
+      }
+      let t0 = end;
+      for (const c of cuts.sort((x, y) => x.a - y.a)){ if (c.a < t0 || c.b > soEnd) continue; segs.push({ a: t0, b: c.a, rate: opts.highlightRate, ff: false, so: true }); segs.push({ a: c.a, b: c.b, rate: 600, ff: false, so: true, cut: true }); t0 = c.b; }
+      segs.push({ a: t0, b: soEnd, rate: opts.highlightRate, ff: false, so: true });
+    }
     const realDuration = segs.reduce((s,x)=>s+(x.b-x.a)/x.rate, 0);
     return { segs, end: soRes? Math.max(end, soEnd) : end, realDuration, ffRate, highlightRate: rate, highlightSeconds: hlReal, target, highlights: windows.length, weight: counted, chances: picked.map(c=>({ id: c.id, at: c.at, score: c.score, tags: c.tags })) };
   }
@@ -271,7 +290,7 @@
         if (st.endHold >= opts.endHold){ finish(); return; }
       } else {
         const seg = segAt(st.matchSecond);
-        if (seg!==curSeg){ if (curSeg && curSeg.ff) st.sinceCut = 0; curSeg = seg; segVisual = 0; st.segA = seg.a; st.segB = seg.b; st.segFF = !!seg.ff; }   // a cut when a fast-forward ends
+        if (seg!==curSeg){ if ((curSeg && (curSeg.ff || curSeg.cut)) || seg.cut) st.sinceCut = 0; curSeg = seg; segVisual = 0; st.segA = seg.a; st.segB = seg.b; st.segFF = !!seg.ff; }   // a cut when a fast-forward ends
         st.fastForward = seg.ff;
         let adv = seg.rate * st.speed * dt;
         // do not let one real frame leap over a segment boundary at the wrong rate
@@ -326,7 +345,7 @@
       }
       if (inner!==undefined){ target = inner + 0.02; seg = state.segA!==undefined? { a: state.segA, b: state.segB } : null; }
       else if (state.segB!==undefined && (state.segFF || state.segB - at < 6)){
-        segs = segs || segsOf(); let nx = segs.find(g => g.a===state.segB); if (nx && nx.ff) nx = segs.find(g => g.a===nx.b);   // past the fast-forward, if one is still to come
+        segs = segs || segsOf(); let nx = segs.find(g => g.a===state.segB); if (nx && (nx.ff || nx.cut)) nx = segs.find(g => g.a===nx.b);   // past the fast-forward (or a shoot-out's cut, B4 closeout), if one is still to come
         if (nx && !nx.ff){ target = nx.a; seg = { a: nx.a, b: nx.b }; }
       }
       return { wave, target, seg };

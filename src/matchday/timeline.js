@@ -1163,7 +1163,10 @@
         const can = sudden? (i % 2===1) : (sc[side] + 1 > sc[other] + rO || sc[other] > sc[side] + rS);
         const e = { teamId: k.teamId, takerId: k.takerId, aim: k.aim, dive: k.dive, outcome: k.outcome, minute: 200 + i, x: 11, y: 0, why: 'foul' };
         const tense = i >= 6 || sudden || can;
-        const pause = Math.round(Math.min(6.5, 1.6 + 0.3*i + (sudden? 1.2 : 0) + (can? 1.6 : 0))*10)/10;
+        let pause = Math.round(Math.min(6.5, 1.6 + 0.3*i + (sudden? 1.2 : 0) + (can? 1.6 : 0))*10)/10;
+        // a long sudden death (the B4 closeout, John's decision of 21:00): the first kick of each round from the second round on,
+        // which cannot settle it, is waited for a little less each time, to 3.6 s; the kick that can settle it keeps its full wait
+        if (i >= 12 && !can) pause = Math.max(3.6, Math.round((pause - 0.6*(i - 11))*10)/10);
         const g = penPlan(e, S, 20, dir);
         const det = { pen: true, so: true, style: g.style, col: g.col, high: g.high, dive: k.dive, outcome: k.outcome, run: (g.h >>> 11) % 100, tense, pause, n: i + 1, round: Math.ceil((i + 1)/2), sudden, can, side: side? 'A' : 'H' };
         const T = MD.penTiming(det, 0, 100), C = S + SO_WALK, K = Math.round((C + 2.0 + T.back + pause + T.runT)*10)/10, A = Math.round((K + g.dur)*10)/10;

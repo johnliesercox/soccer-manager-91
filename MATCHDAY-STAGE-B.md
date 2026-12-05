@@ -7,7 +7,9 @@ The record of Stage B, kept as the stage goes: John's decisions in his own words
 | B1 | Official match records: how each goal came, penalties missed, direct free kicks, the shoot-out | Approved complete by John, 5 December 2026 (commit `cd095fd`) |
 | B2 | Fouls and direct free kicks in the match viewer, with the goalkeeper's low parry first | Approved complete by John, 5 December 2026, 17:13 (commit `0f864b0`, kept as the B2 checkpoint) |
 | B3 | Penalties in the match viewer | Penalty sequences approved by John, 5 December 2026, 18:43 (commit `7c4a6b2`), subject to two animation additions (a full-length goalkeeper dive, carrying the ball in the hands). Both built and the regression passed, 5 December 2026: closed as John directed |
-| B4 | Penalty shoot-outs and final integration | Built 5 December 2026; waiting for John's review. The final Stage B report is `MATCHDAY-STAGE-B-FINAL-REPORT.md`. Stage B is not closed until John approves |
+| B4 | Penalty shoot-outs and final integration | Approved by John, 5 December 2026, 21:00 (commit `8a3a37d`, kept as the B4 checkpoint), with the full-length dive and the ball carrying. Closed with the pacing of a long sudden death (the Stage B closeout, a commit of its own) |
+
+**Stage B is closed (5 December 2026).** The final report is `MATCHDAY-STAGE-B-FINAL-REPORT.md`. Next: Stage S, the substitutions feasibility study (`SUBSTITUTIONS-FEASIBILITY.md`); Stage C1 does not begin until John has reviewed it.
 
 Everything is on `milestone-4-matchday`. Nothing is merged into main, deployed or tagged without John's explicit approval.
 
@@ -1381,3 +1383,160 @@ All 45 suites (44 before, and the new `test-shootout.js`) were run from a clean 
 * `assets/matchday/isometric/D/blender-{24,16,12}.{png,json}` (the new pictures); `tools/blender-library/frames-library.json`, `tools/blender-library/audit.py`, `tools/visual-rnd/stage-r/poses-r.js`, `tools/visual-rnd/stage-r/joints-r.json`, `tools/reference/blender-library-audit.json`, `tools/reference/blender-library-sheets.json`.
 * `index.html` and `soccer-manager-91.html` built as `1.8.0-matchday3e`; `sw.js`.
 * New: `test-shootout.js`, `tools/shootout-check.js`, `tools/reference/shootout-check-b4.txt`. Changed: `test-highlights.js`, `test-matchday.js`, `test-phase25.js`, `test-playback.js`, `tools/penalty-check.js`, `tools/ball-audit.js`.
+
+## John's decisions of 5 December 2026, 21:00 (the animations and the shoot-outs approved; Stage B to close after the sudden-death pacing; Stage S, the substitutions feasibility study, next)
+
+His message, in his words:
+
+> Thanks for completing B4 and preparing the final Stage B report.
+>
+> I'm very pleased with what we've achieved throughout Stage B. The free kicks, penalties and shoot-outs represent a significant improvement to the matchday experience.
+>
+> ### 1. Additional animations: Approved
+>
+> I'm happy to approve the full-length goalkeeper dive and the ball-carrying animation.
+>
+> I'm particularly pleased that the full-length dive is already being used across penalties, free kicks and open-play saves, while retaining the existing shorter dives where appropriate.
+>
+> Please retain both animations as part of our reusable Blender D2 library.
+>
+> We can make further use of the ball-carrying animation for other football actions during the remaining stages where appropriate.
+>
+> ### 2. Penalty shoot-outs: Approved
+>
+> I'm happy with the approach you've taken to the shoot-outs, particularly:
+>
+> - Every recorded kick being shown in the correct order.
+> - The players gathering in the centre circle.
+> - Increasing tension as the shoot-out progresses.
+> - The scoreboard updating after each kick.
+> - The winner not being revealed prematurely.
+> - Sudden death and the appropriate 1991 rules.
+> - Player and crowd reactions.
+> - The developer-only review feature.
+>
+> I'm pleased that the official shoot-out record remains authoritative and that none of the kicks affects ordinary match statistics.
+>
+> ### 3. Shoot-out duration
+>
+> I'm comfortable retaining the normal shoot-out duration of approximately two and a half minutes for ten kicks at 1x speed.
+>
+> However, I think an extended sudden-death shoot-out lasting nine minutes could become repetitive.
+>
+> My preference would be to gradually shorten the preparation during extended sudden death, particularly the walk from the centre circle and the time spent collecting and placing the ball.
+>
+> Please retain the natural speed of the actual run-up, strike, ball flight, goalkeeper dive and subsequent reactions.
+>
+> I don't want to lose the tension or excitement of sudden death simply to make the sequence shorter.
+>
+> Please retain the 2x, 4x and Skip controls and ensure that skipping always displays the correct final shoot-out score and winning team.
+>
+> ### 4. Stage B: Closeout
+>
+> Subject to the final shoot-out pacing adjustment and the relevant regression tests passing, I'm happy for you to formally close Stage B.
+>
+> Please preserve commit `8a3a37d` as our B4 checkpoint and record the final Stage B closeout commit separately.
+>
+> Please update the final report, roadmap, backlog, artwork manifest and relevant documentation.
+>
+> I'm comfortable with the previously agreed remaining limitations and don't want to expand Stage B further.
+>
+> ### 5. Stage S: Substitutions feasibility study
+>
+> Once Stage B is closed, please proceed with the previously agreed substitutions feasibility study.
+>
+> I'd like you to assess the following three options:
+>
+> **S1: Pre-planned substitutions**
+>
+> - Substitutions planned before kick-off.
+> - Substitutions at specified match times or under agreed conditions.
+> - Injury replacements.
+>
+> **S2: Half-time substitutions**
+>
+> - Allowing the manager to make changes at half-time.
+> - Understanding how those changes would affect the second-half simulation.
+>
+> **S3: Fully interactive substitutions**
+>
+> - Allowing the manager to make substitutions during a match.
+> - Changes taking effect at the next appropriate stoppage.
+> - The remaining match being affected by those substitutions.
+>
+> For each option, please assess:
+>
+> - The changes required to our existing match-engine architecture.
+> - Whether the current predetermined match-result approach can be retained.
+> - How substitutions would genuinely influence match performance and results.
+> - CPU-controlled substitutions and fairness between human and CPU managers.
+> - Hot-seat multiplayer implications.
+> - Watched versus unwatched matches.
+> - Injuries, dismissals, fatigue, player ratings, appearances and minutes played.
+> - Tactical changes and formation compatibility.
+> - The substitution rules appropriate to our 1991 setting.
+> - Saved-game compatibility.
+> - Mobile performance.
+> - Development complexity, testing requirements and risks.
+> - The impact on our commercial release roadmap.
+>
+> I'm particularly interested in understanding whether we can introduce genuine interactive substitutions without having to undertake a substantial rewrite of the match engine.
+>
+> I don't want purely cosmetic substitutions that have no influence on the remaining match.
+>
+> Please provide your recommended approach, including whether substitutions should be introduced before commercial release or treated as a subsequent development milestone.
+>
+> **This is a feasibility study only. No substitution implementation or match-engine changes are authorised.**
+>
+> ### 6. Next checkpoint
+>
+> Please provide the final Stage B closeout build and the substitutions feasibility report for my review.
+>
+> Do not begin Stage C1 until we've reviewed the feasibility study and agreed our next steps.
+>
+> Please retain all our existing safeguards around engine integrity, official match records, Blender D2, performance, offline functionality, save compatibility and hot-seat play.
+>
+> There is no need to produce video recordings.
+>
+> As always, everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> I'm really pleased with the progress we've made. The game is becoming considerably more entertaining to watch, and I'm particularly looking forward to the dribbling, acceleration and richer football actions in the next stages.
+
+## The Stage B closeout (built 5 December 2026; Stage B closed as John directed at 21:00)
+
+**In short.** John approved the full-length dive, the ball-carrying animation and the shoot-outs at 21:00, and asked for one change before Stage B closes: a long sudden death should take less time to watch, without losing its tension. It is done. From the thirteenth kick (the second round of sudden death) the picture cuts, as television does, from the taker leaving the centre circle to him nearer the ball, a little more at each kick. The run-up, the strike, the flight, the dive and the reactions are never shortened. The regression passes (all 45 suites), so Stage B is closed as John directed. The B4 checkpoint is kept as commit `8a3a37d`; the closeout is a commit of its own.
+
+### The pacing of a long sudden death
+
+* **Kicks 1 to 12** (the ten kicks and the first round of sudden death) are exactly as John approved them at B4.
+* **From the thirteenth kick** the picture cuts part of each taker's preparation, more at each kick:
+  * kick 13: part of the walk from the centre circle (the first 9.6 seconds of it are shown);
+  * kick 14: more of the walk (7.2 seconds shown);
+  * kick 15: the walk (4.8 seconds shown) and half the carrying of the ball;
+  * from kick 16: the start of the walk (2.4 seconds), then straight to the taker placing the ball;
+  * from kick 17: also most of the walk back to his run-up (its last second and a half shown).
+* **Never shortened:** the wait for the whistle before a kick that could decide the shoot-out, the run-up, the strike, the ball's flight, the goalkeeper's dive and the reactions of the players and the crowd. They are played at the plain pace, as before.
+* **The wait before the first kick of each later round** (which cannot decide it) is shortened a little each round, from 6.5 seconds to no less than 3.6. The kick that can settle it keeps its full wait, so the tension still builds to it.
+* **What it does:** a 20-kick shoot-out takes 4.7 minutes to watch at 1x instead of 5.5, and the longest measured (32 kicks) 6.5 minutes instead of nearly 9. Each later kick takes about 10 seconds to watch instead of 15. Shoot-outs of up to twelve kicks are unchanged (ten kicks: about 2.6 minutes).
+* **The record, the events and their times are unchanged:** only what is shown between them is cut. Every kick is still shown, in order.
+* **2x, 4x and Skip are kept.** Skip, pressed at any moment of a shoot-out, ends on the record's final shoot-out score and names the official winner: checked in the game itself (a 20-kick shoot-out skipped after its fourth kick showed "Penalties 8 - 7" and "Blackpool win 8-7 on penalties.") and for 12 shoot-outs in `test-shootout.js`.
+
+### Measured
+
+* **The shoot-outs** (`tools/shootout-check.js --matches 200 --ties 60`): 61 shoot-outs, 652 kicks, no errors.
+* **The penalties** (`tools/penalty-check.js --matches 800`): no errors.
+* **A 20-kick shoot-out on the slowed phone stand-in:** no frame slower than 30 a second, the typical frame 16.7 ms, 73 MB in use.
+* **Phone stand-in** (one minute from kick-off; the B4 checkpoint and the closeout run alternately, twice each): 59.3 and 59.4 frames a second at B4, 59.3 and 59.3 now; 0.1% of frames slower than 30 a second in all four runs.
+* **The default build** (`verify-build.js`): plays offline, saves and continues, and continues a game saved by the painted build unaltered, in format 4.
+
+### Regression
+
+All 45 suites pass, run from a clean copy of the branch installed with `npm ci`. `test-shootout.js` has three new checks (31 in all): the cuts come only from the thirteenth kick and grow kick by kick; no cut touches the wait before a kick that could decide it, the run-up, the kick, the dive or the reactions; Skip ends on the right score and winner. `test-playback.js` measures the shoot-out's pace without its cuts. The frozen branches have not moved; `8a3a37d` (B4), `7c4a6b2` (B3), `0f864b0` (B2) and `42addc7` (Stage R) are in the branch's history. The save format is 4. Floyo: no time was used.
+
+### Files
+
+* `src/matchday/playback.js` (the cuts in a long sudden death; a cut counts as a cut for the camera), `src/matchday/timeline.js` (the shorter wait before a sudden-death kick that cannot decide it, from the thirteenth kick).
+* `index.html` and `soccer-manager-91.html` built as `1.8.0-matchday3f`; `sw.js`, `ui.html`.
+* `test-shootout.js`, `test-playback.js`. The documents: this record, `MATCHDAY-STAGE-B-FINAL-REPORT.md`, `MATCHDAY-PROPOSAL.md` (where the roadmap stands), `MATCHDAY-BACKLOG.md`, `ARTWORK-MANIFEST.md`, `BLENDER-LIBRARY.md`, `README.md`, `PHASE-4-HANDOVER.md`.

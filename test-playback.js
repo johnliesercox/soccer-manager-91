@@ -27,7 +27,7 @@ for (const p of samples){
   const map = pb.timeMap();
   const soReal = map.segs.filter(x => x.so).reduce((n, x) => n + (x.b - x.a)/x.rate, 0);   // (stage B4: a shoot-out is a programme of its own after the match, at the plain highlights pace)
   ok(map.realDuration - soReal > 50 && map.realDuration - soReal < (p.official.extra? 152 : 128) && soReal < 300, 'real duration '+map.realDuration.toFixed(0)+'s for '+p.matchId+(soReal? ' (the shoot-out '+soReal.toFixed(0)+'s)' : ''));
-  if (soReal) ok(map.segs.filter(x => x.so).every(x => x.rate===MD.PLAYBACK_DEFAULTS.highlightRate), 'the shoot-out plays at the plain highlights pace');
+  if (soReal) ok(map.segs.filter(x => x.so && !x.cut).every(x => x.rate===MD.PLAYBACK_DEFAULTS.highlightRate), 'the shoot-out plays at the plain highlights pace');
   ok(map.segs.every((s,i)=>i===0 || s.a===map.segs[i-1].b), 'segments contiguous');
   ok(map.segs[map.segs.length-1].b===map.end, 'segments reach the end');
   // every goal sits inside a highlight window

@@ -1,6 +1,6 @@
 # Milestone 4, Stage B: final report (penalties, free kicks and penalty shoot-outs)
 
-Prepared 5 December 2026 at the B4 checkpoint, for John's review before Stage B is formally closed. The full record, with John's decisions in his own words, is `MATCHDAY-STAGE-B.md`. Everything is on `milestone-4-matchday`; nothing is merged into main, deployed or tagged.
+Prepared 5 December 2026 at the B4 checkpoint and completed at the Stage B closeout the same day. **Stage B is closed:** John approved B4 at 21:00 and asked for one change first (the pacing of a long sudden death), now made, with the regression passing. The full record, with John's decisions in his own words, is `MATCHDAY-STAGE-B.md`. Everything is on `milestone-4-matchday`; nothing is merged into main, deployed or tagged.
 
 ## 1. Where Stage B stands
 
@@ -9,7 +9,8 @@ Prepared 5 December 2026 at the B4 checkpoint, for John's review before Stage B 
 | B1 | The official match records: which goals were penalties or direct free kicks, penalties and free kicks not scored, the shoot-out kick by kick | Approved complete by John, 5 December 2026 (commit `cd095fd`) |
 | B2 | Fouls and direct free kicks in the match viewer, the goalkeeper's low and waist-height parries, the wall, the wider phone camera | Approved complete by John, 5 December 2026, 17:13 (commit `0f864b0`) |
 | B3 | Penalties in the match viewer; closed with the full-length dive and the ball carried in the hands | Sequences approved 5 December 2026, 18:43 (commit `7c4a6b2`); the two animations built at this checkpoint, so B3 is closed as John directed |
-| B4 | The penalty shoot-out in the match viewer, and this report | Built; waiting for John's review |
+| B4 | The penalty shoot-out in the match viewer, and this report | Approved by John, 5 December 2026, 21:00 (commit `8a3a37d`, kept as the B4 checkpoint) |
+| Closeout | A long sudden death paced to take less time to watch; this report completed | Built 5 December 2026; a commit of its own. Stage B closed |
 
 What a player of the game now sees: a foul anywhere on the pitch is drawn where the record puts it; a foul in the area is always a penalty, played from the foul to what came of the kick; a direct free kick that matters is played with its wall, its wait and its kick; and a tie settled on penalties goes on to the shoot-out itself, kick by kick, to the winners round their hero. All of it is the record's: the viewer adds only how it looks.
 
@@ -49,9 +50,9 @@ All are from the locked model, in the eight directions and the game's three size
 | `place`: down on one knee to place the ball | 1 | B2 | Free kicks and penalties | Corners, any restart placed by hand |
 | `ready`: standing ready, weight forward | 1 | B2 | The free-kick and penalty taker waiting; the goalkeeper on his line | Any wait before a kick |
 | `wall`, `wallup`: standing in the wall; its crouch and its jump | 1 + 2 | B2 | Free kicks | Any wall |
-| `fulldive`: the full-length dive (take-off, rising, full length, landing, gathering himself) | 5 | B3 closeout | Saves of a ball wide of the goalkeeper and between 0.5 m and 2.5 m up from a shot inside 25 m, whatever the set piece; a penalty that beats him the way he went | Free kicks and spectacular open-play saves, as John asked |
-| `pickup`: bending to pick the ball up | 1 | B3 closeout | The penalty and shoot-out taker | Free kicks, corners, throw-ins |
-| `carry`, `carrywalk`: holding the ball at the chest, standing and walking | 1 + 8 | B3 closeout | The penalty and shoot-out taker carrying it to the spot | Free kicks, corners, throw-ins |
+| `fulldive`: the full-length dive (approved by John, 21:00) (take-off, rising, full length, landing, gathering himself) | 5 | B3 closeout | Saves of a ball wide of the goalkeeper and between 0.5 m and 2.5 m up from a shot inside 25 m, whatever the set piece; a penalty that beats him the way he went | Free kicks and spectacular open-play saves, as John asked |
+| `pickup`: bending to pick the ball up (approved, 21:00) | 1 | B3 closeout | The penalty and shoot-out taker | Free kicks, corners, throw-ins |
+| `carry`, `carrywalk`: holding the ball at the chest, standing and walking (approved, 21:00) | 1 + 8 | B3 closeout | The penalty and shoot-out taker carrying it to the spot | Free kicks, corners, throw-ins |
 
 **How to reuse them.** The skeletons are written once in `src/matchday/iso-moves.js` and rendered by the steps in `BLENDER-LIBRARY.md`. Whether a save is a full-length dive is decided in `src/matchday/interactions.js` from where the ball goes, how high and from how far it was struck; `src/matchday/iso-moves.js` then shows each picture of the dive at its moment before and after the contact. Any save the timeline describes uses the right picture without further work. For carrying, a scene says who carries the ball, from when to when and where it goes down (`handCarries` in `src/matchday/scene.js`); the ball is then drawn in his hands and he uses the carrying pictures. Nothing more is needed to use them at a corner or a throw-in.
 
@@ -59,7 +60,7 @@ The library is now 684 rows, 16,416 pictures in the three sizes, 3.47 MB of shee
 
 ## 4. Remaining limitations
 
-1. **A long sudden death is long to watch** at 1x: each kick about 15 seconds; most shoot-outs two to three minutes, the longest measured about nine minutes. 2x, 4x and Skip work. A faster pace for late sudden-death kicks is a possible refinement (B4, "For John").
+1. **A long sudden death** is shorter to watch since the closeout, by cutting more of each taker's preparation from the thirteenth kick, but still long when it goes on: a 20-kick shoot-out takes 4.7 minutes at 1x, the longest measured (32 kicks) 6.5 minutes. 2x, 4x and Skip work, and Skip always ends on the right score and winner.
 2. **Free kicks on a phone held on its side:** the wider camera keeps the taker, the wall, the goalkeeper and both posts all in view for 75% of the wait (the stage is about 200 pixels high). On an upright phone, 98% overall, 90 to 92% for kicks from 26 m and further. Penalties: 100% upright, 100% on its side with the wider camera.
 3. **Known contact exceptions,** unchanged since B2: two headers, one block by a man still running (drawn in his stride), one pass at 0.76 m, in 68,000 contacts (`MATCHDAY-BACKLOG.md`, 3e).
 4. **A first-time shot struck before the pass has arrived,** rare and cosmetic, and **clearances drawn with the wind-up picture** for a tenth of a second (`MATCHDAY-BACKLOG.md`, 3e).
@@ -76,17 +77,17 @@ The library is now 684 rows, 16,416 pictures in the three sizes, 3.47 MB of shee
 | Tactical presentation | Identical to B3 and within its thresholds: the shooting styles 22.6 points apart (18 required), passing and pressing as before, every goal the same as in the plain match (`tools/highlight-style.js --worlds 5`) |
 | Ball contact | 68,026 contacts in 80 matches: the same four known exceptions as at B2; every catch and parry within its limit, 54 full-length dives among them (`tools/ball-audit.js`, both styles) |
 | Blender D2 | Every picture from lock `58a929fcc820`; the library audit's baseline recorded; no player picture from the painted library in the default build |
-| Mobile performance | The Galaxy stand-in, slowed six times: 0.2 to 0.3% of frames slower than 30 a second, as at B3 (the gate is 1%); no slow frame in a whole shoot-out |
+| Mobile performance | The Galaxy stand-in, slowed six times: 0.1% to 0.3% of frames slower than 30 a second at B4 and at the closeout, as at B3 (the gate is 1%); no slow frame in a whole shoot-out, a 20-kick one included |
 | Memory | The player sheets' copies 15.8 MB (13.6 MB at B3); pictures kept ready 21.7 MB, unchanged; 40 to 73 MB in use while a set piece or shoot-out plays |
 | Offline use | The default build plays, saves and continues from the file with the network off (`verify-build.js`) |
 | Save compatibility | Format 4; a game saved by the painted build continues unaltered (`verify-build.js`, `test-save-safeguard.js`) |
 
 ## 6. Regression for the whole of Stage B
 
-All 45 suites pass, run from a clean copy of the branch installed with `npm ci` (5 December 2026, night). Stage B added four: `test-setpieces.js` (B1, whole games on both engines), `test-freekicks.js` (B2), `test-penalties.js` (B3) and `test-shootout.js` (B4 and the close of B3). Each change to an existing suite is listed with its reason at its checkpoint in `MATCHDAY-STAGE-B.md`. The measuring tools added are `tools/setpiece-balance.js`, `tools/freekick-check.js`, `tools/freekick-camera.js`, `tools/penalty-check.js`, `tools/penalty-camera.js` and `tools/shootout-check.js`, with their outputs in `tools/reference/`.
+All 45 suites pass, run from a clean copy of the branch installed with `npm ci`, at the B4 checkpoint and again at the closeout (5 December 2026, night). Stage B added four: `test-setpieces.js` (B1, whole games on both engines), `test-freekicks.js` (B2), `test-penalties.js` (B3) and `test-shootout.js` (B4 and the close of B3). Each change to an existing suite is listed with its reason at its checkpoint in `MATCHDAY-STAGE-B.md`. The measuring tools added are `tools/setpiece-balance.js`, `tools/freekick-check.js`, `tools/freekick-camera.js`, `tools/penalty-check.js`, `tools/penalty-camera.js` and `tools/shootout-check.js`, with their outputs in `tools/reference/`.
 
 ## 7. What comes next
 
-* **John's review of B4**, then the formal close of Stage B.
-* **The substitutions feasibility study,** scheduled after Stage B and before Stage C1. No substitution work is authorised.
+* **Stage S, the substitutions feasibility study:** `SUBSTITUTIONS-FEASIBILITY.md`, for John's review. No substitution work is authorised.
+* **Stage C1** does not begin until John has reviewed the study and the next steps are agreed.
 * Nothing is merged into main, deployed or tagged without John's explicit approval.

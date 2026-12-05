@@ -63,8 +63,29 @@ const sample = pres.slice(0, 8);
 }
 
 console.log('5. the highlights and the camera');
-{ let whole = 0; for (const p of sample){ const map = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS); const a = p.events.find(e => e.type === EV.PENALTIES).matchSecond, b = p.events.find(e => e.type === EV.SHOOTOUT_RESULT).matchSecond; if (map.segs.some(s => !s.ff && s.a <= a && s.b >= b)) whole++; }
+{ let whole = 0; for (const p of sample){ const map = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS); const a = p.events.find(e => e.type === EV.PENALTIES).matchSecond, b = p.events.find(e => e.type === EV.SHOOTOUT_RESULT).matchSecond; const over = map.segs.filter(s => s.b > a && s.a < b); if (over.length && over.every(s => !s.ff) && over[0].a <= a && over[over.length - 1].b >= b) whole++; }
   ok(whole === sample.length, `the highlights show the whole shoot-out, from the final whistle to the end (${whole} of ${sample.length})`);
+  // the B4 closeout (John, 21:00): a long sudden death cuts more of each taker's walk and of the carrying, kick by kick from the
+  // thirteenth; the wait for the whistle, the run-up, the kick and the reactions are always shown whole, at the plain pace
+  const long = pres.filter(p => p.events.filter(e => e.type === EV.SHOOTOUT_KICK).length > 12);
+  let cutEarly = 0, cutAction = 0, cutsN = 0, grows = true, saved = 0, pace = true;
+  for (const p of long){ const map = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS); const cuts = map.segs.filter(s => s.cut); cutsN += cuts.length;
+    if (map.segs.some(s => s.so && !s.cut && s.rate !== MD.PLAYBACK_DEFAULTS.highlightRate)) pace = false;
+    const ks = p.events.filter(e => e.type === EV.SHOOTOUT_KICK), sh = p.events.filter(e => e.type === EV.SHOOTOUT_SHOT); let last = -1;
+    ks.forEach((k, i) => { const T = MD.penTiming(k.so, k.matchSecond, k.kickAt), nx = ks[i+1]? ks[i+1].matchSecond : Infinity;
+      const mine = cuts.filter(c => c.a >= k.matchSecond && c.b <= nx); const len = mine.reduce((n, c) => n + c.b - c.a, 0);
+      if (k.so.n <= 12 && mine.length) cutEarly++;
+      if (cuts.some(c => c.b > T.runFrom - Math.min(T.pause, 3.6) - 0.05 && c.a < sh[i].matchSecond + 2.5)) cutAction++;
+      if (k.so.n > 12){ if (len + 0.01 < last) grows = false; last = len; saved += len; } }); }
+  ok(long.length >= 3 && cutsN > 0 && cutEarly === 0 && grows, `in a long sudden death more of each taker's walk and carrying is cut, from the thirteenth kick on and never before (${long.length} shoot-outs of more than 12 kicks, ${cutsN} cuts, ${(saved/MD.PLAYBACK_DEFAULTS.highlightRate/60).toFixed(1)} minutes saved)`);
+  ok(cutAction === 0 && pace, 'no cut touches the wait for the whistle, the run-up, the kick, the dive or the reactions, and what is shown is at the plain pace');
+  // Skip (John: "ensure that skipping always displays the correct final shoot-out score and winning team"), pressed part-way through the shoot-out
+  let skipBad = 0; if (!globalThis.requestAnimationFrame){ globalThis.requestAnimationFrame = () => 1; globalThis.cancelAnimationFrame = () => {}; }
+  for (const p of sample.concat(long)){ const seen = []; const pb = MD.createPlayback(p, { onEvent: e => seen.push(e) }); pb.seek(p.events.find(e => e.type === EV.SHOOTOUT_KICK).kickAt + 30); pb.play(); pb.skip(); const st = pb.state(); const so = p.official.shootOut;
+    const shots = p.events.filter(e => e.type === EV.SHOOTOUT_SHOT && e.matchSecond <= st.matchSecond); const sc = shots.length? shots[shots.length - 1].fk.score : null;
+    const res = seen.find(e => e.type === EV.SHOOTOUT_RESULT); const win = p.official.penaltiesWinnerTeamId, winName = (win === p.teams.home.id? p.teams.home : p.teams.away).name;
+    if (!st.ended || shots.length !== so.kicks.length || !sc || sc[0] !== so.score[0] || sc[1] !== so.score[1] || !res || res.teamId !== win || res.text.indexOf(winName) !== 0) skipBad++; pb.dispose(); }
+  ok(skipBad === 0, `Skip, at any time, ends on the record's shoot-out score and names the official winner (${sample.length + long.length} shoot-outs, ${skipBad} wrong)`);
   require('./src/matchday/renderers/iso-camera.js'); const PR = MD.iso.projection, CAM = MD.iso.camera; const W = 366, H = 411;
   const vis = (pt, cam) => { const m = PR.toMetres(pt.x, pt.y); const s = PR.project(m.X, m.Y, pt.z||0, cam); return s.sx >= 0 && s.sx <= W && s.sy >= 0 && s.sy <= H; };
   let wait = 0, all = 0;

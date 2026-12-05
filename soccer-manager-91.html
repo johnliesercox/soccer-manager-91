@@ -4492,7 +4492,10 @@ if (typeof module!=='undefined') module.exports = Engine;
         const can = sudden? (i % 2===1) : (sc[side] + 1 > sc[other] + rO || sc[other] > sc[side] + rS);
         const e = { teamId: k.teamId, takerId: k.takerId, aim: k.aim, dive: k.dive, outcome: k.outcome, minute: 200 + i, x: 11, y: 0, why: 'foul' };
         const tense = i >= 6 || sudden || can;
-        const pause = Math.round(Math.min(6.5, 1.6 + 0.3*i + (sudden? 1.2 : 0) + (can? 1.6 : 0))*10)/10;
+        let pause = Math.round(Math.min(6.5, 1.6 + 0.3*i + (sudden? 1.2 : 0) + (can? 1.6 : 0))*10)/10;
+        // a long sudden death (the B4 closeout, John's decision of 21:00): the first kick of each round from the second round on,
+        // which cannot settle it, is waited for a little less each time, to 3.6 s; the kick that can settle it keeps its full wait
+        if (i >= 12 && !can) pause = Math.max(3.6, Math.round((pause - 0.6*(i - 11))*10)/10);
         const g = penPlan(e, S, 20, dir);
         const det = { pen: true, so: true, style: g.style, col: g.col, high: g.high, dive: k.dive, outcome: k.outcome, run: (g.h >>> 11) % 100, tense, pause, n: i + 1, round: Math.ceil((i + 1)/2), sudden, can, side: side? 'A' : 'H' };
         const T = MD.penTiming(det, 0, 100), C = S + SO_WALK, K = Math.round((C + 2.0 + T.back + pause + T.runT)*10)/10, A = Math.round((K + g.dur)*10)/10;
@@ -6292,7 +6295,26 @@ if (typeof module!=='undefined') module.exports = Engine;
       t = x.b;
     }
     if (t<end) segs.push({ a:t, b:end, rate: ffRate, ff:true });
-    if (soRes && soEnd > end) segs.push({ a: end, b: soEnd, rate: opts.highlightRate, ff: false, so: true });
+    if (soRes && soEnd > end){
+      // A long sudden death (John, 5 December 2026, 21:00: "gradually shorten the preparation during extended sudden death,
+      // particularly the walk from the centre circle and the time spent collecting and placing the ball"). From the second round
+      // of sudden death (the thirteenth kick) the picture cuts, as television does, from the taker leaving the circle to him
+      // nearer the ball, a little more at each kick: first part of the walk, then the rest of it, then the carrying, and from the
+      // fifth such kick most of the walk back to his run-up as well. What is shown is played at the plain pace: the wait for the
+      // whistle, the run-up, the strike, the flight, the dive and the reactions are never shortened. The match time and every
+      // event are as before; only what is shown between them is cut.
+      const cuts = [];
+      for (const k of p.events.filter(e => e.type===EV.SHOOTOUT_KICK && e.so && e.so.n > 12)){
+        const d = k.so, j = d.n - 12, S = k.matchSecond, C = d.collect, T = MD.penTiming? MD.penTiming(d, S, k.kickAt) : null; if (!T) continue;
+        const shown = Math.max(2.4, 12 - 2.4*j);                                 // of the walk from the circle: 9.6, 7.2, 4.8, then 2.4 s
+        const land = j===1? C - 1.2 : j===2? C - 0.4 : j===3? C + 0.45 + 0.5*Math.max(0, T.placeFrom - C - 0.45) : T.placeFrom - 0.2;
+        if (land - (S + shown) > 0.5) cuts.push({ a: S + shown, b: land });
+        if (j >= 5){ const a2 = T.placeTo + 0.6, b2 = T.runFrom - T.pause - 1.5; if (b2 - a2 > 0.8) cuts.push({ a: a2, b: b2 }); }   // the walk back: its last second and a half shown
+      }
+      let t0 = end;
+      for (const c of cuts.sort((x, y) => x.a - y.a)){ if (c.a < t0 || c.b > soEnd) continue; segs.push({ a: t0, b: c.a, rate: opts.highlightRate, ff: false, so: true }); segs.push({ a: c.a, b: c.b, rate: 600, ff: false, so: true, cut: true }); t0 = c.b; }
+      segs.push({ a: t0, b: soEnd, rate: opts.highlightRate, ff: false, so: true });
+    }
     const realDuration = segs.reduce((s,x)=>s+(x.b-x.a)/x.rate, 0);
     return { segs, end: soRes? Math.max(end, soEnd) : end, realDuration, ffRate, highlightRate: rate, highlightSeconds: hlReal, target, highlights: windows.length, weight: counted, chances: picked.map(c=>({ id: c.id, at: c.at, score: c.score, tags: c.tags })) };
   }
@@ -6389,7 +6411,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         if (st.endHold >= opts.endHold){ finish(); return; }
       } else {
         const seg = segAt(st.matchSecond);
-        if (seg!==curSeg){ if (curSeg && curSeg.ff) st.sinceCut = 0; curSeg = seg; segVisual = 0; st.segA = seg.a; st.segB = seg.b; st.segFF = !!seg.ff; }   // a cut when a fast-forward ends
+        if (seg!==curSeg){ if ((curSeg && (curSeg.ff || curSeg.cut)) || seg.cut) st.sinceCut = 0; curSeg = seg; segVisual = 0; st.segA = seg.a; st.segB = seg.b; st.segFF = !!seg.ff; }   // a cut when a fast-forward ends
         st.fastForward = seg.ff;
         let adv = seg.rate * st.speed * dt;
         // do not let one real frame leap over a segment boundary at the wrong rate
@@ -6444,7 +6466,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       }
       if (inner!==undefined){ target = inner + 0.02; seg = state.segA!==undefined? { a: state.segA, b: state.segB } : null; }
       else if (state.segB!==undefined && (state.segFF || state.segB - at < 6)){
-        segs = segs || segsOf(); let nx = segs.find(g => g.a===state.segB); if (nx && nx.ff) nx = segs.find(g => g.a===nx.b);   // past the fast-forward, if one is still to come
+        segs = segs || segsOf(); let nx = segs.find(g => g.a===state.segB); if (nx && (nx.ff || nx.cut)) nx = segs.find(g => g.a===nx.b);   // past the fast-forward (or a shoot-out's cut, B4 closeout), if one is still to come
         if (nx && !nx.ff){ target = nx.a; seg = { a: nx.a, b: nx.b }; }
       }
       return { wave, target, seg };
@@ -10383,7 +10405,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday3e';   // a development build: milestone 4 (the matchday experience), stage B4 (5 December 2026): the match viewer plays the penalty shoot-out of the match record, every kick in order, from the players gathering in the centre circle to the celebrations, with its own scoreboard and a developer-only shoot-out review; and the two animations that closed B3, the goalkeeper's full-length dive and a man carrying the ball in his hands. Before it 3d, stage B3 (5 December 2026): the match viewer plays every penalty of the match record, from the foul in the area (the goalkeeper's, or a handball) and the referee pointing to the spot to the players gathering outside the area, the ball placed, the wait, the whistle, the run-up, the goalkeeper on his line and the kick, whatever came of it, with a developer-only penalty review. Before it 3c, the B2 closeout (5 December 2026): on a phone the camera zooms out for a long free kick so the taker, the wall, the goalkeeper and the goal are seen together, with a comparison in the free-kick review, and the shooting styles' measure restored (some lay-offs played into the area when working the ball in). Before it 3b, stage B2 (5 December 2026): the match viewer plays every direct free kick of the match record, from the foul and the referee's decision to the wall, the goalkeeper, the run-up, the kick and what came of it (goals, saves, the woodwork shown in the highlights; wide, over and into the wall left out), the goalkeeper's low and waist-height parries (Blender pictures), the shots shown kept within each player's recorded shots, and a developer-only free-kick review. Before it 3a, stage B1 (4 December 2026): the match record now says which goals were penalties and which direct free kicks, any penalty not scored, the direct free kicks at goal, and a shoot-out kick by kick; the match report shows them. The match viewer does not draw them yet (stages B2 to B4). Before it 2h, at the close of Stage R (4 December 2026): players, goalkeepers and the referee are drawn from the Blender D2 library alone, the default style from this build on (the painted library builds with ISO_STYLES=E). Before it 2g: the Blender library complete, the build still painted. Before it 2f: a style with its own library may hold half-way pictures of the ball actions. Before it 2e: able to draw a style's own library beside the painted one. Before it 2d: Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-matchday3f';   // a development build: milestone 4 (the matchday experience), the close of Stage B (5 December 2026): a long sudden death in the shoot-out cuts more of each taker's walk and carrying from the thirteenth kick, the kicks themselves shown whole. Before it 3e, stage B4 (5 December 2026): the match viewer plays the penalty shoot-out of the match record, every kick in order, from the players gathering in the centre circle to the celebrations, with its own scoreboard and a developer-only shoot-out review; and the two animations that closed B3, the goalkeeper's full-length dive and a man carrying the ball in his hands. Before it 3d, stage B3 (5 December 2026): the match viewer plays every penalty of the match record, from the foul in the area (the goalkeeper's, or a handball) and the referee pointing to the spot to the players gathering outside the area, the ball placed, the wait, the whistle, the run-up, the goalkeeper on his line and the kick, whatever came of it, with a developer-only penalty review. Before it 3c, the B2 closeout (5 December 2026): on a phone the camera zooms out for a long free kick so the taker, the wall, the goalkeeper and the goal are seen together, with a comparison in the free-kick review, and the shooting styles' measure restored (some lay-offs played into the area when working the ball in). Before it 3b, stage B2 (5 December 2026): the match viewer plays every direct free kick of the match record, from the foul and the referee's decision to the wall, the goalkeeper, the run-up, the kick and what came of it (goals, saves, the woodwork shown in the highlights; wide, over and into the wall left out), the goalkeeper's low and waist-height parries (Blender pictures), the shots shown kept within each player's recorded shots, and a developer-only free-kick review. Before it 3a, stage B1 (4 December 2026): the match record now says which goals were penalties and which direct free kicks, any penalty not scored, the direct free kicks at goal, and a shoot-out kick by kick; the match report shows them. The match viewer does not draw them yet (stages B2 to B4). Before it 2h, at the close of Stage R (4 December 2026): players, goalkeepers and the referee are drawn from the Blender D2 library alone, the default style from this build on (the painted library builds with ISO_STYLES=E). Before it 2g: the Blender library complete, the build still painted. Before it 2f: a style with its own library may hold half-way pictures of the ball actions. Before it 2e: able to draw a style's own library beside the painted one. Before it 2d: Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',

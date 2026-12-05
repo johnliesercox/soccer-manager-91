@@ -107,5 +107,5 @@ Any cure for an item in section 1 changes matches played with the default plan, 
 
 ## 3g. From Stage B, checkpoint B4 (5 December 2026)
 
-1. **A long sudden death is long to watch** at 1x (each kick about 15 seconds; the longest measured shoot-out about nine minutes). For John's decision: a faster pace for later sudden-death kicks, or a shorter walk from the circle.
+1. **A long sudden death is long to watch** at 1x (each kick about 15 seconds; the longest measured shoot-out about nine minutes). Done at the Stage B closeout (5 December 2026), John's decision of 21:00: from the thirteenth kick more of each taker's walk and carrying is cut, kick by kick, the kicks themselves shown whole; the longest measured now takes 6.5 minutes.
 2. **A penalty taker with far to go** carries the ball at a run, drawn with the walking-with-the-ball pictures played faster. Rare.
