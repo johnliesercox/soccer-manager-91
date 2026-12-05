@@ -157,6 +157,8 @@
       // the whistle has gone: the referee makes straight for the offender
       if (fp && t >= foul.t){ const side = fp.y < 0.5? 1 : -1; out.ref.x = clamp(fp.x + 0.6/PX, 0.02, 0.98); out.ref.y = clamp(fp.y + side*1.4/PY, 0.02, 0.98); out.ref.band = BAND.SPRINT; }
     }
+    // stage B3, a penalty: the referee runs in to the spot pointing at it, then takes his place on the edge of the area
+    if (win && win.ref){ out.ref.x = clamp(win.ref.x, 0.02, 0.98); out.ref.y = clamp(win.ref.y, 0.02, 0.98); out.ref.band = win.ref.band || BAND.RUN; }
     // a booking: the referee goes to the offender and shows him the card from a metre and a half; the offender stands for it
     const card = ctx.cardAt? ctx.cardAt(t) : null;
     if (card){

@@ -137,7 +137,7 @@ ok(kinds.etGoals>0, 'extra-time goals credited');
       ok(s.players.length===p.players.length, 'player count');
       for (const pl of s.players){ if (pl.sentOff) continue; ok(pl.x>=-0.01 && pl.x<=1.01 && pl.y>=-0.015 && pl.y<=1.015, 'player off pitch '+pl.name+' t='+t+' '+pl.x+','+pl.y); }   // a stride beyond the lines: a corner taker
       ok(s.score.home>=lastScore.home && s.score.away>=lastScore.away, 'score went backwards'); lastScore = s.score;
-      if (s.ball.carrierId){ carried++; const c = s.players.find(x=>x.id===s.ball.carrierId); const dm = Math.hypot((c.x-s.ball.x)*105, (c.y-s.ball.y)*68); ok(dm < (s.setPiece==='freekick'? 7.5 : 3.0), 'carrier not on the ball ('+dm.toFixed(1)+'m) '+p.matchId+' t='+t); }   // (stage B2: at a free kick the taker steps back from the ball for his run-up, up to some six metres)
+      if (s.ball.carrierId){ carried++; const c = s.players.find(x=>x.id===s.ball.carrierId); const dm = Math.hypot((c.x-s.ball.x)*105, (c.y-s.ball.y)*68); ok(dm < (s.setPiece==='freekick'? 7.5 : s.setPiece==='penalty'? 8.5 : 3.0), 'carrier not on the ball ('+dm.toFixed(1)+'m) '+p.matchId+' t='+t); }   // (stage B2: at a free kick the taker steps back from the ball for his run-up, up to some six metres; B3: at a penalty up to some eight)
       const acrossCut = prevScene && sc.cutTimes.some(c => c > prevScene.t && c <= s.t);   // a restart placed (a half, a kick-off after a goal) is a cut, not a run
       if (prevScene && prevScene.phase===s.phase && !acrossCut) for (const pl of s.players){ const q = prevScene.players.find(x=>x.id===pl.id); if (!pl.sentOff && !q.sentOff) maxMove = Math.max(maxMove, Math.hypot(pl.x-q.x, pl.y-q.y)); }
       prevScene = s;

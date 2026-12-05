@@ -116,11 +116,12 @@
   const zoomAgain = () => ((root.innerWidth||1000) < 700 || (root.innerHeight||1000) < 500)? `<button class="b" data-a="md-fkzoom">${MD.iso.fkZoom===false? 'Again, wider camera' : 'Again, normal camera'}</button>` : '';
   function reviewWindow(pres, review){
     if (!review) return null;
-    const g = pres.events.find(e => e.type===EV.FREE_KICK && e.playerId===String(review.takerId) && Math.abs(Math.ceil((e.kickAt||e.matchSecond)/60) - review.minute) <= 1);
+    const type = review.kind==='pen'? EV.PENALTY : EV.FREE_KICK, sp = review.kind==='pen'? 'pen' : 'fk';   // (stage B3: a penalty, from the penalty review)
+    const g = pres.events.find(e => e.type===type && e.playerId===String(review.takerId) && Math.abs(Math.ceil((e.kickAt||e.matchSecond)/60) - review.minute) <= 1);
     if (!g) return null;
     const mine = pres.events.filter(e => e.chanceId && e.chanceId===g.chanceId);
-    const a = Math.min(...mine.map(e => e.matchSecond - (e.duration||0))) - 5, kick = mine.find(e => e.setPiece==='fk' && e.duration);
-    return { a: Math.max(0, a), b: Math.max(...mine.map(e => e.matchSecond), kick? kick.matchSecond : 0) + (kick && kick.type===EV.GOAL? 9 : 4.5), kick: kick? kick.matchSecond : null };
+    const a = Math.min(...mine.map(e => e.matchSecond - (e.duration||0))) - 5, kick = mine.find(e => e.setPiece===sp && e.duration);
+    return { a: Math.max(0, a), b: Math.max(...mine.map(e => e.matchSecond), kick? kick.matchSecond : 0) + (kick && kick.type===EV.GOAL? 9 : 4.5), kick: kick? kick.matchSecond : null, pen: sp==='pen' };
   }
   function startViewer(v, m){
     const S = C.S; const pres = v.pres;
@@ -195,6 +196,9 @@
         // stage B2: a direct free kick is given (the whistle for the foul, the hush, the noise building to the kick)
         if (e.type===EV.FOUL && e.setPiece==='fk' && !v.skipping){ const g = pres.events.find(x => x.type===EV.FREE_KICK && x.matchSecond > e.matchSecond && x.matchSecond < e.matchSecond + 5);
           if (g && g.kickAt){ const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); const w = v.scene.windows.find(x => x.kind==='freekick' && x.phase==='run' && x.fk.eventId===g.id); MD.audio.freeKick(((w? w.from : g.kickAt - 1) - e.matchSecond)/rate, (g.kickAt - e.matchSecond)/rate); } }
+        // stage B3: a penalty is given (the long blast, the roar, the hush, the noise rising through the run-up)
+        if (e.type===EV.FOUL && e.setPiece==='pen' && !v.skipping){ const g = pres.events.find(x => x.type===EV.PENALTY && x.matchSecond > e.matchSecond && x.matchSecond < e.matchSecond + 5);
+          if (g && g.kickAt){ const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); const w = v.scene.windows.find(x => x.kind==='penalty' && x.phase==='run' && x.fk.eventId===g.id); MD.audio.penalty(((w? w.from : g.kickAt - 1.5) - e.matchSecond)/rate, (g.kickAt - e.matchSecond)/rate, !!(g.pen && g.pen.tense)); } }
         if (e.type===EV.GOAL) MD.audio.goal();
         else if (e.type===EV.KICK_OFF || e.type===EV.SECOND_HALF || e.type===EV.ET_START) MD.audio.whistle('start');
         else if (e.type===EV.HALF_TIME || e.type===EV.ET_HALF || e.type===EV.ET_END) MD.audio.whistle('half');

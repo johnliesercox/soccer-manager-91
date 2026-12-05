@@ -608,7 +608,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday3c';   // a development build: milestone 4 (the matchday experience), the B2 closeout (5 December 2026): on a phone the camera zooms out for a long free kick so the taker, the wall, the goalkeeper and the goal are seen together, with a comparison in the free-kick review, and the shooting styles' measure restored (some lay-offs played into the area when working the ball in). Before it 3b, stage B2 (5 December 2026): the match viewer plays every direct free kick of the match record, from the foul and the referee's decision to the wall, the goalkeeper, the run-up, the kick and what came of it (goals, saves, the woodwork shown in the highlights; wide, over and into the wall left out), the goalkeeper's low and waist-height parries (Blender pictures), the shots shown kept within each player's recorded shots, and a developer-only free-kick review. Before it 3a, stage B1 (4 December 2026): the match record now says which goals were penalties and which direct free kicks, any penalty not scored, the direct free kicks at goal, and a shoot-out kick by kick; the match report shows them. The match viewer does not draw them yet (stages B2 to B4). Before it 2h, at the close of Stage R (4 December 2026): players, goalkeepers and the referee are drawn from the Blender D2 library alone, the default style from this build on (the painted library builds with ISO_STYLES=E). Before it 2g: the Blender library complete, the build still painted. Before it 2f: a style with its own library may hold half-way pictures of the ball actions. Before it 2e: able to draw a style's own library beside the painted one. Before it 2d: Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-matchday3d';   // a development build: milestone 4 (the matchday experience), stage B3 (5 December 2026): the match viewer plays every penalty of the match record, from the foul in the area (the goalkeeper's, or a handball) and the referee pointing to the spot to the players gathering outside the area, the ball placed, the wait, the whistle, the run-up, the goalkeeper on his line and the kick, whatever came of it, with a developer-only penalty review. Before it 3c, the B2 closeout (5 December 2026): on a phone the camera zooms out for a long free kick so the taker, the wall, the goalkeeper and the goal are seen together, with a comparison in the free-kick review, and the shooting styles' measure restored (some lay-offs played into the area when working the ball in). Before it 3b, stage B2 (5 December 2026): the match viewer plays every direct free kick of the match record, from the foul and the referee's decision to the wall, the goalkeeper, the run-up, the kick and what came of it (goals, saves, the woodwork shown in the highlights; wide, over and into the wall left out), the goalkeeper's low and waist-height parries (Blender pictures), the shots shown kept within each player's recorded shots, and a developer-only free-kick review. Before it 3a, stage B1 (4 December 2026): the match record now says which goals were penalties and which direct free kicks, any penalty not scored, the direct free kicks at goal, and a shoot-out kick by kick; the match report shows them. The match viewer does not draw them yet (stages B2 to B4). Before it 2h, at the close of Stage R (4 December 2026): players, goalkeepers and the referee are drawn from the Blender D2 library alone, the default style from this build on (the painted library builds with ISO_STYLES=E). Before it 2g: the Blender library complete, the build still painted. Before it 2f: a style with its own library may hold half-way pictures of the ball actions. Before it 2e: able to draw a style's own library beside the painted one. Before it 2d: Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -1025,6 +1025,17 @@ const SCREENS = {
       <h2>Roll of honour</h2>${honours||'<p class="dim">No seasons finished yet.</p>'}`, {flow:true}),
       action: `<button class="b quiet" data-a="back">Back</button>` };
   },
+  // Stage B3: the developer's penalty review (development builds only), as the free-kick review: choose what comes of the
+  // penalty and what it was given for; friendlies are played until one has such a penalty, and it is watched on its own.
+  penreview(){
+    const R = S.pkr || (S.pkr = { want: 'any', why: 'any', n: 0, tried: 0, note: '', last: '', busy: false });
+    return { main: `<section class="card"><h1>Penalty review</h1><p class="dim">In this development build only. Choose what should come of the penalty and what it was given for. Friendlies are then played until one has such a penalty in its match record, and you watch it on its own, from the foul to what follows. Nothing counts and nothing is saved.</p></section>
+      <section class="card plan"><p class="plab" id="pkr-w">What comes of it</p><div class="grid3" role="group" aria-labelledby="pkr-w">${PK_WANT.map(([k, name]) => `<button class="b ${R.want===k? 'on' : ''}" data-a="pk-want" data-v="${k}">${name}</button>`).join('')}</div>
+      <p class="plab" id="pkr-y">Given for</p><div class="grid3" role="group" aria-labelledby="pkr-y">${PK_WHY.map(([k, name]) => `<button class="b ${R.why===k? 'on' : ''}" data-a="pk-why" data-v="${k}">${name}</button>`).join('')}</div>
+      <p class="plab" id="pkr-z">Phone camera</p><div class="grid3" role="group" aria-labelledby="pkr-z">${[['wide', 'Wider'], ['normal', 'Normal']].map(([k, name]) => `<button class="b ${(Matchday.iso.fkZoom===false? 'normal' : 'wide')===k? 'on' : ''}" data-a="fk-zoom" data-v="${k}">${name}</button>`).join('')}</div><p class="dim">On a phone the camera zooms out when it cannot otherwise hold the taker, the ball, the goalkeeper and the goal together. At the end of each penalty you can watch it again.</p></section>
+      <section class="card spgo"><button class="b" data-a="pk-find" ${R.busy? 'disabled' : ''}>${ic('ball')}${R.n? 'Show another' : 'Show one'}</button><p class="dim" id="pkr-note" aria-live="polite">${esc(R.note||'')}</p>${R.last? `<p class="dim">The last one shown: ${esc(R.last)}.</p>` : ''}</section>`,
+      action: `<button class="b quiet" data-a="back">Back</button>` };
+  },
   fkreview(){
     const R = S.fkr || (S.fkr = { want: 'goal', how: 0, n: 0, tried: 0, note: '', last: '', busy: false });
     return { main: `<section class="card"><h1>Free-kick review</h1><p class="dim">In this development build only. Choose what should come of the free kick and how it is struck. Friendlies are then played until one has such a free kick in its match record, and you watch that free kick on its own, from the foul to what follows. Nothing counts and nothing is saved. Each one is a real match, so wide, over and into the wall are shown here too, although the highlights of a match leave those out.</p></section>
@@ -1150,7 +1161,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       ${st.jobOffer!==null? `<section class="card">${jobOfferPanel()}</section>` : ''}
       <div class="grid2 q4" style="grid-template-columns:repeat(4,1fr);margin-top:12px"><button class="b" data-a="fixtures" style="padding:12px 4px;text-align:center">${ic('cal')}Fixtures</button><button class="b" data-a="results" style="padding:12px 4px;text-align:center">${ic('bars')}Results</button><button class="b" data-a="saves" style="padding:12px 4px;text-align:center">${ic('save')}Saves</button><button class="b danger ${S.confirmResign?'on':''}" data-a="resign" style="padding:12px 4px;text-align:center">${ic('exit')}${S.confirmResign?'Really?':'Resign'}</button></div>
       </div><div>
-      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button></section>` : ''}
+      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button></section>` : ''}
       ${devBuild() && tacticsOn() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Judge the match pictures one style against another.</p><button class="b" data-a="stylepreview">${ic('ball')}Preview: compare two styles</button></section>` : ''}
       <section class="card nw"><h2>News</h2>${news.length? `<ul class="news">${news.map(n=>`<li class="${n.kind==='warn'?'warn':''}"><span class="dim">Wk ${n.w}</span> ${esc(n.text)}</li>`).join('')}</ul>` : '<p class="dim">Nothing yet.</p>'}</section>
       <p class="dim mgr" style="margin-top:14px"><span class="who">${ic('user')}Manager: ${esc(st.managerName)}.</span> <button class="b small" data-a="help" style="display:inline;width:auto;margin-top:6px">${ic('help')}How to play</button> ${multi()? `<button class="b small danger ${S.confirmRetire?'on':''}" data-a="retire" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmRetire?'Really retire? Tap again':'Retire from the game'}</button>` : `<button class="b small danger ${S.confirmQuit?'on':''}" data-a="quit" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmQuit?'Really abandon? Tap again':'Abandon this game'}</button>`}</p>
@@ -2063,12 +2074,21 @@ const FK_HOW = [[0, 'Any'], [1, 'Curled'], [2, 'Up and over the wall'], [3, 'Dri
 const fkKindOf = e => e.outcome==='woodwork'? (e.aim===1? 'bar' : 'post') : e.outcome==='wide'? (e.aim===1? 'over' : 'wide') : e.outcome;
 const fkMatches = (e, want, how) => e.kind==='fk' && (how===0 || e.how===how) && (want==='card'? e.card >= 0 : want==='handball'? e.why==='handball' : fkKindOf(e)===want);
 const fkWords = e => `${e.min}': ${({ goal: 'a goal', saved: 'saved', post: 'off a post', bar: 'off the crossbar', wide: 'wide', over: 'over the bar', wall: 'into the wall' })[fkKindOf(e)]}, ${({ 1: 'curled', 2: 'up and over the wall', 3: 'driven' })[e.how]}, from ${Math.round(Math.hypot(e.x, e.y))} metres ${Math.abs(e.y) <= 4? 'in front of goal' : e.y < 0? 'to the left' : 'to the right'}${e.card >= 0? ', with a card for the foul' : ''}${e.why==='handball'? ', given for handball' : ''}`;
+// stage B3: the penalty review's choices. A save is told apart by what the goalkeeper did: held (he stayed where he was and it
+// came down the middle) or pushed away diving, low or at the height of his hands
+const PK_WANT = [['any', 'Any'], ['goal', 'A goal'], ['dive-low', 'Saved low, diving'], ['dive-high', 'Saved high, diving'], ['held', 'Saved and held'], ['wide', 'Wide'], ['over', 'Over the bar'], ['post', 'Off a post'], ['bar', 'Off the crossbar']];
+const PK_WHY = [['any', 'Any'], ['foul', 'A foul'], ['handball', 'Handball'], ['keeper', 'The goalkeeper'], ['card', 'With a card']];
+const pkKindOf = e => e.outcome==='woodwork'? (e.aim===1? 'bar' : 'post') : e.outcome==='wide'? (e.aim===1? 'over' : 'wide') : e.outcome==='saved'? (e.dive===1 && e.aim % 3===1? 'held' : e.aim >= 3? 'dive-high' : 'dive-low') : e.outcome;
+const pkMatches = (e, want, why) => e.kind==='pen' && (want==='any' || pkKindOf(e)===want) && (why==='any' || (why==='card'? e.card >= 0 : e.why===why));
+const pkWords = e => `${e.min}': ${({ goal: 'a goal', 'dive-low': 'saved low, diving', 'dive-high': 'saved high, diving', held: 'saved and held', post: 'off a post', bar: 'off the crossbar', wide: 'wide', over: 'over the bar' })[pkKindOf(e)]}, given for ${({ foul: 'a foul', handball: 'handball', keeper: 'a foul by the goalkeeper' })[e.why]}${e.card >= 0? ', with a card' : ''}`;
+function findPenalty(){ findSetPiece(S.pkr, 'penreview', 'pkr-note', e => pkMatches(e, S.pkr.want, S.pkr.why), pkWords, 'It is a rare one: try again, or ask for any kind.'); }
 // plays friendlies until one has the free kick asked for (a few hundred at most, in slices so the screen stays alive), then shows it
-function findFreeKick(){
-  const R = S.fkr; if (!R || R.busy) return; R.busy = true; R.note = 'Looking for one...'; R.tried = 0; render();
+function findFreeKick(){ findSetPiece(S.fkr, 'fkreview', 'fkr-note', e => fkMatches(e, S.fkr.want, S.fkr.how), fkWords, 'It is a rare one: try again, or ask for any kind of strike.'); }
+function findSetPiece(R, screen, noteId, wanted, words, rare){
+  if (!R || R.busy) return; R.busy = true; R.note = 'Looking for one...'; R.tried = 0; render();
   const st = S.state, u = user(); const opps = st.clubs.filter(c => c.div===u.div && c.id!==u.id); let copy = null, inCopy = 0;
   const slice = () => {
-    if (S.screen!=='fkreview' || S.fkr!==R){ R.busy = false; return; }
+    if (S.screen!==screen || (screen==='fkreview'? S.fkr : S.pkr)!==R){ R.busy = false; return; }
     const t0 = Date.now();
     while (Date.now() - t0 < 40 && R.tried < 1500){
       if (!copy || inCopy >= 40){ copy = E.restore(JSON.parse(JSON.stringify(st))); inCopy = 0; }
@@ -2078,16 +2098,16 @@ function findFreeKick(){
       const men = Object.values(copy.players).filter(q => q && (q.club===us.id || q.club===them.id)).map(q => [q, JSON.stringify(q)]);
       const m = E.playMatch(copy, h, a, { xiH: E.autoSelect(copy, h, h.formation||'4-4-2'), xiA: E.autoSelect(copy, a, a.formation||'4-4-2') }); R.tried++; inCopy++;
       E.matchStats(copy, m);                                             // the match's record, as a week's matches have theirs: its free kicks are in it
-      const hit = (E.setPieceRows(m.stats) || []).find(e => fkMatches(e, R.want, R.how));
+      const hit = (E.setPieceRows(m.stats) || []).find(wanted);
       if (!hit) for (const [q, was] of men){ const o = JSON.parse(was); for (const k of Object.keys(q)) if (!(k in o)) delete q[k]; Object.assign(q, o); }
       if (hit){
-        R.n++; copy.lastWeekInfo = { season: copy.season, week: copy.week, competition: 'review-'+R.n }; R.busy = false; R.last = `${m.home.short} ${m.gH} - ${m.gA} ${m.away.short}, ${fkWords(hit)}`; R.note = '';
-        if (!Matchday.ui.previewMatch(copy, m, { minute: hit.min, takerId: hit.taker, back: 'fkreview' })){ R.note = 'That one could not be shown. Try again.'; render(); }
+        R.n++; copy.lastWeekInfo = { season: copy.season, week: copy.week, competition: 'review-'+R.n }; R.busy = false; R.last = `${m.home.short} ${m.gH} - ${m.gA} ${m.away.short}, ${words(hit)}`; R.note = '';
+        if (!Matchday.ui.previewMatch(copy, m, { minute: hit.min, takerId: hit.taker, kind: hit.kind, back: screen })){ R.note = 'That one could not be shown. Try again.'; render(); }
         return;
       }
     }
-    if (R.tried >= 1500){ R.busy = false; R.note = `None in ${R.tried} friendlies. It is a rare one: try again, or ask for any kind of strike.`; render(); return; }
-    R.note = `Looking for one... ${R.tried} friendlies played`; const el = $('#fkr-note'); if (el) el.textContent = R.note;
+    if (R.tried >= 1500){ R.busy = false; R.note = `None in ${R.tried} friendlies. ${rare}`; render(); return; }
+    R.note = `Looking for one... ${R.tried} friendlies played`; const el = $('#'+noteId); if (el) el.textContent = R.note;
     setTimeout(slice, 0);
   };
   setTimeout(slice, 30);
@@ -2239,7 +2259,11 @@ async function act(a, d){
     case 'fk-want': if (reviewBuild() && S.fkr && !S.fkr.busy){ S.fkr.want = d.v; S.fkr.note = ''; render(); } break;
     case 'fk-how': if (reviewBuild() && S.fkr && !S.fkr.busy){ S.fkr.how = +d.v; S.fkr.note = ''; render(); } break;
     case 'fk-find': if (reviewBuild() && S.fkr && !multi()) findFreeKick(); break;
-    case 'fk-zoom': if (reviewBuild() && S.fkr && !S.fkr.busy){ Matchday.iso.fkZoom = d.v!=='normal'; render(); } break;
+    case 'fk-zoom': if (reviewBuild() && ((S.fkr && !S.fkr.busy) || (S.pkr && !S.pkr.busy))){ Matchday.iso.fkZoom = d.v!=='normal'; render(); } break;
+    case 'penreview': if (reviewBuild() && !multi()){ S.from = 'home'; go('penreview'); } break;
+    case 'pk-want': if (reviewBuild() && S.pkr && !S.pkr.busy){ S.pkr.want = d.v; S.pkr.note = ''; render(); } break;
+    case 'pk-why': if (reviewBuild() && S.pkr && !S.pkr.busy){ S.pkr.why = d.v; S.pkr.note = ''; render(); } break;
+    case 'pk-find': if (reviewBuild() && S.pkr && !multi()) findPenalty(); break;
     case 'sp-set': if (devBuild() && S.sp){ S.sp[d.side][d.k] = +d.v; render(); } break;
     case 'sp-swap': if (devBuild() && S.sp){ const t = S.sp.h; S.sp.h = S.sp.a; S.sp.a = t; render(); } break;
     case 'sp-watch': if (devBuild() && S.sp) playPreview(); break;

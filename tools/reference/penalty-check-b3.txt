@@ -1,0 +1,11 @@
+# tools/penalty-check.js --matches 800  (stage B3, 5 December 2026)
+penalty check: 800 matches (seed 1991), 233 penalties staged
+  outcome: {"wide":17,"goal":182,"saved":31,"woodwork":3}
+  given for: {"foul":190,"handball":38,"keeper":5}
+  struck: {"placed":119,"driven":107,"dink":7}
+  goalkeeper: {"stayed":52,"went right":87,"went left":94}
+  at an important moment (the last quarter of an hour, a goal in it at most): 42
+  foul to kick: 20 to 27.6 s (median 21)
+  with a card for the foul: 28 (shown 2.5 to 2.5 s after the foul)
+
+no errors

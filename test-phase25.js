@@ -54,7 +54,7 @@ for (const { p } of samples){
       // ball ownership
       const owners = s.players.filter(x=>x.hasBall); ok(owners.length<=1, 'at most one ball owner '+id);
       ok(['controlled','travelling','loose','dead'].includes(s.ball.state), 'ball state '+s.ball.state);
-      if (s.ball.state==='controlled'){ ok(owners.length===1 && s.ball.carrierId===owners[0].id, 'controlled ball has its owner '+id); if (owners[0]) ok(dm(owners[0], s.ball) < (s.setPiece==='freekick'? 7.5 : 4.0), 'controlled ball at the feet ('+dm(owners[0], s.ball).toFixed(1)+'m) '+id+' t='+t); }   // (stage B2: at a free kick the taker steps back from the ball for his run-up, up to some six metres)
+      if (s.ball.state==='controlled'){ ok(owners.length===1 && s.ball.carrierId===owners[0].id, 'controlled ball has its owner '+id); if (owners[0]) ok(dm(owners[0], s.ball) < (s.setPiece==='freekick'? 7.5 : s.setPiece==='penalty'? 8.5 : 4.0), 'controlled ball at the feet ('+dm(owners[0], s.ball).toFixed(1)+'m) '+id+' t='+t); }   // (stage B2: at a free kick the taker steps back from the ball for his run-up, up to some six metres)
       else ok(owners.length===0 && !s.ball.carrierId, 'a ball that is not controlled has no owner '+id+' t='+t);
       if (s.ball.state==='travelling') ok(s.ball.inFlight, 'travelling means in flight');
       ok(isFinite(s.cameraInterest.x) && s.cameraInterest.x>=-0.05 && s.cameraInterest.x<=1.05 && s.cameraInterest.y>=0 && s.cameraInterest.y<=1 && ['openPlay','attack','setPiece','goal','celebration'].includes(s.cameraInterest.kind), 'camera interest sane');

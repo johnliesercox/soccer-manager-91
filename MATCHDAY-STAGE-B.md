@@ -5,8 +5,8 @@ The record of Stage B, kept as the stage goes: John's decisions in his own words
 | Checkpoint | Holds | State |
 |---|---|---|
 | B1 | Official match records: how each goal came, penalties missed, direct free kicks, the shoot-out | Approved complete by John, 5 December 2026 (commit `cd095fd`) |
-| B2 | Fouls and direct free kicks in the match viewer, with the goalkeeper's low parry first | Visual work approved by John (5 December 2026, 15:03). The closeout (the wider phone camera for long free kicks, the shooting styles' measure restored) is built and waits for his approval. B3 is not started |
-| B3 | Penalties in the match viewer | Not started |
+| B2 | Fouls and direct free kicks in the match viewer, with the goalkeeper's low parry first | Approved complete by John, 5 December 2026, 17:13 (commit `0f864b0`, kept as the B2 checkpoint) |
+| B3 | Penalties in the match viewer | Approved to begin by John, 5 December 2026, 17:13. In progress |
 | B4 | Penalty shoot-outs and final integration | Not started |
 
 Everything is on `milestone-4-matchday`. Nothing is merged into main, deployed or tagged without John's explicit approval.
@@ -946,3 +946,200 @@ The other checks are unchanged:
 * `index.html` and `soccer-manager-91.html` built as `1.8.0-matchday3c`; `sw.js`.
 * `test-freekicks.js`, `test-presentation-only.js`, `tools/freekick-camera.js`.
 * References: `tools/reference/freekick-camera-b2-closeout.txt`, `tools/reference/highlight-style-b2-closeout.txt`.
+
+## John's decisions of 5 December 2026, 17:13 (B2 formally approved complete; the wider camera kept in both orientations; B3 approved to begin)
+
+His message, in his words:
+
+> Thanks for completing the B2 closeout.
+>
+> I'm very happy with the free kicks and the additional improvements.
+>
+> **I formally approve B2 as complete.**
+>
+> ### 1. Wider mobile camera: Approved
+>
+> I'm happy with the adaptive wider camera and would like to retain it in both portrait and landscape mode.
+>
+> The measured improvements are significant in both orientations, and I like that it only activates when necessary rather than changing the normal match presentation.
+>
+> Please retain the smooth transitions and the existing minimum player scale.
+>
+> ### 2. Tactical shooting correction: Approved
+>
+> I'm very pleased that you've restored the tactical distinction without lowering the existing threshold, inventing shots or changing the official match statistics.
+>
+> The solution sounds much more natural than artificially encouraging additional long-range shots.
+>
+> Please retain the existing 18-percentage-point threshold and the correction as implemented.
+>
+> I'm also happy with the rare goalkeeper parry correction.
+>
+> ### 3. B3: Penalties: Approved to begin
+>
+> Please proceed with B3, following our previously agreed scope.
+>
+> I'm particularly looking forward to seeing:
+>
+> - Natural fouls inside the penalty area, including goalkeeper fouls and handball incidents.
+> - The referee pointing to the penalty spot and any appropriate disciplinary action.
+> - Realistic reactions from attacking and defending players.
+> - Players gathering in the correct positions around the penalty area.
+> - The penalty taker placing the ball and preparing for the kick.
+> - Different run-ups and striking techniques.
+> - Goalkeeper anticipation, diving and reactions.
+> - Convincing goals, saves, misses and shots against the post or crossbar.
+> - Crowd anticipation, disappointment and celebrations.
+>
+> I'd like the penalty sequences to build a natural sense of tension, particularly during important moments in a match, without becoming unnecessarily long or repetitive.
+>
+> Please ensure the goalkeeper's positioning and movements, the penalty taker's actions and the positioning of the other players are appropriate for the game's era.
+>
+> As previously agreed, **every recorded penalty should be shown, regardless of its outcome.**
+>
+> The match record must remain authoritative, including the penalty taker, minute, outcome, associated foul and any disciplinary action.
+>
+> Please ensure penalties are not also presented as separate open-play shots or goals, and that all existing player and team shot budgets remain respected.
+>
+> I'd also like you to verify explicitly that the issue I previously observed on my Galaxy, where a goalkeeper fouled an attacker inside the penalty area but an ordinary free kick followed, is now fully resolved.
+>
+> ### 4. Camera and presentation
+>
+> Please apply the same principles we've established with free kicks to the penalty sequences.
+>
+> I'd like to see the penalty taker, ball, goalkeeper and goal clearly during the important moments, with appropriate camera movement and player reactions.
+>
+> Please retain variety in the sequences so that penalties don't all look identical.
+>
+> ### 5. Developer-only penalty review
+>
+> The free-kick review feature has been particularly useful.
+>
+> Please extend this approach to penalties, allowing me to review representative outcomes directly without having to play through numerous matches.
+>
+> Ideally, I'd like to be able to select goals, different goalkeeper saves, wide or over, post or crossbar, and penalties awarded for different types of incidents.
+>
+> There is no need to produce video recordings.
+>
+> ### 6. B3 checkpoint
+>
+> Please retain all our existing safeguards around:
+>
+> - Official match records and engine integrity.
+> - Blender D2 and the locked player model.
+> - Ball-contact accuracy.
+> - Tactical presentation.
+> - Mobile performance and memory consumption.
+> - Offline functionality and save compatibility.
+>
+> Please preserve commit `0f864b0` as our completed B2 checkpoint.
+>
+> Provide a playable offline preview for my Galaxy, together with the relevant measurements and regression results.
+>
+> **Please stop at the B3 checkpoint for my review before beginning B4, the penalty shoot-outs.**
+>
+> As always, everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> I'm really pleased with how the free kicks have turned out. They are exactly the sort of improvement I wanted from this milestone, and I'm looking forward to seeing what we can achieve with penalties.
+>
+> Please proceed with B3.
+
+## B3: penalties in the match viewer (built 5 December 2026; waiting for John's review; B4 not started)
+
+**In short.** Every penalty in a match's record is now played in the viewer, whatever came of it, from the foul in the area to what followed the kick. The foul, the man fouled and the man who gave it away (the goalkeeper or a handball when the record says so), the place in the area, the card, the taker, where the kick went and which way the goalkeeper went are all the record's (B1). The viewer adds only how it looks: the run-up, how the ball is struck, the waiting, the reactions and the words. Penalties are always in the highlights. Nothing in the engine, the record or the art has changed: the players are the locked Blender D2 pictures, and no new picture was needed. A developer-only penalty review lets John watch any kind on its own. All 44 suites pass.
+
+### What is seen, in order
+
+1. **The foul in the area.** The side given the penalty has the ball and plays it in to the man who was fouled, at the place in the area the record gives, and the man the record names brings him down there. When the record says the goalkeeper gave it away, the goalkeeper comes off his line and brings him down. For handball, a ball played into the area strikes the arm of the man named. The man fouled goes down.
+2. **The award.** The referee blows, runs in pointing to the spot, and comes to a stop beside it. Two or three defenders go to him with their arms out (the man who gave it away among them, unless he is being booked). One or two attackers raise their arms. A card the record ties to the penalty is shown 2.5 seconds after the foul, while the protests go on. Everyone else starts for the edge of the area.
+3. **The gathering** (Law XIV, as in 1991). Everyone but the taker and the goalkeeper goes outside the area and at least ten yards from the spot, along the edge of the area each side of the D and round the arc. The side taking it leaves two defenders back near halfway; the other side leaves a forward up. The goalkeeper goes to the middle of his line. The referee takes his place on the edge of the area, on the side away from the run-up.
+4. **The ball to the spot.** The taker collects the ball where the foul was (some 4 seconds after the foul, longer if he had far to come), takes it to the spot and goes down on one knee to place it.
+5. **The wait.** He walks back to the end of his run-up and stands. The goalkeeper stays on his line, feet still, as the laws of 1991 required. The referee whistles.
+6. **The run-up and the kick.** The run-up and the strike vary from penalty to penalty (see "Variety"). The goalkeeper stays on his line until the ball is struck, then goes the way the record says, or stands. As the ball is struck, the players on the edge of the area come in.
+7. **What came of it.** A goal, then the celebration. A save, held, or pushed away diving (low, at the waist or high) and then cleared, since the record has no rebounds. The post or the bar. Wide or over, for a goal kick. After a miss or a save, the taker shows his dismay; the goalkeeper who saved it gets up and clenches his fists, and two team-mates raise their arms.
+8. **The sound.** The referee's long blast for the foul and the crowd's roar at the decision, dying away to near silence while the ball is placed and the taker waits. The referee's whistle for the kick, and the noise rising through the run-up. The goal, save or woodwork sound takes over from there. A penalty that matters is waited for in a deeper hush.
+
+### John's instructions of 17:13, one by one
+
+* **Natural fouls inside the area, including goalkeeper fouls and handball.** As above. In 800 matches the record has 233 penalties: 190 for a foul, 38 for handball, 5 for the goalkeeper's foul. All are drawn as the record says.
+* **The referee pointing to the spot and any disciplinary action.** As above. 28 of the 233 have a card for the foul, and every one is shown with the foul (2.5 seconds after it) and before the kick.
+* **Reactions, players gathering in the correct positions.** As above. From the ball being placed to the kick, nobody but the taker and the goalkeeper is inside the area or within ten yards of the spot (measured every quarter of a second, no exceptions).
+* **The taker placing the ball and preparing; different run-ups and techniques.** See "Variety".
+* **Goalkeeper anticipation, diving and reactions.** He waits on his line, crouches as the run-up ends and dives the record's way. The dives use the approved parry and dive pictures, including the low and waist-height parries.
+* **Convincing goals, saves, misses and the woodwork.** Each is the record's: a goal or save in the record's third of the goal (left, middle, right, as the taker sees it) and at the record's height, the post or the bar as the record says, wide left, over or wide right as the record says.
+* **Crowd anticipation, disappointment and celebrations.** See "The sound", and the goal celebration as for any goal.
+* **Tension at important moments, without being long or repetitive.** From the foul to the kick takes 20 to 22 seconds of match time (about 12 to 13 seconds to watch at the highlights' pace). In the last quarter of an hour of a match with a goal in it at most, or in extra time, the wait is about 5 seconds longer and the crowd quieter: 26 seconds on average, against 21.
+* **Era-appropriate positions.** The goalkeeper on his line until the kick, feet still; players outside the area and ten yards from the spot; no stutter-step run-ups or goalkeeper movement along the line before the kick.
+* **Every recorded penalty shown, whatever its outcome.** Every penalty is in the highlights, from before the foul to after the kick (all of them in the test's 120 matches).
+* **The record authoritative.** The taker, minute, outcome, foul and card are the record's (`tools/penalty-check.js`: no errors in 800 matches).
+* **Not also shown as open-play shots or goals; shot budgets respected.** A penalty goal is the official goal, shown once, from the spot. A penalty that was not scored is one of the taker's recorded shots, set aside for it. No player or side is shown with more shots than the record gives them.
+* **The Galaxy issue (a goalkeeper booked for a foul inside his area, then an ordinary free kick).** Resolved. Every foul drawn inside a penalty area is followed by its penalty, and nothing else is played between the penalty being given and its kick. A booking that the record does not tie to a penalty is drawn outside the area (the B2 rule). In the test's 220 matches: 53 fouls inside an area, all followed by the penalty; 7 goalkeepers booked, none shown fouling inside his area without a penalty.
+
+### Camera and presentation (John: "the same principles we've established with free kicks")
+
+* While the referee gives it, the picture holds the place of the foul and the referee, with the goal when it fits. From then on it holds the taker, the ball, the goalkeeper and the goal, as for a free kick, and follows the kick as any shot.
+* The wider phone camera applies to penalties too, only when needed. A penalty is close to goal, so it rarely needs it on an upright phone.
+
+`tools/penalty-camera.js` (112 penalties in 104 matches; the last four seconds before the kick, the taker, the ball, the goalkeeper and both posts all in view):
+
+| Screen | Normal camera | Wider camera | Zoomed for |
+|---|---|---|---|
+| Phone 360 x 640 | 100% | 100% | 10 of 112 (to 11 pixels a metre at most) |
+| Phone 390 x 664 (your Galaxy's size) | 100% | 100% | none |
+| Phone on its side, 844 x 390 | 85% | 100% | 62 of 112 (to 10.25) |
+| Desktop 1366 x 768 | 100% | unchanged | |
+
+Both posts are in view while the ball flies in every case.
+
+### Variety
+
+* **How it is struck:** placed with the side of the foot (about half), driven hard (most of the rest), and now and then a goal chipped softly down the middle as the goalkeeper dives (7 in 800 matches; Panenka's had been seen in 1976). How hard it is struck sets how long it takes to reach the goal (0.5 to 1.1 seconds).
+* **The run-up:** from a short walk-in of 2 m to a long run of nearly 8 m, straight or from an angle, at a walk, a jog or a run. Mostly from the taker's left, as a right-footed man comes; sometimes from the right.
+* **The wait:** how long he stands at the end of his run-up varies, and is longer at an important moment.
+* **The goalkeeper:** left, right or standing, as the record says (in 800 matches: 94 left, 87 right, 52 stayed).
+
+### The developer-only penalty review
+
+On Home in a development build, under the free-kick review: "Review penalties". Choose what comes of it (any, a goal, saved low diving, saved high diving, saved and held, wide, over, off a post, off the crossbar) and what it was given for (any, a foul, handball, the goalkeeper, with a card). Friendlies are played in a copy of the game until one has such a penalty, and it is watched on its own, from before the foul to after the kick. Nothing counts and nothing is saved. The phone camera choice and the "Again" button work as for free kicks. The rarest kinds (off the post or the bar, the goalkeeper's foul) can take a few hundred friendlies to find.
+
+### For John
+
+1. **The goalkeeper's dive pictures.** For a penalty the keeper has half a second, so his dive covers about a metre sideways and his reach does the rest, using the dive and parry pictures you approved. A full-length penalty dive picture would be new art from the locked model, which I have not made without your approval.
+2. **A phone on its side** zooms out for about half of all penalties (the stage is only about 200 pixels high). On an upright phone it is rare.
+3. **The record's rates are unchanged from B1:** about one penalty in four matches, three in four scored, the goalkeeper's foul rare (5 in 233).
+
+### Measured
+
+* **The penalties** (`tools/penalty-check.js --matches 800`): 233 penalties, no errors. Outcomes 182 goals, 31 saved, 17 wide or over, 3 off the woodwork.
+* **The free kicks** (`tools/freekick-check.js --matches 80`): no errors, as at B2; shots shown 1,148 of 2,062 recorded.
+* **Ball contact** (`tools/ball-audit.js --matches 80 --seed 1991`, Blender and painted players): the same few known exceptions as at the B2 checkpoint (two headers, one block by a man still running, one pass at 0.76 m); every catch and parry within its limit, the penalties' included.
+* **Feet** (`tools/foot-slip.js --style D --matches 8`): no picture missing from the library.
+* **Tactical presentation** (`tools/highlight-style.js --worlds 5`): the shooting styles differ by 22.6 points (Work it in 36.6%, Balanced 52.7%, On sight 59.2%), above the 18-point threshold; passing and pressing as before; every goal the same as in the plain match. Penalties are left out of a side's shooting style, as free kicks are: they are the record's set pieces.
+* **Phone stand-in** (`tools/phone-probe.js`: your Galaxy's size, the processor slowed six times, one minute from kick-off, the same match; the B2 checkpoint and B3 run alternately, twice each): 59.0 and 59.1 frames a second at the B2 checkpoint, 58.1 and 59.0 with B3; frames slower than 30 a second 0.2% and 0.2% then, 0.5% and 0.3% now (the gate is 1%). Every player picture came from the Blender library.
+* **A penalty on the slowed stand-in, in the review** (slowed six times; a goal, and a save): 0.3% and 0.1% of frames slower than 30 a second, the typical frame 16.7 ms, 57.5 to 61 MB of memory in use (as for a free kick).
+* **The page** is 8.61 MB, 37 KB more than at the B2 checkpoint (the code alone: no new pictures).
+* **The default build** (`tools/blender-library/verify-build.js`) plays offline from the file, saves and continues. It opens a game saved by the painted build and continues it unaltered, saving in the same format (4).
+
+### Regression
+
+All 44 suites (43 before, and the new `test-penalties.js`) were run from a clean copy of the branch installed with `npm ci`: **44 pass**.
+
+`test-penalties.js` (25 checks) holds what B3 draws: the record's penalties, the Galaxy issue, the laws, the highlights, the camera, the variety, the review, and the viewer with B3 switched off. Five existing suites were changed, each for a reason that is the stage itself:
+* **`test-highlights.js`** counts a penalty goal as scored by the man the penalty was given to, leaves penalties out of the open-play techniques, treats the ball carried from the foul to the spot as a restart, and accepts the card for a penalty's foul where the foul was.
+* **`test-phase25.js`** and **`test-matchday.js`** allow a penalty taker up to some eight metres from the placed ball for his run-up (a free kick's taker six).
+* **`test-presentation-only.js`** notes what B3 changes in nine viewer modules already named for earlier stages. The engine is held as before.
+* **`tools/freekick-check.js`** accepts a foul in the area when it is a penalty's; **`tools/highlight-style.js`** leaves penalties out of a side's shooting style.
+
+* **The frozen branches** have not moved: `main` at `cde3c8f`, `release-1.8.0-rc1` at `6baa8d0`, `milestone-2-training` at `37e642f`, `milestone-3-ratings` at `747543d`.
+* **`0f864b0`** (the B2 checkpoint) and **`42addc7`** (Stage R) are in the branch's history.
+* **The save format** is 4.
+* **Floyo:** no time was used.
+
+### Files
+
+* `src/matchday/timeline.js` (the record's penalties staged), `src/matchday/scene.js` (a penalty's windows, positions, timing and framing), `src/matchday/schema.js` (the PENALTY event), `src/matchday/behaviour.js` (the referee placed by a window), `src/matchday/renderers/iso-actors.js` (the referee pointing), `src/matchday/interactions.js` (the camera's interest), `src/matchday/playback.js` (every penalty in the highlights), `src/matchday/audio.js` (the sound), `src/matchday/matchday-ui.js` and `ui.html` (the sound's timing, the penalty review).
+* `index.html` and `soccer-manager-91.html` built as `1.8.0-matchday3d`; `sw.js`.
+* New: `test-penalties.js`, `tools/penalty-check.js`, `tools/penalty-camera.js`. Changed: `test-highlights.js`, `test-matchday.js`, `test-phase25.js`, `test-presentation-only.js`, `tools/freekick-check.js`, `tools/highlight-style.js`.
+* References: `tools/reference/penalty-check-b3.txt`, `tools/reference/penalty-camera-b3.txt`.

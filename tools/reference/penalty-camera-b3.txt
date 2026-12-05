@@ -1,0 +1,9 @@
+# tools/penalty-camera.js 400  (stage B3, 5 December 2026: the phones with the camera the highlight has and with the wider camera)
+penalty camera: 112 penalties in 104 matches
+phone 360x640: the last 4 s before the kick: all four 100% (taker 100%, keeper 100%, both posts 100%); both posts while the ball flies 100%
+phone 390x664: the last 4 s before the kick: all four 100% (taker 100%, keeper 100%, both posts 100%); both posts while the ball flies 100%
+phone 360x640, wider camera: the last 4 s before the kick: all four 100% (taker 100%, keeper 100%, both posts 100%); both posts while the ball flies 100%; zoomed out for 10 of 112 (down to 11 pixels a metre)
+phone 390x664, wider camera: the last 4 s before the kick: all four 100% (taker 100%, keeper 100%, both posts 100%); both posts while the ball flies 100%; zoomed out for 0 of 112 (down to - pixels a metre)
+landscape 844x390: the last 4 s before the kick: all four 85% (taker 86%, keeper 100%, both posts 99%); both posts while the ball flies 100%
+landscape 844x390, wider camera: the last 4 s before the kick: all four 100% (taker 100%, keeper 100%, both posts 100%); both posts while the ball flies 100%; zoomed out for 62 of 112 (down to 10.25 pixels a metre)
+desktop 1366x768: the last 4 s before the kick: all four 100% (taker 100%, keeper 100%, both posts 100%); both posts while the ball flies 100%

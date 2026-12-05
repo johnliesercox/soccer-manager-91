@@ -96,7 +96,11 @@ Any cure for an item in section 1 changes matches played with the default plan, 
 
 1. **A first-time shot struck before the pass to the shooter has arrived.** Found by the corrected contact audit at B1 (`s1-w1-21-22-league`, 52.1 s: the ball reaches the ground at the moment the shot's key says it is 1.15 m up). Rare; not seen in the B2 audit's 80 matches, but its cause is not cured.
 2. **Clearances drawn with the wind-up picture as the ball leaves.** About 30 in 67,000 kicks: a clearance's cue puts the ball's departure at phase 0.5, before the contact frame at 0.55. Cosmetic, a tenth of a second.
-3. **A card the record ties to a penalty** is still drawn as an ordinary foul outside the area. B3 draws penalties and puts it right.
+3. **A card the record ties to a penalty** is still drawn as an ordinary foul outside the area. Cured at B3 (5 December 2026): the card is shown with the penalty's foul, in the area.
 4. **A shot blocked by a man still running** is drawn with him in his stride (one in 207 blocks in the B2 audit, the hand 1.35 m from the ball). The standing block picture is only used when he has stopped.
 5. **The free kick's camera on a phone held upright** and **the shooting style's measure**: decided by John on 5 December at 15:03 and done at the B2 closeout (`MATCHDAY-STAGE-B.md`, "The B2 closeout"): a wider phone camera for long free kicks, and work-it-in lay-offs played into the area (22.4 points, the 18-point threshold kept). Left: on a phone held on its side the wider camera holds all four for 75% of the wait before the kick (the stage is only about 200 pixels high), and on an upright phone for 90 to 92% of free kicks from 26 m and further, at the 8 pixels a metre the zoom stops at.
 
+## 3f. From Stage B, checkpoint B3 (5 December 2026)
+
+1. **A full-length dive for penalties.** A penalty gives the goalkeeper half a second, so his dive covers about a metre sideways and the dive and parry pictures' reach does the rest. A full-length penalty dive would be new art from the locked model: for John's decision.
+2. **The taker carries the ball to the spot at his feet.** In real football he usually picks it up. There is no picture of a man carrying the ball in his hands.

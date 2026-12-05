@@ -26,6 +26,7 @@
     PASS:'PASS', RUN:'RUN', TACKLE:'TACKLE', SHOT_SAVED:'SHOT_SAVED', SHOT_WIDE:'SHOT_WIDE', SHOT_BLOCKED:'SHOT_BLOCKED', CORNER:'CORNER', CLEARANCE:'CLEARANCE', FOUL:'FOUL', GOAL_KICK:'GOAL_KICK', DEFLECTION:'DEFLECTION',
     CROSS:'CROSS', SHOT_POST:'SHOT_POST', INTERCEPTION:'INTERCEPTION',
     FREE_KICK:'FREE_KICK',     // stage B2: a direct free kick is given (the ball is placed, the wall forms); the kick itself is a GOAL or a SHOT_ event with setPiece 'fk'
+    PENALTY:'PENALTY',         // stage B3: a penalty is given (the referee points to the spot); the kick itself is a GOAL or a SHOT_ event with setPiece 'pen'
   };
   // Illustrative detail carried on events (all optional, all presentation only; none of it changes a result):
   //   technique: 'kick' | 'first-time' | 'volley' | 'header'   how a pass, cross, shot, goal or clearance is struck
@@ -38,7 +39,10 @@
   //   FREE_KICK { at, playerId (the taker), kickAt, wall [ids], wallAt, distance, shown }; the kick: technique 'freekick',
   //   setPiece 'fk', fk { how 1 curled | 2 up and over and down | 3 driven, col 0 | 1 | 2 across the goal, high, dive, wall [ids] };
   //   SHOT_BLOCKED.wall: it struck the wall. shown false: an outcome left out of the highlights (wide, over, the wall).
-  const TECHNIQUES = ['kick', 'first-time', 'volley', 'header', 'freekick'];   // 'freekick' (stage B2): struck from a placed ball after a run-up
+  //   Stage B3, a penalty from the match's record: FOUL.setPiece 'pen' (victimId, handball, keeper: the goalkeeper gave it away);
+  //   PENALTY { at (the spot), foulAt, playerId (the taker), kickAt, shown, pen { style 'placed' | 'driven' | 'dink', col, high, dive,
+  //   outcome, run, tense, why, foulAt, foulT, wait } }; the kick: technique 'penalty', setPiece 'pen', and the same detail as fk.
+  const TECHNIQUES = ['kick', 'first-time', 'volley', 'header', 'freekick', 'penalty'];   // 'freekick' (stage B2): struck from a placed ball after a run-up; 'penalty' (stage B3): from the spot
   const OFFICIAL_TYPES = new Set([EVENT.KICK_OFF, EVENT.HALF_TIME, EVENT.SECOND_HALF, EVENT.FULL_TIME, EVENT.ET_START, EVENT.ET_HALF, EVENT.ET_END, EVENT.PENALTIES, EVENT.SHOOTOUT_RESULT, EVENT.GOAL, EVENT.CARD, EVENT.SENT_OFF]);
 
   // Periods in match seconds. Extra time is 2 x 15 minutes.

@@ -33,21 +33,21 @@ const walk = d => fs.readdirSync(path.join(__dirname, d), { withFileTypes: true 
 
 // what the stages so far were approved to change, by John, in the match viewer and the art
 const VIEWER_CHANGED = [        // paths under src/matchday/ that a stage has deliberately changed, each with its stage
-  'src/matchday/timeline.js',                 // A2: the three cures of the script (a corner never taken, a goal kick lost as it is placed, a corner taker who cannot reach the flag)
-  'src/matchday/scene.js',                    // A2: who a picture may name (the man on the ball, the scorer)
-  'src/matchday/matchday-ui.js',              // A2: the Names setting and its button
+  'src/matchday/timeline.js',                 // A2: the three cures of the script (a corner never taken, a goal kick lost as it is placed, a corner taker who cannot reach the flag); B3: the record's penalties staged (the foul in the area, the award, the kick)
+  'src/matchday/scene.js',                    // A2: who a picture may name (the man on the ball, the scorer); B3: a penalty's windows (the award, the gathering, the placing, the wait, the run-up) and its framing
+  'src/matchday/matchday-ui.js',              // A2: the Names setting and its button; B3: a penalty's sound, and the penalty review
   'src/matchday/iso-moves.js',                // Stage R, the Blender library (3 Dec): NEW. The skeletons of its walk, run and sprint start and which picture a moving man is shown in; unused unless the drawn style has its own library
   'src/matchday/iso-assets.js',               // A2: a corner fan's crowd mask; closeout: every stand's, and the rise mask of each section; Stage R correction 1 (3 Dec): the shirt-pattern layer is read at the scale its sheet's manifest gives; the Blender library (3 Dec): a style's own library sheet is asked first, two styles that hold the same sheets share one copy, and a style with a library keeps more of its (smaller) pictures and makes at most so many new ones in a drawn frame (checkpoint 2, 4 Dec)
-  'src/matchday/renderers/iso-actors.js',     // A2: the legs keep a cadence (the foot-slip cure); the Blender library (3 Dec): a style with its own walk, run and sprint start is drawn in them; checkpoint 2 (4 Dec): the game's own choice of pose is poseBase, unchanged, and a style with a library may show a half-way picture of a ball action
+  'src/matchday/renderers/iso-actors.js',     // A2: the legs keep a cadence (the foot-slip cure); the Blender library (3 Dec): a style with its own walk, run and sprint start is drawn in them; checkpoint 2 (4 Dec): the game's own choice of pose is poseBase, unchanged, and a style with a library may show a half-way picture of a ball action; B3: the referee points to the spot
   'src/matchday/renderers/iso-stadium.js',    // A2: the corner fans, end walls and pylons in the ground's depth order, and their crowd rising; closeout: only a stand's people rise, in whole rows
   'src/matchday/renderers/isometric.js',      // A2: the name over the man on the ball; the Blender library (3 Dec): a review build can change the players' style while a match is on the screen; the B2 closeout: the wider phone camera for a long free kick
   'src/matchday/capture.js',                  // B2: the record's direct free kicks and each player's recorded shots are read into the presentation
-  'src/matchday/schema.js',                   // B2: the FREE_KICK event and the free kick's fields
-  'src/matchday/behaviour.js',                // B2: the men of a free kick's wall may stand shoulder to shoulder; a goalkeeper down after a dive gets up where he is
+  'src/matchday/schema.js',                   // B2: the FREE_KICK event and the free kick's fields; B3: the PENALTY event and the 'penalty' technique
+  'src/matchday/behaviour.js',                // B2: the men of a free kick's wall may stand shoulder to shoulder; a goalkeeper down after a dive gets up where he is; B3: a window can place the referee
   'src/matchday/trajectories.js',             // B2: the same (they are not pushed apart)
-  'src/matchday/interactions.js',             // B2: a free kick's flight (its height and bend), the keeper's dive from the record, the wall struck where it stands, the camera's interest while the ball is placed
-  'src/matchday/playback.js',                 // B2: free kicks in the highlights (goal, save, post or bar always; wide, over and the wall never picked) and a window a caller asks to see
-  'src/matchday/audio.js',                    // B2: the referee's whistles and the crowd's hush and rise for a free kick
+  'src/matchday/interactions.js',             // B2: a free kick's flight (its height and bend), the keeper's dive from the record, the wall struck where it stands, the camera's interest while the ball is placed; B3: the camera's interest while a penalty waits
+  'src/matchday/playback.js',                 // B2: free kicks in the highlights (goal, save, post or bar always; wide, over and the wall never picked) and a window a caller asks to see; B3: every penalty in the highlights
+  'src/matchday/audio.js',                    // B2: the referee's whistles and the crowd's hush and rise for a free kick; B3: a penalty's roar, hush and rise
   'src/matchday/renderers/iso-camera.js',     // B2: a free kick's men and goal may stand nearer the edge of the picture; the B2 closeout: the scale a long free kick needs on a phone, and the zoom to it
 ];
 const ART_CHANGED = [           // the painted art a stage has deliberately changed or added (everything else is held file by file)

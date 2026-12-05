@@ -198,7 +198,7 @@
     else if (win){ kind = 'setPiece'; }
     // stage B2, a direct free kick: the picture is composed between the ball and the goal from the moment it is given, and
     // stays there until the kick is struck (the flight is followed as any shot is)
-    if (win && win.kind==='freekick' && !ball.inFlight){ x = (ball.x + win.fk.gx)/2; y = (ball.y + 0.5)/2; if (win.fk.taker) participants.push(win.fk.taker); return { x, y, kind, participants }; }
+    if (win && (win.kind==='freekick' || win.kind==='penalty') && !ball.inFlight){   /* (stage B3: a penalty too) */ x = (ball.x + win.fk.gx)/2; y = (ball.y + 0.5)/2; if (win.fk.taker) participants.push(win.fk.taker); return { x, y, kind, participants }; }
     if (ball.inFlight && ball.to){
       // anticipate the arrival a little
       const k1 = ball.to; x = ball.x + (k1.x-ball.x)*0.35; y = ball.y + (k1.y-ball.y)*0.35;

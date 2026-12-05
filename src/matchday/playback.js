@@ -99,7 +99,10 @@
     if (p.official.extra){ must.push({ a:P.extraTime.half-4, b:P.extraTime.half+6 }); must.push({ a:P.extraTime.end-5, b:P.extraTime.end }); }
     let counted = 0;
     for (const e of p.events){
-      if (e.type===EV.GOAL){ must.push({ a:e.matchSecond-24, b:Math.min(end, e.matchSecond+11) }); counted++; }
+      if (e.type===EV.GOAL){
+        // (stage B3: a goal from the penalty spot is shown from before the foul, however long the wait for the kick was)
+        const a0 = (e.setPiece==='pen' && e.chanceId)? Math.min(...p.events.filter(x => x.chanceId===e.chanceId).map(x => x.matchSecond - (x.duration||0))) - 4 : Infinity;
+        must.push({ a: Math.min(e.matchSecond-24, a0), b:Math.min(end, e.matchSecond+11) }); counted++; }
       else if (e.type===EV.CARD){ must.push({ a:e.matchSecond-7, b:e.matchSecond+4 }); counted += 0.5; }
     }
     const all = chancesOf(p);
@@ -108,6 +111,8 @@
     // picked as one. (It is still in the timeline, as the record has it, and a card shown for its foul is still shown: a
     // card has a window of its own.) opts.include: windows a caller wants shown whatever they hold (the developer's
     // free-kick review shows every kind).
+    // stage B3 (John, 5 December 2026: "every recorded penalty should be shown, regardless of its outcome"): always
+    for (const c of all){ if (c.events.some(e => e.type===EV.PENALTY)){ must.push({ a: c.a, b: c.b }); counted++; } }
     for (const c of all){ const g = c.events.find(e => e.type===EV.FREE_KICK); if (!g) continue;
       if (g.shown===false) c.hidden = true; else { must.push({ a: c.a, b: c.b }); counted++; } }
     for (const w of (opts.include || [])) must.push({ a: w.a, b: w.b });

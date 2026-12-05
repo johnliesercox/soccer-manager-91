@@ -85,7 +85,7 @@
     const keys = [];
     const key = (t, pos, carrier, team, kind, extra) => { const k = { t, x: pos.x, y: pos.y, carrier: (carrier && !offSoFar.has(carrier))? carrier : null, team: team||null, kind: kind||'hold' }; if (extra) Object.assign(k, extra); keys.push(k); return k; };
     const centre = { x:0.5, y:0.5 };
-    const cornerKeys = [], goalKeys = [], fkKeys = [];
+    const cornerKeys = [], goalKeys = [], fkKeys = [], penKeys = [];
     const z = pt => (pt && pt.z)? pt.z : 0;
     const flight = (e, extraLaunch, extraArrive, arriveCarrier, arriveTeam, arriveKind) => {
       const d = e.duration||0;
@@ -99,10 +99,15 @@
     // of it; the timeline says who stands in the wall and where. From those: how high the ball rises (apex, in ball
     // heights, and how early it peaks) and how far it bends off the straight line (metres, to the left of its line when
     // positive). A kick that is not into the wall never passes through it: it goes round the end of it or over it.
+    // stage B3: seconds from the foul to the taker collecting the ball where it lies: some 4 s, more when he has further to come
+    // (from where his place in the side's shape puts him then, at a run)
+    const penCollectOf = e => { const d = e.pen || {}, q = anchorsAt(d.foulT)[e.playerId], f = e.foulAt; const far = (q && f)? Math.hypot((q.x - f.x)*B.PX, (q.y - f.y)*B.PY) : 20; return Math.max(4.0, Math.min(9.0, 1.2 + far/5.2)); };
     const WALL_HALF = 0.45, OVER_JUMP = 0.86, OVER_STAND = 0.74;       // a man's half width with the ball's; the height that clears a wall that jumps (2.6 m) and one that does not (2.2 m)
     const fkShape = e => {
       const d = e.fk; if (!d || !e.from || !e.to) return {};
       const L = Math.hypot((e.to.x - e.from.x)*B.PX, (e.to.y - e.from.y)*B.PY) || 1, ux = (e.to.x - e.from.x)*B.PX/L, uy = (e.to.y - e.from.y)*B.PY/L;
+      // stage B3, a penalty: no wall; low and flat, or chipped softly down the middle
+      if (d.pen){ const h = MD.hashString(e.id + ':p') % 100; return { fk: d, fkShot: true, jump: false, pen: true, apex: d.style==='dink'? 0.2 + 0.06*h/100 : d.style==='driven'? 0.02 + 0.03*h/100 : 0.04 + 0.04*h/100, peak: d.style==='dink'? 0.85 : 1 }; }
       const out = { fk: d, fkShot: true, jump: d.how!==3 };
       if (e.wall){ out.apex = 0.05; out.peak = 1; out.jump = d.how!==3 && (MD.hashString(e.id + ':j') % 3)!==0; return out; }
       // the wall as the kick meets it: how far along the kick it stands, and how far to each side of the line it reaches
@@ -155,6 +160,10 @@
         case EV.SHOT_BLOCKED: flight(e, Object.assign({ arc: 0.3, shot: true }, fkShape(e)), { block: !!e.blockerId, slide: !!e.slide, line: !!e.line, keeper: e.keeperId||null, wall: !!e.wall }, e.blockerId||null, e.blockerId? other(e.teamId) : e.teamId, e.blockerId? 'hold' : 'arrive'); break;
         case EV.GOAL: if (e.from && e.to){ goalKeys.push(flight(e, Object.assign({ arc: 0.35, shot: true }, fkShape(e)), { scorer: e.playerId||null, fk: e.fk||null }, null, e.teamId, 'goal')); } break;
         case EV.FREE_KICK: fkKeys.push(key(e.matchSecond, e.at, e.playerId, e.teamId, 'restart', { freekick: true, eventId: e.id })); break;   // stage B2: the ball is placed where the foul was
+        // stage B3: a penalty. The taker collects the ball where the foul was (some seconds on, once the protests are over) and
+        // takes it to the spot; the restart is on the spot
+        case EV.PENALTY: { const d = e.pen || {}; if (e.foulAt && d.foulT!==undefined) key(Math.round((d.foulT + penCollectOf(e))*10)/10, e.foulAt, e.playerId, e.teamId, 'hold', { penCollect: true, eventId: e.id });
+          penKeys.push(key(e.matchSecond, e.at, e.playerId, e.teamId, 'restart', { penalty: true, eventId: e.id })); break; }
         case EV.CORNER: cornerKeys.push(key(e.matchSecond, e.at, e.playerId||anyOf(e.teamId,'MID'), e.teamId, 'restart', { corner:true, eventId: e.id })); break;
         case EV.GOAL_KICK: key(e.matchSecond, e.at, e.playerId||gkOf[e.teamId]||null, e.teamId, 'restart', { eventId: e.id }); break;
         case EV.TACKLE: key(e.matchSecond, e.at, e.playerId, e.teamId, 'hold', { tackle:true, slide: !!e.slide, eventId: e.id }); break;
@@ -174,6 +183,22 @@
       return { runLen, runT, fast, placeFrom: Math.max(G + 2.4, L - runT - (fast? 7.2 : 6.6)) }; }
     for (const fk of fkKeys){ const e = evById[fk.eventId], d = e && e.fk, kick = keys.slice(fk.idx+1).find(k => k.kind==='launch' && k.fkShot);
       if (!d || !kick || kick.carrier!==fk.carrier) continue; const T = fkTiming(d, fk.t, kick.t); fk.given = fk.t; fk.t = Math.max(fk.t, Math.min(T.placeFrom - 0.2, kick.t - T.runT - 2)); }
+    // Stage B3: a penalty's timing, from the foul (F) to the kick (L): the run-up (metres, how long it takes him, how fast), when
+    // he is down placing the ball on the spot, and how long he and the goalkeeper wait for the whistle. All of it from the kick's
+    // own number and how it is struck, so penalties do not all look alike: a short walk-in and a side-foot, a long angled run
+    // and a drive, a straight run and a pause; the goalkeeper on his line, feet still, as the laws of 1991 had it.
+    function penTiming(d, F, L, collect){ const h = d.run || 0, st = d.style;
+      const runLen = st==='driven'? 4.2 + 3.6*h/100 : st==='dink'? 3.0 + 1.5*h/100 : (h % 4===0? 1.8 + 0.8*h/100 : 2.8 + 2.4*h/100);
+      const fast = st==='driven' && runLen > 5, runT = Math.round((fast? runLen/4.6 + 0.55 : runLen/2.6 + 0.5)*10)/10;
+      let pause = (d.tense? 3.6 : 1.8) + 1.2*((h >>> 3) % 3)/2;        // stood at the end of his run-up, waiting for the whistle
+      const back = 0.9 + runLen/1.7;                                     // walking back to it, from the ball
+      // a taker who had a long way to come for the ball: less of a wait, so that he has some three seconds to bring it to the spot
+      if (collect!==undefined){ const short = (collect + 3.2) - (L - runT - pause - back - 1.4); if (short > 0) pause = Math.max(0.6, pause - short); }
+      const placeTo = L - runT - pause - back, placeFrom = placeTo - 1.4;
+      return { runLen, runT, fast, pause, back, placeFrom, placeTo, runFrom: L - runT, whistleAt: L - runT - 0.9 }; }
+    for (const pk of penKeys){ const e = evById[pk.eventId], d = e && e.pen, kick = keys.slice(pk.idx+1).find(k => k.kind==='launch' && k.fkShot);
+      if (!d || !kick || kick.carrier!==pk.carrier) continue; const T = penTiming(d, d.foulT, kick.t, d.foulT + penCollectOf(e)); pk.given = pk.t; pk.t = Math.max(pk.t, Math.min(T.placeTo, kick.t - T.runT - 1)); }
+    if (penKeys.length){ keys.sort((a, b) => a.t - b.t || a.idx - b.idx); keys.forEach((k, i) => { k.idx = i; }); }   // (the restart now comes after the taker has collected the ball)
     // a man cannot carry the ball further than his legs allow between taking it and striking it: a kick straight after
     // a restart is taken from the spot, a quick pass from where he collected it
     for (let i=1;i<keys.length;i++){
@@ -280,6 +305,97 @@
         W(L - 0.3, endAt, { without: [taker, keeper] }, an2, 'kick'); }
       fkSignals.push({ from: runFrom - 0.9, to: runFrom + 0.4, signal: 'whistle' });
       fkSpans.push({ id: e.id, given: G, kickAt: L, arriveAt: arrive.t, goal: arrive.kind==='goal' });   // (the renderer's wider phone camera for a long free kick reads these: John, 5 December 2026, 15:03)
+    }
+    // ---- stage B3: a penalty ----
+    // From the foul to the kick and just after it, in five windows. The award: the referee runs in pointing to the spot,
+    // two or three defenders go to him with their arms out, an attacker or two raise theirs, and everyone else starts for the
+    // edge of the area. The gathering: everyone but the taker and the goalkeeper outside the area and the arc, ten yards from
+    // the spot (Law XIV); the side taking it with two men left back, the other side with one up; the goalkeeper on his line;
+    // the taker collects the ball and takes it to the spot. The placing, the wait (he walks back to the end of his run-up and
+    // stands; the goalkeeper on his line, feet still), the referee's whistle, the run-up and the kick, as the players come in
+    // from the edge of the area for anything that comes back off the goalkeeper or the woodwork.
+    for (const pk of penKeys){
+      const e = evById[pk.eventId], d = e && e.pen; const kick = keys.slice(pk.idx+1).find(k => k.kind==='launch' && k.fkShot);
+      if (!d || !kick || kick.carrier!==pk.carrier) continue;
+      const arrive = keys[kick.idx+1]; if (!arrive) continue;
+      const att = pk.team, def = other(att), F = d.foulT, L = kick.t, taker = pk.carrier;
+      const spot = { x: pk.x, y: pk.y }, gx = arrive.x > 0.5? 1 : 0, sgn = gx? 1 : -1;
+      const collect = F + penCollectOf(e), T = penTiming(d, F, L, collect); if (T.placeFrom - collect < 1.6) continue;
+      const m = (x, y) => ({ x: Math.max(0.01, Math.min(0.99, x)), y: Math.max(0.02, Math.min(0.98, y)) });
+      const at = (dx, dy) => m(gx - sgn*dx/B.PX, 0.5 + dy/B.PY);           // dx metres out from the goal line, dy across (to the y+ side)
+      const hh = MD.hashString(p.matchId + ':pk:' + e.id) >>> 0;
+      // the places outside the area and the arc: along the edge of the area each side of the D, round the arc, and further back
+      const edge = [8.4, 10.6, 12.8, 15.0, 17.2].flatMap(v => [v, -v]).map(v => at(17.6 + 0.5*Math.abs(jitter(p.matchId + 'pe' + e.id, v)), v + 0.4*jitter(p.matchId + 'py' + e.id, v)));
+      const arc = [0.42, 0.78].flatMap(a => [a, -a]).map(a => at(11 + 9.9*Math.cos(a), 9.9*Math.sin(a)));
+      const deep = [-6, 6, 0, -12, 12].map(v => at(24.5 + 1.5*Math.abs(jitter(p.matchId + 'pd' + e.id, v)), v));
+      const slots = edge.concat(arc).concat(deep);
+      const keeper = gkOf[def] && !offAt(gkOf[def], F)? gkOf[def] : null, ownKeeper = gkOf[att];
+      const men = players.filter(x => x.id!==taker && x.id!==keeper && x.id!==ownKeeper && !offAt(x.id, F));
+      // left back: the side taking it keeps two of its defenders near halfway, the other side leaves a forward up
+      const backA = men.filter(x => x.teamId===att && x.role==='DEF').slice(0, 2), backD = men.filter(x => x.teamId===def && x.role==='FWD').slice(0, 1);
+      const base = {}, band = {};
+      backA.forEach((pl, i) => { base[pl.id] = at(42 + 4*i, (i? 1 : -1)*(9 + 4*Math.abs(jitter(p.matchId + 'pb' + e.id, i)))); band[pl.id] = B.BAND.JOG; });
+      backD.forEach((pl) => { base[pl.id] = at(48, 6*jitter(p.matchId + 'pf' + e.id, 0)); band[pl.id] = B.BAND.JOG; });
+      // the rest take the nearest free place to where each stands now, attackers and defenders alike, nearest first
+      const here = anchorsAt(F); const free = slots.slice(); const rest = men.filter(x => !base[x.id]);
+      const want = rest.map(pl => { const q = here[pl.id] || spot; return { pl, q }; });
+      while (want.length && free.length){ let bi = 0, bj = 0, bd = Infinity;
+        for (let i = 0; i < want.length; i++) for (let j = 0; j < free.length; j++){ const dd = Math.hypot((want[i].q.x - free[j].x)*B.PX, (want[i].q.y - free[j].y)*B.PY); if (dd < bd){ bd = dd; bi = i; bj = j; } }
+        base[want[bi].pl.id] = free[bj]; band[want[bi].pl.id] = B.BAND.JOG; want.splice(bi, 1); free.splice(bj, 1); }
+      if (keeper){ base[keeper] = { x: gx - sgn*0.3/B.PX, y: 0.5 }; band[keeper] = B.BAND.JOG; }   // on his line (not clamped in from it as the others are)
+      // the referee: on the edge of the area beside the spot, on the side away from the run-up
+      const runSide = (hh >>> 5) % 4===0? 1 : -1;                           // mostly from the taker's left, as a right-footed man comes
+      const refStand = at(12.5, -runSide*sgn*9.5);
+      // the run-up: from the spot back along the line of the kick, angled to one side (straighter for a long, driven run)
+      const h = d.run || 0, ang = runSide*(d.style==='driven'? 0.12 + 0.25*h/100 : 0.35 + 0.3*h/100);
+      const kx = gx - spot.x, ky = 0, kl = Math.abs(kx*B.PX) || 1, ca = Math.cos(ang), sa = Math.sin(ang);
+      const bx = -(kx*B.PX*ca - ky*sa)/kl, by = -(kx*B.PX*sa + ky*ca)/kl;
+      const runStart = m(spot.x + bx*T.runLen/B.PX, spot.y + by*T.runLen/B.PY);
+      const stand = kick.sox!==undefined? MD.interactions.standOf(kick) : m(spot.x + bx*0.5/B.PX, spot.y + by*0.5/B.PY);
+      const foulAt = e.foulAt || spot;
+      const foulEv = p.events.find(x => x.type===EV.FOUL && x.setPiece==="pen" && Math.abs(x.matchSecond - F) < 0.05) || {};
+      const W = (from, to, more, anim, phase) => { const targets = Object.assign({}, base, more.targets || {}), bd = Object.assign({}, band, more.band || {}); for (const id of (more.without || [])) delete targets[id];
+        windows.push({ from, to, targets, band: bd, anim, kind: 'penalty', phase, tight: {}, ref: more.ref || null, fk: { eventId: e.id, taker, keeper, wall: [], ball: spot, gx, kickAt: L, arriveAt: arrive.t, whistleAt: T.whistleAt, pen: true } }); };
+      const seg = (w0, from, to, action, aimAt, extra) => ({ from: from - w0, to: to - w0, action, extra: extra || {}, aim: aimAt });
+      // 1. the award: the referee in to the spot pointing; protests and raised arms; the rest walk towards their places
+      { const w0 = F + 0.4, an = {}, targets = {}, bnd = {};
+        const nearRef = m(spot.x - sgn*1.6/B.PX, spot.y + runSide*1.0/B.PY);
+        const protest = players.filter(x => x.teamId===def && x.id!==keeper && !offAt(x.id, F) && x.id!==foulEv.playerId).map(pl => ({ pl, d: here[pl.id]? Math.hypot((here[pl.id].x - foulAt.x)*B.PX, (here[pl.id].y - foulAt.y)*B.PY) : 99 })).sort((a, b) => a.d - b.d).slice(0, 2 + hh % 2).map(o => o.pl.id);
+        if (foulEv.playerId && !(e.card >= 0) && !offAt(foulEv.playerId, F) && foulEv.playerId!==keeper) protest.unshift(foulEv.playerId);   // the man who gave it away, when no card is coming
+        protest.forEach((id, i) => { const a = 0.8 + 0.9*i; targets[id] = m(nearRef.x + Math.cos(a)*1.8*sgn/B.PX, nearRef.y + Math.sin(a)*1.8/B.PY); bnd[id] = B.BAND.RUN; an[id] = [seg(w0, w0 + 1.2 + 0.25*i, F + 5.2, 'dismay', null, { variant: 2 })]; });
+        const cheer = players.filter(x => x.teamId===att && x.id!==taker && x.id!==foulEv.victimId && !offAt(x.id, F) && x.role!=='GK').map(pl => ({ pl, d: here[pl.id]? Math.hypot((here[pl.id].x - foulAt.x)*B.PX, (here[pl.id].y - foulAt.y)*B.PY) : 99 })).sort((a, b) => a.d - b.d).slice(0, 1 + (hh >>> 2) % 2).map(o => o.pl.id);
+        cheer.forEach((id, i) => { an[id] = [seg(w0, w0 + 0.3 + 0.3*i, w0 + 2.2 + 0.3*i, 'celebrate', null, { variant: 0 })]; });
+        targets[taker] = foulAt; bnd[taker] = B.BAND.SPRINT;
+        const slow = {}; for (const id of Object.keys(base)) slow[id] = B.BAND.WALK;
+        W(w0, F + 5.6, { targets, band: Object.assign(slow, bnd), ref: { x: nearRef.x, y: nearRef.y, band: B.BAND.SPRINT } }, an, 'award'); }
+      // 2. the gathering: to the places; the taker has the ball (from F + PEN_COLLECT) and takes it to the spot
+      { const w0 = F + 5.6, an = {}; if (keeper) an[keeper] = [seg(w0, w0 + 3, T.placeFrom, 'ready', spot)];
+        if (collect > w0 + 0.3) W(w0, collect, { targets: { [taker]: foulAt }, band: { [taker]: B.BAND.SPRINT }, ref: { x: refStand.x, y: refStand.y, band: B.BAND.JOG } }, an, 'gather');
+        const w1 = Math.max(w0, collect), an1 = {}; if (keeper) an1[keeper] = [seg(w1, Math.max(w1, w0 + 3), T.placeFrom, 'ready', spot)];
+        W(w1, T.placeFrom, { targets: { [taker]: m(spot.x + bx*0.55/B.PX, spot.y + by*0.55/B.PY) }, band: { [taker]: B.BAND.RUN }, ref: { x: refStand.x, y: refStand.y, band: B.BAND.JOG } }, an1, 'gather'); }
+      // 3. down to place it on the spot
+      { const w0 = T.placeFrom, an = { [taker]: [seg(w0, w0 + 0.3, T.placeTo, 'place', spot)] }; if (keeper) an[keeper] = [seg(w0, w0, T.placeTo, 'ready', spot)];
+        W(w0, T.placeTo, { targets: { [taker]: m(spot.x + bx*0.55/B.PX, spot.y + by*0.55/B.PY) }, band: { [taker]: B.BAND.WALK }, ref: { x: refStand.x, y: refStand.y, band: B.BAND.WALK } }, an, 'place'); }
+      // 4. back to the end of his run-up, and the wait; the whistle
+      { const w0 = T.placeTo, an = { [taker]: [seg(w0, w0 + T.back, T.runFrom, 'ready', spot)] }; if (keeper) an[keeper] = [seg(w0, w0, T.runFrom, 'ready', spot)];
+        W(w0, T.runFrom, { targets: { [taker]: runStart }, band: { [taker]: B.BAND.WALK }, ref: { x: refStand.x, y: refStand.y, band: B.BAND.WALK } }, an, 'wait'); }
+      // 5. the run-up and the kick
+      { const w0 = T.runFrom, an = {}; if (keeper) an[keeper] = [seg(w0, w0, L - 1.0, 'ready', spot)];
+        W(w0, L - 0.3, { targets: { [taker]: stand }, band: { [taker]: T.fast? B.BAND.RUN : B.BAND.JOG }, ref: { x: refStand.x, y: refStand.y, band: B.BAND.WALK } }, an, 'run');
+        // as it is struck the men at the edge of the area come in: a few metres towards the spot, the nearest first
+        const inTo = {}, inBand = {}; for (const id of Object.keys(base)){ const q = base[id]; if (id===String(keeper)) continue; const dd = Math.hypot((q.x - spot.x)*B.PX, (q.y - spot.y)*B.PY); if (dd > 15) continue; const u = Math.min(0.42, 4.5/Math.max(1, dd)); inTo[id] = m(q.x + (spot.x - q.x)*u, q.y + (spot.y - q.y)*u); inBand[id] = B.BAND.RUN; }
+        W(L - 0.3, L, { without: [taker], ref: { x: refStand.x, y: refStand.y, band: B.BAND.WALK } }, {}, 'strike');   // the goalkeeper stays on his line until it is struck
+        W(L, arrive.t + 0.5, { targets: inTo, band: inBand, without: [taker, keeper], ref: null }, {}, 'kick'); }
+      // 6. after a kick that was not scored: the goalkeeper who saved it, up again, clenches his fists; two of his team-mates
+      // nearest the spot raise their arms. (A goal has its celebration; a taker who missed shows it, interactions.js.)
+      if (arrive.kind!=='goal'){ const an = {}, w0 = arrive.t + 0.5;
+        if (keeper && arrive.save && !arrive.catch) an[keeper] = [seg(w0, arrive.t + 2.1, arrive.t + 3.7, 'celebrate', null, { variant: 0 })];
+        players.filter(x => x.teamId===def && x.id!==keeper && base[x.id] && !offAt(x.id, L)).map(pl => ({ pl, dd: Math.hypot((base[pl.id].x - spot.x)*B.PX, (base[pl.id].y - spot.y)*B.PY) })).sort((a, b) => a.dd - b.dd).slice(0, 2)
+          .forEach((o, i) => { an[o.pl.id] = [seg(w0, w0 + 0.2*i, w0 + 1.8 + 0.2*i, 'celebrate', null, { variant: 0 })]; });
+        windows.push({ from: w0, to: arrive.t + 3.8, targets: {}, band: {}, anim: an, kind: 'penalty', phase: 'after', tight: {}, ref: null, fk: { eventId: e.id, taker, keeper, wall: [], ball: spot, gx, kickAt: L, arriveAt: arrive.t, whistleAt: T.whistleAt, pen: true } }); }
+      fkSignals.push({ from: F + 0.35, to: F + 3.2, signal: 'penalty' });
+      fkSignals.push({ from: T.whistleAt, to: T.whistleAt + 1.1, signal: 'whistle' });
+      fkSpans.push({ id: e.id, given: F, kickAt: L, arriveAt: arrive.t, goal: arrive.kind==='goal', pen: true });
     }
     // ---- goal celebrations: four styles, chosen per goal from the seed, bigger for a goal that matters ----
     const goalEvents = p.events.filter(e=>e.type===EV.GOAL);
@@ -519,11 +635,16 @@
       // 26 metres): the ball and the taker, the two ends of the wall, the goal and the goalkeeper, in that order when not
       // everything can be had. They may stand nearer the edge of the picture than a man in open play (`tight`), and while
       // the ball lies still it need not be kept to the middle. Once it is struck it is followed as any shot is.
-      const fwin = (() => { const w = windowAt(t); return (w && w.kind==='freekick')? w : null; })();
+      const fwin = (() => { const w = windowAt(t); return (w && (w.kind==='freekick' || w.kind==='penalty'))? w : null; })();   // (stage B3: a penalty is framed the same way, with no wall)
       // On a phone held upright not all of them fit for a kick from beyond some 22 metres, so the order changes with the moment:
       // while the ball is placed and the taker waits, the ball, the taker and the wall come first; from the referee's whistle to
       // the kick, the ball, the wall, the goalkeeper and the goal, with the taker running in from the edge of the picture.
-      if (fwin){ const f = fwin.fk; const still = !ball.inFlight && t <= f.kickAt + 0.02, whistled = t >= f.whistleAt;
+      // Stage B3, a penalty: while the referee gives it and the players protest, the place of the foul and the referee, with the
+      // goal if it can be had; from then on as a free kick (the ball, the taker, the goalkeeper and the goal), with no wall.
+      if (fwin && fwin.kind==='penalty' && fwin.phase==='award'){ const r = traj.sample(t).ref; pts[0].weight = 'must'; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee', weight: 'must', tight: true });
+        const kq = fwin.fk.keeper? posAt(fwin.fk.keeper, t) : null; if (kq) pts.push({ x: kq.x, y: kq.y, z: 1.8, what: 'keeper', weight: 'nice', tight: true });
+        for (const g of goalPosts(fwin.fk.gx)) pts.push(Object.assign({ what: 'post', weight: 'nice', tight: true }, g)); }
+      else if (fwin){ const f = fwin.fk; const still = !ball.inFlight && t <= f.kickAt + 0.02, whistled = t >= f.whistleAt;
         const tight = (id, what, weight) => { const q = id? posAt(id, t) : null; if (q) pts.push({ x: q.x, y: q.y, z: 1.8, what, weight: weight || 'must', tight: true }); };
         if (still){ pts[0].weight = 'must'; pts[0].tight = true; if (!whistled) tight(f.taker, 'taker'); }
         if (still){ tight(f.wall[0], 'wall'); tight(f.wall[f.wall.length-1], 'wall'); } tight(f.keeper, 'keeper');   // once it is struck: the ball, the goal and the goalkeeper

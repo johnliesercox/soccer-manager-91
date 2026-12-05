@@ -9,7 +9,7 @@
 //   - the taker is the record's, the kick's result is the record's, and a goal is the official goal on its own second;
 //   - the card the record ties to the foul is shown between the foul and the kick, to the man who gave it away;
 //   - nothing is played while the ball lies dead before the kick;
-//   - no foul is drawn inside the offending side's own penalty area (that would be a penalty: the record has none there);
+//   - no foul is drawn inside the offending side's own penalty area but a penalty's (stage B3: the record has every penalty);
 //   - no player is shown taking more shots than the record gives him, on target or off, and so no side is either;
 //   - every official goal and card is still shown, in its own minute.
 // checkMatch(p) returns { errors: [...], kicks: [...] } and is what test-freekicks.js runs.
@@ -73,7 +73,7 @@ function checkMatch(p){
     kicks.push({ matchId: p.matchId, minute: e.minute, outcome: e.outcome, how: e.how, aim: e.aim, dive: e.dive, x: e.x, y: e.y, distance: fk.distance, wall: g.wall? g.wall.length : 0, wait: Math.round((k.matchSecond - f.matchSecond)*10)/10, flight: k.duration, shown: g.shown!==false, card: e.card >= 0, second: k.matchSecond, foulSecond: f.matchSecond, to: k.to });
   }
   // no foul at all inside the offending side's own penalty area
-  for (const f of ev.filter(e => e.type===EV.FOUL)) if (f.at && inOwnArea(p, f.teamId, f.at, f.matchSecond)) err(`a foul by ${f.playerId} at ${Math.floor(f.matchSecond/60)}' is inside his own penalty area, and no penalty is given`);
+  for (const f of ev.filter(e => e.type===EV.FOUL)) if (f.at && f.setPiece!=='pen' && inOwnArea(p, f.teamId, f.at, f.matchSecond)) err(`a foul by ${f.playerId} at ${Math.floor(f.matchSecond/60)}' is inside his own penalty area, and no penalty is given`);
   // the shots: nobody takes more than the record gives him
   const SH = p.official.shots;
   if (SH){ const drawn = {}, goals = {}; for (const s of p.official.scorers) if (s.playerId && !s.ownGoal) goals[s.playerId] = (goals[s.playerId]||0) + 1;

@@ -125,7 +125,7 @@
     else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, null, a); pose = q.pose; frame = q.frame; } }   // the referee keeps to the run: no sprint start
     if (r.signal==='yellow' || r.signal==='red') pose = 'card';
     else if (r.signal==='whistle') pose = 'whistle';
-    else if (r.signal==='goal') pose = 'point';
+    else if (r.signal==='goal' || r.signal==='penalty') pose = 'point';   // (stage B3: pointing to the spot)
     return { pose, frame };
   }
 

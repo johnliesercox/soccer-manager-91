@@ -63,7 +63,9 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
       ok(g.provenance==='official' && g.from && g.to && g.duration > 0, 'goal has a from/to/duration '+p.matchId);
       // the scorer makes the final touch: the ball event just before the goal hands him the ball (or he already had it)
       // (stage B2: a goal direct from a free kick follows the free kick being given to its taker, who scores it)
-      const prior = p.events.filter(e=>e.matchSecond < g.matchSecond && (e.type===EV.PASS || e.type===EV.CROSS || e.type===EV.DEFLECTION || e.type===EV.TACKLE || e.type===EV.KICK_OFF || e.type===EV.CORNER || e.type===EV.FREE_KICK)).pop();
+      const prior = p.events.filter(e=>e.matchSecond < g.matchSecond && (e.type===EV.PASS || e.type===EV.CROSS || e.type===EV.DEFLECTION || e.type===EV.TACKLE || e.type===EV.KICK_OFF || e.type===EV.CORNER || e.type===EV.FREE_KICK || e.type===EV.PENALTY)).pop();
+      // (stage B3: a goal from the penalty spot follows the penalty being given to its taker, who scores it)
+      if (prior && g.playerId && prior.type===EV.PENALTY) ok(g.setPiece==='pen' && prior.playerId===g.playerId && g.technique==='penalty', 'a goal from a penalty is scored by the man it was given to '+p.matchId);
       if (prior && g.playerId && prior.type===EV.FREE_KICK) ok(g.setPiece==='fk' && prior.playerId===g.playerId && g.technique==='freekick', 'a goal from a free kick is scored by the man it was given to '+p.matchId);
       if (prior && g.playerId && (prior.type===EV.PASS || prior.type===EV.CROSS)) ok(prior.toPlayerId===g.playerId || prior.playerId===g.playerId, 'last pass before a goal reaches the scorer '+p.matchId+' '+prior.type+' '+prior.toPlayerId+' vs '+g.playerId);
       if (g.technique==='header') ok(prior && prior.type===EV.CROSS && Math.abs((prior.to.z||0) - (g.from.z||0)) < 0.01 && (g.from.z||0)*3 >= 1.7, 'a headed goal comes from a cross met at the height it is headed from '+p.matchId);
@@ -77,7 +79,7 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
   ok(avg(4)!==null && avg(4) > avg(0) + 3, 'a four-goal match has clearly more shots than a 0-0 ('+avg(4)+' vs '+avg(0)+')');
   ok(Object.values(byGoals).every(list=>list.every(n=>n <= 26)), 'never an absurd number of shots');
   ok(chanceTagged===shotsAll, 'every shot belongs to a tagged chance ('+chanceTagged+'/'+shotsAll+')');
-  const openPlay = shotsAll - (techniques.freekick||0);   // stage B2: direct free kicks are the record's set pieces, not open play
+  const openPlay = shotsAll - (techniques.freekick||0) - (techniques.penalty||0);   // stage B2: direct free kicks are the record's set pieces, not open play (B3: nor are penalties)
   ok(['header','volley','first-time','kick'].every(t=>techniques[t] > openPlay*0.025), 'all four techniques occur often enough in open play');
   ok(['post','bar','catch','parry','wide','over','line','slide','stand'].every(o=>outcomes[o] > 0), 'every outcome occurs');
   ok(['header','volley','first-time','kick'].every(t=>goalKinds[t] > 0), 'goals are finished in every technique');
@@ -178,10 +180,10 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
   for (const p of pres){
     const evs = p.events.filter(ballEv); let prev = null;
     for (const e of evs){
-      const restart = e.type===EV.KICK_OFF || e.type===EV.SECOND_HALF || e.type===EV.ET_START || e.type===EV.GOAL_KICK || e.type===EV.CORNER;
+      const restart = e.type===EV.KICK_OFF || e.type===EV.SECOND_HALF || e.type===EV.ET_START || e.type===EV.GOAL_KICK || e.type===EV.CORNER || e.type===EV.PENALTY;   // (stage B3: the taker carries the ball from the foul to the spot, scene.js)
       const start = e.from || e.at; const startT = e.from? e.matchSecond - (e.duration||0) : e.matchSecond;
       // the ball never teleports: between two events it can only be carried, at a footballer's pace
-      if (prev && !restart && start){ const dt = Math.max(0, startT - prev.t); const d = dm(start, prev.pt); if (d > 6.5*dt + 2.5) note((prev.type===EV.GOAL_KICK && dt < 0.01 && d < 7 && (e.type===EV.TACKLE || e.type===EV.CLEARANCE || e.type===EV.INTERCEPTION))? 'goalkick-rushed' : 'teleport', `${p.matchId} ${prev.type} -> ${e.type} ${d.toFixed(1)}m in ${dt.toFixed(1)}s`); }
+      if (prev && !restart && start && !(prev.type===EV.PENALTY && e.type===EV.CARD)){ const dt   /* (stage B3: the card for a penalty's foul is where the foul was; the penalty's own place is the spot) */ = Math.max(0, startT - prev.t); const d = dm(start, prev.pt); if (d > 6.5*dt + 2.5) note((prev.type===EV.GOAL_KICK && dt < 0.01 && d < 7 && (e.type===EV.TACKLE || e.type===EV.CLEARANCE || e.type===EV.INTERCEPTION))? 'goalkick-rushed' : 'teleport', `${p.matchId} ${prev.type} -> ${e.type} ${d.toFixed(1)}m in ${dt.toFixed(1)}s`); }
       if (e.type===EV.CORNER){
         // a corner only after the defending side touched the ball last: a parry, a block, a clearance, a keeper's hand
         const i = p.events.indexOf(e); let j = i-1; while (j>=0 && !(p.events[j].from || p.events[j].at)) j--;

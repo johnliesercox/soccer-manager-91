@@ -59,6 +59,14 @@
       if (inRunUp > 0.6) beep(2250, t + Math.max(0.6, inRunUp - 0.5), 0.25, 0.08);                  // and his whistle for the kick to be taken
       if (crowdGain){ const g = crowdGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0.045, t + 0.6, 0.7);
         const from = t + Math.max(1.0, toKick - 1.8); g.setTargetAtTime(0.17, from, 0.7); } },
+    // Stage B3, a penalty given: the referee's long blast, the crowd's roar at the decision dying away while the players
+    // gather, near silence while the ball is placed and the taker waits, the whistle, and the noise rising through the
+    // run-up (the kick's own sound, a goal, a save or the woodwork, takes over). A penalty that matters is waited for in a
+    // deeper hush. inRunUp and toKick: real seconds from now to the run-up and to the kick.
+    penalty(inRunUp, toKick, tense){ load(); if (!enabled) return; const c = ac(); if (!c) return; const t = c.currentTime; beep(2200, t, 0.7, 0.12);
+      if (inRunUp > 0.8) beep(2250, t + Math.max(0.8, inRunUp - 0.6), 0.3, 0.09);
+      if (crowdGain){ const g = crowdGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0.38, t + 0.1, 0.12); g.setTargetAtTime(tense? 0.03 : 0.05, t + 2.2, 1.2);
+        g.setTargetAtTime(tense? 0.2 : 0.16, t + Math.max(2.5, toKick - 1.6), 0.6); } },
     // the woodwork: a short dull knock, then the crowd's gasp
     woodwork(){ load(); if (!enabled) return; const c = ac(); if (!c) return; const t = c.currentTime;
       const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(70, t+0.12);
