@@ -93,19 +93,30 @@
   function nextMatch(){ const S = C.S; if (!S.md.queue.length) nextManager(); else C.go('matchpick'); }
 
   // ---------- viewer ----------
-  function openViewer(m, stateOf){
+  function openViewer(m, stateOf, review){
     const S = C.S, st = stateOf || S.state;   // stateOf: the copy of the game a preview friendly was played in (previewMatch below)
     let pres;
     try { pres = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); }
     catch(err){ console.error('matchday capture failed', err); return null; }
     // the football is planned once, up front (a few hundred milliseconds); the screen opens first so
     // the tap feels immediate, then the plan is built and playback starts
-    const v = { pres, scene: null, renderer: null, playback: null, lastDraw: 0, reduced: reducedMotion(), done: false, stat: {}, building: true };
+    const v = { pres, scene: null, renderer: null, playback: null, lastDraw: 0, reduced: reducedMotion(), done: false, stat: {}, building: true, review: reviewWindow(pres, review) };
     S.md.viewer = v;
     C.go('matchview');
     const commEl = C.$('#md-comm'); if (commEl) commEl.textContent = 'Preparing the match...';
-    root.setTimeout(() => { if (S.md.viewer!==v) return; try { startViewer(v, m); } catch(err){ console.error('matchday build failed', err); C.toast('Could not build the match view. Showing the result.'); act('md-fulltime', {}); } }, 30);
+    root.setTimeout(() => { if (!S.md || S.md.viewer!==v) return; try { startViewer(v, m); } catch(err){ console.error('matchday build failed', err); C.toast('Could not build the match view. Showing the result.'); act('md-fulltime', {}); } }, 30);
     return v;
+  }
+  // The developer's free-kick review (stage B2; development builds only: ui.html decides who may ask). One direct free
+  // kick of a friendly is watched on its own: from a few seconds before the foul to a few after what came of the kick.
+  // review: { minute, takerId } names the kick in the match's record.
+  function reviewWindow(pres, review){
+    if (!review) return null;
+    const g = pres.events.find(e => e.type===EV.FREE_KICK && e.playerId===String(review.takerId) && Math.abs(Math.ceil((e.kickAt||e.matchSecond)/60) - review.minute) <= 1);
+    if (!g) return null;
+    const mine = pres.events.filter(e => e.chanceId && e.chanceId===g.chanceId);
+    const a = Math.min(...mine.map(e => e.matchSecond - (e.duration||0))) - 5, kick = mine.find(e => e.setPiece==='fk' && e.duration);
+    return { a: Math.max(0, a), b: Math.max(...mine.map(e => e.matchSecond), kick? kick.matchSecond : 0) + (kick && kick.type===EV.GOAL? 9 : 4.5), kick: kick? kick.matchSecond : null };
   }
   function startViewer(v, m){
     const S = C.S; const pres = v.pres;
@@ -143,7 +154,10 @@
     const goalTimes = pres.events.filter(e => e.type===EV.GOAL).map(e => e.matchSecond);
     const look = MD.lookAhead(scene, goalTimes, () => v.playback.timeMap().segs);
     v.playback = MD.createPlayback(pres, {
+      include: v.review? [{ a: v.review.a, b: v.review.b }] : null,
       onFrame: (sec, state) => {
+        // the review stops where its free kick ends: watch it again, or go back to the list
+        if (v.review && !v.done && sec >= v.review.b){ v.done = true; v.playback.pause(); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-review-again">Watch it again</button><button class="b" data-a="md-fulltime">Back to the list</button>`; }
         const now = (root.performance && root.performance.now)? root.performance.now() : Date.now();
         if (v.reduced && now - v.lastDraw < 200 && !state.ended) return;
         v.lastDraw = now;
@@ -174,6 +188,9 @@
           const html = e.type===EV.CARD? `<span class="sw ${e.card==='red'? 'red' : 'yel'}"></span>${e.card==='red'? 'RED CARD' : 'BOOKED'}  ${C.esc(e.playerName||'')}` : `GOAL!  ${C.esc(e.playerName||team.short)}  ${s.score.home} - ${s.score.away}`;
           badge(html, e.type===EV.CARD? 4200 : 3600);
         }
+        // stage B2: a direct free kick is given (the whistle for the foul, the hush, the noise building to the kick)
+        if (e.type===EV.FOUL && e.setPiece==='fk' && !v.skipping){ const g = pres.events.find(x => x.type===EV.FREE_KICK && x.matchSecond > e.matchSecond && x.matchSecond < e.matchSecond + 5);
+          if (g && g.kickAt){ const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); const w = v.scene.windows.find(x => x.kind==='freekick' && x.phase==='run' && x.fk.eventId===g.id); MD.audio.freeKick(((w? w.from : g.kickAt - 1) - e.matchSecond)/rate, (g.kickAt - e.matchSecond)/rate); } }
         if (e.type===EV.GOAL) MD.audio.goal();
         else if (e.type===EV.KICK_OFF || e.type===EV.SECOND_HALF || e.type===EV.ET_START) MD.audio.whistle('start');
         else if (e.type===EV.HALF_TIME || e.type===EV.ET_HALF || e.type===EV.ET_END) MD.audio.whistle('half');
@@ -203,6 +220,7 @@
       MD.audio.start();
       // review aid: ?t=1640 opens the first match watched at that match second (once), so an incident can be found again
       try { const q = new URLSearchParams(root.location.search||''); const tq = q.get('t'); if (tq!==null && isFinite(+tq) && !MD.ui._seeked){ MD.ui._seeked = true; v.playback.seek(Math.max(0, +tq)); } } catch(e){}
+      if (v.review) v.playback.seek(v.review.a);
       // the pictures of the first strides are made before the clock starts, not on the frames that first show them
       try { if (v.renderer && v.renderer.warm){ const p0 = v.playback.state(); v.renderer.warm(tt => scene.getSceneAt(tt), p0.sceneSecond===undefined? (p0.matchSecond||0) : p0.sceneSecond, 3, (p0.segA!==undefined && !p0.segFF)? { a: p0.segA, b: p0.segB } : null); } } catch(e){}
       v.playback.play();
@@ -370,7 +388,8 @@
       case 'md-instant': { S.md.current = S.md.queue.shift().m; if (C.Track) C.Track.send('match_instant', {}); C.go('matchresult'); break; }
       case 'md-measure': { MD.ui.measuring = true; C.toast('Measuring is on. Watch any match for a minute.'); break; }
       case 'md-measure-close': { const el = C.$('#md-meter'); if (el && el.parentNode) el.parentNode.removeChild(el); if (v && v.playback && !v.done) v.playback.play(); break; }
-      case 'md-fulltime': { if (S.md.preview){ closeViewer(); const pm = S.md.queue.shift().m; S.md = null; S.spLast = pm; C.go('stylepreview'); break; }   // a preview friendly: back to its screen, nothing kept
+      case 'md-review-again': if (v && v.review && v.playback){ v.done = false; const el = C.$('#act'); if (el) el.innerHTML = `<button class="b quiet" data-a="md-fulltime">Back to the list</button>`; v.playback.seek(v.review.a); MD.audio.start(); v.playback.play(); } break;
+      case 'md-fulltime': { if (S.md.preview){ closeViewer(); const pm = S.md.queue.shift().m, back = S.md.back || 'stylepreview'; S.md = null; if (back==='stylepreview') S.spLast = pm; C.go(back); break; }   // a preview friendly: back to its screen, nothing kept
         closeViewer(); S.md.current = S.md.queue.shift().m; C.go('matchresult'); break; }
       case 'md-continue': nextMatch(); break;
       case 'md-play': if (v && v.playback && !v.done) v.playback.toggle(); break;
@@ -403,6 +422,6 @@
 
   // A friendly for the style preview of development builds: one match, played in a copy of the game (stateOf), watched and then
   // forgotten. It is not part of any week: no result, table, injury, card or fitness reaches the game being played.
-  function previewMatch(stateOf, m){ const S = C.S; if (S.md && S.md.viewer) closeViewer(); S.md = { round: [], ri: 0, queue: [{ m }], passing: false, viewer: null, current: null, preview: true }; return openViewer(m, stateOf); }
+  function previewMatch(stateOf, m, review){ const S = C.S; if (S.md && S.md.viewer) closeViewer(); S.md = { round: [], ri: 0, queue: [{ m }], passing: false, viewer: null, current: null, preview: true, back: review? review.back : null }; const v = openViewer(m, stateOf, review); if (v && review && !v.review){ closeViewer(); S.md = null; return null; } return v; }
   MD.ui = { install, startWeek, afterPass, act, closeViewer, mountRenderer, getView, compLabel, matchesFor, previewMatch };
 })(typeof window!=='undefined'? window : globalThis);

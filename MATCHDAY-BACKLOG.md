@@ -82,8 +82,8 @@ These are about how the players move, in the Blender player library (style D). T
 
 ## 3d. From Stage B, checkpoint B1 (4 December 2026): for John's decision with B2
 
-1. **The goalkeeper's low parry.** John asked for the five parries outside the limit to be explained (`MATCHDAY-STAGE-B.md`, "The goalkeeper's parries"). They are genuine: there is one parry picture, with the reaching hand 1.47 m up, so every shot arriving below 0.75 m passes under the hand (11 of 200 parries in 80 matches; shots between 0.75 and 1.1 m pass the limit but are half a metre from the hand). Recommended: one new goalkeeper action, a low parry with the hand about 0.45 m up, used when the ball arrives below about 0.95 m; new Blender D2 pictures made the usual way, a small rule in the viewer, no change to any existing picture or to the model lock. Recommended time: the start of B2, before any new goalkeeper action is made. Not started; needs John's approval.
-2. **How many free kicks the viewer shows.** The record holds every direct free kick at goal, 1.36 a match, because they are the match's shots. The viewer need not show every one that goes into the wall. For B2.
+1. **The goalkeeper's low parry.** Done in B2 (5 December 2026). The B1 finding was wrong: the game has drawn a low shot with the low parry picture since 1.6.0, and it was the audit (`tools/ball-audit.js`) that measured every parry against the high picture, from a hand copy of the game's rule. The audit now asks the game. John asked for the waist-height parry and the way down to a low save as well; both are made and in use for the Blender players (`MATCHDAY-STAGE-B.md`, B2). Kept here so the history reads straight.
+2. **How many free kicks the viewer shows.** Decided by John on 5 December and done in B2: goals, saves, the post and the bar are always shown; wide, over and the wall are not picked as highlights, and can be seen in the developer review.
 3. **Rebounds.** A penalty or free kick that is saved or hits the woodwork ends there in the record. A goal from a rebound would have to be one of the official goals and the record does not say that any is. Left out on purpose; raise it only if John wants it.
 4. **A penalty rarely has a card** (10%), because cards are the simulation's own and are never invented or moved.
 5. **The figures are provisional** until John has reviewed the measured distributions: his starting points (8%, 3%, 20%) or the alternative nearer the early 1990s (6%, 3%, 25%).
@@ -91,3 +91,12 @@ These are about how the players move, in the Blender player library (style D). T
 ## 4. How a maintenance milestone would start
 
 Any cure for an item in section 1 changes matches played with the default plan, so it changes the baseline the tactics milestone was held to. Before work starts, agree which items, and expect to record new baselines for: the identity test against the 1.7.1 pictures (`test-style.js`, part 1), the 198 reference frames (`tools/reference/frames-1.7.1.json`), and the fingerprint of the approved 1.8.0 pictures (`tools/reference/scene-1.8.0.json`, checked by `test-shape.js`). That last file was recorded from the 1.8.0 release candidate on 26 November 2026: 36 matches, every event and every player's position once a second. It is how later work shows it has left the approved football alone, or shows exactly what it moved.
+
+## 3e. From Stage B, checkpoint B2 (5 December 2026)
+
+1. **A first-time shot struck before the pass to the shooter has arrived.** Found by the corrected contact audit at B1 (`s1-w1-21-22-league`, 52.1 s: the ball reaches the ground at the moment the shot's key says it is 1.15 m up). Rare; not seen in the B2 audit's 80 matches, but its cause is not cured.
+2. **Clearances drawn with the wind-up picture as the ball leaves.** About 30 in 67,000 kicks: a clearance's cue puts the ball's departure at phase 0.5, before the contact frame at 0.55. Cosmetic, a tenth of a second.
+3. **A card the record ties to a penalty** is still drawn as an ordinary foul outside the area. B3 draws penalties and puts it right.
+4. **A shot blocked by a man still running** is drawn with him in his stride (one in 207 blocks in the B2 audit, the hand 1.35 m from the ball). The standing block picture is only used when he has stopped.
+5. **The free kick's camera on a phone held upright** and **the shooting style's measure** are for John's decision (`MATCHDAY-STAGE-B.md`, B2, "For John").
+

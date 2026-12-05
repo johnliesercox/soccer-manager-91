@@ -57,8 +57,16 @@
         if (k.shot && nk){
           const gk = nk.keeper || (nk.save? nk.carrier : null) || ctx.gkOf[ctx.other(k.team)];
           // the keeper facing a shot sets himself as it is struck, then saves, is beaten or dives in vain
-          if (gk && (nk.save || nk.kind==='goal' || nk.post || nk.line)) add(gk, k.t-1.0, nk.t-0.45, 'set', { aimX: k.x, aimY: k.y });
-          if (gk && (nk.kind==='goal' || nk.post || nk.line)){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: nk.y, beaten: true }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }
+          if (gk && (nk.save || nk.kind==='goal' || nk.post || nk.line || nk.wall)) add(gk, k.t-1.0, nk.wall? nk.t+0.4 : nk.t-0.45, 'set', { aimX: k.x, aimY: k.y });
+          // stage B2, a direct free kick: which way the goalkeeper went is the record's (as the taker sees it: 0 left, 1 he
+          // stayed where he was, 2 right). Beaten, or watching it go wide or onto the woodwork, he goes that way or stands.
+          if (gk && nk.fk && (nk.kind==='goal' || nk.post || nk.out)){
+            const sg = nk.x > 0.5? 1 : -1, side = nk.fk.dive===1? 0 : (nk.fk.dive===2? 1 : -1)*sg;
+            if (!nk.save && !(nk.kind==='goal' || nk.post)) add(gk, k.t-1.0, nk.t-0.45, 'set', { aimX: k.x, aimY: k.y });
+            if (side){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: 0.5 + side*2.9/DIM.W, beaten: true }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }
+            else add(gk, nk.t-0.45, nk.t+0.9, 'set', { aimX: k.x, aimY: k.y });
+          }
+          else if (gk && (nk.kind==='goal' || nk.post || nk.line)){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: nk.y, beaten: true }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }
           // a miss, the woodwork or a last-gasp clearance: the shooter shows it, one of three ways
           if (nk.out || nk.post || nk.line){ const h = MD.hashString((k.eventId||'')+':'+k.carrier); const variant = nk.post? (h%2? 2 : 0) : (h%3); add(k.carrier, nk.t+0.6, nk.t+3.2, 'dismay', { kind: nk.post? 'woodwork' : nk.line? 'line' : (nk.miss||'wide'), variant }); }
         }
@@ -78,14 +86,14 @@
         if (k.catch) add(k.carrier, k.t-0.5, k.t+0.8, 'catch', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, z: k.z1||0 });
         else { add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: !!k.parried }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
       }
-      if (k.block && k.carrier){ add(k.carrier, k.t-0.4, k.t+0.6, 'block', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, slide: !!k.slide, line: !!k.line }); }
+      if (k.block && k.carrier && !k.wall){ add(k.carrier, k.t-0.4, k.t+0.6, 'block', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, slide: !!k.slide, line: !!k.line }); }
       if (k.tackle && k.carrier){ const aim = k.tackleFrom? k : (pk||k); add(k.carrier, k.t-0.5, k.t+0.55, 'tackle', { aimX: aim.x, aimY: aim.y, contact: k.t, slide: k.slide!==false }); }
       if (k.kind==='restart' && k.carrier){ const n2 = keys.slice(i+1).find(x=>x.kind==='launch'); if (n2 && n2.carrier===k.carrier && n2.t - k.t < 12) add(k.carrier, n2.t-0.5, n2.t+0.35, 'pass', { aimX: keys[n2.idx+1]? keys[n2.idx+1].x : n2.x, aimY: keys[n2.idx+1]? keys[n2.idx+1].y : n2.y, contact: n2.t }); }
     }
     for (const e of ctx.events){ if (e.type===MD.EVENT.CARD && e.playerId) add(e.playerId, e.matchSecond-0.5, e.matchSecond+2.5, 'booked'); }
     // a foul: a clumsy slide from the offender at the man on the ball, who goes down on his knees for a moment
     for (const f of (ctx.fouls||[])){
-      add(f.playerId, f.t-0.45, f.t+0.6, 'tackle', { aimX: f.x, aimY: f.y, contact: f.t, slide: true });
+      if (!f.handball) add(f.playerId, f.t-0.45, f.t+0.6, 'tackle', { aimX: f.x, aimY: f.y, contact: f.t, slide: true });
       if (f.victimId!==null && f.victimId!==undefined) add(f.victimId, f.t+0.05, f.t+2.4, 'dismay', { variant: 1 });
     }
     // set-piece and celebration windows: a plain action name spans the window; a list gives timed segments with extras
@@ -118,8 +126,13 @@
       const u = (t-k0.t)/(k1.t-k0.t); const dist = Math.hypot(k1.x-k0.x, k1.y-k0.y);
       // a flight rises in an arc over the straight line from its launch height to the height it is met at
       const arc = k0.arc!==undefined? k0.arc : (k1.kind==='goal'? 0.35 : k0.parry? 0.25 : 1);
-      const z = Math.min(1, Math.sin(Math.PI*u) * Math.min(1, dist*1.6) * arc + lerp(k0.z0||0, k1.z1||0, u));
-      return { x: lerp(k0.x,k1.x,u), y: lerp(k0.y,k1.y,u), z, carrier:null, team:k0.team, state:'travelling', inFlight:true, from:k0, to:k1, progress:u };
+      let z = Math.min(1, Math.sin(Math.PI*u) * Math.min(1, dist*1.6) * arc + lerp(k0.z0||0, k1.z1||0, u));
+      let x = lerp(k0.x,k1.x,u), y = lerp(k0.y,k1.y,u);
+      // stage B2, a direct free kick: its own height (apex, peaking early for one that goes up and over the wall and down)
+      // and its bend off the straight line (metres, greatest half way: a steady pull to one side, as a ball struck with spin has)
+      if (k0.apex!==undefined) z = Math.max(0, Math.min(1.1, k0.apex*Math.sin(Math.PI*Math.pow(u, k0.peak||1)) + lerp(k0.z0||0, k1.z1||0, u)));
+      if (k0.bend){ const dx = (k1.x - k0.x)*DIM.L, dy = (k1.y - k0.y)*DIM.W, len = Math.sqrt(dx*dx + dy*dy) || 1, off = k0.bend*4*u*(1 - u); x += -dy/len*off/DIM.L; y += dx/len*off/DIM.W; }
+      return { x, y, z, carrier:null, team:k0.team, state:'travelling', inFlight:true, from:k0, to:k1, progress:u };
     }
     // a ball that has gone out of play is dead where it crossed the line: it runs on for a moment with what is left of
     // its pace (behind the goal, towards the boards) and lies there until the restart places it on its spot. It never
@@ -145,11 +158,12 @@
     const ct = k0.controlT||k0.t;
     if (t < ct) return { x:k0.x, y:k0.y, z: k0.z1||0, carrier:null, team:k0.team, state:'loose', inFlight:false, from:k0, to:k1, progress:0 };
     if (held){
+      // (a catch with nothing after it, as the whistle goes: taken where the ball arrived and brought down to the chest, as below)
       // in the net after a goal, a little behind the line
       const behind = k0.kind==='goal';
       const x = behind? k0.x + (k0.x>0.5? 0.012 : -0.012) : k0.x;
       // a restart nobody takes (the whistle goes first) stays placed on its spot
-      return { x, y:k0.y, z: (k0.catch && k0.carrier && k0.save)? 1.15/3 : 0, carrier:k0.carrier, team:k0.team, state: k0.carrier? 'controlled' : (dead? 'dead' : 'loose'), placed: k0.kind==='restart', inFlight:false, from:k0, to:null, progress:1 };
+      return { x, y:k0.y, z: (k0.catch && k0.carrier && k0.save)? lerp(k0.z1||1.15/3, 1.15/3, Math.min(1, (t - ct)/0.3)) : 0, carrier:k0.carrier, team:k0.team, state: k0.carrier? 'controlled' : (dead? 'dead' : 'loose'), placed: k0.kind==='restart', inFlight:false, from:k0, to:null, progress:1 };
     }
     // a restart is placed: the ball lies on its spot (the corner arc, the centre spot, the six-yard line) until it is kicked
     if (k0.kind==='restart' && k1 && k1.kind==='launch' && k1.carrier===k0.carrier) return { x:k0.x, y:k0.y, z:0, carrier:k0.carrier, team:k0.team, state:'controlled', placed:true, inFlight:false, from:k0, to:k1, progress:0 };
@@ -182,6 +196,9 @@
     }
     if (flash){ kind = 'goal'; }
     else if (win){ kind = 'setPiece'; }
+    // stage B2, a direct free kick: the picture is composed between the ball and the goal from the moment it is given, and
+    // stays there until the kick is struck (the flight is followed as any shot is)
+    if (win && win.kind==='freekick' && !ball.inFlight){ x = (ball.x + win.fk.gx)/2; y = (ball.y + 0.5)/2; if (win.fk.taker) participants.push(win.fk.taker); return { x, y, kind, participants }; }
     if (ball.inFlight && ball.to){
       // anticipate the arrival a little
       const k1 = ball.to; x = ball.x + (k1.x-ball.x)*0.35; y = ball.y + (k1.y-ball.y)*0.35;

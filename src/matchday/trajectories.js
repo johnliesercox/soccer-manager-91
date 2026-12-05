@@ -164,6 +164,7 @@
           if (!onAt(j, t)) continue;
           const dxm = (px[j]-xi)*PX, dym = (py[j]-yi)*PY; const d = Math.sqrt((dxm)*(dxm) + (dym)*(dym));
           if (d >= SEPARATION || d < 1e-6) continue;
+          if (out[i].tight && out[j].tight) continue;                                   // two men of one wall: shoulder to shoulder is where they belong (stage B2)
           const push = Math.min(SEP_MAX, (SEPARATION - d)*0.5); const ux = dxm/d, uy = dym/d;
           const iFixed = ball.carrier===players[i].id, jFixed = ball.carrier===players[j].id;
           if (!iFixed){ const m = jFixed? Math.min(SEP_MAX, push*2) : push; px[i] -= ux*m/PX; py[i] -= uy*m/PY; }

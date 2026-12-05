@@ -145,6 +145,11 @@ const midway = (p, q) => {
   return j;
 };
 for (const [pose, n] of Object.entries(BETWEEN)) NEW[pose + '_b'] = [n, f => midway(SP.pose(pose, f), SP.pose(pose, f + 1))];
+// ---- stage B2 (5 December 2026): the goalkeeper's way down to a low save and his waist-height parry, and the free kick's
+// wall, its jump, placing the ball and waiting to take it. Their skeletons are the game's own (src/matchday/iso-moves.js),
+// asked of the game here so that there is one source and the two cannot drift apart.
+require(path.resolve(__dirname, '../../../src/matchday/iso-moves.js'));
+for (const [pose, n] of Object.entries(MD.isoMoves.B2)) NEW[pose] = [n, f => MD.isoMoves.source(pose, f)];
 const out = { headings: {}, dirs: PR.DIRS, poses: {}, new: {} };
 for (const d of PR.DIRS) out.headings[d] = SP.HEADING[d];
 for (const [pose, n] of Object.entries(SP.POSES)) for (let f=0; f<n; f++) out.poses[pose+':'+f] = { pose, frame: f, joints: SP.pose(pose, f) };

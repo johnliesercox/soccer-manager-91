@@ -41,7 +41,10 @@
   // actions drawn standing: while the man is still travelling at a walk or faster he is drawn walking or running instead
   // (a receiver on his way to the ball, a teammate running to the celebration, the beaten side walking back), and the
   // action pose takes over when he has slowed to take it
-  const STANDING = { receive: true, set: true, celebrate: true, dismay: true, booked: true, block: true, getup: true };
+  // how far off the ground a man in a wall is as he jumps (metres), by how far through the jump he is: up from a quarter of the
+  // way through, down again by four fifths
+  const WALL_JUMP = ph => (ph >= 0.25 && ph < 0.8)? 0.34*Math.sin(Math.PI*(ph - 0.25)/0.55) : 0;
+  const STANDING = { receive: true, set: true, celebrate: true, dismay: true, booked: true, block: true, getup: true, wall: true, walljump: true, place: true, ready: true };   // (the last four: a free kick, stage B2)
   // A style with its own library (the Blender library; iso-moves.js) may hold a picture half way between two key pictures
   // of a ball action, and sets a man off again after one on the stride nearest to how it left his feet. The game's own
   // choice of pose is poseBase, unchanged; asked again at another phase of the same action (peek: nothing is remembered),
@@ -102,6 +105,12 @@
         else { pose = 'celebrate'; frame = Math.floor((t||0)*3)%2; }
         break;
       }
+      // Stage B2, a direct free kick. The Blender library has its own pictures for these (iso-moves.js draws them); the
+      // painted library, which has none, stands its men in the wall as it stands a man blocking, and its taker waits upright.
+      case 'wall': pose = 'block'; break;
+      case 'walljump': pose = 'block'; lift = WALL_JUMP(ph); break;
+      case 'place': pose = 'kneel'; break;
+      case 'ready': break;
       case 'booked': pose = 'booked'; break;
       case 'dismay': pose = v===1? 'kneel' : v===2? 'appeal' : 'dismay'; break;   // head in hands, down on the knees, arms out appealing
       default: break;

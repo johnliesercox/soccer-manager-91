@@ -21,6 +21,10 @@
 // whole-game identity test, as Milestone 3 did. Nothing here is to be re-recorded simply because it fails.
 //   STAGE B1 (the record of penalties, direct free kicks and the shoot-out; John, 4 December 2026): the ENGINE is changed, as
 //   foreseen above, and is held by test-setpieces.js against the kept Milestone 3 engine. No module of the viewer and no art.
+//   STAGE B2 (fouls and direct free kicks in the match viewer; John, 5 December 2026, 09:48): the engine is NOT changed (it is
+//   B1's, held as above). Eight more modules of the viewer are changed, each listed below with what for; five already on the
+//   list (timeline, scene, iso-moves, iso-actors, matchday-ui) are changed again. The painted art is not touched; the Blender
+//   library (style D) gains its free-kick and parry pictures, under the same lock.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };
 const md5 = f => crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, f))).digest('hex');
@@ -37,6 +41,14 @@ const VIEWER_CHANGED = [        // paths under src/matchday/ that a stage has de
   'src/matchday/renderers/iso-actors.js',     // A2: the legs keep a cadence (the foot-slip cure); the Blender library (3 Dec): a style with its own walk, run and sprint start is drawn in them; checkpoint 2 (4 Dec): the game's own choice of pose is poseBase, unchanged, and a style with a library may show a half-way picture of a ball action
   'src/matchday/renderers/iso-stadium.js',    // A2: the corner fans, end walls and pylons in the ground's depth order, and their crowd rising; closeout: only a stand's people rise, in whole rows
   'src/matchday/renderers/isometric.js',      // A2: the name over the man on the ball; the Blender library (3 Dec): a review build can change the players' style while a match is on the screen
+  'src/matchday/capture.js',                  // B2: the record's direct free kicks and each player's recorded shots are read into the presentation
+  'src/matchday/schema.js',                   // B2: the FREE_KICK event and the free kick's fields
+  'src/matchday/behaviour.js',                // B2: the men of a free kick's wall may stand shoulder to shoulder; a goalkeeper down after a dive gets up where he is
+  'src/matchday/trajectories.js',             // B2: the same (they are not pushed apart)
+  'src/matchday/interactions.js',             // B2: a free kick's flight (its height and bend), the keeper's dive from the record, the wall struck where it stands, the camera's interest while the ball is placed
+  'src/matchday/playback.js',                 // B2: free kicks in the highlights (goal, save, post or bar always; wide, over and the wall never picked) and a window a caller asks to see
+  'src/matchday/audio.js',                    // B2: the referee's whistles and the crowd's hush and rise for a free kick
+  'src/matchday/renderers/iso-camera.js',     // B2: a free kick's men and goal may stand nearer the edge of the picture
 ];
 const ART_CHANGED = [           // the painted art a stage has deliberately changed or added (everything else is held file by file)
   /^assets\/matchday\/isometric\/E\/piece-(corner[A-D]|end[BD]|pylon[AB])-(24|16|12)\.(png|json)$/,   // A2: the four corners rebuilt, two end walls, two pylons

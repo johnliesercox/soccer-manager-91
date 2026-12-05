@@ -56,13 +56,15 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
         if (e.save==='parry'){ const next = p.events.find(x=>x.matchSecond > e.matchSecond); if (!next || next.type!==EV.DEFLECTION && next.type!==EV.CORNER) badParry++; }   // parried: the ball comes out
       }
       if (e.type===EV.SHOT_BLOCKED && e.line){ if (!e.blockerId || Math.abs(e.to.x - gx) > 0.012 || Math.abs(e.to.y - 0.5) > 0.04) badLine++; }
-      if (e.type===EV.SHOT_BLOCKED && !e.line){ if (!e.blockerId || e.to.x===undefined) badBlock++; const d = dm(e.from, e.to); if (d > 9 || d < 0.5) badBlock++; }
+      if (e.type===EV.SHOT_BLOCKED && !e.line){ if (!e.blockerId || e.to.x===undefined) badBlock++; const d = dm(e.from, e.to); if (e.wall? Math.abs(d - 9.15) > 0.6 : (d > 9 || d < 0.5)) badBlock++; }   // (stage B2: a free kick into the wall strikes it ten yards out)
     }
     for (const g of p.events.filter(e=>e.type===EV.GOAL)){
       const k = g.technique||'kick'; goalKinds[k] = (goalKinds[k]||0) + 1;
       ok(g.provenance==='official' && g.from && g.to && g.duration > 0, 'goal has a from/to/duration '+p.matchId);
       // the scorer makes the final touch: the ball event just before the goal hands him the ball (or he already had it)
-      const prior = p.events.filter(e=>e.matchSecond < g.matchSecond && (e.type===EV.PASS || e.type===EV.CROSS || e.type===EV.DEFLECTION || e.type===EV.TACKLE || e.type===EV.KICK_OFF || e.type===EV.CORNER)).pop();
+      // (stage B2: a goal direct from a free kick follows the free kick being given to its taker, who scores it)
+      const prior = p.events.filter(e=>e.matchSecond < g.matchSecond && (e.type===EV.PASS || e.type===EV.CROSS || e.type===EV.DEFLECTION || e.type===EV.TACKLE || e.type===EV.KICK_OFF || e.type===EV.CORNER || e.type===EV.FREE_KICK)).pop();
+      if (prior && g.playerId && prior.type===EV.FREE_KICK) ok(g.setPiece==='fk' && prior.playerId===g.playerId && g.technique==='freekick', 'a goal from a free kick is scored by the man it was given to '+p.matchId);
       if (prior && g.playerId && (prior.type===EV.PASS || prior.type===EV.CROSS)) ok(prior.toPlayerId===g.playerId || prior.playerId===g.playerId, 'last pass before a goal reaches the scorer '+p.matchId+' '+prior.type+' '+prior.toPlayerId+' vs '+g.playerId);
       if (g.technique==='header') ok(prior && prior.type===EV.CROSS && Math.abs((prior.to.z||0) - (g.from.z||0)) < 0.01 && (g.from.z||0)*3 >= 1.7, 'a headed goal comes from a cross met at the height it is headed from '+p.matchId);
       if (g.technique==='volley') ok(prior && prior.type===EV.CROSS, 'a volleyed goal comes from a cross '+p.matchId);
@@ -75,7 +77,8 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
   ok(avg(4)!==null && avg(4) > avg(0) + 3, 'a four-goal match has clearly more shots than a 0-0 ('+avg(4)+' vs '+avg(0)+')');
   ok(Object.values(byGoals).every(list=>list.every(n=>n <= 26)), 'never an absurd number of shots');
   ok(chanceTagged===shotsAll, 'every shot belongs to a tagged chance ('+chanceTagged+'/'+shotsAll+')');
-  ok(['header','volley','first-time','kick'].every(t=>techniques[t] > shotsAll*0.025), 'all four techniques occur often enough');
+  const openPlay = shotsAll - (techniques.freekick||0);   // stage B2: direct free kicks are the record's set pieces, not open play
+  ok(['header','volley','first-time','kick'].every(t=>techniques[t] > openPlay*0.025), 'all four techniques occur often enough in open play');
   ok(['post','bar','catch','parry','wide','over','line','slide','stand'].every(o=>outcomes[o] > 0), 'every outcome occurs');
   ok(['header','volley','first-time','kick'].every(t=>goalKinds[t] > 0), 'goals are finished in every technique');
   ok(badZ===0, 'headers and volleys meet the ball at their heights ('+badZ+' off)');
@@ -103,7 +106,7 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
         if (e.technique==='first-time'){ firstTime++; if ((pl.action==='shoot' || pl.action==='pass') && dm(pl, s.ball) < 3.5) firstTimeOk++; }
         if (e.type===EV.SHOT_SAVED && e.save==='catch'){ catches++; const s2 = sc.getSceneAt(e.matchSecond + 0.3); const gk = s2.players.find(x=>x.id===e.keeperId); if (gk && gk.action==='catch' && s2.ball.carrierId===e.keeperId) catchesOk++; }
         if (e.type===EV.SHOT_POST){ posts++; const s2 = sc.getSceneAt(e.matchSecond - 0.05), s3 = sc.getSceneAt(e.matchSecond + 1.0), s4 = sc.getSceneAt(e.matchSecond + 1.6); const gx = e.to.x > 0.5? 1 : 0; const shooter = s3.players.find(x=>x.id===e.playerId); if (Math.abs(s2.ball.x - gx) < 0.03 && Math.max(dm(s3.ball, e.to), dm(s4.ball, e.to)) > 1.5) postsOk++; if (shooter && shooter.action==='dismay') dismay++; }
-        if (e.type===EV.SHOT_BLOCKED && e.blockerId){ blocks++; const s2 = sc.getSceneAt(e.matchSecond - 0.05); const b = s2.players.find(x=>x.id===e.blockerId); if (b && b.action==='block' && dm(b, s2.ball) < 2.5) blocksOk++; }
+        if (e.type===EV.SHOT_BLOCKED && e.blockerId){ blocks++; const s2 = sc.getSceneAt(e.matchSecond - 0.05); const b = s2.players.find(x=>x.id===e.blockerId); if (b && (b.action==='block' || (e.wall && (b.action==='wall' || b.action==='walljump'))) && dm(b, s2.ball) < 2.5) blocksOk++; }   // (a man of a free kick's wall is struck where he stands, or as he jumps)
       }
     }
   }

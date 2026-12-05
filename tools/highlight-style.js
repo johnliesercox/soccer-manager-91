@@ -46,9 +46,9 @@ function measure(p){
     if (e.type === EV.PASS || e.type === EV.CROSS){ if (!e.from || !e.to) continue; const s = S[t], dir = dirOf(t, e.matchSecond); const len = Math.hypot((e.to.x - e.from.x)*PX, (e.to.y - e.from.y)*PY);
       if (holder !== t){ endRun(); holder = t; } run++; s.passes++; s.passLen += len; if (len >= 30) s.long++; if ((e.to.x - e.from.x)*dir*PX >= 10) s.forward++; if (e.type === EV.CROSS) s.crosses++; }
     else if (e.type === EV.TACKLE && e.at){ const s = S[t], dir = dirOf(t, e.matchSecond); const d = (dir === 1? e.at.x : 1 - e.at.x)*PX; s.won++; s.wonDist += d; if (d > PX/2) s.wonHigh++; endRun(); holder = t; }
-    else if (e.type === EV.INTERCEPTION && e.to){ const w = t === H? A : H, s = S[w], dir = dirOf(w, e.matchSecond); const d = (dir === 1? e.to.x : 1 - e.to.x)*PX; s.won++; s.wonDist += d; if (d > PX/2) s.wonHigh++; endRun(); holder = w; }
+    else if (e.type === EV.INTERCEPTION && e.to && !e.handball){   /* (a handball that gives a free kick is not the ball won: stage B2) */ const w = t === H? A : H, s = S[w], dir = dirOf(w, e.matchSecond); const d = (dir === 1? e.to.x : 1 - e.to.x)*PX; s.won++; s.wonDist += d; if (d > PX/2) s.wonHigh++; endRun(); holder = w; }
     else if (e.type === EV.CLEARANCE){ S[t].clearances++; }
-    else if (SHOTS.has(e.type) && e.from){ const s = S[t], dir = dirOf(t, e.matchSecond); const gx = dir === 1? 1 : 0; const dx = Math.abs(gx - e.from.x)*PX, dy = Math.abs(0.5 - e.from.y)*PY, d = Math.hypot(dx, dy), out = dx > BOX || dy > HALF_BOX;
+    else if (SHOTS.has(e.type) && e.from && e.setPiece !== 'fk'){   /* (a direct free kick is the record's set piece, not the side's way of shooting: stage B2) */ const s = S[t], dir = dirOf(t, e.matchSecond); const gx = dir === 1? 1 : 0; const dx = Math.abs(gx - e.from.x)*PX, dy = Math.abs(0.5 - e.from.y)*PY, d = Math.hypot(dx, dy), out = dx > BOX || dy > HALF_BOX;
       s.shots++; s.shotDist += d; if (out) s.outside++; if (e.technique === 'header') s.headers++; if (e.type === EV.GOAL){ s.goals++; s.goalDist += d; if (out) s.goalOutside++; } endRun(); holder = null; } }
   endRun(); give(null, 90*60); return S;
 }

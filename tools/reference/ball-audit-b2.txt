@@ -1,0 +1,21 @@
+# tools/ball-audit.js --matches 80 --seed 1991 --style D  (stage B2, 5 December 2026: the Blender players, as the default build draws them)
+ball-contact audit: 80 matches (seed 1991), 68064 contacts
+
+class    n    pass   action  frame   height  heading  median   p95    max   limit
+kick    67465  100%   100%   100%   100%    100%   0.21m  0.30m  0.76m  0.60m
+header    97   98%   100%   100%   100%     98%   0.00m  0.18m  0.28m  0.55m
+volley    36  100%   100%   100%   100%    100%   0.17m  0.25m  0.25m  0.60m
+catch    134  100%   100%   100%   100%    100%   0.28m  0.36m  0.37m  0.60m
+parry    125  100%   100%   100%   100%    100%   0.15m  0.27m  0.31m  0.75m
+block    207  100%   100%   100%   100%    100%   0.22m  0.25m  1.35m  0.80m
+
+# tools/ball-audit.js --matches 80 --seed 1991  (the painted players, as ISO_STYLES=E builds draw them)
+ball-contact audit: 80 matches (seed 1991), 68064 contacts
+
+class    n    pass   action  frame   height  heading  median   p95    max   limit
+kick    67465  100%   100%   100%   100%    100%   0.21m  0.30m  0.76m  0.60m
+header    97   98%   100%   100%   100%     98%   0.00m  0.18m  0.28m  0.55m
+volley    36  100%   100%   100%   100%    100%   0.17m  0.25m  0.25m  0.60m
+catch    134  100%   100%   100%   100%    100%   0.28m  0.36m  0.37m  0.60m
+parry    125  100%   100%   100%   100%    100%   0.24m  0.55m  0.58m  0.75m
+block    207  100%   100%   100%   100%    100%   0.23m  0.33m  1.32m  0.80m

@@ -64,8 +64,9 @@ function run(p, scene, fps, rate){
       if (dt <= 0.2 && dist >= 1.5 && STRIDES){
         const frames = new Set(h.map(e=>e.pose+':'+e.frame)); if (frames.size===1) found.frozen.push(`${label}: ${dist.toFixed(1)} m in ${[...frames][0]} with the leg frame never changing`);
       }
-      // running on the spot: only judged when frames are close enough together to see a step (a quarter-second plan tick)
-      if (dt <= 0.1 && dist < 0.1 && legs === n && !h.some(e=>e.pose==='slide' || e.pose==='dive' || e.pose==='kneeslide')) found.treadmill.push(`${label}: ${[...new Set(h.map(e=>e.pose))].join('/')} for ${span.toFixed(1)}s while moving ${(dist*100).toFixed(0)} cm`);
+      // running on the spot: only judged when frames are close enough together to see a step (a quarter-second plan tick). (A keeper
+      // lying where he landed after a parry, still, is not running: since stage B2 he stays down there until he has got up.)
+      if (dt <= 0.1 && dist < 0.1 && legs === n && !h.some(e=>e.pose==='slide' || e.pose==='dive' || e.pose==='kneeslide' || e.pose==='parry')) found.treadmill.push(`${label}: ${[...new Set(h.map(e=>e.pose))].join('/')} for ${span.toFixed(1)}s while moving ${(dist*100).toFixed(0)} cm`);
     }
   }
   return { found, seen };

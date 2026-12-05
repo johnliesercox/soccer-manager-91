@@ -1,0 +1,13 @@
+free-kick check: 80 matches (seed 1991), 92 direct free kicks in the record, 92 staged
+  outcome: {"wide":31,"saved":24,"wall":30,"woodwork":4,"goal":3}
+  shown in the highlights: 31 left out: 61
+  struck: {"curled":50,"driven":24,"dipped over the wall":18}
+  distance (m): {"under 20":16,"20 to 24":39,"25 to 29":33,"30 and over":4}
+  side of the pitch: {"central":54,"right":24,"left":14}
+  men in the wall: {"2":2,"3":23,"4":36,"5":31}
+  foul to kick: 16.8 to 22.4 s (median 19.3)
+  flight: 0.8 to 1.4 s
+  with a card for the foul: 18 
+  shots shown 1129 of 2062 recorded
+
+no errors

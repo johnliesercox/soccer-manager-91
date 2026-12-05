@@ -27,26 +27,24 @@ require(path.join(__dirname, '..', 'src', 'matchday', 'iso-sprites.js'));
 const MD = globalThis.Matchday; const EV = MD.EVENT; const PR = MD.iso.projection; const SP = MD.isoSprites;
 const DIM = PR.DIM; const BALL_Z_M = PR.BALL_Z_M;
 
-// ---- the renderer's choice of pose frame for a player record (mirrors iso-actors.poseFor, without the run cycle) ----
-const JUMP = { base: 0.18, maxExtra: 0.55, headHeight: 1.7 };
-function poseFor(pl){
-  const ph = pl.actionPhase||0; const d = pl.actionDetail||{}; const v = d.variant||0;
-  let pose = 'idle', frame = 0, lift = 0;
-  switch (pl.action){
-    case 'pass': case 'shoot': pose = pl.action==='pass'? 'kick' : 'shoot'; frame = ph < 0.42? 0 : ph < 0.66? 1 : ph < 0.86? 2 : 3; break;
-    case 'volley': pose = 'volley'; frame = ph < 0.35? 0 : ph < 0.7? 1 : 2; break;
-    case 'header': { pose = 'header'; frame = ph < 0.3? 0 : ph < 0.72? 1 : 2; const ballZ = (d.z||0)*BALL_Z_M; const h = JUMP.base + Math.max(0, Math.min(JUMP.maxExtra, ballZ - JUMP.headHeight)); lift = h*Math.max(0, Math.sin(Math.PI*Math.min(1, ph))); break; }
-    case 'receive': pose = 'receive'; frame = ph < 0.45? 0 : 1; break;
-    case 'tackle': if (d.slide===false){ pose = 'poke'; } else { pose = 'slide'; frame = ph < 0.3? 0 : 1; } break;
-    case 'block': if (d.slide){ pose = 'slide'; frame = ph < 0.35? 0 : 1; } else pose = 'block'; break;
-    case 'dive': if (d.parry){ pose = 'parry'; frame = ph < 0.6? 0 : 1; } else { pose = 'dive'; frame = ph < 0.25? 0 : ph < 0.7? 1 : 2; } break;
-    case 'catch': pose = 'catch'; frame = ph < 0.5? 0 : 1; break;
-    case 'set': pose = 'set'; break;
-    case 'getup': pose = 'getup'; frame = ph < 0.5? 0 : 1; break;
-    default: break;
-  }
-  return { pose, frame, lift };
-}
+// ---- the renderer's choice of picture for a player record: THE GAME'S OWN RULE, asked of the game ----
+// Until 5 December 2026 this was a copy of iso-actors.poseFor kept by hand, and the copy had fallen behind the game: the game
+// parries a low shot low ("a low shot is parried low, along the ground": the second parry picture, hand 0.42 m up, for a ball
+// below 0.9 m) and gathers a low or chest-high ball differently from a high one, and the copy knew neither. So the audit
+// measured every parry against the high picture and reported low shots as passing under the hand when in the game they do
+// not (the "five parries outside the limit" of checkpoint 3 and of stage B1). It now asks the game itself, so the two cannot
+// drift apart again. The painted library's rule is used (key pictures); the Blender style shows the same key picture at the
+// instant of contact.
+for (const f of ['iso-assets', 'renderers/iso-pitch', 'renderers/iso-stadium', 'renderers/iso-actors']) require(path.join(__dirname, '..', 'src', 'matchday', f + '.js'));
+require(path.join(__dirname, '..', 'src', 'matchday', 'iso-moves.js'));
+// --style D (stage B2): the Blender players, which have pictures the painted library has not (the parry at waist height and
+// the way down to a low one, the men of a wall). The game then chooses among those too, and the skeleton measured is the one
+// that picture was rendered from (iso-moves.js). Without it: the painted library, as before.
+const STYLE = (() => { const i = process.argv.indexOf('--style'); return i >= 0? process.argv[i+1] : (process.env.AUDIT_STYLE || ''); })();
+const LIB = STYLE? JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'assets', 'matchday', 'isometric', STYLE, 'blender-24.json'), 'utf8')) : null;
+const ACT = MD.iso.actors; if (MD.isoAssets) MD.isoAssets.library = () => LIB;
+function poseFor(pl){ const o = ACT.poseFor(pl, { dir: 'S', cyc: 0 }, 0); return { pose: o.pose, frame: o.frame || 0, lift: o.lift || 0 }; }
+const skeletonOf = (pose, frame) => LIB? MD.isoMoves.pose(pose, frame) : SP.pose(pose, frame);
 // the renderer's heading for a player record (iso-actors.actorItem, without the hysteresis of the previous frame)
 const AIMED = new Set(['pass','shoot','volley','header','dive','catch','tackle','block','receive']);
 const angleTo = (pl, pt) => Math.atan2((pt.y - pl.y)*DIM.W, (pt.x - pl.x)*DIM.L);
@@ -58,7 +56,7 @@ function headingFor(pl){
 }
 // the skeleton of (pose, frame) placed in the world: joints in metres {X, Y, Z}
 function skeletonInWorld(pl, pose, frame, lift){
-  const j = SP.pose(pose, frame); const dir = headingFor(pl); const a = SP.HEADING[dir];
+  const j = skeletonOf(pose, frame); const dir = headingFor(pl); const a = SP.HEADING[dir];
   const m = PR.toMetres(pl.x, pl.y); const fx = Math.cos(a), fy = Math.sin(a), sx = -Math.sin(a), sy = Math.cos(a);
   const out = {};
   for (const k in j){ const v = j[k]; if (!Array.isArray(v)) continue; out[k] = { X: m.X + v[0]*fx + v[1]*sx, Y: m.Y + v[0]*fy + v[1]*sy, Z: v[2] + (lift||0) }; }
@@ -74,9 +72,9 @@ const CLASSES = {
   kick:   { joints: ['footR','footL'], actions: ['pass','shoot'], frame: 1, maxDist: 0.6, zMax: 0.4 },
   header: { joints: ['head'], actions: ['header'], frame: 1, maxDist: 0.55, zMin: 1.3 },
   volley: { joints: ['footR','footL'], actions: ['volley'], frame: 1, maxDist: 0.6, zMin: 0.2, zMax: 1.3 },
-  catch:  { joints: ['handR','handL'], actions: ['catch'], frame: 0, maxDist: 0.6 },
-  parry:  { joints: ['handR','handL'], actions: ['dive'], frame: 0, maxDist: 0.75 },
-  block:  { joints: ['footR','footL','kneeR','kneeL','pelvis','handR','handL'], actions: ['block'], frame: null, maxDist: 0.8 },
+  catch:  { joints: ['handR','handL'], actions: ['catch'], frame: null, pose: 'catch', maxDist: 0.6 },   // the game chooses the picture by the ball's height (see poseFor above): the right action and a catch picture is what is asked
+  parry:  { joints: ['handR','handL'], actions: ['dive'], frame: null, pose: ['parry', 'parrymid'], maxDist: 0.75 },   // (parrymid: the Blender players' parry at waist height, stage B2)
+  block:  { joints: ['footR','footL','kneeR','kneeL','pelvis','handR','handL'], actions: ['block', 'wall', 'walljump'], frame: null, maxDist: 0.8 },   // (wall, walljump: a free kick that strikes a man of the wall, stage B2)
 };
 const isShot = t => t===EV.SHOT_SAVED || t===EV.SHOT_WIDE || t===EV.SHOT_BLOCKED || t===EV.SHOT_POST || t===EV.GOAL;
 
@@ -105,7 +103,7 @@ function measure(scene, c){
   const feet = { X: (sk.footL.X + sk.footR.X)/2, Y: (sk.footL.Y + sk.footR.Y)/2, Z: 0 };
   const ground = dist2({ X: PR.toMetres(pl.x, pl.y).X, Y: PR.toMetres(pl.x, pl.y).Y }, ball);
   const actionOk = C.actions.includes(pl.action);
-  const frameOk = C.frame===null? true : (actionOk && frame===C.frame);
+  const frameOk = C.frame===null? (C.pose? actionOk && [].concat(C.pose).includes(pose) : true) : (actionOk && frame===C.frame);
   const zOk = (C.zMin===undefined || ball.Z >= C.zMin) && (C.zMax===undefined || ball.Z <= C.zMax);
   // the ball's heading after a strike against the flight it is on (launches only)
   let headingErr = null;

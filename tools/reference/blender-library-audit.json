@@ -1,11 +1,12 @@
 {
 "what": "The Blender player library, audit baseline (tools/blender-library/audit.py). Separate from the painted library's audits.",
-"pictures": 13248,
+"pictures": 14256,
 "counts": {
-"patterns": 5,
-"whole": 169,
-"head": 1,
-"kit": 3
+"patterns": 8,
+"whole": 307,
+"kit": 264,
+"face": 45,
+"head": 3
 },
 "measures": {
 "24": {
@@ -13,23 +14,23 @@
 0.795,
 1.231
 ],
-"pictures": 4416
+"pictures": 4752
 },
 "16": {
 "headAreaAgainstStanding": [
 0.766,
-1.302
+1.308
 ],
-"pictures": 4416
+"pictures": 4752
 },
 "12": {
 "headAreaAgainstStanding": [
-0.784,
-1.241
+0.763,
+1.28
 ],
-"pictures": 4416
+"pictures": 4752
 },
-"rendersChecked": 4416
+"rendersChecked": 4752
 },
 "findings": [
 {
@@ -96,6 +97,902 @@
 "said": "stripes cover 24% of the shirt"
 },
 {
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|0",
+"heading": "SE",
+"said": "68 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|0",
+"heading": "SE",
+"said": "11 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|0",
+"heading": "S",
+"said": "64 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|0",
+"heading": "S",
+"said": "1 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|0",
+"heading": "SW",
+"said": "75 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|0",
+"heading": "SW",
+"said": "11 socks pixels against 72 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|1",
+"heading": "SE",
+"said": "71 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|1",
+"heading": "SE",
+"said": "11 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|1",
+"heading": "S",
+"said": "64 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|1",
+"heading": "S",
+"said": "1 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|1",
+"heading": "SW",
+"said": "77 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|1",
+"heading": "SW",
+"said": "11 socks pixels against 72 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|2",
+"heading": "SE",
+"said": "54 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|2",
+"heading": "SE",
+"said": "11 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|2",
+"heading": "S",
+"said": "55 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|2",
+"heading": "S",
+"said": "41 shorts pixels against 108 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|2",
+"heading": "S",
+"said": "1 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|2",
+"heading": "SW",
+"said": "59 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "lowdive|0|2",
+"heading": "SW",
+"said": "11 socks pixels against 72 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|0",
+"heading": "SE",
+"said": "68 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|0",
+"heading": "SE",
+"said": "11 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|0",
+"heading": "S",
+"said": "64 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|0",
+"heading": "S",
+"said": "1 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|0",
+"heading": "SW",
+"said": "75 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|0",
+"heading": "SW",
+"said": "11 socks pixels against 72 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|1",
+"heading": "SE",
+"said": "71 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|1",
+"heading": "SE",
+"said": "11 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|1",
+"heading": "S",
+"said": "64 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|1",
+"heading": "S",
+"said": "1 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|1",
+"heading": "SW",
+"said": "77 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|1",
+"heading": "SW",
+"said": "11 socks pixels against 72 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|2",
+"heading": "SE",
+"said": "54 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|2",
+"heading": "SE",
+"said": "11 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|2",
+"heading": "S",
+"said": "55 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|2",
+"heading": "S",
+"said": "41 shorts pixels against 108 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|2",
+"heading": "S",
+"said": "1 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|2",
+"heading": "SW",
+"said": "59 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|lowdive|0|2",
+"heading": "SW",
+"said": "11 socks pixels against 72 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "parrymid|0|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "parrymid|0|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "parrymid|0|0",
+"heading": "S",
+"said": "91 shirt pixels against 195 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "parrymid|0|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "parrymid|0|1",
+"heading": "E",
+"said": "197 shirt pixels against 123 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "parrymid|0|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "parrymid|0|1",
+"heading": "S",
+"said": "104 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "parrymid|0|1",
+"heading": "W",
+"said": "201 shirt pixels against 122 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "parrymid|0|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "parrymid|0|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "parrymid|0|2",
+"heading": "SE",
+"said": "103 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "parrymid|0|2",
+"heading": "S",
+"said": "80 shirt pixels against 195 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|parrymid|0|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|parrymid|0|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|parrymid|0|0",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|parrymid|0|0",
+"heading": "S",
+"said": "91 shirt pixels against 195 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|parrymid|0|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|parrymid|0|1",
+"heading": "E",
+"said": "197 shirt pixels against 123 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|parrymid|0|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|parrymid|0|1",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|parrymid|0|1",
+"heading": "S",
+"said": "104 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|parrymid|0|1",
+"heading": "W",
+"said": "201 shirt pixels against 122 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|parrymid|0|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|parrymid|0|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|parrymid|0|2",
+"heading": "SE",
+"said": "103 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|parrymid|0|2",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|parrymid|0|2",
+"heading": "S",
+"said": "80 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|0",
+"heading": "SE",
+"said": "66 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|0",
+"heading": "SE",
+"said": "35 shorts pixels against 104 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|0",
+"heading": "S",
+"said": "42 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|0",
+"heading": "S",
+"said": "34 shorts pixels against 108 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|0",
+"heading": "S",
+"said": "11 socks pixels against 61 standing"
+},
+{
+"check": "patterns",
+"size": 24,
+"picture": "place|0|0",
+"heading": "S",
+"said": "hoops cover 83% of the shirt"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|0",
+"heading": "SW",
+"said": "71 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|1",
+"heading": "SE",
+"said": "71 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|1",
+"heading": "SE",
+"said": "35 shorts pixels against 104 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|1",
+"heading": "S",
+"said": "42 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|1",
+"heading": "S",
+"said": "34 shorts pixels against 108 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|1",
+"heading": "S",
+"said": "11 socks pixels against 61 standing"
+},
+{
+"check": "patterns",
+"size": 24,
+"picture": "place|0|1",
+"heading": "S",
+"said": "hoops cover 83% of the shirt"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|1",
+"heading": "SW",
+"said": "76 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|2",
+"heading": "SE",
+"said": "53 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|2",
+"heading": "SE",
+"said": "35 shorts pixels against 104 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|2",
+"heading": "S",
+"said": "34 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|2",
+"heading": "S",
+"said": "32 shorts pixels against 108 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|2",
+"heading": "S",
+"said": "11 socks pixels against 61 standing"
+},
+{
+"check": "patterns",
+"size": 24,
+"picture": "place|0|2",
+"heading": "S",
+"said": "hoops cover 79% of the shirt"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "place|0|2",
+"heading": "SW",
+"said": "57 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|0",
+"heading": "SE",
+"said": "66 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|0",
+"heading": "SE",
+"said": "35 shorts pixels against 101 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|0",
+"heading": "S",
+"said": "43 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|0",
+"heading": "S",
+"said": "33 shorts pixels against 108 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|0",
+"heading": "S",
+"said": "10 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|0",
+"heading": "SW",
+"said": "71 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|1",
+"heading": "SE",
+"said": "71 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|1",
+"heading": "SE",
+"said": "35 shorts pixels against 101 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|1",
+"heading": "S",
+"said": "43 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|1",
+"heading": "S",
+"said": "33 shorts pixels against 108 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|1",
+"heading": "S",
+"said": "10 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|1",
+"heading": "SW",
+"said": "76 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|2",
+"heading": "SE",
+"said": "53 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|2",
+"heading": "SE",
+"said": "35 shorts pixels against 101 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|2",
+"heading": "S",
+"said": "35 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|2",
+"heading": "S",
+"said": "31 shorts pixels against 108 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|2",
+"heading": "S",
+"said": "10 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|place|0|2",
+"heading": "SW",
+"said": "57 shirt pixels against 190 standing"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wall|0|0",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wall|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wall|0|1",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wall|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wall|0|2",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wall|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|0|0",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|0|0",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|1|0",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|1|0",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|0|1",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|0|1",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|1|1",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|1|1",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|0|2",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|0|2",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|1|2",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|wallup|1|2",
+"heading": "NE",
+"said": "no glove"
+},
+{
 "check": "whole",
 "size": 16,
 "picture": "gk|catch|1|0",
@@ -150,6 +1047,1056 @@
 "picture": "card|0|0",
 "heading": "SE",
 "said": "head of 56 pixels against 43 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|0",
+"heading": "SE",
+"said": "33 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|0",
+"heading": "SE",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "lowdive|0|0",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|0",
+"heading": "S",
+"said": "32 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|0",
+"heading": "S",
+"said": "0 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|0",
+"heading": "SW",
+"said": "35 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|0",
+"heading": "SW",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|1",
+"heading": "SE",
+"said": "34 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|1",
+"heading": "SE",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "lowdive|0|1",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|1",
+"heading": "S",
+"said": "32 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|1",
+"heading": "S",
+"said": "0 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|1",
+"heading": "SW",
+"said": "36 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|1",
+"heading": "SW",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|2",
+"heading": "SE",
+"said": "25 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|2",
+"heading": "SE",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "lowdive|0|2",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|2",
+"heading": "S",
+"said": "27 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|2",
+"heading": "S",
+"said": "0 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|2",
+"heading": "SW",
+"said": "28 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "lowdive|0|2",
+"heading": "SW",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|0",
+"heading": "SE",
+"said": "33 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|0",
+"heading": "SE",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|lowdive|0|0",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|0",
+"heading": "S",
+"said": "32 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|0",
+"heading": "S",
+"said": "0 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|0",
+"heading": "SW",
+"said": "35 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|0",
+"heading": "SW",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|1",
+"heading": "SE",
+"said": "34 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|1",
+"heading": "SE",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|lowdive|0|1",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|1",
+"heading": "S",
+"said": "32 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|1",
+"heading": "S",
+"said": "0 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|1",
+"heading": "SW",
+"said": "36 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|1",
+"heading": "SW",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|2",
+"heading": "SE",
+"said": "25 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|2",
+"heading": "SE",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|lowdive|0|2",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|2",
+"heading": "S",
+"said": "27 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|2",
+"heading": "S",
+"said": "0 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|2",
+"heading": "SW",
+"said": "28 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|lowdive|0|2",
+"heading": "SW",
+"said": "6 socks pixels against 30 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "parrymid|0|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "parrymid|0|0",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "parrymid|0|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "parrymid|0|0",
+"heading": "SE",
+"said": "50 shirt pixels against 92 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "parrymid|0|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "parrymid|0|0",
+"heading": "S",
+"said": "45 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "parrymid|0|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "parrymid|0|1",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "parrymid|0|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "parrymid|0|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "parrymid|0|1",
+"heading": "S",
+"said": "49 shirt pixels against 95 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "parrymid|0|1",
+"heading": "NW",
+"said": "head of 51 pixels against 39 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "parrymid|0|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "parrymid|0|2",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "parrymid|0|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "parrymid|0|2",
+"heading": "SE",
+"said": "46 shirt pixels against 92 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "parrymid|0|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "parrymid|0|2",
+"heading": "S",
+"said": "39 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|parrymid|0|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|parrymid|0|0",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|parrymid|0|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|parrymid|0|0",
+"heading": "SE",
+"said": "50 shirt pixels against 92 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|parrymid|0|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|parrymid|0|0",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|parrymid|0|0",
+"heading": "S",
+"said": "45 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|parrymid|0|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|parrymid|0|1",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|parrymid|0|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|parrymid|0|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|parrymid|0|1",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|parrymid|0|1",
+"heading": "S",
+"said": "49 shirt pixels against 95 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|parrymid|0|1",
+"heading": "NW",
+"said": "head of 51 pixels against 39 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|parrymid|0|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|parrymid|0|2",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|parrymid|0|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|parrymid|0|2",
+"heading": "SE",
+"said": "46 shirt pixels against 92 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|parrymid|0|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|parrymid|0|2",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|parrymid|0|2",
+"heading": "S",
+"said": "39 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|0",
+"heading": "SE",
+"said": "31 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|0",
+"heading": "SE",
+"said": "13 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|0",
+"heading": "S",
+"said": "20 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|0",
+"heading": "S",
+"said": "14 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|0",
+"heading": "S",
+"said": "4 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|0",
+"heading": "SW",
+"said": "35 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|0",
+"heading": "SW",
+"said": "18 shorts pixels against 49 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|1",
+"heading": "SE",
+"said": "33 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|1",
+"heading": "SE",
+"said": "13 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|1",
+"heading": "S",
+"said": "20 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|1",
+"heading": "S",
+"said": "14 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|1",
+"heading": "S",
+"said": "4 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|1",
+"heading": "SW",
+"said": "37 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|1",
+"heading": "SW",
+"said": "18 shorts pixels against 49 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|2",
+"heading": "SE",
+"said": "25 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|2",
+"heading": "SE",
+"said": "13 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|2",
+"heading": "S",
+"said": "16 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|2",
+"heading": "S",
+"said": "14 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|2",
+"heading": "S",
+"said": "4 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|2",
+"heading": "SW",
+"said": "27 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "place|0|2",
+"heading": "SW",
+"said": "18 shorts pixels against 49 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|0",
+"heading": "SE",
+"said": "31 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|0",
+"heading": "SE",
+"said": "13 shorts pixels against 47 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|0",
+"heading": "S",
+"said": "20 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|0",
+"heading": "S",
+"said": "13 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|0",
+"heading": "S",
+"said": "3 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|0",
+"heading": "SW",
+"said": "35 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|0",
+"heading": "SW",
+"said": "17 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|1",
+"heading": "SE",
+"said": "33 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|1",
+"heading": "SE",
+"said": "13 shorts pixels against 47 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|1",
+"heading": "S",
+"said": "20 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|1",
+"heading": "S",
+"said": "13 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|1",
+"heading": "S",
+"said": "3 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|1",
+"heading": "SW",
+"said": "37 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|1",
+"heading": "SW",
+"said": "17 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|2",
+"heading": "SE",
+"said": "25 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|2",
+"heading": "SE",
+"said": "13 shorts pixels against 47 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|2",
+"heading": "S",
+"said": "16 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|2",
+"heading": "S",
+"said": "13 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|2",
+"heading": "S",
+"said": "3 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|2",
+"heading": "SW",
+"said": "27 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|place|0|2",
+"heading": "SW",
+"said": "17 shorts pixels against 48 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wall|0|0",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wall|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wall|0|0",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wall|0|1",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wall|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wall|0|1",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wall|0|2",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wall|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wall|0|2",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|0|0",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|0|0",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|1|0",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|1|0",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|0|1",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|0|1",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|1|1",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|1|1",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|0|2",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|0|2",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|1|2",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|wallup|1|2",
+"heading": "NE",
+"said": "no glove"
 },
 {
 "check": "whole",
@@ -1277,6 +3224,1203 @@
 "picture": "gk|dismay|0|2",
 "heading": "N",
 "said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|0",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|0",
+"heading": "SE",
+"said": "16 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|0",
+"heading": "SE",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|0",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|0",
+"heading": "S",
+"said": "19 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|0",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|0",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|0",
+"heading": "SW",
+"said": "18 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|0",
+"heading": "SW",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|1",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|1",
+"heading": "SE",
+"said": "17 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|1",
+"heading": "SE",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|1",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|1",
+"heading": "S",
+"said": "19 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|1",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|1",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|1",
+"heading": "SW",
+"said": "19 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|1",
+"heading": "SW",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|2",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|2",
+"heading": "SE",
+"said": "13 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|2",
+"heading": "SE",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|2",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|2",
+"heading": "S",
+"said": "13 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|2",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "lowdive|0|2",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|2",
+"heading": "SW",
+"said": "14 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "lowdive|0|2",
+"heading": "SW",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|0",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|0",
+"heading": "SE",
+"said": "16 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|0",
+"heading": "SE",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|0",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|0",
+"heading": "S",
+"said": "19 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|0",
+"heading": "S",
+"said": "12 shorts pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|0",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|0",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|0",
+"heading": "SW",
+"said": "18 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|0",
+"heading": "SW",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|1",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|1",
+"heading": "SE",
+"said": "17 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|1",
+"heading": "SE",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|1",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|1",
+"heading": "S",
+"said": "19 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|1",
+"heading": "S",
+"said": "12 shorts pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|1",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|1",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|1",
+"heading": "SW",
+"said": "19 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|1",
+"heading": "SW",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|2",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|2",
+"heading": "SE",
+"said": "13 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|2",
+"heading": "SE",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|2",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|2",
+"heading": "S",
+"said": "13 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|2",
+"heading": "S",
+"said": "12 shorts pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|2",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|lowdive|0|2",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|2",
+"heading": "SW",
+"said": "14 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|lowdive|0|2",
+"heading": "SW",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "parrymid|0|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "parrymid|0|0",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "parrymid|0|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "parrymid|0|0",
+"heading": "SE",
+"said": "27 shirt pixels against 53 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "parrymid|0|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "parrymid|0|0",
+"heading": "S",
+"said": "24 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "parrymid|0|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "parrymid|0|1",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "parrymid|0|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "parrymid|0|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "parrymid|0|1",
+"heading": "S",
+"said": "27 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "parrymid|0|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "parrymid|0|2",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "parrymid|0|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "parrymid|0|2",
+"heading": "SE",
+"said": "25 shirt pixels against 53 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "parrymid|0|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "parrymid|0|2",
+"heading": "S",
+"said": "19 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "parrymid|0|2",
+"heading": "SW",
+"said": "29 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|parrymid|0|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|parrymid|0|0",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|parrymid|0|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|parrymid|0|0",
+"heading": "SE",
+"said": "27 shirt pixels against 53 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|parrymid|0|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|parrymid|0|0",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|parrymid|0|0",
+"heading": "S",
+"said": "24 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|parrymid|0|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|parrymid|0|1",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|parrymid|0|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|parrymid|0|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|parrymid|0|1",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|parrymid|0|1",
+"heading": "S",
+"said": "27 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|parrymid|0|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|parrymid|0|2",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|parrymid|0|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|parrymid|0|2",
+"heading": "SE",
+"said": "25 shirt pixels against 53 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|parrymid|0|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|parrymid|0|2",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|parrymid|0|2",
+"heading": "S",
+"said": "19 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|parrymid|0|2",
+"heading": "SW",
+"said": "29 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|0",
+"heading": "SE",
+"said": "17 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|0",
+"heading": "SE",
+"said": "9 shorts pixels against 23 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|0",
+"heading": "S",
+"said": "10 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|0",
+"heading": "S",
+"said": "9 shorts pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|0",
+"heading": "S",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|0",
+"heading": "SW",
+"said": "20 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|1",
+"heading": "SE",
+"said": "17 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|1",
+"heading": "SE",
+"said": "9 shorts pixels against 23 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|1",
+"heading": "S",
+"said": "10 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|1",
+"heading": "S",
+"said": "9 shorts pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|1",
+"heading": "S",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|1",
+"heading": "SW",
+"said": "20 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|2",
+"heading": "SE",
+"said": "14 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|2",
+"heading": "SE",
+"said": "9 shorts pixels against 23 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|2",
+"heading": "S",
+"said": "6 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|2",
+"heading": "S",
+"said": "9 shorts pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|2",
+"heading": "S",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "place|0|2",
+"heading": "SW",
+"said": "16 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|0",
+"heading": "SE",
+"said": "17 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|0",
+"heading": "S",
+"said": "11 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|0",
+"heading": "S",
+"said": "8 shorts pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|0",
+"heading": "S",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|0",
+"heading": "SW",
+"said": "20 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|0",
+"heading": "SW",
+"said": "9 shorts pixels against 23 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|1",
+"heading": "SE",
+"said": "17 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|1",
+"heading": "S",
+"said": "11 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|1",
+"heading": "S",
+"said": "8 shorts pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|1",
+"heading": "S",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|1",
+"heading": "SW",
+"said": "20 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|1",
+"heading": "SW",
+"said": "9 shorts pixels against 23 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|2",
+"heading": "SE",
+"said": "14 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|2",
+"heading": "S",
+"said": "6 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|2",
+"heading": "S",
+"said": "8 shorts pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|2",
+"heading": "S",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|2",
+"heading": "SW",
+"said": "16 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|place|0|2",
+"heading": "SW",
+"said": "9 shorts pixels against 23 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wall|0|0",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wall|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wall|0|0",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wall|0|1",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wall|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wall|0|1",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wall|0|2",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wall|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wall|0|2",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "wallup|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "wallup|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "wallup|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|0|0",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|0|0",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|0",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|0",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|0|1",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|0|1",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|1",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|1",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|0|2",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|0|2",
+"heading": "NE",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|2",
+"heading": "NW",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|wallup|1|2",
+"heading": "NE",
+"said": "no glove"
 }
 ]
 }

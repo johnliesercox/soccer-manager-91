@@ -11,6 +11,10 @@
 // ============================================================================
 (function(root){
   const MD = root.Matchday;
+  // the game's engine: a property of the global object under Node (the tests), a top-level constant of the page in the built
+  // game (which is not a property of window, so it is asked for by name)
+  const ENG = root.Engine || (typeof Engine!=='undefined'? Engine : null);
+  const B2ON = () => !(MD.STYLE && MD.STYLE.b2===false);   // Milestone 4 Stage B2 switched off (the tests): the presentation is as before B2
 
   // Kit colours are presentation data, not game data. Approximate 1990-91
   // colours; anything not listed gets a deterministic colour from its id.
@@ -83,7 +87,13 @@
       official: { homeGoals: m.gH, awayGoals: m.gA, scorers, extra, penaltiesWinnerTeamId: m.extra==='pens-H'? homeId : m.extra==='pens-A'? awayId : null, cards,
         injuries: (m.injuries||[]).map(x=>({ playerId: String(x.id), name: x.name, teamId: x.club===home.id? homeId : awayId, weeks: x.injury })),
         attendance: m.att, aggregate: m.agg? { home: m.agg.b, away: m.agg.a } : null,   // the game stores aggregates as (first-leg home, first-leg away); in the second leg those are away and home
-        winnerTeamId: m.winner!==undefined? 'club-'+m.winner : null },
+        winnerTeamId: m.winner!==undefined? 'club-'+m.winner : null,
+        // Milestone 4, stage B2: what the engine recorded of penalties and direct free kicks (CFG.RECORDS.SETPIECE) and each
+        // player's recorded shots [shots, on target], for the view to draw and to stay within. Null on a record without them
+        // (an older build, or the rules of 1.7 and 1.8): then the view draws no free kick and keeps no count, as before.
+        // With B2 switched off (MD.STYLE.b2 = false, for the tests) the two are not there at all: the presentation is the one before B2.
+        ...(B2ON()? { setPieces: (m.stats && ENG && ENG.setPieceRows && ENG.setPieceRows(m.stats))? ENG.setPieceRows(m.stats).map(e => Object.assign({}, e, { teamId: e.side==='H'? homeId : awayId, minute: e.min, takerId: String(e.taker), fouledId: e.fouled? String(e.fouled) : null, foulerId: String(e.fouler) })) : null,
+        shots: (m.stats && Array.isArray(m.stats.sp) && m.stats.r)? Object.fromEntries(m.stats.r.map(r => [String(r[0]), [r[3], r[4]]])) : null } : {}) },
       events: null,   // filled by the timeline builder
     };
     // The plans the match was played to and the home side's possession, from the engine's match record (the tactics

@@ -1,5 +1,5 @@
 {
-"what": "The Blender player library (model D2, approved by John on 3 December 2026): every grid to render, by checkpoint. Rendered by tools/blender-library/render.sh, which holds the locked settings; turned into the game's sheets by tools/blender-library/build_sheets.py. Each pose is rendered for the three hairstyles and for a goalkeeper (gloves) in the three hairstyles. Checkpoint 1: standing (idle), walking (walk8, eight frames, in the game as 'walk'), the run (stride, twelve frames) and the sprint start (accel, six). Checkpoint 2: the ball actions, each key picture the game's own (kick, shoot, receive, poke, slide, block, getup, header, volley) and the picture half way between each two (name_b). Checkpoint 3: everything else the game shows a player, a goalkeeper or the referee doing (set, dive, parry, catch, celebrate, runcheer, kneeslide, hug, booked, dismay, kneel, appeal, whistle, card, point), with half-way pictures for the dive, the parry, the catch and the knee slide. A grid marked wide is rendered in a cell twice as wide: the slide and getting up, which lie along the ground, and the four whose striking leg reaches past a normal cell (the poke, the shot's follow-through, the volley's strike); tools/blender-library/audit.py reports any render that touches the edge of its cell. A goalkeeper's sprint start (two grids of three) is wide as well from 4 December 2026: his larger glove reaches the side of a normal cell.",
+"what": "The Blender player library (model D2, approved by John on 3 December 2026): every grid to render, by checkpoint. Rendered by tools/blender-library/render.sh, which holds the locked settings; turned into the game's sheets by tools/blender-library/build_sheets.py. Each pose is rendered for the three hairstyles and for a goalkeeper (gloves) in the three hairstyles. Checkpoint 1: standing (idle), walking (walk8, eight frames, in the game as 'walk'), the run (stride, twelve frames) and the sprint start (accel, six). Checkpoint 2: the ball actions, each key picture the game's own (kick, shoot, receive, poke, slide, block, getup, header, volley) and the picture half way between each two (name_b). Checkpoint 3: everything else the game shows a player, a goalkeeper or the referee doing (set, dive, parry, catch, celebrate, runcheer, kneeslide, hug, booked, dismay, kneel, appeal, whistle, card, point), with half-way pictures for the dive, the parry, the catch and the knee slide. A grid marked wide is rendered in a cell twice as wide: the slide and getting up, which lie along the ground, and the four whose striking leg reaches past a normal cell (the poke, the shot's follow-through, the volley's strike); tools/blender-library/audit.py reports any render that touches the edge of its cell. A goalkeeper's sprint start (two grids of three) is wide as well from 4 December 2026: his larger glove reaches the side of a normal cell. Checkpoint 4 is Milestone 4, stage B2 (5 December 2026): the goalkeeper's way down to a low save (lowdive) and his waist-height parry (parrymid), and the free kick's pictures: standing in a wall (wall), the wall jumping (wallup, two frames), placing the ball (place) and waiting to take it (ready).",
 "names": {
 "walk8": "walk"
 },
@@ -3240,6 +3240,336 @@
 "gk": true,
 "wide": true,
 "checkpoint": 3
+},
+{
+"stem": "lowdive-0",
+"frames": [
+"lowdive:0"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "lowdive-0-h1",
+"frames": [
+"lowdive:0"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "lowdive-0-h2",
+"frames": [
+"lowdive:0"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "lowdive-0-gk",
+"frames": [
+"lowdive:0"
+],
+"hair": 0,
+"gk": true,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "lowdive-0-gk-h1",
+"frames": [
+"lowdive:0"
+],
+"hair": 1,
+"gk": true,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "lowdive-0-gk-h2",
+"frames": [
+"lowdive:0"
+],
+"hair": 2,
+"gk": true,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "parrymid-0",
+"frames": [
+"parrymid:0"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "parrymid-0-h1",
+"frames": [
+"parrymid:0"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "parrymid-0-h2",
+"frames": [
+"parrymid:0"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "parrymid-0-gk",
+"frames": [
+"parrymid:0"
+],
+"hair": 0,
+"gk": true,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "parrymid-0-gk-h1",
+"frames": [
+"parrymid:0"
+],
+"hair": 1,
+"gk": true,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "parrymid-0-gk-h2",
+"frames": [
+"parrymid:0"
+],
+"hair": 2,
+"gk": true,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "wall-0",
+"frames": [
+"wall:0"
+],
+"hair": 0,
+"checkpoint": 4
+},
+{
+"stem": "wall-0-h1",
+"frames": [
+"wall:0"
+],
+"hair": 1,
+"checkpoint": 4
+},
+{
+"stem": "wall-0-h2",
+"frames": [
+"wall:0"
+],
+"hair": 2,
+"checkpoint": 4
+},
+{
+"stem": "wall-0-gk",
+"frames": [
+"wall:0"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 4
+},
+{
+"stem": "wall-0-gk-h1",
+"frames": [
+"wall:0"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 4
+},
+{
+"stem": "wall-0-gk-h2",
+"frames": [
+"wall:0"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 4
+},
+{
+"stem": "wallup-0+wallup-1",
+"frames": [
+"wallup:0",
+"wallup:1"
+],
+"hair": 0,
+"checkpoint": 4
+},
+{
+"stem": "wallup-0+wallup-1-h1",
+"frames": [
+"wallup:0",
+"wallup:1"
+],
+"hair": 1,
+"checkpoint": 4
+},
+{
+"stem": "wallup-0+wallup-1-h2",
+"frames": [
+"wallup:0",
+"wallup:1"
+],
+"hair": 2,
+"checkpoint": 4
+},
+{
+"stem": "wallup-0+wallup-1-gk",
+"frames": [
+"wallup:0",
+"wallup:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 4
+},
+{
+"stem": "wallup-0+wallup-1-gk-h1",
+"frames": [
+"wallup:0",
+"wallup:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 4
+},
+{
+"stem": "wallup-0+wallup-1-gk-h2",
+"frames": [
+"wallup:0",
+"wallup:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 4
+},
+{
+"stem": "place-0",
+"frames": [
+"place:0"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "place-0-h1",
+"frames": [
+"place:0"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "place-0-h2",
+"frames": [
+"place:0"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "place-0-gk",
+"frames": [
+"place:0"
+],
+"hair": 0,
+"gk": true,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "place-0-gk-h1",
+"frames": [
+"place:0"
+],
+"hair": 1,
+"gk": true,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "place-0-gk-h2",
+"frames": [
+"place:0"
+],
+"hair": 2,
+"gk": true,
+"wide": true,
+"checkpoint": 4
+},
+{
+"stem": "ready-0",
+"frames": [
+"ready:0"
+],
+"hair": 0,
+"checkpoint": 4
+},
+{
+"stem": "ready-0-h1",
+"frames": [
+"ready:0"
+],
+"hair": 1,
+"checkpoint": 4
+},
+{
+"stem": "ready-0-h2",
+"frames": [
+"ready:0"
+],
+"hair": 2,
+"checkpoint": 4
+},
+{
+"stem": "ready-0-gk",
+"frames": [
+"ready:0"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 4
+},
+{
+"stem": "ready-0-gk-h1",
+"frames": [
+"ready:0"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 4
+},
+{
+"stem": "ready-0-gk-h2",
+"frames": [
+"ready:0"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 4
 }
 ]
 }

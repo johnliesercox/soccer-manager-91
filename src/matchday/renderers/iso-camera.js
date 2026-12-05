@@ -23,7 +23,7 @@
   const SHOT_PAN = 2.2;             // times PAN_MAX while a shot is in flight
   const OMEGA = 4.2;                // the spring: critically damped, settles in about a second
   const LEAD = 0.45;                // how far towards the 0.8 s lead the camera aims
-  const MARGIN = { ball: [0.17, 0.21], post: [0.06, 0.12], soft: [0.12, 0.16] };   // fractions of the view a point stays inside
+  const MARGIN = { ball: [0.17, 0.21], post: [0.06, 0.12], soft: [0.12, 0.16], tight: [0.035, 0.07] };   // fractions of the view a point stays inside
   const BOUNDS = { x0: -26, y0: -36, x1: DIM.L + 26, y1: DIM.W + 14 };   // the painted ground, metres (stands included, their height folded into Y/X)
   // How far the view may look past each edge of the ground, as a fraction of the view: the near
   // side and the right-hand end have only boards and a low rail, so the view stops short there.
@@ -57,7 +57,7 @@
   }
 
   // Does everything the scene insists on seeing at these instants fit in a w x h view at scale P?
-  const marginOf = pt => pt.weight==='hard'? MARGIN.ball : pt.what==='post'? MARGIN.post : MARGIN.soft;
+  const marginOf = pt => pt.weight==='hard'? MARGIN.ball : pt.tight? MARGIN.tight : pt.what==='post'? MARGIN.post : MARGIN.soft;   // tight: the men and the goal of a free kick (stage B2)
   function fits(scene, times, w, h, P){
     for (const t of times){
       const pts = scene.frameAt? scene.frameAt(t).filter(q=>q.weight!=='nice') : null; if (!pts || pts.length < 2) continue;

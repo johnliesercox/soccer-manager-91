@@ -84,6 +84,43 @@
   for (const name of Object.keys(BETWEEN)) SOURCE[name + '_b'] = [BETWEEN[name], f => midway(SP.pose(name, f), SP.pose(name, f + 1))];
   const RENDERED_AS = { walk: 'walk8' };          // the library's walk is its own eight-frame walk, not the game's four-frame one
 
+  // ---- stage B2 (5 December 2026): pictures that only the Blender library has ----
+  // John, 5 December 2026: a goalkeeper's low save needs "an appropriate dive, hand contact and subsequent recovery", and
+  // "Yes please, add in the third waist-height parry picture". And the free kick needs men in a wall, a man placing the
+  // ball and a man waiting to take it. The painted library has none of these and is drawn as it always was.
+  //   lowdive    on his way down to a low save: between the ready stance and the full stretch along the ground
+  //   parrymid   the parry at waist height: the same dive, lower, the saving hand 0.95 m up (the high parry's is 1.47 m,
+  //              the low one's 0.42 m)
+  //   wall       standing in a wall: feet together, hands held low in front
+  //   wallup     the wall jumping: 0 crouched to spring, 1 in the air, straight, arms across the chest (the name walljump is a trial pose of Stage R and is left as it was)
+  //   place      down on one knee, a hand on the ball, placing it
+  //   ready      waiting to take it: feet apart, hands at his waist
+  const B2 = {
+    lowdive: [1, () => midway(SP.pose('set', 0), SP.pose('parry', 1))],
+    parrymid: [1, () => { const j = SP.pose('parry', 0); for (const k of Object.keys(j)) if (Array.isArray(j[k])) j[k][2] -= 0.30; j.handR = [1.25, 0.12, 0.95]; j.elR = [0.95, 0.2, 0.84]; return j; }],
+    wall: [1, () => wallMan()],
+    wallup: [2, f => { const j = wallMan();
+      if (f===0){ drop(j, -0.14); j.kneeL = [0.17, -0.08, 0.43]; j.kneeR = [0.17, 0.08, 0.43]; leanBody(j, 0.05, 0); return j; }
+      j.footL = [-0.03, -0.07, 0.13]; j.footR = [-0.03, 0.07, 0.13]; j.kneeL = [0, -0.08, 0.55]; j.kneeR = [0, 0.08, 0.55];
+      arm(j, 'L', 0.16, 0.0, 1.22, 0.13, -0.25, 1.2); arm(j, 'R', 0.17, -0.02, 1.3, 0.13, 0.25, 1.22); j.head[2] += 0.02; return j; }],
+    place: [1, () => { const j = skeleton();
+      j.pelvis = [-0.03, 0, 0.5]; j.hipL = [-0.03, -0.11, 0.52]; j.hipR = [-0.03, 0.11, 0.52];
+      j.kneeR = [0.41, 0.15, 0.47]; j.footR = [0.3, 0.16, 0.05]; j.kneeL = [0.02, -0.15, 0.09]; j.footL = [-0.42, -0.16, 0.07];
+      j.chest = [0.3, 0, 0.74]; j.neck = [0.45, 0, 0.85]; j.head = [0.59, 0, 0.99]; j.shL = [0.37, -0.27, 0.76]; j.shR = [0.37, 0.27, 0.76];
+      arm(j, 'R', 0.63, 0.09, 0.3, 0.52, 0.22, 0.55); arm(j, 'L', 0.16, -0.2, 0.5, 0.2, -0.36, 0.56); return j; }],
+    ready: [1, () => { const j = skeleton(); j.footL = [0.02, -0.17, 0.05]; j.footR = [-0.02, 0.17, 0.05]; j.kneeL = [0.02, -0.14, 0.5]; j.kneeR = [0, 0.14, 0.5];
+      arm(j, 'L', 0.03, -0.22, 1.04, -0.03, -0.42, 1.24); arm(j, 'R', 0.03, 0.22, 1.04, -0.03, 0.42, 1.24); return j; }],
+  };
+  function wallMan(){ const j = skeleton(); j.footL = [0, -0.07, 0.05]; j.footR = [0, 0.07, 0.05]; j.kneeL = [0.02, -0.08, 0.5]; j.kneeR = [0.02, 0.08, 0.5];
+    j.shL[1] = -0.27; j.shR[1] = 0.27; arm(j, 'L', 0.13, -0.06, 1.01, 0.06, -0.24, 1.21); arm(j, 'R', 0.13, 0.06, 1.01, 0.06, 0.24, 1.21); j.head[0] += 0.02; j.head[2] -= 0.02; return j; }
+  for (const k of Object.keys(B2)) SOURCE[k] = B2[k];
+  // The goalkeeper's parry by the height the ball arrives at, where the style has the pictures: below LOW along the ground
+  // (the hand 0.42 m up), from LOW to HIGH at the waist (0.95 m), above HIGH as it always was (1.47 m). The two heights are
+  // half way between the hands, so the ball is never more than about a quarter of a metre above or below one of them.
+  const PARRY_LOW = 0.68, PARRY_HIGH = 1.2;
+  // what a man in one of the free kick's actions is shown in, where the style has the picture (else the game's own choice stands)
+  const B2_ACTION = { wall: 'wall', place: 'place', ready: 'ready' };
+
   // ---- the active style's movement, or null ----
   // { poses: { idle: 1, walk: 8, stride: 12, accel: 6 }, moves: { walk: 'walk', run: 'stride', start: 'accel' } } from the sheet's index
   const library = () => (MD.isoAssets && MD.isoAssets.library && MD.isoAssets.library()) || null;
@@ -119,6 +156,14 @@
     return (nearest[key] = best);
   }
   function refine(lib, a, out, pl, peekAt){
+    if (pl && pl.action){ const d = pl.actionDetail || {}, ph = pl.actionPhase || 0, moving = (pl.speedMs || 0) >= 0.7;
+      // stage B2: the goalkeeper's parry by the height of the ball; a low one has its way down
+      if (pl.action==='dive' && d.parry && ph >= 0.18 && lib.poses.parrymid){ const zm = (d.z || 0)*MD.iso.projection.BALL_Z_M;
+        if (zm < PARRY_LOW){ if (ph < 0.30 && lib.poses.lowdive){ out.pose = 'lowdive'; out.frame = 0; } else { out.pose = 'parry'; out.frame = 1; } }
+        else if (zm < PARRY_HIGH){ if (ph < 0.62){ out.pose = 'parrymid'; out.frame = 0; } else { out.pose = 'parry'; out.frame = 1; } } }
+      // stage B2: the free kick's own pictures (a man who is still walking to his place is drawn walking)
+      else if (B2_ACTION[pl.action] && lib.poses[B2_ACTION[pl.action]] && !moving){ out.pose = B2_ACTION[pl.action]; out.frame = 0; }
+      else if (pl.action==='walljump' && lib.poses.wallup && !moving){ out.pose = 'wallup'; out.frame = (ph >= 0.25 && ph < 0.8)? 1 : 0; } }   // (how high he is off the ground is the renderer's: iso-actors WALL_JUMP)
     const loco = out.pose===lib.moves.walk || out.pose===lib.moves.run || out.pose===lib.moves.start;
     if (!loco && pl && pl.action && lib.poses[out.pose + '_b'] && out.frame < lib.poses[out.pose + '_b']){
       const ph = pl.actionPhase || 0; if (ph + LEAD <= 1){ const nx = peekAt(ph + LEAD); if (nx && nx.pose===out.pose && nx.frame===out.frame + 1) out.pose = out.pose + '_b'; }
@@ -128,7 +173,8 @@
   }
   const M = MD.isoMoves = {
     settle,
-    SOURCE: Object.fromEntries(Object.entries(SOURCE).map(([k, v]) => [k, v[0]])), RULE: { RISE, FAST, WINDOW, HOLD_M, EASE, STEP_OFF, WALK_TURN, LEAD }, BETWEEN,
+    SOURCE: Object.fromEntries(Object.entries(SOURCE).map(([k, v]) => [k, v[0]])), RULE: { RISE, FAST, WINDOW, HOLD_M, EASE, STEP_OFF, WALK_TURN, LEAD, PARRY_LOW, PARRY_HIGH }, BETWEEN,
+    B2: Object.fromEntries(Object.entries(B2).map(([k, v]) => [k, v[0]])),      // the poses of stage B2, with their frame counts
     refine,
     // null unless the style being drawn brings its own movement
     active(){ const lib = library(); return lib && lib.moves && (lib.moves.run || lib.moves.walk)? lib : null; },

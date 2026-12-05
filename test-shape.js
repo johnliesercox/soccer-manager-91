@@ -31,14 +31,18 @@ const last = r => (r.stdout || '').trim().split('\n').pop();
   // Milestone 4, Stage A2: the corner taker cure redraws six of these 36 matches, each named with its reason in
   // tools/reference/scene-changes-stage-a2.json. The old references are kept and still used: those six must differ from
   // them, every other match must be identical to them, and with the cures switched off (--m3) all 36 must be identical.
+  // Milestone 4, Stage B2 (5 December 2026): the viewer now plays the record's direct free kicks and keeps every shot it shows
+  // within the record's shots, so the play between the official moments is drawn again in nearly every match. These checks
+  // are run with B2 switched off (--b1, MD.STYLE.b2 = false), which shows that underneath it the pictures of every earlier stage
+  // are still there, event for event and position for position. What B2 itself draws is held by test-freekicks.js.
   const CH = ['--changed', path.join(__dirname, 'tools', 'reference', 'scene-changes-stage-a2.json')];
-  const on = run('scene-reference.js', ['--check', ref].concat(CH)); ok(on.status === 0, 'against the Stage A fingerprint: Normal pressing and the default plan are identical in every position, and no event has moved anywhere: ' + last(on) + (on.status? '\n' + on.stdout : ''));
+  const on = run('scene-reference.js', ['--check', ref, '--b1'].concat(CH)); ok(on.status === 0, 'against the Stage A fingerprint: Normal pressing and the default plan are identical in every position, and no event has moved anywhere: ' + last(on) + (on.status? '\n' + on.stdout : ''));
   ok(/pressing High against Low: 6 of 6 matches as they should be: 0 identical/.test(on.stdout || ''), 'and where a side presses High or Low the players do stand differently');
-  const off = run('scene-reference.js', ['--check', ref, '--stage-a'].concat(CH)); ok(off.status === 0, 'with stage B switched off every match is Stage A again, position for position: ' + last(off));
+  const off = run('scene-reference.js', ['--check', ref, '--stage-a', '--b1'].concat(CH)); ok(off.status === 0, 'with stage B switched off every match is Stage A again, position for position: ' + last(off));
   const R18 = path.join(__dirname, 'tools', 'reference', 'scene-1.8.0.json');
-  const rel = run('scene-reference.js', ['--check', R18, '--exact'].concat(CH)); ok(rel.status === 0 && /6 redrawn as the stage said, 30 untouched/.test(rel.stdout || ''), 'the match pictures are the ones approved for 1.8.0, event for event and position for position, in every match but the six Stage A2 said it redraws: ' + last(rel) + (rel.status? '\n' + rel.stdout : ''));
-  const m3 = run('scene-reference.js', ['--check', R18, '--exact', '--m3']); ok(m3.status === 0, 'with the Stage A2 cures switched off they are the 1.8.0 pictures in all 36 matches: ' + last(m3) + (m3.status? '\n' + m3.stdout : ''));
-  const a2 = run('scene-reference.js', ['--check', path.join(__dirname, 'tools', 'reference', 'scene-stage-a2.json'), '--exact']); ok(a2.status === 0, 'and with the cures on they are the pictures recorded at Stage A2, in all 36: ' + last(a2) + (a2.status? '\n' + a2.stdout : ''));
+  const rel = run('scene-reference.js', ['--check', R18, '--exact', '--b1'].concat(CH)); ok(rel.status === 0 && /6 redrawn as the stage said, 30 untouched/.test(rel.stdout || ''), 'the match pictures are the ones approved for 1.8.0, event for event and position for position, in every match but the six Stage A2 said it redraws: ' + last(rel) + (rel.status? '\n' + rel.stdout : ''));
+  const m3 = run('scene-reference.js', ['--check', R18, '--exact', '--m3', '--b1']); ok(m3.status === 0, 'with the Stage A2 cures switched off they are the 1.8.0 pictures in all 36 matches: ' + last(m3) + (m3.status? '\n' + m3.stdout : ''));
+  const a2 = run('scene-reference.js', ['--check', path.join(__dirname, 'tools', 'reference', 'scene-stage-a2.json'), '--exact', '--b1']); ok(a2.status === 0, 'and with the cures on they are the pictures recorded at Stage A2, in all 36: ' + last(a2) + (a2.status? '\n' + a2.stdout : ''));
   console.log('nothing else moves: ' + last(on)); }
 
 // ---- 2. the standing rule ----

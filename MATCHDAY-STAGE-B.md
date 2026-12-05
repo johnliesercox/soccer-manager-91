@@ -4,8 +4,8 @@ The record of Stage B, kept as the stage goes: John's decisions in his own words
 
 | Checkpoint | Holds | State |
 |---|---|---|
-| B1 | Official match records: how each goal came, penalties missed, direct free kicks, the shoot-out | In hand |
-| B2 | Fouls and direct free kicks in the match viewer | Not started; needs John's approval of B1 |
+| B1 | Official match records: how each goal came, penalties missed, direct free kicks, the shoot-out | Approved complete by John, 5 December 2026 (commit `cd095fd`) |
+| B2 | Fouls and direct free kicks in the match viewer, with the goalkeeper's low parry first | Built, waiting for John's review (5 December 2026). B3 is not started |
 | B3 | Penalties in the match viewer | Not started |
 | B4 | Penalty shoot-outs and final integration | Not started |
 
@@ -200,7 +200,7 @@ His message, in his words:
 >
 > Please proceed with B1.
 
-## B1: the official match records (built 4 December 2026; awaiting John's review)
+## B1: the official match records (built 4 December 2026; approved complete by John on 5 December 2026)
 
 **In short.** The engine now writes down, for every match, which goals were penalties and which were direct free kicks, any penalty that was not scored, the direct free kicks at goal that were not scored, and, where a tie went to penalties, the shoot-out kick by kick. The match report shows all of it. Nothing that was there before has changed by a single figure: results, scorers, minutes, cards, injuries, shots, assists, ratings, players of the match, the saved game and the game's own run of luck are identical to the Milestone 3 engine, proved by playing whole games on both. The match viewer does not draw any of it yet: that is B2, B3 and B4.
 
@@ -341,6 +341,8 @@ What the record deliberately does not hold, so that it need not be extended late
 
 ### The goalkeeper's parries (John, section 6: "I'd like to understand the five exceptions")
 
+> **Correction, 5 December 2026 (B2). What follows in this section was wrong, and is kept as it was reported so the record is straight.** The game has drawn a low shot with the low parry picture (the second frame of the parry, the hand 0.42 m up) since 1.6.0 on 16 November: in `iso-actors.js`, a ball arriving below 0.9 m is parried low. The contact audit (`tools/ball-audit.js`) did not know this. It kept its own copy of the game's rule for choosing a picture, written by hand on 14 November, and that copy measured every parry against the high picture. So the "five exceptions" of checkpoint 3 and the low-shot rows of the table below were the audit's, not the game's. The audit now asks the game itself (`MD.iso.actors.poseFor`), so the two cannot drift apart again. The same 80 matches measured that way gave: parries 199 of 200 within the limit, catches 245 of 245; shots arriving between 0.4 and 0.75 m on average 0.22 m from the hand, between 0.75 and 0.9 m 0.42 m (worst 0.49), between 0.9 and 1.1 m 0.49 m (worst 0.58). The one parry outside the limit was a first-time shot struck a moment before the pass to the shooter had arrived (`s1-w1-21-22-league`, 52.1 s), a different fault, put in `MATCHDAY-BACKLOG.md`. The same corrected audit also showed 30 of 67,486 kicks (clearances) drawn with the wind-up picture as the ball leaves, also in the backlog. John was told on 5 December, and asked whether the third, waist-height parry picture should still be made: he said yes (09:57, below). The B2 section reports what was built.
+
 **They are genuine, and they have one cause.** The goalkeeper has one parry picture. In it his reaching hand is 1.25 metres to his side and 1.47 metres up. The game puts him 1.25 metres from the ball's path every time, so the sideways distance is right. The height is fixed: the hand is at 1.47 metres whatever the height of the shot.
 
 Measured over 80 matches (the audit's usual 20 hold 38 parries; 80 hold 200):
@@ -386,3 +388,352 @@ The default build was checked again with `tools/blender-library/verify-build.js`
 | `tools/setpiece-balance.js` | The measuring bench |
 | `test-setpieces.js` | 52 checks |
 | No module of the match viewer and no artwork is changed | |
+
+
+## John's decisions of 5 December 2026, 09:48 (B1 formally approved; the figures kept; the low parry approved; which free kicks are shown; B2 approved to begin)
+
+His message, in his words:
+
+> Thanks for completing B1.
+>
+> I'm very pleased that you've managed to introduce the supplementary set-piece records without changing any existing results, assists, ratings, player statistics or the simulation's random-number sequence.
+>
+> The approach of using goals that already had no assist and working within the existing recorded shot totals makes perfect sense to me.
+>
+> **I formally approve B1 as complete.**
+>
+> ### 1. Penalty and free-kick frequencies: Approved
+>
+> I'd like to retain our original figures:
+>
+> - 8% of goals from penalties.
+> - 20% of penalties missed or saved.
+> - 3% of goals from direct free kicks.
+>
+> I appreciate the research into the early-1990s figures, but although the game is inspired by 1991 football, I don't think we need to reproduce every historical statistical distribution exactly.
+>
+> I think our original settings provide a good balance between realism, variety and entertainment.
+>
+> I'm also happy with the shoot-out record and your approach to generating it while preserving the official winning team.
+>
+> ### 2. Low goalkeeper parry: Approved
+>
+> Please proceed with the proposed low goalkeeper parry at the beginning of B2.
+>
+> I'm pleased that you've identified the exact cause of the contact issue and that it can be resolved without changing the existing artwork or the locked Blender D2 model.
+>
+> Please repeat the contact audit across the same 80 matches, ensuring that the low-shot contact errors are resolved without compromising higher parries or catches.
+>
+> Please ensure the low parry looks natural in motion, with an appropriate dive, hand contact and subsequent recovery.
+>
+> This new action should also be available for penalties and other relevant shots going forward.
+>
+> ### 3. Free-kick and penalty highlight selection
+>
+> I don't want every direct free kick at goal to be shown in the match highlights, as I think this could become repetitive.
+>
+> My preference is to show direct free kicks that result in:
+>
+> - A goal.
+> - A goalkeeper save.
+> - The ball hitting the post.
+> - The ball hitting the crossbar.
+>
+> Free kicks that go wide, over the crossbar or straight into the defensive wall should be excluded from normal highlight selection.
+>
+> I'm happy for you to develop and test those outcomes so that they are available if we decide to introduce more variety later.
+>
+> Please retain every direct free kick in the official match record, irrespective of whether it is shown in the highlights.
+>
+> Omitted free-kick highlights must not cause any associated official bookings or dismissals to disappear from the match presentation. Please also ensure that the remaining open-play highlights respect the recorded player and team shot budgets.
+>
+> For penalties, I'd like every penalty to be shown, regardless of the outcome, as even a missed penalty can be a significant and dramatic moment in a match.
+>
+> ### 4. Observations from my Galaxy testing
+>
+> I've watched five matches on my Galaxy and noticed the following:
+>
+> 1. A cup tie went to penalties, but the individual penalty kicks weren't shown. I only saw which team won on penalties.
+> 2. One of my attackers was fouled inside the opposition penalty area by the goalkeeper. The goalkeeper was booked, but instead of a penalty, my team took a free kick inside the box, passing the ball to another player. This looked very odd.
+> 3. I didn't see any actual penalty-taking or direct free-kick shooting sequences across the five matches.
+>
+> I'm assuming these are all expected at B1 because the new match records have been implemented, but the match viewer hasn't yet been updated to illustrate them.
+>
+> Please confirm this is the case.
+>
+> I'd particularly like to ensure that the second observation is covered by our B2 and B3 testing. Fouls, disciplinary decisions and subsequent restarts must be consistent.
+>
+> These observations do not change my approval of B1.
+>
+> ### 5. B2: Fouls and direct free kicks: Approved to begin
+>
+> I'm happy for you to proceed with B2.
+>
+> I'm particularly looking forward to seeing:
+>
+> - Natural fouls and referee decisions.
+> - The ball being positioned correctly for the free kick.
+> - Players gathering around the penalty area.
+> - Defensive walls assembling at the correct distance.
+> - Goalkeepers positioning themselves.
+> - Free-kick takers preparing and running up to the ball.
+> - Curling, rising, dipping and driven shots.
+> - Defensive walls jumping and reacting.
+> - Convincing goalkeeper saves and reactions.
+> - Shots hitting the post or crossbar.
+> - Goals, player celebrations and crowd reactions.
+>
+> I'd like to see variety in the distances, angles, trajectories and run-ups, rather than every free kick following the same choreography.
+>
+> Please pay particular attention to camera positioning. Ideally, I want to see the taker, the wall, the goalkeeper and the goal during the important moments of the sequence.
+>
+> I'd also like there to be a natural sense of anticipation before the kick is taken, without making the preparation unnecessarily long or repetitive.
+>
+> As previously agreed, the objective is to make the football genuinely exciting and enjoyable to watch.
+>
+> ### 6. Remaining limitations
+>
+> I'm comfortable accepting the current limitations of the supplementary match record, including the absence of set-piece rebound goals.
+>
+> However, please ensure saved and woodwork outcomes end naturally in the viewer, rather than the ball suddenly disappearing or play stopping without explanation.
+>
+> There is no need to expand the official match record or introduce additional gameplay changes at this stage.
+>
+> ### 7. B2 checkpoint
+>
+> Please provide a playable offline preview for my Galaxy, together with the relevant measurements and regression results.
+>
+> I'd also appreciate a developer-only way of accessing representative free-kick sequences, so I can review the different outcomes without having to play through numerous matches waiting for them to occur naturally.
+>
+> I think this will become increasingly useful as we introduce more complex and rarer football actions throughout the remaining stages.
+>
+> There is no need to produce video recordings.
+>
+> Please retain our agreed Blender D2 workflow, model lock, performance safeguards, historical rules compatibility and official match-record integrity.
+>
+> **Please stop at the B2 checkpoint for my review before beginning B3.**
+>
+> As always, everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> I'm very pleased with the B1 results. We now have a solid foundation for the new football actions, and I'm particularly looking forward to seeing the first proper direct free-kick sequences in the game.
+>
+> Please proceed with B2.
+
+## John's message of 5 December 2026, 09:57 (the third parry picture)
+
+After he was told that the B1 parry finding was the audit's and not the game's, and asked whether a third parry picture, at waist height, should still be made beside the low one:
+
+> Yes please, add in the thrid waist-height parry picture
+
+He sent the same words again at 11:16, and was told the picture was already made and in use.
+
+
+## B2: fouls and direct free kicks in the match viewer (built 5 December 2026; waiting for John's review; B3 not started)
+
+**In short.** Every direct free kick in a match's record is now played in the viewer, from the foul to what came of the kick. The foul, the man fouled, the place, the card, the taker, how it was struck, where it went and which way the goalkeeper went are all the record's (B1). The viewer adds only how it looks: the wall, the run-up, the gathering, the flight and the reactions. Free kicks that end in a goal, a save, the post or the bar are always in the highlights. Wide, over and into the wall are played in the timeline but never picked as highlights; a card shown for one of their fouls is still shown. The goalkeeper has two new parry pictures, at the waist and on the way down to a low save. A developer-only review screen plays any kind of free kick on its own. The engine, the record and the saved game are not touched. Nothing is merged, deployed or tagged.
+
+### What is seen, in order
+
+1. **The foul.** The side the record names has the ball and works it to the man who was fouled, at the place the record gives (in metres from the goal), and the man the record names brings him down there. For handball, the ball is played forward and strikes the arm of the man named. The referee goes to the spot. If the record ties a card to the foul, it is shown two seconds later, in its own official minute, as part of the same incident.
+2. **The free kick given.** The ball lies loose on its spot. The taker walks to it, goes down on one knee to place it, and steps back for his run-up. Nobody has the ball from metres away.
+3. **The wall** forms ten yards (9.15 m) from the ball, on the line from the ball to just inside the near post, so the goalkeeper has the far side. It has five men from up to 22 m, four to 27 m, three beyond, and one fewer from a wide angle (never fewer than two). The men stand shoulder to shoulder, in the order they stood across the pitch, so nobody crosses over to his place. The man being shown a card is never in it.
+4. **The others.** The goalkeeper takes his place a stride off his line on the side the wall leaves him. Four attackers gather level with the wall, across the side it does not cover and one beyond its far end, each with a marker goal-side. On some kicks a second man stands over the ball.
+5. **The wait and the run-up.** The taker waits with his hands on his hips. The referee whistles. The run-up depends on how the kick is struck: a long, straight run of about 5 to 6 m for a driven kick, and a shorter run from a wider angle for a curler. It is taken at a run or a jog.
+6. **The kick.** A curled kick bends round the end of the wall. A kick that goes up and over the wall dips under the bar. A driven kick goes low and hard, or rises all the way. None passes through a man of the wall, whatever the angle. The wall jumps as the ball reaches it, except for a low drive.
+7. **What came of it.** A goal, with the goalkeeper diving the way the record says, or standing; then the celebration. A save, caught at the chest or above the head, or parried low, at the waist or high. The post or the bar: the ball comes back and is cleared. Wide or over: the ball runs on behind for a goal kick. Into the wall: it drops at the feet of the man it struck, and he clears it. After a free kick the players are given three seconds to get back to their places before play goes on.
+8. **The sound.** The referee's whistle for the foul and for the kick. The crowd goes quiet while the wall is set and the ball placed, and the noise builds over the last moments before the kick. The goal, save or woodwork sound takes over from there.
+
+### John's instructions of 5 December, one by one
+
+**2. The low parry (and, at 09:57, the waist-height parry).** The B1 finding was the audit's, not the game's; the correction is at the head of the B1 section above. Three goalkeeper pictures were made in Blender with the locked model (lock `58a929fcc820` holds: the scripts and the reference pictures are unchanged):
+
+* **`lowdive`**, the way down. It sits half way between the ready stance and the full stretch along the ground.
+* **`parrymid`**, the parry at the waist. It is the same dive as the high parry, 0.3 m lower, with the saving hand 0.95 m up.
+* **The low parry**, the hand 0.42 m up. This is the existing second frame of the parry, which the game has used for low shots since 1.6.0.
+
+The rule, in `iso-moves.js` (Blender players only):
+* **A ball below 0.68 m:** the way down, then the low parry.
+* **From 0.68 to 1.2 m:** the waist-height parry, then down on the ground.
+* **Above 1.2 m:** the high parry, as before.
+
+After each, he gets up as before. The painted players choose as they always did.
+
+The same 80 matches (seed 1991) measured with the Blender players:
+
+| The ball arrives at | Parries | Hand to ball, on average | Worst | Before B2 (the game's rule, painted pictures): average, worst |
+|---|---|---|---|---|
+| 0.4 to 0.75 m | 14 | 0.15 m | 0.29 m | 0.22 m, 0.33 m |
+| 0.75 to 1.1 m | 39 | 0.15 m | 0.22 m | 0.46 m, 0.58 m |
+| 1.1 to 1.5 m | 54 | 0.20 m | 0.29 m | 0.23 m, 0.39 m |
+| Above 1.5 m | 18 | 0.17 m | 0.31 m | 0.17 m, 0.32 m |
+
+* **Parries:** all 125 are within the limit, against 199 of 200 before B2.
+* **Catches:** all 134 are within the limit, the worst at 0.37 m.
+* **The 146 contacts in free kicks** (92 kicks, 30 men of the wall struck, and the saves) are all within their limits, the worst at 0.41 m.
+* **Why the totals are lower:** fewer saves are shown now because the viewer keeps to the record's shots (instruction 3).
+
+How the save looks in motion was checked frame by frame, for a low save and one at the waist: set, the way down, the hand on the ball, on the ground, getting up, standing. `sm91-b2-keeper.png` shows the frames.
+
+One change came of that check. A goalkeeper who has dived for a parry, or been beaten by a shot, now stays down where he landed and gets up there before he moves again. Before, he was drawn running from the moment his getting up began, so he seemed to spring to his feet. This applies to every parry, in both styles. It does not move the moment of contact: the contact audit is the same, figure for figure.
+
+The penalties of B3 will use the same pictures.
+
+**3. Highlight selection.**
+* **Free kicks:** one that ends in a goal, a save, the post or the bar is always shown, from the foul to what follows. Wide, over and into the wall are never picked. Every direct free kick stays in the record and in the timeline. A card for the foul of one left out is still shown: a card has its own window.
+* **Shots in open play:** every open-play shot drawn is now one of its taker's recorded shots. A save or a clearance off the line uses one of his shots on target that were not goals; anything else uses one of his other shots. The free kicks and penalties that were not scored are set aside first. So no player, and no side, is shown with more shots than the record gives.
+
+When the man on the ball has no recorded shot left, two things can happen:
+* **A team-mate close by has one:** he lays the ball square and the team-mate shoots first time.
+* **Nobody close by has one:** the chance is snuffed out, as when there is no time.
+
+A cross is attacked by a man who has a shot left and can get there. Over 80 matches, 0 shots were drawn beyond the record.
+
+**4. Your Galaxy observations.**
+* **The goalkeeper's foul in his area:** a foul by the defending side inside its own penalty area would be a penalty, and the record has every penalty. So the foul a booking is shown for is never drawn inside the offender's own area. A goalkeeper is shown coming out of his area to make it, and setting off sooner to get there.
+* **No foul inside the offender's own area:** checked in every match of every test. `test-freekicks.js` also books a goalkeeper deliberately in six matches.
+* **Restarts:** fouls, cards and restarts are consistent in every match checked.
+* **Still to come in B3:** penalties, and the shoot-out in B4. A card the record ties to a penalty is still drawn as an ordinary foul outside the area until then.
+
+**5. Variety, camera and anticipation.**
+
+Over 80 matches the free kicks are:
+
+| | |
+|---|---|
+| Struck | 50 curled, 18 up and over the wall, 24 driven |
+| Distance | 16 from under 20 m, 39 from 20 to 24 m, 33 from 25 to 29 m, 4 from 30 m or more |
+| Angle | 54 central, 24 from the right, 14 from the left |
+| Wall | 2 to 5 men |
+| Run-up | Five kinds, by length, angle and pace |
+| Foul to kick | 16.8 to 22.4 s of match time (about 10 to 13 seconds at normal speed in the viewer) |
+
+The camera, from the free kick given to the kick, keeps these in view as far as the screen allows:
+* **While he places the ball and waits:** the ball, the taker and both ends of the wall come first.
+* **From the referee's whistle:** the ball, the wall, the goalkeeper and the goal come first, and the taker runs in from the edge of the picture.
+* **Once it is struck:** the goal, as for any shot.
+
+Measured over the free kicks of 40 matches, in the last four seconds before the kick:
+
+| Screen | All four in view | By distance |
+|---|---|---|
+| Desktop | 100% of the time | |
+| Your Galaxy's size, upright | 58% | 79% for kicks from under 22 m, 48% from 22 to 25 m, 27% beyond |
+| A smaller phone | 40% | |
+
+The taker and the wall are almost always in view; it is the goal side that is lost on a phone held upright. **This is the one place B2 does not fully meet your instruction, and it is a decision for you** (see "For John" below).
+
+One change to the camera for every shot came out of this: once a shot is struck, the goal now comes before the man who struck it. Both posts are now in view when the ball arrives in every shot measured on both phone sizes (54 of 54), against 51 of 54 before the change.
+
+**6. Saves and woodwork end naturally.** After a save the ball is held, or comes out and is cleared. After the woodwork it comes back and is cleared. After a free kick, nobody follows up (the record has no such shot), and a parry is not turned behind for a corner: everyone has been standing round the penalty area, and the ball would lie by an empty flag for seconds. In the tests, no free kick leaves the ball lying in the box.
+
+**7. The developer-only review.** Home, in a development build (a version with "-dev" or "-matchday" in its name), has a card "Development build: Review free kicks".
+* **Choose:** what comes of the kick (a goal, a save, off a post, off the crossbar, wide, over, into the wall, with a card for the foul, given for handball) and how it is struck (any, curled, up and over the wall, driven).
+* **Find:** friendlies between your club and the clubs of its division are played, in a copy of the game, until one has such a free kick in its record. That free kick is then watched on its own, from the foul to what follows. The rarest kinds take a few hundred friendlies, about a second.
+* **Then:** "Watch it again" or "Back to the list".
+* **Nothing kept:** nothing of a friendly reaches the game in hand, and nothing is saved.
+* **Releases:** the button and its actions are absent from a release (for example 1.8.0), held by `test-freekicks.js`.
+
+Every one is a real match, so wide, over and into the wall can be seen here, although the highlights of a match leave them out. The same screen can take penalties and the shoot-out in B3 and B4.
+
+### For John: decisions and points raised by B2
+
+1. **The camera on a phone held upright** (instruction 5). Taker, wall, goalkeeper and goal fit the picture together for most free kicks from inside 22 m, but for about a third of those from further out. The phone's widest camera scale is 12 pixels a metre, the smallest size the player pictures are made at. Two ways to close it:
+   * (a) **A wider scale for free kicks on a phone,** which means a fourth, smaller size of every player picture (Blender, the same lock), and more memory.
+   * (b) **A cut at the referee's whistle** to a picture composed on the goal, with the taker coming into it.
+
+   Or leave it as it is.
+2. **One tactics measurement falls short.** `test-style.js` holds the shooting style's difference: a side that shoots on sight takes at least 18 points more of its shots from outside the area than one that works it in. With every shot now one of the record's, it measures 15.0 points (19.1 before B2). The record decides who shoots, and its shots are mostly the forwards'. That check is the only one of all the suites that fails. Its threshold has not been touched: it is yours to decide whether to accept the lower figure, or to have the viewer favour long shots by whoever has a shot left.
+3. **Fewer saves and long shots on show.** Keeping to the record's shots means fewer saves and long shots than before. The same 80 matches now draw 1,129 shots, 92 of them free kicks, against 1,242 before B2. The highlights still pick the most dramatic chances, and no match is left with only routine ones.
+
+### Measured
+
+**Free kicks against the record** (`tools/freekick-check.js`, 80 matches, seed 1991; the output is `tools/reference/freekick-check-b2.txt`):
+* **Staged:** all 92 direct free kicks in the record, each once, and nothing else.
+* **The facts:** the foul is by the man the record names, at its place to within half a metre. The man fouled, the taker, the outcome, the post or bar, wide or over, and the card are all the record's. A goal is the official goal on its own second.
+* **No ball in play** while the ball lies dead before the kick.
+* **The wall** stands 9.15 m from the ball and is all defenders.
+* **No foul** of any kind inside the offender's own area.
+* **No player or side** is shown with more shots than the record gives.
+
+Outcomes: 3 goals, 24 saved, 4 the woodwork, 31 wide or over, 30 into the wall. 31 are in the highlights and 61 are left out; 18 have a card for the foul.
+
+**On the pitch** (`test-freekicks.js` and the same checks over 46 free kicks):
+* **The wall:** every man is in his place a second before the kick, the farthest 0.04 m out.
+* **The taker** is at the ball as he strikes it: 0.37 m from it typically, 0.53 m at most.
+* **The flight:** no kick that misses the wall passes through a man of it.
+* **After the kick:** the ball is never left lying in the box.
+* **The ball's height:** its highest point is from about 1 m (a drive) to 3 m (over the wall).
+
+**Contacts** (`tools/ball-audit.js`, the same 80 matches; `tools/reference/ball-audit-b2.txt`):
+
+| | Before B2 (the game's own rule, the painted pictures) | B2, the Blender players |
+|---|---|---|
+| Contacts measured | 68,259 | 68,064 |
+| Outside their limits | 48 (45 kicks, 2 headers, 1 parry at 1.20 m) | 54 (51 kicks, 2 headers, 1 block) |
+
+* **The kicks and headers outside their limits** are the kinds already known: a clearance drawn with the wind-up picture as the ball leaves; a pass struck facing away from where it goes.
+* **The block** is new: a man still running when the shot strikes him. It is in the backlog.
+* **The painted players** (the fallback build) measure the same, the parries' worst at 0.58 m.
+
+**Foot slip** (`tools/foot-slip.js --style D`, 8 matches): the planted foot slides 0.40 m a metre walking and 0.32 m jogging, the same as before B2. Every picture the game asked for is in the library.
+
+**The camera** (`test-camera.js`, five viewport stages): every check passes, and both posts are in view when a shot arrives in every case on both phone stages. The free kick's own figures are under instruction 5 above (`tools/freekick-camera.js`; `tools/reference/freekick-camera-b2.txt`).
+
+**Phone stand-in** (`tools/phone-probe.js`: your Galaxy's size, the processor slowed six times, one minute from kick-off, the same match; the build before B2 and B2 run alternately, twice each):
+
+| | Before B2 | B2 |
+|---|---|---|
+| Frames a second | 59.3 and 59.4 | 59.1 and 59.3 |
+| Frames slower than 30 a second | 0.2% and 0.1% | 0.2% and 0.1% |
+| Player pictures made | 5,888 | 6,440 |
+| Player pictures kept | 21.2 MB | 21.7 MB |
+| The library's sheets | 30.7 M pixels | 33.0 M pixels (7.6% more, the six new poses) |
+| The page | 8.28 MB | 8.57 MB |
+
+**A free kick on the slowed phone, in the review** (a goal from 20 m; a kick into the wall from 29 m):
+* **Frames slower than 30 a second:** 0.1% and 0.3%; the typical frame takes 16.7 ms.
+* **Memory:** 57.5 MB in use.
+* **The one exception:** the first frame, the jump into the friendly while its pictures are made, is held for 2.4 s on the slowed stand-in. That is about 0.4 s on the phone itself, and only in the developer review.
+
+**The default build** (`tools/blender-library/verify-build.js`) plays offline from the file, saves and continues. It opens a game saved by the painted build and continues it unaltered, saving in the same format (4). The painted build plays free kicks with its nearest pictures and no errors.
+
+### Regression
+
+43 suites (42 before, and `test-freekicks.js`) were run from a clean copy of the branch installed with `npm ci`. 42 pass. `test-style.js` passes 90 of its 91 checks: the shooting style's measure, which is for John's decision (above, "For John", point 2). Its threshold is untouched.
+
+Nine existing suites were changed, each for a reason that is the stage itself, and none by loosening what it holds the earlier work to:
+* **`test-presentation-only.js`** names the eight viewer modules B2 changes, with what for. The engine, B1's, is held as before, and so is the painted art.
+* **`test-shape.js`** and **`test-style.js`** (its parts 1 and 1b) hold the pictures of every earlier stage with B2 switched off (`MD.STYLE.b2 = false`). With it off, all 36 reference matches are the approved 1.8.0 pictures again, event for event and position for position. `test-freekicks.js` holds what B2 draws.
+* **`tools/highlight-style.js`** leaves direct free kicks out of a side's shooting, and a handball out of the ball won: they are the record's set pieces, not the side's style.
+* **`test-blender-library.js`** expects the two new parry pictures where the rule puts them, and the painted library's key pictures everywhere else.
+* **`test-highlights.js`** counts a free-kick goal as scored by the man the free kick was given to. A wall struck at ten yards is a block on the ball's path. The four open-play techniques are counted without the free kicks.
+* **`test-phase25.js`** and **`test-matchday.js`** know the four new actions (`wall`, `walljump`, `place`, `ready`), and that a taker steps up to six metres back from the ball for his run-up.
+* **`test-names.js`** takes its corners from the first three matches of the week that have any: its three usual matches no longer have one.
+* **`test-locomotion.js`** does not count a goalkeeper lying still where he landed after a parry as running on the spot: he now stays down there until he has got up.
+
+The other checks are unchanged:
+* **The frozen branches** have not moved: `main` at `cde3c8f`, `release-1.8.0-rc1` at `6baa8d0`, `milestone-2-training` at `37e642f`, `milestone-3-ratings` at `747543d`.
+* **`42addc7`** is in the branch's history.
+* **The save format** is 4.
+* **Floyo:** no time was used.
+
+### Files
+
+| | |
+|---|---|
+| `src/matchday/timeline.js` | The free kick from the record: its foul, the card with it, the free kick given, the kick and what follows (`fkPlan`, `stageFkFoul`, `takeFk`, `fkGoal`); a booking's foul kept out of the offender's own area; the shots kept within the record's (`budget`, `canShoot`, `spend`, the lay-off, the cross to a man with a shot left; `events.overdrawn` is counted and held to nought); `MD.STYLE.b2` switches all of it off |
+| `src/matchday/scene.js` | The free kick's four stages (`fkTiming`, the windows), the ball's flight past the wall (`fkShape`), the whistles, the camera's points |
+| `src/matchday/interactions.js`, `behaviour.js`, `trajectories.js` | The ball's height and bend, the keeper's dive from the record, the wall struck where it stands; the wall shoulder to shoulder; a goalkeeper down after a dive gets up where he is |
+| `src/matchday/playback.js` | Free kicks in the highlights; a window a caller asks to see |
+| `src/matchday/iso-moves.js`, `renderers/iso-actors.js`, `renderers/iso-camera.js`, `audio.js`, `capture.js`, `schema.js`, `matchday-ui.js` | The new pictures and when they are used; the camera's tighter margins for a free kick; the sounds; the record read into the presentation; the event; the review mode |
+| `ui.html` | The developer-only free-kick review (`fkreview`, `findFreeKick`), the label `1.8.0-matchday3b` |
+| `assets/matchday/isometric/D/blender-*.{png,json}` | 42 new rows (`lowdive`, `parrymid`, `place`, `ready`, `wall`, `wallup`), 14,256 pictures, 3.00 MB in all (2.84 MB before) |
+| `tools/freekick-check.js` | Every free kick against the record, the fouls, the cards and the shots |
+| `tools/freekick-camera.js` | What the camera keeps in view through a free kick, by viewport |
+| `tools/reference/freekick-check-b2.txt`, `ball-audit-b2.txt`, `freekick-camera-b2.txt`, `blender-library-sheets.json`, `blender-library-audit.json` | The measurements as taken, and the library's references recorded again for the new poses |
+| `test-freekicks.js` | 28 checks |
+| `tools/ball-audit.js` | Asks the game for its choice of picture; `--style D` measures the Blender players |
+| `tools/scene-reference.js` | `--b1`: the fingerprints of the earlier stages taken with B2 switched off |
+| `tools/highlight-style.js` | A side's shooting and the ball won leave out free kicks and handballs |

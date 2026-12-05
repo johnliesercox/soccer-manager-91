@@ -79,7 +79,7 @@
       score += 0.6*(shots.length - 1) + (tags.has('corner')? 1 : 0) + (tags.has('cross')? 0.5 : 0);
       const first = c.events[0], last = c.events[c.events.length-1];
       const start = Math.min(...c.events.map(e=>e.matchSecond - (e.duration||0)));
-      out.push({ id: c.id, a: start - 6, b: last.matchSecond + 3.5, at: shots.length? shots[0].matchSecond : first.matchSecond, score, tags: Array.from(tags), shots: shots.length });
+      out.push({ id: c.id, a: start - 6, b: last.matchSecond + 3.5, at: shots.length? shots[0].matchSecond : first.matchSecond, score, tags: Array.from(tags), shots: shots.length, events: c.events });
     }
     out.sort((x,y)=>x.at-y.at);
     return out;
@@ -103,6 +103,14 @@
       else if (e.type===EV.CARD){ must.push({ a:e.matchSecond-7, b:e.matchSecond+4 }); counted += 0.5; }
     }
     const all = chancesOf(p);
+    // Stage B2, direct free kicks (John, 5 December 2026). One that ends in a goal, a save, the post or the bar is always
+    // shown, from the foul to what came of it. One that goes wide, over or into the wall is not a highlight: it is never
+    // picked as one. (It is still in the timeline, as the record has it, and a card shown for its foul is still shown: a
+    // card has a window of its own.) opts.include: windows a caller wants shown whatever they hold (the developer's
+    // free-kick review shows every kind).
+    for (const c of all){ const g = c.events.find(e => e.type===EV.FREE_KICK); if (!g) continue;
+      if (g.shown===false) c.hidden = true; else { must.push({ a: c.a, b: c.b }); counted++; } }
+    for (const w of (opts.include || [])) must.push({ a: w.a, b: w.b });
     // no window opens in the middle of a chance (a corner's window would otherwise cut into the shot that won it):
     // it backs up to the start of that chance
     const backUp = a => { const c = all.find(c=>c.a + 6 < a && a < c.b); return c? Math.min(a, c.a) : a; };
@@ -111,7 +119,7 @@
     // the best chances, for drama, variety and spread: a repeated kind counts for less, so does one close to a
     // window already chosen; picked deterministically from the timeline alone
     const inMust = c => windows.some(x=>c.at>=x.a-8 && c.at<=x.b+4);
-    const chances = all.filter(c=>!inMust(c));
+    const chances = all.filter(c=>!inMust(c) && !c.hidden);
     // a goal-laden match needs fewer extra chances to fill its programme; a 0-0 shows the best of what it had
     const goals = p.events.filter(e=>e.type===EV.GOAL).length;
     const maxChances = Math.max(2, Math.round(opts.maxChances - 0.7*goals));

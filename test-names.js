@@ -79,7 +79,10 @@ const windows = []; for (const [i, sc] of scenes.entries()) for (const a of [120
 // ---- 3 again, where it is hardest: the close camera, and the corners of the pitch at phone size ----
 {
   let off = 0, over = 0, shown = 0;
-  for (const [i, sc] of scenes.entries()){ const p = pres[i]; const corners = p.events.filter(e => e.type===EV.CORNER).slice(0, 3);
+  // (the three matches above had corners until stage B2 drew their play again: the corners are now taken from the first three of
+  // the week's matches that have any)
+  const cp = []; for (const m of res){ if (cp.length >= 3) break; const q = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); if (q.events.some(e => e.type===EV.CORNER)) cp.push(q); }
+  for (const [i, sc] of cp.map(q => MD.createScene(q)).entries()){ const p = cp[i]; const corners = p.events.filter(e => e.type===EV.CORNER).slice(0, 3);
     for (const c of corners) for (const P of [24, 12]){ const fr = play(sc, p, c.matchSecond - 2, c.matchSecond + 5, { P });
       for (const f of fr) if (f.name){ shown++; if (f.name.x < 0 || f.name.y < 0 || f.name.x + f.name.w > f.w || f.name.y + f.name.h > f.h) off++; if (f.ball){ const r = Math.max(3, Math.round(f.P*0.3)); if (f.ball.x + r > f.name.x && f.ball.x - r < f.name.x + f.name.w && f.ball.y + r > f.name.y && f.ball.y - r < f.name.y + f.name.h) over++; } } } }
   ok(shown > 100, '3 corners drawn close and wide, with a name on '+shown+' pictures');

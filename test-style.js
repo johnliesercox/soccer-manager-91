@@ -32,8 +32,11 @@ function eachMatch(seed, weeks, rulesOn, f){ E.CFG.TACTICS.on = rulesOn; const s
 // kick lost in the second it was placed, a corner taker named who could not reach the flag). A cured match is, by design,
 // not the match the 1.7.1 builder makes. So identity is held with the cures switched off (MD.STYLE.cures = false), which
 // shows that nothing else in the builder has moved; and part 1b counts what the cures change and holds them to their job.
+// Milestone 4, Stage B2 (5 December 2026) plays the record's direct free kicks and keeps the shots shown within the record's, which
+// redraws nearly every match by design: parts 1 and 1b are held with B2 switched off as well (MD.STYLE.b2 = false), and
+// test-freekicks.js holds what B2 draws.
 {
-  MD.STYLE.cures = false;
+  MD.STYLE.cures = false; MD.STYLE.b2 = false;
   let n = 0, same = 0, sameP = 0;
   eachMatch(4242, 12, false, (st, m) => { n++; const a = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)), b = old.withTimeline(old.capture(st, m, st.lastWeekInfo)); if (ev(a) === ev(b)) same++; if (JSON.stringify(Object.assign({}, a, { events: null })) === JSON.stringify(Object.assign({}, b, { events: null }))) sameP++; });
   ok(n > 300 && same === n && sameP === n, `no plans on the record (the 1.7.1 rules): ${same} of ${n} timelines identical to the 1.7.1 builder's, and ${sameP} presentations identical in every other field`);
@@ -57,6 +60,7 @@ function eachMatch(seed, weeks, rulesOn, f){ E.CFG.TACTICS.on = rulesOn; const s
 // the 1.7.1 match event for event. And the official events (goals, cards, the whistles) are the same events at the same
 // seconds whatever a cure does.
 {
+  MD.STYLE.b2 = false;
   // (an official event's facts: what it is, when, whose, and which card. How a goal is drawn, its flight and technique, is the picture and may differ in a redrawn match)
   let n = 0, moved = 0, officialSame = 0, prefix = 0, prefixN = 0, drawnSame = 0; const offic = p => JSON.stringify(p.events.filter(e => e.provenance==='official').map(e => [e.type, e.matchSecond, e.teamId||null, e.playerId||null, e.card||null, e.minute||null, e.text||null])); const drawn = p => JSON.stringify(p.events.filter(e => e.provenance==='official'));
   eachMatch(4243, 12, true, (st, m) => { const b = old.withTimeline(old.capture(st, m, st.lastWeekInfo)); const a = withStyle({ home: Z, away: Z }, () => MD.withTimeline(MD.capture(st, m, st.lastWeekInfo))); n++;
@@ -65,6 +69,7 @@ function eachMatch(seed, weeks, rulesOn, f){ E.CFG.TACTICS.on = rulesOn; const s
   ok(officialSame === n, `the cures on: the official events of ${officialSame} of ${n} matches are exactly the 1.7.1 builder's`);
   ok(moved > 0 && moved < 0.25*n, `the cures redraw some matches and not most: ${moved} of ${n} differ from the 1.7.1 builder's`);
   console.log(`cures: ${moved} of ${n} matches with the default plan are drawn differently from 1.7.1 (${(100*moved/n).toFixed(1)}%), each identical up to the cure's first act (on average ${(100*prefix/Math.max(1, prefixN)).toFixed(0)}% of the way through the match); the official events of ${officialSame} of ${n} are unchanged in every fact, and in ${drawnSame} they are drawn the same too`);
+  MD.STYLE.b2 = true;
 }
 
 // ---- 2, 3, 4. the official record, the goals, the established actions: natural plans and forced extremes ----

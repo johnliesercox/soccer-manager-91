@@ -71,16 +71,22 @@ const metas = {}; for (const spr of [24, 16, 12]) metas[spr] = J(`${D}/blender-$
   // picture showing as the ball is struck is the same one), and a half-way picture appears only in the last instant
   // before the next key picture
   { for (const f of ['iso-assets', 'renderers/iso-pitch', 'renderers/iso-stadium', 'renderers/iso-actors']) require(R('src/matchday/' + f + '.js'));
-    const MD = globalThis.Matchday, ACT = MD.iso.actors; const lib0 = MD.isoAssets.library; let wrong = 0, shown = 0, early = 0, n3 = 0; const seen = {};
-    for (const [action, detail] of [['pass', {}], ['shoot', {}], ['volley', {}], ['header', { z: 0.3 }], ['receive', {}], ['tackle', {}], ['tackle', { slide: false }], ['block', {}], ['block', { slide: true }], ['getup', {}], ['dive', {}], ['dive', { parry: true, z: 0.5 }], ['dive', { parry: true, z: 0 }], ['catch', {}], ['catch', { z: 0.5 }], ['celebrate', { variant: 1 }], ['celebrate', { variant: 2 }]]){
+    const MD = globalThis.Matchday, ACT = MD.iso.actors; const lib0 = MD.isoAssets.library; let wrong = 0, shown = 0, early = 0, n3 = 0; const seen = {}, b2seen = {};
+    for (const [action, detail] of [['pass', {}], ['shoot', {}], ['volley', {}], ['header', { z: 0.3 }], ['receive', {}], ['tackle', {}], ['tackle', { slide: false }], ['block', {}], ['block', { slide: true }], ['getup', {}], ['dive', {}], ['dive', { parry: true, z: 0.5 }], ['dive', { parry: true, z: 0.317 }], ['dive', { parry: true, z: 0 }], ['catch', {}], ['catch', { z: 0.5 }], ['celebrate', { variant: 1 }], ['celebrate', { variant: 2 }]]){
       for (let i = 0; i <= 1000; i++){ const ph = i/1000; const pl = () => ({ movement: 'idle', speedMs: 0, action, actionPhase: ph, actionDetail: detail, x: 0.5, y: 0.5 });
         MD.isoAssets.library = () => null; const p = ACT.poseFor(pl(), { dir: 'S', cyc: 0 }, 10); const pLater = ACT.poseFor(Object.assign(pl(), { actionPhase: Math.min(1, ph + MV.RULE.LEAD) }), { dir: 'S', cyc: 0 }, 10);
         MD.isoAssets.library = () => metas[24]; const q = ACT.poseFor(pl(), { dir: 'S', cyc: 0 }, 10); n3++;
+        // Stage B2 (John, 5 December 2026): the goalkeeper's parry has two pictures the painted library has not. A ball below
+        // PARRY_LOW is met by the way down (lowdive) and then the low parry; one between PARRY_LOW and PARRY_HIGH by the parry at
+        // the waist (parrymid). Everything else is the painted library's key picture, as before.
+        const zm = (detail.z || 0)*MD.iso.projection.BALL_Z_M, B2 = action === 'dive' && detail.parry && ph >= 0.18;
+        if (B2 && zm < MV.RULE.PARRY_LOW && ph < 0.30){ b2seen.lowdive = 1; if (q.pose !== 'lowdive') wrong++; continue; }
+        if (B2 && zm >= MV.RULE.PARRY_LOW && zm < MV.RULE.PARRY_HIGH && ph < 0.62){ b2seen.parrymid = 1; if (q.pose !== 'parrymid') wrong++; continue; }
         const between = /_b$/.test(q.pose); if (q.pose.replace(/_b$/, '') !== p.pose || q.frame !== p.frame || q.lift !== p.lift) wrong++;
         if (between){ shown++; seen[q.pose] = 1; if (!(pLater.pose === p.pose && pLater.frame === p.frame + 1)) early++; } } }
     MD.isoAssets.library = lib0;
     const pass = ph => { MD.isoAssets.library = () => metas[24]; const r = ACT.poseFor({ movement: 'idle', speedMs: 0, action: 'pass', actionPhase: ph, actionDetail: {}, x: 0.5, y: 0.5 }, { dir: 'S', cyc: 0 }, 10); MD.isoAssets.library = lib0; return r.pose + ':' + r.frame; };
-    ok(wrong === 0 && early === 0 && shown > 0 && Object.keys(seen).length >= 9, `in play, every action shows the game's own key picture at the game's own moment (${n3} phases of seventeen actions, a goalkeeper's dive, parry and catch among them, compared with the painted library), and each kind of half-way picture seen (${Object.keys(seen).sort().join(', ')}) appears only in the last ${MV.RULE.LEAD} of phase before the next key picture`);
+    ok(wrong === 0 && early === 0 && shown > 0 && Object.keys(seen).length >= 9 && b2seen.lowdive && b2seen.parrymid, `in play, every action shows the game's own key picture at the game's own moment (${n3} phases of eighteen actions, a goalkeeper's dive, parry and catch among them, compared with the painted library; a parry below ${MV.RULE.PARRY_LOW} m by the way down and the low parry, one below ${MV.RULE.PARRY_HIGH} m by the parry at the waist: stage B2), and each kind of half-way picture seen (${Object.keys(seen).sort().join(', ')}) appears only in the last ${MV.RULE.LEAD} of phase before the next key picture`);
     ok(pass(0.59) === 'kick:1' && pass(0.52) === 'kick_b:0' && pass(0.49) === 'kick:0' && pass(0.56) === 'kick:1', 'a pass: the ball leaves the foot at phase 0.59 with the contact picture showing, as before; the half-way picture is the instant before it'); }
   ok(MV.active() === null && MV.count('walk') === 0, 'with no style of its own being drawn, nothing of this is used: the painted library is drawn as before'); }
 
