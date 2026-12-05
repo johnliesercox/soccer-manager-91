@@ -102,7 +102,7 @@ S1, plus a decision at half-time: the score, the first-half statistics and (if w
 | **Tactics and formations** | Players, positions and plan may all change at half-time, within the existing formations and plans. |
 | **1991 rules** | As S1; half-time is a stoppage. |
 | **Saved games** | As S1, plus the half-played week (an extra part of the save, kept compatible with the export and import of saved games). |
-| **Phone performance** | The viewer builds the second half after the decision: about a second on the Galaxy, while the half-time screen is still showing. The viewer must build a match a half at a time: a contained change, since half-time is already a full restart. |
+| **Phone performance** | The viewer builds the second half after the decision: 0.26 s on a desktop, so by estimate about a second on the Galaxy, while the half-time screen is still showing. The viewer must build a match a half at a time: a contained change, since half-time is already a full restart. |
 | **Complexity, testing, risks** | Medium on top of S1: two more checkpoints (the week in two steps with the half-time screens; the viewer by halves). Extra tests: a game closed and opened at half-time; hot-seat privacy at half-time; the two-human match. The main risk is the half-played week in the save, which needs the same care as the save format work of the past. |
 | **The commercial release** | Recommended before it, with S1. |
 
@@ -122,7 +122,7 @@ While watching, the manager calls for a change at any moment; it is made at the 
 | **Tactics and formations** | As S2, at any stoppage. |
 | **1991 rules** | As S1. |
 | **Saved games** | A match in progress at any minute must be held in the save, with what has already been shown. |
-| **Phone performance** | A pause of about a second at each change on the Galaxy, while the substitution board is shown. |
+| **Phone performance** | By the same estimate, a pause of about a second at each change on the Galaxy, while the substitution board is shown. |
 | **Complexity, testing, risks** | **Large.** The viewer must be able to continue a match from any moment with what has been shown kept exactly as it was. Today it cannot: removing one late goal changed the presentation from the opening minutes in 36 of 40 matches, because shots and build-up are shared out across the whole match. Reworking that touches every sequence approved in Stages A to B4, and all their tests. About the size of S1 and S2 together again. |
 | **The commercial release** | Would delay it substantially. Better as a later milestone, if S2 leaves players wanting more. |
 
