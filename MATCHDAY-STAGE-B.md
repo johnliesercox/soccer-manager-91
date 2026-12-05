@@ -7,7 +7,7 @@ The record of Stage B, kept as the stage goes: John's decisions in his own words
 | B1 | Official match records: how each goal came, penalties missed, direct free kicks, the shoot-out | Approved complete by John, 5 December 2026 (commit `cd095fd`) |
 | B2 | Fouls and direct free kicks in the match viewer, with the goalkeeper's low parry first | Approved complete by John, 5 December 2026, 17:13 (commit `0f864b0`, kept as the B2 checkpoint) |
 | B3 | Penalties in the match viewer | Penalty sequences approved by John, 5 December 2026, 18:43 (commit `7c4a6b2`), subject to two animation additions (a full-length goalkeeper dive, carrying the ball in the hands). Both built and the regression passed, 5 December 2026: closed as John directed |
-| B4 | Penalty shoot-outs and final integration | Approved by John, 5 December 2026, 21:00 (commit `8a3a37d`, kept as the B4 checkpoint), with the full-length dive and the ball carrying. Closed with the pacing of a long sudden death (the Stage B closeout, a commit of its own) |
+| B4 | Penalty shoot-outs and final integration | Approved by John, 5 December 2026, 21:00 (commit `8a3a37d`, kept as the B4 checkpoint), with the full-length dive and the ball carrying. Closed with the pacing of a long sudden death: the Stage B closeout, commit `649f32b` |
 
 **Stage B is closed (5 December 2026).** The final report is `MATCHDAY-STAGE-B-FINAL-REPORT.md`. Next: Stage S, the substitutions feasibility study (`SUBSTITUTIONS-FEASIBILITY.md`); Stage C1 does not begin until John has reviewed it.
 
@@ -1506,7 +1506,7 @@ His message, in his words:
 
 ## The Stage B closeout (built 5 December 2026; Stage B closed as John directed at 21:00)
 
-**In short.** John approved the full-length dive, the ball-carrying animation and the shoot-outs at 21:00, and asked for one change before Stage B closes: a long sudden death should take less time to watch, without losing its tension. It is done. From the thirteenth kick (the second round of sudden death) the picture cuts, as television does, from the taker leaving the centre circle to him nearer the ball, a little more at each kick. The run-up, the strike, the flight, the dive and the reactions are never shortened. The regression passes (all 45 suites), so Stage B is closed as John directed. The B4 checkpoint is kept as commit `8a3a37d`; the closeout is a commit of its own.
+**In short.** John approved the full-length dive, the ball-carrying animation and the shoot-outs at 21:00, and asked for one change before Stage B closes: a long sudden death should take less time to watch, without losing its tension. It is done. From the thirteenth kick (the second round of sudden death) the picture cuts, as television does, from the taker leaving the centre circle to him nearer the ball, a little more at each kick. The run-up, the strike, the flight, the dive and the reactions are never shortened. The regression passes (all 45 suites), so Stage B is closed as John directed. The B4 checkpoint is kept as commit `8a3a37d`; the closeout is commit `649f32b`.
 
 ### The pacing of a long sudden death
 

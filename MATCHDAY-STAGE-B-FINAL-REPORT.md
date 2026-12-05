@@ -10,7 +10,7 @@ Prepared 5 December 2026 at the B4 checkpoint and completed at the Stage B close
 | B2 | Fouls and direct free kicks in the match viewer, the goalkeeper's low and waist-height parries, the wall, the wider phone camera | Approved complete by John, 5 December 2026, 17:13 (commit `0f864b0`) |
 | B3 | Penalties in the match viewer; closed with the full-length dive and the ball carried in the hands | Sequences approved 5 December 2026, 18:43 (commit `7c4a6b2`); the two animations built at this checkpoint, so B3 is closed as John directed |
 | B4 | The penalty shoot-out in the match viewer, and this report | Approved by John, 5 December 2026, 21:00 (commit `8a3a37d`, kept as the B4 checkpoint) |
-| Closeout | A long sudden death paced to take less time to watch; this report completed | Built 5 December 2026; a commit of its own. Stage B closed |
+| Closeout | A long sudden death paced to take less time to watch; this report completed | Built 5 December 2026, commit `649f32b`. Stage B closed |
 
 What a player of the game now sees: a foul anywhere on the pitch is drawn where the record puts it; a foul in the area is always a penalty, played from the foul to what came of the kick; a direct free kick that matters is played with its wall, its wait and its kick; and a tie settled on penalties goes on to the shoot-out itself, kick by kick, to the winners round their hero. All of it is the record's: the viewer adds only how it looks.
 
