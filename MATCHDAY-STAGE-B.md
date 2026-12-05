@@ -5,7 +5,7 @@ The record of Stage B, kept as the stage goes: John's decisions in his own words
 | Checkpoint | Holds | State |
 |---|---|---|
 | B1 | Official match records: how each goal came, penalties missed, direct free kicks, the shoot-out | Approved complete by John, 5 December 2026 (commit `cd095fd`) |
-| B2 | Fouls and direct free kicks in the match viewer, with the goalkeeper's low parry first | Built, waiting for John's review (5 December 2026). B3 is not started |
+| B2 | Fouls and direct free kicks in the match viewer, with the goalkeeper's low parry first | Visual work approved by John (5 December 2026, 15:03). The closeout (the wider phone camera for long free kicks, the shooting styles' measure restored) is built and waits for his approval. B3 is not started |
 | B3 | Penalties in the match viewer | Not started |
 | B4 | Penalty shoot-outs and final integration | Not started |
 
@@ -737,3 +737,212 @@ The other checks are unchanged:
 | `tools/ball-audit.js` | Asks the game for its choice of picture; `--style D` measures the Blender players |
 | `tools/scene-reference.js` | `--b1`: the fingerprints of the earlier stages taken with B2 switched off |
 | `tools/highlight-style.js` | A side's shooting and the ball won leave out free kicks and handballs |
+
+## John's decisions of 5 December 2026, 15:03 (B2 reviewed on his Galaxy)
+
+His message, as he sent it:
+
+> Thanks for completing B2.
+>
+> I've tested the free kicks on my Galaxy and I think they look great!
+>
+> This is exactly the sort of improvement I wanted from this milestone, and I'm very pleased with how the new football sequences are developing.
+>
+> I'm also particularly pleased with the developer-only free-kick review feature. Please retain this approach for future stages, as it makes reviewing individual animations and outcomes considerably easier.
+>
+> ### 1. Free kicks and goalkeeper animations: Approved
+>
+> I'm happy to approve the free-kick sequences, highlight selection, low and waist-height goalkeeper parries and the improved goalkeeper recovery animation.
+>
+> Thank you also for clarifying the original parry measurement error and correcting the documentation and audit tool.
+>
+> I'm pleased that the new measurements demonstrate improved contact accuracy.
+>
+> ### 2. Mobile camera
+>
+> My preference would be to introduce a wider camera setting for free kicks on phones, but only when necessary.
+>
+> For closer free kicks, please retain the existing camera where it can already accommodate the important elements of the sequence.
+>
+> For longer free kicks, I'd like the camera to automatically zoom out sufficiently to show the taker, defensive wall, goalkeeper and goal together.
+>
+> Ideally, the transition should be smooth and natural, with the normal camera returning once the sequence is complete.
+>
+> I'd prefer this to cutting directly to the goal, as I want to see the player running up and striking the ball as well as the subsequent ball trajectory and outcome.
+>
+> Please provide a comparison in the next preview so I can assess whether the wider camera makes the players too small on my Galaxy.
+>
+> There is no need to change the normal open-play camera or the desktop presentation.
+>
+> ### 3. Failing tactics test
+>
+> I'd prefer not to reduce the existing threshold at this point.
+>
+> We invested considerable effort in ensuring that managers' tactical instructions are reflected visually during matches, and I'd like to retain that distinction.
+>
+> Please investigate your suggestion of favouring long-shot opportunities among players who have appropriate recorded shots remaining.
+>
+> The objective should be to restore the existing tactical distinction without:
+>
+> - Inventing additional shots.
+> - Exceeding player or team shot and shot-on-target budgets.
+> - Changing official match statistics.
+> - Changing the underlying simulation or tactical balance.
+> - Introducing unnatural shooting decisions.
+>
+> Please retain the existing 18-percentage-point threshold for now and rerun the relevant tactical measurements and regression tests.
+>
+> If restoring the threshold introduces undesirable compromises, please report the findings and bring me a recommendation rather than simply changing the test to pass.
+>
+> ### 4. Reduction in shots shown
+>
+> I'm comfortable accepting the reduction in the number of shots shown.
+>
+> I'd rather the match presentation accurately reflects the official statistics than show additional shots that didn't officially occur.
+>
+> However, please continue to ensure the matches remain entertaining and varied, with all official goals and disciplinary incidents retained and the existing rules around recorded scorers and assists respected.
+>
+> There is no need to artificially increase the number of highlights to compensate.
+>
+> ### 5. B2 closeout and B3
+>
+> I'm happy with the visual implementation of B2.
+>
+> Please complete the mobile camera refinement and investigate the tactics test before formally closing B2.
+>
+> I'd like a revised playable preview for my Galaxy, together with the updated tactical measurements and full regression results.
+>
+> Once I've reviewed these final points, we can formally close B2 and proceed to B3.
+>
+> For B3, I'm particularly looking forward to seeing:
+>
+> - Natural fouls inside the penalty area and the referee pointing to the spot.
+> - Appropriate player reactions.
+> - Players gathering around the penalty area.
+> - The penalty taker placing the ball and preparing for the kick.
+> - Different run-ups and striking techniques.
+> - Goalkeeper anticipation, diving and saves.
+> - Goals, misses and shots against the woodwork.
+> - Crowd anticipation and celebrations.
+>
+> As previously agreed, every recorded penalty should be shown, regardless of its outcome.
+>
+> I'd also like the developer-only review feature extended to penalties when we reach B3.
+>
+> Please continue using the locked Blender D2 model and our existing performance, contact, save compatibility and match-record safeguards.
+>
+> There is no need to produce video recordings.
+>
+> Please stop at the B2 closeout for my approval before beginning B3.
+>
+> As always, everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> I'm really pleased with how the free kicks look. It's exciting to finally see these new football actions taking shape in the game.
+
+
+## The B2 closeout (built 5 December 2026; waiting for John's approval; B3 not started)
+
+**In short.** On a phone, a long free kick is now shown with the camera zoomed out until the taker, the wall, the goalkeeper and the goal are in the picture together. The zoom happens only when the camera the highlight already has cannot hold them, eases out before the run-up and eases back after the kick. The free-kick review can show the same kick with either camera, for comparison. The shooting styles' difference is back above John's 18-point threshold (22.4 points), with the threshold untouched, no shot invented, every player's and side's recorded shots respected and the official statistics unchanged. All 43 suites pass.
+
+### 1. The wider phone camera for long free kicks
+
+John: "For closer free kicks, please retain the existing camera where it can already accommodate the important elements of the sequence. For longer free kicks, I'd like the camera to automatically zoom out sufficiently to show the taker, defensive wall, goalkeeper and goal together." And: "the transition should be smooth and natural, with the normal camera returning once the sequence is complete. I'd prefer this to cutting directly to the goal."
+
+**How it behaves.**
+* **When.** Only on a phone, and only for a free kick that needs it. For each free kick the camera works out, once, the largest scale at which the taker, both ends of the wall, the goalkeeper and both posts fit the picture from four seconds before the kick until the ball arrives. If the highlight's own scale already holds them, nothing changes.
+* **How far.** As far as that free kick needs and no further, in quarter steps, but never below 8 pixels a metre: two thirds of the phone's normal scale (12), and half of its close one (16).
+* **The movement.** The zoom starts five and a half seconds before the kick (or when the free kick is given, if that is later) and takes 1.6 seconds, eased in and out. It holds through the run-up, the strike and the flight of the ball, so you see the man run up and strike it and where it goes. A second after the ball arrives it eases back over 1.6 seconds. After a goal the picture cuts to the scorer as before, at the normal scale.
+* **What is not changed.** Open play, the whole-pitch view and the desktop are exactly as before. The players are the Blender D2 pictures of the normal phone size, drawn smaller, and the ground is the one already painted, drawn smaller. No new player pictures, no new art and no new memory to speak of.
+* **A phone on its side** (a stage under 320 pixels high) gets the same zoom, because it is a phone too. It helps less there (see the table). This is my reading of "on phones"; it can be limited to an upright phone with a one-line change if John prefers.
+
+**Measured** (`tools/freekick-camera.js 40`: the 46 direct free kicks of 40 matches; the last four seconds before the kick, the taker, both ends of the wall, the goalkeeper and both posts all in view):
+
+| Screen | Normal camera | Wider camera | Zoomed for | Back to normal afterwards |
+|---|---|---|---|---|
+| Phone 360 x 640 | 40% | 98% (under 22 m 100%, 22 to 25 m 100%, 26 m and over 90%) | 37 of 46 kicks | 100% |
+| Phone 390 x 664 (your Galaxy's size in the probe) | 58% | 98% (under 22 m 100%, 22 to 25 m 100%, 26 m and over 92%) | 35 of 46 | 100% |
+| Phone on its side, 844 x 390 | 17% | 75% | 46 of 46 | 100% |
+| Desktop 1366 x 768 | 100% | unchanged (no zoom) | none | |
+
+Both posts while the ball is in flight: 97% and 99% on the two upright phones with the wider camera, against 63% and 73% with the normal one.
+
+Allowing the zoom to go to 7 pixels a metre would bring the upright phones to 98% and 100%, with the players a further eighth smaller. I kept 8, since your question is whether the players become too small.
+
+**The comparison.** The free-kick review (development builds only) has a new choice, "Phone camera for long free kicks: Wider / Normal". At the end of each reviewed free kick on a phone there is also a button, "Again, normal camera" (or "Again, wider camera"), which plays the same kick again with the other camera. A closer free kick looks the same either way, because it is not zoomed.
+
+**Speed** on the phone stand-in, the same kick both ways (a goal from 18 m that zooms to 8.75 pixels a metre):
+
+| | Normal camera | Wider camera |
+|---|---|---|
+| Processor slowed six times: frames slower than 30 a second | 0.1% | 0.3% |
+| Processor slowed four times: frames slower than 30 a second | 0% | 0.1% |
+| Frames a second (slowed six times) | 59.4 | 58.9 |
+| Memory in use | 57.5 MB | 61 MB |
+
+The typical frame takes 16.7 ms either way.
+
+### 2. The shooting styles' measure, kept at 18 points
+
+John: "I'd prefer not to reduce the existing threshold... Please investigate your suggestion of favouring long-shot opportunities among players who have appropriate recorded shots remaining." And: "If restoring the threshold introduces undesirable compromises, please report the findings and bring me a recommendation rather than simply changing the test to pass."
+
+**What the investigation found.** The difference had not shrunk because the shoot-on-sight sides were shooting less from range. It shrank mostly because the work-it-in sides were taking more of their shots from outside the area: 42.1% at the B2 checkpoint, against 35.8% before B2. Since B2, when the man on the ball has no recorded shot left, he lays it off to a team-mate who has one. That lay-off was always played square, so a work-it-in side's attack that had reached the edge of the area often ended with a shot from outside it.
+
+**What was changed.** One thing, in how the lay-off is played, according to the side's own shooting style:
+* **Work it in:** about a third of the lay-offs (35%) are now played into the area, to the team-mate with a recorded shot left, who shoots from there. This is what working it in means.
+* **On sight and Balanced:** unchanged. Favouring long shots for the on-sight sides, as I had suggested, turned out not to be needed, and would have overshot (see below).
+
+No shot is invented: the lay-off goes only to a man with a recorded shot of the right kind left, and the shots drawn are counted against each player's and each side's record as before (none over, in any sample). The engine, the official statistics and the tactical balance of results are untouched: this is in the viewer only. The lay-off happens only where it fits in the time before the next official moment.
+
+**Measured** (`tools/highlight-style.js`: the share of each side's shots taken from outside the area, by its shooting style, with shots per side in brackets):
+
+| | Work it in | Balanced | On sight | Difference |
+|---|---|---|---|---|
+| Before B2 (2 worlds) | 35.8% (7.58) | 47.5% (7.90) | 54.9% (8.08) | 19.1 points |
+| B2 checkpoint (2 worlds) | 42.1% (6.16) | 51.2% (6.49) | 57.0% (6.51) | 15.0 points |
+| **Closeout (2 worlds, as `test-style.js` measures)** | **36.9% (6.49)** | **51.8% (6.68)** | **58.3% (6.76)** | **21.4 points** |
+| **Closeout (5 worlds)** | **36.4% (6.36)** | **52.3% (6.56)** | **58.8% (6.77)** | **22.4 points** |
+
+**The alternatives tried, and why not:**
+* **Favouring long shots for the on-sight sides as well** (their lay-offs played back to the edge of the area): the difference goes to 33.9 points, far past what the styles showed before B2, and an on-sight side would be seen playing the ball backwards to shoot. Rejected as unnatural.
+* **Half of the work-it-in lay-offs into the area** (instead of 35%): 24.8 points. It works, but more than is needed, so I kept the smaller change.
+* **Choosing the lay-off by how far the team-mate stands from his position:** it halved the number of lay-offs, so more shots were simply not drawn. Rejected.
+
+**Recommendation.** Keep the 18-point threshold as it is. The change restores the distinction (21.4 points in the test, 22.4 over five worlds) without inventing shots, exceeding any shot budget, changing official statistics or the simulation, or making anyone shoot unnaturally. I found no compromise that I would call undesirable.
+
+**A related cure.** The full regression found one parried shot (one in several hundred, `test-highlights.js`) with nothing after it: a parry late in a spell that the timeline had turned into a corner, when the corner could not be taken before the whistle, so the keeper simply had the ball where he had parried it. Now, when the corner could not be taken, the ball drops back into the box as after any other parry. This only applies with B2 on; with B2 off the pictures are the approved 1.8.0 ones, as before.
+
+### 3. Fewer shots on show
+
+As John accepted. The highlights are not padded. Every official goal and every card is shown, and the rules for recorded scorers and assists are unchanged. The same 80 matches now draw 1,151 of their 2,062 recorded shots (1,129 at the B2 checkpoint, 1,242 before B2; the few more now are the work-it-in sides' shots from inside the area).
+
+### Measured again
+
+* **The free kicks** (`tools/freekick-check.js --matches 80`): no errors. Each free kick is staged once as the record has it, no shot beyond the record, no foul inside the offender's own area.
+* **Ball contact** (`tools/ball-audit.js --matches 80 --seed 1991`, Blender and painted players): the same few known exceptions as at the B2 checkpoint (two headers, one block by a man still running, one pass at 0.76 m); every catch and parry within its limit.
+* **Feet** (`tools/foot-slip.js --style D --matches 8`): no picture missing from the library.
+* **Phone stand-in** (`tools/phone-probe.js`: your Galaxy's size, the processor slowed six times, one minute from kick-off, the same match; the B2 checkpoint and the closeout run alternately, twice each): 58.1 and 59.0 frames a second at the B2 checkpoint, 57.5 and 58.9 now; frames slower than 30 a second 0.5% and 0.1% then, 0.3% and 0.2% now (the gate is 1%). Every player picture came from the Blender library.
+* **The default build** (`tools/blender-library/verify-build.js`) plays offline from the file, saves and continues. It opens a game saved by the painted build and continues it unaltered, saving in the same format (4).
+
+### Regression (the closeout)
+
+All 43 suites were run from a clean copy of the branch installed with `npm ci`: **43 pass**, `test-style.js` with all 91 of its checks.
+
+Changed for the closeout:
+* **`test-freekicks.js`** has six new checks for the phone camera: it zooms for the free kicks that need it and not for the closer ones; with it, all four are in view through the last four seconds before the kick (97.2% of moments on the 390 x 664 phone, against a requirement of 95%); it eases a quarter step at a time and never below 8 pixels a metre; it is back at the normal scale afterwards; it never zooms in open play; and the renderer zooms only on a phone, never in the whole-pitch view, and not when the review turns it off.
+* **`test-presentation-only.js`** notes what the closeout changes in the two camera modules (both already named for earlier stages). The engine is held as before.
+* **`tools/freekick-camera.js`** measures the phones with both cameras.
+
+The other checks are unchanged:
+* **The frozen branches** have not moved: `main` at `cde3c8f`, `release-1.8.0-rc1` at `6baa8d0`, `milestone-2-training` at `37e642f`, `milestone-3-ratings` at `747543d`.
+* **`42addc7`** is in the branch's history.
+* **The save format** is 4.
+* **Floyo:** no time was used.
+
+### Files (the closeout)
+
+* `src/matchday/renderers/iso-camera.js` (the scale a long free kick needs, and the zoom to it), `src/matchday/renderers/isometric.js` (the phone zoom drawn: the ground and the players drawn smaller), `src/matchday/scene.js` (each free kick's times, for the camera), `src/matchday/matchday-ui.js` and `ui.html` (the comparison), `src/matchday/timeline.js` (the work-it-in lay-offs; the parry that could not become a corner).
+* `index.html` and `soccer-manager-91.html` built as `1.8.0-matchday3c`; `sw.js`.
+* `test-freekicks.js`, `test-presentation-only.js`, `tools/freekick-camera.js`.
+* References: `tools/reference/freekick-camera-b2-closeout.txt`, `tools/reference/highlight-style-b2-closeout.txt`.

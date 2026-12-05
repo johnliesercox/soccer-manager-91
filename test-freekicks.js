@@ -115,7 +115,7 @@ console.log('6. the developer-only free-kick review');
 {
   const ui = fs.readFileSync(path.join(__dirname, 'ui.html'), 'utf8');
   const rule = /const reviewBuild = \(\) => (\/[^/]+\/)\.test\(APP_VERSION\);/.exec(ui); const re = rule? eval(rule[1]) : null;
-  ok(re && re.test('1.8.0-matchday3b') && re.test('1.9.0-dev') && !re.test('1.8.0') && !re.test('1.7.0'), 'it is offered in a development build only (not in a release such as 1.8.0)');
+  ok(re && re.test('1.8.0-matchday3b') && re.test('1.8.0-matchday3c') && re.test('1.9.0-dev') && !re.test('1.8.0') && !re.test('1.7.0'), 'it is offered in a development build only (not in a release such as 1.8.0)');
   ok(/\$\{reviewBuild\(\) && !multi\(\)\? `[^`]*data-a="fkreview"/.test(ui) && ['fkreview', 'fk-want', 'fk-how', 'fk-find'].every(a => new RegExp(`case '${a}': if \\(reviewBuild\\(\\)`).test(ui)), 'its button and every one of its actions ask for a development build first');
   ok(/E\.restore\(JSON\.parse\(JSON\.stringify\(st\)\)\)/.test(ui.slice(ui.indexOf('function findFreeKick'), ui.indexOf('function findFreeKick') + 3000)) && !/save\(\)/.test(ui.slice(ui.indexOf('function findFreeKick'), ui.indexOf('function findFreeKick') + 3000)), 'its friendlies are played in a copy of the game, and nothing is saved');
   const p = pres.find(p => p.events.some(e => e.type === EV.FREE_KICK && e.shown === false)); const g = p.events.find(e => e.type === EV.FREE_KICK && e.shown === false);
@@ -130,6 +130,34 @@ console.log('7. the same every time, and older records');
   ok(strip(again) === strip(p), 'a match builds the same timeline every time');
   const old = MD.withTimeline(Object.assign({}, p, { events: undefined, official: Object.assign({}, p.official, { setPieces: null, shots: null }) }));
   ok(!old.events.some(e => e.type === EV.FREE_KICK || e.setPiece) && (old.events.overdrawn || 0) === 0, 'a record from before B1 (no set pieces, no shots) gives no free kick, as before');
+}
+
+// The B2 closeout (John, 5 December 2026, 15:03): on a phone, a long free kick is shown with the camera zoomed out until the taker,
+// the wall, the goalkeeper and the goal are seen together, eased in and out, and the camera it had returns afterwards; a closer
+// free kick keeps its camera, and nothing changes in open play or on a desktop.
+{
+  require('./src/matchday/renderers/iso-camera.js'); const PR = MD.iso.projection, CAM = MD.iso.camera;
+  const visible = (pt, cam, w, h) => { const m = PR.toMetres(pt.x, pt.y); const s = PR.project(m.X, m.Y, pt.z||0, cam); return s.sx >= 0 && s.sx <= w && s.sy >= 0 && s.sy <= h; };
+  const W = 366, H = 411; let n = 0, zoomed = 0, kept = 0, wait = 0, all = 0, back = 0, backOf = 0, smooth = 0, steps = 0, floor = Infinity, openPlay = 0, openOk = 0;
+  for (const p of pres.slice(0, 30)){ const sc = MD.createScene(p);
+    for (const w of sc.windows.filter(x => x.kind === 'freekick' && x.fk)){ const f = w.fk; n++; const state = { anim: {} }; let first = true, was = null, wasBase = null, z0 = false; const seg = { a: w.from - 1, b: f.arriveAt + 2 };
+      for (let t = w.from - 1; t <= f.arriveAt + 2.7; t += 1/30){ const s = sc.getSceneAt(t); const base = CAM.chooseP(state, s, seg, W, H, 16, 12, first); const z = CAM.fkZoom(s, base, W, H); const P = z? z.P : base;
+        if (z && z.P < base){ z0 = true; floor = Math.min(floor, z.P); }
+        if (was !== null && !first && base === wasBase){ steps++; if (Math.abs(P - was) <= 0.25 + 1e-9) smooth++; } was = P; wasBase = base;
+        const cam = CAM.update(state, s, W, H, 'follow', 1/30, first, P, true); first = false;
+        if (t > f.arriveAt + 2.6 && !s.celebration){ backOf++; if (P === base) back++; }
+        if (t >= f.kickAt - 4 && t <= f.kickAt && z0){ wait++; const at = id => s.players.find(q => q.id === id); const inV = q => q && visible(q, cam, W, H); const posts = [0.5 - 3.66/68, 0.5 + 3.66/68].map(y => ({ x: f.gx, y, z: 2.44 }));
+          if (inV(at(f.taker)) && inV(at(f.wall[0])) && inV(at(f.wall[f.wall.length - 1])) && (!f.keeper || inV(at(f.keeper))) && posts.every(q => inV(q))) all++; } }
+      if (z0) zoomed++; else kept++; }
+    for (const t of [3, 20, 47, 61, 80]){ const s = sc.getSceneAt(t*60*0.5); if (s.freeKick) continue; openPlay++; if (CAM.fkZoom(s, 12, W, H) === null) openOk++; } }
+  ok(zoomed > 10 && kept > 3, `on a 390 x 664 phone the camera zooms out for the free kicks that need it (${zoomed}) and keeps its own for the closer ones (${kept})`);
+  ok(wait > 0 && all/wait >= 0.95, `zoomed out, the taker, both ends of the wall, the goalkeeper and both posts are all in view through the last four seconds before the kick (${(100*all/Math.max(1, wait)).toFixed(1)}%)`);
+  ok(floor >= CAM.ZOOM.floor && steps > 0 && smooth === steps, `the zoom eases a quarter step at a time (a cut, such as the one to a scorer, aside), never below ${CAM.ZOOM.floor} pixels a metre (lowest ${floor}; ${smooth} of ${steps} frames)`);
+  ok(backOf > 0 && back === backOf, `the camera is back at the highlight's own scale after the sequence (${back} of ${backOf} frames)`);
+  ok(openPlay > 20 && openOk === openPlay, `no zoom in open play (${openOk} of ${openPlay} moments)`);
+  const src = fs.readFileSync(path.join(__dirname, 'src/matchday/renderers/isometric.js'), 'utf8');
+  ok(/canvas\.width < 700 \|\| canvas\.height < 320/.test(src) && /MD\.iso\.fkZoom===false/.test(src) && /cameraMode==='whole'/.test(src.slice(src.indexOf('function zoomOf'), src.indexOf('function zoomOf') + 400)),
+    'the renderer zooms only on a phone (under 700 pixels wide, or under 320 high), never in the whole-pitch view, and not when the review turns it off');
 }
 
 console.log(`\n${passes} passed, ${fails} failed`);

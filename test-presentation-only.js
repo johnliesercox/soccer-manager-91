@@ -40,7 +40,7 @@ const VIEWER_CHANGED = [        // paths under src/matchday/ that a stage has de
   'src/matchday/iso-assets.js',               // A2: a corner fan's crowd mask; closeout: every stand's, and the rise mask of each section; Stage R correction 1 (3 Dec): the shirt-pattern layer is read at the scale its sheet's manifest gives; the Blender library (3 Dec): a style's own library sheet is asked first, two styles that hold the same sheets share one copy, and a style with a library keeps more of its (smaller) pictures and makes at most so many new ones in a drawn frame (checkpoint 2, 4 Dec)
   'src/matchday/renderers/iso-actors.js',     // A2: the legs keep a cadence (the foot-slip cure); the Blender library (3 Dec): a style with its own walk, run and sprint start is drawn in them; checkpoint 2 (4 Dec): the game's own choice of pose is poseBase, unchanged, and a style with a library may show a half-way picture of a ball action
   'src/matchday/renderers/iso-stadium.js',    // A2: the corner fans, end walls and pylons in the ground's depth order, and their crowd rising; closeout: only a stand's people rise, in whole rows
-  'src/matchday/renderers/isometric.js',      // A2: the name over the man on the ball; the Blender library (3 Dec): a review build can change the players' style while a match is on the screen
+  'src/matchday/renderers/isometric.js',      // A2: the name over the man on the ball; the Blender library (3 Dec): a review build can change the players' style while a match is on the screen; the B2 closeout: the wider phone camera for a long free kick
   'src/matchday/capture.js',                  // B2: the record's direct free kicks and each player's recorded shots are read into the presentation
   'src/matchday/schema.js',                   // B2: the FREE_KICK event and the free kick's fields
   'src/matchday/behaviour.js',                // B2: the men of a free kick's wall may stand shoulder to shoulder; a goalkeeper down after a dive gets up where he is
@@ -48,7 +48,7 @@ const VIEWER_CHANGED = [        // paths under src/matchday/ that a stage has de
   'src/matchday/interactions.js',             // B2: a free kick's flight (its height and bend), the keeper's dive from the record, the wall struck where it stands, the camera's interest while the ball is placed
   'src/matchday/playback.js',                 // B2: free kicks in the highlights (goal, save, post or bar always; wide, over and the wall never picked) and a window a caller asks to see
   'src/matchday/audio.js',                    // B2: the referee's whistles and the crowd's hush and rise for a free kick
-  'src/matchday/renderers/iso-camera.js',     // B2: a free kick's men and goal may stand nearer the edge of the picture
+  'src/matchday/renderers/iso-camera.js',     // B2: a free kick's men and goal may stand nearer the edge of the picture; the B2 closeout: the scale a long free kick needs on a phone, and the zoom to it
 ];
 const ART_CHANGED = [           // the painted art a stage has deliberately changed or added (everything else is held file by file)
   /^assets\/matchday\/isometric\/E\/piece-(corner[A-D]|end[BD]|pylon[AB])-(24|16|12)\.(png|json)$/,   // A2: the four corners rebuilt, two end walls, two pylons

@@ -84,6 +84,7 @@
     AREA: 1 - 16.5/105,                // the edge of the penalty area, as a share of the pitch from the side's own line
     LONG_WIDE: [0, 0, 0.5],            // out wide: cut in and shoot rather than cross
     CROSS: [0.5, 0.7, 0.7],            // out wide: cross rather than cut back
+    LAY_LEAN: [0.35, 0],                // stage B2: the share of lay-offs (to a man with a recorded shot left) played the side's way: into the area working it in, back to range on sight
     WORK_TO: 0.865, WORK_REACH: 0.035,  // Work it in: a through ball for a runner short of the area is played up to this much beyond him, to this depth (share of the pitch)
     SPELL: 18,                         // seconds an ordinary spell lasts at half the ball each; a side's spells last this times twice its possession
     SPELL_K: [0.97, 1, 1.1],          // and this, by passing style, so that the time each side has the ball does not follow how many passes it makes
@@ -381,15 +382,27 @@
     function shoot(team, dir, second, technique, z0, outcome, until, opts){
       opts = opts||{};
       // stage B2: the man on the ball has no recorded shot left (or none on target, for a chance that brings a save), but a
-      // team-mate close by has one of this kind: he lays it off and the team-mate shoots first time, so the chance is still
-      // there and still the record's
+      // team-mate close by has one of this kind: the ball is played to him and he shoots first time, so the chance is still
+      // there and still the record's. Where it goes follows the side's instructions (John, 5 December 2026: the shooting style
+      // must still show): a side that shoots on sight lays it back or square to a man at range, outside the area; a side that
+      // works it in slips it to a man in the area; any other side lays it square, at much the same range. The man must be able
+      // to get to the place it is played to (from where an event last put him, at a jog of some four metres a second).
       if (SH && !opts.fk && !opts.followUp && !opts.laid && carrier && (technique==='kick' || technique==='first-time') && (!canShoot(carrier) || (ON_TARGET[outcome] && !canShoot(carrier, outcome))) && second + 1.8 <= until){
-        const mate = shooterNear(team, bAx, bY, carrier, outcome, carrier);
-        if (mate && mate.id!==carrier.id && canShoot(mate, outcome)){ const st = standing(mate, bAx, bY), mAx = clampAx(bAx + Math.max(-0.015, Math.min(0.03, st.x - bAx))), mY = clampY(st.y), d = Math.hypot((mAx - bAx)*PX, (mY - bY)*PY);   // laid square or back, at much the same range: the shot is the one the move was making
-          // where he really is, when an event has put him somewhere in the last few seconds (he may have just played the ball in):
-          // he must be able to get to the place it is laid off to at a jog of some four metres a second
+        const roll = (MD.hashString(p.matchId + ':lay:' + Math.round(second*10)) >>> 0) % 100;   // (some of the time, the same every time the match is built)
+        const sight = chanceSight && roll < STYLE.LAY_LEAN[1]*100, work = chanceWork && roll < STYLE.LAY_LEAN[0]*100;
+        const out = bAx < STYLE.AREA, far = sight && out? 22 : 16; let best = null;
+        for (const mate of onPitch(team)){
+          if (mate.id===carrier.id || roleOf(mate)==='GK' || sentOff.has(mate.id) || !canShoot(mate, outcome)) continue;
+          const st = standing(mate, bAx, bY); let mAx, mY = clampY(st.y);
+          if (sight && out) mAx = clampAx(Math.max(bAx - 0.08, Math.min(STYLE.AREA - 0.012, st.x)));
+          else if (work){ mAx = clampAx(Math.min(0.93, Math.max(STYLE.AREA + 0.015, st.x))); mY = clampY(0.5 + Math.max(-0.2, Math.min(0.2, st.y - 0.5))); }
+          else mAx = clampAx(bAx + Math.max(-0.015, Math.min(0.03, st.x - bAx)));
+          const d = Math.hypot((mAx - bAx)*PX, (mY - bY)*PY);
           const li = lastAt[mate.id], was = (li && second - li.t <= 6)? toAbs(dir, mAx, mY) : null, moved = was? Math.hypot((li.x - was.x)*PX, (li.y - was.y)*PY) : 0;
-          if (d >= 4 && d <= 16 && (!was || moved <= 4.2*Math.max(0.5, second - li.t) + 2)){ const dur = Math.max(0.6, Math.min(1.1, d/16)); passFrom(team, dir, { pl: mate, ax: mAx, y: mY }, Math.round(second*10)/10, dur, {}, true); return shoot(team, dir, lastArrival + 0.1, 'first-time', 0, outcome, until, Object.assign({}, opts, { laid: true })); } } }
+          if (d < 4 || d > far || (was && moved > 4.2*Math.max(0.5, second - li.t) + 2)) continue;
+          if (!best || d < best.d) best = { mate, mAx, mY, d };
+        }
+        if (best){ const dur = Math.max(0.6, Math.min(1.3, best.d/16)); passFrom(team, dir, { pl: best.mate, ax: best.mAx, y: best.mY }, Math.round(second*10)/10, dur, {}, true); return shoot(team, dir, lastArrival + 0.1, 'first-time', 0, outcome, until, Object.assign({}, opts, { laid: true })); } }
       const at = toAbs(dir, bAx, bY, z0 || undefined);
       const who = carrier? carrier.name : 'A shot';
       const shooter = carrier;
@@ -460,7 +473,10 @@
         // after a free kick a defender hacks it clear: nobody follows up (the record has no such shot), and it is not put behind for a
         // corner (everyone has been standing round the penalty area, and the ball would lie by an empty flag for seconds)
         const roll = FK? 0.4 : rnd();
-        if (roll < 0.22 && Math.round(s) + 7 <= until){
+        // (the B2 closeout: a corner that could not be taken before the whistle is no corner; the ball drops back into the box
+        // instead, rather than the parried ball staying in the keeper's hands with nothing shown)
+        const cornerFits = () => { const arr = Math.round((sec + 1.2)*10)/10, at = Math.max(Math.round(s + 2), Math.ceil(arr + 3.5)); return at + 1 <= until && cornerCanBeTaken(at + 1); };
+        if (roll < 0.22 && Math.round(s) + 7 <= until && (offWoodwork || !B2ON || cornerFits())){
           if (!offWoodwork) return corner(s + 2, fromPt.y, fromPt, sec - 0.3);   // the keeper parried it behind (the ball leaves his hand as he touches it)
           // off the woodwork the ball can only go behind for a corner if someone touches it: the keeper, scrambling, turns it round the post
           const hand = toAbs(dir, 0.985, 0.5 + (fromPt.y < 0.5? -0.03 : 0.03), r(0.1, 0.4));
@@ -566,6 +582,7 @@
     // Returns the second open play resumes.
     let chanceWork = false;   // set by the spell that calls: this side works the ball in (the tactics lean)
     let chanceHere = false;   // set by the spell that calls: a shot from range is struck from where the ball is (the tactics lean)
+    let chanceSight = false;  // set by the spell that calls: this side shoots on sight (the tactics lean; stage B2 reads it for the record's shots)
     function chance(team, dir, second, until, kind){
       const gk = gkOf(other(team));
       const passTo = (target, s, dur, extra) => passFrom(team, dir, target, s, dur, extra);
@@ -858,9 +875,9 @@
         const si = L? L.own.s+1 : 1;
         const kind = fromCorner? 'corner' : L? (Math.abs(bY - 0.5) > 0.26? ((bAx < 0.8 && rnd() < STYLE.LONG_WIDE[si])? 'long' : rnd() < STYLE.CROSS[si]? 'cross' : 'cutback') : bAx < 0.76? (rnd() < STYLE.LONG[si]? 'long' : 'through') : ((bAx < STYLE.AREA && rnd() < STYLE.LONG_DEEP[si])? 'long' : 'through'))
           : Math.abs(bY - 0.5) > 0.26? (rnd() < 0.7? 'cross' : 'cutback') : bAx < 0.76? (rnd() < 0.5? 'long' : 'through') : 'through';
-        chanceWork = !!(L && L.own.s < 0); chanceHere = !!L;
+        chanceWork = !!(L && L.own.s < 0); chanceHere = !!L; chanceSight = !!(L && L.own.s > 0);
         const s = chance(team, dir, second, until, kind);
-        chanceWork = false; chanceHere = false; endChance(); return s;
+        chanceWork = false; chanceHere = false; chanceSight = false; endChance(); return s;
       }
       // the spell dies in midfield: cut out, tackled, or hoofed clear
       const at = toAbs(dir, bAx, bY);

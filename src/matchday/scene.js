@@ -224,7 +224,7 @@
     // taker places the ball, steps back for his run-up and waits. Three windows a kick: to the ball being placed; the
     // step back and the wait; the run-up and the kick. How long the run-up is, what angle it comes from and how fast it
     // is taken come from how the kick was struck and from the kick's own number (the same every time it is built).
-    const fkSignals = [];
+    const fkSignals = [], fkSpans = [];
     for (const fk of fkKeys){
       const e = evById[fk.eventId], d = e && e.fk; const kick = keys.slice(fk.idx+1).find(k => k.kind==='launch' && k.fkShot);
       if (!d || !kick || kick.carrier!==fk.carrier || kick.t - (fk.given!==undefined? fk.given : fk.t) < 4) continue;
@@ -279,6 +279,7 @@
         const an2 = {}; for (const id of Object.keys(an)) if (id!==String(keeper)) an2[id] = an[id].map(sg0 => ({ from: sg0.from - (L - 0.3 - w0), to: sg0.to - (L - 0.3 - w0), action: sg0.action, extra: sg0.extra, aim: sg0.aim })).filter(sg0 => sg0.to > 0);
         W(L - 0.3, endAt, { without: [taker, keeper] }, an2, 'kick'); }
       fkSignals.push({ from: runFrom - 0.9, to: runFrom + 0.4, signal: 'whistle' });
+      fkSpans.push({ id: e.id, given: G, kickAt: L, arriveAt: arrive.t, goal: arrive.kind==='goal' });   // (the renderer's wider phone camera for a long free kick reads these: John, 5 December 2026, 15:03)
     }
     // ---- goal celebrations: four styles, chosen per goal from the seed, bigger for a goal that matters ----
     const goalEvents = p.events.filter(e=>e.type===EV.GOAL);
@@ -482,6 +483,7 @@
         players: out, ref, setPiece: win? win.kind : null, crowd, contact,
         celebration: celebrationCutAt(t), cameraInterest: interestAt(ball, t, win, flash), frame: frameAt(t), frameAt, lastCut: lastCutAt(t),   // frameAt: so the camera can look ahead when it chooses its scale
         named: namedAt(ball, t), flash, live: phase==='firstHalf'||phase==='secondHalf'||phase==='extraTime1'||phase==='extraTime2',
+        freeKick: fkSpanAt(t),   // stage B2: a direct free kick from its being given to some seconds after the kick, for the camera
       };
     }
     // ---- what a camera must keep in view at t (Milestone 3D): normalised points, z in metres ----
@@ -501,6 +503,9 @@
       return (win && win.kind==='celebration' && win.focusId)? win : null;
     };
     const CELEB_CUT = 1.2;                                       // the net first, then the cut to the scorer
+    // the free kick the instant is part of, from its being given until four seconds after the ball arrives (time enough for a
+    // camera that zoomed out for it to come back)
+    function fkSpanAt(t){ for (const f of fkSpans) if (t >= f.given && t <= f.arriveAt + 4) return f; return null; }
     function frameAt(t){
       const ball = ctx.ballAt(t); const win = celebrationAt(t, ball);
       const celebrating = !!win;

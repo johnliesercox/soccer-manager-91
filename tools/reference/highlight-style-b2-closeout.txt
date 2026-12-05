@@ -1,0 +1,38 @@
+# tools/highlight-style.js --worlds 5  (the B2 closeout, 5 December 2026: work-it-in lay-offs played into the area; the shooting styles differ by 22.4 points)
+6025 matches from 5 seasons, every side measured in normal time (135 s)
+
+Every side:
+  all          12050 sides | passes a spell 3.0 | a pass 20.1 m | long balls (30 m+)  9.0% | forward 10 m+ 33.7% | crosses  0.3% | wins the ball 39.6 m from its own line, 30.6% in the other half | lets the other side play 3.0 passes a spell | shots 6.5 a match from 18.8 m, 49.2% from outside the area,  6.3% headers | goals from 15.2 m, 29.0% from outside
+
+By passing (the side's own plan):
+  Short         2555 sides | passes a spell 3.7 | a pass 16.9 m | long balls (30 m+)  1.6% | forward 10 m+ 30.7% | crosses  0.2% | wins the ball 36.2 m from its own line, 23.4% in the other half | lets the other side play 3.0 passes a spell | shots 6.5 a match from 18.9 m, 52.0% from outside the area,  5.6% headers | goals from 15.2 m, 28.6% from outside
+  Mixed         6597 sides | passes a spell 3.0 | a pass 19.8 m | long balls (30 m+)  6.2% | forward 10 m+ 30.2% | crosses  0.3% | wins the ball 38.4 m from its own line, 28.0% in the other half | lets the other side play 3.0 passes a spell | shots 6.5 a match from 18.9 m, 49.4% from outside the area,  6.5% headers | goals from 15.2 m, 28.9% from outside
+  Direct        2898 sides | passes a spell 2.4 | a pass 24.7 m | long balls (30 m+) 25.8% | forward 10 m+ 46.8% | crosses  0.4% | wins the ball 44.6 m from its own line, 41.7% in the other half | lets the other side play 2.9 passes a spell | shots 6.7 a match from 18.7 m, 46.3% from outside the area,  6.4% headers | goals from 15.3 m, 29.7% from outside
+
+By pressing (the side's own plan):
+  Low press     3166 sides | passes a spell 2.9 | a pass 20.1 m | long balls (30 m+)  9.4% | forward 10 m+ 33.8% | crosses  0.3% | wins the ball 35.3 m from its own line, 21.8% in the other half | lets the other side play 3.4 passes a spell | shots 6.3 a match from 19.3 m, 52.7% from outside the area,  6.2% headers | goals from 15.3 m, 29.5% from outside
+  Normal        5880 sides | passes a spell 3.0 | a pass 20.1 m | long balls (30 m+)  9.1% | forward 10 m+ 33.9% | crosses  0.3% | wins the ball 38.8 m from its own line, 28.9% in the other half | lets the other side play 3.0 passes a spell | shots 6.5 a match from 18.6 m, 47.5% from outside the area,  6.4% headers | goals from 15.1 m, 28.7% from outside
+  High press    3004 sides | passes a spell 3.1 | a pass 20.0 m | long balls (30 m+)  8.6% | forward 10 m+ 33.1% | crosses  0.3% | wins the ball 44.1 m from its own line, 40.2% in the other half | lets the other side play 2.5 passes a spell | shots 6.9 a match from 18.8 m, 48.8% from outside the area,  6.1% headers | goals from 15.2 m, 29.2% from outside
+
+By shooting (the side's own plan):
+  Work it in    3594 sides | passes a spell 2.8 | a pass 21.1 m | long balls (30 m+) 11.9% | forward 10 m+ 35.5% | crosses  0.3% | wins the ball 40.2 m from its own line, 32.0% in the other half | lets the other side play 2.9 passes a spell | shots 6.4 a match from 17.1 m, 36.4% from outside the area,  6.6% headers | goals from 15.2 m, 28.9% from outside
+  Balanced      5794 sides | passes a spell 3.2 | a pass 19.0 m | long balls (30 m+)  5.9% | forward 10 m+ 31.6% | crosses  0.3% | wins the ball 38.5 m from its own line, 28.2% in the other half | lets the other side play 3.0 passes a spell | shots 6.6 a match from 19.1 m, 52.3% from outside the area,  6.4% headers | goals from 15.2 m, 28.8% from outside
+  On sight      2662 sides | passes a spell 2.7 | a pass 21.2 m | long balls (30 m+) 12.6% | forward 10 m+ 36.2% | crosses  0.3% | wins the ball 41.0 m from its own line, 33.9% in the other half | lets the other side play 3.0 passes a spell | shots 6.8 a match from 20.3 m, 58.8% from outside the area,  5.5% headers | goals from 15.2 m, 29.7% from outside
+
+By mentality (the side's own plan):
+  Defensive     2381 sides | passes a spell 2.9 | a pass 19.9 m | long balls (30 m+)  8.6% | forward 10 m+ 34.2% | crosses  0.3% | wins the ball 38.2 m from its own line, 27.9% in the other half | lets the other side play 3.1 passes a spell | shots 5.4 a match from 19.5 m, 52.8% from outside the area,  4.9% headers | goals from 15.4 m, 30.4% from outside
+  Balanced      7262 sides | passes a spell 3.0 | a pass 20.1 m | long balls (30 m+)  9.1% | forward 10 m+ 33.7% | crosses  0.3% | wins the ball 39.5 m from its own line, 30.5% in the other half | lets the other side play 3.0 passes a spell | shots 6.4 a match from 18.8 m, 49.4% from outside the area,  6.3% headers | goals from 15.1 m, 28.7% from outside
+  Attacking     2407 sides | passes a spell 3.1 | a pass 20.2 m | long balls (30 m+)  9.2% | forward 10 m+ 33.0% | crosses  0.4% | wins the ball 41.0 m from its own line, 33.5% in the other half | lets the other side play 2.9 passes a spell | shots 8.2 a match from 18.3 m, 46.2% from outside the area,  7.0% headers | goals from 15.2 m, 29.1% from outside
+
+The ball: the home side's possession in the match engine averages 50.1% and varies by 8.4% from match to match.
+  by time on the ball as drawn:   averages 50.2%, varies by 6.5%; moves with the engine's figure with a correlation of 0.96; on average 2.2 points from it
+  by share of the passes drawn:   averages 50.1%, varies by 7.5%; correlation 0.53; on average 6.2 points from it
+  time on the ball by passing style (so that more passes do not read as more of the ball): Short 49.7%, Mixed 50.2%, Direct 49.7%
+
+Goals, each against the same match drawn with no lean (16536 goals): the same second and scorer 16536; the same kind of goal (corner, header, volley, rebound, other) 16536; the same technique of finish 16536; the same moves in the same order 16536. By kind: other 10258, rebound 2237, header 2109, corner 836, volley 1096
+
+The difference between the settings of each control, as drawn:
+  passing (Short, Mixed, Direct):      a pass differs by 7.7 m, long balls by 24.2%, passes a spell by 1.35
+  pressing (Low, Normal, High):        the ball is won 8.8 m apart, in the other half 18.4% apart, and the other side's passes a spell differ by 0.85
+  shooting (Work it in, Balanced, On sight): shots from outside the area differ by 22.4%, the distance by 3.2 m
+written to /home/claude/r7/closeout/style5.json

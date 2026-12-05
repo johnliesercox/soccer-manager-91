@@ -110,6 +110,10 @@
   // The developer's free-kick review (stage B2; development builds only: ui.html decides who may ask). One direct free
   // kick of a friendly is watched on its own: from a few seconds before the foul to a few after what came of the kick.
   // review: { minute, takerId } names the kick in the match's record.
+  // Stage B2 (John, 5 December 2026, 15:03: "Please provide a comparison in the next preview so I can assess whether the
+  // wider camera makes the players too small on my Galaxy"): at the end of a reviewed free kick on a phone, the same kick
+  // again with the other camera. Long free kicks only differ; a closer one keeps its camera either way.
+  const zoomAgain = () => ((root.innerWidth||1000) < 700 || (root.innerHeight||1000) < 500)? `<button class="b" data-a="md-fkzoom">${MD.iso.fkZoom===false? 'Again, wider camera' : 'Again, normal camera'}</button>` : '';
   function reviewWindow(pres, review){
     if (!review) return null;
     const g = pres.events.find(e => e.type===EV.FREE_KICK && e.playerId===String(review.takerId) && Math.abs(Math.ceil((e.kickAt||e.matchSecond)/60) - review.minute) <= 1);
@@ -157,7 +161,7 @@
       include: v.review? [{ a: v.review.a, b: v.review.b }] : null,
       onFrame: (sec, state) => {
         // the review stops where its free kick ends: watch it again, or go back to the list
-        if (v.review && !v.done && sec >= v.review.b){ v.done = true; v.playback.pause(); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-review-again">Watch it again</button><button class="b" data-a="md-fulltime">Back to the list</button>`; }
+        if (v.review && !v.done && sec >= v.review.b){ v.done = true; v.playback.pause(); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-review-again">Watch it again</button>${zoomAgain()}<button class="b" data-a="md-fulltime">Back to the list</button>`; }
         const now = (root.performance && root.performance.now)? root.performance.now() : Date.now();
         if (v.reduced && now - v.lastDraw < 200 && !state.ended) return;
         v.lastDraw = now;
@@ -388,6 +392,8 @@
       case 'md-instant': { S.md.current = S.md.queue.shift().m; if (C.Track) C.Track.send('match_instant', {}); C.go('matchresult'); break; }
       case 'md-measure': { MD.ui.measuring = true; C.toast('Measuring is on. Watch any match for a minute.'); break; }
       case 'md-measure-close': { const el = C.$('#md-meter'); if (el && el.parentNode) el.parentNode.removeChild(el); if (v && v.playback && !v.done) v.playback.play(); break; }
+      case 'md-fkzoom': if (v && v.review && v.playback){ MD.iso.fkZoom = MD.iso.fkZoom===false? true : false; C.toast(MD.iso.fkZoom? 'Wider phone camera for long free kicks' : 'Normal phone camera'); }   // stage B2: the same kick again with the other phone camera (then as Watch it again)
+      // falls through
       case 'md-review-again': if (v && v.review && v.playback){ v.done = false; const el = C.$('#act'); if (el) el.innerHTML = `<button class="b quiet" data-a="md-fulltime">Back to the list</button>`; v.playback.seek(v.review.a); MD.audio.start(); v.playback.play(); } break;
       case 'md-fulltime': { if (S.md.preview){ closeViewer(); const pm = S.md.queue.shift().m, back = S.md.back || 'stylepreview'; S.md = null; if (back==='stylepreview') S.spLast = pm; C.go(back); break; }   // a preview friendly: back to its screen, nothing kept
         closeViewer(); S.md.current = S.md.queue.shift().m; C.go('matchresult'); break; }

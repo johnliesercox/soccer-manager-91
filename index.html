@@ -3406,6 +3406,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     AREA: 1 - 16.5/105,                // the edge of the penalty area, as a share of the pitch from the side's own line
     LONG_WIDE: [0, 0, 0.5],            // out wide: cut in and shoot rather than cross
     CROSS: [0.5, 0.7, 0.7],            // out wide: cross rather than cut back
+    LAY_LEAN: [0.35, 0],                // stage B2: the share of lay-offs (to a man with a recorded shot left) played the side's way: into the area working it in, back to range on sight
     WORK_TO: 0.865, WORK_REACH: 0.035,  // Work it in: a through ball for a runner short of the area is played up to this much beyond him, to this depth (share of the pitch)
     SPELL: 18,                         // seconds an ordinary spell lasts at half the ball each; a side's spells last this times twice its possession
     SPELL_K: [0.97, 1, 1.1],          // and this, by passing style, so that the time each side has the ball does not follow how many passes it makes
@@ -3703,15 +3704,27 @@ if (typeof module!=='undefined') module.exports = Engine;
     function shoot(team, dir, second, technique, z0, outcome, until, opts){
       opts = opts||{};
       // stage B2: the man on the ball has no recorded shot left (or none on target, for a chance that brings a save), but a
-      // team-mate close by has one of this kind: he lays it off and the team-mate shoots first time, so the chance is still
-      // there and still the record's
+      // team-mate close by has one of this kind: the ball is played to him and he shoots first time, so the chance is still
+      // there and still the record's. Where it goes follows the side's instructions (John, 5 December 2026: the shooting style
+      // must still show): a side that shoots on sight lays it back or square to a man at range, outside the area; a side that
+      // works it in slips it to a man in the area; any other side lays it square, at much the same range. The man must be able
+      // to get to the place it is played to (from where an event last put him, at a jog of some four metres a second).
       if (SH && !opts.fk && !opts.followUp && !opts.laid && carrier && (technique==='kick' || technique==='first-time') && (!canShoot(carrier) || (ON_TARGET[outcome] && !canShoot(carrier, outcome))) && second + 1.8 <= until){
-        const mate = shooterNear(team, bAx, bY, carrier, outcome, carrier);
-        if (mate && mate.id!==carrier.id && canShoot(mate, outcome)){ const st = standing(mate, bAx, bY), mAx = clampAx(bAx + Math.max(-0.015, Math.min(0.03, st.x - bAx))), mY = clampY(st.y), d = Math.hypot((mAx - bAx)*PX, (mY - bY)*PY);   // laid square or back, at much the same range: the shot is the one the move was making
-          // where he really is, when an event has put him somewhere in the last few seconds (he may have just played the ball in):
-          // he must be able to get to the place it is laid off to at a jog of some four metres a second
+        const roll = (MD.hashString(p.matchId + ':lay:' + Math.round(second*10)) >>> 0) % 100;   // (some of the time, the same every time the match is built)
+        const sight = chanceSight && roll < STYLE.LAY_LEAN[1]*100, work = chanceWork && roll < STYLE.LAY_LEAN[0]*100;
+        const out = bAx < STYLE.AREA, far = sight && out? 22 : 16; let best = null;
+        for (const mate of onPitch(team)){
+          if (mate.id===carrier.id || roleOf(mate)==='GK' || sentOff.has(mate.id) || !canShoot(mate, outcome)) continue;
+          const st = standing(mate, bAx, bY); let mAx, mY = clampY(st.y);
+          if (sight && out) mAx = clampAx(Math.max(bAx - 0.08, Math.min(STYLE.AREA - 0.012, st.x)));
+          else if (work){ mAx = clampAx(Math.min(0.93, Math.max(STYLE.AREA + 0.015, st.x))); mY = clampY(0.5 + Math.max(-0.2, Math.min(0.2, st.y - 0.5))); }
+          else mAx = clampAx(bAx + Math.max(-0.015, Math.min(0.03, st.x - bAx)));
+          const d = Math.hypot((mAx - bAx)*PX, (mY - bY)*PY);
           const li = lastAt[mate.id], was = (li && second - li.t <= 6)? toAbs(dir, mAx, mY) : null, moved = was? Math.hypot((li.x - was.x)*PX, (li.y - was.y)*PY) : 0;
-          if (d >= 4 && d <= 16 && (!was || moved <= 4.2*Math.max(0.5, second - li.t) + 2)){ const dur = Math.max(0.6, Math.min(1.1, d/16)); passFrom(team, dir, { pl: mate, ax: mAx, y: mY }, Math.round(second*10)/10, dur, {}, true); return shoot(team, dir, lastArrival + 0.1, 'first-time', 0, outcome, until, Object.assign({}, opts, { laid: true })); } } }
+          if (d < 4 || d > far || (was && moved > 4.2*Math.max(0.5, second - li.t) + 2)) continue;
+          if (!best || d < best.d) best = { mate, mAx, mY, d };
+        }
+        if (best){ const dur = Math.max(0.6, Math.min(1.3, best.d/16)); passFrom(team, dir, { pl: best.mate, ax: best.mAx, y: best.mY }, Math.round(second*10)/10, dur, {}, true); return shoot(team, dir, lastArrival + 0.1, 'first-time', 0, outcome, until, Object.assign({}, opts, { laid: true })); } }
       const at = toAbs(dir, bAx, bY, z0 || undefined);
       const who = carrier? carrier.name : 'A shot';
       const shooter = carrier;
@@ -3782,7 +3795,10 @@ if (typeof module!=='undefined') module.exports = Engine;
         // after a free kick a defender hacks it clear: nobody follows up (the record has no such shot), and it is not put behind for a
         // corner (everyone has been standing round the penalty area, and the ball would lie by an empty flag for seconds)
         const roll = FK? 0.4 : rnd();
-        if (roll < 0.22 && Math.round(s) + 7 <= until){
+        // (the B2 closeout: a corner that could not be taken before the whistle is no corner; the ball drops back into the box
+        // instead, rather than the parried ball staying in the keeper's hands with nothing shown)
+        const cornerFits = () => { const arr = Math.round((sec + 1.2)*10)/10, at = Math.max(Math.round(s + 2), Math.ceil(arr + 3.5)); return at + 1 <= until && cornerCanBeTaken(at + 1); };
+        if (roll < 0.22 && Math.round(s) + 7 <= until && (offWoodwork || !B2ON || cornerFits())){
           if (!offWoodwork) return corner(s + 2, fromPt.y, fromPt, sec - 0.3);   // the keeper parried it behind (the ball leaves his hand as he touches it)
           // off the woodwork the ball can only go behind for a corner if someone touches it: the keeper, scrambling, turns it round the post
           const hand = toAbs(dir, 0.985, 0.5 + (fromPt.y < 0.5? -0.03 : 0.03), r(0.1, 0.4));
@@ -3888,6 +3904,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     // Returns the second open play resumes.
     let chanceWork = false;   // set by the spell that calls: this side works the ball in (the tactics lean)
     let chanceHere = false;   // set by the spell that calls: a shot from range is struck from where the ball is (the tactics lean)
+    let chanceSight = false;  // set by the spell that calls: this side shoots on sight (the tactics lean; stage B2 reads it for the record's shots)
     function chance(team, dir, second, until, kind){
       const gk = gkOf(other(team));
       const passTo = (target, s, dur, extra) => passFrom(team, dir, target, s, dur, extra);
@@ -4180,9 +4197,9 @@ if (typeof module!=='undefined') module.exports = Engine;
         const si = L? L.own.s+1 : 1;
         const kind = fromCorner? 'corner' : L? (Math.abs(bY - 0.5) > 0.26? ((bAx < 0.8 && rnd() < STYLE.LONG_WIDE[si])? 'long' : rnd() < STYLE.CROSS[si]? 'cross' : 'cutback') : bAx < 0.76? (rnd() < STYLE.LONG[si]? 'long' : 'through') : ((bAx < STYLE.AREA && rnd() < STYLE.LONG_DEEP[si])? 'long' : 'through'))
           : Math.abs(bY - 0.5) > 0.26? (rnd() < 0.7? 'cross' : 'cutback') : bAx < 0.76? (rnd() < 0.5? 'long' : 'through') : 'through';
-        chanceWork = !!(L && L.own.s < 0); chanceHere = !!L;
+        chanceWork = !!(L && L.own.s < 0); chanceHere = !!L; chanceSight = !!(L && L.own.s > 0);
         const s = chance(team, dir, second, until, kind);
-        chanceWork = false; chanceHere = false; endChance(); return s;
+        chanceWork = false; chanceHere = false; chanceSight = false; endChance(); return s;
       }
       // the spell dies in midfield: cut out, tackled, or hoofed clear
       const at = toAbs(dir, bAx, bY);
@@ -5327,7 +5344,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     // taker places the ball, steps back for his run-up and waits. Three windows a kick: to the ball being placed; the
     // step back and the wait; the run-up and the kick. How long the run-up is, what angle it comes from and how fast it
     // is taken come from how the kick was struck and from the kick's own number (the same every time it is built).
-    const fkSignals = [];
+    const fkSignals = [], fkSpans = [];
     for (const fk of fkKeys){
       const e = evById[fk.eventId], d = e && e.fk; const kick = keys.slice(fk.idx+1).find(k => k.kind==='launch' && k.fkShot);
       if (!d || !kick || kick.carrier!==fk.carrier || kick.t - (fk.given!==undefined? fk.given : fk.t) < 4) continue;
@@ -5382,6 +5399,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         const an2 = {}; for (const id of Object.keys(an)) if (id!==String(keeper)) an2[id] = an[id].map(sg0 => ({ from: sg0.from - (L - 0.3 - w0), to: sg0.to - (L - 0.3 - w0), action: sg0.action, extra: sg0.extra, aim: sg0.aim })).filter(sg0 => sg0.to > 0);
         W(L - 0.3, endAt, { without: [taker, keeper] }, an2, 'kick'); }
       fkSignals.push({ from: runFrom - 0.9, to: runFrom + 0.4, signal: 'whistle' });
+      fkSpans.push({ id: e.id, given: G, kickAt: L, arriveAt: arrive.t, goal: arrive.kind==='goal' });   // (the renderer's wider phone camera for a long free kick reads these: John, 5 December 2026, 15:03)
     }
     // ---- goal celebrations: four styles, chosen per goal from the seed, bigger for a goal that matters ----
     const goalEvents = p.events.filter(e=>e.type===EV.GOAL);
@@ -5585,6 +5603,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         players: out, ref, setPiece: win? win.kind : null, crowd, contact,
         celebration: celebrationCutAt(t), cameraInterest: interestAt(ball, t, win, flash), frame: frameAt(t), frameAt, lastCut: lastCutAt(t),   // frameAt: so the camera can look ahead when it chooses its scale
         named: namedAt(ball, t), flash, live: phase==='firstHalf'||phase==='secondHalf'||phase==='extraTime1'||phase==='extraTime2',
+        freeKick: fkSpanAt(t),   // stage B2: a direct free kick from its being given to some seconds after the kick, for the camera
       };
     }
     // ---- what a camera must keep in view at t (Milestone 3D): normalised points, z in metres ----
@@ -5604,6 +5623,9 @@ if (typeof module!=='undefined') module.exports = Engine;
       return (win && win.kind==='celebration' && win.focusId)? win : null;
     };
     const CELEB_CUT = 1.2;                                       // the net first, then the cut to the scorer
+    // the free kick the instant is part of, from its being given until four seconds after the ball arrives (time enough for a
+    // camera that zoomed out for it to come back)
+    function fkSpanAt(t){ for (const f of fkSpans) if (t >= f.given && t <= f.arriveAt + 4) return f; return null; }
     function frameAt(t){
       const ball = ctx.ballAt(t); const win = celebrationAt(t, ball);
       const celebrating = !!win;
@@ -8454,6 +8476,41 @@ if (typeof module!=='undefined') module.exports = Engine;
     }
     return true;
   }
+  // Stage B2 (John, 5 December 2026, 15:03: "for longer free kicks, I'd like the camera to automatically zoom out sufficiently
+  // to show the taker, defensive wall, goalkeeper and goal together"). The largest scale, in quarter steps from Pmax down to
+  // Pmin, at which every point of the free kick (keep) fits at each of these instants: Pmax when they already fit, Pmin when
+  // even that is not enough. Each instant's points are asked for once; the scales are then tried on them with arithmetic.
+  function needP(scene, times, w, h, Pmax, Pmin, keep){
+    const sets = []; for (const t of times){ const pts = scene.frameAt? scene.frameAt(t).filter(keep) : []; if (pts.length >= 2) sets.push(pts.map(pt => ({ f: screenOf(pt, 1), m: marginOf(pt) }))); }
+    const fitsAt = P => { for (const pts of sets){ let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const q of pts){ const sx = q.f.sx*P, sy = q.f.sy*P; x0 = Math.min(x0, sx - w*q.m[0]); x1 = Math.max(x1, sx + w*q.m[0]); y0 = Math.min(y0, sy - h*q.m[1]); y1 = Math.max(y1, sy + h*q.m[1]); }
+      if (x1 - x0 > w || y1 - y0 > h) return false; } return true; };
+    if (fitsAt(Pmax)) return Pmax;
+    for (let P = Pmax - 0.25; P > Pmin; P -= 0.25) if (fitsAt(P)) return P;
+    return Pmin;
+  }
+  // The scale through a long free kick on a phone (the renderer asks only there): null when the camera the highlight has
+  // already holds the free kick, else { P, need, base } with P the scale for this instant. From five and a half seconds
+  // before the kick (or its being given, if later) the scale eases over 1.6 s from the highlight's own (base) down to
+  // the one the free kick needs, in quarter steps, holds it until a second after the ball arrives, and eases back. A goal
+  // cuts to the scorer at the highlight's scale (the celebration), so there is no easing back after one.
+  const ZOOM = { ease: 1.6, before: 5.5, after: 1, floor: 8 };
+  const zoomNeeds = typeof WeakMap!=='undefined'? new WeakMap() : null;
+  function fkZoom(scene, P, w, h){
+    const fk = scene && scene.freeKick; if (!fk || scene.celebration || !scene.frameAt) return null;
+    let memo = zoomNeeds && zoomNeeds.get(scene.frameAt); if (!memo){ memo = new Map(); if (zoomNeeds) zoomNeeds.set(scene.frameAt, memo); }
+    const key = fk.id+':'+w+':'+h+':'+P; let need = memo.get(key);
+    if (need===undefined){
+      const times = []; for (let t = Math.max(fk.given, fk.kickAt - 4); t < fk.arriveAt; t += 0.25) times.push(t); times.push(fk.arriveAt);
+      need = needP(scene, times, w, h, P, Math.min(P, ZOOM.floor), q => q.weight!=='nice');
+      memo.set(key, need);
+    }
+    if (need >= P) return null;
+    const t = scene.t, a = Math.max(fk.given, fk.kickAt - ZOOM.before), b = fk.arriveAt + ZOOM.after;
+    const u = t < a? 0 : t < a + ZOOM.ease? (t - a)/ZOOM.ease : t <= b? 1 : t < b + ZOOM.ease? 1 - (t - b)/ZOOM.ease : 0;
+    const e = u*u*(3 - 2*u);
+    return { P: Math.round((P - (P - need)*e)*4)/4, need, base: P };
+  }
   // The scale for a highlight: chosen at its cut from what it needs over its whole length (a shot from distance or a
   // corner swung in needs the wider view on a phone), and kept until the next cut so the ground never re-tiles mid-play.
   // A goal is the one cut inside a highlight: a second after the ball crosses the line the picture cuts from the goalmouth
@@ -8497,7 +8554,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     return job;
   }
 
-  function update(state, scene, w, h, mode, dtReal, snap, followP){
+  function update(state, scene, w, h, mode, dtReal, snap, followP, zooming){
     if (mode==='whole'){
       const cam = PR.fit(w, h, DIM.runoff + 1.5);
       cam.ox = Math.round(cam.ox); cam.oy = Math.round(cam.oy); cam.mode = 'whole';
@@ -8537,6 +8594,9 @@ if (typeof module!=='undefined') module.exports = Engine;
     if (isFinite(iv.x0) || isFinite(iv.x1)) cx = Math.max(iv.x0, Math.min(iv.x1, cx));
     if (isFinite(iv.y0) || isFinite(iv.y1)) cy = Math.max(iv.y0, Math.min(iv.y1, cy));
     ({ cx, cy } = clampToGround(cx, cy, w, h, P));
+    // Stage B2: a zoom (the renderer's wider phone camera for a long free kick) changes the scale without a cut: the spring's
+    // position and speed, which are in pixels at the old scale, are carried over to the new one
+    if (zooming && state.cx!==undefined && state.lastP && state.lastP!==P && state.w===w && state.h===h){ const f = P/state.lastP; state.cx *= f; state.cy *= f; state.vx *= f; state.vy *= f; state.lastP = P; }
     // a cut inside the scene (a restart placed rather than run to) is a cut for the camera too
     const sceneCut = scene.lastCut!==undefined && state.lastSceneT!==undefined && scene.lastCut > state.lastSceneT && scene.lastCut <= scene.t;
     state.sceneCut = sceneCut;                                   // the actors read it: a cut is a placement, not a stride
@@ -8565,7 +8625,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     return { P, ox: Math.round(w/2 - state.cx), oy: Math.round(h/2 - state.cy), mode: 'follow' };
   }
 
-  MD.iso.camera = { update, chooseP, planJob, fits, clampToGround, FOLLOW_P, BOUNDS, EDGE, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
+  MD.iso.camera = { update, chooseP, planJob, fits, needP, fkZoom, ZOOM, clampToGround, FOLLOW_P, BOUNDS, EDGE, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
 })(typeof window!=='undefined'? window : globalThis);
 
 // ============================================================================
@@ -8868,6 +8928,13 @@ if (typeof module!=='undefined') module.exports = Engine;
   }
   // the tiles a view of w x h at this camera needs, as [tx, ty] pairs
   function tilesIn(w, h, cam, T){ const out = []; const tx0 = Math.floor(-cam.ox/T), tx1 = Math.floor((w - cam.ox)/T), ty0 = Math.floor(-cam.oy/T), ty1 = Math.floor((h - cam.oy)/T); for (let ty=ty0; ty<=ty1; ty++) for (let tx=tx0; tx<=tx1; tx++) out.push([tx, ty]); return out; }
+  // the ground painted at one scale drawn at a smaller one (k < 1): the tiles in view, each drawn k times its size, smoothed
+  function drawWorldScaled(ctx, w, h, cam, world, jump, k){
+    const T = world.TILE, S = T*k; const tx0 = Math.floor(-cam.ox/S), tx1 = Math.floor((w - cam.ox)/S), ty0 = Math.floor(-cam.oy/S), ty1 = Math.floor((h - cam.oy)/S);
+    ctx.imageSmoothingEnabled = true;
+    for (let ty=ty0; ty<=ty1; ty++) for (let tx=tx0; tx<=tx1; tx++){ const t = world.get(tx, ty, jump); const x0 = Math.floor(cam.ox + tx*S), y0 = Math.floor(cam.oy + ty*S); ctx.drawImage(t.cv, x0, y0, Math.floor(cam.ox + (tx+1)*S) - x0 + 1, Math.floor(cam.oy + (ty+1)*S) - y0 + 1); }
+    ctx.imageSmoothingEnabled = false;
+  }
   function drawWorld(ctx, w, h, cam, world, jump){
     const T = world.TILE; const tx0 = Math.floor(-cam.ox/T), tx1 = Math.floor((w - cam.ox)/T), ty0 = Math.floor(-cam.oy/T), ty1 = Math.floor((h - cam.oy)/T);
     for (let ty=ty0; ty<=ty1; ty++) for (let tx=tx0; tx<=tx1; tx++){ const t = world.get(tx, ty, jump); ctx.drawImage(t.cv, cam.ox + tx*T, cam.oy + ty*T); }
@@ -8907,7 +8974,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const snap = !!info.snap || (info.sinceCut!==undefined && info.sinceCut < 0.02);
     if (snap) st.anim = {};
     const mode = info.cameraMode||'follow';
-    const cam = ISO.camera.update(st, scene, w, h, mode, dt, snap, info.followP);
+    const cam = ISO.camera.update(st, scene, w, h, mode, dt, snap, info.followP, !!info.zoomed);
     // a cut inside a highlight (the restart after a goal, the cut to the scorer) dips through black like the cut into one
     if (st.snapped && (st.cutKind==='scene' || st.cutKind==='celebration') && !info.reducedMotion && !info.still) st.dipAt = now;
     const teams = info.teams; const home = teams.home, away = teams.away;
@@ -8918,7 +8985,10 @@ if (typeof module!=='undefined') module.exports = Engine;
     // on the beat through the first five seconds of the celebration
     const crowdUp = !info.reducedMotion && !!((scene.flash && scene.flash.age < 2.4 && Math.floor(scene.flash.age*6)%2===0) || (scene.crowd && scene.crowd.age >= 2.4 && scene.crowd.age < 5 && Math.floor(scene.crowd.age*5)%2===0));
     const world = info.world && Math.abs(info.world.P - cam.P) < 1e-6? info.world : null;
+    // stage B2: zoomed out for a long free kick on a phone, the ground painted at the highlight's own scale is drawn smaller
+    const scaled = !world && info.world && info.sheetP && Math.abs(info.world.P - info.sheetP) < 1e-6? info.world : null;
     if (world) drawWorld(ctx, w, h, cam, world, crowdUp);
+    else if (scaled) drawWorldScaled(ctx, w, h, cam, scaled, crowdUp, cam.P/scaled.P);
     else ISO.stadium.drawGround(ctx, cam, info.seed||1, crowdUp, null, { colours: [home.kit.primary, away.kit.primary] });
     // the goals' shadows lie on the grass under everything that stands on it (a modelled piece; styles without one draw none)
     for (const end of [0, 1]) ISO.stadium.placedPiece(ctx, cam, 'goal'+end+'s');
@@ -8926,13 +8996,14 @@ if (typeof module!=='undefined') module.exports = Engine;
     if (scene.crowd && !info.reducedMotion) ISO.stadium.drawCrowdReaction(ctx, cam, scene.crowd.teamId===home.id? 'home' : 'away', scene.crowd.age, scene.crowd.intensity, { x: 0, y: 0, w, h });
     // actors
     // sprites are generated at the camera's scale when following; the whole-pitch view keeps them readable
-    const spr = cam.mode==='whole'? Math.max(7, Math.round(cam.P*1.5)) : Math.round(cam.P);
+    const spr = cam.mode==='whole'? Math.max(7, Math.round(cam.P*1.5)) : (info.sheetP || Math.round(cam.P));
+    const zk = (info.sheetP && cam.mode!=='whole')? cam.P/info.sheetP : 1;   // stage B2: the players' pictures of the highlight's own scale, drawn this much smaller while the camera is zoomed out
     // a style with its own library is allowed so many new player pictures in a drawn frame (iso-assets.js); working out the
     // pictures of moments still to come, outside a drawn frame, is not limited
     if (MD.isoAssets && MD.isoAssets.allow) MD.isoAssets.allow(NEW_PICTURES_A_FRAME);
     const { items, shadows } = ISO.actors.build(scene, teams, st, now, cam, spr);
     if (MD.isoAssets && MD.isoAssets.allow) MD.isoAssets.allow(Infinity);
-    const rx = Math.max(2, Math.round(spr*0.55)), ry = Math.max(1, Math.round(rx/2));
+    const rx = Math.max(2, Math.round(spr*0.55*zk)), ry = Math.max(1, Math.round(rx/2));
     for (const s of shadows){
       if (s.ball){ shadow(ctx, s.sx, s.sy, Math.max(1, Math.round(cam.P*0.25)), Math.max(1, Math.round(cam.P*0.12)), 'rgba(0,0,0,0.4)'); continue; }
       shadow(ctx, s.sx, s.sy, rx, ry, 'rgba(0,0,0,0.28)');
@@ -8946,7 +9017,10 @@ if (typeof module!=='undefined') module.exports = Engine;
         if (it.z > 0.15){ ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(it.sx - 1, it.sy + half, 2, Math.max(1, it.gsy - it.sy - half)); }   // a faint trail down to the shadow
         drawBall(ctx, it.sx, it.sy, cam.P); continue;
       }
-      const sp = it.sprite; const bx = it.sx - (sp.width>>1), by = it.sy - sp.feet;
+      const sp = it.sprite;
+      if (zk!==1){ const sw = Math.max(1, Math.round(sp.width*zk)), sh = Math.max(1, Math.round(sp.height*zk)), bx = it.sx - (sw>>1), by = it.sy - Math.round(sp.feet*zk);
+        ctx.imageSmoothingEnabled = true; ctx.drawImage(sp, bx, by, sw, sh); ctx.imageSmoothingEnabled = false; it.box = { x: bx, y: by, w: sw, h: sh }; continue; }
+      const bx = it.sx - (sp.width>>1), by = it.sy - sp.feet;
       ctx.drawImage(sp, bx, by);
       it.box = { x: bx, y: by, w: sp.width, h: sp.height };
     }
@@ -8995,8 +9069,8 @@ if (typeof module!=='undefined') module.exports = Engine;
         const X = Math.round(Math.max(tw/2 + 2, Math.min(w - tw/2 - 2, it.sx)));
         const ball = items.find(x=>x.kind==='ball'); const br = Math.max(3, Math.round(cam.P*0.3));
         const hits = y => !!ball && X - tw/2 - 2 < ball.sx + br && X + tw/2 + 2 > ball.sx - br && y - 2 < ball.sy + br && y + th + 2 > ball.sy - br;   // y: the label's top
-        const head = Math.max(it.box.y, it.sy - Math.round(spr*2.0));        // the top of his head (his picture's cell is taller than he is)
-        let top = head - th - 2; if (top < 2 || hits(top)) top = it.sy + Math.round(spr*0.25) + 3;   // else under his feet
+        const head = Math.max(it.box.y, it.sy - Math.round(spr*zk*2.0));        // the top of his head (his picture's cell is taller than he is)
+        let top = head - th - 2; if (top < 2 || hits(top)) top = it.sy + Math.round(spr*zk*0.25) + 3;   // else under his feet
         if (top + th <= h - 2 && !hits(top) && alpha > 0.02){
           ctx.save(); ctx.globalAlpha = alpha;
           ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(Math.round(X - tw/2), top, tw, th);
@@ -9052,6 +9126,20 @@ if (typeof module!=='undefined') module.exports = Engine;
       const snapNow = !!(hud && ((hud.sinceCut!==undefined && hud.sinceCut < 0.02) || hud.reducedMotion));
       return scene? ISO.camera.chooseP(state, scene, hud && hud.segment, canvas.width, canvas.height, closeP(), wideP(), snapNow) : closeP();
     };
+    // Stage B2, the wider phone camera for a long free kick (John, 5 December 2026, 15:03): "For closer free kicks, please
+    // retain the existing camera where it can already accommodate the important elements of the sequence. For longer free
+    // kicks, I'd like the camera to automatically zoom out sufficiently to show the taker, defensive wall, goalkeeper and
+    // goal together... the normal camera returning once the sequence is complete." On a phone only (a stage under 700
+    // pixels wide, or under 320 high on one turned on its side), never in open play: from shortly before the run-up the scale eases down to the largest that holds the
+    // free kick's men and goal (needP, worked out once a kick), holds through the kick and the ball's flight, and eases
+    // back a second after the ball arrives. The ground and the players are the highlight's own (its painted tiles, its
+    // sheet), drawn smaller, so nothing new is painted or made for the zoom. MD.iso.fkZoom = false turns it off (the
+    // review screen's comparison).
+    function zoomOf(scene, P){
+      if (!scene || !scene.freeKick || !canvas || !(canvas.width < 700 || canvas.height < 320) || cameraMode==='whole' || opts.followP) return null;   // a phone, upright (under 700 wide) or on its side (under 320 high)
+      if (MD.iso.fkZoom===false || (MD.STYLE && MD.STYLE.b2===false)) return null;
+      return ISO.camera.fkZoom(scene, P, canvas.width, canvas.height);
+    }
     // the player sheets of the two scales this stage uses are read into their quick form (isoAssets.prime); never rejects
     const readSheets = () => (MD.isoAssets && MD.isoAssets.prime && opts.style!=='none')? Promise.all([closeP(), wideP()].map(s => MD.isoAssets.prime(s))).then(() => {}, () => {}) : Promise.resolve();
     function worldFor(P){
@@ -9116,6 +9204,12 @@ if (typeof module!=='undefined') module.exports = Engine;
         if (a.jump){ if (!a.world.needsJump(a.tx, a.ty)) continue; begin(a.world, a.tx, a.ty, true, until); return; }
         if (a.world.has(a.tx, a.ty)) continue; begin(a.world, a.tx, a.ty, false, until, t => { if (a.wave && t.crowd) ahead.push({ world: a.world, tx: a.tx, ty: a.ty, jump: true }); }); return; }   // (the cache gives up its least recently drawn tile if it is full: never one on screen, which are touched every frame)
       if (warming){ const j = warming; try { pictures(j.first? j.scene : j.sceneAt(j.t), j.shadow, j.cam); } catch(e){ warming = null; return; } j.first = false; j.shadow.sceneCut = false; j.t += 0.1; if (j.t > j.end) warming = null; return; }
+      // stage B2: a free kick the phone camera zooms out for: the tiles the widest view of it will need, round where the
+      // camera is now, painted before the zoom reaches them
+      const zm = lastFrame && lastFrame.zoom, zc = lastFrame && lastFrame.cam;
+      if (zm && zc){ const zw = worlds.get(zm.base); if (zw){ const T0 = zw.TILE, k = zm.need/zm.base, f = zm.need/zc.P, w0 = canvas.width, h0 = canvas.height;
+        const cx = (w0/2 - zc.ox)*f, cy = (h0/2 - zc.oy)*f, S = T0*k;
+        for (const t of tilesIn(w0 + S, h0 + S, { ox: Math.round(w0/2 - cx + S/2), oy: Math.round(h0/2 - cy + S/2) }, S)) if (!zw.has(t[0], t[1])){ begin(zw, t[0], t[1], false, until); return; } } }
       const cam = lastFrame && lastFrame.cam; if (!cam) return; const world = worlds.get(cam.P); if (!world) return;
       const T = world.TILE, w = canvas.width, h = canvas.height;
       // nothing queued for a cut: the tiles just off screen, first along the edge the camera is moving towards, then
@@ -9206,8 +9300,10 @@ if (typeof module!=='undefined') module.exports = Engine;
         const ts = nowMs(); const dt = lastTs? Math.min(0.1, (ts - lastTs)/1000) : 1/60; lastTs = ts;
         r.lastHud = hud; lastScene = scene; if (hud && hud.sinceCut!==undefined) loopTs = ts;   // the playback loop always says how long since the cut
         const P = cameraMode==='whole'? PR.fit(canvas.width, canvas.height, DIM.runoff + 1.5).P : followP(scene, hud);
-        const world = worldFor(P);
-        lastFrame = drawFrame(ctx, canvas.width, canvas.height, scene, { teams, seed, world, state, dtReal: dt, nowMs: ts, cameraMode, selected, followP: P, fastForward: !!(hud && hud.fastForward), sinceCut: hud? hud.sinceCut : undefined, snap: !!(hud && hud.reducedMotion), reducedMotion: !!(hud && hud.reducedMotion), names: !(hud && hud.names===false) });
+        const world = worldFor(P); const zoom = cameraMode==='whole'? null : zoomOf(scene, P);
+        const sheetP = zoom && zoom.P!==P && Number.isInteger(P)? P : undefined;
+        lastFrame = drawFrame(ctx, canvas.width, canvas.height, scene, { teams, seed, world, state, dtReal: dt, nowMs: ts, cameraMode, selected, followP: sheetP? zoom.P : P, sheetP, zoomed: !!zoom, fastForward: !!(hud && hud.fastForward), sinceCut: hud? hud.sinceCut : undefined, snap: !!(hud && hud.reducedMotion), reducedMotion: !!(hud && hud.reducedMotion), names: !(hud && hud.names===false) });
+        lastFrame.zoom = zoom;
         if (hud && hud.sinceCut!==undefined){ try { paintAhead(ts); } catch(e){ ahead = []; building = null; warming = null; } lastCam = lastFrame.cam; }   // work ahead in what is left of the frame, on frames from the loop only
         // a frame drawn part-way through a fade is completed even if no frame follows it (Skip ends the match on a cut)
         if (settle){ root.clearTimeout(settle); settle = 0; }
@@ -9414,6 +9510,10 @@ if (typeof module!=='undefined') module.exports = Engine;
   // The developer's free-kick review (stage B2; development builds only: ui.html decides who may ask). One direct free
   // kick of a friendly is watched on its own: from a few seconds before the foul to a few after what came of the kick.
   // review: { minute, takerId } names the kick in the match's record.
+  // Stage B2 (John, 5 December 2026, 15:03: "Please provide a comparison in the next preview so I can assess whether the
+  // wider camera makes the players too small on my Galaxy"): at the end of a reviewed free kick on a phone, the same kick
+  // again with the other camera. Long free kicks only differ; a closer one keeps its camera either way.
+  const zoomAgain = () => ((root.innerWidth||1000) < 700 || (root.innerHeight||1000) < 500)? `<button class="b" data-a="md-fkzoom">${MD.iso.fkZoom===false? 'Again, wider camera' : 'Again, normal camera'}</button>` : '';
   function reviewWindow(pres, review){
     if (!review) return null;
     const g = pres.events.find(e => e.type===EV.FREE_KICK && e.playerId===String(review.takerId) && Math.abs(Math.ceil((e.kickAt||e.matchSecond)/60) - review.minute) <= 1);
@@ -9461,7 +9561,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       include: v.review? [{ a: v.review.a, b: v.review.b }] : null,
       onFrame: (sec, state) => {
         // the review stops where its free kick ends: watch it again, or go back to the list
-        if (v.review && !v.done && sec >= v.review.b){ v.done = true; v.playback.pause(); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-review-again">Watch it again</button><button class="b" data-a="md-fulltime">Back to the list</button>`; }
+        if (v.review && !v.done && sec >= v.review.b){ v.done = true; v.playback.pause(); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-review-again">Watch it again</button>${zoomAgain()}<button class="b" data-a="md-fulltime">Back to the list</button>`; }
         const now = (root.performance && root.performance.now)? root.performance.now() : Date.now();
         if (v.reduced && now - v.lastDraw < 200 && !state.ended) return;
         v.lastDraw = now;
@@ -9692,6 +9792,8 @@ if (typeof module!=='undefined') module.exports = Engine;
       case 'md-instant': { S.md.current = S.md.queue.shift().m; if (C.Track) C.Track.send('match_instant', {}); C.go('matchresult'); break; }
       case 'md-measure': { MD.ui.measuring = true; C.toast('Measuring is on. Watch any match for a minute.'); break; }
       case 'md-measure-close': { const el = C.$('#md-meter'); if (el && el.parentNode) el.parentNode.removeChild(el); if (v && v.playback && !v.done) v.playback.play(); break; }
+      case 'md-fkzoom': if (v && v.review && v.playback){ MD.iso.fkZoom = MD.iso.fkZoom===false? true : false; C.toast(MD.iso.fkZoom? 'Wider phone camera for long free kicks' : 'Normal phone camera'); }   // stage B2: the same kick again with the other phone camera (then as Watch it again)
+      // falls through
       case 'md-review-again': if (v && v.review && v.playback){ v.done = false; const el = C.$('#act'); if (el) el.innerHTML = `<button class="b quiet" data-a="md-fulltime">Back to the list</button>`; v.playback.seek(v.review.a); MD.audio.start(); v.playback.play(); } break;
       case 'md-fulltime': { if (S.md.preview){ closeViewer(); const pm = S.md.queue.shift().m, back = S.md.back || 'stylepreview'; S.md = null; if (back==='stylepreview') S.spLast = pm; C.go(back); break; }   // a preview friendly: back to its screen, nothing kept
         closeViewer(); S.md.current = S.md.queue.shift().m; C.go('matchresult'); break; }
@@ -9741,7 +9843,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday3b';   // a development build: milestone 4 (the matchday experience), stage B2 (5 December 2026): the match viewer plays every direct free kick of the match record, from the foul and the referee's decision to the wall, the goalkeeper, the run-up, the kick and what came of it (goals, saves, the woodwork shown in the highlights; wide, over and into the wall left out), the goalkeeper's low and waist-height parries (Blender pictures), the shots shown kept within each player's recorded shots, and a developer-only free-kick review. Before it 3a, stage B1 (4 December 2026): the match record now says which goals were penalties and which direct free kicks, any penalty not scored, the direct free kicks at goal, and a shoot-out kick by kick; the match report shows them. The match viewer does not draw them yet (stages B2 to B4). Before it 2h, at the close of Stage R (4 December 2026): players, goalkeepers and the referee are drawn from the Blender D2 library alone, the default style from this build on (the painted library builds with ISO_STYLES=E). Before it 2g: the Blender library complete, the build still painted. Before it 2f: a style with its own library may hold half-way pictures of the ball actions. Before it 2e: able to draw a style's own library beside the painted one. Before it 2d: Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
+const APP_VERSION = '1.8.0-matchday3c';   // a development build: milestone 4 (the matchday experience), the B2 closeout (5 December 2026): on a phone the camera zooms out for a long free kick so the taker, the wall, the goalkeeper and the goal are seen together, with a comparison in the free-kick review, and the shooting styles' measure restored (some lay-offs played into the area when working the ball in). Before it 3b, stage B2 (5 December 2026): the match viewer plays every direct free kick of the match record, from the foul and the referee's decision to the wall, the goalkeeper, the run-up, the kick and what came of it (goals, saves, the woodwork shown in the highlights; wide, over and into the wall left out), the goalkeeper's low and waist-height parries (Blender pictures), the shots shown kept within each player's recorded shots, and a developer-only free-kick review. Before it 3a, stage B1 (4 December 2026): the match record now says which goals were penalties and which direct free kicks, any penalty not scored, the direct free kicks at goal, and a shoot-out kick by kick; the match report shows them. The match viewer does not draw them yet (stages B2 to B4). Before it 2h, at the close of Stage R (4 December 2026): players, goalkeepers and the referee are drawn from the Blender D2 library alone, the default style from this build on (the painted library builds with ISO_STYLES=E). Before it 2g: the Blender library complete, the build still painted. Before it 2f: a style with its own library may hold half-way pictures of the ball actions. Before it 2e: able to draw a style's own library beside the painted one. Before it 2d: Stage R's two corrections of 3 December (striped and hooped shirts whole; the head guard on the painted players); before them 2c: the closeout of stage A2 (only the people rise for a goal; the main stand and four corners repainted; the stands at true size; new advertising boards behind the near terrace's front row; from 1 December 2026), on top of stage A2 (the stadium corners, three matchday defects, the goalkeeper's cut-off head, foot slip, names over the ball) as John approved it that day, on top of stage A1 as John approved it on 30 November 2026. Before it: milestone 3, stage 2 (match reports, player form and season statistics screens; the extra-time goal correction; the failed-save safeguard), on top of stage 1 as John approved it on 29 November 2026. Not part of the 1.8.0 release candidate.
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -10162,7 +10264,8 @@ const SCREENS = {
     const R = S.fkr || (S.fkr = { want: 'goal', how: 0, n: 0, tried: 0, note: '', last: '', busy: false });
     return { main: `<section class="card"><h1>Free-kick review</h1><p class="dim">In this development build only. Choose what should come of the free kick and how it is struck. Friendlies are then played until one has such a free kick in its match record, and you watch that free kick on its own, from the foul to what follows. Nothing counts and nothing is saved. Each one is a real match, so wide, over and into the wall are shown here too, although the highlights of a match leave those out.</p></section>
       <section class="card plan"><p class="plab" id="fkr-w">What comes of it</p><div class="grid3" role="group" aria-labelledby="fkr-w">${FK_WANT.map(([k, name]) => `<button class="b ${R.want===k? 'on' : ''}" data-a="fk-want" data-v="${k}">${name}</button>`).join('')}</div>
-      <p class="plab" id="fkr-h">How it is struck</p><div class="grid3" role="group" aria-labelledby="fkr-h">${FK_HOW.map(([k, name]) => `<button class="b ${R.how===k? 'on' : ''}" data-a="fk-how" data-v="${k}">${name}</button>`).join('')}</div></section>
+      <p class="plab" id="fkr-h">How it is struck</p><div class="grid3" role="group" aria-labelledby="fkr-h">${FK_HOW.map(([k, name]) => `<button class="b ${R.how===k? 'on' : ''}" data-a="fk-how" data-v="${k}">${name}</button>`).join('')}</div>
+      <p class="plab" id="fkr-z">Phone camera for long free kicks</p><div class="grid3" role="group" aria-labelledby="fkr-z">${[['wide', 'Wider'], ['normal', 'Normal']].map(([k, name]) => `<button class="b ${(Matchday.iso.fkZoom===false? 'normal' : 'wide')===k? 'on' : ''}" data-a="fk-zoom" data-v="${k}">${name}</button>`).join('')}</div><p class="dim">On a phone, a long free kick is shown with the camera zoomed out so the taker, the wall, the goalkeeper and the goal are seen together. A closer one keeps the normal camera. At the end of each kick you can watch it again with the other camera.</p></section>
       <section class="card spgo"><button class="b" data-a="fk-find" ${R.busy? 'disabled' : ''}>${ic('ball')}${R.n? 'Show another' : 'Show one'}</button><p class="dim" id="fkr-note" aria-live="polite">${esc(R.note||'')}</p>${R.last? `<p class="dim">The last one shown: ${esc(R.last)}.</p>` : ''}</section>`,
       action: `<button class="b quiet" data-a="back">Back</button>` };
   },
@@ -11371,6 +11474,7 @@ async function act(a, d){
     case 'fk-want': if (reviewBuild() && S.fkr && !S.fkr.busy){ S.fkr.want = d.v; S.fkr.note = ''; render(); } break;
     case 'fk-how': if (reviewBuild() && S.fkr && !S.fkr.busy){ S.fkr.how = +d.v; S.fkr.note = ''; render(); } break;
     case 'fk-find': if (reviewBuild() && S.fkr && !multi()) findFreeKick(); break;
+    case 'fk-zoom': if (reviewBuild() && S.fkr && !S.fkr.busy){ Matchday.iso.fkZoom = d.v!=='normal'; render(); } break;
     case 'sp-set': if (devBuild() && S.sp){ S.sp[d.side][d.k] = +d.v; render(); } break;
     case 'sp-swap': if (devBuild() && S.sp){ const t = S.sp.h; S.sp.h = S.sp.a; S.sp.a = t; render(); } break;
     case 'sp-watch': if (devBuild() && S.sp) playPreview(); break;

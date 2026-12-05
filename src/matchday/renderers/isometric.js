@@ -61,6 +61,13 @@
   }
   // the tiles a view of w x h at this camera needs, as [tx, ty] pairs
   function tilesIn(w, h, cam, T){ const out = []; const tx0 = Math.floor(-cam.ox/T), tx1 = Math.floor((w - cam.ox)/T), ty0 = Math.floor(-cam.oy/T), ty1 = Math.floor((h - cam.oy)/T); for (let ty=ty0; ty<=ty1; ty++) for (let tx=tx0; tx<=tx1; tx++) out.push([tx, ty]); return out; }
+  // the ground painted at one scale drawn at a smaller one (k < 1): the tiles in view, each drawn k times its size, smoothed
+  function drawWorldScaled(ctx, w, h, cam, world, jump, k){
+    const T = world.TILE, S = T*k; const tx0 = Math.floor(-cam.ox/S), tx1 = Math.floor((w - cam.ox)/S), ty0 = Math.floor(-cam.oy/S), ty1 = Math.floor((h - cam.oy)/S);
+    ctx.imageSmoothingEnabled = true;
+    for (let ty=ty0; ty<=ty1; ty++) for (let tx=tx0; tx<=tx1; tx++){ const t = world.get(tx, ty, jump); const x0 = Math.floor(cam.ox + tx*S), y0 = Math.floor(cam.oy + ty*S); ctx.drawImage(t.cv, x0, y0, Math.floor(cam.ox + (tx+1)*S) - x0 + 1, Math.floor(cam.oy + (ty+1)*S) - y0 + 1); }
+    ctx.imageSmoothingEnabled = false;
+  }
   function drawWorld(ctx, w, h, cam, world, jump){
     const T = world.TILE; const tx0 = Math.floor(-cam.ox/T), tx1 = Math.floor((w - cam.ox)/T), ty0 = Math.floor(-cam.oy/T), ty1 = Math.floor((h - cam.oy)/T);
     for (let ty=ty0; ty<=ty1; ty++) for (let tx=tx0; tx<=tx1; tx++){ const t = world.get(tx, ty, jump); ctx.drawImage(t.cv, cam.ox + tx*T, cam.oy + ty*T); }
@@ -100,7 +107,7 @@
     const snap = !!info.snap || (info.sinceCut!==undefined && info.sinceCut < 0.02);
     if (snap) st.anim = {};
     const mode = info.cameraMode||'follow';
-    const cam = ISO.camera.update(st, scene, w, h, mode, dt, snap, info.followP);
+    const cam = ISO.camera.update(st, scene, w, h, mode, dt, snap, info.followP, !!info.zoomed);
     // a cut inside a highlight (the restart after a goal, the cut to the scorer) dips through black like the cut into one
     if (st.snapped && (st.cutKind==='scene' || st.cutKind==='celebration') && !info.reducedMotion && !info.still) st.dipAt = now;
     const teams = info.teams; const home = teams.home, away = teams.away;
@@ -111,7 +118,10 @@
     // on the beat through the first five seconds of the celebration
     const crowdUp = !info.reducedMotion && !!((scene.flash && scene.flash.age < 2.4 && Math.floor(scene.flash.age*6)%2===0) || (scene.crowd && scene.crowd.age >= 2.4 && scene.crowd.age < 5 && Math.floor(scene.crowd.age*5)%2===0));
     const world = info.world && Math.abs(info.world.P - cam.P) < 1e-6? info.world : null;
+    // stage B2: zoomed out for a long free kick on a phone, the ground painted at the highlight's own scale is drawn smaller
+    const scaled = !world && info.world && info.sheetP && Math.abs(info.world.P - info.sheetP) < 1e-6? info.world : null;
     if (world) drawWorld(ctx, w, h, cam, world, crowdUp);
+    else if (scaled) drawWorldScaled(ctx, w, h, cam, scaled, crowdUp, cam.P/scaled.P);
     else ISO.stadium.drawGround(ctx, cam, info.seed||1, crowdUp, null, { colours: [home.kit.primary, away.kit.primary] });
     // the goals' shadows lie on the grass under everything that stands on it (a modelled piece; styles without one draw none)
     for (const end of [0, 1]) ISO.stadium.placedPiece(ctx, cam, 'goal'+end+'s');
@@ -119,13 +129,14 @@
     if (scene.crowd && !info.reducedMotion) ISO.stadium.drawCrowdReaction(ctx, cam, scene.crowd.teamId===home.id? 'home' : 'away', scene.crowd.age, scene.crowd.intensity, { x: 0, y: 0, w, h });
     // actors
     // sprites are generated at the camera's scale when following; the whole-pitch view keeps them readable
-    const spr = cam.mode==='whole'? Math.max(7, Math.round(cam.P*1.5)) : Math.round(cam.P);
+    const spr = cam.mode==='whole'? Math.max(7, Math.round(cam.P*1.5)) : (info.sheetP || Math.round(cam.P));
+    const zk = (info.sheetP && cam.mode!=='whole')? cam.P/info.sheetP : 1;   // stage B2: the players' pictures of the highlight's own scale, drawn this much smaller while the camera is zoomed out
     // a style with its own library is allowed so many new player pictures in a drawn frame (iso-assets.js); working out the
     // pictures of moments still to come, outside a drawn frame, is not limited
     if (MD.isoAssets && MD.isoAssets.allow) MD.isoAssets.allow(NEW_PICTURES_A_FRAME);
     const { items, shadows } = ISO.actors.build(scene, teams, st, now, cam, spr);
     if (MD.isoAssets && MD.isoAssets.allow) MD.isoAssets.allow(Infinity);
-    const rx = Math.max(2, Math.round(spr*0.55)), ry = Math.max(1, Math.round(rx/2));
+    const rx = Math.max(2, Math.round(spr*0.55*zk)), ry = Math.max(1, Math.round(rx/2));
     for (const s of shadows){
       if (s.ball){ shadow(ctx, s.sx, s.sy, Math.max(1, Math.round(cam.P*0.25)), Math.max(1, Math.round(cam.P*0.12)), 'rgba(0,0,0,0.4)'); continue; }
       shadow(ctx, s.sx, s.sy, rx, ry, 'rgba(0,0,0,0.28)');
@@ -139,7 +150,10 @@
         if (it.z > 0.15){ ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(it.sx - 1, it.sy + half, 2, Math.max(1, it.gsy - it.sy - half)); }   // a faint trail down to the shadow
         drawBall(ctx, it.sx, it.sy, cam.P); continue;
       }
-      const sp = it.sprite; const bx = it.sx - (sp.width>>1), by = it.sy - sp.feet;
+      const sp = it.sprite;
+      if (zk!==1){ const sw = Math.max(1, Math.round(sp.width*zk)), sh = Math.max(1, Math.round(sp.height*zk)), bx = it.sx - (sw>>1), by = it.sy - Math.round(sp.feet*zk);
+        ctx.imageSmoothingEnabled = true; ctx.drawImage(sp, bx, by, sw, sh); ctx.imageSmoothingEnabled = false; it.box = { x: bx, y: by, w: sw, h: sh }; continue; }
+      const bx = it.sx - (sp.width>>1), by = it.sy - sp.feet;
       ctx.drawImage(sp, bx, by);
       it.box = { x: bx, y: by, w: sp.width, h: sp.height };
     }
@@ -188,8 +202,8 @@
         const X = Math.round(Math.max(tw/2 + 2, Math.min(w - tw/2 - 2, it.sx)));
         const ball = items.find(x=>x.kind==='ball'); const br = Math.max(3, Math.round(cam.P*0.3));
         const hits = y => !!ball && X - tw/2 - 2 < ball.sx + br && X + tw/2 + 2 > ball.sx - br && y - 2 < ball.sy + br && y + th + 2 > ball.sy - br;   // y: the label's top
-        const head = Math.max(it.box.y, it.sy - Math.round(spr*2.0));        // the top of his head (his picture's cell is taller than he is)
-        let top = head - th - 2; if (top < 2 || hits(top)) top = it.sy + Math.round(spr*0.25) + 3;   // else under his feet
+        const head = Math.max(it.box.y, it.sy - Math.round(spr*zk*2.0));        // the top of his head (his picture's cell is taller than he is)
+        let top = head - th - 2; if (top < 2 || hits(top)) top = it.sy + Math.round(spr*zk*0.25) + 3;   // else under his feet
         if (top + th <= h - 2 && !hits(top) && alpha > 0.02){
           ctx.save(); ctx.globalAlpha = alpha;
           ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(Math.round(X - tw/2), top, tw, th);
@@ -245,6 +259,20 @@
       const snapNow = !!(hud && ((hud.sinceCut!==undefined && hud.sinceCut < 0.02) || hud.reducedMotion));
       return scene? ISO.camera.chooseP(state, scene, hud && hud.segment, canvas.width, canvas.height, closeP(), wideP(), snapNow) : closeP();
     };
+    // Stage B2, the wider phone camera for a long free kick (John, 5 December 2026, 15:03): "For closer free kicks, please
+    // retain the existing camera where it can already accommodate the important elements of the sequence. For longer free
+    // kicks, I'd like the camera to automatically zoom out sufficiently to show the taker, defensive wall, goalkeeper and
+    // goal together... the normal camera returning once the sequence is complete." On a phone only (a stage under 700
+    // pixels wide, or under 320 high on one turned on its side), never in open play: from shortly before the run-up the scale eases down to the largest that holds the
+    // free kick's men and goal (needP, worked out once a kick), holds through the kick and the ball's flight, and eases
+    // back a second after the ball arrives. The ground and the players are the highlight's own (its painted tiles, its
+    // sheet), drawn smaller, so nothing new is painted or made for the zoom. MD.iso.fkZoom = false turns it off (the
+    // review screen's comparison).
+    function zoomOf(scene, P){
+      if (!scene || !scene.freeKick || !canvas || !(canvas.width < 700 || canvas.height < 320) || cameraMode==='whole' || opts.followP) return null;   // a phone, upright (under 700 wide) or on its side (under 320 high)
+      if (MD.iso.fkZoom===false || (MD.STYLE && MD.STYLE.b2===false)) return null;
+      return ISO.camera.fkZoom(scene, P, canvas.width, canvas.height);
+    }
     // the player sheets of the two scales this stage uses are read into their quick form (isoAssets.prime); never rejects
     const readSheets = () => (MD.isoAssets && MD.isoAssets.prime && opts.style!=='none')? Promise.all([closeP(), wideP()].map(s => MD.isoAssets.prime(s))).then(() => {}, () => {}) : Promise.resolve();
     function worldFor(P){
@@ -309,6 +337,12 @@
         if (a.jump){ if (!a.world.needsJump(a.tx, a.ty)) continue; begin(a.world, a.tx, a.ty, true, until); return; }
         if (a.world.has(a.tx, a.ty)) continue; begin(a.world, a.tx, a.ty, false, until, t => { if (a.wave && t.crowd) ahead.push({ world: a.world, tx: a.tx, ty: a.ty, jump: true }); }); return; }   // (the cache gives up its least recently drawn tile if it is full: never one on screen, which are touched every frame)
       if (warming){ const j = warming; try { pictures(j.first? j.scene : j.sceneAt(j.t), j.shadow, j.cam); } catch(e){ warming = null; return; } j.first = false; j.shadow.sceneCut = false; j.t += 0.1; if (j.t > j.end) warming = null; return; }
+      // stage B2: a free kick the phone camera zooms out for: the tiles the widest view of it will need, round where the
+      // camera is now, painted before the zoom reaches them
+      const zm = lastFrame && lastFrame.zoom, zc = lastFrame && lastFrame.cam;
+      if (zm && zc){ const zw = worlds.get(zm.base); if (zw){ const T0 = zw.TILE, k = zm.need/zm.base, f = zm.need/zc.P, w0 = canvas.width, h0 = canvas.height;
+        const cx = (w0/2 - zc.ox)*f, cy = (h0/2 - zc.oy)*f, S = T0*k;
+        for (const t of tilesIn(w0 + S, h0 + S, { ox: Math.round(w0/2 - cx + S/2), oy: Math.round(h0/2 - cy + S/2) }, S)) if (!zw.has(t[0], t[1])){ begin(zw, t[0], t[1], false, until); return; } } }
       const cam = lastFrame && lastFrame.cam; if (!cam) return; const world = worlds.get(cam.P); if (!world) return;
       const T = world.TILE, w = canvas.width, h = canvas.height;
       // nothing queued for a cut: the tiles just off screen, first along the edge the camera is moving towards, then
@@ -399,8 +433,10 @@
         const ts = nowMs(); const dt = lastTs? Math.min(0.1, (ts - lastTs)/1000) : 1/60; lastTs = ts;
         r.lastHud = hud; lastScene = scene; if (hud && hud.sinceCut!==undefined) loopTs = ts;   // the playback loop always says how long since the cut
         const P = cameraMode==='whole'? PR.fit(canvas.width, canvas.height, DIM.runoff + 1.5).P : followP(scene, hud);
-        const world = worldFor(P);
-        lastFrame = drawFrame(ctx, canvas.width, canvas.height, scene, { teams, seed, world, state, dtReal: dt, nowMs: ts, cameraMode, selected, followP: P, fastForward: !!(hud && hud.fastForward), sinceCut: hud? hud.sinceCut : undefined, snap: !!(hud && hud.reducedMotion), reducedMotion: !!(hud && hud.reducedMotion), names: !(hud && hud.names===false) });
+        const world = worldFor(P); const zoom = cameraMode==='whole'? null : zoomOf(scene, P);
+        const sheetP = zoom && zoom.P!==P && Number.isInteger(P)? P : undefined;
+        lastFrame = drawFrame(ctx, canvas.width, canvas.height, scene, { teams, seed, world, state, dtReal: dt, nowMs: ts, cameraMode, selected, followP: sheetP? zoom.P : P, sheetP, zoomed: !!zoom, fastForward: !!(hud && hud.fastForward), sinceCut: hud? hud.sinceCut : undefined, snap: !!(hud && hud.reducedMotion), reducedMotion: !!(hud && hud.reducedMotion), names: !(hud && hud.names===false) });
+        lastFrame.zoom = zoom;
         if (hud && hud.sinceCut!==undefined){ try { paintAhead(ts); } catch(e){ ahead = []; building = null; warming = null; } lastCam = lastFrame.cam; }   // work ahead in what is left of the frame, on frames from the loop only
         // a frame drawn part-way through a fade is completed even if no frame follows it (Skip ends the match on a cut)
         if (settle){ root.clearTimeout(settle); settle = 0; }

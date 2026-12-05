@@ -67,6 +67,41 @@
     }
     return true;
   }
+  // Stage B2 (John, 5 December 2026, 15:03: "for longer free kicks, I'd like the camera to automatically zoom out sufficiently
+  // to show the taker, defensive wall, goalkeeper and goal together"). The largest scale, in quarter steps from Pmax down to
+  // Pmin, at which every point of the free kick (keep) fits at each of these instants: Pmax when they already fit, Pmin when
+  // even that is not enough. Each instant's points are asked for once; the scales are then tried on them with arithmetic.
+  function needP(scene, times, w, h, Pmax, Pmin, keep){
+    const sets = []; for (const t of times){ const pts = scene.frameAt? scene.frameAt(t).filter(keep) : []; if (pts.length >= 2) sets.push(pts.map(pt => ({ f: screenOf(pt, 1), m: marginOf(pt) }))); }
+    const fitsAt = P => { for (const pts of sets){ let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const q of pts){ const sx = q.f.sx*P, sy = q.f.sy*P; x0 = Math.min(x0, sx - w*q.m[0]); x1 = Math.max(x1, sx + w*q.m[0]); y0 = Math.min(y0, sy - h*q.m[1]); y1 = Math.max(y1, sy + h*q.m[1]); }
+      if (x1 - x0 > w || y1 - y0 > h) return false; } return true; };
+    if (fitsAt(Pmax)) return Pmax;
+    for (let P = Pmax - 0.25; P > Pmin; P -= 0.25) if (fitsAt(P)) return P;
+    return Pmin;
+  }
+  // The scale through a long free kick on a phone (the renderer asks only there): null when the camera the highlight has
+  // already holds the free kick, else { P, need, base } with P the scale for this instant. From five and a half seconds
+  // before the kick (or its being given, if later) the scale eases over 1.6 s from the highlight's own (base) down to
+  // the one the free kick needs, in quarter steps, holds it until a second after the ball arrives, and eases back. A goal
+  // cuts to the scorer at the highlight's scale (the celebration), so there is no easing back after one.
+  const ZOOM = { ease: 1.6, before: 5.5, after: 1, floor: 8 };
+  const zoomNeeds = typeof WeakMap!=='undefined'? new WeakMap() : null;
+  function fkZoom(scene, P, w, h){
+    const fk = scene && scene.freeKick; if (!fk || scene.celebration || !scene.frameAt) return null;
+    let memo = zoomNeeds && zoomNeeds.get(scene.frameAt); if (!memo){ memo = new Map(); if (zoomNeeds) zoomNeeds.set(scene.frameAt, memo); }
+    const key = fk.id+':'+w+':'+h+':'+P; let need = memo.get(key);
+    if (need===undefined){
+      const times = []; for (let t = Math.max(fk.given, fk.kickAt - 4); t < fk.arriveAt; t += 0.25) times.push(t); times.push(fk.arriveAt);
+      need = needP(scene, times, w, h, P, Math.min(P, ZOOM.floor), q => q.weight!=='nice');
+      memo.set(key, need);
+    }
+    if (need >= P) return null;
+    const t = scene.t, a = Math.max(fk.given, fk.kickAt - ZOOM.before), b = fk.arriveAt + ZOOM.after;
+    const u = t < a? 0 : t < a + ZOOM.ease? (t - a)/ZOOM.ease : t <= b? 1 : t < b + ZOOM.ease? 1 - (t - b)/ZOOM.ease : 0;
+    const e = u*u*(3 - 2*u);
+    return { P: Math.round((P - (P - need)*e)*4)/4, need, base: P };
+  }
   // The scale for a highlight: chosen at its cut from what it needs over its whole length (a shot from distance or a
   // corner swung in needs the wider view on a phone), and kept until the next cut so the ground never re-tiles mid-play.
   // A goal is the one cut inside a highlight: a second after the ball crosses the line the picture cuts from the goalmouth
@@ -110,7 +145,7 @@
     return job;
   }
 
-  function update(state, scene, w, h, mode, dtReal, snap, followP){
+  function update(state, scene, w, h, mode, dtReal, snap, followP, zooming){
     if (mode==='whole'){
       const cam = PR.fit(w, h, DIM.runoff + 1.5);
       cam.ox = Math.round(cam.ox); cam.oy = Math.round(cam.oy); cam.mode = 'whole';
@@ -150,6 +185,9 @@
     if (isFinite(iv.x0) || isFinite(iv.x1)) cx = Math.max(iv.x0, Math.min(iv.x1, cx));
     if (isFinite(iv.y0) || isFinite(iv.y1)) cy = Math.max(iv.y0, Math.min(iv.y1, cy));
     ({ cx, cy } = clampToGround(cx, cy, w, h, P));
+    // Stage B2: a zoom (the renderer's wider phone camera for a long free kick) changes the scale without a cut: the spring's
+    // position and speed, which are in pixels at the old scale, are carried over to the new one
+    if (zooming && state.cx!==undefined && state.lastP && state.lastP!==P && state.w===w && state.h===h){ const f = P/state.lastP; state.cx *= f; state.cy *= f; state.vx *= f; state.vy *= f; state.lastP = P; }
     // a cut inside the scene (a restart placed rather than run to) is a cut for the camera too
     const sceneCut = scene.lastCut!==undefined && state.lastSceneT!==undefined && scene.lastCut > state.lastSceneT && scene.lastCut <= scene.t;
     state.sceneCut = sceneCut;                                   // the actors read it: a cut is a placement, not a stride
@@ -178,5 +216,5 @@
     return { P, ox: Math.round(w/2 - state.cx), oy: Math.round(h/2 - state.cy), mode: 'follow' };
   }
 
-  MD.iso.camera = { update, chooseP, planJob, fits, clampToGround, FOLLOW_P, BOUNDS, EDGE, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
+  MD.iso.camera = { update, chooseP, planJob, fits, needP, fkZoom, ZOOM, clampToGround, FOLLOW_P, BOUNDS, EDGE, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
 })(typeof window!=='undefined'? window : globalThis);
