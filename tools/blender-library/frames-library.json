@@ -1,5 +1,5 @@
 {
-"what": "The Blender player library (model D2, approved by John on 3 December 2026): every grid to render, by checkpoint. Rendered by tools/blender-library/render.sh, which holds the locked settings; turned into the game's sheets by tools/blender-library/build_sheets.py. Each pose is rendered for the three hairstyles and for a goalkeeper (gloves) in the three hairstyles. Checkpoint 1: standing (idle), walking (walk8, eight frames, in the game as 'walk'), the run (stride, twelve frames) and the sprint start (accel, six). Checkpoint 2: the ball actions, each key picture the game's own (kick, shoot, receive, poke, slide, block, getup, header, volley) and the picture half way between each two (name_b). Checkpoint 3: everything else the game shows a player, a goalkeeper or the referee doing (set, dive, parry, catch, celebrate, runcheer, kneeslide, hug, booked, dismay, kneel, appeal, whistle, card, point), with half-way pictures for the dive, the parry, the catch and the knee slide. A grid marked wide is rendered in a cell twice as wide: the slide and getting up, which lie along the ground, and the four whose striking leg reaches past a normal cell (the poke, the shot's follow-through, the volley's strike); tools/blender-library/audit.py reports any render that touches the edge of its cell. A goalkeeper's sprint start (two grids of three) is wide as well from 4 December 2026: his larger glove reaches the side of a normal cell. Checkpoint 4 is Milestone 4, stage B2 (5 December 2026): the goalkeeper's way down to a low save (lowdive) and his waist-height parry (parrymid), and the free kick's pictures: standing in a wall (wall), the wall jumping (wallup, two frames), placing the ball (place) and waiting to take it (ready).",
+"what": "The Blender player library (model D2, approved by John on 3 December 2026): every grid to render, by checkpoint. Rendered by tools/blender-library/render.sh, which holds the locked settings; turned into the game's sheets by tools/blender-library/build_sheets.py. Each pose is rendered for the three hairstyles and for a goalkeeper (gloves) in the three hairstyles. Checkpoint 1: standing (idle), walking (walk8, eight frames, in the game as 'walk'), the run (stride, twelve frames) and the sprint start (accel, six). Checkpoint 2: the ball actions, each key picture the game's own (kick, shoot, receive, poke, slide, block, getup, header, volley) and the picture half way between each two (name_b). Checkpoint 3: everything else the game shows a player, a goalkeeper or the referee doing (set, dive, parry, catch, celebrate, runcheer, kneeslide, hug, booked, dismay, kneel, appeal, whistle, card, point), with half-way pictures for the dive, the parry, the catch and the knee slide. A grid marked wide is rendered in a cell twice as wide: the slide and getting up, which lie along the ground, and the four whose striking leg reaches past a normal cell (the poke, the shot's follow-through, the volley's strike); tools/blender-library/audit.py reports any render that touches the edge of its cell. A goalkeeper's sprint start (two grids of three) is wide as well from 4 December 2026: his larger glove reaches the side of a normal cell. Checkpoint 4 is Milestone 4, stage B2 (5 December 2026): the goalkeeper's way down to a low save (lowdive) and his waist-height parry (parrymid), and the free kick's pictures: standing in a wall (wall), the wall jumping (wallup, two frames), placing the ball (place) and waiting to take it (ready). Checkpoint 5 is the close of Milestone 4, stage B3 (John, 5 December 2026, 18:43): the goalkeeper's full-length dive (fulldive, five frames: the take-off, rising, full length in the air, the landing, gathering himself; wide), and carrying the ball in the hands: bending to pick it up (pickup, wide: his hands reach past a normal cell), standing with it (carry) and walking with it (carrywalk, eight frames).",
 "names": {
 "walk8": "walk"
 },
@@ -3570,6 +3570,525 @@
 "hair": 2,
 "gk": true,
 "checkpoint": 4
+},
+{
+"stem": "fulldive-0+fulldive-1",
+"frames": [
+"fulldive:0",
+"fulldive:1"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-0+fulldive-1-h1",
+"frames": [
+"fulldive:0",
+"fulldive:1"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-0+fulldive-1-h2",
+"frames": [
+"fulldive:0",
+"fulldive:1"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-0+fulldive-1-gk",
+"frames": [
+"fulldive:0",
+"fulldive:1"
+],
+"hair": 0,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-0+fulldive-1-gk-h1",
+"frames": [
+"fulldive:0",
+"fulldive:1"
+],
+"hair": 1,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-0+fulldive-1-gk-h2",
+"frames": [
+"fulldive:0",
+"fulldive:1"
+],
+"hair": 2,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-2+fulldive-3",
+"frames": [
+"fulldive:2",
+"fulldive:3"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-2+fulldive-3-h1",
+"frames": [
+"fulldive:2",
+"fulldive:3"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-2+fulldive-3-h2",
+"frames": [
+"fulldive:2",
+"fulldive:3"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-2+fulldive-3-gk",
+"frames": [
+"fulldive:2",
+"fulldive:3"
+],
+"hair": 0,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-2+fulldive-3-gk-h1",
+"frames": [
+"fulldive:2",
+"fulldive:3"
+],
+"hair": 1,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-2+fulldive-3-gk-h2",
+"frames": [
+"fulldive:2",
+"fulldive:3"
+],
+"hair": 2,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-4",
+"frames": [
+"fulldive:4"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-4-h1",
+"frames": [
+"fulldive:4"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-4-h2",
+"frames": [
+"fulldive:4"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-4-gk",
+"frames": [
+"fulldive:4"
+],
+"hair": 0,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-4-gk-h1",
+"frames": [
+"fulldive:4"
+],
+"hair": 1,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "fulldive-4-gk-h2",
+"frames": [
+"fulldive:4"
+],
+"hair": 2,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "pickup-0",
+"frames": [
+"pickup:0"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "pickup-0-h1",
+"frames": [
+"pickup:0"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "pickup-0-h2",
+"frames": [
+"pickup:0"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "pickup-0-gk",
+"frames": [
+"pickup:0"
+],
+"hair": 0,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "pickup-0-gk-h1",
+"frames": [
+"pickup:0"
+],
+"hair": 1,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "pickup-0-gk-h2",
+"frames": [
+"pickup:0"
+],
+"hair": 2,
+"gk": true,
+"wide": true,
+"checkpoint": 5
+},
+{
+"stem": "carry-0",
+"frames": [
+"carry:0"
+],
+"hair": 0,
+"checkpoint": 5
+},
+{
+"stem": "carry-0-h1",
+"frames": [
+"carry:0"
+],
+"hair": 1,
+"checkpoint": 5
+},
+{
+"stem": "carry-0-h2",
+"frames": [
+"carry:0"
+],
+"hair": 2,
+"checkpoint": 5
+},
+{
+"stem": "carry-0-gk",
+"frames": [
+"carry:0"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carry-0-gk-h1",
+"frames": [
+"carry:0"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carry-0-gk-h2",
+"frames": [
+"carry:0"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-0+carrywalk-1",
+"frames": [
+"carrywalk:0",
+"carrywalk:1"
+],
+"hair": 0,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-0+carrywalk-1-h1",
+"frames": [
+"carrywalk:0",
+"carrywalk:1"
+],
+"hair": 1,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-0+carrywalk-1-h2",
+"frames": [
+"carrywalk:0",
+"carrywalk:1"
+],
+"hair": 2,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-0+carrywalk-1-gk",
+"frames": [
+"carrywalk:0",
+"carrywalk:1"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-0+carrywalk-1-gk-h1",
+"frames": [
+"carrywalk:0",
+"carrywalk:1"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-0+carrywalk-1-gk-h2",
+"frames": [
+"carrywalk:0",
+"carrywalk:1"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-2+carrywalk-3",
+"frames": [
+"carrywalk:2",
+"carrywalk:3"
+],
+"hair": 0,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-2+carrywalk-3-h1",
+"frames": [
+"carrywalk:2",
+"carrywalk:3"
+],
+"hair": 1,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-2+carrywalk-3-h2",
+"frames": [
+"carrywalk:2",
+"carrywalk:3"
+],
+"hair": 2,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-2+carrywalk-3-gk",
+"frames": [
+"carrywalk:2",
+"carrywalk:3"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-2+carrywalk-3-gk-h1",
+"frames": [
+"carrywalk:2",
+"carrywalk:3"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-2+carrywalk-3-gk-h2",
+"frames": [
+"carrywalk:2",
+"carrywalk:3"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-4+carrywalk-5",
+"frames": [
+"carrywalk:4",
+"carrywalk:5"
+],
+"hair": 0,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-4+carrywalk-5-h1",
+"frames": [
+"carrywalk:4",
+"carrywalk:5"
+],
+"hair": 1,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-4+carrywalk-5-h2",
+"frames": [
+"carrywalk:4",
+"carrywalk:5"
+],
+"hair": 2,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-4+carrywalk-5-gk",
+"frames": [
+"carrywalk:4",
+"carrywalk:5"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-4+carrywalk-5-gk-h1",
+"frames": [
+"carrywalk:4",
+"carrywalk:5"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-4+carrywalk-5-gk-h2",
+"frames": [
+"carrywalk:4",
+"carrywalk:5"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-6+carrywalk-7",
+"frames": [
+"carrywalk:6",
+"carrywalk:7"
+],
+"hair": 0,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-6+carrywalk-7-h1",
+"frames": [
+"carrywalk:6",
+"carrywalk:7"
+],
+"hair": 1,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-6+carrywalk-7-h2",
+"frames": [
+"carrywalk:6",
+"carrywalk:7"
+],
+"hair": 2,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-6+carrywalk-7-gk",
+"frames": [
+"carrywalk:6",
+"carrywalk:7"
+],
+"hair": 0,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-6+carrywalk-7-gk-h1",
+"frames": [
+"carrywalk:6",
+"carrywalk:7"
+],
+"hair": 1,
+"gk": true,
+"checkpoint": 5
+},
+{
+"stem": "carrywalk-6+carrywalk-7-gk-h2",
+"frames": [
+"carrywalk:6",
+"carrywalk:7"
+],
+"hair": 2,
+"gk": true,
+"checkpoint": 5
 }
 ]
 }

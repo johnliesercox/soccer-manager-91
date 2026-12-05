@@ -114,6 +114,61 @@
   function wallMan(){ const j = skeleton(); j.footL = [0, -0.07, 0.05]; j.footR = [0, 0.07, 0.05]; j.kneeL = [0.02, -0.08, 0.5]; j.kneeR = [0.02, 0.08, 0.5];
     j.shL[1] = -0.27; j.shR[1] = 0.27; arm(j, 'L', 0.13, -0.06, 1.01, 0.06, -0.24, 1.21); arm(j, 'R', 0.13, 0.06, 1.01, 0.06, 0.24, 1.21); j.head[0] += 0.02; j.head[2] -= 0.02; return j; }
   for (const k of Object.keys(B2)) SOURCE[k] = B2[k];
+  // ---- the close of stage B3 (John, 5 December 2026, 18:43): two additions to the library, on the locked model ----
+  // "the full-length goalkeeper dive ... natural take-off, extension, hand contact, landing and recovery", reusable for
+  // penalties, the shoot-out, free kicks and spectacular saves in open play; and "players carrying the ball in their hands",
+  // picking it up and carrying it, reusable for free kicks, corners and throw-ins. Each limb keeps its length: an arm or a
+  // leg is laid along a direction from its shoulder or hip (reach), the elbow or the knee a little bent towards `bend`.
+  //   fulldive   0 the take-off, off the far foot, the body thrown sideways and the arms swinging up; 1 rising, the body
+  //              climbing at a quarter turn, the arms beyond the head; 2 full length in the air, level, both arms stretched
+  //              past the head and the top hand ahead (the hand meets the ball here: the renderer lifts him to its height);
+  //              3 the landing, along the ground on his side, the arms still out; 4 gathering himself, the knees drawn up
+  //              and an elbow under him, before he gets up (the game's own getting up follows)
+  //   pickup     bending to the ball at his feet, both hands on it
+  //   carry      standing with the ball held in both hands at the waist
+  //   carrywalk  walking with it, the legs of the library's walk (eight frames)
+  const LIMB = { upper: 0.3, fore: 0.28, thigh: 0.45, shin: 0.45 };
+  const unitV = v => { const n = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/n, v[1]/n, v[2]/n]; };
+  const along = (p, u, d) => [p[0] + u[0]*d, p[1] + u[1]*d, p[2] + u[2]*d];
+  function reach(j, kind, side, dir, bend){
+    const top = kind==='arm'? j['sh'+side] : j['hip'+side], L1 = kind==='arm'? LIMB.upper : LIMB.thigh, L2 = kind==='arm'? LIMB.fore : LIMB.shin;
+    const u = unitV(dir), b = bend || [0, 0, 0]; const mid = along(along(top, u, L1), b, 0.06);   // the joint pushed a little off the straight line
+    const u2 = unitV([top[0] + u[0]*(L1 + L2) - mid[0], top[1] + u[1]*(L1 + L2) - mid[1], top[2] + u[2]*(L1 + L2) - mid[2]]);
+    const end = along(mid, u2, L2);
+    if (kind==='arm'){ j['el'+side] = mid; j['hand'+side] = end; } else { j['knee'+side] = mid; j['foot'+side] = end; }
+  }
+  // a trunk laid along a direction from the pelvis: chest, neck, head and the shoulders and hips across it
+  function trunk(j, pelvis, dir, across){
+    const u = unitV(dir), s = unitV(across || [0, 1, 0]); j.pelvis = pelvis.slice();
+    j.chest = along(pelvis, u, 0.43); j.neck = along(pelvis, u, 0.63); j.head = along(pelvis, u, 0.84);
+    const shc = along(pelvis, u, 0.54); j.shL = along(shc, s, -0.27); j.shR = along(shc, s, 0.27);
+    j.hipL = along(pelvis, s, -0.11); j.hipR = along(pelvis, s, 0.11);
+  }
+  const holdBall = j => { arm(j, 'L', 0.3, -0.11, 1.02, 0.12, -0.27, 1.12); arm(j, 'R', 0.3, 0.11, 1.02, 0.12, 0.27, 1.12); return j; };   // the hands round a ball held at the waist, in front of him
+  const B3 = {
+    fulldive: [5, f => { const j = skeleton();
+      if (f===0){ trunk(j, [0.12, 0, 0.8], [0.62, 0, 0.78]);
+        reach(j, 'leg', 'L', [-0.22, -0.18, -1], [0.6, 0, 0.3]); reach(j, 'leg', 'R', [0.55, 0.05, -0.55], [0.5, 0, 0.6]);
+        reach(j, 'arm', 'L', [0.75, 0.05, 0.62], [0, -0.3, -0.4]); reach(j, 'arm', 'R', [0.8, 0.08, 0.56], [0, 0.3, -0.4]); return j; }
+      if (f===1){ trunk(j, [0.15, 0, 0.98], [0.9, 0, 0.42]);
+        reach(j, 'leg', 'L', [-0.85, -0.05, -0.55], [0, 0, -0.5]); reach(j, 'leg', 'R', [-0.7, 0.08, -0.72], [0.4, 0, -0.2]);
+        reach(j, 'arm', 'L', [0.88, 0.02, 0.48], [0, -0.3, -0.2]); reach(j, 'arm', 'R', [0.9, 0.05, 0.42], [0, 0.3, -0.2]); return j; }
+      if (f===2){ trunk(j, [0.18, 0, 0.88], [1, 0, 0.06], [0, 0.96, 0.28]);
+        reach(j, 'leg', 'L', [-1, -0.03, -0.1]); reach(j, 'leg', 'R', [-1, 0.04, -0.16], [0, 0, -0.3]);
+        reach(j, 'arm', 'L', [1, 0.06, 0.2]); reach(j, 'arm', 'R', [1, -0.04, 0.02]); return j; }
+      if (f===3){ trunk(j, [0.18, 0, 0.24], [1, 0, 0.04], [0, 0.6, 0.8]);
+        reach(j, 'leg', 'L', [-1, -0.05, -0.08], [0, 0, 0.3]); reach(j, 'leg', 'R', [-0.85, 0.35, -0.1], [0.3, 0.5, 0]);
+        reach(j, 'arm', 'L', [1, 0.1, -0.02], [0, 0, 0.4]); reach(j, 'arm', 'R', [0.95, -0.15, -0.1], [0, 0, 0.4]); return j; }
+      trunk(j, [0.05, 0, 0.32], [0.86, 0, 0.5], [0, 0.8, 0.6]);
+      reach(j, 'leg', 'L', [0.3, -0.2, -0.95], [0.8, 0, 0.2]); reach(j, 'leg', 'R', [-0.6, 0.2, -0.75], [0.7, 0, 0.3]);
+      reach(j, 'arm', 'L', [0.35, -0.1, -0.94], [0.4, 0, 0]); reach(j, 'arm', 'R', [0.7, 0.3, -0.62], [0.3, 0, 0.3]); return j; }],
+    pickup: [1, () => { const j = skeleton(); trunk(j, [-0.08, 0, 0.62], [0.78, 0, 0.62]);
+      j.footL = [0.08, -0.15, 0.05]; j.footR = [-0.1, 0.15, 0.05]; j.kneeL = [0.3, -0.16, 0.38]; j.kneeR = [0.16, 0.16, 0.36];
+      arm(j, 'L', 0.48, -0.08, 0.14, 0.42, -0.24, 0.5); arm(j, 'R', 0.48, 0.08, 0.14, 0.42, 0.24, 0.5); return j; }],
+    carry: [1, () => holdBall(skeleton())],
+    carrywalk: [8, f => holdBall(walk8(f))],
+  };
+  for (const k of Object.keys(B3)) SOURCE[k] = B3[k];
   // The goalkeeper's parry by the height the ball arrives at, where the style has the pictures: below LOW along the ground
   // (the hand 0.42 m up), from LOW to HIGH at the waist (0.95 m), above HIGH as it always was (1.47 m). The two heights are
   // half way between the hands, so the ball is never more than about a quarter of a metre above or below one of them.
@@ -168,6 +223,18 @@
     if (!loco && pl && pl.action && lib.poses[out.pose + '_b'] && out.frame < lib.poses[out.pose + '_b']){
       const ph = pl.actionPhase || 0; if (ph + LEAD <= 1){ const nx = peekAt(ph + LEAD); if (nx && nx.pose===out.pose && nx.frame===out.frame + 1) out.pose = out.pose + '_b'; }
     }
+    // the close of stage B3: the full-length dive, and a man with the ball in his hands
+    if (pl && pl.action && lib.poses.fulldive){ const d = pl.actionDetail || {}, ph = pl.actionPhase || 0;
+      if (pl.action==='dive' && d.full){ const c = d.cph!==undefined? d.cph : 0.385;          // the phase his hand meets the ball (or the moment it passes him)
+        const fr = ph < c - 0.28? -1 : ph < c - 0.16? 0 : ph < c - 0.07? 1 : ph < c + 0.14? 2 : ph < c + 0.4? 3 : 4;
+        if (fr >= 0){ out.pose = 'fulldive'; out.frame = fr;
+          const zm = (d.z || 0)*MD.iso.projection.BALL_Z_M;                                       // lifted so that his hands meet a ball above them
+          out.lift = fr===2? Math.max(0, Math.min(1.25, zm - 0.95)) : fr===1? Math.max(0, Math.min(0.9, (zm - 0.95)*0.6)) : 0; }
+        else { out.pose = 'set'; out.frame = 0; out.lift = 0; } }
+      else if (pl.action==='pickup' && lib.poses.pickup){ out.pose = 'pickup'; out.frame = 0; }
+      else if (pl.action==='carry' && lib.poses.carry){ const moving = (pl.speedMs || 0) >= 0.7;
+        if (!moving){ out.pose = 'carry'; out.frame = 0; }
+        else if (lib.poses.carrywalk){ const w = M.walk(lib, a); out.pose = 'carrywalk'; out.frame = (w.frame || 0) % 8; } } }
     if (loco){ if (a.was){ const n = lib.poses[out.pose], k = nearestFrame(lib, a.was.pose, a.was.frame, out.pose); a.cyc = Math.floor(a.cyc || 0) + (k + 0.02)/n; out.frame = k; a.was = null; } }
     else a.was = (out.pose!=='idle' && out.pose!=='runcheer' && lib.poses[out.pose])? { pose: out.pose, frame: out.frame } : null;
   }
@@ -175,6 +242,7 @@
     settle,
     SOURCE: Object.fromEntries(Object.entries(SOURCE).map(([k, v]) => [k, v[0]])), RULE: { RISE, FAST, WINDOW, HOLD_M, EASE, STEP_OFF, WALK_TURN, LEAD, PARRY_LOW, PARRY_HIGH }, BETWEEN,
     B2: Object.fromEntries(Object.entries(B2).map(([k, v]) => [k, v[0]])),      // the poses of stage B2, with their frame counts
+    B3: Object.fromEntries(Object.entries(B3).map(([k, v]) => [k, v[0]])),      // and of the close of stage B3: the full-length dive and carrying the ball
     refine,
     // null unless the style being drawn brings its own movement
     active(){ const lib = library(); return lib && lib.moves && (lib.moves.run || lib.moves.walk)? lib : null; },

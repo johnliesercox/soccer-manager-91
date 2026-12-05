@@ -67,6 +67,11 @@
       if (inRunUp > 0.8) beep(2250, t + Math.max(0.8, inRunUp - 0.6), 0.3, 0.09);
       if (crowdGain){ const g = crowdGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0.38, t + 0.1, 0.12); g.setTargetAtTime(tense? 0.03 : 0.05, t + 2.2, 1.2);
         g.setTargetAtTime(tense? 0.2 : 0.16, t + Math.max(2.5, toKick - 1.6), 0.6); } },
+    // Stage B4, a shoot-out kick: the crowd settles as the man walks forward and falls quieter the further the shoot-out goes;
+    // the whistle, and the noise rising through the run-up. inRunUp and toKick: real seconds from now; tension 0 to 1.
+    shootOutKick(inRunUp, toKick, tension){ load(); if (!enabled) return; const c = ac(); if (!c) return; const t = c.currentTime;
+      if (inRunUp > 0.8) beep(2250, t + Math.max(0.8, inRunUp - 0.6), 0.3, 0.09);
+      if (crowdGain){ const g = crowdGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0.07 - 0.04*tension, t + 1.0, 1.5); g.setTargetAtTime(0.15 + 0.08*tension, t + Math.max(2.5, toKick - 1.6), 0.6); } },
     // the woodwork: a short dull knock, then the crowd's gasp
     woodwork(){ load(); if (!enabled) return; const c = ac(); if (!c) return; const t = c.currentTime;
       const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(70, t+0.12);

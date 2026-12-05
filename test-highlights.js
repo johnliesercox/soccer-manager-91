@@ -180,6 +180,7 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
   for (const p of pres){
     const evs = p.events.filter(ballEv); let prev = null;
     for (const e of evs){
+      if (e.type===EV.SHOOTOUT_KICK) continue;   // (stage B4: a shoot-out kick's place is the spot the ball will be carried to, given as the taker sets off while the last ball is still being fetched)
       const restart = e.type===EV.KICK_OFF || e.type===EV.SECOND_HALF || e.type===EV.ET_START || e.type===EV.GOAL_KICK || e.type===EV.CORNER || e.type===EV.PENALTY;   // (stage B3: the taker carries the ball from the foul to the spot, scene.js)
       const start = e.from || e.at; const startT = e.from? e.matchSecond - (e.duration||0) : e.matchSecond;
       // the ball never teleports: between two events it can only be carried, at a footballer's pace
@@ -203,7 +204,7 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
         if (!(last && (last.type===EV.SHOT_WIDE || (last.type===EV.DEFLECTION && !last.keeperId && !last.rebound)))) note('goalkick-chain', `${p.matchId} ${e.matchSecond} after ${last && last.type}`);
       }
       // a live ball never lands beyond the lines
-      if (e.to && !(e.type===EV.SHOT_WIDE || e.type===EV.DEFLECTION || e.type===EV.GOAL || e.type===EV.SHOT_POST || e.type===EV.SHOT_SAVED || e.type===EV.SHOT_BLOCKED)){
+      if (e.to && !(e.type===EV.SHOT_WIDE || e.type===EV.DEFLECTION || e.type===EV.GOAL || e.type===EV.SHOT_POST || e.type===EV.SHOT_SAVED || e.type===EV.SHOT_BLOCKED || e.type===EV.SHOOTOUT_SHOT)){   // (B4: a shoot-out kick ends at the goal, as a shot does)
         if (e.to.x <= 0.001 || e.to.x >= 0.999 || e.to.y <= 0.001 || e.to.y >= 0.999) note('live-out', `${p.matchId} ${e.type} ${JSON.stringify(e.to)}`);
       }
       prev = { pt: e.to || e.at, t: e.matchSecond, type: e.type };

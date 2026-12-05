@@ -44,6 +44,16 @@
   const HEAD_Z = 1.75/3.0;         // a header is met at about head height
   const VOLLEY_Z = 0.55/3.0;       // a volley is struck around knee height
 
+  function penTiming(d, F, L, collect){ const h = d.run || 0, st = d.style;
+    const runLen = st==='driven'? 4.2 + 3.6*h/100 : st==='dink'? 3.0 + 1.5*h/100 : (h % 4===0? 1.8 + 0.8*h/100 : 2.8 + 2.4*h/100);
+    const fast = st==='driven' && runLen > 5, runT = Math.round((fast? runLen/4.6 + 0.55 : runLen/2.6 + 0.5)*10)/10;
+    let pause = d.pause!==undefined? d.pause : (d.tense? 3.6 : 1.8) + 1.2*((h >>> 3) % 3)/2;        // stood at the end of his run-up, waiting for the whistle (a shoot-out's kick: the timeline's own)
+    const back = 0.9 + runLen/1.7;                                     // walking back to it, from the ball
+    // a taker who had a long way to come for the ball: less of a wait, so that he has some three seconds to bring it to the spot
+    if (collect!==undefined){ const short = (collect + 3.2) - (L - runT - pause - back - 1.4); if (short > 0) pause = Math.max(0.6, pause - short); }
+    const placeTo = L - runT - pause - back, placeFrom = placeTo - 1.4;
+    return { runLen, runT, fast, pause, back, placeFrom, placeTo, runFrom: L - runT, whistleAt: L - runT - 0.9 }; }
+  MD.penTiming = penTiming;
   function attackDir(p, teamId, second){
     const homeDir = MD.homeDirAt(p, second);   // ends change at half-time, for extra time and at its interval
     return teamId===p.teams.home.id? homeDir : -homeDir;
@@ -539,7 +549,7 @@
       if (outcome==='wall'){
         // stage B2: into the wall. It strikes a man in it, drops in front of them and is cleared
         // it strikes one of the two or three men in the middle of the wall, a hand's width in front of where he stands
-        const sp = FK.spots[Math.max(0, Math.min(FK.spots.length - 1, Math.floor(FK.spots.length/2) + (rnd() < 0.5? 0 : -1)))];
+        const sp = FK.spots[Math.max(0, Math.min(FK.spots.length - 1, Math.floor(FK.spots.length/2) + (rnd() < 0.5? 0 : -1)))] || { id: null, ax: FK.wallAt.ax, y: FK.wallAt.y };   // (a side with too few men left for a wall: the ball strikes where it would have stood)
         const wallMan = byId[sp.id] || defenderNear(other(team), bAx + 0.08, bY, gk);
         const toBall = Math.hypot((bAx - sp.ax)*PX, (bY - sp.y)*PY) || 1;
         const hit = toAbs(dir, sp.ax + 0.1*(bAx - sp.ax)/toBall, sp.y + 0.1*(bY - sp.y)/toBall, r(0.3, 0.42));
@@ -1057,8 +1067,8 @@
     // goalkeeper went. The view adds how it looks: the run-up, how it is struck, the waiting, the words.
     let penPending = null;
     const PEN_SPOT = 1 - 11/PX;
-    const penPlan = (e, second, waitOverride) => {
-      const team = e.teamId, dir = attackDir(p, team, second), sg = dir===1? 1 : -1;
+    const penPlan = (e, second, waitOverride, dirOverride) => {
+      const team = e.teamId, dir = dirOverride || attackDir(p, team, second), sg = dir===1? 1 : -1;   // (dirOverride: a shoot-out's end, stage B4)
       const h = penHash(e), style = penStyleOf(e), dur = penDurOf(e);
       const fx = Math.max(1.6, Math.min(15.5, e.x)), fyM = Math.max(-19.5, Math.min(19.5, e.y));
       const fax = 1 - fx/PX, fy = clampY(0.5 + sg*fyM/PY);                                       // (not clampAx: a foul can be a stride from the goal line)                                 // where the foul was, in the side's attacking frame
@@ -1129,6 +1139,49 @@
       official(EV.GOAL, until, { teamId: g.team, playerId: s0.playerId, playerName: s0.playerName, minute: s0.minute, period: s0.period, from: toAbs(g.dir, g.ax, g.y), to: toAbs(g.dir, 1, g.ty, g.tz), duration: g.dur, technique: 'penalty', setPiece: 'pen', fk: g.detail, eventRef: s0.eventId, say: who+' steps up...', text: who+' scores from the penalty spot for '+teamName(p, g.team)+(s0.period==='extraTime'? ' in extra time' : '')+'!' });
       lastGoalKind = 'pen'; endChance(); penPending = null; poss = other(g.team); bAx = 0.5; bY = 0.5; carrier = null; return until;
     };
+    // ---- stage B4: the penalty shoot-out, kick by kick, from the match's record (official.shootOut) ----
+    // The record has every kick in order (its taker, what came of it, where it went and which way the goalkeeper went) and the
+    // official winner. The laws of 1991: the referee's choice of goal, the toss for who kicks first, five kicks each in turn,
+    // the shoot-out over as soon as one side cannot be caught, then one each until one scores and the other does not; nobody
+    // sent off kicks; the goalkeepers take turns in goal. The view adds the walk from the centre circle, the ball brought to the
+    // spot and placed, the waiting (longer as it goes on, longest for a kick that can decide it), the run-up and the strike, and
+    // the ball fetched back for the next man. Its goals are no player's goals and its kicks are nobody's shots: they are events
+    // of their own (SHOOTOUT_KICK, SHOOTOUT_SHOT, SHOOTOUT_BALL), so no score, shot or rating can count them.
+    const SO_WALK = 12, SO_GATHER = 16, SO_NEXT = 1.6;
+    function stageShootOut(so, start){
+      const hs = MD.hashString(p.matchId + ':so') >>> 0, dir = (hs & 1)? 1 : -1;               // the end the referee chooses
+      const spotAx = PEN_SPOT, pick = toAbs(dir, spotAx - 1.3/PX, 0.5 + ((hs >>> 3) % 2? 1 : -1)*0.9/PY);   // where the ball is left for each taker: a stride from the spot
+      const spot = toAbs(dir, spotAx, 0.5);
+      // the ball, from where the final whistle left it, knocked to the penalty area by the nearest man
+      { const from = toAbs(attackDir(p, poss, start), bAx, bY), d = Math.hypot((from.x - pick.x)*PX, (from.y - pick.y)*PY), who = carrier || nearest(poss, bAx, bY, bAx, bY, null, false);
+        illus(EV.SHOOTOUT_BALL, Math.round((start + 6 + Math.min(2.5, d/18))*10)/10, { teamId: who? who.teamId : null, playerId: who? who.id : null, from, to: pick, duration: Math.round(Math.max(0.8, Math.min(2.5, d/18))*10)/10, text: null }); }
+      const sc = [0, 0], n = [0, 0], firstH = so.first===p.teams.home.id; let S = start + SO_GATHER, lastAt = start;
+      so.kicks.forEach((k, i) => {
+        const side = k.teamId===p.teams.home.id? 0 : 1; n[side]++;
+        const other = 1 - side, sudden = i >= 10, rS = Math.max(0, 5 - n[side]), rO = Math.max(0, 5 - n[other]);
+        // can this kick settle it? (scored, or missed, it would put one side out of reach; in sudden death, the second kick of a round)
+        const can = sudden? (i % 2===1) : (sc[side] + 1 > sc[other] + rO || sc[other] > sc[side] + rS);
+        const e = { teamId: k.teamId, takerId: k.takerId, aim: k.aim, dive: k.dive, outcome: k.outcome, minute: 200 + i, x: 11, y: 0, why: 'foul' };
+        const tense = i >= 6 || sudden || can;
+        const pause = Math.round(Math.min(6.5, 1.6 + 0.3*i + (sudden? 1.2 : 0) + (can? 1.6 : 0))*10)/10;
+        const g = penPlan(e, S, 20, dir);
+        const det = { pen: true, so: true, style: g.style, col: g.col, high: g.high, dive: k.dive, outcome: k.outcome, run: (g.h >>> 11) % 100, tense, pause, n: i + 1, round: Math.ceil((i + 1)/2), sudden, can, side: side? 'A' : 'H' };
+        const T = MD.penTiming(det, 0, 100), C = S + SO_WALK, K = Math.round((C + 2.0 + T.back + pause + T.runT)*10)/10, A = Math.round((K + g.dur)*10)/10;
+        const taker = byId[k.takerId], keeper = gkOf(side? p.teams.home.id : p.teams.away.id);         // the other side's goalkeeper
+        if (k.outcome==='goal') sc[side]++;
+        det.score = [sc[0], sc[1]]; det.collect = C; det.walkFrom = S; det.decisive = i===so.kicks.length - 1;
+        const who = taker.name + ' (' + teamName(p, k.teamId) + ')';
+        illus(EV.SHOOTOUT_KICK, Math.round(S*10)/10, { teamId: k.teamId, playerId: k.takerId, keeperId: keeper? keeper.id : null, at: spot, ballAt: pick, kickAt: K, so: det, text: (det.sudden? 'Sudden death. ' : '') + 'Penalty ' + det.n + ': ' + who + ' walks forward.' });
+        const to = toAbs(dir, g.outcome==='over'? 0.999 : (g.outcome==='wide'? 0.995 : g.outcome==='post' || g.outcome==='bar'? 0.999 : g.outcome==='goal'? 1 : 0.985), g.ty, g.tz);
+        const said = k.outcome==='goal'? 'Scores!' : k.outcome==='saved'? 'Saved by ' + (keeper? keeper.name : 'the goalkeeper') + '!' : k.outcome==='woodwork'? (g.outcome==='bar'? 'Off the crossbar!' : 'Off the post!') : (g.outcome==='over'? 'Over the bar!' : 'Wide!');
+        illus(EV.SHOOTOUT_SHOT, A, { teamId: k.teamId, playerId: k.takerId, keeperId: keeper? keeper.id : null, from: spot, to, duration: g.dur, technique: 'penalty', setPiece: 'so', fk: det, outcome: k.outcome, save: g.outcome==='catch' || g.outcome==='parry'? g.outcome : undefined, miss: g.outcome==='wide' || g.outcome==='over'? g.outcome : undefined, woodwork: g.outcome==='post' || g.outcome==='bar'? g.outcome : undefined,
+          text: said + ' ' + teamName(p, p.teams.home.id) + ' ' + sc[0] + '-' + sc[1] + ' ' + teamName(p, p.teams.away.id) + '.' });
+        // the ball fetched back and left a stride from the spot for the next man (the goalkeeper who faced it rolls it out)
+        if (!det.decisive) illus(EV.SHOOTOUT_BALL, Math.round((A + 3.4)*10)/10, { teamId: keeper? keeper.teamId : null, playerId: keeper? keeper.id : null, from: to, to: pick, duration: 1.1, text: null });
+        S = A + SO_NEXT; lastAt = A;
+      });
+      return Math.round((lastAt + 8)*10)/10;                               // (the result is given once the winners have reached their hero: the picture ends there)
+    }
     let guard = 0;
     while (t < end && guard++ < 3000){
       const stop = nextStop(); if (!stop) break;
@@ -1234,7 +1287,10 @@
     }
     if (p.official.extra==='pens'){
       official(EV.PENALTIES, end, { text: 'A penalty shoot-out decides it.' });
-      official(EV.SHOOTOUT_RESULT, end+1, { teamId: p.official.penaltiesWinnerTeamId, text: teamName(p, p.official.penaltiesWinnerTeamId)+' win on penalties.' });
+      const so = (B3ON && STYLE.b4!==false)? p.official.shootOut : null;
+      const okSO = so && so.kicks && so.kicks.length && so.kicks.every(k => byId[k.takerId]) && (so.score[0] > so.score[1]? p.teams.home.id : p.teams.away.id)===p.official.penaltiesWinnerTeamId;
+      if (okSO){ const last = stageShootOut(so, end); official(EV.SHOOTOUT_RESULT, last, { teamId: p.official.penaltiesWinnerTeamId, score: so.score.slice(), text: teamName(p, p.official.penaltiesWinnerTeamId)+' win '+Math.max(so.score[0], so.score[1])+'-'+Math.min(so.score[0], so.score[1])+' on penalties.' }); }
+      else official(EV.SHOOTOUT_RESULT, end+1, { teamId: p.official.penaltiesWinnerTeamId, text: teamName(p, p.official.penaltiesWinnerTeamId)+' win on penalties.' });
     }
     // stable order: by second, then insertion order
     events.forEach((e,i)=>{ e._i = i; });

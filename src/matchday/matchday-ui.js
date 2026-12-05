@@ -116,6 +116,8 @@
   const zoomAgain = () => ((root.innerWidth||1000) < 700 || (root.innerHeight||1000) < 500)? `<button class="b" data-a="md-fkzoom">${MD.iso.fkZoom===false? 'Again, wider camera' : 'Again, normal camera'}</button>` : '';
   function reviewWindow(pres, review){
     if (!review) return null;
+    // stage B4: a shoot-out, from the end of extra time to the winners round their hero
+    if (review.kind==='so'){ const a = pres.events.find(e => e.type===EV.PENALTIES), b = pres.events.find(e => e.type===EV.SHOOTOUT_RESULT); return (a && b && pres.events.some(e => e.type===EV.SHOOTOUT_KICK))? { a: Math.max(0, a.matchSecond - 4), b: b.matchSecond + 0.5, kick: null, so: true } : null; }
     const type = review.kind==='pen'? EV.PENALTY : EV.FREE_KICK, sp = review.kind==='pen'? 'pen' : 'fk';   // (stage B3: a penalty, from the penalty review)
     const g = pres.events.find(e => e.type===type && e.playerId===String(review.takerId) && Math.abs(Math.ceil((e.kickAt||e.matchSecond)/60) - review.minute) <= 1);
     if (!g) return null;
@@ -145,15 +147,29 @@
         case EV.ET_START: return e.matchSecond===5400? { cls:'dim', html:'Extra time' } : null;
         case EV.ET_END: return { cls:'dim', html: `End of extra time ${score.home}-${score.away}` };
         case EV.SHOOTOUT_RESULT: return { cls: ours? 'us':'', html: C.esc(e.text) };
+        // stage B4: each kick of the shoot-out with the score of the shoot-out so far, never who has won until the end
+        case EV.SHOOTOUT_KICK: return { cls:'dim', html: `${e.so && e.so.sudden? 'Sudden death. ' : ''}Penalty ${e.so? e.so.n : ''}: ${C.esc((pres.players.find(x => x.id===e.playerId) || {}).name || '')} (${C.esc(team? team.short : '')})` };
+        case EV.SHOOTOUT_SHOT: { const sc = (e.fk && e.fk.score) || [0, 0]; const w = e.outcome==='goal'? 'scores' : e.outcome==='saved'? 'saved' : e.outcome==='woodwork'? (e.woodwork==='bar'? 'off the bar' : 'off the post') : (e.miss==='over'? 'over the bar' : 'wide');
+          return { cls: ours && e.outcome==='goal'? 'us' : '', html: ` ${C.esc(w)}. Penalties ${sc[0]}-${sc[1]}` }; }
         default: return null;
       }
     };
     let lastBoard = '';
+    const soShots = pres.events.filter(e => e.type===EV.SHOOTOUT_SHOT), soStartAt = (pres.events.find(e => e.type===EV.PENALTIES) || { matchSecond: Infinity }).matchSecond;
     const board = (s, drawn, ff) => {
       const onBall = drawn && drawn.ball.carrierId? drawn.players.find(x=>x.id===drawn.ball.carrierId) : null;
-      const key = s.clock.label+'|'+s.score.home+'|'+s.score.away+'|'+s.phaseLabel+'|'+(onBall? onBall.id : '')+'|'+(ff? 1:0);
+      const key = s.clock.label+'|'+s.score.home+'|'+s.score.away+'|'+s.phaseLabel+'|'+(onBall? onBall.id : '')+'|'+(ff? 1:0)+'|'+(soShots.length? soShots.filter(x => x.matchSecond <= s.t + 0.05).length + (s.t >= soStartAt? 'p' : '') : '');
       if (key===lastBoard) return; lastBoard = key;
       const sc = C.$('#md-score'); if (sc) sc.textContent = s.score.home+' - '+s.score.away;
+      // stage B4: the shoot-out's scoreboard, each side's kicks as they are taken (a filled circle scored, a cross missed, an empty
+      // circle still to come of the first five); it changes only when a kick has been dealt with, so it never runs ahead
+      const so = C.$('#md-so'); if (so){ const done = soShots.filter(x => x.matchSecond <= s.t + 0.05); const show = s.t >= soStartAt && soShots.length > 0; so.hidden = !show;
+        if (show){ const mark = x => x.outcome==='goal'? '<span class="k g" aria-label="scored">●</span>' : '<span class="k x" aria-label="missed">✕</span>';
+          const row = side => { const mine = done.filter(x => x.fk && x.fk.side===side), first = mine.slice(0, 5).map(mark); for (let i = first.length; i < 5; i++) first.push('<span class="k o" aria-label="to come">○</span>');
+            const sd = mine.slice(5); return first.join('') + (sd.length? '<span class="k sd"> | </span>' + (sd.length > 2? '<span class="k sd">…</span>' : '') + sd.slice(-2).map(mark).join('') : ''); };   // sudden death: its last two kicks after a bar, smaller, so a 360-pixel phone holds it
+          const sco = done.length? done[done.length-1].fk.score : [0, 0];
+          so.classList.toggle('sd', done.length > 10);
+          so.innerHTML = `<span class="r">${row('H')}</span><span class="m">Penalties ${sco[0]} - ${sco[1]}</span><span class="r a">${row('A')}</span>`; } }
       const ck = C.$('#md-clock'); if (ck){ ck.textContent = (ff? '\u25B6\u25B6 ' : '')+s.clock.label+(s.clock.extraTime? ' ET' : '')+'  '+s.phaseLabel+(onBall && !ff? '  \u00b7  '+onBall.name : ''); ck.classList.toggle('ff', !!ff); }
     };
     const goalTimes = pres.events.filter(e => e.type===EV.GOAL).map(e => e.matchSecond);
@@ -199,6 +215,10 @@
         // stage B3: a penalty is given (the long blast, the roar, the hush, the noise rising through the run-up)
         if (e.type===EV.FOUL && e.setPiece==='pen' && !v.skipping){ const g = pres.events.find(x => x.type===EV.PENALTY && x.matchSecond > e.matchSecond && x.matchSecond < e.matchSecond + 5);
           if (g && g.kickAt){ const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); const w = v.scene.windows.find(x => x.kind==='penalty' && x.phase==='run' && x.fk.eventId===g.id); MD.audio.penalty(((w? w.from : g.kickAt - 1.5) - e.matchSecond)/rate, (g.kickAt - e.matchSecond)/rate, !!(g.pen && g.pen.tense)); } }
+        // stage B4: the shoot-out (the hush and the rise for each kick; a roar for each one scored; the gasp for one missed or saved)
+        if (e.type===EV.SHOOTOUT_KICK && !v.skipping && e.kickAt){ const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); const w = v.scene.windows.find(x => x.kind==='shootout' && x.phase==='run' && x.fk.eventId===e.id); MD.audio.shootOutKick(((w? w.from : e.kickAt - 1.5) - e.matchSecond)/rate, (e.kickAt - e.matchSecond)/rate, Math.min(1, ((e.so && e.so.n) || 1)/10 + (e.so && e.so.can? 0.3 : 0))); }
+        if (e.type===EV.SHOOTOUT_SHOT && !v.skipping){ if (e.outcome==='goal') MD.audio.goal(); else if (e.outcome==='woodwork') MD.audio.woodwork(); else MD.audio.chance(); }
+        if (e.type===EV.SHOOTOUT_RESULT && !v.skipping) MD.audio.goal();
         if (e.type===EV.GOAL) MD.audio.goal();
         else if (e.type===EV.KICK_OFF || e.type===EV.SECOND_HALF || e.type===EV.ET_START) MD.audio.whistle('start');
         else if (e.type===EV.HALF_TIME || e.type===EV.ET_HALF || e.type===EV.ET_END) MD.audio.whistle('half');
@@ -353,7 +373,7 @@
         const usH = p.teams.home.clubId===u.id;
         const sound = MD.audio.enabled;
         return { main: `<div class="md-wrap"><div class="md-board"><span class="t ${usH?'hot':''}">${esc(p.teams.home.short)}</span><span class="s" id="md-score" aria-live="polite">0 - 0</span><span class="t a ${!usH?'hot':''}">${esc(p.teams.away.short)}</span></div>
-          <div class="md-clock" id="md-clock">00:00  Kick-off</div>
+          <div class="md-clock" id="md-clock">00:00  Kick-off</div><div class="md-so" id="md-so" hidden aria-live="polite"></div>
           <div class="md-stage" id="md-stage"><div class="md-badge" id="md-badge" hidden aria-live="polite"></div></div>
           <div class="md-controls2"><button class="b quiet" data-a="md-camera" id="md-camera">Camera</button><button class="b quiet" data-a="md-view" id="md-view">View</button><button class="b quiet" data-a="md-sound" id="md-sound" aria-pressed="${sound}">Sound: ${sound? 'on' : 'off'}</button><button class="b quiet" data-a="md-names" id="md-names" aria-pressed="${namesOn()}">Names: ${namesOn()? 'on' : 'off'}</button></div>
           <div class="md-comm" id="md-comm" aria-live="polite" role="status">${S.md.preview? 'A friendly for the style preview. It does not count.' : esc(compLabel(S.md.queue[0].m, S.results.week))}${p.official.attendance? ' Attendance '+E.fmt(p.official.attendance)+'.' : ''}</div>

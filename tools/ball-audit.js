@@ -73,7 +73,7 @@ const CLASSES = {
   header: { joints: ['head'], actions: ['header'], frame: 1, maxDist: 0.55, zMin: 1.3 },
   volley: { joints: ['footR','footL'], actions: ['volley'], frame: 1, maxDist: 0.6, zMin: 0.2, zMax: 1.3 },
   catch:  { joints: ['handR','handL'], actions: ['catch'], frame: null, pose: 'catch', maxDist: 0.6 },   // the game chooses the picture by the ball's height (see poseFor above): the right action and a catch picture is what is asked
-  parry:  { joints: ['handR','handL'], actions: ['dive'], frame: null, pose: ['parry', 'parrymid'], maxDist: 0.75 },   // (parrymid: the Blender players' parry at waist height, stage B2)
+  parry:  { joints: ['handR','handL'], actions: ['dive'], frame: null, pose: ['parry', 'parrymid', 'fulldive'], maxDist: 0.75 },   // (parrymid: the Blender players' parry at waist height, stage B2; fulldive: the full-length dive, at full length, its third picture, at the contact, B3)
   block:  { joints: ['footR','footL','kneeR','kneeL','pelvis','handR','handL'], actions: ['block', 'wall', 'walljump'], frame: null, maxDist: 0.8 },   // (wall, walljump: a free kick that strikes a man of the wall, stage B2)
 };
 const isShot = t => t===EV.SHOT_SAVED || t===EV.SHOT_WIDE || t===EV.SHOT_BLOCKED || t===EV.SHOT_POST || t===EV.GOAL;
@@ -103,7 +103,7 @@ function measure(scene, c){
   const feet = { X: (sk.footL.X + sk.footR.X)/2, Y: (sk.footL.Y + sk.footR.Y)/2, Z: 0 };
   const ground = dist2({ X: PR.toMetres(pl.x, pl.y).X, Y: PR.toMetres(pl.x, pl.y).Y }, ball);
   const actionOk = C.actions.includes(pl.action);
-  const frameOk = C.frame===null? (C.pose? actionOk && [].concat(C.pose).includes(pose) : true) : (actionOk && frame===C.frame);
+  const frameOk = C.frame===null? (C.pose? actionOk && [].concat(C.pose).includes(pose) && (pose!=='fulldive' || frame===2) : true) : (actionOk && frame===C.frame);
   const zOk = (C.zMin===undefined || ball.Z >= C.zMin) && (C.zMax===undefined || ball.Z <= C.zMax);
   // the ball's heading after a strike against the flight it is on (launches only)
   let headingErr = null;

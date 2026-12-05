@@ -102,5 +102,10 @@ Any cure for an item in section 1 changes matches played with the default plan, 
 
 ## 3f. From Stage B, checkpoint B3 (5 December 2026)
 
-1. **A full-length dive for penalties.** A penalty gives the goalkeeper half a second, so his dive covers about a metre sideways and the dive and parry pictures' reach does the rest. A full-length penalty dive would be new art from the locked model: for John's decision.
-2. **The taker carries the ball to the spot at his feet.** In real football he usually picks it up. There is no picture of a man carrying the ball in his hands.
+1. **A full-length dive for penalties.** A penalty gives the goalkeeper half a second, so his dive covers about a metre sideways and the dive and parry pictures' reach does the rest. A full-length penalty dive would be new art from the locked model: for John's decision. Done at the close of B3 (5 December 2026), John's decision of 18:43: the full-length dive, used for penalties, free kicks and open-play saves by where the ball goes.
+2. **The taker carries the ball to the spot at his feet.** In real football he usually picks it up. There is no picture of a man carrying the ball in his hands. Done at the close of B3 (5 December 2026): he picks it up and carries it in his hands; the pictures can serve free kicks, corners and throw-ins.
+
+## 3g. From Stage B, checkpoint B4 (5 December 2026)
+
+1. **A long sudden death is long to watch** at 1x (each kick about 15 seconds; the longest measured shoot-out about nine minutes). For John's decision: a faster pace for later sudden-death kicks, or a shorter walk from the circle.
+2. **A penalty taker with far to go** carries the ball at a run, drawn with the walking-with-the-ball pictures played faster. Rare.

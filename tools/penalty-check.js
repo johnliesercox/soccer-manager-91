@@ -81,7 +81,7 @@ function checkMatch(p){
   }
   // no foul inside the offending side's own penalty area without a penalty, and no penalty kick that is not the record's
   for (const f of ev.filter(e => e.type===EV.FOUL)) if (f.at && inOwnArea(p, f.teamId, f.at, f.matchSecond) && f.setPiece!=='pen') err(`a foul by ${f.playerId} at ${Math.floor(f.matchSecond/60)}' is inside his own penalty area, and no penalty is given`);
-  if (ev.filter(e => e.technique==='penalty').length!==rec.length) err('a penalty kick is shown that the record does not have');
+  if (ev.filter(e => e.technique==='penalty' && !/^SHOOTOUT_/.test(e.type)).length!==rec.length)   // (a shoot-out's kicks are its own, B4) err('a penalty kick is shown that the record does not have');
   // the free kicks, the shot budgets, and every official goal and card (the free-kick check covers them)
   for (const m of FK.checkMatch(p).errors) if (!/inside his own penalty area/.test(m)) errors.push(m);
   return { errors, kicks };

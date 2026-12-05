@@ -42,7 +42,7 @@ MATS = ['SKIN', 'HAIR', 'SHIRT', 'TRIM', 'SHORTS', 'SOCKS', 'BOOTS', 'GLOVE', 'E
 FRONT, BACK, SIDE = ('SE', 'S', 'SW'), ('NW', 'N', 'NE'), ('E', 'W')
 # On the ground (a slide, getting up) a man is seen from above or along his length: he is held to being whole and in one piece,
 # and not to the standing picture's face, head, kit amounts, pattern shares or feet line, which do not apply to a man lying down.
-FLOOR = { 'slide', 'slide_b', 'getup', 'getup_b', 'dive', 'dive_b', 'parry', 'parry_b', 'kneeslide', 'kneeslide_b', 'kneel' }   # with a goalkeeper's dive and parry, the knee slide and the man on his knees (checkpoint 3)
+FLOOR = { 'slide', 'slide_b', 'getup', 'getup_b', 'dive', 'dive_b', 'parry', 'parry_b', 'kneeslide', 'kneeslide_b', 'kneel', 'fulldive', 'pickup' }   # with a goalkeeper's dive and parry, the knee slide and the man on his knees (checkpoint 3); the full-length dive, laid out in the air and on the ground, and a man bent double to pick up the ball (checkpoint 5)
 # With his hands at his head (a goalkeeper reaching for a high ball, a man with his head in his hands) the face and hair are
 # partly covered and the arms stand beside the head: the face, hair and head-size checks do not apply; the rest do.
 SHIELDED = { 'catch', 'catch_b', 'dismay' }

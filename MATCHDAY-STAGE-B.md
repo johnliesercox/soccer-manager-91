@@ -6,8 +6,8 @@ The record of Stage B, kept as the stage goes: John's decisions in his own words
 |---|---|---|
 | B1 | Official match records: how each goal came, penalties missed, direct free kicks, the shoot-out | Approved complete by John, 5 December 2026 (commit `cd095fd`) |
 | B2 | Fouls and direct free kicks in the match viewer, with the goalkeeper's low parry first | Approved complete by John, 5 December 2026, 17:13 (commit `0f864b0`, kept as the B2 checkpoint) |
-| B3 | Penalties in the match viewer | Approved to begin by John, 5 December 2026, 17:13. In progress |
-| B4 | Penalty shoot-outs and final integration | Not started |
+| B3 | Penalties in the match viewer | Penalty sequences approved by John, 5 December 2026, 18:43 (commit `7c4a6b2`), subject to two animation additions (a full-length goalkeeper dive, carrying the ball in the hands). Both built and the regression passed, 5 December 2026: closed as John directed |
+| B4 | Penalty shoot-outs and final integration | Built 5 December 2026; waiting for John's review. The final Stage B report is `MATCHDAY-STAGE-B-FINAL-REPORT.md`. Stage B is not closed until John approves |
 
 Everything is on `milestone-4-matchday`. Nothing is merged into main, deployed or tagged without John's explicit approval.
 
@@ -1046,7 +1046,7 @@ His message, in his words:
 >
 > Please proceed with B3.
 
-## B3: penalties in the match viewer (built 5 December 2026; waiting for John's review; B4 not started)
+## B3: penalties in the match viewer (built 5 December 2026; approved by John at 18:43, subject to two animation additions)
 
 **In short.** Every penalty in a match's record is now played in the viewer, whatever came of it, from the foul in the area to what followed the kick. The foul, the man fouled and the man who gave it away (the goalkeeper or a handball when the record says so), the place in the area, the card, the taker, where the kick went and which way the goalkeeper went are all the record's (B1). The viewer adds only how it looks: the run-up, how the ball is struck, the waiting, the reactions and the words. Penalties are always in the highlights. Nothing in the engine, the record or the art has changed: the players are the locked Blender D2 pictures, and no new picture was needed. A developer-only penalty review lets John watch any kind on its own. All 44 suites pass.
 
@@ -1143,3 +1143,241 @@ All 44 suites (43 before, and the new `test-penalties.js`) were run from a clean
 * `index.html` and `soccer-manager-91.html` built as `1.8.0-matchday3d`; `sw.js`.
 * New: `test-penalties.js`, `tools/penalty-check.js`, `tools/penalty-camera.js`. Changed: `test-highlights.js`, `test-matchday.js`, `test-phase25.js`, `test-presentation-only.js`, `tools/freekick-check.js`, `tools/highlight-style.js`.
 * References: `tools/reference/penalty-check-b3.txt`, `tools/reference/penalty-camera-b3.txt`.
+
+## John's decisions of 5 December 2026, 18:43 (B3 approved subject to two animation additions; B4 approved to begin)
+
+His message, in his words:
+
+> Thanks for completing B3.
+>
+> I've reviewed the penalties and think they look good. I'm very pleased with the progression from the free kicks, particularly the variety, player reactions and sense of anticipation before the kick.
+>
+> I'm also pleased that my original observation regarding fouls inside the penalty area has been resolved.
+>
+> **I approve the B3 penalty sequences, subject to the two small animation additions below.**
+>
+> ### 1. Full-length goalkeeper dive: Approved
+>
+> I'd like you to create the full-length goalkeeper dive using our locked Blender D2 model.
+>
+> I think this would be particularly effective during penalties and penalty shoot-outs.
+>
+> Please retain the existing shorter dives and select the appropriate animation according to the position, height and trajectory of the ball.
+>
+> I don't want every goalkeeper save to look identical.
+>
+> Please ensure the full-length dive includes natural take-off, extension, hand contact, landing and recovery.
+>
+> I'd also like this animation to be reusable for free kicks and spectacular open-play saves where appropriate.
+>
+> ### 2. Carrying the ball: Approved
+>
+> I'd like to introduce an animation for players carrying the ball in their hands.
+>
+> Ideally, the penalty taker should be able to pick up the ball, carry it to the penalty spot and place it before preparing for the kick.
+>
+> Please make this a reusable animation that can subsequently support free kicks, corners and throw-ins where appropriate.
+>
+> I think these small details will contribute towards making the football look more authentic.
+>
+> Both additions should use the existing locked model without changing its proportions or appearance.
+>
+> Please keep these additions focused rather than reopening the wider animation library.
+>
+> ### 3. Existing penalty presentation
+>
+> I'm happy with the current penalty sequences, including:
+>
+> - Every recorded penalty being shown.
+> - Different run-ups and striking techniques.
+> - Player protests and reactions.
+> - Crowd anticipation and celebrations.
+> - Additional tension during important moments.
+> - Camera positioning.
+> - The current sequence duration.
+>
+> There is no need to make further changes to these areas.
+>
+> Please retain the developer-only penalty review feature and include the new goalkeeper dive among its reviewable examples.
+>
+> ### 4. B4: Penalty shoot-outs — Approved to begin
+>
+> Once the two animation additions are complete and the relevant regression tests pass, I'm happy for you to close B3 and proceed directly to B4.
+>
+> I'd particularly like penalty shoot-outs to feel like a special occasion rather than simply a succession of ordinary penalties.
+>
+> Please focus on:
+>
+> - Players gathering in the centre circle.
+> - The goalkeeper and penalty taker preparing for each kick.
+> - The correct kick order and eligible players.
+> - A clear shoot-out scoreboard showing successful and unsuccessful kicks.
+> - Players walking forward to take their penalties.
+> - Varied run-ups, strikes and goalkeeper reactions.
+> - Increasing tension as the shoot-out progresses.
+> - Sudden death where required.
+> - Appropriate player and crowd reactions after each kick.
+> - Celebrations and disappointment when the result is decided.
+>
+> Please show every recorded shoot-out kick in order and end the sequence when the result is mathematically decided.
+>
+> I'd also like the scoreboard and match commentary to avoid revealing the winning team before the decisive penalty has been taken.
+>
+> The official shoot-out record and winning team must remain authoritative, and shoot-out kicks must not affect ordinary match goals, shots, assists, ratings or season-goal totals.
+>
+> Please retain the agreed rules appropriate to the game's 1991 setting.
+>
+> ### 5. Developer-only shoot-out review
+>
+> Please extend the development review feature to include representative shoot-outs.
+>
+> Ideally, I'd like to review examples of:
+>
+> - A shoot-out decided before all ten initial kicks.
+> - A shoot-out decided on the tenth kick.
+> - Sudden death.
+> - A decisive goalkeeper save.
+> - A decisive penalty miss.
+> - A decisive penalty goal.
+>
+> Please ensure these reviews do not alter or save anything in my actual game.
+>
+> There is no need to produce video recordings.
+>
+> ### 6. Stage B closeout
+>
+> Please retain all our existing safeguards around official match records, tactical presentation, ball contact, Blender D2, mobile performance, memory consumption, offline functionality and save compatibility.
+>
+> Please provide a playable offline preview for my Galaxy, together with the full Stage B regression results and a final Stage B report.
+>
+> I'd like the report to confirm that the original set-piece requirements have been completed, identify any remaining limitations and document the new reusable animations.
+>
+> **Please stop at the B4 checkpoint for my review before formally closing Stage B.**
+>
+> The separate substitutions feasibility study remains scheduled after Stage B, before we proceed with Stage C1. No substitution implementation is authorised at this point.
+>
+> As always, everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> I'm really pleased with how the free kicks and penalties have turned out. These are exactly the sorts of improvements I wanted to see from this milestone.
+>
+> Please proceed with the two animation additions and B4.
+
+## The B3 closeout: the full-length dive and carrying the ball (built 5 December 2026)
+
+**In short.** Both animations John asked for at 18:43 are made from the locked Blender D2 model (lock `58a929fcc820`, its proportions and look unchanged), through the same workflow as every picture since Stage R, and are in the game. No other part of the animation library was reopened. The penalty review offers the full-length dive among its examples. With them done and the regression passing, B3 is closed as John directed, and B4 followed.
+
+### 1. The full-length goalkeeper dive
+
+Five pictures, each in the eight directions, from the locked model:
+
+1. **The take-off:** the weight on the near leg, the body already leaning the way he is going.
+2. **Rising:** both feet off the ground, the arms reaching.
+3. **Full length:** stretched out level in the air, the hands together towards the ball. This is the picture at the moment of contact.
+4. **The landing:** on his side, the arms still out.
+5. **Gathering himself:** on the ground, drawing his knees in before he gets up (the existing getting-up pictures follow).
+
+**When it is used, and when not** (John: "select the appropriate animation according to the position, height and trajectory of the ball. I don't want every goalkeeper save to look identical"). The game keeps every dive it had and chooses by the ball:
+
+* **The full-length dive** when the ball goes at least 1.7 m to one side of the middle of the goal, between 0.5 m and 2.5 m up, from a shot struck within 25 m. A higher ball lifts him higher in the air (up to 1.25 m at full length); a ball at hand height keeps him low.
+* **The waist-height parry, the low parry and the dive to the ground** for a ball nearer him or lower, as before.
+* **The high parry** for a ball over him, as before.
+* **The catch** for a ball he can hold, as before.
+
+In 60 matches, 50 saves used the full-length dive and 58 the others. When a penalty beats him the way the record says he went, he goes full length too. It is used for penalties, free kicks and open-play saves alike: the rule is the ball's, not the set piece's.
+
+**Ball contact.** In the contact audit's 80 matches 54 of the 134 parries are now full-length dives; the hands are at most 0.26 m from the ball at the moment of contact (the limit is 0.75 m), and every one shows the full-length picture at that moment.
+
+### 2. Carrying the ball in his hands
+
+Three pictures from the locked model, each in the eight directions: **bending to pick it up**, **standing with the ball held at the chest**, and **walking with it** (eight pictures, matching the walk). The ball is drawn in his hands, moving with them, and is put down where it is to be placed.
+
+* **At a penalty** the taker picks the ball up where the foul was, carries it to the spot and places it.
+* **In the shoot-out** each taker picks the ball up where it was left and carries it to the spot.
+* **Reusable.** The pictures and the way the ball is drawn in the hands are general: the game is told who carries the ball, from when to when, and where it goes down. Free kicks, corners and throw-ins can use the same thing later; they are not changed now, as John asked ("keep these additions focused").
+
+The painted style (the fallback) has no such pictures: there the man walks with the ball at his feet and goes down on one knee to pick it up, as before.
+
+### 3. In the library
+
+* 90 new rows in each sheet: 684 rows, 16,416 pictures in the three sizes, 3.47 MB (3.00 MB at B2). Checkpoint 5 in `frames-library.json`; the skeletons are written once in `src/matchday/iso-moves.js` (`B3`).
+* `lock.py --check`: the model is the locked one. The library audit's new findings are understood and recorded (the gloves hidden behind the ball when carrying it seen from behind; the shorts hidden at full length seen end on).
+
+## B4: the penalty shoot-out in the match viewer (built 5 December 2026; waiting for John's review)
+
+**In short.** A match settled on penalties now goes on after the final whistle of extra time to the shoot-out itself: every kick in the record, in the record's order, from the players gathering in the centre circle to the winners round their hero. Each kick is a short sequence of its own: the walk forward, the ball picked up and carried to the spot, the wait, the whistle, the run-up, the kick, and the reactions on the pitch and in the crowd. A scoreboard of its own shows every kick as it is taken. The record decides everything that counts (who takes each kick, in what order, what came of it, the winner); the viewer adds only how it looks. Shoot-out kicks are not goals or shots of the match. A developer-only shoot-out review shows each kind John asked for. All 45 suites pass.
+
+### What is seen, in order
+
+1. **The gathering.** At the final whistle both teams walk to the centre circle and stand in two lines across it, each side together. The referee picks the end (as the laws of 1991 leave it to him). The goalkeeper who faces the first kick goes to his line; the other stands on the goal line where it meets the edge of the area, outside it, as Law XIV required.
+2. **Each kick.** The taker walks forward from the circle alone, picks the ball up, carries it in his hands to the spot and places it. He walks back to the end of his run-up and waits. The goalkeeper stays on his line, feet still, until the ball is struck. The referee whistles. The run-up and the kick vary as at any penalty (placed, driven, now and then chipped; short or long run-ups, straight or from an angle), and the goalkeeper goes the record's way or stands.
+3. **After each kick.** A goal: the taker celebrates and some of his team-mates in the circle raise their arms. A save: the goalkeeper gets up and clenches his fists, the taker shows his dismay. A miss or the woodwork: the taker's dismay, the other side's arms up. The crowd roars, groans or cheers with it. The taker jogs back to his place in the circle before the next ball is placed; the goalkeepers change over.
+4. **Tension.** The wait before the whistle grows as the shoot-out goes on: 1.8 seconds at the first two kicks, about 5.3 seconds at the ninth and tenth, longer still (5.9 seconds) at a kick that could decide it. The crowd is quieter at those kicks, and the noise rises through the run-up. The commentary marks every kick of sudden death as such.
+5. **The end.** As soon as the result is beyond doubt, the shoot-out stops: no kick is shown that the record does not have. The winners run to their hero (the man who scored the last kick, or the goalkeeper who made the last save) and celebrate round him; the losers show their dismay where they stand. Then the result.
+
+### John's instructions of 18:43, one by one
+
+* **Players gathering in the centre circle; the goalkeeper and taker preparing.** As above. Measured every quarter of a second from the ball being placed to the kick: everyone but the taker and the two goalkeepers is in the centre circle, the goalkeeper facing the kick is on his line, the other is outside the area (no exceptions in 88 kicks, 3,251 moments).
+* **The correct kick order and eligible players.** Every kick is the record's (B1): its taker, its order, its outcome and where the goalkeeper went. The record allows only the players on the pitch at the end of extra time. The goalkeepers take turns, each facing the other side's kicks.
+* **A clear scoreboard of successful and unsuccessful kicks.** Under the score: five marks for each side's first five kicks (green for a goal, red for a miss or a save, hollow for a kick still to come) and the shoot-out score between them. In sudden death the kicks after the fifth follow a bar (the last two, with "…" before them when there are more), in a slightly smaller size, so a 360-pixel-wide phone holds it all. Each mark appears only once the kick has been dealt with.
+* **Players walking forward; varied run-ups, strikes and goalkeeper reactions.** As above and as at B3: in 652 kicks, 340 placed, 279 driven and 33 chipped.
+* **Tension increasing; sudden death.** As above.
+* **Player and crowd reactions after each kick; celebrations and disappointment at the end.** As above.
+* **Every recorded kick shown in order, ending when the result is mathematically decided.** `tools/shootout-check.js`: 61 shoot-outs, 652 kicks, no errors. Each kick is shown once, in the record's order, by its taker, with its outcome; the last kick shown is the record's last; nothing comes after it but the celebrations and the result.
+* **The scoreboard and commentary do not reveal the winner before the decisive penalty.** The scoreboard shows each kick only once it has been dealt with. The commentary names the taker and what came of each kick ("Saved by Dale Kerr!") with the shoot-out score; no line names a winner until the result.
+* **The official record and winner stay authoritative.** The result is the record's, after the last kick.
+* **Kicks do not affect goals, shots, assists, ratings or season goals.** Shoot-out kicks are events of their own kind in the viewer, not goals or shots, so nothing in the match's statistics, the ratings or a player's season can count them. The engine is untouched in this checkpoint (`test-presentation-only.js`). The match's score is the same after the shoot-out as before it.
+* **The rules of 1991.** Five kicks each, then sudden death in pairs; the kicks alternate between the sides; the result decided as soon as one side cannot catch up; one end for all the kicks; the other players in the centre circle; the goalkeeper on his line, feet still, until the kick.
+
+### Camera and presentation
+
+* While the teams gather, the picture holds the centre circle. As each taker walks forward it follows him; from the ball being placed it holds the taker, the ball, the goalkeeper and the goal, as for any penalty (the wider phone camera when needed), and follows the kick.
+* On a phone the size of John's Galaxy, the taker, the ball, the goalkeeper and both posts are all in view through the last four seconds before every kick (100%).
+* **The pace.** The shoot-out is a programme of its own after the match: it is played whole at the plain highlights pace, whatever the match's own highlights needed, and it does not take time from the match's highlights. Ten kicks take about two and a half minutes to watch at 1x; 2x, 4x and Skip work as always.
+
+### The developer-only shoot-out review
+
+On Home in a development build, under the penalty review: "Review shoot-outs". Choose any, or one of John's six kinds: decided before ten kicks, decided on the tenth, sudden death, ended by a save, ended by a miss, ended by a goal. Knockout friendlies are played in a copy of the game until one goes to penalties of that kind, and the shoot-out is watched on its own. Nothing counts and nothing is saved. The penalty review now also offers "A full-length dive".
+
+### For John
+
+1. **A long sudden death is long to watch.** At the plain highlights pace each kick takes about 15 seconds to watch. Most shoot-outs are over in two to three minutes, but the longest in the 61 measured ran to 15 minutes of match time (about 9 minutes at 1x). 2x, 4x and Skip are there; if you would rather, the later sudden-death kicks could be played a little faster, or the walk from the circle shortened from the seventh pair on.
+2. **The end chosen by the referee** is the same for both sides; the viewer chooses it from the match itself, so the same match always uses the same end.
+
+### Measured
+
+* **The shoot-outs** (`tools/shootout-check.js --matches 200 --ties 60`; the output is `tools/reference/shootout-check-b4.txt`): 61 shoot-outs, 652 kicks, no errors. 30 decided before ten kicks, 14 on the tenth, 17 in sudden death; the last kick a goal 41 times, a save 12, wide 6, the woodwork 2. Of all kicks 501 scored, 105 saved, 32 wide, 14 off the woodwork.
+* **The penalties** (`tools/penalty-check.js --matches 800`): 233 penalties, no errors, as at B3.
+* **The free kicks** (`tools/freekick-check.js --matches 80`): no errors, as at B3.
+* **Cameras** (`tools/penalty-camera.js`, `tools/freekick-camera.js`): the same as at B3, figure for figure.
+* **Ball contact** (`tools/ball-audit.js --matches 80 --seed 1991`, Blender and painted players): the same few known exceptions as at B2 and B3 (two headers, one block by a man still running, one pass at 0.76 m); every catch and parry within its limit, the full-length dives included.
+* **Feet** (`tools/foot-slip.js --style D --matches 8`): as at B3; no picture missing from the library.
+* **Tactical presentation** (`tools/highlight-style.js --worlds 5`): identical to B3: the shooting styles 22.6 points apart, passing and pressing as before, every goal the same as in the plain match.
+* **Phone stand-in** (`tools/phone-probe.js`: John's Galaxy's size, the processor slowed six times, one minute from kick-off, the same match; the B3 checkpoint and B4 run alternately, twice each): 58.7 and 58.9 frames a second at B3, 58.7 and 58.8 with B4; frames slower than 30 a second 0.3% and 0.3% then, 0.3% and 0.2% now (the gate is 1%). Every player picture came from the Blender library. The new pictures add 2.2 MB to what the page holds for the player sheets (15.8 MB against 13.6 MB); the pictures kept ready are the same, 21.7 MB.
+* **A shoot-out on the slowed stand-in, in the review** (slowed six times): one of 9 kicks decided early, watched whole (2.5 minutes), and one of 20 kicks in sudden death (5.5 minutes): no frame slower than 30 a second in either, the typical frame 16.7 ms, 40 and 69 MB of memory in use. A penalty with a full-length dive: no slow frame, 73 MB.
+* **The page** is 9.28 MB, 0.66 MB more than at B3, almost all of it the new pictures.
+* **The default build** (`tools/blender-library/verify-build.js`) plays offline from the file, saves and continues. It opens a game saved by the painted build and continues it unaltered, saving in the same format (4).
+
+### Regression
+
+All 45 suites (44 before, and the new `test-shootout.js`) were run from a clean copy of the branch installed with `npm ci`: **45 pass**.
+
+`test-shootout.js` (28 checks) holds what B4 and the close of B3 draw: the record's kicks (27 shoot-outs, 272 kicks), the laws of 1991, the ball carried to the spot, the tension, the highlights and the camera, the scoreboard and commentary, the full-length dive and when it is chosen, the carrying pictures, the shoot-out review, and the viewer with B4 switched off. Five existing suites and two tools were changed, each for a reason that is the stage itself:
+* **`test-highlights.js`** treats a shoot-out kick's place as the spot the ball will be carried to (not where the ball is as the taker sets off), and a shoot-out kick as ending at the goal, as a shot does.
+* **`test-matchday.js`** and **`test-phase25.js`** allow a shoot-out taker the same distance from the placed ball for his run-up as a penalty taker; `test-phase25.js` also knows the two new actions (picking up and carrying the ball).
+* **`test-playback.js`** measures a match's highlights without its shoot-out, which is a programme of its own at the plain highlights pace, and checks that pace.
+* **`tools/penalty-check.js`** leaves shoot-out kicks out of a match's penalties; **`tools/ball-audit.js`** accepts the full-length dive, at full length, as a parry's contact picture.
+* The full regression found one real fault, now cured: a penalty taker with far to go was late to the spot after picking the ball up (3 penalties in 100 matches). He now runs with it when the spot is far and time is short.
+
+* **The frozen branches** have not moved: `main` at `cde3c8f`, `release-1.8.0-rc1` at `6baa8d0`, `milestone-2-training` at `37e642f`, `milestone-3-ratings` at `747543d`.
+* **`7c4a6b2`** (B3), **`0f864b0`** (the B2 checkpoint) and **`42addc7`** (Stage R) are in the branch's history.
+* **The save format** is 4.
+* **Floyo:** no time was used.
+
+### Files
+
+* `src/matchday/timeline.js` (the shoot-out staged from the record; the penalty timing shared), `src/matchday/scene.js` (the shoot-out's windows, positions and timing; the ball carried in the hands), `src/matchday/schema.js` (the SHOOTOUT_KICK, SHOOTOUT_SHOT and SHOOTOUT_BALL events), `src/matchday/capture.js` (the record's shoot-out for the viewer), `src/matchday/interactions.js` (which dive), `src/matchday/iso-moves.js` (the new pictures' skeletons and when they are used), `src/matchday/renderers/iso-actors.js` (the painted style's fallback), `src/matchday/playback.js` (the shoot-out's own segment and its run-up lines), `src/matchday/audio.js` (the sound of each kick), `src/matchday/matchday-ui.js` and `ui.html` (the scoreboard, the commentary, the shoot-out review, the full-dive example).
+* `assets/matchday/isometric/D/blender-{24,16,12}.{png,json}` (the new pictures); `tools/blender-library/frames-library.json`, `tools/blender-library/audit.py`, `tools/visual-rnd/stage-r/poses-r.js`, `tools/visual-rnd/stage-r/joints-r.json`, `tools/reference/blender-library-audit.json`, `tools/reference/blender-library-sheets.json`.
+* `index.html` and `soccer-manager-91.html` built as `1.8.0-matchday3e`; `sw.js`.
+* New: `test-shootout.js`, `tools/shootout-check.js`, `tools/reference/shootout-check-b4.txt`. Changed: `test-highlights.js`, `test-matchday.js`, `test-phase25.js`, `test-playback.js`, `tools/penalty-check.js`, `tools/ball-audit.js`.

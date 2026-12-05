@@ -109,7 +109,7 @@
       // painted library, which has none, stands its men in the wall as it stands a man blocking, and its taker waits upright.
       case 'wall': pose = 'block'; break;
       case 'walljump': pose = 'block'; lift = WALL_JUMP(ph); break;
-      case 'place': pose = 'kneel'; break;
+      case 'place': case 'pickup': pose = 'kneel'; break;   // (pickup: the close of stage B3; the painted library bends no other way)
       case 'ready': break;
       case 'booked': pose = 'booked'; break;
       case 'dismay': pose = v===1? 'kneel' : v===2? 'appeal' : 'dismay'; break;   // head in hands, down on the knees, arms out appealing
@@ -219,7 +219,9 @@
     if (scene.ref){ const it = actorItem('ref', scene.ref, kits.ref, { skin:1, hair:0, style:1 }, st, t, cam, spr); items.push(it); shadows.push({ sx: it.gsx, sy: it.gsy, w: 0.9 }); }
     // the ball: shadow at its ground point, the ball itself lifted by its height (the scene already puts a controlled
     // ball a touch ahead of its owner's feet, and blends it onto the spot it is struck from or lost at)
-    const b = scene.ball; const bm = PR.toMetres(b.x, b.y); const bz = Math.max(0, b.z||0)*PR.BALL_Z_M;
+    // (the close of stage B3: a ball carried in the hands is drawn there by a style that has pictures of a man carrying it;
+    // a style without them draws it at his feet, as before)
+    const libC = MD.isoMoves? MD.isoMoves.active() : null; const b = (scene.ball.carried && scene.ball.feet && !(libC && libC.poses.carry))? Object.assign({}, scene.ball, scene.ball.feet, { z: 0 }) : scene.ball; const bm = PR.toMetres(b.x, b.y); const bz = Math.max(0, b.z||0)*PR.BALL_Z_M;
     const bg = PR.project(bm.X, bm.Y, 0, cam), bp = PR.project(bm.X, bm.Y, bz, cam);
     shadows.push({ sx: Math.round(bg.sx), sy: Math.round(bg.sy), w: 0.5, ball: true });
     // a ball in the air at a man's hands or head is drawn in front of him, not hidden behind his sprite (a lift of the

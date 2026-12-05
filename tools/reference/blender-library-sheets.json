@@ -2,37 +2,37 @@
  "lock": "58a929fcc820",
  "sizes": {
   "24": {
-   "rows": 594,
-   "pictures": 4752,
+   "rows": 684,
+   "pictures": 5472,
    "sheet": [
     768,
-    25338
+    29544
    ],
-   "pngBytes": 1876156,
-   "figurePixels": 3665079,
-   "sha256": "2cf5d5c298602db26fd3518a016787a56abae763bc1bcc5aae3634e3a609ac45"
+   "pngBytes": 2145539,
+   "figurePixels": 4216691,
+   "sha256": "5048cdc5a4bd6d21c4c20e53c9cc9c24fcdef90232d49e2a57dfe60cc3c2a18a"
   },
   "16": {
-   "rows": 594,
-   "pictures": 4752,
+   "rows": 684,
+   "pictures": 5472,
    "sheet": [
     512,
-    16950
+    19761
    ],
-   "pngBytes": 745524,
-   "figurePixels": 1796419,
-   "sha256": "eb99cbd6b89a24581ce1572a9576c0585bf8ff1d0e5dcc286c7c35a61a75a03d"
+   "pngBytes": 868183,
+   "figurePixels": 2064064,
+   "sha256": "18aa849c891f8eb70060a59503ab65c49e0534a7257448e2aa8dfa8853efd463"
   },
   "12": {
-   "rows": 594,
-   "pictures": 4752,
+   "rows": 684,
+   "pictures": 5472,
    "sheet": [
     384,
-    12692
+    14795
    ],
-   "pngBytes": 382268,
-   "figurePixels": 1088712,
-   "sha256": "8933cafa9b3f1648ad19f6e49be6a8f313639adc935d59587d87510488fb1c0a"
+   "pngBytes": 449647,
+   "figurePixels": 1250783,
+   "sha256": "6ff04ca35a57f94c4a2df15c73a2de95215c638d477e8bc6f60d584249e870dd"
   }
  },
  "what": "The Blender player library's own reference: the finished sheets (tools/blender-library/build_sheets.py --reference). Separate from the painted library's references. test-blender-library.js fails if a sheet differs."

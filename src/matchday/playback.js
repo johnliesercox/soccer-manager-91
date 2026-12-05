@@ -91,12 +91,18 @@
   // grows with the number of highlights, so a quiet 0-0 is over sooner than a 4-3. Goal-heavy matches speed
   // the highlights up rather than overrun.
   function buildTimeMap(p, opts){
+    const soRes = p.events.some(e => e.type===EV.SHOOTOUT_KICK)? p.events.find(e => e.type===EV.SHOOTOUT_RESULT) : null;   // stage B4: the shoot-out is played after the final whistle
+    // The shoot-out is a programme of its own after the match's (John, 5 December 2026: "a special occasion", with "tension increasing"):
+    // it is played whole at the plain highlights pace, whatever the match's own highlights needed, and its length is not taken out of
+    // the match's. The match's time map is built to the final whistle as before; the shoot-out is one more segment after it.
+    const soEnd = soRes? soRes.matchSecond + 0.5 : 0;
     const end = p.official.extra? P.extraTime.end : P.regulation.end;
     const must = [];
     must.push({ a:0, b:10 });
     must.push({ a:P.regulation.half-4, b:P.regulation.half+8 });
     must.push({ a:P.regulation.end-5, b:P.regulation.end + (p.official.extra? 8 : 0) });
     if (p.official.extra){ must.push({ a:P.extraTime.half-4, b:P.extraTime.half+6 }); must.push({ a:P.extraTime.end-5, b:P.extraTime.end }); }
+    // stage B4: a shoot-out is shown whole, from the final whistle to the winners round their hero
     let counted = 0;
     for (const e of p.events){
       if (e.type===EV.GOAL){
@@ -168,8 +174,9 @@
       t = x.b;
     }
     if (t<end) segs.push({ a:t, b:end, rate: ffRate, ff:true });
+    if (soRes && soEnd > end) segs.push({ a: end, b: soEnd, rate: opts.highlightRate, ff: false, so: true });
     const realDuration = segs.reduce((s,x)=>s+(x.b-x.a)/x.rate, 0);
-    return { segs, end, realDuration, ffRate, highlightRate: rate, highlightSeconds: hlReal, target, highlights: windows.length, weight: counted, chances: picked.map(c=>({ id: c.id, at: c.at, score: c.score, tags: c.tags })) };
+    return { segs, end: soRes? Math.max(end, soEnd) : end, realDuration, ffRate, highlightRate: rate, highlightSeconds: hlReal, target, highlights: windows.length, weight: counted, chances: picked.map(c=>({ id: c.id, at: c.at, score: c.score, tags: c.tags })) };
   }
 
   // ---- commentary lines ----
@@ -207,6 +214,7 @@
       const launch = e.matchSecond - e.duration;
       const seg = map.segs.find(x=>launch >= x.a && launch < x.b); if (!seg || seg.ff) continue;
       if (lines.some(l=>l.t >= Math.max(seg.a, launch - 6) && l.t < launch)) continue;
+      if (e.type===EV.SHOOTOUT_SHOT){ const tk = playerName(e.playerId); extra.push({ t: Math.round(Math.max(seg.a + 0.3, launch - 2.2)*100)/100, text: (tk || nameOf(e.teamId)) + ' runs up...', eventId: null, official: false, lead: true }); continue; }   // (B4: a shoot-out kick, a line of its own)
       const feed = p.events.filter(x=>(x.type===EV.PASS || x.type===EV.CROSS) && x.matchSecond <= launch && x.matchSecond > launch - 12).pop();
       const who = feed && feed.toPlayerId? playerName(feed.toPlayerId) : null;
       extra.push({ t: Math.round(Math.max(seg.a + 0.3, launch - 2.2)*100)/100, text: who? who+' has it...' : nameOf(e.teamId)+' press forward.', eventId: null, official: false, lead: true });
@@ -221,7 +229,7 @@
     if (!p.events) throw new Error('createPlayback needs a presentation with events');
     const map = buildTimeMap(p, opts);
     const lines = linesOf(p, map);
-    const finalSecond = p.events[p.events.length-1].matchSecond;   // SHOOTOUT_RESULT can sit 1s past the end
+    const finalSecond = Math.max(p.events[p.events.length-1].matchSecond, map.end);   // SHOOTOUT_RESULT can sit 1s past the end; a staged shoot-out's map ends half a second after its result (B4)
     // matchSecond is the official clock. sceneSecond is what the renderer should draw: the same
     // during highlights, but during fast-forward the picture keeps playing at normal pace from
     // where the gap started while the clock races ahead, then cuts to the next highlight.

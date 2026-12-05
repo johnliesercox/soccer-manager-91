@@ -1,0 +1,8 @@
+shoot-out check: 200 matches of a season (seed 1991) and knockout ties until 60 were settled on penalties: 61 shoot-outs, 652 kicks
+  kicks in a shoot-out: {"10":14,"sudden death":17,"under 10":30}
+  the last kick: {"goal":41,"saved":12,"wide":6,"woodwork":2}
+  kicks: {"goal":501,"saved":105,"wide":32,"woodwork":14} struck {"placed":340,"driven":279,"dink":33}
+  from the final whistle to the end: 175 to 898 s of match time (median 266)
+  the wait at the end of the run-up: 1.8 s at the first two kicks, 5.3 s at the ninth and tenth, 5.9 s at a kick that can decide it
+
+no errors

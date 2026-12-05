@@ -1,9 +1,9 @@
 {
 "what": "The Blender player library, audit baseline (tools/blender-library/audit.py). Separate from the painted library's audits.",
-"pictures": 14256,
+"pictures": 16416,
 "counts": {
 "patterns": 8,
-"whole": 307,
+"whole": 390,
 "kit": 264,
 "face": 45,
 "head": 3
@@ -14,23 +14,23 @@
 0.795,
 1.231
 ],
-"pictures": 4752
+"pictures": 5472
 },
 "16": {
 "headAreaAgainstStanding": [
 0.766,
 1.308
 ],
-"pictures": 4752
+"pictures": 5472
 },
 "12": {
 "headAreaAgainstStanding": [
 0.763,
 1.28
 ],
-"pictures": 4752
+"pictures": 5472
 },
-"rendersChecked": 4752
+"rendersChecked": 5472
 },
 "findings": [
 {
@@ -95,6 +95,195 @@
 "picture": "point|0|2",
 "heading": "E",
 "said": "stripes cover 24% of the shirt"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carry|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carry|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carry|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|2|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|3|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|4|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|5|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|6|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|7|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|2|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|3|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|4|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|5|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|6|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|7|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|2|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|3|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|4|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|5|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|6|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|carrywalk|7|2",
+"heading": "N",
+"said": "no glove"
 },
 {
 "check": "kit",
@@ -1047,6 +1236,195 @@
 "picture": "card|0|0",
 "heading": "SE",
 "said": "head of 56 pixels against 43 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carry|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carry|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carry|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|2|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|3|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|4|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|5|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|6|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|7|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|2|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|3|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|4|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|5|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|6|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|7|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|2|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|3|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|4|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|5|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|6|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|carrywalk|7|2",
+"heading": "N",
+"said": "no glove"
 },
 {
 "check": "kit",
@@ -3224,6 +3602,209 @@
 "picture": "gk|dismay|0|2",
 "heading": "N",
 "said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carry|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carry|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carry|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|1|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|2|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|3|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|4|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|5|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|6|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|7|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|1|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|2|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|3|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|4|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|5|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|6|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|7|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|1|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|2|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|3|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|4|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|5|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|6|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|carrywalk|7|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "fulldive|1|2",
+"heading": "S",
+"said": "no shorts"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|fulldive|1|2",
+"heading": "S",
+"said": "no shorts"
 },
 {
 "check": "whole",

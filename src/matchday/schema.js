@@ -27,6 +27,7 @@
     CROSS:'CROSS', SHOT_POST:'SHOT_POST', INTERCEPTION:'INTERCEPTION',
     FREE_KICK:'FREE_KICK',     // stage B2: a direct free kick is given (the ball is placed, the wall forms); the kick itself is a GOAL or a SHOT_ event with setPiece 'fk'
     PENALTY:'PENALTY',         // stage B3: a penalty is given (the referee points to the spot); the kick itself is a GOAL or a SHOT_ event with setPiece 'pen'
+    SHOOTOUT_KICK:'SHOOTOUT_KICK', SHOOTOUT_SHOT:'SHOOTOUT_SHOT', SHOOTOUT_BALL:'SHOOTOUT_BALL',   // stage B4: a shoot-out's taker walks forward, his kick, the ball brought back (never a goal or a shot of the match)
   };
   // Illustrative detail carried on events (all optional, all presentation only; none of it changes a result):
   //   technique: 'kick' | 'first-time' | 'volley' | 'header'   how a pass, cross, shot, goal or clearance is struck
@@ -103,7 +104,7 @@
         for (const k of ['from','to','at']) if (e[k] && !(inUnit(e[k].x) && inUnit(e[k].y) && (e[k].z===undefined || inUnit(e[k].z)))) err('event '+e.id+' '+k+' not in 0..1');
         if (e.technique!==undefined && !TECHNIQUES.includes(e.technique)) err('event '+e.id+' bad technique '+e.technique);
         const maxSec = (p.official && p.official.extra)? PERIODS.extraTime.end : PERIODS.regulation.end;
-        if (e.type!==EVENT.SHOOTOUT_RESULT && e.type!==EVENT.PENALTIES && e.matchSecond > maxSec) err('event '+e.id+' beyond the final whistle');
+        if (e.type!==EVENT.SHOOTOUT_RESULT && e.type!==EVENT.PENALTIES && !/^SHOOTOUT_/.test(e.type) && e.matchSecond > maxSec) err('event '+e.id+' beyond the final whistle');   // (stage B4: the shoot-out comes after it)
       }
       const goals = p.events.filter(e=>e.type===EVENT.GOAL);
       if (p.official && goals.length !== p.official.homeGoals + p.official.awayGoals) err('GOAL events ('+goals.length+') must equal official goals');

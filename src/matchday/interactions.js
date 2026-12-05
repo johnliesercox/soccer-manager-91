@@ -46,6 +46,13 @@
   function actions(ctx){
     const keys = ctx.keys; const cues = {}; for (const pl of ctx.players) cues[pl.id] = [];
     const add = (id, from, to, action, extra) => { if (id && cues[id]) cues[id].push(Object.assign({ from, to, action }, extra||{})); };
+    // The close of stage B3 (John, 5 December 2026, 18:43: "select the appropriate animation according to the position, height
+    // and trajectory of the ball. I don't want every goalkeeper save to look identical"). The full-length dive, where the
+    // style has it (iso-moves.js), for a ball that arrives towards a corner, at least 1.7 m from the middle of the goal, between
+    // half a metre and the bar, struck from inside some 25 m (a penalty, a free kick or a shot from close in, which leaves him no
+    // time to move his feet); a ball nearer him, along the ground or from further out keeps the dives and parries there were.
+    const fullDive = (at, from) => { const side = Math.abs(at.y - 0.5)*DIM.W, zm = (at.z1||0)*3, dist = from? Math.hypot((at.x - from.x)*DIM.L, (at.y - from.y)*DIM.W) : 99;
+      return side >= 1.7 && zm >= 0.5 && zm <= 2.5 && dist <= 25; };
     const strikeAction = k => k.technique==='header'? 'header' : k.technique==='volley'? 'volley' : k.shot? 'shoot' : 'pass';
     for (let i=0;i<keys.length;i++){
       const k = keys[i]; const nk = keys[i+1], pk = keys[i-1];
@@ -63,10 +70,10 @@
           if (gk && nk.fk && (nk.kind==='goal' || nk.post || nk.out)){
             const sg = nk.x > 0.5? 1 : -1, side = nk.fk.dive===1? 0 : (nk.fk.dive===2? 1 : -1)*sg;
             if (!nk.save && !(nk.kind==='goal' || nk.post)) add(gk, k.t-1.0, nk.t-0.45, 'set', { aimX: k.x, aimY: k.y });
-            if (side){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: 0.5 + side*2.9/DIM.W, beaten: true }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }
+            if (side){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: 0.5 + side*2.9/DIM.W, beaten: true, full: true, cph: 0.36, z: Math.max(nk.z1||0, 0.9/3) }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }   // (the close of stage B3: at full length)
             else add(gk, nk.t-0.45, nk.t+0.9, 'set', { aimX: k.x, aimY: k.y });
           }
-          else if (gk && (nk.kind==='goal' || nk.post || nk.line)){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: nk.y, beaten: true }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }
+          else if (gk && (nk.kind==='goal' || nk.post || nk.line)){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: nk.y, beaten: true, full: fullDive(nk, k), cph: 0.36, z: nk.z1||0 }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }
           // a miss, the woodwork or a last-gasp clearance: the shooter shows it, one of three ways
           if (nk.out || nk.post || nk.line){ const h = MD.hashString((k.eventId||'')+':'+k.carrier); const variant = nk.post? (h%2? 2 : 0) : (h%3); add(k.carrier, nk.t+0.6, nk.t+3.2, 'dismay', { kind: nk.post? 'woodwork' : nk.line? 'line' : (nk.miss||'wide'), variant }); }
         }
@@ -84,7 +91,7 @@
       }
       if (k.save && k.carrier){
         if (k.catch) add(k.carrier, k.t-0.5, k.t+0.8, 'catch', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, z: k.z1||0 });
-        else { add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: !!k.parried }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
+        else { add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: !!k.parried, full: !!pk && fullDive(k, pk) }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
       }
       if (k.block && k.carrier && !k.wall){ add(k.carrier, k.t-0.4, k.t+0.6, 'block', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, slide: !!k.slide, line: !!k.line }); }
       if (k.tackle && k.carrier){ const aim = k.tackleFrom? k : (pk||k); add(k.carrier, k.t-0.5, k.t+0.55, 'tackle', { aimX: aim.x, aimY: aim.y, contact: k.t, slide: k.slide!==false }); }

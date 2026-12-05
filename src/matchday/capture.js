@@ -93,7 +93,9 @@
         // (an older build, or the rules of 1.7 and 1.8): then the view draws no free kick and keeps no count, as before.
         // With B2 switched off (MD.STYLE.b2 = false, for the tests) the two are not there at all: the presentation is the one before B2.
         ...(B2ON()? { setPieces: (m.stats && ENG && ENG.setPieceRows && ENG.setPieceRows(m.stats))? ENG.setPieceRows(m.stats).map(e => Object.assign({}, e, { teamId: e.side==='H'? homeId : awayId, minute: e.min, takerId: String(e.taker), fouledId: e.fouled? String(e.fouled) : null, foulerId: String(e.fouler) })) : null,
-        shots: (m.stats && Array.isArray(m.stats.sp) && m.stats.r)? Object.fromEntries(m.stats.r.map(r => [String(r[0]), [r[3], r[4]]])) : null } : {}) },
+        shots: (m.stats && Array.isArray(m.stats.sp) && m.stats.r)? Object.fromEntries(m.stats.r.map(r => [String(r[0]), [r[3], r[4]]])) : null,
+        // stage B4: the shoot-out kick by kick (Engine.shootOutRows; the engine's own, its winner the official one), or null
+        shootOut: (m.stats && ENG && ENG.shootOutRows && ENG.shootOutRows(m.stats))? (so => ({ first: so.first==='H'? homeId : awayId, score: so.score.slice(), kicks: so.kicks.map(k => ({ teamId: k.side==='H'? homeId : awayId, takerId: String(k.taker), outcome: k.outcome, aim: k.aim, dive: k.dive })) }))(ENG.shootOutRows(m.stats)) : null } : {}) },
       events: null,   // filled by the timeline builder
     };
     // The plans the match was played to and the home side's possession, from the engine's match record (the tactics
