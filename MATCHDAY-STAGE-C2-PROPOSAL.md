@@ -8,6 +8,17 @@
 * **Review actions** is approved, with the development-only trigger for rare incidents. It must stay independent of the saved game, and the trigger must not be able to appear in a release build. The trigger is built when the rare actions are (C2c); C2a's actions are common enough to find in a friendly or two.
 * Monitoring of the scene build time and of the Short and Direct pass difference continues, with the thresholds unchanged. No substitution work is authorised; the order after C2 is the detailed Stage S plan, then Stage D.
 
+**John's decisions of 6 December 2026, 18:55** (C2a approved complete at commit `5434415`; his message is at the end of `MATCHDAY-STAGE-C2A.md`):
+
+* **C2b approved to begin**, in the agreed scope, stopping at the C2b checkpoint for his review before C2c. He asked to see the ball genuinely crossing the touchline, the right side throwing, natural positions, the thrower collecting and carrying the ball with the existing carry, correct technique and feet, team-mates moving to receive, quick routine throws, long throws into the area with a run-up, and players competing for the ball, with headers, clearances and chances only where the record supports them; direction, possession and the next restart consistent with the pitch. "I don't want every routine throw-in to become a separate highlight"; long throws must not become an artificial source of goals or chances.
+* **C2a's open points:** the six small artwork imperfections at the smallest size accepted; chest and thigh control only for players ready for the ball, with no running control animations; stopping from a walk kept in the backlog.
+* **Performance:** identify the main contributors to the animation setup time during C2b, without a substantial optimisation now; the thresholds and the 7.5 m Short and Direct minimum kept and monitored at every checkpoint.
+* **Frequencies:** the agreed larger samples (200 matches or more) from now on, above all for the rare actions of C2c and C2d, and a large enough sample for very rare incidents to show whether they match the targets.
+* **Celebrations:** the knee slide towards the crowd (with the existing animation where possible) and high fives, in C2d, with simple context-sensitive selection; no complex new celebration system. The developer-only rare-incident trigger comes in C2c.
+* Review actions extended with routine and long throws, with attacking and defensive outcomes; an offline preview for the Galaxy; no videos. The roadmap unchanged; no substitution work; nothing merged, deployed or tagged without his approval.
+
+**C2b was built on 6 December 2026 and is at its checkpoint** (`MATCHDAY-STAGE-C2B.md`), waiting for John's review, with two decisions for him: the camera on the largest desktop screen, and the number of throw-ins.
+
 The proposal as it was put to John follows.
 
 ## The proposal (6 December 2026)

@@ -163,7 +163,10 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
     const mean = list => list.reduce((a,c)=>a+c.score, 0)/list.length;
     if (left.length && map.chances.length){ dramaN++; if (mean(map.chances) >= mean(left)) dramaOk++; }
     // routine endings (a plain interception, a standing block) are never the whole programme
-    if (map.chances.length >= 3 && map.chances.every(c=>c.score < 4)) routine++;
+    // (stage C2b: the programme is every chance shown, those inside a goal or card window as well as those chosen for their drama;
+    // until C2b this sample never had a match whose dramatic chances all fell inside its goal windows)
+    const inShown = c => map.segs.some(s => !s.ff && c.at >= s.a && c.at <= s.b);
+    if (map.chances.length >= 3 && all.filter(inShown).every(c=>c.score < 4)) routine++;
   }
   console.log(`selection over ${n} matches: varied ${varied}, spread ${spread}, drama kept ${dramaOk}/${dramaN}`);
   ok(varied/n > 0.7, 'the chosen chances are mostly all different kinds');
@@ -203,8 +206,8 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
         const last = p.events[j];
         if (!(last && (last.type===EV.SHOT_WIDE || (last.type===EV.DEFLECTION && !last.keeperId && !last.rebound)))) note('goalkick-chain', `${p.matchId} ${e.matchSecond} after ${last && last.type}`);
       }
-      // a live ball never lands beyond the lines
-      if (e.to && !(e.type===EV.SHOT_WIDE || e.type===EV.DEFLECTION || e.type===EV.GOAL || e.type===EV.SHOT_POST || e.type===EV.SHOT_SAVED || e.type===EV.SHOT_BLOCKED || e.type===EV.SHOOTOUT_SHOT)){   // (B4: a shoot-out kick ends at the goal, as a shot does)
+      // a live ball never lands beyond the lines (stage C2b: except one played over the touchline for a throw-in, marked out: 'touch')
+      if (e.to && e.out!=='touch' && !(e.type===EV.SHOT_WIDE || e.type===EV.DEFLECTION || e.type===EV.GOAL || e.type===EV.SHOT_POST || e.type===EV.SHOT_SAVED || e.type===EV.SHOT_BLOCKED || e.type===EV.SHOOTOUT_SHOT)){   // (B4: a shoot-out kick ends at the goal, as a shot does)
         if (e.to.x <= 0.001 || e.to.x >= 0.999 || e.to.y <= 0.001 || e.to.y >= 0.999) note('live-out', `${p.matchId} ${e.type} ${JSON.stringify(e.to)}`);
       }
       prev = { pt: e.to || e.at, t: e.matchSecond, type: e.type };

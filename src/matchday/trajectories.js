@@ -180,7 +180,7 @@
           if (!jFixed){ const m = iFixed? Math.min(SEP_MAX, push*2) : push; px[j] += ux*m/PX; py[j] += uy*m/PY; }
         }
         px[i] = Math.max(0.003, Math.min(0.997, px[i]));
-        if (onAt(i, t)) py[i] = Math.max(0.003, Math.min(0.997, py[i]));
+        if (onAt(i, t)){ const lo = (py[i] < 0.003 || py[i] > 0.997) && ctx.lineFree && ctx.lineFree(players[i].id, t)? -0.012 : 0.003; py[i] = Math.max(lo, Math.min(1 - lo, py[i])); }   // (stage C2b: a thrower may go up to 0.8 m over the touchline)
       }
       // facing: follows the direction of travel when moving, holds when still
       for (let i=0;i<n;i++){ const sp = Math.sqrt((vx[i])*(vx[i]) + (vy[i])*(vy[i])); if (out[i].role==='jockey' && out.ball){ face[i] = turn(face[i], Math.atan2((out.ball.y - py[i])*PY, (out.ball.x - px[i])*PX)); } else if (sp > FACE_SPEED) face[i] = turn(face[i], Math.atan2(vy[i], vx[i])); }   // (stage C1: a man jockeying faces the ball as he backs off)

@@ -74,7 +74,11 @@ console.log('3. the first touch');
 console.log('4. contacts');
 { const out = cp.execFileSync(process.execPath, [path.join(__dirname, 'tools/ball-audit.js'), '--matches', '12', '--json', path.join(require('os').tmpdir(), 'sm91-ball-' + process.pid + '.json')], { encoding: 'utf8', maxBuffer: 1 << 24 });
   const j = JSON.parse(fs.readFileSync(path.join(require('os').tmpdir(), 'sm91-ball-' + process.pid + '.json'), 'utf8'));
-  const lim = { kick: 0.6, header: 0.55, volley: 0.6, catch: 0.6, parry: 0.75, block: 0.8, chest: 0.45, thigh: 0.45, deflect: 0.6 };
+  // stage C2b: the Blender pictures as well (the game's default): C2a measured the painted pictures' rules only, under which the chest
+  // looked right while the Blender chest picture met the ball 0.49 m off
+  cp.execFileSync(process.execPath, [path.join(__dirname, 'tools/ball-audit.js'), '--matches', '12', '--style', 'D', '--json', path.join(require('os').tmpdir(), 'sm91-ballD-' + process.pid + '.json')], { encoding: 'utf8', maxBuffer: 1 << 24 });
+  j.rows = j.rows.concat(JSON.parse(fs.readFileSync(path.join(require('os').tmpdir(), 'sm91-ballD-' + process.pid + '.json'), 'utf8')).rows);
+  const lim = { kick: 0.6, header: 0.55, volley: 0.6, catch: 0.6, parry: 0.75, block: 0.8, chest: 0.45, thigh: 0.45, deflect: 0.6, throw: 0.5 };
   const over = j.rows.filter(r => r.dist > lim[r.cls]); const by = {}; for (const r of j.rows) by[r.cls] = (by[r.cls] || 0) + 1;
   ok(by.chest > 0 && by.thigh > 0 && by.deflect > 0, `the new contacts are measured: ${JSON.stringify({ chest: by.chest, thigh: by.thigh, deflect: by.deflect })}`);
   ok(over.length===0, `every contact within its tolerance, the earlier classes' tolerances unchanged (${over.length} over: ${over.slice(0, 4).map(r => r.cls + ' ' + r.matchId + ' ' + r.t + ' ' + r.dist).join('; ')})`);

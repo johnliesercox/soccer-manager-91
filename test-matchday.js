@@ -133,7 +133,7 @@ ok(kinds.etGoals>0, 'extra-time goals credited');
     let lastScore = { home:0, away:0 }, maxMove = 0, prevScene = null, carried = 0, frames = 0;
     for (let t=0; t<=sc.duration+1; t+=0.5){
       const s = sc.getSceneAt(t); calls++; frames++;
-      ok(s.ball.x>=-0.03 && s.ball.x<=1.03 && s.ball.y>=0 && s.ball.y<=1, 'ball off pitch '+p.matchId+' t='+t);   // a scored ball sits just inside the net
+      ok(s.ball.x>=-0.03 && s.ball.x<=1.03 && ((s.ball.y>=0 && s.ball.y<=1) || (s.ball.state==='dead' && s.ball.y>=-0.03 && s.ball.y<=1.03)), 'ball off pitch '+p.matchId+' t='+t);   // (stage C2b: or dead just over the touchline, for a throw-in)   // a scored ball sits just inside the net
       ok(s.players.length===p.players.length, 'player count');
       for (const pl of s.players){ if (pl.sentOff) continue; ok(pl.x>=-0.01 && pl.x<=1.01 && pl.y>=-0.015 && pl.y<=1.015, 'player off pitch '+pl.name+' t='+t+' '+pl.x+','+pl.y); }   // a stride beyond the lines: a corner taker
       ok(s.score.home>=lastScore.home && s.score.away>=lastScore.away, 'score went backwards'); lastScore = s.score;

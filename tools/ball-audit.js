@@ -46,7 +46,7 @@ const ACT = MD.iso.actors; if (MD.isoAssets) MD.isoAssets.library = () => LIB;
 function poseFor(pl){ const o = ACT.poseFor(pl, { dir: 'S', cyc: 0 }, 0); return { pose: o.pose, frame: o.frame || 0, lift: o.lift || 0 }; }
 const skeletonOf = (pose, frame) => LIB? MD.isoMoves.pose(pose, frame) : SP.pose(pose, frame);
 // the renderer's heading for a player record (iso-actors.actorItem, without the hysteresis of the previous frame)
-const AIMED = new Set(['pass','shoot','volley','header','dive','catch','tackle','block','receive','chest','thigh']);   // (stage C2a: the chest and the thigh face the ball as it comes, as the game draws them)
+const AIMED = new Set(['pass','shoot','volley','header','dive','catch','tackle','block','receive','chest','thigh','throw']);   // (stage C2a: the chest and the thigh face the ball as it comes, as the game draws them)
 const angleTo = (pl, pt) => Math.atan2((pt.y - pl.y)*DIM.W, (pt.x - pl.x)*DIM.L);
 function headingFor(pl){
   const act = pl.action||'none';
@@ -79,7 +79,8 @@ const CLASSES = {
   // tolerances of their own; the classes above keep theirs)
   chest:  { joints: ['chest'], actions: ['chest'], frame: 0, maxDist: 0.45, zMin: 1.0, zMax: 1.6 },
   thigh:  { joints: ['kneeR','kneeL'], actions: ['thigh'], frame: 0, maxDist: 0.45, zMin: 0.6, zMax: 1.2 },
-  deflect: { joints: ['footR','footL','kneeR','kneeL'], actions: ['block'], frame: null, maxDist: 0.6, zMax: 0.4 },   // (wall, walljump: a free kick that strikes a man of the wall, stage B2)
+  deflect: { joints: ['footR','footL','kneeR','kneeL'], actions: ['block'], frame: null, maxDist: 0.6, zMax: 0.4 },
+  throw:  { joints: ['handR','handL'], actions: ['throw'], frame: null, pose: ['throw', 'celebrate'], maxDist: 0.5, zMin: 1.7 },   // (the painted style throws with its arms raised: celebrate)   // stage C2b: a throw-in, released from both hands above the head (a class of its own, with its own tolerance)   // (wall, walljump: a free kick that strikes a man of the wall, stage B2)
 };
 const isShot = t => t===EV.SHOT_SAVED || t===EV.SHOT_WIDE || t===EV.SHOT_BLOCKED || t===EV.SHOT_POST || t===EV.GOAL;
 
@@ -90,7 +91,7 @@ function contactsOf(p){
     const launch = Math.round((e.matchSecond - e.duration)*100)/100;
     const strikes = isShot(e.type) || e.type===EV.PASS || e.type===EV.CROSS || e.type===EV.CLEARANCE;
     if (strikes && e.playerId){
-      const cls = e.technique==='header'? 'header' : e.technique==='volley'? 'volley' : 'kick';
+      const cls = e.technique==='header'? 'header' : e.technique==='volley'? 'volley' : e.technique==='throw'? 'throw' : 'kick';
       out.push({ cls, t: launch, playerId: e.playerId, e, phase: 'launch' });
     }
     if (e.type===EV.SHOT_SAVED && e.keeperId) out.push({ cls: e.save==='catch'? 'catch' : 'parry', t: e.matchSecond, playerId: e.keeperId, e, phase: 'arrive' });

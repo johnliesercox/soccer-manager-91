@@ -124,6 +124,15 @@
     TAKEON: [0.2, 0.26, 0.32],          // the share of those runs that set out to take a man on (Short, Mixed, Direct); about half meet one (the scene draws those)
     TAKEON_ROLE: { DEF: 0.35, MID: 1, FWD: 1.35 },
     TACKLED: [0.18, 0.22, 0.26],       // the share of the spells that die to a tackle in which the man on the ball has run at his marker first
+    // ---- stage C2b: throw-ins and long throws (John, 6 December 2026). Presentation only, from a source of numbers of their own: with c2
+    // false the match is scripted exactly as at the close of C1. A throw-in is drawn where a spell already ends on the flank (a pass cut
+    // out wide, or a clearance), the side that has it next taking it; a long throw is a cross the match was making anyway, or a throw in
+    // the last third that the defence heads clear: never a chance the record does not have ----
+    c2: true,
+    OUT_INT: 0.35,                     // the share of passes cut out on the flank that go out of play instead, for the other side's throw
+    OUT_CLR: 0.45,                     // the share of clearances towards the flank that go out, for a throw to the side that had the ball
+    LONG_THROW: 0.55,                  // of those throws in the last third, the share thrown long into the box (the defence heads them clear)
+    THROW_CROSS: 0.15,                 // the share of the match's crosses from the flank that come instead from a long throw (the cross is blocked out first)
     STEP: [4, 9],                      // the shortest and longest time between passes. The shortest is what it is with no lean: at 2.8 a man was asked to
                                        // receive before he could get there about three times as often (receives drawn over a metre from the ball: 92 in 55,900 against 34)
   };
@@ -433,6 +442,58 @@
     // in proportion to the shorter pass.
     const C1ON = STYLE.c1!==false && STYLE.b2!==false;
     const c1rng = (tag, second) => MD.seededRandom(MD.hashString(p.matchId + ':c1' + tag + ':' + Math.round(second*10)));
+    // ---- stage C2b: throw-ins ----
+    // The ball goes out over the touchline from `team`'s pass or clearance at a point on the line (in the frame of `team`); the side
+    // `taker` takes the throw: its nearest man (never the keeper) fetches the ball where it has run to, carries it to where it went out
+    // and throws it, short to a team-mate (a routine throw, quick) or, long, into the box. Returns the second of the throw's release,
+    // with the ball, the carrier and the possession set for the throw (poss is `taker`; bAx, bY in its frame, at the line).
+    const C2ON = C1ON && STYLE.c2!==false;
+    const c2rng = (tag, second) => MD.seededRandom(MD.hashString(p.matchId + ':c2' + tag + ':' + Math.round(second*10)));
+    const goOut = (team, dir, kind, byPl, fromAx, fromY, lineAx, side, second, dur) => {
+      const lineY = side < 0? 0 : 1, outAt = toAbs(dir, lineAx, lineY);
+      const ev = illus(kind, Math.round((second + dur)*10)/10, { teamId: team, playerId: byPl? byPl.id : null, toPlayerId: null, from: toAbs(dir, fromAx, fromY), to: outAt, duration: dur, technique: 'kick', out: 'touch', text: null });
+      return { outT: ev.matchSecond, outAt };
+    };
+    const takeThrow = (taker, outAt, outT, long, rc) => {
+      const dT = attackDir(p, taker, outT), ax = dT===1? outAt.x : 1 - outAt.x, y = outAt.y;
+      const lineY = y < 0.5? 0.02 : 0.98;
+      // the thrower: the man of the side nearest the ball, by where an event last put him (in the last ten seconds) or else by his
+      // place in the shape; he gets to it at a run (5.5 m/s, and a second to turn and set off)
+      const absAt = toAbs(dT, ax, lineY);
+      let thrower = null, bd = Infinity; for (const pl of onPitch(taker)){ if (roleOf(pl)==='GK' || sentOff.has(pl.id)) continue; const li = lastAt[pl.id];
+        const d = (li && outT - li.t < 10)? Math.hypot((li.x - absAt.x)*PX, (li.y - absAt.y)*PY) : (() => { const st = standing(pl, ax, lineY); return Math.hypot((st.x - ax)*PX, (st.y - lineY)*PY); })(); if (d < bd){ bd = d; thrower = pl; } }
+      const fetch = Math.max(1.4, 1.0 + bd/5.5);
+      const collect = Math.round((outT + 0.9 + fetch)*10)/10, ready = Math.round((collect + 1.0)*10)/10;
+      const release = Math.round((ready + (long? 6.0 + rc() : 1.0 + 0.6*rc()))*10)/10;   // a long throw: he steps back, the box fills, the run-up
+      poss = taker; bAx = clampAx(ax); bY = y < 0.5? 0 : 1; carrier = thrower; restartHeld = null;
+      const ev = illus(EV.THROW_IN, ready, { teamId: taker, playerId: thrower? thrower.id : null, at: { x: outAt.x, y: y < 0.5? 0 : 1 }, ballAt: { x: outAt.x, y: y < 0.5? -0.009 : 1.009 }, collect, release, long: !!long, text: long? (thrower? thrower.name : teamName(p, taker)) + ' to take a long throw.' : 'Throw-in to ' + teamName(p, taker) + '.' });   // (said only where a highlight shows it: the line under the throw names the side throwing, not the side that put it out)
+      return { release, ev, dir: dT };
+    };
+    // a routine throw: short, to the nearest team-mate who can come to it, along the line or infield
+    const throwShort = (taker, dir, release, rc) => {
+      const wantAx = clampAx(bAx + (rc() < 0.5? 1 : -1)*(0.04 + 0.05*rc())), wantY = bY < 0.5? 0.1 + 0.08*rc() : 0.9 - 0.08*rc();
+      // the nearest team-mate to where it is wanted comes short for it: it is thrown to a point six to twelve metres from the line
+      let pl = null, bd = Infinity; for (const q of onPitch(taker)){ if ((carrier && q.id===carrier.id) || roleOf(q)==='GK') continue; const st = standing(q, bAx, bY); const d = Math.hypot((st.x - wantAx)*PX, (st.y - wantY)*PY); if (d < bd){ bd = d; pl = q; } }
+      const st = standing(pl, bAx, bY), vx = (st.x - bAx)*PX, vy = (st.y - bY)*PY, vl = Math.hypot(vx, vy) || 1, L = Math.max(6, Math.min(12, vl));
+      const tgt = { pl, ax: clampAx(bAx + vx/vl*L/PX), y: clampY(bY + vy/vl*L/PY) };
+      const dur = 0.9 + 0.3*rc();
+      const ev = illus(EV.PASS, Math.round((release + dur)*10)/10, { teamId: taker, playerId: carrier? carrier.id : null, toPlayerId: tgt.pl.id, from: toAbs(dir, bAx, bY, 2.1/3), to: toAbs(dir, tgt.ax, tgt.y), duration: dur, technique: 'throw', say: null });
+      bAx = tgt.ax; bY = tgt.y; carrier = tgt.pl; lastArrival = ev.matchSecond; arrivedAt = { ax: tgt.ax, y: tgt.y };
+      return ev.matchSecond;
+    };
+    // a long throw that the defence deals with: headed clear by a defender (collected by his side), or claimed by the keeper
+    const throwLongCleared = (taker, dir, release, until, rc) => {
+      const tAx = 0.88 + 0.06*rc(), tY = clampY(0.5 + (bY < 0.5? -1 : 1)*(0.02 + 0.1*rc())), dur = 1.6 + 0.3*rc();
+      const gk = gkOf(other(taker)), claim = rc() < 0.2;
+      const def = claim? gk : defenderNear(other(taker), tAx, tY, gk), hz = claim? HEAD_Z : (2.0 + 0.45*rc())/3;
+      const arr = Math.round((release + dur)*10)/10;
+      illus(EV.CROSS, arr, { teamId: taker, playerId: carrier? carrier.id : null, toPlayerId: def? def.id : null, toTeamId: other(taker), from: toAbs(dir, bAx, bY, 2.1/3), to: toAbs(dir, claim? Math.max(tAx, 0.94) : tAx, tY, hz), duration: dur, technique: 'throw', catch: claim, say: (carrier? carrier.name : teamName(p, taker)) + ' hurls it into the box...' });
+      if (claim || arr + 2.6 > until){ poss = other(taker); bAx = 1 - (claim? Math.max(tAx, 0.94) : tAx); bY = tY; carrier = def; restartHeld = null; return { t: arr + (claim? 2.5 : 1), outcome: claim? 'claimed' : 'headed' }; }
+      const away = { ax: clampAx(tAx - 0.15 - 0.09*rc()), y: clampY(tY + (rc() - 0.5)*0.36) };   // a header's reach, as for a cross
+      const col = collectorFor(taker, away, def);
+      illus(EV.CLEARANCE, arr + 0.1 + 1.2, { teamId: other(taker), playerId: def? def.id : null, toPlayerId: col? col.id : null, from: toAbs(dir, tAx, tY, hz), to: toAbs(dir, away.ax, away.y), duration: 1.2, technique: 'header', say: (def? def.name : 'A defender') + ' heads it away.' });
+      bAx = tAx; bY = tY; turnoverTo(away.ax, away.y, col); return { t: arr + 1.3 + CONTROL_BEAT, outcome: 'headed' };
+    };
     const carryOn = (team, dir, tgt, second, dur, L) => {
       if (!C1ON || !carrier || roleOf(carrier)==='GK' || sentOff.has(carrier.id) || lastArrival < second - 12) return dur;
       { const le = events[events.length - 1]; if (!le || le.type!==EV.PASS || le.toPlayerId!==carrier.id || le.matchSecond!==lastArrival) return dur; }   // only a ball he has just been passed, and nothing since
@@ -692,8 +753,9 @@
       const passTo = (target, s, dur, extra) => passFrom(team, dir, target, s, dur, extra);
       const receiver = (wantAx, wantY, mustBe) => receiverFor(team, wantAx, wantY, mustBe);
       // a cross from the flank into the box, met by an attacker, cleared by a defender or claimed by the keeper
-      const deliverCross = (s, fromCorner) => {
+      const deliverCross = (s, fromCorner, thrown) => {
         const dur = fromCorner? 1.9 : r(1.5, 2.0);
+        const tx = thrown? { technique: 'throw', from: toAbs(dir, bAx, bY, 2.1/3) } : {};   // stage C2b: thrown in from the touchline, from above the head
         const over = shotsSoFar >= shotsTarget;                       // the match has had its share of shots: the defence wins more of these
         const hard = shotsSoFar >= shotsTarget + 1;                   // and past it every cross is cleared or claimed (a hard cap, not luck)
         const roll = rnd()*(hard? 0.4 : over? 0.6 : 1);
@@ -702,8 +764,10 @@
           // a defender rises first and heads it clear
           const def = defenderNear(other(team), tAx, tY, gk);
           const hz = headZ();
-          const arr = crossTo(team, dir, { pl: def, ax: tAx, y: tY }, s, dur, hz, { toTeamId: other(team), text: (carrier? carrier.name : teamName(p, team))+' crosses...' });
-          const away = { ax: clampAx(tAx - r(0.2, 0.35)), y: clampY(tY + r(-0.3, 0.3)) };
+          const arr = crossTo(team, dir, { pl: def, ax: tAx, y: tY }, s, dur, hz, { ...tx, toTeamId: other(team), text: (carrier? carrier.name : teamName(p, team))+' crosses...' });
+          // (stage C2b: a header carries some 16 to 25 m and a little to one side, not up to 40 m in 1.2 s; it lands where a man
+          // out of the crowded box can get to it. With stage C2 off the old reach stands, so that build is unchanged)
+          const away = C2ON? { ax: clampAx(tAx - r(0.15, 0.24)), y: clampY(tY + r(-0.18, 0.18)) } : { ax: clampAx(tAx - r(0.2, 0.35)), y: clampY(tY + r(-0.3, 0.3)) };
           if (arr + 1.3 > until){ turnoverTo(tAx, tY, def); return arr; }
           if (rnd() < 0.25 && arr + 8 <= until && cornerCanBeTaken(Math.ceil(arr + 5.5) + 1)){
             // headed behind for a corner
@@ -719,7 +783,7 @@
         }
         if (roll < 0.4){
           // the keeper comes and claims it
-          const arr = crossTo(team, dir, { pl: gk, ax: Math.max(tAx, 0.94), y: clampY(0.5 + r(-0.08, 0.08)) }, s, dur, HEAD_Z, { toTeamId: other(team), catch: true, text: (carrier? carrier.name : teamName(p, team))+' crosses... claimed by '+gk.name+'.' });
+          const arr = crossTo(team, dir, { pl: gk, ax: Math.max(tAx, 0.94), y: clampY(0.5 + r(-0.08, 0.08)) }, s, dur, HEAD_Z, { ...tx, toTeamId: other(team), catch: true, text: (carrier? carrier.name : teamName(p, team))+' crosses... claimed by '+gk.name+'.' });
           poss = other(team); bAx = 1-bAx; carrier = gk;
           // and rolls it out
           if (arr + 8 <= until){ const d2 = attackDir(p, poss, arr); const tgt = receiverFor(poss, 0.14, clampY(0.5 + r(-0.3, 0.3)), null); bAx = 0.03; bY = 0.5 + r(-0.05,0.05); passFrom(poss, d2, tgt, arr + 2.5, 1.6); return lastArrival + CONTROL_BEAT; }
@@ -735,7 +799,7 @@
         let cAx = tAx, cY = tY, att = att0;
         if (alt!==att0){ const st = standing(alt, tAx, tY), ax = clampAx(Math.min(0.94, Math.max(0.84, st.x))), y = clampY(0.5 + Math.max(-0.17, Math.min(0.17, st.y - 0.5)));
           if (Math.hypot((st.x - ax)*PX, (st.y - y)*PY) <= 14 && reach(alt, ax, y)){ att = alt; cAx = ax; cY = y; } }
-        const arr = crossTo(team, dir, { pl: att, ax: cAx, y: cY }, s, dur, z, { text: (carrier? carrier.name : teamName(p, team))+' crosses...' });
+        const arr = crossTo(team, dir, { pl: att, ax: cAx, y: cY }, s, dur, z, { ...tx, text: (carrier? carrier.name : teamName(p, team))+' crosses...' });
         carrier = att;
         return shoot(team, dir, arr + 0.15, technique, z, pickWeighted(rnd, outcomeTable(technique)), until, { close: true });
       };
@@ -749,6 +813,15 @@
           const wideY = bY < 0.5? r(0.08, 0.2) : r(0.8, 0.92);
           if (Math.abs(bY - 0.5) < 0.28){ passTo(receiver(r(0.82, 0.9), wideY), second, r(1.2, 1.8)); second = lastArrival + CONTROL_BEAT; }
           else second = carryTo(clampAx(Math.max(bAx, r(0.84, 0.9))), clampY(bY + (bY<0.5? -0.03 : 0.03)), second, until - 4.5);
+          // stage C2b: sometimes the full-back blocks the cross out for a throw, and the ball goes into the box from a long throw instead
+          if (C2ON && second + 25 <= until){ const rc = c2rng('x', second);
+            if (rc() < STYLE.THROW_CROSS){ const def = defenderNear(other(team), bAx, bY, gk), side = bY < 0.5? -1 : 1;
+              const o = goOut(other(team), attackDir(p, other(team), second), EV.CLEARANCE, def, 1 - bAx, bY, 1 - clampAx(bAx - 0.02), side, second + 0.4, 0.6);
+              const th = takeThrow(team, o.outAt, o.outT, true, rc); const out = deliverCross(th.release, false, true);
+              { const cx = events.find(e => e.type===EV.CROSS && e.technique==='throw' && e.matchSecond > th.release); if (cx) th.ev.release = Math.round((cx.matchSecond - cx.duration)*1000)/1000; }   // (the cross's own timing: it leaves on the second)
+              const nx = events.filter(e => e.matchSecond > th.release && e.matchSecond <= th.release + 4);
+              th.ev.outcome = nx.some(e => /^SHOT_|^GOAL$/.test(e.type))? 'chance' : nx.some(e => e.type===EV.CROSS && e.catch)? 'claimed' : 'headed';
+              return out; } }
           return deliverCross(second);
         }
         case 'cutback': {
@@ -992,6 +1065,10 @@
         const tgt = receiver(clampAx(bAx + r(0.06, 0.16)), clampY(bY + r(-0.25, 0.25)));
         const def = defenderNear(other(team), tgt.ax, tgt.y, null);
         const dur = r(1.0, 1.5);
+        // stage C2b: a pass on the flank that is cut out may go out of play instead, for the other side's throw (taken short)
+        if (C2ON && Math.abs(tgt.y - 0.5) > 0.3 && second + dur + 16 <= until){ const rc = c2rng('i', second);
+          if (rc() < STYLE.OUT_INT){ const o = goOut(team, dir, EV.PASS, carrier, bAx, bY, clampAx(tgt.ax + 0.02), tgt.y < 0.5? -1 : 1, Math.ceil(second), dur);
+            const th = takeThrow(other(team), o.outAt, o.outT, false, rc); const arr = throwShort(other(team), th.dir, th.release, rc); th.ev.outcome = 'short'; return arr + CONTROL_BEAT; } }
         illus(EV.INTERCEPTION, Math.ceil(second + dur), { teamId: team, playerId: carrier? carrier.id : null, toPlayerId: def? def.id : null, from: at, to: toAbs(dir, tgt.ax - 0.02, tgt.y), duration: dur, text: rnd() < 0.5 && def? def.name+' cuts it out.' : null });
         turnoverTo(tgt.ax - 0.02, tgt.y, def); return Math.ceil(second + dur) + CONTROL_BEAT;
       }
@@ -1011,6 +1088,16 @@
       }
       const opp = defenderNearAt(other(team), bAx, bY, at, Math.round(second) + 1 - 1.2);
       const away = { ax: clampAx(bAx - r(0.15, 0.3)), y: clampY(bY + r(-0.3, 0.3)) };
+      // stage C2b: a clearance towards the flank may go out of play instead, for a throw to the side that had the ball: short, or in
+      // the last third often long into the box, where the defence heads it clear
+      if (C2ON && Math.abs(away.y - 0.5) > 0.2 && Math.round(second) + 1 + 21 <= until){ const rc = c2rng('c', second);
+        if (rc() < STYLE.OUT_CLR){ const side = away.y < 0.5? -1 : 1, lineAx = clampAx(bAx - 0.04 - 0.06*rc());
+          const o = goOut(other(team), attackDir(p, other(team), second), EV.CLEARANCE, opp, 1 - bAx, bY, 1 - lineAx, side, Math.round(second), 1.0);
+          const long = lineAx >= 0.66 && rc() < STYLE.LONG_THROW;
+          if (long) beginChance();   // (a long throw into the box is an attacking moment the programme may show, from the ball going out; it has no shot)
+          const th = takeThrow(team, o.outAt, o.outT, long, rc);
+          if (long){ const lt = throwLongCleared(team, th.dir, th.release, until, rc); th.ev.outcome = lt.outcome; endChance(); return lt.t; }
+          const arr = throwShort(team, th.dir, th.release, rc); th.ev.outcome = 'short'; return arr + CONTROL_BEAT; } }
       const col = collectorFor(team, away, opp);
       illus(EV.CLEARANCE, Math.round(second) + 1, { teamId: other(team), playerId: opp? opp.id : null, toPlayerId: col? col.id : null, from: at, to: toAbs(dir, away.ax, away.y), duration: 1.2, technique: 'kick', text: null });
       turnoverTo(away.ax, away.y, col); return Math.round(second) + 1 + CONTROL_BEAT;

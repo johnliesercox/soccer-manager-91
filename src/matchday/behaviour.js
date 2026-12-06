@@ -153,7 +153,7 @@
         } else if (pl.teamId===D){
           const rD = D===H? rH : rA;
           if (i===press && possAge > 0.4 && rD < 0 && ((D===H? dirH : dirA)===1? ball.x : 1-ball.x) > ST.STAND_OFF){ shapeFor(i); tx = sx; ty = sy; band = BAND.JOG; role = pl.role==='DEF'? 'line' : 'zone'; }   // a Low press stands off: the ball is far up the pitch, and he keeps his place
-          else if (i===press && possAge > 0.4){ const d = distBall(i); const u = d>1e-6? 2.1/d : 0;   /* outside the separation radius, so he is never nudged off the carrier */ tx = ball.x + (pos[i].x-ball.x)*u; ty = ball.y + (pos[i].y-ball.y)*u; band = d > (rD > 0? ST.CLOSE_HI : 14)? BAND.RUN : BAND.JOG; role = 'press'; }
+          else if (i===press && possAge > 0.4){ const d = distBall(i), thr = ctx.throwAt && ctx.throwAt(t); const u = d>1e-6? (thr? 3.2 : 2.1)/d : 0;   /* (stage C2b: at a throw-in he stands off the thrower, the two metres the law asks and a little more) */   /* outside the separation radius, so he is never nudged off the carrier */ tx = ball.x + (pos[i].x-ball.x)*u; ty = ball.y + (pos[i].y-ball.y)*u; band = d > (rD > 0? ST.CLOSE_HI : 14)? BAND.RUN : BAND.JOG; if (thr){ ty = clamp(ty, 0.05, 0.95); if (d < 6) band = BAND.WALK; } role = 'press'; }
           else if (i===cover && possAge > 0.4){ const gx = ownGoalX(i); const d = dm(ball.x, ball.y, gx, 0.5); const u = d>1e-6? Math.min(1, 8/d) : 0; tx = ball.x + (gx-ball.x)*u; ty = ball.y + (0.5-ball.y)*u; if (C1) tx = clamp(tx, 0.02, 0.98); band = BAND.JOG; role = 'cover'; }   /* stage C1: short of his own goal line, so that he slows to it rather than stopping at the edge of the pitch */
           else { shapeFor(i); tx = sx; ty = sy; band = BAND.JOG; role = pl.role==='DEF'? 'line' : 'zone'; }
         } else {

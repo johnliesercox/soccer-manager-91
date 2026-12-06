@@ -1,36 +1,36 @@
 {
 "what": "The Blender player library, audit baseline (tools/blender-library/audit.py). Separate from the painted library's audits.",
-"pictures": 19728,
+"pictures": 21024,
 "counts": {
 "patterns": 9,
-"whole": 402,
+"whole": 406,
 "kit": 273,
-"face": 45,
-"head": 3
+"face": 81,
+"head": 170
 },
 "measures": {
 "24": {
 "headAreaAgainstStanding": [
-0.795,
-1.231
+0.769,
+1.409
 ],
-"pictures": 6576
+"pictures": 7008
 },
 "16": {
 "headAreaAgainstStanding": [
-0.766,
-1.308
+0.614,
+1.462
 ],
-"pictures": 6576
+"pictures": 7008
 },
 "12": {
 "headAreaAgainstStanding": [
-0.763,
-1.28
+0.684,
+1.6
 ],
-"pictures": 6576
+"pictures": 7008
 },
-"rendersChecked": 6576
+"rendersChecked": 7008
 },
 "findings": [
 {
@@ -1012,6 +1012,447 @@
 "picture": "gk|place|0|2",
 "heading": "SW",
 "said": "57 shirt pixels against 190 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throw|0|0",
+"heading": "S",
+"said": "head of 162 pixels against 121 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "throw|1|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "throw|1|0",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throw|1|0",
+"heading": "N",
+"said": "head of 173 pixels against 128 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throw|0|1",
+"heading": "SE",
+"said": "head of 151 pixels against 112 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throw|0|1",
+"heading": "S",
+"said": "head of 155 pixels against 113 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throw|0|1",
+"heading": "SW",
+"said": "head of 153 pixels against 112 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "throw|1|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "throw|1|1",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throw|1|1",
+"heading": "N",
+"said": "head of 150 pixels against 109 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "throw|1|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "throw|1|2",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throw|1|2",
+"heading": "N",
+"said": "head of 186 pixels against 132 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throw|1|2",
+"heading": "NE",
+"said": "head of 176 pixels against 133 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|throw|1|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|throw|1|0",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "gk|throw|1|0",
+"heading": "N",
+"said": "head of 167 pixels against 128 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|throw|1|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|throw|1|1",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "gk|throw|1|1",
+"heading": "N",
+"said": "head of 144 pixels against 109 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|throw|1|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|throw|1|2",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "gk|throw|1|2",
+"heading": "N",
+"said": "head of 177 pixels against 132 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|0|0",
+"heading": "S",
+"said": "head of 170 pixels against 121 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|0|0",
+"heading": "N",
+"said": "head of 168 pixels against 128 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|1|0",
+"heading": "S",
+"said": "head of 166 pixels against 121 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|2|0",
+"heading": "S",
+"said": "head of 166 pixels against 121 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|3|0",
+"heading": "S",
+"said": "head of 170 pixels against 121 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|3|0",
+"heading": "N",
+"said": "head of 168 pixels against 128 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|4|0",
+"heading": "S",
+"said": "head of 170 pixels against 121 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|4|0",
+"heading": "N",
+"said": "head of 167 pixels against 128 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|5|0",
+"heading": "S",
+"said": "head of 170 pixels against 121 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|5|0",
+"heading": "N",
+"said": "head of 167 pixels against 128 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|0|1",
+"heading": "SE",
+"said": "head of 147 pixels against 112 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|0|1",
+"heading": "S",
+"said": "head of 152 pixels against 113 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|0|1",
+"heading": "SW",
+"said": "head of 148 pixels against 112 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|0|1",
+"heading": "N",
+"said": "head of 153 pixels against 109 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|1|1",
+"heading": "SE",
+"said": "head of 152 pixels against 112 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|1|1",
+"heading": "S",
+"said": "head of 153 pixels against 113 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|1|1",
+"heading": "N",
+"said": "head of 152 pixels against 109 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|2|1",
+"heading": "SE",
+"said": "head of 152 pixels against 112 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|2|1",
+"heading": "S",
+"said": "head of 153 pixels against 113 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|2|1",
+"heading": "N",
+"said": "head of 152 pixels against 109 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|3|1",
+"heading": "SE",
+"said": "head of 147 pixels against 112 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|3|1",
+"heading": "S",
+"said": "head of 152 pixels against 113 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|3|1",
+"heading": "SW",
+"said": "head of 148 pixels against 112 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|3|1",
+"heading": "N",
+"said": "head of 153 pixels against 109 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|4|1",
+"heading": "SE",
+"said": "head of 149 pixels against 112 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|4|1",
+"heading": "S",
+"said": "head of 152 pixels against 113 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|4|1",
+"heading": "SW",
+"said": "head of 148 pixels against 112 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|4|1",
+"heading": "N",
+"said": "head of 152 pixels against 109 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|5|1",
+"heading": "SE",
+"said": "head of 149 pixels against 112 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|5|1",
+"heading": "S",
+"said": "head of 152 pixels against 113 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|5|1",
+"heading": "SW",
+"said": "head of 148 pixels against 112 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|5|1",
+"heading": "N",
+"said": "head of 152 pixels against 109 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|0|2",
+"heading": "S",
+"said": "head of 172 pixels against 132 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|0|2",
+"heading": "N",
+"said": "head of 178 pixels against 132 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|1|2",
+"heading": "N",
+"said": "head of 174 pixels against 132 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|2|2",
+"heading": "N",
+"said": "head of 174 pixels against 132 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|3|2",
+"heading": "S",
+"said": "head of 172 pixels against 132 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|3|2",
+"heading": "N",
+"said": "head of 178 pixels against 132 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|4|2",
+"heading": "N",
+"said": "head of 176 pixels against 132 standing"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "throwrun|5|2",
+"heading": "N",
+"said": "head of 176 pixels against 132 standing"
 },
 {
 "check": "whole",
@@ -2349,6 +2790,482 @@
 "picture": "gk|sprint|7|2",
 "heading": "SW",
 "said": "18 shorts pixels against 48 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "throw|1|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "throw|1|0",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throw|1|0",
+"heading": "N",
+"said": "head of 70 pixels against 50 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throw|0|1",
+"heading": "SE",
+"said": "head of 58 pixels against 43 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throw|0|1",
+"heading": "S",
+"said": "head of 60 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throw|0|1",
+"heading": "SW",
+"said": "head of 58 pixels against 43 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throw|0|1",
+"heading": "NW",
+"said": "head of 54 pixels against 39 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throw|0|1",
+"heading": "NE",
+"said": "head of 54 pixels against 39 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "throw|1|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "throw|1|1",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throw|1|1",
+"heading": "NW",
+"said": "head of 56 pixels against 39 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throw|1|1",
+"heading": "N",
+"said": "head of 58 pixels against 42 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throw|1|1",
+"heading": "NE",
+"said": "head of 57 pixels against 39 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "throw|1|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "throw|1|2",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throw|0|0",
+"heading": "E",
+"said": "head of 35 pixels against 49 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throw|0|0",
+"heading": "W",
+"said": "head of 35 pixels against 49 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|throw|1|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|throw|1|0",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throw|1|0",
+"heading": "N",
+"said": "head of 66 pixels against 50 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|throw|1|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throw|1|1",
+"heading": "S",
+"said": "head of 33 pixels against 46 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|throw|1|1",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throw|1|1",
+"heading": "NW",
+"said": "head of 54 pixels against 39 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throw|1|1",
+"heading": "NE",
+"said": "head of 55 pixels against 39 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throw|0|2",
+"heading": "N",
+"said": "head of 35 pixels against 57 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|throw|1|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throw|1|2",
+"heading": "S",
+"said": "head of 40 pixels against 57 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|throw|1|2",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|throw|2|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|0|0",
+"heading": "NW",
+"said": "head of 61 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|0|0",
+"heading": "N",
+"said": "head of 68 pixels against 50 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|0|0",
+"heading": "NE",
+"said": "head of 61 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|1|0",
+"heading": "NW",
+"said": "head of 63 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|1|0",
+"heading": "N",
+"said": "head of 68 pixels against 50 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|1|0",
+"heading": "NE",
+"said": "head of 62 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|2|0",
+"heading": "NW",
+"said": "head of 63 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|2|0",
+"heading": "N",
+"said": "head of 68 pixels against 50 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|2|0",
+"heading": "NE",
+"said": "head of 62 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|3|0",
+"heading": "NW",
+"said": "head of 61 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|3|0",
+"heading": "N",
+"said": "head of 68 pixels against 50 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|3|0",
+"heading": "NE",
+"said": "head of 61 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|4|0",
+"heading": "NW",
+"said": "head of 63 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|4|0",
+"heading": "N",
+"said": "head of 68 pixels against 50 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|4|0",
+"heading": "NE",
+"said": "head of 62 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|5|0",
+"heading": "NW",
+"said": "head of 63 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|5|0",
+"heading": "N",
+"said": "head of 68 pixels against 50 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|5|0",
+"heading": "NE",
+"said": "head of 62 pixels against 46 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|0|1",
+"heading": "SE",
+"said": "head of 59 pixels against 43 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|0|1",
+"heading": "SW",
+"said": "head of 59 pixels against 43 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|0|1",
+"heading": "N",
+"said": "head of 58 pixels against 42 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|1|1",
+"heading": "NW",
+"said": "head of 51 pixels against 39 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|1|1",
+"heading": "N",
+"said": "head of 58 pixels against 42 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|1|1",
+"heading": "NE",
+"said": "head of 51 pixels against 39 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|2|1",
+"heading": "NW",
+"said": "head of 51 pixels against 39 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|2|1",
+"heading": "N",
+"said": "head of 58 pixels against 42 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|2|1",
+"heading": "NE",
+"said": "head of 51 pixels against 39 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|3|1",
+"heading": "SE",
+"said": "head of 59 pixels against 43 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|3|1",
+"heading": "SW",
+"said": "head of 59 pixels against 43 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|3|1",
+"heading": "N",
+"said": "head of 58 pixels against 42 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|4|1",
+"heading": "SW",
+"said": "head of 59 pixels against 43 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|4|1",
+"heading": "N",
+"said": "head of 58 pixels against 42 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|5|1",
+"heading": "SW",
+"said": "head of 59 pixels against 43 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "throwrun|5|1",
+"heading": "N",
+"said": "head of 58 pixels against 42 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throwrun|0|1",
+"heading": "E",
+"said": "head of 35 pixels against 47 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throwrun|0|1",
+"heading": "W",
+"said": "head of 35 pixels against 47 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throwrun|3|1",
+"heading": "E",
+"said": "head of 35 pixels against 47 standing"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|throwrun|3|1",
+"heading": "W",
+"said": "head of 35 pixels against 47 standing"
 },
 {
 "check": "whole",
@@ -4925,6 +5842,538 @@
 "picture": "gk|thigh|0|2",
 "heading": "N",
 "said": "no boots"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|0|0",
+"heading": "SE",
+"said": "head of 41 pixels against 29 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|0|0",
+"heading": "SW",
+"said": "head of 41 pixels against 29 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "throw|1|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "throw|1|0",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|1|0",
+"heading": "N",
+"said": "head of 44 pixels against 31 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|0|1",
+"heading": "SE",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|0|1",
+"heading": "S",
+"said": "head of 40 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|0|1",
+"heading": "SW",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "throw|1|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|1|1",
+"heading": "SE",
+"said": "head of 33 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|1|1",
+"heading": "S",
+"said": "head of 34 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|1|1",
+"heading": "SW",
+"said": "head of 33 pixels against 25 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "throw|1|1",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|1|1",
+"heading": "NW",
+"said": "head of 38 pixels against 27 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|1|1",
+"heading": "N",
+"said": "head of 40 pixels against 30 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throw|1|1",
+"heading": "NE",
+"said": "head of 38 pixels against 27 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "throw|1|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "throw|1|2",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|throw|1|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|throw|1|0",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throw|1|0",
+"heading": "N",
+"said": "head of 41 pixels against 31 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|throw|2|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throw|0|1",
+"heading": "E",
+"said": "head of 21 pixels against 29 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throw|0|1",
+"heading": "SE",
+"said": "head of 34 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throw|0|1",
+"heading": "S",
+"said": "head of 36 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throw|0|1",
+"heading": "SW",
+"said": "head of 34 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throw|0|1",
+"heading": "W",
+"said": "head of 21 pixels against 29 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|throw|1|1",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|throw|1|1",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throw|1|1",
+"heading": "NW",
+"said": "head of 37 pixels against 27 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throw|1|1",
+"heading": "N",
+"said": "head of 40 pixels against 30 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throw|1|1",
+"heading": "NE",
+"said": "head of 37 pixels against 27 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|throw|2|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throw|0|2",
+"heading": "NW",
+"said": "head of 28 pixels against 38 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|throw|1|2",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throw|1|2",
+"heading": "S",
+"said": "head of 26 pixels against 38 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|throw|1|2",
+"heading": "W",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|throw|2|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|0|0",
+"heading": "N",
+"said": "head of 46 pixels against 31 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|3|0",
+"heading": "N",
+"said": "head of 46 pixels against 31 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|0|1",
+"heading": "SE",
+"said": "head of 35 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|0|1",
+"heading": "S",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|0|1",
+"heading": "SW",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|0|1",
+"heading": "NW",
+"said": "head of 38 pixels against 27 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|0|1",
+"heading": "NE",
+"said": "head of 38 pixels against 27 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|1|1",
+"heading": "S",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|1|1",
+"heading": "SW",
+"said": "head of 35 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|1|1",
+"heading": "NE",
+"said": "head of 36 pixels against 27 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|2|1",
+"heading": "S",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|2|1",
+"heading": "SW",
+"said": "head of 35 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|2|1",
+"heading": "NE",
+"said": "head of 36 pixels against 27 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|3|1",
+"heading": "SE",
+"said": "head of 35 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|3|1",
+"heading": "S",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|3|1",
+"heading": "SW",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|3|1",
+"heading": "NW",
+"said": "head of 38 pixels against 27 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|3|1",
+"heading": "NE",
+"said": "head of 38 pixels against 27 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|4|1",
+"heading": "SE",
+"said": "head of 33 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|4|1",
+"heading": "S",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|4|1",
+"heading": "SW",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|5|1",
+"heading": "SE",
+"said": "head of 33 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|5|1",
+"heading": "S",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "throwrun|5|1",
+"heading": "SW",
+"said": "head of 38 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|1|0",
+"heading": "E",
+"said": "head of 23 pixels against 32 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|1|0",
+"heading": "W",
+"said": "head of 23 pixels against 33 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|2|0",
+"heading": "E",
+"said": "head of 23 pixels against 32 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|2|0",
+"heading": "W",
+"said": "head of 23 pixels against 33 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|0|1",
+"heading": "S",
+"said": "head of 34 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|0|1",
+"heading": "SW",
+"said": "head of 34 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|1|1",
+"heading": "S",
+"said": "head of 34 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|2|1",
+"heading": "S",
+"said": "head of 34 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|3|1",
+"heading": "S",
+"said": "head of 34 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|3|1",
+"heading": "SW",
+"said": "head of 34 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|4|1",
+"heading": "S",
+"said": "head of 34 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|4|1",
+"heading": "SW",
+"said": "head of 35 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|5|1",
+"heading": "S",
+"said": "head of 34 pixels against 25 standing"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|throwrun|5|1",
+"heading": "SW",
+"said": "head of 35 pixels against 25 standing"
 },
 {
 "check": "whole",

@@ -87,9 +87,10 @@ for (const p of matches(2, 1991)){
       ok(b.state==='dead' && !b.carrierId, `scene ${p.teams.home.name} v ${p.teams.away.name} ${t.toFixed(1)}s: ball out at (${b.x.toFixed(3)}, ${b.y.toFixed(3)}) but ${b.state}${b.carrierId? ' carried' : ''}`) || S.carriedOut++;
       const over = Math.max(b.x > 1? (b.x - 1)*105 : b.x < 0? -b.x*105 : 0, b.y > 1? (b.y - 1)*68 : b.y < 0? -b.y*68 : 0); if (over > S.maxOutMetres) S.maxOutMetres = over;
       ok(over <= 6, `scene ${p.teams.home.name} v ${p.teams.away.name} ${t.toFixed(1)}s: ball ${over.toFixed(1)} m beyond the line`);
+    } else if (wasOut && b.state==='dead' && b.carried){ continue;   // (stage C2b: in the thrower's hands, still out of play, as he walks to his place; play resumes when he throws it)
     } else if (wasOut){
       // back inside only on a restart: the ball sits on a restart spot (goal area, corner arc, centre spot), placed
-      const e = b.actionId? byId[b.actionId] : null; const restartNow = !!(e && RESTART.has(e.type) && t - e.matchSecond <= 0.2);
+      const e = b.actionId? byId[b.actionId] : null; const restartNow = !!(e && ((RESTART.has(e.type) && t - e.matchSecond <= 0.2) || (e.technique==='throw' && t - (e.matchSecond - (e.duration||0)) <= 0.2)));   // (stage C2b: or thrown in from over the touchline)
       if (!restartNow){ S.backInPlay++; ok(false, `scene ${p.teams.home.name} v ${p.teams.away.name} ${t.toFixed(1)}s: ball came back into play at (${b.x.toFixed(3)}, ${b.y.toFixed(3)}) ${b.state} without a restart, ${(t - outSince).toFixed(1)}s after going out`); }
     }
     wasOut = out;

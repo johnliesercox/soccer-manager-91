@@ -28,6 +28,9 @@ const pres = [0, 3, 7].map(i => MD.withTimeline(MD.capture(st, res[i], st.lastWe
   for (const [i, sc] of scenes.entries()){ const p = pres[i]; const goals = p.events.filter(e => e.type===EV.GOAL); const end = p.events[p.events.length - 1].matchSecond;
     for (let t = 1; t < end; t += 0.5){ const s = sc.getSceneAt(t); n++; const g = goals.filter(g => g.matchSecond <= t).pop(); const inGoal = g && g.playerId && t - g.matchSecond < 5;
       if (inGoal){ scorer++; if (!s.named || s.named.kind!=='scorer' || s.named.id!==g.playerId) scorerWrong++; continue; }
+      const th = p.events.find(e => e.type===EV.THROW_IN && t >= e.collect - 0.3 && t <= e.release + 0.1);   // (stage C2b: the thrower, ball in hands, is named)
+      if (th && t < th.collect) continue;   /* (as he bends for it: either) */
+      if (th && s.ball.carried){ carrier++; if (!s.named || s.named.id!==th.playerId) wrong++; continue; }
       if (s.ball.state==='controlled' && s.ball.carrierId && !s.ball.inFlight){ carrier++; if (!s.named || s.named.id!==s.ball.carrierId || s.named.kind!=='carrier') wrong++; }
       else { flight++; if (s.named) wrong++; } } }
   ok(carrier > 1000 && flight > 300, '1 enough moments sampled ('+carrier+' with a man on the ball, '+flight+' with the ball in flight, loose or dead)');
@@ -62,8 +65,8 @@ const windows = []; for (const [i, sc] of scenes.entries()) for (const a of [120
         if (!run || run.id!==f.name.id){ if (run) runs.push(run); if (!run && lastShownId===f.name.id && f.ms - lastHideMs < 400) blinks++; run = { id: f.name.id, from: f.ms, to: f.ms }; changes++; } else run.to = f.ms;
         lastShownId = f.name.id; }
       else if (run){ runs.push(run); lastHideMs = f.ms; run = null; } }
-    if (run) runs.push(run); }
-  for (const r of runs.slice(0, -1)) shortest = Math.min(shortest, r.to - r.from);
+    if (run) runs.push(Object.assign(run, { cut: true })); }   // (a name still showing as the sample ends is cut short by the sample, not the game)
+  for (const r of runs.slice(0, -1)) if (!r.cut) shortest = Math.min(shortest, r.to - r.from);
   console.log(`names: ${frames} pictures, a name on ${shown} (${(100*shown/frames).toFixed(0)}%), on the man the scene names in ${(100*onTarget/Math.max(1, shown)).toFixed(0)}% of them; ${changes} names shown for ${possChanges} changes of the man on the ball; shortest showing ${shortest.toFixed(0)} ms; off the picture ${off}, over the ball ${overBall}, blinked ${blinks}`);
   ok(frames > 8000, '2 enough pictures drawn ('+frames+')');
   ok(shown/frames > 0.35, '2 a name is on the picture for a good part of ordinary play ('+(100*shown/frames).toFixed(0)+'%)');

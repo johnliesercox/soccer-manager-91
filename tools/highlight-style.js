@@ -43,7 +43,7 @@ function measure(p){
     else if (e.type === EV.PASS || e.type === EV.CROSS || e.type === EV.TACKLE || e.type === EV.CLEARANCE || e.type === EV.GOAL_KICK || e.type === EV.THROW_IN || e.type === EV.CORNER || e.type === EV.FREE_KICK){ if (t && has !== t) give(t, e.matchSecond); }
     else if (e.type === EV.INTERCEPTION){ give(t === H? A : H, e.matchSecond); }
     if (!S[t]) continue;
-    if (e.type === EV.PASS || e.type === EV.CROSS){ if (!e.from || !e.to) continue; const s = S[t], dir = dirOf(t, e.matchSecond); const len = Math.hypot((e.to.x - e.from.x)*PX, (e.to.y - e.from.y)*PY);
+    if (e.type === EV.PASS || e.type === EV.CROSS){ if (!e.from || !e.to || (e.technique === 'throw' && !process.env.STYLE_WITH_THROWS)) continue;   /* (stage C2b: a throw-in is not a pass: the passing style is how a side plays it with its feet) */ const s = S[t], dir = dirOf(t, e.matchSecond); const len = Math.hypot((e.to.x - e.from.x)*PX, (e.to.y - e.from.y)*PY);
       if (holder !== t){ endRun(); holder = t; } run++; s.passes++; s.passLen += len; if (len >= 30) s.long++; if ((e.to.x - e.from.x)*dir*PX >= 10) s.forward++; if (e.type === EV.CROSS) s.crosses++; }
     else if (e.type === EV.TACKLE && e.at){ const s = S[t], dir = dirOf(t, e.matchSecond); const d = (dir === 1? e.at.x : 1 - e.at.x)*PX; s.won++; s.wonDist += d; if (d > PX/2) s.wonHigh++; endRun(); holder = t; }
     else if (e.type === EV.INTERCEPTION && e.to && !e.handball){   /* (a handball that gives a free kick is not the ball won: stage B2) */ const w = t === H? A : H, s = S[w], dir = dirOf(w, e.matchSecond); const d = (dir === 1? e.to.x : 1 - e.to.x)*PX; s.won++; s.wonDist += d; if (d > PX/2) s.wonHigh++; endRun(); holder = w; }

@@ -1,0 +1,49 @@
+diff --git a/src/matchday/renderers/iso-camera.js b/src/matchday/renderers/iso-camera.js
+index 3dd7ed6..921dd54 100644
+--- a/src/matchday/renderers/iso-camera.js
++++ b/src/matchday/renderers/iso-camera.js
+@@ -120,6 +120,19 @@
+     return times;
+   }
+   const rememberable = (scene, segment) => !!(segment || scene.celebration);   // with neither, the answer depends on the instant asked
++  // Option for John (C2b checkpoint, not applied): can the ball be kept in a w x h view at scale P at an instant, where the
++  // painted ground lets the view go? At the wider scale on a large screen the view cannot go far enough into the near corner
++  // behind the right-hand goal line to hold a ball there; the closer scale can. Then the highlight keeps the closer scale.
++  // Only with stage C2 on, so that the camera with C2 off is exactly C1's.
++  const c2Cam = () => !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false || MD.STYLE.c2===false));
++  function ballKept(scene, t, w, h, P){
++    const f = scene.frameAt? scene.frameAt(t) : []; if (f.some(q => q.what==='scorer')) return true;   // (through a celebration the scorer is what is framed)
++    const b = f.find(q => q.what==='ball'); if (!b) return true;
++    const s = screenOf(b, P); let c = { cx: s.sx, cy: s.sy };
++    for (let k = 0; k < 4; k++){ c = clampToGround(c.cx, c.cy, w, h, P); if (Math.abs(s.sx - c.cx) <= w/2 && Math.abs(s.sy - c.cy) <= h/2) return true; c = keepIn(c.cx, c.cy, s, w, h, 1, 1); }
++    return false;
++  }
++  const wideLosesBall = (scene, times, w, h, closeP, wideP) => times.some(t => !ballKept(scene, t, w, h, wideP) && ballKept(scene, t, w, h, closeP));
+   function chooseP(state, scene, segment, w, h, closeP, wideP, snap){
+     const key = planKey(scene, segment, w, h, closeP);
+     if (!snap && state.pKey===key && state.P) return state.P;
+@@ -127,7 +140,7 @@
+     const memo = rememberable(scene, segment)? planOf(scene) : null; let P = memo? memo.get(key+':'+wideP) : undefined;
+     if (P===undefined){
+       P = closeP;
+-      if (closeP !== wideP && scene.frameAt && !fits(scene, planTimes(scene, segment), w, h, closeP)) P = wideP;
++      if (closeP !== wideP && scene.frameAt){ const times = planTimes(scene, segment); if (!fits(scene, times, w, h, closeP)) P = (c2Cam() && wideLosesBall(scene, times, w, h, closeP, wideP))? closeP : wideP; }
+       if (memo) memo.set(key+':'+wideP, P);
+     }
+     state.P = P; state.pKey = key; return P;
+@@ -136,11 +149,13 @@
+   function planJob(scene, segment, w, h, closeP, wideP){
+     const memo = rememberable(scene, segment)? planOf(scene) : null; const key = planKey(scene, segment, w, h, closeP)+':'+wideP;
+     if (!memo || memo.has(key) || closeP===wideP || !scene.frameAt) return { step: () => true, done: true };
+-    const times = planTimes(scene, segment); let i = 0; const clock = () => (root.performance && root.performance.now)? root.performance.now() : Date.now();
++    const times = planTimes(scene, segment); let i = 0, j = 0; const clock = () => (root.performance && root.performance.now)? root.performance.now() : Date.now();
+     const job = { done: false, step(ms){
+       if (job.done) return true; if (memo.has(key)){ job.done = true; return true; }
+       const until = clock() + (ms||3);
+-      do { if (i >= times.length){ memo.set(key, closeP); job.done = true; return true; } if (!fits(scene, [times[i++]], w, h, closeP)){ memo.set(key, wideP); job.done = true; return true; } } while (clock() < until);
++      do {
++        if (job.wide){ if (j >= times.length){ memo.set(key, wideP); job.done = true; return true; } const t = times[j++]; if (!ballKept(scene, t, w, h, wideP) && ballKept(scene, t, w, h, closeP)){ memo.set(key, closeP); job.done = true; return true; } continue; }
++        if (i >= times.length){ memo.set(key, closeP); job.done = true; return true; } if (!fits(scene, [times[i++]], w, h, closeP)){ if (!c2Cam()){ memo.set(key, wideP); job.done = true; return true; } job.wide = true; } } while (clock() < until);
+       return false; } };
+     return job;
+   }

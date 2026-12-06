@@ -1,5 +1,5 @@
 {
-"what": "The Blender player library (model D2, approved by John on 3 December 2026): every grid to render, by checkpoint. Rendered by tools/blender-library/render.sh, which holds the locked settings; turned into the game's sheets by tools/blender-library/build_sheets.py. Each pose is rendered for the three hairstyles and for a goalkeeper (gloves) in the three hairstyles. Checkpoint 1: standing (idle), walking (walk8, eight frames, in the game as 'walk'), the run (stride, twelve frames) and the sprint start (accel, six). Checkpoint 2: the ball actions, each key picture the game's own (kick, shoot, receive, poke, slide, block, getup, header, volley) and the picture half way between each two (name_b). Checkpoint 3: everything else the game shows a player, a goalkeeper or the referee doing (set, dive, parry, catch, celebrate, runcheer, kneeslide, hug, booked, dismay, kneel, appeal, whistle, card, point), with half-way pictures for the dive, the parry, the catch and the knee slide. A grid marked wide is rendered in a cell twice as wide: the slide and getting up, which lie along the ground, and the four whose striking leg reaches past a normal cell (the poke, the shot's follow-through, the volley's strike); tools/blender-library/audit.py reports any render that touches the edge of its cell. A goalkeeper's sprint start (two grids of three) is wide as well from 4 December 2026: his larger glove reaches the side of a normal cell. Checkpoint 4 is Milestone 4, stage B2 (5 December 2026): the goalkeeper's way down to a low save (lowdive) and his waist-height parry (parrymid), and the free kick's pictures: standing in a wall (wall), the wall jumping (wallup, two frames), placing the ball (place) and waiting to take it (ready). Checkpoint 5 is the close of Milestone 4, stage B3 (John, 5 December 2026, 18:43): the goalkeeper's full-length dive (fulldive, five frames: the take-off, rising, full length in the air, the landing, gathering himself; wide), and carrying the ball in the hands: bending to pick it up (pickup, wide: his hands reach past a normal cell), standing with it (carry) and walking with it (carrywalk, eight frames). Checkpoint 6 is Milestone 4, stage C1 (John, 6 December 2026): a sprint of its own (sprint, ten frames, a longer reach and more lean than the run; wide, as its stride reaches past a normal cell), the dribbling touch (touch), the feint (feint, two frames: the dip and the cut; wide), turning back with the ball (turn; wide), the defender's jockey (jockey, four frames of side-on shuffling; wide) and the beaten lunge (lunge; wide). Checkpoint 7 (stage C2a, 6 December 2026): a dropping ball controlled on the chest (chest, two frames: meeting it leaning back, and the cushion) and on the thigh (thigh, two frames: the thigh raised level, and the leg coming down), rendered wide as they reach out of the standing figure's cell.",
+"what": "The Blender player library (model D2, approved by John on 3 December 2026): every grid to render, by checkpoint. Rendered by tools/blender-library/render.sh, which holds the locked settings; turned into the game's sheets by tools/blender-library/build_sheets.py. Each pose is rendered for the three hairstyles and for a goalkeeper (gloves) in the three hairstyles. Checkpoint 1: standing (idle), walking (walk8, eight frames, in the game as 'walk'), the run (stride, twelve frames) and the sprint start (accel, six). Checkpoint 2: the ball actions, each key picture the game's own (kick, shoot, receive, poke, slide, block, getup, header, volley) and the picture half way between each two (name_b). Checkpoint 3: everything else the game shows a player, a goalkeeper or the referee doing (set, dive, parry, catch, celebrate, runcheer, kneeslide, hug, booked, dismay, kneel, appeal, whistle, card, point), with half-way pictures for the dive, the parry, the catch and the knee slide. A grid marked wide is rendered in a cell twice as wide: the slide and getting up, which lie along the ground, and the four whose striking leg reaches past a normal cell (the poke, the shot's follow-through, the volley's strike); tools/blender-library/audit.py reports any render that touches the edge of its cell. A goalkeeper's sprint start (two grids of three) is wide as well from 4 December 2026: his larger glove reaches the side of a normal cell. Checkpoint 4 is Milestone 4, stage B2 (5 December 2026): the goalkeeper's way down to a low save (lowdive) and his waist-height parry (parrymid), and the free kick's pictures: standing in a wall (wall), the wall jumping (wallup, two frames), placing the ball (place) and waiting to take it (ready). Checkpoint 5 is the close of Milestone 4, stage B3 (John, 5 December 2026, 18:43): the goalkeeper's full-length dive (fulldive, five frames: the take-off, rising, full length in the air, the landing, gathering himself; wide), and carrying the ball in the hands: bending to pick it up (pickup, wide: his hands reach past a normal cell), standing with it (carry) and walking with it (carrywalk, eight frames). Checkpoint 6 is Milestone 4, stage C1 (John, 6 December 2026): a sprint of its own (sprint, ten frames, a longer reach and more lean than the run; wide, as its stride reaches past a normal cell), the dribbling touch (touch), the feint (feint, two frames: the dip and the cut; wide), turning back with the ball (turn; wide), the defender's jockey (jockey, four frames of side-on shuffling; wide) and the beaten lunge (lunge; wide). Checkpoint 7 (stage C2a, 6 December 2026): a dropping ball controlled on the chest (chest, two frames: meeting it leaning back, and the cushion) and on the thigh (thigh, two frames: the thigh raised level, and the leg coming down), rendered wide as they reach out of the standing figure's cell. Checkpoint 8 (stage C2b, 6 December 2026): the throw-in (throw, three frames: the ball behind the head, the release, the follow-through; both feet down) and a long throw's run-up (throwrun, six frames: the legs of a jog, the ball held above the head), rendered wide.",
 "names": {
 "walk8": "walk"
 },
@@ -4884,6 +4884,315 @@
 "wide": true,
 "gk": true,
 "checkpoint": 7
+},
+{
+"stem": "throw-0+throw-1",
+"frames": [
+"throw:0",
+"throw:1"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throw-0+throw-1-h1",
+"frames": [
+"throw:0",
+"throw:1"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throw-0+throw-1-h2",
+"frames": [
+"throw:0",
+"throw:1"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throw-0+throw-1-gk",
+"frames": [
+"throw:0",
+"throw:1"
+],
+"hair": 0,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throw-0+throw-1-gk-h1",
+"frames": [
+"throw:0",
+"throw:1"
+],
+"hair": 1,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throw-0+throw-1-gk-h2",
+"frames": [
+"throw:0",
+"throw:1"
+],
+"hair": 2,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throw-2",
+"frames": [
+"throw:2"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throw-2-h1",
+"frames": [
+"throw:2"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throw-2-h2",
+"frames": [
+"throw:2"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throw-2-gk",
+"frames": [
+"throw:2"
+],
+"hair": 0,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throw-2-gk-h1",
+"frames": [
+"throw:2"
+],
+"hair": 1,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throw-2-gk-h2",
+"frames": [
+"throw:2"
+],
+"hair": 2,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-0+throwrun-1",
+"frames": [
+"throwrun:0",
+"throwrun:1"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-0+throwrun-1-h1",
+"frames": [
+"throwrun:0",
+"throwrun:1"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-0+throwrun-1-h2",
+"frames": [
+"throwrun:0",
+"throwrun:1"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-0+throwrun-1-gk",
+"frames": [
+"throwrun:0",
+"throwrun:1"
+],
+"hair": 0,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-0+throwrun-1-gk-h1",
+"frames": [
+"throwrun:0",
+"throwrun:1"
+],
+"hair": 1,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-0+throwrun-1-gk-h2",
+"frames": [
+"throwrun:0",
+"throwrun:1"
+],
+"hair": 2,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-2+throwrun-3",
+"frames": [
+"throwrun:2",
+"throwrun:3"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-2+throwrun-3-h1",
+"frames": [
+"throwrun:2",
+"throwrun:3"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-2+throwrun-3-h2",
+"frames": [
+"throwrun:2",
+"throwrun:3"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-2+throwrun-3-gk",
+"frames": [
+"throwrun:2",
+"throwrun:3"
+],
+"hair": 0,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-2+throwrun-3-gk-h1",
+"frames": [
+"throwrun:2",
+"throwrun:3"
+],
+"hair": 1,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-2+throwrun-3-gk-h2",
+"frames": [
+"throwrun:2",
+"throwrun:3"
+],
+"hair": 2,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-4+throwrun-5",
+"frames": [
+"throwrun:4",
+"throwrun:5"
+],
+"hair": 0,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-4+throwrun-5-h1",
+"frames": [
+"throwrun:4",
+"throwrun:5"
+],
+"hair": 1,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-4+throwrun-5-h2",
+"frames": [
+"throwrun:4",
+"throwrun:5"
+],
+"hair": 2,
+"wide": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-4+throwrun-5-gk",
+"frames": [
+"throwrun:4",
+"throwrun:5"
+],
+"hair": 0,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-4+throwrun-5-gk-h1",
+"frames": [
+"throwrun:4",
+"throwrun:5"
+],
+"hair": 1,
+"wide": true,
+"gk": true,
+"checkpoint": 8
+},
+{
+"stem": "throwrun-4+throwrun-5-gk-h2",
+"frames": [
+"throwrun:4",
+"throwrun:5"
+],
+"hair": 2,
+"wide": true,
+"gk": true,
+"checkpoint": 8
 }
 ]
 }

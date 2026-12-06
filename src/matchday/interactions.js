@@ -32,7 +32,12 @@
       const next = keys[i+1];
       // a ball won in a tackle or stopped by a block lies where it was met while the man who met it gets up to it: it does
       // not jump to his feet at the instant of the challenge
-      if (k.tackle || k.block){ k.controlT = challengeControl(k, next); continue; }
+      if (k.tackle || k.block){ k.controlT = challengeControl(k, next);
+        // stage C2b: a tackle won with a stretch leaves the ball where it was met until he is on it (within the control radius),
+        // as any ball he goes to collect; never past his next touch. Only with stage C2 on
+        if (k.tackle && !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false || MD.STYLE.c2===false))){ const limit = Math.min(k.t + CONTROL_GRACE, next? next.t - 0.2 : k.t + CONTROL_GRACE);
+          let tt = k.controlT; while (tt < limit){ const q = traj.at(pi, tt); if (B.dm(q.x, q.y, k.x, k.y) <= CONTROL_RADIUS) break; tt += traj.dt; } k.controlT = Math.max(k.controlT, Math.min(tt, limit)); }
+        continue; }
       const limit = Math.min(k.t + CONTROL_GRACE, next? next.t - 0.2 : k.t + CONTROL_GRACE);
       let tt = k.t, found = k.t;
       while (tt <= limit){ const q = traj.at(pi, tt); if (B.dm(q.x, q.y, k.x, k.y) <= CONTROL_RADIUS){ found = tt; break; } tt += traj.dt; found = tt; }
@@ -53,13 +58,13 @@
     // time to move his feet); a ball nearer him, along the ground or from further out keeps the dives and parries there were.
     const fullDive = (at, from) => { const side = Math.abs(at.y - 0.5)*DIM.W, zm = (at.z1||0)*3, dist = from? Math.hypot((at.x - from.x)*DIM.L, (at.y - from.y)*DIM.W) : 99;
       return side >= 1.7 && zm >= 0.5 && zm <= 2.5 && dist <= 25; };
-    const strikeAction = k => k.technique==='header'? 'header' : k.technique==='volley'? 'volley' : k.shot? 'shoot' : 'pass';
+    const strikeAction = k => k.technique==='header'? 'header' : k.technique==='volley'? 'volley' : k.technique==='throw'? 'throw' : k.shot? 'shoot' : 'pass';   // (stage C2b: a throw-in)
     for (let i=0;i<keys.length;i++){
       const k = keys[i]; const nk = keys[i+1], pk = keys[i-1];
       if (k.kind==='launch' && k.carrier && !k.parry){
         const act = strikeAction(k); const aerial = act==='header' || act==='volley';
         // the wind-up starts half a second before the strike, or just after the block or save he has only just made
-        const lead = Math.min(aerial? 0.45 : 0.5, (pk && pk.carrier===k.carrier && (pk.block || pk.save || pk.tackle))? Math.max(0.1, k.t - pk.t - 0.15) : 9);
+        const lead = Math.min(aerial? 0.45 : act==='throw'? 0.6 : 0.5, (pk && pk.carrier===k.carrier && (pk.block || pk.save || pk.tackle))? Math.max(0.1, k.t - pk.t - 0.15) : 9);
         add(k.carrier, k.t-lead, k.t+(aerial? 0.45 : 0.35), act, { aimX: nk? nk.x : k.x, aimY: nk? nk.y : k.y, contact: k.t, z: k.z0||0, firstTime: k.technique==='first-time' });
         if (k.shot && nk){
           const gk = nk.keeper || (nk.save? nk.carrier : null) || ctx.gkOf[ctx.other(k.team)];
@@ -98,7 +103,7 @@
       }
       if (k.block && k.carrier && !k.wall){ add(k.carrier, k.t-0.4, k.t+0.6, 'block', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, slide: !!k.slide, line: !!k.line }); }
       if (k.tackle && k.carrier){ const aim = k.tackleFrom? k : (pk||k); add(k.carrier, k.t-0.5, k.t+0.55, 'tackle', { aimX: aim.x, aimY: aim.y, contact: k.t, slide: k.slide!==false }); }
-      if (k.kind==='restart' && k.carrier){ const n2 = keys.slice(i+1).find(x=>x.kind==='launch'); if (n2 && n2.carrier===k.carrier && n2.t - k.t < 12) add(k.carrier, n2.t-0.5, n2.t+0.35, 'pass', { aimX: keys[n2.idx+1]? keys[n2.idx+1].x : n2.x, aimY: keys[n2.idx+1]? keys[n2.idx+1].y : n2.y, contact: n2.t }); }
+      if (k.kind==='restart' && k.carrier && !k.throwin){ const n2 = keys.slice(i+1).find(x=>x.kind==='launch'); if (n2 && n2.carrier===k.carrier && n2.t - k.t < 12) add(k.carrier, n2.t-0.5, n2.t+0.35, 'pass', { aimX: keys[n2.idx+1]? keys[n2.idx+1].x : n2.x, aimY: keys[n2.idx+1]? keys[n2.idx+1].y : n2.y, contact: n2.t }); }
     }
     for (const e of ctx.events){ if (e.type===MD.EVENT.CARD && e.playerId) add(e.playerId, e.matchSecond-0.5, e.matchSecond+2.5, 'booked'); }
     // stage C1, a man taken on: the attacker's feint and cut past (or his turn back), and the beaten defender's lunge
@@ -170,6 +175,7 @@
     // rolls back into play to be collected (it used to drift to the next key, so a wide shot came back off the boards
     // to a defender's feet)
     if (k0.out){
+      if (k0.rx===undefined && k0.touch){ k0.rx = k0.restX!==undefined? k0.restX : k0.x; k0.ry = k0.restY!==undefined? k0.restY : k0.y; }   // stage C2b: over the touchline, to where the thrower will find it
       if (k0.rx===undefined){
         const pk = keys[i-1]; let dx = 0, dy = 0;
         if (pk && pk.kind==='launch'){ dx = (k0.x - pk.x)*105; dy = (k0.y - pk.y)*68; }
@@ -271,7 +277,7 @@
   // of the kick and shoot poses, the volley foot, the head thrown forward, the keeper's hands (reaching up for a high ball,
   // in front of the chest for one at chest height, low for one along the ground), the outstretched hand of a parry, the
   // receiving foot, the shins of a standing block, the leading foot of a sliding block, a slide tackle or a standing poke
-  const STAND = { pass: 0.42, shoot: 0.52, volley: 0.6, header: 0.27, catch: 0.46, catchChest: 0.26, catchLow: 0.3, parry: 1.25, receive: 0.32, block: 0.1, slide: 0.6, tackle: 0.7, poke: 0.62 };
+  const STAND = { pass: 0.42, shoot: 0.52, volley: 0.6, header: 0.27, catch: 0.46, catchChest: 0.26, catchLow: 0.3, parry: 1.25, receive: 0.32, block: 0.1, slide: 0.6, tackle: 0.7, poke: 0.62, chest: 0.12, throw: 0.26 };   // (stage C2a: chest; C2b: throw, a stride's fraction behind the line, the ball above and in front of his head)
   const catchStand = z => { const zm = (z||0)*3; return zm < 0.8? STAND.catchLow : zm < 1.45? STAND.catchChest : STAND.catch; };
   // the world direction of the eight-way sprite heading a world direction is drawn with (iso-projection.dir8 and
   // iso-sprites.HEADING, in closed form): the screen direction of (dX, dY) is (dX - dY, (dX + dY)/2); the sector centre
@@ -288,7 +294,7 @@
     for (let i=0;i<keys.length;i++){
       const k = keys[i], nk = keys[i+1], pk = keys[i-1];
       if (k.kind==='launch' && k.carrier && !k.parry && nk){
-        const off = k.technique==='header'? STAND.header : k.technique==='volley'? STAND.volley : k.shot? STAND.shoot : STAND.pass;
+        const off = k.technique==='header'? STAND.header : k.technique==='volley'? STAND.volley : k.technique==='throw'? STAND.throw : k.shot? STAND.shoot : STAND.pass;
         set(k, unit(k, nk), off);
         // met first time: he waits where the strike will be made, not where the ball lands
         if (pk && pk.kind==='arrive' && pk.carrier===k.carrier && k.t - pk.t < 0.6 && !pk.save){ pk.sox = k.sox; pk.soy = k.soy; }
@@ -296,7 +302,7 @@
         if (k.catch) set(k, unit(k, pk), catchStand(k.z1));                              // facing the shooter, hands in front at the ball's height
         else { const g = { x: k.x < 0.5? 0 : 1, y: 0.5 }; set(k, unit(g, k), STAND.parry); }   // diving from the middle of his goal at the ball
       } else if (k.kind==='arrive' && k.carrier && !k.save && !k.block && pk && pk.kind==='launch' && k.sox===undefined){
-        set(k, unit(k, pk), STAND.receive);                                              // the first touch, facing the ball
+        set(k, unit(k, pk), k.c2c==='chest'? STAND.chest : STAND.receive);               // the first touch, facing the ball (stage C2a: under it, for the chest)
       } else if (k.block && k.carrier && pk && pk.kind==='launch'){
         set(k, unit(k, pk), k.slide? STAND.slide : STAND.block);
       } else if (k.tackle && k.carrier && pk){

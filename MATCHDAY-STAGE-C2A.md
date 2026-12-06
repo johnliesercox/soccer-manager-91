@@ -1,5 +1,7 @@
 # Milestone 4, Stage C2a: the ball and the first touch
 
+**Stage C2a is complete: formally approved by John on 6 December 2026 at 18:55. Commit `5434415` is the completed C2a checkpoint.**
+
 Prepared 6 December 2026 for John's review. **This is the C2a checkpoint: C2b does not begin until John has reviewed it.** No substitution work is authorised. Nothing is merged into `main`, deployed or tagged. The work is on `milestone-4-matchday`, after the completed C1 checkpoint `4cc3eca`, which stays where it is. John's message approving C1 and C2a (6 December 2026, 16:19) is recorded in his words at the end of `MATCHDAY-STAGE-C1.md`; the C2 checkpoints and his decisions on them are in `MATCHDAY-STAGE-C2-PROPOSAL.md`.
 
 ## 1. In short
@@ -58,6 +60,8 @@ Prepared 6 December 2026 for John's review. **This is the C2a checkpoint: C2b do
 
 None over its tolerance (three at the C1 closeout, four at the C1 checkpoint, two at Stage B).
 
+*Correction recorded at C2b (6 December 2026): these figures were measured with the audit's default, the painted pictures' rules. With the Blender pictures, as the game draws them, 338 of this build's 346 chest controls met the ball 0.49 to 0.52 m off, over the 0.45 m tolerance. C2b fixes it (0.29 m) and the checks now measure both styles; see `MATCHDAY-STAGE-C2B.md`, section 3.*
+
 **Movement and feet** (unchanged by C2a, as intended): running and sprinting 4.6% of the time (4.5% at C1), 3.9 sprints a minute (3.7), take-ons 28.8 a match (28.8), the man on the ball as at C1; foot slip as at C1 (sprint 0.53 m a metre, a stride into a ball action 0.36 m, walk to standing 0.17 m).
 
 **Tactics as drawn:** the events are not changed by C2a, so the passing styles are as at C1: a pass 16.9 / 19.5 / 24.5 m (Short / Mixed / Direct) over 2,410 matches (`test-style.js`), a difference of 7.6 m against the 7.5 m minimum.
@@ -98,3 +102,107 @@ All 47 suites pass from a clean copy of the branch (6 December 2026, after the l
 ## 7. Next
 
 C2b (throw-ins and long throws) waits for John's review of this checkpoint. Then C2c (finishes and headers, with the rare-incident trigger), C2d (goalkeeping, the two new goal celebrations and the C2 closeout), the detailed Stage S plan, and Stage D.
+
+
+## John's message of 6 December 2026, 18:55 (C2a approved complete; C2b approved to begin), in his words
+
+Thanks for completing C2a.
+
+I've reviewed the latest build on my Galaxy and the graphics still look good.
+
+I'm pleased with the improvements to ball movement, bounces, deflections and chest and thigh control, particularly that these improvements are visible throughout normal play.
+
+I'm also pleased that the three outstanding ball-contact exceptions from C1 have been resolved without changing the existing tolerances.
+
+**I formally approve C2a as complete.**
+
+Please preserve commit `5434415` as our completed C2a checkpoint.
+
+### 1. Remaining C2a points
+
+I'm comfortable accepting the six minor artwork imperfections at the smallest player size.
+
+I'm also comfortable with chest and thigh control currently being limited to players who are ready to receive the ball. There is no need to introduce additional running control animations at this stage.
+
+Please retain stopping from a walk in the existing backlog.
+
+### 2. Performance
+
+The reported mobile frame rates, memory consumption and game size remain acceptable.
+
+However, I'm increasingly conscious of the animation setup time approaching our existing 400 ms limit.
+
+We still have several stages of development remaining, so I'd like you to identify the main contributors to animation setup time during C2b.
+
+There is no need to undertake a substantial optimisation exercise now, but I'd like us to understand where potential improvements could be made if required.
+
+Please retain the existing performance thresholds and continue monitoring them at every checkpoint, along with the 7.5 m minimum difference between Short and Direct passing.
+
+### 3. Frequency measurements
+
+I noticed that the C2a frequency measurements were taken across 40 matches, whereas the approved proposal specified at least 200 matches per checkpoint.
+
+I'm comfortable accepting the C2a results, given that these are relatively common football actions.
+
+However, please retain the agreed larger sample sizes going forward, particularly when measuring the rarer football actions in C2c and C2d.
+
+For very rare incidents, please use a sufficiently large sample to establish whether their actual frequency is consistent with our intended targets.
+
+### 4. C2b: Throw-ins and long throws: Approved to begin
+
+Please proceed with C2b, following our previously agreed scope.
+
+I'd particularly like to see:
+
+- The ball genuinely crossing the touchline before a throw-in is awarded.
+- The correct team receiving the throw-in.
+- Players moving naturally into appropriate positions.
+- The thrower collecting and carrying the ball where appropriate, using our existing ball-carrying animation.
+- Correct throwing technique and foot positioning.
+- Teammates moving to receive the ball.
+- Quick, natural routine throw-ins.
+- Long throws into the penalty area, including an appropriate run-up.
+- Players competing for the ball, with headers, clearances and attacking opportunities where supported by the match record.
+
+Please ensure the direction of play, possession and subsequent restart remain consistent with what has happened on the pitch.
+
+I don't want every routine throw-in to become a separate highlight or unnecessarily interrupt the flow of the match.
+
+The emphasis should remain on natural football, with routine throw-ins being relatively brief and long throws providing greater attacking interest.
+
+Please also ensure that long throws do not become an artificial source of additional goals or scoring opportunities beyond the authoritative match record.
+
+### 5. Goal celebrations and remaining C2 checkpoints
+
+I'm happy with your decision to place the two additional goal celebrations in C2d, following the finishing improvements in C2c.
+
+Please retain the agreed scope:
+
+- A knee-slide celebration towards the crowd, making use of our existing animation where possible.
+- High fives between teammates.
+
+I'd like these to add variety to the existing celebrations, with relatively simple context-sensitive selection where appropriate.
+
+There is no need to introduce a complex new celebration system or expand the scope beyond these additions.
+
+I'm also happy for the developer-only rare-incident trigger to be introduced during C2c.
+
+### 6. C2b checkpoint
+
+Please extend Review actions to include ordinary throw-ins and long throws, including representative attacking and defensive outcomes.
+
+There is no need to produce video recordings.
+
+Please provide a playable offline preview for my Galaxy, together with the relevant frequency measurements, performance results, visual audit and full regression results.
+
+Retain our existing safeguards around official match records, tactical presentation, ball contact, Blender D2, performance, memory consumption, offline functionality, saved games and hot-seat play.
+
+**Please stop at the C2b checkpoint for my review before beginning C2c.**
+
+Our agreed roadmap remains unchanged, and no substitution implementation is authorised at this stage.
+
+Everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+
+Nothing is to be merged into main, deployed or tagged without my explicit approval.
+
+Please proceed with C2b.

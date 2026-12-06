@@ -1,0 +1,112 @@
+// Milestone 4, stage C2b (John, 6 December 2026): throw-ins and long throws.
+//
+//   node test-throw.js
+//
+// What it holds:
+//   1. Presentation only: every official moment where it was, the same scorers, no man shown with more shots than his record,
+//      and the long throws make no chance the match did not have (a long throw that makes one is a cross the match was making).
+//   2. The law and the pitch: the ball is over the touchline before the throw is given; the throw goes to the side that did not
+//      put it out; the thrower has it in his hands from picking it up to letting it go, and throws from the line with both feet
+//      on the ground, from above his head.
+//   3. The play: a routine throw is quick and short, to a team-mate who comes for it; a long throw has a run-up and a box with
+//      men in it, and ends headed clear, claimed or (where the match was making a cross) in a chance.
+//   4. How often, over 200 matches: routine throws some fifteen a match, long throws a few, long throws making a chance rare;
+//      none of them a highlight of its own.
+//   5. Contacts, the pictures and the review.
+'use strict';
+const path = require('path'), fs = require('fs'), cp = require('child_process');
+const { matches } = require('./tools/movement-audit.js');
+const MD = globalThis.Matchday, EV = MD.EVENT, E = globalThis.Engine;
+let passes = 0, fails = 0;
+const ok = (c, m) => { if (c){ passes++; console.log('  ok   ' + m); } else { fails++; console.log('  FAIL ' + m); } };
+const PX = 105, PY = 68, dm = (a, b) => Math.hypot((a.x - b.x)*PX, (a.y - b.y)*PY);
+
+console.log('1. presentation only');
+{ const st = E.newGame({ seed: 1991, userClub: 3 }); const res = E.advanceWeek(st); let same = 0, n = 0, goals = 0, within = 0;
+  const off = e => e.provenance==='official'? [e.type, e.matchSecond, e.playerId||null].join('|') : null;
+  const inRecord = p => { const rec = p.official.shots; if (!rec) return true; const k = {}; for (const e of p.events){ if (!(/^SHOT_|^GOAL$/.test(e.type)) || !e.playerId || (e.provenance==='official' && e.type!=='GOAL')) continue; k[e.playerId] = (k[e.playerId] || 0) + 1; } return Object.keys(k).every(id => rec[id] && k[id] <= rec[id][0]); };
+  for (const m of res.slice(0, 10)){ n++; const on = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.c2 = false; const was = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.c2 = true;
+    if (JSON.stringify(on.events.map(off).filter(Boolean))===JSON.stringify(was.events.map(off).filter(Boolean))) same++;
+    if (JSON.stringify(on.events.filter(e => e.type==='GOAL').map(e => [e.matchSecond, e.playerId]))===JSON.stringify(was.events.filter(e => e.type==='GOAL').map(e => [e.matchSecond, e.playerId]))) goals++;
+    if (inRecord(on)) within++; }
+  ok(same===n, `every official moment is where it was (${same} of ${n} matches)`);
+  ok(goals===n, `every goal at the same second by the same scorer (${goals} of ${n})`);
+  ok(within===n, `no man shown with more shots than the record gives him (${within} of ${n})`);
+}
+
+const pres = matches(1991, 6);
+const scenes = pres.map(p => MD.createScene(p));
+
+console.log('2. the law and the pitch');
+{ let n = 0, over = 0, right = 0, hands = 0, line = 0, feet = 0, high = 0, long = 0, apart = 0;
+  require('./src/matchday/sprites.js'); require('./src/matchday/renderers/iso-projection.js'); require('./src/matchday/iso-sprites.js'); require('./src/matchday/iso-moves.js');
+  for (let i = 0; i < pres.length; i++){ const p = pres[i], sc = scenes[i];
+    for (const e of p.events){ if (e.type!==EV.THROW_IN) continue; n++;
+      const outEv = p.events.filter(x => x.out==='touch' && x.matchSecond <= e.matchSecond).pop();
+      const b = sc.getSceneAt(e.collect - 0.4).ball; if (b.y < 0 || b.y > 1) over++;
+      if (outEv && outEv.teamId!==e.teamId) right++;
+      let held = true; for (let t = e.collect + 0.2; t < e.release - 0.05; t += 0.25) if (!sc.getSceneAt(t).ball.carried) held = false; if (held) hands++;
+      const s = sc.getSceneAt(e.release), th = s.players.find(q => q.id===e.playerId); const lineY = e.at.y < 0.5? 0 : 1;
+      if (th && Math.abs(th.y - lineY)*PY < 0.5) line++;
+      if (th && th.action==='throw'){ const fr = Math.min(2, Math.floor((th.actionPhase || 0)*3)), j = MD.isoMoves.source('throw', fr); if (j.footL[2] < 0.1 && j.footR[2] < 0.1) feet++; }
+      const k = sc.keyframes.find(q => q.kind==='launch' && q.technique==='throw' && Math.abs(q.t - e.release) < 0.1); if (k && (k.z0||0)*3 > 1.9) high++;
+      let near = 99; for (let t = e.matchSecond; t <= e.release + 0.01; t += 0.25){ const q = sc.getSceneAt(t), me = q.players.find(z => z.id===e.playerId); for (const o of q.players) if (o.teamId!==e.teamId && o.teamId && o.id!==e.playerId) near = Math.min(near, dm(o, me)); } if (near >= 2) apart++;
+      if (e.long) long++; } }
+  ok(n > 50 && over===n, `the ball is over the touchline before the throw is given (${over} of ${n})`);
+  ok(right===n, `the throw goes to the side that did not put it out (${right} of ${n})`);
+  ok(hands===n, `the thrower has it in his hands from picking it up to letting it go (${hands} of ${n})`);
+  ok(line===n && feet===n, `he throws from the line (${line} of ${n}), both feet on the ground (${feet} of ${n})`);
+  ok(high===n, `from above his head (${high} of ${n})`);
+  ok(apart===n, `no opponent within the two metres the law asks of the thrower, from his being ready to the throw (${apart} of ${n})`);
+}
+
+console.log('3. the play');
+{ const quick = [], longT = []; let shortOk = 0, shortN = 0, runUp = 0, boxed = 0, ends = {};
+  for (let i = 0; i < pres.length; i++){ const p = pres[i], sc = scenes[i];
+    for (const x of sc.throwIns){ const e = p.events.find(q => q.type===EV.THROW_IN && q.release===x.t && q.playerId===x.playerId); const outEv = p.events.filter(q => q.out==='touch' && q.matchSecond <= e.matchSecond).pop();
+      const span = x.t - outEv.matchSecond;
+      if (!x.long){ quick.push(span); shortN++; const th = p.events.find(q => q.technique==='throw' && Math.abs(q.matchSecond - (q.duration||0) - x.t) < 0.1); if (th && th.toPlayerId && dm(th.from, th.to) < 18){ const s = sc.getSceneAt(th.matchSecond), r = s.players.find(q => q.id===th.toPlayerId); if (r && dm(r, s.ball) < 1.5) shortOk++; } }
+      else { longT.push(span); ends[x.outcome] = (ends[x.outcome] || 0) + 1;
+        const a = sc.getSceneAt(x.t - 2.4).players.find(q => q.id===x.playerId), b = sc.getSceneAt(x.t).players.find(q => q.id===x.playerId); if (a && b && dm(a, b) > 3) runUp++;
+        const s = sc.getSceneAt(x.t), gx = s.attackDir[x.teamId]===1? 1 : 0; const inBox = s.players.filter(q => q.teamId===x.teamId && Math.abs(q.x - gx)*PX < 16.5 && Math.abs(q.y - 0.5)*PY < 20.2).length; if (inBox >= 3) boxed++; } } }
+  quick.sort((a, b) => a - b); const med = quick[quick.length >> 1];
+  ok(shortN > 40 && med <= 6.5 && shortOk/shortN > 0.95, `a routine throw is quick (the ball out to the throw in ${med.toFixed(1)} s typically) and short, to a team-mate who has it (${shortOk} of ${shortN})`);
+  ok(longT.length > 0 && runUp===longT.length && boxed===longT.length, `a long throw has a run-up (${runUp} of ${longT.length}) and men in the box (${boxed} of ${longT.length}); ended ${JSON.stringify(ends)}`);
+}
+
+console.log('4. how often (200 matches)');
+{ const st = E.newGame({ seed: 2026, userClub: 3 }); let n = 0, rout = 0, lng = 0, chance = 0, routineInChance = 0, extraChance = 0, none = 0, shownLong = 0, shownRoutine = 0, matchesShowing = 0;
+  while (n < 200){ const res = E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; st.clubs[st.userClub].confidence = E.CFG.CONF_START; st.clubs[st.userClub].overdraftWeeks = 0; }
+    for (const m of res){ if (n >= 200) break; n++; const p = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); let k = 0;
+      for (const e of p.events){ if (e.type!==EV.THROW_IN) continue; k++; if (!e.long){ rout++; if (e.chanceId) routineInChance++; } else { lng++; if (e.outcome==='chance'){ chance++; if (!e.chanceId) extraChance++; } } }
+      { const segs = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS).segs.filter(x => !x.ff); let any = false;
+        for (const e of p.events) if (e.type===EV.THROW_IN && segs.some(x => e.release >= x.a && e.release < x.b)){ any = true; if (e.long) shownLong++; else shownRoutine++; } if (any) matchesShowing++; }
+      if (!k) none++; } }
+  ok(rout/n >= 8 && rout/n <= 25, `routine throws ${ (rout/n).toFixed(1) } a match (${none} matches with no throw-in at all)`);
+  ok(lng/n >= 1 && lng/n <= 6, `long throws ${(lng/n).toFixed(1)} a match`);
+  ok(chance/n > 0 && chance/n < 0.6 && extraChance===0, `long throws making a chance ${(chance/n).toFixed(2)} a match (${chance} in ${n}), each one a chance the match was making (${extraChance} not)`);
+  ok(routineInChance===0, `no routine throw is part of a chance, so none is a highlight of its own (${routineInChance})`);
+  ok(shownRoutine===0 && shownLong/n >= 0.15 && shownLong/n <= 0.6, `in the highlights: a long throw now and then (${(shownLong/n).toFixed(2)} a match, in ${matchesShowing} of ${n} matches), a routine throw never as a highlight (${shownRoutine})`);
+}
+
+console.log('5. contacts, the pictures and the review');
+{ const tmp = path.join(require('os').tmpdir(), 'sm91-throw-' + process.pid + '.json');
+  // both styles: the painted pictures' rules and the Blender pictures' (the game's default), which C2a measured only with the former
+  const audit = style => { cp.execFileSync(process.execPath, [path.join(__dirname, 'tools/ball-audit.js'), '--matches', '12', '--json', tmp].concat(style? ['--style', style] : []), { encoding: 'utf8', maxBuffer: 1 << 24 }); const r = JSON.parse(fs.readFileSync(tmp, 'utf8')); fs.unlinkSync(tmp); return r; };
+  const j = audit(null), jD = audit('D'); j.rows = j.rows.concat(jD.rows);
+  const lim = { kick: 0.6, header: 0.55, volley: 0.6, catch: 0.6, parry: 0.75, block: 0.8, chest: 0.45, thigh: 0.45, deflect: 0.6, throw: 0.5 };
+  const thr = j.rows.filter(r => r.cls==='throw'), over = j.rows.filter(r => r.dist > lim[r.cls]);
+  ok(thr.length > 100 && thr.every(r => r.actionOk && r.frameOk), `every throw is released from both hands above the head, in the throw's release picture (${thr.length} throws)`);
+  ok(over.length===0, `every contact within its tolerance, the earlier classes' unchanged (${over.length} over: ${over.slice(0, 3).map(r => r.cls + ' ' + r.matchId + ' ' + r.t + ' ' + r.dist).join('; ')})`);
+  const lib = JSON.parse(fs.readFileSync(path.join(__dirname, 'assets/matchday/isometric/D/blender-24.json'), 'utf8'));
+  ok(lib.poses.throw===3 && lib.poses.throwrun===6 && lib.lock==='58a929fcc820', `the throw (3 pictures) and the run-up (6) are in the Blender library, from the locked figure (${lib.lock})`);
+  require('./src/matchday/iso-assets.js'); require('./src/matchday/renderers/iso-actors.js'); const ACT = MD.iso.actors, was = MD.isoAssets.library;
+  const pose = (pl, L) => { MD.isoAssets.library = () => L; const o = ACT.poseFor(Object.assign({ action: 'none', actionPhase: 0, movement: 'idle', speedMs: 0 }, pl), { dir: 'S', cyc: 0.3, dist: 0 }, 0); MD.isoAssets.library = was; return o.pose; };
+  ok(pose({ action: 'throw', actionPhase: 0.6 }, lib)==='throw' && pose({ action: 'throwrun', actionPhase: 0.3, movement: 'run', speedMs: 4 }, lib)==='throwrun', 'the thrower is drawn throwing, and running up with the ball above his head');
+  ok(pose({ action: 'throw', actionPhase: 0.6 }, null)==='celebrate' && pose({ action: 'throwrun', actionPhase: 0.3, movement: 'run', speedMs: 4 }, null)==='runcheer', 'the painted style raises its arms for both');
+  const ui = fs.readFileSync(path.join(__dirname, 'ui.html'), 'utf8');
+  ok(['throw', 'longthrow', 'longclear', 'longchance'].every(k => new RegExp(`\\['${k}', '`).test(ui)), 'Review actions has routine throws and long throws, cleared and making a chance');
+}
+
+console.log(`\n${passes} passed, ${fails} failed`);
+if (fails) process.exit(1);

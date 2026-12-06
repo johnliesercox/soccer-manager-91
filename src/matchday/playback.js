@@ -32,7 +32,7 @@
     endHold: 2.5,            // real seconds to sit on the final whistle before onEnd
   };
   // how much an incident deserves a highlight, by what happened (the picker also wants variety and spread)
-  const DRAMA = { post: 10, bar: 10, line: 9, parry: 8, header: 7, volley: 6, catch: 5, slide: 5, interception: 3, tackle: 3, over: 3, wide: 3, blocked: 2 };
+  const DRAMA = { post: 10, bar: 10, line: 9, parry: 8, header: 7, volley: 6, catch: 5, slide: 5, interception: 3, tackle: 3, over: 3, wide: 3, longthrow: 3, blocked: 2 };   // (longthrow, stage C2b: one dealt with by the defence, no shot)
 
   function mergeWindows(w, end){
     w.sort((x,y)=>x.a-y.a);
@@ -66,7 +66,8 @@
     const out = [];
     for (const c of merged){
       const shots = c.events.filter(e=>isShot(e.type));
-      if (!shots.length && !c.events.some(e=>e.type===EV.INTERCEPTION || (e.type===EV.TACKLE && e.slide))) continue;
+      const longThrow = c.events.some(e=>e.type===EV.THROW_IN && e.long);   // stage C2b: a long throw into the box, shown now and then
+      if (!shots.length && !longThrow && !c.events.some(e=>e.type===EV.INTERCEPTION || (e.type===EV.TACKLE && e.slide))) continue;
       let score = 0; const tags = new Set();
       for (const e of c.events){
         const tag = e.type===EV.SHOT_POST? e.woodwork : e.type===EV.SHOT_SAVED? e.save : e.type===EV.SHOT_WIDE? e.miss : e.type===EV.SHOT_BLOCKED? (e.line? 'line' : e.slide? 'slide' : 'blocked') : e.type===EV.INTERCEPTION? 'interception' : e.type===EV.TACKLE? 'tackle' : null;
@@ -77,6 +78,7 @@
         if (e.type===EV.CROSS) tags.add('cross');
       }
       score += 0.6*(shots.length - 1) + (tags.has('corner')? 1 : 0) + (tags.has('cross')? 0.5 : 0);
+      if (longThrow){ tags.add('longthrow'); if (!shots.length){ score = DRAMA.longthrow; tags.delete('header'); } }   // (no shot: a long throw headed clear or claimed is a modest moment, level with a shot wide or over)
       const first = c.events[0], last = c.events[c.events.length-1];
       const start = Math.min(...c.events.map(e=>e.matchSecond - (e.duration||0)));
       out.push({ id: c.id, a: start - 6, b: last.matchSecond + 3.5, at: shots.length? shots[0].matchSecond : first.matchSecond, score, tags: Array.from(tags), shots: shots.length, events: c.events });

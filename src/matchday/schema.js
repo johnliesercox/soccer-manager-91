@@ -27,6 +27,7 @@
     CROSS:'CROSS', SHOT_POST:'SHOT_POST', INTERCEPTION:'INTERCEPTION',
     FREE_KICK:'FREE_KICK',     // stage B2: a direct free kick is given (the ball is placed, the wall forms); the kick itself is a GOAL or a SHOT_ event with setPiece 'fk'
     PENALTY:'PENALTY',         // stage B3: a penalty is given (the referee points to the spot); the kick itself is a GOAL or a SHOT_ event with setPiece 'pen'
+    THROW_IN:'THROW_IN',       // stage C2b: a throw-in (illustrative): { at (where it went out, on the line), ballAt, collect, release, long, outcome }; the throw itself is a PASS (routine) or a CROSS (long) with technique 'throw'
     TAKE_ON:'TAKE_ON',         // stage C1: the man on the ball runs at a defender, who backs off and jockeys; outcome 'beat' (he cuts past and goes on), 'held' (he turns back and plays it backwards or square) or 'tackled' (with the TACKLE that follows). Presentation only: never in the record
     SHOOTOUT_KICK:'SHOOTOUT_KICK', SHOOTOUT_SHOT:'SHOOTOUT_SHOT', SHOOTOUT_BALL:'SHOOTOUT_BALL',   // stage B4: a shoot-out's taker walks forward, his kick, the ball brought back (never a goal or a shot of the match)
   };
@@ -44,7 +45,7 @@
   //   Stage B3, a penalty from the match's record: FOUL.setPiece 'pen' (victimId, handball, keeper: the goalkeeper gave it away);
   //   PENALTY { at (the spot), foulAt, playerId (the taker), kickAt, shown, pen { style 'placed' | 'driven' | 'dink', col, high, dive,
   //   outcome, run, tense, why, foulAt, foulT, wait } }; the kick: technique 'penalty', setPiece 'pen', and the same detail as fk.
-  const TECHNIQUES = ['kick', 'first-time', 'volley', 'header', 'freekick', 'penalty'];   // 'freekick' (stage B2): struck from a placed ball after a run-up; 'penalty' (stage B3): from the spot
+  const TECHNIQUES = ['kick', 'first-time', 'volley', 'header', 'freekick', 'penalty', 'throw'];   // 'throw' (stage C2b): a throw-in, from above the head   // 'freekick' (stage B2): struck from a placed ball after a run-up; 'penalty' (stage B3): from the spot
   const OFFICIAL_TYPES = new Set([EVENT.KICK_OFF, EVENT.HALF_TIME, EVENT.SECOND_HALF, EVENT.FULL_TIME, EVENT.ET_START, EVENT.ET_HALF, EVENT.ET_END, EVENT.PENALTIES, EVENT.SHOOTOUT_RESULT, EVENT.GOAL, EVENT.CARD, EVENT.SENT_OFF]);
 
   // Periods in match seconds. Extra time is 2 x 15 minutes.

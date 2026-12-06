@@ -609,7 +609,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday3i';   // a development build: milestone 4 (the matchday experience), the C2a checkpoint (6 December 2026): passes along the ground losing pace, long balls landing and bouncing, chest and thigh control, deflections off a leg, Review actions; and from the C1 closeout: more successful dribbles drawn (the defender in the attacker's path, the attacker breaking away after beating him), and from the C1 checkpoint: men run with the ball, take men on (beaten, held up or tackled), defenders jockey and step in, more running and sprinting with quicker starts, the ball touched ahead, new Blender poses (sprint, touch, feint, turn, jockey, lunge) and a movement review in the development build
+const APP_VERSION = '1.8.0-matchday3j';   // a development build: milestone 4 (the matchday experience), the C2b checkpoint (6 December 2026): throw-ins (the ball over the touchline, the right side throwing, the thrower fetching it and carrying it, quick short throws and long throws with a run-up into a filled box, Review actions for both); and from the C2a checkpoint: passes along the ground losing pace, long balls landing and bouncing, chest and thigh control, deflections off a leg, Review actions; and from the C1 closeout: more successful dribbles drawn (the defender in the attacker's path, the attacker breaking away after beating him), and from the C1 checkpoint: men run with the ball, take men on (beaten, held up or tackled), defenders jockey and step in, more running and sprinting with quicker starts, the ball touched ahead, new Blender poses (sprint, touch, feint, turn, jockey, lunge) and a movement review in the development build
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -2107,7 +2107,8 @@ const soWords = so => { const n = so.kicks.length, last = so.kicks[n-1]; return 
 // asked for is chosen among its own (a different one each time), and the few seconds round it are shown
 // stage C2 (John, 6 December 2026): the review of football actions, grown from it; each checkpoint of C2 adds its own kinds
 const MV_WANT = [['any', 'Any take-on or run'], ['beat', 'Beating his man'], ['tackled', 'Tackled taking a man on'], ['held', 'Held up, turning back'], ['mid', 'A midfielder going past a man'], ['run', 'A long run with the ball'],
-  ['bounce', 'A long ball landing and bouncing'], ['chest', 'Chest control'], ['thigh', 'Thigh control'], ['deflect', 'A pass deflected off a leg']];
+  ['bounce', 'A long ball landing and bouncing'], ['chest', 'Chest control'], ['thigh', 'Thigh control'], ['deflect', 'A pass deflected off a leg'],
+  ['throw', 'A routine throw-in'], ['longthrow', 'A long throw: any'], ['longclear', 'A long throw headed clear or claimed'], ['longchance', 'A long throw that makes a chance']];
 const MV_WHAT = { bounce: 'gets a long ball that lands and bounces', chest: 'brings it down on his chest', thigh: 'brings it down on his thigh', deflect: 'cuts out a pass with a leg' };
 const mvMoments = (pres, want, sc) => { const EVT = Matchday.EVENT, out = [], role = id => (pres.players.find(q => q.id===id) || {}).role;
   for (const e of (sc? sc.takeOns : [])){ if (want==='any' || want===e.outcome || (want==='mid' && e.outcome==='beat' && role(e.playerId)==='MID')) out.push({ t: e.t, what: ({ beat: 'beats his man', held: 'is held up and turns back', tackled: 'is tackled taking a man on' })[e.outcome], who: e.playerId }); }   // (the duels the pictures draw as such)
@@ -2115,6 +2116,9 @@ const mvMoments = (pres, want, sc) => { const EVT = Matchday.EVENT, out = [], ro
     for (let i = 1; i < ps.length; i++){ const a = ps[i-1], b = ps[i]; if (a.toPlayerId!==b.playerId) continue; const d = Math.hypot((b.from.x - a.to.x)*105, (b.from.y - a.to.y)*68), dt = (b.matchSecond - (b.duration||0)) - a.matchSecond;
       if (d >= 12 && dt > 0 && d/dt >= 4.2) out.push({ t: a.matchSecond + dt/2, what: `runs ${Math.round(d)} m with the ball`, who: b.playerId }); } }
   if (sc && MV_WHAT[want]) for (const c of (sc.controls || [])) if (c.kind===want) out.push({ t: c.t, what: MV_WHAT[want], who: c.playerId });   // stage C2a
+  // stage C2b: throw-ins (the moment shown is the throw; the window opens on the ball going out)
+  if (sc && /^(throw|long)/.test(want)) for (const x of (sc.throwIns || [])){ const ok = want==='throw'? !x.long : want==='longthrow'? x.long : want==='longclear'? x.long && x.outcome!=='chance' : x.long && x.outcome==='chance';
+    if (ok && x.t!==undefined) out.push({ t: x.t - (x.long? 2 : 1), what: x.long? (x.outcome==='chance'? 'takes a long throw that makes a chance' : 'takes a long throw') : 'takes a throw-in', who: x.playerId }); }
   return out.filter(x => x.t > 60); };
 function findMovement(){ const R = S.mvr; if (!R || R.busy) return; R.busy = true; R.note = 'Looking for one...'; R.tried = 0; render();
   const st = S.state, u = user(); const opps = st.clubs.filter(c => c.div===u.div && c.id!==u.id);
