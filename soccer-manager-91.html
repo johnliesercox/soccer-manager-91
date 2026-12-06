@@ -4863,10 +4863,18 @@ if (typeof module!=='undefined') module.exports = Engine;
 
     // the shape position of player i (writes into sx/sy)
     let sx = 0, sy = 0;
+    // Stage C2c (John, 6 December 2026, 22:17: targeted, low-risk savings): a man's role and his place in the shape are the same
+    // however often the planner asks for them in one step, so each is worked out once a step and remembered (stamped with the
+    // step's time, so nothing from another step is ever used). The same values, so the same pictures (tools/scene-fingerprint.js).
+    if (!mem.cache || mem.cache.n!==n) mem.cache = { n, rT: new Float64Array(n).fill(NaN), r: new Array(n), sT: new Float64Array(n).fill(NaN), sx: new Float64Array(n), sy: new Float64Array(n) };
+    const CA = mem.cache;
+    const roleSet = ctx.roleSetAt? ctx.roleSetAt(t) : null;   // (the step's roles, found once: what ctx.roleAt finds for each man)
+    const roleOf = i => { if (CA.rT[i]!==t){ CA.r[i] = roleSet? (roleSet.roles[players[i].id] || players[i].role) : ctx.roleAt(i, t); CA.rT[i] = t; } return CA.r[i]; };
     const shapeFor = i => {
+      if (CA.sT[i]===t){ sx = CA.sx[i]; sy = CA.sy[i]; return; }
       const pl = players[i]; const dir = pl.teamId===H? dirH : dirA;
-      const sp = MD.shapePos(anchors[pl.id], ctx.roleAt(i, t), dir===1? shapeBall.x : 1-shapeBall.x, shapeBall.y, pl.teamId===H? attackH : attackA, pl.teamId===H? pushH : pushA);
-      sx = dir===1? sp.x : 1-sp.x; sy = sp.y;
+      const sp = MD.shapePos(anchors[pl.id], roleOf(i), dir===1? shapeBall.x : 1-shapeBall.x, shapeBall.y, pl.teamId===H? attackH : attackA, pl.teamId===H? pushH : pushA);
+      sx = dir===1? sp.x : 1-sp.x; sy = sp.y; CA.sx[i] = sx; CA.sy[i] = sy; CA.sT[i] = t;
     };
     const ownGoalX = i => ((players[i].teamId===H? dirH : dirA)===1? 0 : 1);
 
@@ -4891,13 +4899,13 @@ if (typeof module!=='undefined') module.exports = Engine;
     let press = -1, cover = -1, best = 1e9, second = 1e9;
     const distBall = i => dm(pos[i].x, pos[i].y, ball.x, ball.y);
     const inNet = ball.state==='dead' && (ball.x < 0.005 || ball.x > 0.995 || (ball.from && ball.from.out));   // or dead beyond a line after a miss
-    for (let i=0;i<n;i++){ const pl = players[i]; if (inNet || pl.teamId!==D || ctx.roleAt(i, t)==='GK' || ctx.offAtIdx(i, t)) continue; const d = distBall(i); if (d < best){ second = best; cover = press; best = d; press = i; } else if (d < second){ second = d; cover = i; } }
+    for (let i=0;i<n;i++){ const pl = players[i]; if (inNet || pl.teamId!==D || roleOf(i)==='GK' || ctx.offAtIdx(i, t)) continue; const d = distBall(i); if (d < best){ second = best; cover = press; best = d; press = i; } else if (d < second){ second = d; cover = i; } }
     if (!inNet && mem.press!==undefined && mem.press>=0 && mem.press!==press && players[mem.press].teamId===D && !ctx.offAtIdx(mem.press, t) && distBall(mem.press) < best + 3){ if (cover===mem.press) cover = press; press = mem.press; }
     if (!inNet && mem.cover!==undefined && mem.cover>=0 && mem.cover!==cover && mem.cover!==press && players[mem.cover].teamId===D && !ctx.offAtIdx(mem.cover, t) && distBall(mem.cover) < second + 3) cover = mem.cover;
     mem.press = press; mem.cover = cover;
     // attacking side: the two closest outfield teammates (by shape) support the carrier
     let s1 = -1, s2 = -1, d1 = 1e9, d2 = 1e9;
-    for (let i=0;i<n;i++){ const pl = players[i]; if (pl.teamId!==P || ctx.roleAt(i, t)==='GK' || ball.carrier===pl.id || ctx.offAtIdx(i, t)) continue; shapeFor(i); const d = dm(sx, sy, ball.x, ball.y); if (d < d1){ d2 = d1; s2 = s1; d1 = d; s1 = i; } else if (d < d2){ d2 = d; s2 = i; } }
+    for (let i=0;i<n;i++){ const pl = players[i]; if (pl.teamId!==P || roleOf(i)==='GK' || ball.carrier===pl.id || ctx.offAtIdx(i, t)) continue; shapeFor(i); const d = dm(sx, sy, ball.x, ball.y); if (d < d1){ d2 = d1; s2 = s1; d1 = d; s1 = i; } else if (d < d2){ d2 = d; s2 = i; } }
 
     // stage C1: the attacking side's run in behind. Now and then, while his side has the ball under control in the middle of
     // the pitch, its most advanced forward (or the next) sprints for three or four seconds into the space beyond his place in
@@ -4910,10 +4918,10 @@ if (typeof module!=='undefined') module.exports = Engine;
       const slot = Math.floor(t/7), ph = t - slot*7, h = MD.hashString(ctx.p.matchId + ':run:' + slot) % 100;
       if (bAx > 0.3 && bAx < 0.78 && h < 45 && ph < 3.6){
         let best = -1, bx = -1;
-        for (let i=0;i<n;i++){ const pl = players[i]; if (pl.teamId!==P || ball.carrier===pl.id || ctx.roleAt(i, t)!=='FWD' || ctx.offAtIdx(i, t)) continue; shapeFor(i); const ax = dirP===1? sx : 1 - sx; if (ax > bx + (h % 2? 0.05 : -0.05)){ bx = ax; best = i; } }
+        for (let i=0;i<n;i++){ const pl = players[i]; if (pl.teamId!==P || ball.carrier===pl.id || roleOf(i)!=='FWD' || ctx.offAtIdx(i, t)) continue; shapeFor(i); const ax = dirP===1? sx : 1 - sx; if (ax > bx + (h % 2? 0.05 : -0.05)){ bx = ax; best = i; } }
         if (best >= 0 && best!==s1 && best!==s2){
           // he runs at the last defender's shoulder and no further (a man beyond him with the ball behind would look offside)
-          let line = -1; for (let j=0;j<n;j++){ if (players[j].teamId===P || ctx.roleAt(j, t)==='GK' || ctx.offAtIdx(j, t)) continue; const ax = dirP===1? pos[j].x : 1 - pos[j].x; if (ax > line) line = ax; }
+          let line = -1; for (let j=0;j<n;j++){ if (players[j].teamId===P || roleOf(j)==='GK' || ctx.offAtIdx(j, t)) continue; const ax = dirP===1? pos[j].x : 1 - pos[j].x; if (ax > line) line = ax; }
           shapeFor(best); const ax0 = dirP===1? pos[best].x : 1 - pos[best].x, want = Math.min((dirP===1? sx : 1 - sx) + 0.2, Math.max(bAx, line) - 1.0/PX);
           if (want - ax0 > 5/PX && !foulSoon(players[best].id, t)){ runner = best; const lat = ((h % 7) - 3)*0.012; runAt = { x: clamp(dirP===1? want : 1 - want, 0.04, 0.96), y: clamp(sy + lat, 0.06, 0.94) }; } }
       }
@@ -4957,7 +4965,7 @@ if (typeof module!=='undefined') module.exports = Engine;
           const d = dm(pos[i].x, pos[i].y, spot.x, spot.y); const need = d/Math.max(0.2, take.t - t);
           tx = spot.x; ty = spot.y; band = clamp(need*1.15, BAND.WALK, BAND.SPRINT); role = 'receiver';
           if (need < BAND.WALK*0.6 && take.t - t > 3){ shapeFor(i); tx = (sx+spot.x)/2; ty = (sy+spot.y)/2; band = BAND.WALK; }   // no hurry yet
-        } else if (ctx.roleAt(i, t)==='GK'){
+        } else if (roleOf(i)==='GK'){
           const dir = pl.teamId===H? dirH : dirA; const gx = ownGoalX(i);
           const ballAx = dir===1? ball.x : 1-ball.x;                       // ball depth from this keeper's goal
           const off = ballAx < 0.3? 0.015 : ballAx < 0.6? 0.04 : 0.06;     // come off the line when play is far away
@@ -5015,7 +5023,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       // and within fifteen metres of it (the script's choice when there is none), kept for the whole duel (ctx.takeOnDef, read by the scene)
       const chosen = ctx.takeOnDef || (ctx.takeOnDef = {});
       if (chosen[to.t]===undefined){ let best = -1, bd = 15; const g = (to.teamId===H? dirA : dirH)===1? 0 : 1;
-        for (let j=0;j<n;j++){ if (players[j].teamId===to.teamId || ctx.roleAt(j, t)==='GK' || ctx.offAtIdx(j, t)) continue; if (Math.abs(pos[j].x - g) > Math.abs(to.x - g) + 1/PX) continue; const d = dm(pos[j].x, pos[j].y, to.x, to.y); if (d < bd){ bd = d; best = j; } }   // (by where they will meet: the ball may still be on its way to him)
+        for (let j=0;j<n;j++){ if (players[j].teamId===to.teamId || roleOf(j)==='GK' || ctx.offAtIdx(j, t)) continue; if (Math.abs(pos[j].x - g) > Math.abs(to.x - g) + 1/PX) continue; const d = dm(pos[j].x, pos[j].y, to.x, to.y); if (d < bd){ bd = d; best = j; } }   // (by where they will meet: the ball may still be on its way to him)
         chosen[to.t] = (best >= 0 && to.outcome!=='tackled')? best : ctx.index[to.defenderId]; }   // (a tackle is the tackler's: the record of who won it back is the script's)
       const di = chosen[to.t], ai = ctx.index[to.playerId], dp = pos[di], ap = pos[ai];
       if (dp && ap && ctx.offAtIdx && !ctx.offAtIdx(di, t) && (t >= to.t || to.outcome!=='tackled' || dm(dp.x, dp.y, ball.x, ball.y) < 9)){   // (he goes to meet his man; for a tackle, a man still far off just runs to the ball, as for any challenge)
@@ -6278,6 +6286,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const downAt = (id, t) => { const l = downs[id]; if (!l) return false; for (const d of l) if (t >= d[0] && t <= d[1]) return true; return false; };
     const ctx = { p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot, dirAt, attackAt, lastIndex };
     ctx.ballAt = t => MD.interactions.ballAt(ctx, t);
+    ctx.roleSetAt = setAt;   // stage C2c: the planner looks the roles of a step up once (roleAt(i, t) is setAt(t).roles[id] || the man's own role)
     ctx.lineFree = throwSpans.length? ((id, t) => { for (const x of throwSpans) if (x.id===id && t >= x.from && t <= x.to) return true; return false; }) : null;   // stage C2b: the thrower, off the pitch over the touchline
     ctx.throwAt = throwCarries.length? (t => { for (const c of throwCarries) if (t >= c.from - 1.0 && t <= c.until + 0.2) return c; return null; }) : null;   // stage C2b: a throw-in being taken (opponents stand off it)
     // bookings: the referee walks to the offender and shows the card beside him; the offender stands and takes it
