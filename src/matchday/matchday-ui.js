@@ -116,6 +116,8 @@
   const zoomAgain = () => ((root.innerWidth||1000) < 700 || (root.innerHeight||1000) < 500)? `<button class="b" data-a="md-fkzoom">${MD.iso.fkZoom===false? 'Again, wider camera' : 'Again, normal camera'}</button>` : '';
   function reviewWindow(pres, review){
     if (!review) return null;
+    // stage C1: a moment of movement (the movement review): seven seconds before it to five after
+    if (review.kind==='move') return { a: Math.max(0, review.at - 7), b: review.at + 5, kick: null, move: true };
     // stage B4: a shoot-out, from the end of extra time to the winners round their hero
     if (review.kind==='so'){ const a = pres.events.find(e => e.type===EV.PENALTIES), b = pres.events.find(e => e.type===EV.SHOOTOUT_RESULT); return (a && b && pres.events.some(e => e.type===EV.SHOOTOUT_KICK))? { a: Math.max(0, a.matchSecond - 4), b: b.matchSecond + 0.5, kick: null, so: true } : null; }
     const type = review.kind==='pen'? EV.PENALTY : EV.FREE_KICK, sp = review.kind==='pen'? 'pen' : 'fk';   // (stage B3: a penalty, from the penalty review)

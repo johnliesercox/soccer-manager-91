@@ -24,7 +24,11 @@
     cycle(mv, v){ const g = mv==='walk'? GAIT.walk : GAIT.run; const sp = Math.max(0, v||0); return Math.max(g.min, Math.min(g.max, sp/(g.base + g.perMs*sp))); },
     // how far through its cycle a stride is, for an actor's state: the distance he has just moved is turned into a
     // share of a cycle at the speed he is moving, and added up (so a change of speed never makes the legs jump)
-    advance(a, moved, mv, v){ if (mv && mv!=='idle') a.cyc = (a.cyc||0) + moved/GAIT.cycle(mv, v); return a.cyc||0; },
+    advance(a, moved, mv, v){
+      // stage C1: a man setting off from standing starts his stride at its first picture whenever the frame falls (the men
+      // now get going more sharply, and where in the stride the first frame caught him used to depend on its timing)
+      if (MD.STYLE && MD.STYLE.c1!==false && MD.STYLE.b2!==false){ if (!mv || mv==='idle'){ a.still = true; return a.cyc||0; } if (a.still){ a.still = false; a.cyc = Math.floor(a.cyc||0); return a.cyc; } }
+      if (mv && mv!=='idle') a.cyc = (a.cyc||0) + moved/GAIT.cycle(mv, v); return a.cyc||0; },
     // fixed: true draws the legs as they were before Milestone 4 Stage A2 (one stride length at every speed), which is how
     // the tests show that nothing else in the pictures has moved
     fixed: false,
@@ -111,6 +115,10 @@
       case 'walljump': pose = 'block'; lift = WALL_JUMP(ph); break;
       case 'place': case 'pickup': pose = 'kneel'; break;   // (pickup: the close of stage B3; the painted library bends no other way)
       case 'ready': break;
+      // stage C1: the Blender library has its own feint, turn, touch and lunge (iso-moves.js); the painted library keeps the man
+      // running through the feint, the turn and the touch, and shows the beaten lunge as a man stretching to block
+      case 'feint': case 'turn': case 'touch': break;
+      case 'lunge': if ((pl.speedMs || 0) <= 1.6) pose = 'block'; break;   // a man still carried along by his pace keeps his legs going: only a man who has planted is drawn stretching
       case 'booked': pose = 'booked'; break;
       case 'dismay': pose = v===1? 'kneel' : v===2? 'appeal' : 'dismay'; break;   // head in hands, down on the knees, arms out appealing
       default: break;

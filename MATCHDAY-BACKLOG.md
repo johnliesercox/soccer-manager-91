@@ -76,6 +76,17 @@ These are about how the players move, in the Blender player library (style D). T
 | Sprinting slides more than jogging | 0.78 m a metre against 0.32 m jogging: the run's stride is cut for a jog, and a sprint covers more ground in each | For Stage C1 with the above |
 | Acceleration and changes of direction | Not measured yet | 4 December, 12:24: to be retained in the Stage C1 backlog with the above. "I'd prefer to address these together when we're focusing on more sophisticated football movement and dribbling" |
 
+**At the C1 checkpoint (6 December 2026)**, measured in `MATCHDAY-STAGE-C1.md`, section 3:
+
+| What | Where it stands at C1 |
+|---|---|
+| Stopping from a walk; slowing from a run to a walk | Unchanged (the feet jump 0.17 m). Still open: a man stops wherever he is in his step, and choosing the step would move the moment he stops |
+| Going into a ball action from a walk or a run | From a run (a stride) 0.35 m against 0.43 m at Stage B; from a walk 0.28 m, as before. Partly improved |
+| Sprint starts are rare | Addressed: 3.8 sprints a minute against 0.14, running and sprinting 4.5% of the time against 0.3% |
+| Sprinting slides more than jogging | Addressed: a new ten-frame sprint; 0.53 m a metre against 0.73 m |
+| Acceleration and changes of direction | Measured (`tools/movement-audit.js`) and changed: quick from standing (6.7 m/s each second), slower at a run (3.1), braking as before (5.7); changes of direction as before (22.8 a minute), with the feint and the turn drawn at a take-on |
+| New at C1 | Four ball contacts over their limit against two at Stage B (two shots a little off the foot, two blocks from corner crosses): for C2. The page is 10.26 MB against 9.28 MB |
+
 ## 3c. For checkpoint 3 of the Blender library (John, 4 December 2026)
 
 "Please review the size and appearance of goalkeeper gloves during Checkpoint 3, particularly when we introduce the goalkeeper's catching, parrying and diving animations." At checkpoints 1 and 2 the gloves are the goalkeeper's hands and nothing more (6 to 16 pixels at the largest size). **Reviewed at checkpoint 3 (4 December 2026):** in the catch, the dive and the parry the gloves are in the right place but small (16 to 22 pixels at the largest size, 3 to 6 at the smallest). A larger glove with a cuff over the wrist was rendered from a scratch copy, outside the repository, and shown to John beside the present one (`sm91-blender-goalkeeper-gloves-proposal.png`); it is a change to the locked model and awaits his decision. John, 4 December, 12:24: "If any adjustment to the locked model is required, please show me the proposed change before committing to it." **Done (4 December 2026, 14:30):** John approved the larger glove with the cuff as his final adjustment to the locked model ("No further changes to the underlying player model are required"). The goalkeeper's pictures were rendered again and the lock taken again (`58a929fcc820`); hand positions and ball contact are as they were. `MATCHDAY-STAGE-R.md`, "The closeout of Stage R". Nothing is outstanding here.

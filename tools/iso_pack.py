@@ -19,8 +19,11 @@ def pack(path):
     # a full RGBA palette (PIL stores alpha per entry when the palette mode is RGBA); transparent pixels share one entry
     colours = [c for _, c in cols]
     lut = { c: i for i, c in enumerate(colours) }
-    flat = before.reshape(-1, 4); keys = [tuple(p) for p in flat]
-    idx = np.fromiter((lut[k] for k in keys), dtype=np.uint8, count=len(keys)).reshape(before.shape[:2])
+    # each pixel to its colour's place in that list, by arithmetic rather than a Python tuple a pixel (the same answer; a
+    # tuple a pixel needed several gigabytes for the Blender sheet of stage C1, 26 million pixels)
+    flat = before.reshape(-1, 4).astype(np.uint32); keys = (flat[:, 0] << 24) | (flat[:, 1] << 16) | (flat[:, 2] << 8) | flat[:, 3]
+    ck = np.array([(c[0] << 24) | (c[1] << 16) | (c[2] << 8) | c[3] for c in colours], dtype=np.uint32); order = np.argsort(ck)
+    idx = order[np.searchsorted(ck[order], keys)].astype(np.uint8).reshape(before.shape[:2])
     pim = Image.fromarray(idx, 'P'); pal = []
     for c in colours: pal.extend(c)
     pim.putpalette(pal, rawmode='RGBA')

@@ -17,6 +17,7 @@
   const MD = root.Matchday; const B = MD.behaviour;
   const DT = 0.25;               // planning tick (match seconds)
   const ACCEL = 6.5;             // m/s^2, also the braking limit
+  const ACCEL_UP0 = 7.2, ACCEL_UP_FALL = 0.5;   // stage C1: speeding up, from a standstill and how much less for each m/s already reached
   const SEPARATION = 1.4;        // metres; actors closer than this are nudged apart
   const SEP_MAX = 0.15;          // metres per tick an actor can be nudged (keeps speeds honest)
   const TURN_RATE = 9.0;         // radians per second a facing may turn
@@ -80,7 +81,10 @@
         const arrive = Math.min(band, Math.sqrt(2*ACCEL*d)*0.9, d/DT);   // brake to arrive, never overshoot
         sx = dxm/d*arrive; sy = dym/d*arrive;
       }
-      let ax = sx - cvx, ay = sy - cvy; const a = Math.sqrt((ax)*(ax) + (ay)*(ay)); const amax = ACCEL*DT;
+      // stage C1: a man speeds up hardest from a standstill and less the faster he is already going (a footballer reaches some
+      // 7 m/s each second from standing, under half that near his top speed), and brakes as hard as before
+      let ax = sx - cvx, ay = sy - cvy; const a = Math.sqrt((ax)*(ax) + (ay)*(ay));
+      const cv = Math.sqrt(cvx*cvx + cvy*cvy), amax = (ctx.c1 && sx*sx + sy*sy > cv*cv)? Math.max(3.0, Math.min(ACCEL_UP0, ACCEL_UP0 - ACCEL_UP_FALL*cv))*DT : ACCEL*DT;
       if (a > amax){ ax *= amax/a; ay *= amax/a; }
       nvx = cvx + ax; nvy = cvy + ay;
       const sp = Math.sqrt((nvx)*(nvx) + (nvy)*(nvy)); if (sp > maxSpeed) maxSpeed = sp; if (a/DT > maxAccel) maxAccel = a/DT;
@@ -116,7 +120,12 @@
       const nx = Math.max(0.01, Math.min(0.99, a.x - ux*move/PX)), ny = Math.max(0.01, Math.min(0.99, a.y - uy*move/PY));
       const ddx = nx - a.x, ddy = ny - a.y; a.x = nx; a.y = ny;
       // (a first-time strike moves with its arrival so the ball stays continuous; a shot after a carry does not)
-      for (let j=a.idx+1; j<ctx.keys.length; j++){ const kk = ctx.keys[j]; if (kk.carrier!==a.carrier || kk.kind==='restart' || kk.cut) break; if (kk.shot && kk.t - a.t > 0.6 && kk.technique!=='first-time') break; if (kk.kind!=='hold' && kk.kind!=='launch') break; kk.x = Math.max(0.01, Math.min(0.99, kk.x + ddx)); kk.y = Math.max(0.01, Math.min(0.99, kk.y + ddy)); if (kk.shot) break; }
+      let j = a.idx+1;
+      for (; j<ctx.keys.length; j++){ const kk = ctx.keys[j]; if (kk.carrier!==a.carrier || kk.kind==='restart' || kk.cut) break; if (kk.shot && kk.t - a.t > 0.6 && kk.technique!=='first-time') break; if (kk.kind!=='hold' && kk.kind!=='launch') break; kk.x = Math.max(0.01, Math.min(0.99, kk.x + ddx)); kk.y = Math.max(0.01, Math.min(0.99, kk.y + ddy)); if (kk.shot) break; }
+      // stage C1: and a challenge or clearance by the other side on him straight after (within three seconds of the ball
+      // reaching him) is made where he now is, not where the ball was first aimed (a man was asked to clear a ball fifteen
+      // metres from him). Never a shot, and only with stage C1 on.
+      if (ctx.c1){ const kk = ctx.keys[j]; if (kk && kk.carrier && kk.carrier!==a.carrier && !kk.shot && !kk.cut && kk.kind!=='restart' && (kk.kind==='hold' || kk.kind==='launch') && kk.t - a.t < 3){ kk.x = Math.max(0.01, Math.min(0.99, kk.x + ddx)); kk.y = Math.max(0.01, Math.min(0.99, kk.y + ddy)); } }
     }
 
     placeAll(0);
@@ -174,7 +183,7 @@
         if (onAt(i, t)) py[i] = Math.max(0.003, Math.min(0.997, py[i]));
       }
       // facing: follows the direction of travel when moving, holds when still
-      for (let i=0;i<n;i++){ const sp = Math.sqrt((vx[i])*(vx[i]) + (vy[i])*(vy[i])); if (sp > FACE_SPEED) face[i] = turn(face[i], Math.atan2(vy[i], vx[i])); }
+      for (let i=0;i<n;i++){ const sp = Math.sqrt((vx[i])*(vx[i]) + (vy[i])*(vy[i])); if (out[i].role==='jockey' && out.ball){ face[i] = turn(face[i], Math.atan2((out.ball.y - py[i])*PY, (out.ball.x - px[i])*PX)); } else if (sp > FACE_SPEED) face[i] = turn(face[i], Math.atan2(vy[i], vx[i])); }   // (stage C1: a man jockeying faces the ball as he backs off)
       // referee
       { const r = out.ref; const rd = Math.sqrt(((r.x - rpx)*PX)**2 + ((r.y - rpy)*PY)**2); if (refMoving){ if (rd < PULL_UP) refMoving = 0; } else if (rd > SET_OFF) refMoving = 1; steer(rpx, rpy, rvx, rvy, r.x, r.y, refMoving? r.band : 0); rvx = nvx; rvy = nvy; rpx += rvx*DT/PX; rpy += rvy*DT/PY; rpx = Math.max(0.01, Math.min(0.99, rpx)); rpy = Math.max(0.01, Math.min(0.99, rpy)); if (Math.sqrt((rvx)*(rvx) + (rvy)*(rvy)) > FACE_SPEED) rface = turn(rface, Math.atan2(rvy, rvx)); }
     }

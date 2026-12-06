@@ -131,5 +131,6 @@ def main():
     if a.baseline and os.path.exists(a.baseline) and a.baseline != a.record:
         key = lambda f: (f['check'], f['size'], f['picture'], f['heading'], f['said'].split(' ')[0] + ' ' + f['said'].split(' ')[1] if f['check'] == 'whole' else '')
         base = { key(f) for f in json.load(open(a.baseline))['findings'] }; now = { key(f) for f in findings }; new = [f for f in findings if key(f) not in base]
+        for f in new[:300]: print('  new:', f['check'], f['size'], f['picture'], f['heading'], f['said'])
         print(f'against the baseline: {len(new)} new finding(s), {len(base - now)} no longer found'); sys.exit(1 if new else 0)
 if __name__ == '__main__': main()

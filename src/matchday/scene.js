@@ -33,7 +33,7 @@
   const DETAIL_KEYS = ['z','slide','line','kind','beaten','firstTime','intercept','parry','variant','full','cph'];   // (full, cph: the close of stage B3, the full-length dive and the phase of its contact)
   function cueDetail(c){ let d = null; for (const k of DETAIL_KEYS) if (c[k]!==undefined){ (d||(d={}))[k] = c[k]; } return d; }
   const AHEAD = 0.3;               // metres a controlled ball is shown ahead of its owner's feet
-  const ANIM_ALIAS = { pass:'kick', shoot:'shoot', volley:'volley', header:'header', dive:'dive', catch:'catch', getup:'getup', tackle:'slide', block:'block', receive:'receive', set:'set', celebrate:'celebrate', booked:'booked', dismay:'dismay' };
+  const ANIM_ALIAS = { pass:'kick', shoot:'shoot', volley:'volley', header:'header', dive:'dive', catch:'catch', getup:'getup', tackle:'slide', block:'block', receive:'receive', feint:'feint', lunge:'lunge', turn:'turn', touch:'touch', set:'set', celebrate:'celebrate', booked:'booked', dismay:'dismay' };
   const movementOf = s => s < 0.5? 'idle' : s < 2.4? 'walk' : s < 4.8? 'jog' : s < 7.2? 'run' : 'sprint';
 
   function lastIndex(arr, t, get){ // last i with get(arr[i]) <= t, binary search
@@ -179,6 +179,7 @@
         case EV.CORNER: cornerKeys.push(key(e.matchSecond, e.at, e.playerId||anyOf(e.teamId,'MID'), e.teamId, 'restart', { corner:true, eventId: e.id })); break;
         case EV.GOAL_KICK: key(e.matchSecond, e.at, e.playerId||gkOf[e.teamId]||null, e.teamId, 'restart', { eventId: e.id }); break;
         case EV.TACKLE: key(e.matchSecond, e.at, e.playerId, e.teamId, 'hold', { tackle:true, slide: !!e.slide, eventId: e.id }); break;
+        case EV.TAKE_ON: if (e.outcome!=='tackled' && e.at) key(e.matchSecond, e.at, e.playerId, e.teamId, 'hold', { takeOn: e.outcome, eventId: e.id }); break;   // stage C1: the point he meets his man (he cuts past him, or turns back), on his run with the ball
         case EV.CLEARANCE: if (e.from && e.to) flight(e, { arc: 0.9, clearance: true }, { loose: true }, e.toPlayerId||null, e.teamId); else key(e.matchSecond, e.at, e.playerId, e.teamId, 'hold', { eventId: e.id }); break;
         case EV.FOUL: key(e.matchSecond, e.at, null, e.teamId, 'hold', { eventId: e.id }); break;
         default: break;
@@ -205,12 +206,16 @@
     for (const sk of soKeys){ const e = evById[sk.eventId], d = e && e.so, kick = keys.slice(sk.idx+1).find(k => k.kind==='launch' && k.fkShot);
       if (!d || !kick || kick.carrier!==sk.carrier) continue; const T = penTiming(d, d.walkFrom, kick.t); sk.given = sk.t; sk.t = Math.max(sk.t, T.placeTo); }
     if (penKeys.length || soKeys.length){ keys.sort((a, b) => a.t - b.t || a.idx - b.idx); keys.forEach((k, i) => { k.idx = i; }); }   // (the restart now comes after the taker has collected the ball)
+    const c1Here = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false));
     // a man cannot carry the ball further than his legs allow between taking it and striking it: a kick straight after
     // a restart is taken from the spot, a quick pass from where he collected it
     for (let i=1;i<keys.length;i++){
       const k = keys[i], pk = keys[i-1];
       if (k.kind!=='launch' || !k.carrier || pk.carrier!==k.carrier || !(pk.kind==='restart' || pk.kind==='hold' || pk.kind==='arrive')) continue;
-      const dt = Math.max(0, k.t - pk.t); const dx = (k.x - pk.x)*105, dy = (k.y - pk.y)*68; const d = Math.sqrt(dx*dx + dy*dy); const allow = Math.min(7*dt, 2*dt*dt) + 0.3;   // from a standing start
+      const dt = Math.max(0, k.t - pk.t); const dx = (k.x - pk.x)*105, dy = (k.y - pk.y)*68; const d = Math.sqrt(dx*dx + dy*dy); let allow = Math.min(7*dt, 2*dt*dt) + 0.3;   // from a standing start
+      // stage C1: after a pass reaches him he takes a touch and settles before he can run (some eight tenths of a second), and
+      // has it at his feet before he plays it on: no further than he can go in what is left, at a footballer's pace
+      if (c1Here && pk.kind==='arrive' && !k.shot){ const de = Math.max(0, dt - 0.8); allow = Math.min(allow, Math.min(6*de, 1.8*de*de) + 0.6); }
       if (d > allow){ const u = allow/d; k.x = pk.x + (k.x - pk.x)*u; k.y = pk.y + (k.y - pk.y)*u; }
     }
     MD.interactions.standOffsets(keys); MD.interactions.presetControl(keys);
@@ -570,8 +575,21 @@
     const cards = p.events.filter(e=>e.type===EV.CARD && e.playerId!==null && e.playerId!==undefined && index[e.playerId]!==undefined).map(e=>{ const f = fouls.filter(x=>x.playerId===e.playerId && x.t <= e.matchSecond && e.matchSecond - x.t < 8).pop(); return { from: Math.max(e.matchSecond - 4.5, f? f.t + 0.7 : -1), to: e.matchSecond + 2.7, playerId: e.playerId }; });
     const cardAt = t => { const i = lastIndex(cards, t, c=>c.from); const c = i>=0? cards[i] : null; return (c && t<=c.to)? c : null; };
     ctx.fouls = fouls; ctx.foulAt = foulAt; ctx.cardAt = cardAt;
+    ctx.c1 = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false));   // stage C1 switched on (it builds on B2: with B2 off, the pictures of the earlier stages)
+    // stage C1, a man taken on: from jockeyFrom the defender backs off in front of him; at the moment they meet the attacker
+    // cuts past (the defender lunges, is left, and turns to chase back), turns back with it, or is tackled (the TACKLE does that)
+    const takeOns = p.events.filter(e => e.type===EV.TAKE_ON && index[e.playerId]!==undefined && index[e.defenderId]!==undefined && e.at)
+      .map(e => ({ t: e.matchSecond, from: e.jockeyFrom!==undefined? e.jockeyFrom : e.matchSecond - 1.5, to: e.matchSecond + (e.outcome==='beat'? 2.6 : 0.6), x: e.at.x, y: e.at.y, playerId: e.playerId, defenderId: e.defenderId, outcome: e.outcome, side: e.side || 1, teamId: e.teamId }))
+      .sort((a, b) => a.from - b.from);
+    ctx.takeOns = takeOns; ctx.takeOnAt = t => { for (let i = lastIndex(takeOns, t, x => x.from); i >= 0 && i >= lastIndex(takeOns, t - 4.5, x => x.from); i--){ const x = takeOns[i]; if (t <= x.to) return x; } return null; };
     const traj = MD.trajectories.build(ctx);
     MD.interactions.controlTimes(ctx, traj);
+    // stage C1: a take-on is drawn as one only where the defender did get to his man (within three and a half metres as they
+    // meet); otherwise the run with the ball goes on past him and no feint, lunge or turn is shown
+    for (const x of takeOns){ const di = ctx.takeOnDef && ctx.takeOnDef[x.t]; if (di!==undefined && players[di]) x.defenderId = players[di].id; }   // the man who did meet him
+    ctx.takeOns = takeOns.filter(x => { if (x.outcome==='tackled') return true; const a = traj.at(index[x.defenderId], x.t), b = ctx.ballAt(x.t);
+      const g = dirAt(byId[x.defenderId].teamId, x.t)===1? 0 : 1, a0 = traj.at(index[x.defenderId], x.t - 0.5), b0 = ctx.ballAt(x.t - 0.5);   // and was goal-side of the ball as they met
+      return Math.hypot((a.x - b.x)*B.PX, (a.y - b.y)*B.PY) < 3.5 && Math.abs(a0.x - g) < Math.abs(b0.x - g) + 0.5/B.PX; });
     const cues = MD.interactions.actions(ctx);
     // the moments a renderer may mark with a flash of contact: a header or volley struck, a catch, a parry, a block, a
     // goal-line clearance, the woodwork; each with where it happens and how high
@@ -638,13 +656,29 @@
       ci.ahead = { x: a.x, y: a.y, kind: a.kind };
       return ci;
     }
-    function displayedBall(ball, s, t){
+    // stage C1, running with the ball: it is touched ahead and caught up with, not stuck to his boot. A touch every few
+    // metres (more often slowly, further apart at a run), the ball running on to as much as a metre and a half ahead of him at
+    // a run, and kept half as close with a man of the other side within three metres. Where he is in his run with it comes
+    // from how far the ball has gone since he took it, so any moment can be drawn on its own. Under two metres a second, or
+    // with c1 off, the ball sits a touch ahead of his feet as before.
+    const TOUCH_UP = 0.35;                 // the share of a touch's stretch in which the ball runs away from him
+    function touchLead(ball, q, t){
+      const v = q.speed || 0; if (!ctx.c1 || v < 1.8 || !ball.from) return { d: AHEAD, u: -1 };
+      const run = B.dm(ball.x, ball.y, ball.from.x, ball.from.y), gapM = Math.max(1.6, Math.min(5, 1.1 + 0.55*v));
+      const u = (run/gapM) % 1; let L = AHEAD + Math.max(0, v - 1.6)*0.28;
+      const team = players[index[ball.carrier]].teamId;
+      for (let j = 0; j < players.length; j++){ const o = s0.players[j]; if (players[j].teamId!==team && !offAt(players[j].id, t) && B.dm(o.x, o.y, q.x, q.y) < 3){ L = AHEAD + (L - AHEAD)*0.5; break; } }
+      const w = u < TOUCH_UP? smooth(u/TOUCH_UP) : 1 - smooth((u - TOUCH_UP)/(1 - TOUCH_UP));
+      return { d: AHEAD + (L - AHEAD)*w, u };
+    }
+    let s0 = null;   // (the players' sample the ball is being placed among)
+    function displayedBall(ball, s, t){ s0 = s;
       if (ball.state!=='controlled' || !ball.carrier || ball.placed) return ball;   // a placed ball stays on its spot
       const i = index[ball.carrier]; if (i===undefined) return ball;
       const q = s.players[i];
       // a controlled ball sits a touch ahead of its owner's feet along the facing he is drawn with, so it shows at the front foot
-      const fa = facingOf(ball.carrier, q, t); const feet = { x: q.x + Math.cos(fa)*AHEAD/B.PX, y: q.y + Math.sin(fa)*AHEAD/B.PY };
-      const k0 = ball.from, k1 = ball.to;
+      const fa = facingOf(ball.carrier, q, t); const k0 = ball.from, k1 = ball.to;
+      const lead = touchLead(ball, q, t); const feet = { x: q.x + Math.cos(fa)*lead.d/B.PX, y: q.y + Math.sin(fa)*lead.d/B.PY };
       const ct = k0? (k0.controlT||k0.t) : t;
       let x = feet.x, y = feet.y;
       const dist = k0? B.dm(feet.x, feet.y, k0.x, k0.y) : 0;
@@ -655,7 +689,7 @@
         const d1 = B.dm(feet.x, feet.y, k1.x, k1.y); const outBlend = Math.min(1.0, 0.3 + d1/9);
         if (k1.t - t < outBlend){ const u = smooth(1 - (k1.t - t)/outBlend); x = lerp(x, k1.x, u); y = lerp(y, k1.y, u); }
       }
-      return Object.assign({}, ball, { x, y });
+      return Object.assign({}, ball, { x, y, touchU: lead.u });
     }
 
     function getSceneAt(t){
@@ -681,6 +715,8 @@
         if (aim && action!=='celebrate' && action!=='booked'){ const d = Math.hypot((aim.y - y)*B.PY, (aim.x - x)*B.PX); if (d > 0.3) facingAngle = Math.atan2((aim.y - y)*B.PY, (aim.x - x)*B.PX); }
         return { id: pl.id, teamId: pl.teamId, name: pl.name, shirtNo: pl.shirtNo, role: roleAt(i, t), x, y, vx: q.vx, vy: q.vy, speedMs: speed, movement, facingAngle, action, actionPhase, actionDetail, anim: ANIM_ALIAS[action]||'idle', aim, intent: q.role, hasBall: ball.carrier===pl.id, sentOff: off };
       });
+      // stage C1: the dribbling touch, drawn as he plays the ball on (the first seventh of each touch's stretch)
+      if (ball.touchU!==undefined && ball.touchU >= 0 && ball.touchU < 0.14){ const q = out[index[ball.carrier]]; if (q && q.action==='none'){ q.action = 'touch'; q.actionPhase = ball.touchU/0.14; q.anim = 'touch'; } }
       // the close of stage B3: a ball carried in the hands (picked up, carried, put down)
       const cy = carryAt(t); if (cy){ const q = out.find(o => o.id===cy.id); if (q){ const fa = q.facingAngle, hx = q.x + Math.cos(fa)*0.32/B.PX, hy = q.y + Math.sin(fa)*0.32/B.PY, hz = 1.02/3;
         const u = t < cy.held? smooth((t - cy.from)/Math.max(0.01, cy.held - cy.from)) : t > cy.until? 1 - smooth((t - cy.until)/Math.max(0.01, cy.down - cy.until)) : 1;
@@ -797,7 +833,7 @@
     // the camera's cuts are the scene's: every restart from the centre spot after the first (a half placed rather than run
     // to, the kick-off after a goal), where the picture cuts to the centre circle rather than whipping across the pitch
     const lastCutAt = t => { let c = -1; for (const x of cutTimes){ if (x <= t) c = x; else break; } return c; };
-    return { getSceneAt, frameAt, duration, keyframes: keys, anchors: anchorSets[0].anchors, anchorSets, phases, windows, formations, trajectory: traj, cutTimes };
+    return { getSceneAt, frameAt, duration, keyframes: keys, anchors: anchorSets[0].anchors, anchorSets, phases, windows, formations, trajectory: traj, cutTimes, takeOns: ctx.takeOns };   // (takeOns: stage C1, the duels drawn as such)
   }
 
   MD.createScene = createScene; MD.PHASE_LABEL = PHASE_LABEL;

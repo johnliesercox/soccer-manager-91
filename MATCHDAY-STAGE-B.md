@@ -9,7 +9,7 @@ The record of Stage B, kept as the stage goes: John's decisions in his own words
 | B3 | Penalties in the match viewer | Penalty sequences approved by John, 5 December 2026, 18:43 (commit `7c4a6b2`), subject to two animation additions (a full-length goalkeeper dive, carrying the ball in the hands). Both built and the regression passed, 5 December 2026: closed as John directed |
 | B4 | Penalty shoot-outs and final integration | Approved by John, 5 December 2026, 21:00 (commit `8a3a37d`, kept as the B4 checkpoint), with the full-length dive and the ball carrying. Closed with the pacing of a long sudden death: the Stage B closeout, commit `649f32b` |
 
-**Stage B is closed (5 December 2026).** The final report is `MATCHDAY-STAGE-B-FINAL-REPORT.md`. Next: Stage S, the substitutions feasibility study (`SUBSTITUTIONS-FEASIBILITY.md`); Stage C1 does not begin until John has reviewed it.
+**Stage B is closed (5 December 2026) and formally approved complete by John (6 December 2026, 09:49): commit `649f32b` is the completed Stage B checkpoint.** The final report is `MATCHDAY-STAGE-B-FINAL-REPORT.md`. Next: Stage S, the substitutions feasibility study (`SUBSTITUTIONS-FEASIBILITY.md`); Stage C1 does not begin until John has reviewed it.
 
 Everything is on `milestone-4-matchday`. Nothing is merged into main, deployed or tagged without John's explicit approval.
 
@@ -1540,3 +1540,141 @@ All 45 suites pass, run from a clean copy of the branch installed with `npm ci`.
 * `src/matchday/playback.js` (the cuts in a long sudden death; a cut counts as a cut for the camera), `src/matchday/timeline.js` (the shorter wait before a sudden-death kick that cannot decide it, from the thirteenth kick).
 * `index.html` and `soccer-manager-91.html` built as `1.8.0-matchday3f`; `sw.js`, `ui.html`.
 * `test-shootout.js`, `test-playback.js`. The documents: this record, `MATCHDAY-STAGE-B-FINAL-REPORT.md`, `MATCHDAY-PROPOSAL.md` (where the roadmap stands), `MATCHDAY-BACKLOG.md`, `ARTWORK-MANIFEST.md`, `BLENDER-LIBRARY.md`, `README.md`, `PHASE-4-HANDOVER.md`.
+
+## John's decisions of 6 December 2026, 09:49 (Stage B approved complete; S1 and S2 agreed for the roadmap; Stage C1 approved to begin)
+
+His message, in his words:
+
+> Thanks for completing the Stage B closeout and the substitutions feasibility study.
+>
+> The penalties look good on my phone, and I'm very happy with what we've achieved throughout Stage B.
+>
+> **I formally approve Stage B as complete.**
+>
+> Please preserve commit `649f32b` as our completed Stage B checkpoint.
+>
+> I'm also happy with the sudden-death pacing adjustments.
+>
+> ### 1. Substitutions: S1 and S2 approved for future development
+>
+> I agree with your recommendation to develop S1 and S2 together as one gameplay milestone before commercial release.
+>
+> I'd like us to include both pre-planned substitutions and the ability for managers to make substitutions at half-time.
+>
+> Please defer S3 indefinitely for now. We can reconsider fully interactive substitutions after commercial release, once we've had sufficient experience of S1 and S2.
+>
+> I don't want to introduce unnecessary complexity or compromise hot-seat multiplayer, saved-game integrity or the existing match presentation.
+>
+> ### 2. Development order
+>
+> I'd like to complete C1 and C2 before undertaking the substitutions milestone.
+>
+> My preference is:
+>
+> - C1: Dribbling, acceleration and movement improvements.
+> - C2: Richer football actions and animations.
+> - Stage S: Substitutions, combining S1 and S2.
+> - Stage D: Matchday drama and remaining presentation improvements.
+>
+> I want us to concentrate on improving the football animations next, before returning to more fundamental gameplay and engine changes.
+>
+> ### 3. Player fatigue and injuries
+>
+> I agree that players should tire during a match and that injuries should occur at specific minutes.
+>
+> These are essential if substitutions are to have a genuine influence on the remaining match.
+>
+> At half-time, I'd like managers to see:
+>
+> - The current score and first-half statistics.
+> - Each player's first-half rating.
+> - Each player's current fitness.
+> - Any injury or injury concern.
+> - Yellow and red cards.
+> - Available substitutes and their fitness.
+> - The number of substitutions remaining.
+>
+> The manager should then be able to decide whether to make a substitution before starting the second half.
+>
+> For example, a player who is particularly fatigued, carrying an injury or performing poorly could be replaced.
+>
+> I don't want substitutions to be compulsory, and there should be a genuine management decision between retaining a more talented but tired player and introducing fresher legs from the bench.
+>
+> Please bring me the proposed fatigue model, injury frequencies and measured gameplay effects for approval when we reach Stage S.
+>
+> We should also distinguish intentional gameplay changes resulting from fatigue and substitutions from unintended engine regressions. Our historical rules switches should continue to reproduce the original behaviour.
+>
+> ### 4. Substitution rules
+>
+> I'd like to keep the rules consistent across all competitions.
+>
+> - Two named substitutes.
+> - Both substitutes can be used.
+> - Substitutions can be made for any reason.
+> - A substituted player cannot return.
+> - A dismissed player cannot be replaced.
+> - The same two-substitute limit applies across normal time and extra time.
+>
+> Please apply these rules to European ties as well as domestic league and cup matches.
+>
+> For simplicity and consistency, I'm happy for our game to use the same substitution rules across all competitions, even if minor historical variations existed.
+>
+> ### 5. Existing saved games
+>
+> I'm happy for existing saved games to receive substitutions from the beginning of their next season.
+>
+> I agree that we shouldn't introduce a significant gameplay change halfway through an existing season.
+>
+> New games should have substitutions available from the outset once the milestone is completed.
+>
+> Please ensure that existing career history is preserved and that historical player appearances, ratings and statistics are not retrospectively altered.
+>
+> ### 6. Stage C1: Approved to begin
+>
+> I'd now like you to proceed with Stage C1, following our previously agreed scope.
+>
+> I'm particularly keen to improve:
+>
+> - Players genuinely dribbling with the ball.
+> - Attacking players taking on and beating defenders.
+> - Midfielders accelerating past opponents.
+> - Changes of direction, feints and turns.
+> - Defenders jockeying, closing down and attempting tackles.
+> - Players pushing the ball ahead naturally when accelerating.
+> - Transitions between standing, walking, jogging, running and sprinting.
+> - Players slowing down, stopping and moving into football actions.
+> - Natural foot movement and reduced sliding or gliding.
+>
+> Please also address the previously deferred movement issues from Stage R, including sprint frequency, acceleration, deceleration and transitions into actions.
+>
+> I want to see a noticeable improvement in how naturally players move around the pitch, rather than simply introducing a handful of additional scripted animations.
+>
+> I'd like dribbling to be visible throughout normal attacking play, not exclusively in rare highlights.
+>
+> Equally, not every dribble should be successful. Players should sometimes beat their opponent, sometimes be tackled and sometimes be forced to pass or change direction.
+>
+> Please ensure the visual presentation remains consistent with our existing tactical instructions and authoritative match records.
+>
+> Continue using our locked Blender D2 model and reusable animation workflow.
+>
+> ### 7. Stage C1 checkpoint
+>
+> Please extend the developer-only review feature where appropriate so I can easily review representative dribbling, acceleration and movement sequences.
+>
+> There is no need to produce video recordings.
+>
+> Please provide a playable offline preview for my Galaxy, together with the visual audit, performance measurements and regression results.
+>
+> Retain all our existing safeguards around official results, player statistics, tactical presentation, contact accuracy, mobile performance, memory consumption, saved games and hot-seat play.
+>
+> **Please stop at the C1 checkpoint for my review before beginning C2.**
+>
+> The substitutions direction is now agreed for the roadmap, but no substitution implementation is authorised until we've completed C2 and reviewed the detailed Stage S implementation plan.
+>
+> As always, everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> I'm really pleased with how the game is progressing. I'm particularly looking forward to C1 and C2, as I think these stages could make a significant difference to the overall quality and entertainment value of the football.
+>
+> Please proceed with C1.

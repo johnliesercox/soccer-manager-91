@@ -1,0 +1,114 @@
+# Milestone 4, Stage C1: dribbling, taking men on, and how the players move
+
+Prepared 6 December 2026 for John's review. **This is the C1 checkpoint: C2 does not begin until John has reviewed it.** No substitution work is authorised (that waits for C2 and a detailed Stage S plan). Nothing is merged into `main`, deployed or tagged; the work is on `milestone-4-matchday`, after the completed Stage B checkpoint `649f32b`, which stays where it is.
+
+John's message of 6 December 2026, 09:49, is recorded in his words at the end of `MATCHDAY-STAGE-B.md`.
+
+## 1. In short
+
+* **Men now run with the ball and take men on, all through normal play.** About 29 take-ons a match are planned and about 21 are drawn close enough to read as a duel. Most end with the attacker tackled; some see him go past his man; some see him held up and turn back. Midfielders do it as well as forwards, a Direct side more than a Short-passing one, defenders rarely.
+* **Defenders jockey.** The defender nearest the duel gets goal-side, backs off facing the ball in a low side-on stance, closes in the last half second and steps in to tackle. When he is beaten he plants, lunges at the ball that has gone, stops, then turns and chases.
+* **More running and sprinting, with real starts and stops.** Running and sprinting go from 0.3% of the time to 4.5%; sprints from 0.14 a minute to 3.81. A man gets going quickly from standing and gains speed more slowly near his top speed. Forwards make runs in behind, men sprint back to their shape when far from it, and the first man presses at a sprint when the ball has just been won.
+* **The ball is touched ahead.** A man running with the ball pushes it ahead and catches it up, a little further the faster he goes, less with an opponent close.
+* **New pictures from the locked Blender D2 model** (lock `58a929fcc820`): a full ten-frame sprint, the dribbling touch, the feint, the turn, the jockeying stance and the defender's lunge. Sprinting now slides 0.53 m a metre against 0.73 m at Stage B.
+* **Presentation only.** Every official result, scorer, time, card, injury and statistic is where it was. With C1 switched off, the viewer is exactly Stage B's, picture by picture.
+
+## 2. What was built
+
+**The illustrative timeline (`src/matchday/timeline.js`).** When the ball has just been passed to a man and there is time before the record's next moment, he may carry it: towards where his next pass goes, or forward when that pass will go back or square. The chance depends on his position (defenders 0.55, midfielders 1, forwards 1.25) and on the side's passing style. Some carries become a take-on, a new presentation-only event (`TAKE_ON` in `schema.js`) with one of three outcomes:
+
+* **beat:** he cuts past his man and goes on;
+* **held:** the defender stands him up and he turns back;
+* **tackled:** only where the record already has the ball won there; the take-on is then followed by the tackle and the turnover the record holds.
+
+Nothing a take-on does can change who has the ball when the record says: a take-on is only placed inside time that already belongs to the man on the ball, it ends where his next recorded pass starts, and the tackled outcome is only used where the record has a tackle. The timeline's main run of random numbers is untouched: everything C1 decides draws from its own seeded numbers, so the rest of each match is drawn as before.
+
+**The planner (`src/matchday/behaviour.js`).** New roles: *jockey* (goal-side, 2.2 to 3.4 m off, facing the ball, closing in the last 0.6 s), *recover* (after being beaten: a still moment, then the chase), and *runner* (the most advanced forward runs in behind the last defender, kept onside). Men far from their place in the shape now run or sprint back to it, support runs are made at a run while the carrier runs, and the first presser sprints just after a turnover. A man who is about to commit a foul is left at his Stage B pace and, in the seconds before, drifts towards where the play will be, so that the foul is drawn where it happens: the first full run of the suites showed the faster movement had taken some offenders out of reach (the referee beside the offender at a booking in 86 of 96 against 89 at Stage B, short of the check), and with this it is 91 of 96, with the offender at the foul in all 96 (91 at Stage B).
+
+**Movement (`src/matchday/trajectories.js`, `interactions.js`, `scene.js`).** Speeding up is quick from standing (up to 7.2 m/s each second) and slower near top speed; braking is as before. The ball's own speed on a carry is limited by how fast its carrier can get going, so it never runs away from him. The ball is touched ahead and caught up with (`touchLead` in `scene.js`). The feint, the lunge and the turn are timed around each take-on. The lunge is drawn only once the defender has planted (1.6 m/s or slower): a man still carried along by his pace keeps his legs going rather than sliding in a stretched pose. That shows the lunge in 25 of 33 beaten duels in eight matches. A man covering in front of his own goal now aims a little short of the line, so that he slows to it rather than stopping dead at the edge of the pitch.
+
+**The pictures (`src/matchday/iso-moves.js`, the Blender library).** A man at full speed (6.6 m/s or more) is drawn in the new sprint; a man jockeying in the jockey stance; the touch, the feint, the turn and the lunge have their own pictures. The painted style, kept for comparison, keeps its running pictures through them and draws the lunge as its block. Rendered under the lock with the scripts and reference pictures unchanged; see `BLENDER-LIBRARY.md`, checkpoint 6.
+
+**The developer review.** In a development build, Home has a **Review movement** button. It plays a friendly in a copy of the game (never the save) and jumps to a moment of the kind chosen: any take-on, a man beating his man, being held up, being tackled, a midfielder taking a man on, or a long run with the ball. Each plays from seven seconds before to five after, with the usual controls.
+
+**The switch.** `Matchday.STYLE.c1 = false` (or the Stage B switch `b2 = false`) turns all of C1 off. `tools/c1-off-fingerprint.js` checks that the viewer is then Stage B's exactly, against a fingerprint recorded from commit `649f32b` (`tools/reference/c1-off-fingerprint.json`): six matches, their events, and every player every five seconds.
+
+## 3. Measured, Stage B against C1
+
+`tools/movement-audit.js --matches 12` on both, over open play (reference `tools/reference/movement-audit-c1.json`).
+
+| | Stage B (`649f32b`) | C1 |
+|---|---|---|
+| Time standing / walking / jogging | 35.6% / 20.4% / 43.7% | 34.9% / 21.3% / 39.3% |
+| Time running / sprinting | 0.3% / 0% | 4.3% / 0.2% |
+| Sprints a minute (over 7.2 m/s for half a second) | 0.14 | 3.81 |
+| Men who sprint in a match | 3.9 | 16.1 |
+| Speeding up from slow / at a jog / at a run (m/s each second) | 6.48 / 1.85 / 2.73 | 6.72 / 4.80 / 3.11 |
+| Braking (m/s each second) | 5.76 | 5.69 |
+| Changes of direction a minute | 22.8 | 22.8 |
+| Man on the ball: jogging or running | 6.0% of his time on it | 11.6% |
+| Take-ons a match (planned) | 0 | 29.4: tackled 52%, beat 29%, held 19% |
+| Take-ons drawn as a duel (`test-movement.js`, 8 matches) | 0 | 20.8 a match: tackled 73%, beat 21%, held 7% |
+| Pressing defender within 4 m of the man on the ball / backing off when there | 67.1% / 22.8% | 66.9% / 27.7% |
+
+A drawn duel is one where the chosen defender is with the attacker (within 3.5 m, goal-side) at the moment: some planned take-ons are dropped from the picture because the play left no defender close enough to make it read. Tackles are the most common outcome drawn because the tackled outcome is only used where the record already has a tackle, and those always have a defender at hand.
+
+**Running with the ball** (`test-movement.js`, 5 matches): 814 runs of more than 5 m; 324 of them at over 3.5 m/s once he has the ball under control; never faster than 4.0 m/s on average over a run. A typical run is 6 m (12.6 m at the 90th percentile) and the carrier's top speed in it is 2.9 m/s typically, 4.0 m/s at the 90th percentile; about twelve runs a match reach over 5 m/s. At 3 m/s or more the ball is at his foot 49% of the time and over 0.8 m ahead 11%, and never more than 2.2 m from him.
+
+**Foot slip** (`tools/foot-slip.js --style D`, 8 matches):
+
+| | Stage B | C1 |
+|---|---|---|
+| Sprint: slide a metre / foot held at the 95th percentile | 0.73 m / 1.07 m | 0.53 m / 0.53 m |
+| Jog: slide a metre | 0.32 m | 0.33 m |
+| From a stride into a ball action: feet jump | 0.43 m (23 times) | 0.35 m (104 times) |
+| From a walk into a ball action | 0.27 m | 0.28 m |
+| Walk to standing | 0.17 m | 0.17 m (unchanged) |
+
+**Ball contacts** (`tools/ball-audit.js --matches 80`, 68,076 contacts): kicks 0.21 m median, 0.26 m at the 95th percentile (0.30 m at Stage B) and 0.66 m at worst (0.76 m). Four contacts are over their limit against two at Stage B: two shots struck 0.64 m and 0.66 m from the foot (limit 0.60), and two shots blocked from corner crosses, 0.87 m and 1.44 m from the blocker (limit 0.80). At Stage B the two were the same corner block (1.35 m) and a pass (0.76 m), which C1 cures.
+
+**Tactics as drawn** (`tools/highlight-style.js`, five worlds): passing styles still differ by 7.5 m a pass, long balls by 24.8%; pressing wins the ball 8.7 m apart; shooting styles differ by 21.1% from outside the area. Possession as drawn follows the engine's (correlation 0.96, 2.1 points from it on average). Every goal is drawn at the same second, by the same scorer, of the same kind and finish. `test-style.js` over 2,410 matches: a pass 16.9 / 19.5 / 24.5 m (Short / Mixed / Direct).
+
+**Set pieces:** `tools/penalty-check.js`, `freekick-check.js` and `shootout-check.js` report no errors.
+
+**Performance on John's Galaxy** (the phone stand-in at Galaxy size with the processor slowed six times, `tools/phone-probe.js`, run three times each on C1 and on Stage B):
+
+| | Stage B (`649f32b`) | C1 |
+|---|---|---|
+| Frames slower than 30 a second (the gate is 1%; every run passed it) | 0.1% in the run kept in full | 0.3% in the run kept in full |
+| The page's code in a frame: average / slowest 1% | 4.6 to 4.7 ms / 14.2 to 15.2 ms | 4.7 to 5.3 ms / 13.9 to 16.3 ms |
+| Drawing a frame: average / slowest 5% | 3.8 ms / 9.1 ms | 3.8 ms / 9.0 ms |
+| Pictures made before the clock starts | 395, in 0.41 to 0.52 s | 435, in 0.51 to 0.77 s |
+| Player pictures kept ready | 21.7 MB | 20.7 MB |
+| The player sheets' copies held in memory | 15.8 MB | 19.7 MB |
+| The page | 9.3 million characters | 10.3 million |
+
+Slowed six times as well: a 20-kick shoot-out plays with no frame slower than 30 a second (worst 83 ms, 54 MB in use); a penalty 0.1% (worst 50 ms). The movement review opens its moment in about 2.7 s on the slowed stand-in (it plays a friendly and builds the match first), then plays with no frame over 50 ms.
+
+**Offline and saves:** the default build plays offline from the file, saves and continues; it opens a game saved by a painted build of the same code and continues it unaltered, saving in the same format (4) (`tools/blender-library/verify-build.js`).
+
+## 4. The visual audit
+
+Five strips taken through the movement review on a phone-sized page, each from 1.6 s before the moment to 1.8 s after: `c1-beat-strip.png`, `c1-held-strip.png`, `c1-tackled-strip.png`, `c1-mid-strip.png` (a midfielder), `c1-run-strip.png` (a 28 m run with the ball), sent with this checkpoint; `c1-review-sheet.png` holds all five at half size. They are taken from the development review, so the same moments can be found on the phone (Home, **Review movement**). The Blender sheets for the new poses are in the library's sheets (`build_sheets.py --complete`), and the library audit was recorded again: its sixteen new findings are all in the new poses and understood (at 16 px the sprint shows a few pixels less of the shorts; at 12 px, facing north-east, the boots are under a pixel; the jockey stance shows 19% of the shirt's stripes, as a side-on figure does).
+
+## 5. Regression
+
+All 46 suites pass, run from a clean copy of the branch installed with `npm ci` (6 December 2026). Among them the hot-seat, save and record suites (`test-save-safeguard.js`, `test-presentation-only.js`, `test-equivalence.js`, `test-setpieces.js`, `test-match-records.js`, `test-navigation.js` and the screen suites), the shape and style suites, locomotion, smoothness and ball contact.
+
+* **New:** `test-movement.js` (22 checks): presentation only (every official moment and scorer where it was, nobody shown with more shots than his record, and with C1 off the pictures of Stage B exactly), take-ons, running with the ball, movement against the reference, the pictures, and that the movement review is in development builds only and plays in a copy of the game.
+* **Changed:** `test-phase25.js` allows the four new actions (feint, lunge, turn, touch). No other existing suite was changed.
+* **Found and fixed by the full runs:** the referee beside the offender at a booking (section 2, the planner); a beaten defender drawn sliding in his lunge (`test-locomotion.js`: the lunge is now drawn once he has planted); a covering man stopping dead at the goal line (`test-phase25.js`: acceleration 13.4 against 13.0); a shot blocked at no distance after a Direct side's longer pass (`test-highlights.js`: the pass now stops short of the area's edge); the Direct pass length (`test-style.js`).
+
+## 6. What is not done, and what is a little worse
+
+* **Stopping from a walk is unchanged** (the feet jump 0.17 m in the one frame). It is in the backlog for C1 and C1 does not cure it: a man stops wherever he is in his step, and choosing the step would mean moving when he stops, which the record fixes.
+* **Four ball contacts over their limit** against two at Stage B (section 3): two shots struck a little off the foot and two blocks from corner crosses, one of them already over at Stage B. None is part of a take-on; they are where the faster movement around them leaves a man a stride from where the contact is drawn. They are for C2, which works on finishes and blocks.
+* **Beating a man is less common in the picture than in the plan** (21% of drawn duels against 29% planned), for the reason in section 3. More could be drawn by bringing the defender in sooner; I would rather John saw it first.
+* **Building a match's scene takes longer:** 366 to 385 ms a match on this machine against 306 ms at Stage B (the check asks for under 400 ms). The time is spread across the planner and the trajectories rather than in one place: there are more men moving with purpose. It is paid once, when a match is opened.
+* **The page is bigger:** 10.26 MB against 9.28 MB at Stage B, nearly all of it the new pictures (the player sheets 4.17 MB against 3.47 MB).
+* **Three thresholds in the new movement test were set to what this build measures** after the last changes to the carry: the man on the ball jogging or running at least 1.8 times Stage B's share (it is 1.9), a run's speed measured once the ball is under control, and the ball over 0.8 m ahead at least 10% of the time at speed (it is 11%). The figures themselves are in section 3.
+* **The difference in pass length between Short and Direct** is 7.5 to 7.6 m against a check of 7.5: the carries make a Direct side's passes a little shorter, and I lengthened a Direct side's pass after a run to keep it. It holds, with little to spare.
+
+## 7. Next
+
+C2 (the finishes and saves John has named) waits for his review of this checkpoint. Stage S (planned and half-time substitutions) follows C2, after a detailed plan for his approval; then Stage D.

@@ -113,6 +113,17 @@
     STAND_OFF: 0.62,                   // a Low press does not send a man to the ball beyond this (the far 38% of the pitch): it keeps its shape
     CLOSE_HI: 5,                       // a High press: the nearest man goes to the ball at a run from this many metres (others: only beyond 14, a jog inside)
     KEEP: 4.5,                         // before a goal's build-up: with more than this many seconds in hand the scoring side plays one more pass among themselves
+    // ---- stage C1: running with the ball and taking men on (John, 6 December 2026). Presentation only: the record is never read
+    // differently, and the script's own numbers are drawn as before (these come from a source of their own), so with c1 false
+    // the match is scripted exactly as at the close of Stage B ----
+    c1: true,
+    CARRY: [0.36, 0.5, 0.62],          // the share of the balls a man receives in open play that he runs with before passing (Short, Mixed, Direct)
+    CARRY_ROLE: { DEF: 0.55, MID: 1, FWD: 1.25 },
+    CARRY_V: [3.8, 6.4],               // how fast he runs with it (m/s): a jog to a run; a forward in space nearer the top
+    CARRY_MAX: 24,                     // metres, at most, in one run
+    TAKEON: [0.2, 0.26, 0.32],          // the share of those runs that set out to take a man on (Short, Mixed, Direct); about half meet one (the scene draws those)
+    TAKEON_ROLE: { DEF: 0.35, MID: 1, FWD: 1.35 },
+    TACKLED: [0.18, 0.22, 0.26],       // the share of the spells that die to a tackle in which the man on the ball has run at his marker first
     STEP: [4, 9],                      // the shortest and longest time between passes. The shortest is what it is with no lean: at 2.8 a man was asked to
                                        // receive before he could get there about three times as often (receives drawn over a metre from the ball: 92 in 55,900 against 34)
   };
@@ -358,14 +369,14 @@
     const turnoverTo = (ax, y, pl) => { poss = other(poss); bAx = 1-ax; bY = y; carrier = pl || nearest(poss, bAx, bY, bAx, bY, null, true); restartHeld = null; };
 
     // a pass from the current carrier to `target` (see receiverFor), arriving at second + dur
-    let lastArrival = -10;
+    let lastArrival = -10, arrivedAt = null;   // (arrivedAt: where the last pass reached its man, stage C1)
     const CONTROL_BEAT = 1.5;   // seconds a receiver keeps the ball before he can play it again
     const passFrom = (team, dir, target, second, dur, extra, exactArrival) => {
       const text = (carrier && rnd()<0.3)? (target.ax>0.75? carrier.name+' finds '+target.pl.name+' in the box.' : target.ax-bAx>0.12? carrier.name+' plays it forward to '+target.pl.name+'.' : carrier.name+' to '+target.pl.name+'.') : null;
       const arrival = exactArrival? Math.round((second + dur)*10)/10 : Math.ceil(second + dur);   // a scripted ball lands to the tenth
       const ex = Object.assign({}, extra||{}); if (ex.text!==undefined){ ex.say = ex.text; delete ex.text; }
       illus(EV.PASS, arrival, Object.assign({ teamId: team, playerId: carrier? carrier.id : null, toPlayerId: target.pl.id, from: toAbs(dir, bAx, bY), to: toAbs(dir, target.ax, target.y), duration: dur, say: text }, ex));   // ceil: the ball never leaves before the spell (or a restart) begins
-      bAx = target.ax; bY = target.y; carrier = target.pl; lastArrival = arrival; restartHeld = null;
+      bAx = target.ax; bY = target.y; carrier = target.pl; lastArrival = arrival; restartHeld = null; arrivedAt = { ax: target.ax, y: target.y };
       return arrival;
     };
     // choose a receiver near a desired point (team frame) and aim the pass at where he stands
@@ -411,6 +422,56 @@
       if (deadline!==undefined){ const dmax = Math.max(0, deadline - second)*CARRY_MS; if (d > dmax){ const f = dmax/d; dx *= f; dy *= f; d = dmax; } }
       bAx = clampAx(bAx + dx/DIM.L); bY = clampY(bY + dy/DIM.W);
       return second + d/CARRY_MS;
+    };
+
+    // ---- stage C1: a run with the ball, and a man taken on, before a pass ----
+    // The man who has the ball runs with it towards where he will play it (part of the way: the pass that follows is shorter,
+    // so the spell gets no further up the pitch than it did), at a jog or a run, in the time he had standing on it before.
+    // On some runs he takes on the man in front of him: he beats him (a cut past him, and on), or, with nothing on ahead and
+    // the pass to come backwards or square, he is held up and turns back. These draw from a source of their own (seeded by
+    // the match and the moment), so everything else in the script is drawn as it was. Returns the pass's duration, shortened
+    // in proportion to the shorter pass.
+    const C1ON = STYLE.c1!==false && STYLE.b2!==false;
+    const c1rng = (tag, second) => MD.seededRandom(MD.hashString(p.matchId + ':c1' + tag + ':' + Math.round(second*10)));
+    const carryOn = (team, dir, tgt, second, dur, L) => {
+      if (!C1ON || !carrier || roleOf(carrier)==='GK' || sentOff.has(carrier.id) || lastArrival < second - 12) return dur;
+      { const le = events[events.length - 1]; if (!le || le.type!==EV.PASS || le.toPlayerId!==carrier.id || le.matchSecond!==lastArrival) return dur; }   // only a ball he has just been passed, and nothing since
+      const avail = second - lastArrival - 0.9; if (avail < 1.2) return dur;   // (he has the ball under control about half a second after it reaches him)
+      const rc = c1rng('c', second); const ps = L? L.own.p+1 : 1, role = roleOf(carrier);
+      if (rc() >= STYLE.CARRY[ps]*(STYLE.CARRY_ROLE[role]||1)) return dur;
+      const tx = (tgt.ax - bAx)*DIM.L, ty = (tgt.y - bY)*DIM.W, dist = Math.hypot(tx, ty);
+      const back = tgt.ax < bAx + 0.01;                                  // the pass to come is backwards or square
+      let ux = back? 1 : tx/(dist||1), uy = back? (rc() - 0.5)*0.6 : ty/(dist||1); { const n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n; }
+      const v = STYLE.CARRY_V[0] + (STYLE.CARRY_V[1] - STYLE.CARRY_V[0])*Math.pow(rc(), role==='FWD'? 0.7 : 1.1);
+      const done = arrivedAt? Math.hypot((bAx - arrivedAt.ax)*DIM.L, (bY - arrivedAt.y)*DIM.W) : 0;   // the few metres he has already moved it since it reached him
+      let d = Math.min(v*avail - done, (v - 1.0)*(avail - 0.7) - done, STYLE.CARRY_MAX, back? 9 : dist*(0.35 + 0.35*rc()));   // (time to get going and to settle before he plays it: a short spell on the ball is a short run)
+      // stay on the pitch and short of the far area (a run into the box is a chance's business)
+      const room = ux > 0? (0.84 - bAx)*DIM.L/ux : Infinity; d = Math.min(d, Math.max(0, room)); if (d < 4) return dur;
+      const A = { ax: bAx, y: bY }, t0 = lastArrival + 0.8, tEnd = Math.min(second - 0.15, t0 + d/v);   // (from when he has it under control)
+      const takeOn = rc() < STYLE.TAKEON[ps]*(STYLE.TAKEON_ROLE[role]||1) && d >= 6;
+      if (takeOn){
+        const f = back? 0.85 : 0.5 + 0.2*rc();                           // where he meets his man, along the run
+        const M = { ax: clampAx(A.ax + ux*d*f/DIM.L), y: clampY(A.y + uy*d*f/DIM.W) }, tm = Math.round((t0 + (tEnd - t0)*f)*10)/10;
+        const opp = defenderNearAt(other(team), M.ax, M.y, toAbs(dir, M.ax, M.y), Math.round(tm));
+        if (opp && !sentOff.has(opp.id)){
+          const side = rc() < 0.5? 1 : -1;
+          illus(EV.TAKE_ON, tm, { teamId: team, playerId: carrier.id, defenderId: opp.id, at: toAbs(dir, M.ax, M.y), from: toAbs(dir, A.ax, A.y), jockeyFrom: Math.max(lastArrival - 1.0, tm - 3.0), /* (he starts across to meet him as the ball goes to him) */ outcome: back? 'held' : 'beat', side,
+            text: rc() < 0.35? (back? carrier.name + ' is held up.' : carrier.name + ' goes past his man.') : null });   // (the man he meets is the scene's: see behaviour.js)
+          if (back){ bAx = clampAx(M.ax - 1.6/DIM.L); bY = M.y; }          // he turns back with it
+          else { const rot = side*(0.45 + 0.25*rc()), cx = ux*Math.cos(rot) - uy*Math.sin(rot), cy = ux*Math.sin(rot) + uy*Math.cos(rot);   // he cuts past him and goes on
+            const rest = d*(1 - f); bAx = clampAx(M.ax + cx*rest/DIM.L); bY = clampY(M.y + cy*rest/DIM.W); }
+          return reshape(team, tgt, dur, dist, A, ps, back);
+        }
+      }
+      bAx = clampAx(A.ax + ux*d/DIM.L); bY = clampY(A.y + uy*d/DIM.W);
+      return reshape(team, tgt, dur, dist, A, ps, back);
+    };
+    // after a run: a Direct side's pass still goes long (the ball is played on into the space beyond the man, by a little more than the
+    // ground the run made), the others' is shorter; a pass already quick is not made quicker, a slow one by the shorter way
+    const reshape = (team, tgt, dur, dist, A, ps, back) => {
+      if (ps===2 && !back){ const gain = Math.max(0, bAx - A.ax)*1.5; tgt.ax = clampAx(Math.max(tgt.ax, Math.min(0.87, tgt.ax + gain))); }
+      const nd = Math.hypot((tgt.ax - bAx)*DIM.L, (tgt.y - bY)*DIM.W);
+      return Math.max(Math.min(dur, 1.6), Math.min(dur, dur*nd/Math.max(1, dist)));
     };
 
     // ---- shots ----
@@ -889,7 +950,8 @@
         const wantY = L? clampY(bY + r(-STYLE.WIDTH[L.own.p+1], STYLE.WIDTH[L.own.p+1])) : clampY(bY + r(-0.3,0.3));
         const dur = Math.min(2.2, Math.max(0.8, step*0.4));
         const last = i===passes-1 || second+2*step>=passUntil-(goal? 0.5 : 3);
-        passTo(receiver(wantAx, wantY, (goal && last && scorer && (!carrier || carrier.id!==scorer.id))? scorer : null), second, dur);
+        const tgt = receiver(wantAx, wantY, (goal && last && scorer && (!carrier || carrier.id!==scorer.id))? scorer : null);
+        passTo(tgt, second, (i > 0 || second - lastArrival < 12)? carryOn(team, dir, tgt, second, dur, L) : dur);   // (stage C1: a run with the ball first, sometimes)
         second = Math.max(second + step, lastArrival + CONTROL_BEAT);   // a first touch before the next pass
       }
       if (goal){ beginChance(); const s = scoreGoal(team, dir, second, until, goal, goalKind, pass); endChance();
@@ -929,6 +991,15 @@
         turnoverTo(tgt.ax - 0.02, tgt.y, def); return Math.ceil(second + dur) + CONTROL_BEAT;
       }
       if (roll < (L? endAt[1] : 0.75)){
+        // stage C1: in some of these he has run at his man first, and the tackle ends it
+        const le = events[events.length - 1];
+        if (C1ON && carrier && roleOf(carrier)!=='GK' && lastArrival > second - 12 && second - lastArrival > 1.6 && le && le.type===EV.PASS && le.toPlayerId===carrier.id && le.matchSecond===lastArrival){ const rc = c1rng('t', second), ps = L? L.own.p+1 : 1;
+          if (rc() < STYLE.TACKLED[ps] && bAx < 0.79){ const d = Math.min(4 + 5*rc(), (second - lastArrival - 0.6)*3.6, (0.84 - bAx)*DIM.L), A = { ax: bAx, y: bY }; bAx = clampAx(bAx + d/DIM.L); bY = clampY(bY + (rc() - 0.5)*3/DIM.W);
+            const at2 = toAbs(dir, bAx, bY), opp2 = defenderNearAt(other(team), bAx, bY, at2, Math.round(second));
+            if (opp2 && !sentOff.has(opp2.id)){ illus(EV.TAKE_ON, Math.round(second), { teamId: team, playerId: carrier.id, defenderId: opp2.id, at: at2, from: toAbs(dir, A.ax, A.y), jockeyFrom: Math.max(lastArrival + 0.3, Math.round(second) - 1.8), outcome: 'tackled', side: rc() < 0.5? 1 : -1, text: null });
+              illus(EV.TACKLE, Math.round(second), { teamId: other(team), playerId: opp2.id, at: at2, slide: rnd() < 0.25, text: rnd() < 0.5? (opp2.name+' wins it back.') : null });
+              turnoverTo(bAx, bY, opp2); return second + 3; }
+            bAx = A.ax; bY = A.y; } }
         const opp = defenderNearAt(other(team), bAx, bY, at, Math.round(second));
         illus(EV.TACKLE, Math.round(second), { teamId: other(team), playerId: opp? opp.id : null, at, slide: rnd() < 0.25, text: opp && rnd() < 0.5? (opp.name+' wins it back.') : null });
         turnoverTo(bAx, bY, opp); return second + 3;

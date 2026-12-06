@@ -20,7 +20,7 @@
   const BAND = { STILL:0, WALK:1.6, JOG:3.6, RUN:6.0, SPRINT:8.0 };   // m/s
   const dm = (ax, ay, bx, by) => { const dx = (ax-bx)*PX, dy = (ay-by)*PY; return Math.sqrt(dx*dx + dy*dy); };   // (Math.hypot is several times slower in V8)
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const ROLES = ['shape','carrier','receiver','support','press','cover','line','zone','keeper','set','setPiece','off','ref'];
+  const ROLES = ['shape','carrier','receiver','support','press','cover','line','zone','keeper','set','setPiece','off','ref','jockey','recover','runner'];   // (jockey, recover: stage C1)
   const ROLE_CODE = {}; ROLES.forEach((r,i)=>{ ROLE_CODE[r] = i; });
 
   // ctx: see scene.js. pos: current positions [{x,y}]. mem: planner memory across ticks.
@@ -85,6 +85,30 @@
     let s1 = -1, s2 = -1, d1 = 1e9, d2 = 1e9;
     for (let i=0;i<n;i++){ const pl = players[i]; if (pl.teamId!==P || ctx.roleAt(i, t)==='GK' || ball.carrier===pl.id || ctx.offAtIdx(i, t)) continue; shapeFor(i); const d = dm(sx, sy, ball.x, ball.y); if (d < d1){ d2 = d1; s2 = s1; d1 = d; s1 = i; } else if (d < d2){ d2 = d; s2 = i; } }
 
+    // stage C1: the attacking side's run in behind. Now and then, while his side has the ball under control in the middle of
+    // the pitch, its most advanced forward (or the next) sprints for three or four seconds into the space beyond his place in
+    // the shape, towards goal, and drifts back after. Which moments, and who, follow the match and the time, so any moment
+    // can be planned on its own.
+    const C1 = !!ctx.c1; let runner = -1, runAt = null, carrierRunning = false;
+    if (C1 && ball.carrier && ball.state==='controlled' && !win){
+      const dirP = P===H? dirH : dirA, bAx = dirP===1? ball.x : 1 - ball.x;
+      const nx = ball.to; carrierRunning = !!(nx && ball.from && nx.t > ball.from.t && dm(nx.x, nx.y, ball.from.x, ball.from.y)/(nx.t - ball.from.t) > 2.5);
+      const slot = Math.floor(t/7), ph = t - slot*7, h = MD.hashString(ctx.p.matchId + ':run:' + slot) % 100;
+      if (bAx > 0.3 && bAx < 0.78 && h < 45 && ph < 3.6){
+        let best = -1, bx = -1;
+        for (let i=0;i<n;i++){ const pl = players[i]; if (pl.teamId!==P || ball.carrier===pl.id || ctx.roleAt(i, t)!=='FWD' || ctx.offAtIdx(i, t)) continue; shapeFor(i); const ax = dirP===1? sx : 1 - sx; if (ax > bx + (h % 2? 0.05 : -0.05)){ bx = ax; best = i; } }
+        if (best >= 0 && best!==s1 && best!==s2){
+          // he runs at the last defender's shoulder and no further (a man beyond him with the ball behind would look offside)
+          let line = -1; for (let j=0;j<n;j++){ if (players[j].teamId===P || ctx.roleAt(j, t)==='GK' || ctx.offAtIdx(j, t)) continue; const ax = dirP===1? pos[j].x : 1 - pos[j].x; if (ax > line) line = ax; }
+          shapeFor(best); const ax0 = dirP===1? pos[best].x : 1 - pos[best].x, want = Math.min((dirP===1? sx : 1 - sx) + 0.2, Math.max(bAx, line) - 1.0/PX);
+          if (want - ax0 > 5/PX && !foulSoon(players[best].id, t)){ runner = best; const lat = ((h % 7) - 3)*0.012; runAt = { x: clamp(dirP===1? want : 1 - want, 0.04, 0.96), y: clamp(sy + lat, 0.06, 0.94) }; } }
+      }
+    }
+    // stage C1 leaves alone a man who is about to commit a foul: he keeps the pace he had at Stage B, so that he is at hand to commit it
+    function foulSoon(id, tt){
+      if (!ctx.fouls || !ctx.fouls.length) return null;
+      if (!ctx.foulsBy){ ctx.foulsBy = {}; for (const f of ctx.fouls) (ctx.foulsBy[f.playerId] || (ctx.foulsBy[f.playerId] = [])).push(f); }
+      const l = ctx.foulsBy[id]; if (!l) return null; for (const f of l) if (tt >= f.from - 8 && tt <= f.t) return f; return null; }
     for (let i=0;i<n;i++){
       const pl = players[i]; const o = out[i];
       let tx, ty, band = BAND.JOG, role = 'shape'; o.tight = false;
@@ -96,7 +120,9 @@
         // he runs with the ball a quarter of a second ahead of him; never past the point he strikes it from, and in the
         // last half second before the strike he drops behind the ball so that his kicking foot (or head) meets it
         const k1 = ball.to; const launching = !!(k1 && k1.kind==='launch' && k1.carrier===pl.id);
-        const ahead = ctx.ballAt(launching? Math.min(t + 0.25, k1.t - 0.02) : t + 0.25); tx = ahead.x; ty = ahead.y; band = BAND.SPRINT; role = 'carrier';
+        // (stage C1: on a real run with the ball he aims further ahead, so that he keeps up with it rather than braking for a point a stride away)
+        const lead = (ctx.c1 && k1 && ball.from && k1.t > ball.from.t && Math.hypot((k1.x - ball.from.x)*PX, (k1.y - ball.from.y)*PY)/(k1.t - ball.from.t) > 2.5)? 0.65 : 0.25;
+        const ahead = ctx.ballAt(launching? Math.min(t + lead, k1.t - 0.02) : t + lead); tx = ahead.x; ty = ahead.y; band = BAND.SPRINT; role = 'carrier';
         // in the last second he heads for the spot he strikes from (a fixed target, so he brakes to arrive on it)
         const still = launching && ball.from && dm(ball.from.x, ball.from.y, k1.x, k1.y) < 0.3;   // a restart, or a ball he strikes from where he got it
         if (launching && k1.sox!==undefined && (k1.t - t < 1.0 || still)){ tx = k1.x + k1.sox; ty = k1.y + k1.soy; if (still) band = BAND.RUN; }
@@ -127,7 +153,7 @@
           const rD = D===H? rH : rA;
           if (i===press && possAge > 0.4 && rD < 0 && ((D===H? dirH : dirA)===1? ball.x : 1-ball.x) > ST.STAND_OFF){ shapeFor(i); tx = sx; ty = sy; band = BAND.JOG; role = pl.role==='DEF'? 'line' : 'zone'; }   // a Low press stands off: the ball is far up the pitch, and he keeps his place
           else if (i===press && possAge > 0.4){ const d = distBall(i); const u = d>1e-6? 2.1/d : 0;   /* outside the separation radius, so he is never nudged off the carrier */ tx = ball.x + (pos[i].x-ball.x)*u; ty = ball.y + (pos[i].y-ball.y)*u; band = d > (rD > 0? ST.CLOSE_HI : 14)? BAND.RUN : BAND.JOG; role = 'press'; }
-          else if (i===cover && possAge > 0.4){ const gx = ownGoalX(i); const d = dm(ball.x, ball.y, gx, 0.5); const u = d>1e-6? Math.min(1, 8/d) : 0; tx = ball.x + (gx-ball.x)*u; ty = ball.y + (0.5-ball.y)*u; band = BAND.JOG; role = 'cover'; }
+          else if (i===cover && possAge > 0.4){ const gx = ownGoalX(i); const d = dm(ball.x, ball.y, gx, 0.5); const u = d>1e-6? Math.min(1, 8/d) : 0; tx = ball.x + (gx-ball.x)*u; ty = ball.y + (0.5-ball.y)*u; if (C1) tx = clamp(tx, 0.02, 0.98); band = BAND.JOG; role = 'cover'; }   /* stage C1: short of his own goal line, so that he slows to it rather than stopping at the edge of the pitch */
           else { shapeFor(i); tx = sx; ty = sy; band = BAND.JOG; role = pl.role==='DEF'? 'line' : 'zone'; }
         } else {
           shapeFor(i);
@@ -136,9 +162,18 @@
             tx = sx + (ball.x - sx)*0.33; ty = sy + (ball.y - sy)*0.33;
             const d = dm(tx, ty, ball.x, ball.y); if (d < 7){ const dd = dm(ball.x, ball.y, sx, sy); const u = dd>1e-6? 7/dd : 0; tx = ball.x + (sx-ball.x)*u; ty = ball.y + (sy-ball.y)*u; }
             band = BAND.JOG; role = 'support';
-          } else { tx = sx; ty = sy; band = BAND.JOG; role = 'shape'; }
+          } else if (C1 && i===runner && runAt){ tx = runAt.x; ty = runAt.y; band = BAND.SPRINT; role = 'runner'; }   // stage C1: a run in behind
+          else { tx = sx; ty = sy; band = BAND.JOG; role = 'shape'; }
+          if (C1 && role==='support' && carrierRunning) band = BAND.RUN;   // keeping up with a man running with the ball
         }
       }
+      // stage C1: a man well away from where he should be gets there at a run, or a sprint when he is far off (after the ball
+      // has changed hands, or a long ball has gone over him), instead of jogging everywhere
+      // stage C1: in the seconds before he commits a foul, a man out of the play drifts towards where it will be, so that he is at hand
+      const fs = C1 && (role==='shape' || role==='line' || role==='zone' || role==='cover')? foulSoon(pl.id, t) : null;
+      if (fs && t < fs.from){ const d = dm(pos[i].x, pos[i].y, fs.x, fs.y); if (d > 9){ const u = (d - 8)/d; tx = pos[i].x + (fs.x - pos[i].x)*u; ty = pos[i].y + (fs.y - pos[i].y)*u; band = clamp((d - 8)/Math.max(0.5, fs.from - t)*1.2, BAND.JOG, BAND.RUN); role = 'drift'; } }
+      if (C1 && (role==='shape' || role==='line' || role==='zone' || role==='cover') && band===BAND.JOG && !fs){ const d = dm(pos[i].x, pos[i].y, tx, ty); if (d > 24) band = BAND.SPRINT; else if (d > 9) band = BAND.RUN; }
+      if (C1 && role==='press' && possAge < 2.5 && dm(pos[i].x, pos[i].y, ball.x, ball.y) < 16) band = BAND.SPRINT;   // straight after losing it: the nearest man goes for it
       o.x = clamp(tx, -0.008, 1.008); o.y = role==='off'? ty : clamp(ty, -0.012, 1.012); o.band = band; o.role = role;   // a stride beyond the lines is allowed: a corner taker stands off the pitch
     }
     // referee: behind play, a little inside, never within four metres of the ball
@@ -156,6 +191,26 @@
       if (foul.victimId!==null && foul.victimId!==undefined && t >= foul.t){ const vi = ctx.index[foul.victimId]; const vp = pos[vi]; if (vp){ const o = out[vi]; o.x = vp.x; o.y = vp.y; o.band = BAND.WALK; o.role = 'set'; } }
       // the whistle has gone: the referee makes straight for the offender
       if (fp && t >= foul.t){ const side = fp.y < 0.5? 1 : -1; out.ref.x = clamp(fp.x + 0.6/PX, 0.02, 0.98); out.ref.y = clamp(fp.y + side*1.4/PY, 0.02, 0.98); out.ref.band = BAND.SPRINT; }
+    }
+    // stage C1, a man taken on: the defender faces him and backs off, two to three metres goal-side of him, matching his pace,
+    // until they meet; beaten, he is left where he lunged for a moment, then turns and chases back goal-side of him
+    const to = ctx.takeOnAt? ctx.takeOnAt(t) : null;
+    if (to && !win){
+      // who meets him: as the duel begins, the nearest man of the other side who is goal-side of the point they will meet at
+      // and within fifteen metres of it (the script's choice when there is none), kept for the whole duel (ctx.takeOnDef, read by the scene)
+      const chosen = ctx.takeOnDef || (ctx.takeOnDef = {});
+      if (chosen[to.t]===undefined){ let best = -1, bd = 15; const g = (to.teamId===H? dirA : dirH)===1? 0 : 1;
+        for (let j=0;j<n;j++){ if (players[j].teamId===to.teamId || ctx.roleAt(j, t)==='GK' || ctx.offAtIdx(j, t)) continue; if (Math.abs(pos[j].x - g) > Math.abs(to.x - g) + 1/PX) continue; const d = dm(pos[j].x, pos[j].y, to.x, to.y); if (d < bd){ bd = d; best = j; } }   // (by where they will meet: the ball may still be on its way to him)
+        chosen[to.t] = (best >= 0 && to.outcome!=='tackled')? best : ctx.index[to.defenderId]; }   // (a tackle is the tackler's: the record of who won it back is the script's)
+      const di = chosen[to.t], ai = ctx.index[to.playerId], dp = pos[di], ap = pos[ai];
+      if (dp && ap && ctx.offAtIdx && !ctx.offAtIdx(di, t) && (t >= to.t || to.outcome!=='tackled' || dm(dp.x, dp.y, ball.x, ball.y) < 9)){   // (he goes to meet his man; for a tackle, a man still far off just runs to the ball, as for any challenge)
+        const o = out[di]; const gx = ownGoalX(di); const bx = ball.x, by = ball.y;
+        const dxm = (gx - bx)*PX, dym = (0.5 - by)*PY, dd = Math.sqrt(dxm*dxm + dym*dym) || 1;
+        if (to.outcome==='beat' && t >= to.t - 0.4 && t < to.t + 0.7){ o.x = dp.x; o.y = dp.y; o.band = BAND.STILL; o.role = 'set'; }   /* beaten: he plants and lunges where he is, then stops before he turns */
+        else if (t < to.t){ const close = to.outcome==='tackled'? 0.6 : to.outcome==='beat'? 1.2 : 2.0, gap = (to.t - t < 0.6)? close + (2.2 - close)*(to.t - t)/0.6 : 2.2 + 1.2*Math.max(0, Math.min(1, (to.t - t - 0.6)/1.2));   /* in the last moment he steps in: to tackle, to lunge, or to hold him up */ o.x = clamp(bx + dxm/dd*gap/PX, 0, 1); o.y = clamp(by + dym/dd*gap/PY, 0, 1); o.band = BAND.SPRINT; o.role = 'jockey'; }   /* (the point he keeps to moves with the ball: he may need his pace to stay with it) */
+        else if (to.outcome==='beat'){ o.x = clamp(bx + dxm/dd*3.5/PX, 0, 1); o.y = clamp(by + dym/dd*3.5/PY, 0, 1); o.band = BAND.SPRINT; o.role = 'recover'; }
+        else if (to.outcome==='held'){ o.x = dp.x; o.y = dp.y; o.band = BAND.WALK; o.role = 'jockey'; }
+      }
     }
     // stage B3, a penalty: the referee runs in to the spot pointing at it, then takes his place on the edge of the area
     if (win && win.ref){ out.ref.x = clamp(win.ref.x, 0.02, 0.98); out.ref.y = clamp(win.ref.y, 0.02, 0.98); out.ref.band = win.ref.band || BAND.RUN; }

@@ -26,7 +26,7 @@ const MD = globalThis.Matchday; const ACT = MD.iso.actors, SP = MD.isoSprites; c
 const STYLE = opt('style', ''), LIBRARY = opt('library', STYLE? path.join(ROOT, 'assets/matchday/isometric', STYLE, 'blender-24.json') : '');
 const LIB = LIBRARY? JSON.parse(fs.readFileSync(LIBRARY, 'utf8')) : null; if (LIB){ if (!MD.isoMoves) throw new Error('this checkout has no iso-moves.js'); MD.isoAssets.library = () => LIB; }
 const poseOf = (name, frame) => (LIB && MD.isoMoves)? MD.isoMoves.pose(name, frame) : SP.pose(name, frame); const countOf = name => (LIB && LIB.poses[name]) || SP.POSES[name] || 1;
-const LOCO = { run: 1, walk: 1, runcheer: 1 }; if (LIB) for (const k of Object.values(LIB.moves)) LOCO[k] = 1;
+const LOCO = { run: 1, walk: 1, runcheer: 1 }; if (LIB) for (const k of Object.values(LIB.moves)) LOCO[k] = 1; if (LIB && LIB.poses && LIB.poses.sprint) LOCO.sprint = 1;   // (stage C1: the sprint is a movement of its own)
 globalThis.__sm91StyleOverride = { home: { m: 0, p: 0, r: 0, s: 0 }, away: { m: 0, p: 0, r: 0, s: 0 } };
 const FPS = 30, DT = 1/FPS, WIN = 3.0;
 // one signature per distinct picture of a pose, and where its feet are

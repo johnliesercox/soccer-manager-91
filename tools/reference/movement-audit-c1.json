@@ -1,0 +1,95 @@
+{
+ "what": "tools/movement-audit.js --matches 12, at the close of Stage B (commit 649f32b, before) and with stage C1 (after). test-movement.js reads it.",
+ "before": {
+  "matches": 12,
+  "minutes": 526,
+  "speeds": {
+   "idle": 35.6,
+   "walk": 20.4,
+   "jog": 43.7,
+   "run": 0.3,
+   "sprint": 0
+  },
+  "sprintStartsPerMinute": 0.14,
+  "menWhoSprintPerMatch": 3.9,
+  "accel": {
+   "fromSlow": 6.48,
+   "atJog": 1.85,
+   "atRun": 2.73,
+   "braking": 5.76
+  },
+  "turnsPerMinute": 22.78,
+  "onTheBall": {
+   "speeds": {
+    "idle": 23.8,
+    "walk": 70.2,
+    "jog": 5.9,
+    "run": 0.1,
+    "sprint": 0
+   },
+   "ballFromFeet": {
+    "mean": 0.3,
+    "p10": 0.3,
+    "p90": 0.3
+   },
+   "speedAsHeStrikes": {
+    "mean": 0.14,
+    "p90": 0.58
+   }
+  },
+  "takeOnsPerMatch": 0,
+  "takeOnEnds": {},
+  "pressingDefender": {
+   "within4mShare": 67.1,
+   "backingOffShareOfThat": 22.8
+  }
+ },
+ "after": {
+  "matches": 12,
+  "minutes": 526,
+  "speeds": {
+   "idle": 34.9,
+   "walk": 21.3,
+   "jog": 39.3,
+   "run": 4.3,
+   "sprint": 0.2
+  },
+  "sprintStartsPerMinute": 3.78,
+  "menWhoSprintPerMatch": 16,
+  "accel": {
+   "fromSlow": 6.72,
+   "atJog": 4.8,
+   "atRun": 3.11,
+   "braking": 5.69
+  },
+  "turnsPerMinute": 22.78,
+  "onTheBall": {
+   "speeds": {
+    "idle": 21.7,
+    "walk": 66.7,
+    "jog": 11,
+    "run": 0.6,
+    "sprint": 0
+   },
+   "ballFromFeet": {
+    "mean": 0.33,
+    "p10": 0.3,
+    "p90": 0.41
+   },
+   "speedAsHeStrikes": {
+    "mean": 0.13,
+    "p90": 0.6
+   }
+  },
+  "takeOnsPerMatch": 29.4,
+  "takeOnEnds": {
+   "tackled": 183,
+   "held": 67,
+   "beat": 103
+  },
+  "pressingDefender": {
+   "within4mShare": 66.9,
+   "backingOffShareOfThat": 27.7
+  }
+ }
+}

@@ -98,6 +98,11 @@
       if (k.kind==='restart' && k.carrier){ const n2 = keys.slice(i+1).find(x=>x.kind==='launch'); if (n2 && n2.carrier===k.carrier && n2.t - k.t < 12) add(k.carrier, n2.t-0.5, n2.t+0.35, 'pass', { aimX: keys[n2.idx+1]? keys[n2.idx+1].x : n2.x, aimY: keys[n2.idx+1]? keys[n2.idx+1].y : n2.y, contact: n2.t }); }
     }
     for (const e of ctx.events){ if (e.type===MD.EVENT.CARD && e.playerId) add(e.playerId, e.matchSecond-0.5, e.matchSecond+2.5, 'booked'); }
+    // stage C1, a man taken on: the attacker's feint and cut past (or his turn back), and the beaten defender's lunge
+    for (const x of (ctx.takeOns||[])){
+      if (x.outcome==='beat'){ add(x.playerId, x.t - 0.35, x.t + 0.25, 'feint', { side: x.side }); add(x.defenderId, x.t - 0.15, x.t + 0.3, 'lunge', { aimX: x.x, aimY: x.y, side: x.side }); }
+      else if (x.outcome==='held') add(x.playerId, x.t - 0.2, x.t + 0.5, 'turn', { side: x.side });
+    }
     // a foul: a clumsy slide from the offender at the man on the ball, who goes down on his knees for a moment
     for (const f of (ctx.fouls||[])){
       if (!f.handball) add(f.playerId, f.t-0.45, f.t+0.6, 'tackle', { aimX: f.x, aimY: f.y, contact: f.t, slide: true });
@@ -176,7 +181,14 @@
     if (k0.kind==='restart' && k1 && k1.kind==='launch' && k1.carrier===k0.carrier) return { x:k0.x, y:k0.y, z:0, carrier:k0.carrier, team:k0.team, state:'controlled', placed:true, inFlight:false, from:k0, to:k1, progress:0 };
     // a carried ball moves at a steady pace with a short ease at each end (a smoothstep over a long carry peaks at one and a
     // half times the average speed, which the man carrying it cannot match, so he was left behind at the strike)
-    const T = Math.max(0.01, k1.t-ct); const ramp = Math.min(0.3, 0.25*T)/T; const uu = Math.max(0, Math.min(1, (t-ct)/T));
+    // stage C1: at the end of a run with the ball he has it at his feet a moment before he plays it (half a second), so
+    // that he is on it, not still chasing it, as he strikes it
+    const c1on = !!(MD.STYLE && MD.STYLE.c1!==false && MD.STYLE.b2!==false);
+    const early = (c1on && k0.carrier && k1.kind==='launch' && k1.carrier===k0.carrier && k1.t - ct > 1.2 && Math.hypot((k1.x - k0.x)*DIM.L, (k1.y - k0.y)*DIM.W)/(k1.t - ct) > 1.6)? 0.5 : 0;
+    const T = Math.max(0.01, k1.t-ct-early); let ramp = Math.min(0.3, 0.25*T)/T; const uu = Math.max(0, Math.min(1, (t-ct)/T));
+    // stage C1: a real run with the ball (over two metres a second) speeds up and slows down as fast as the man with it can,
+    // at about four and a half metres a second each second, rather than in the old three tenths of a second
+    if (k0.carrier && c1on){ const vAvg = Math.hypot((k1.x - k0.x)*DIM.L, (k1.y - k0.y)*DIM.W)/T; if (vAvg > 2) ramp = Math.max(ramp, Math.min(0.4, vAvg/4.5/T, Math.max(0, 1 - vAvg/6.5))); }   // (and never faster at its quickest than a man can run with it, 6.5 m/s)
     const u = k0.carrier? trapezoid(uu, ramp) : smooth(uu);
     const state = k0.carrier? 'controlled' : (k0.kind==='goal'? 'dead' : 'loose');
     const CHEST = 1.15/3;

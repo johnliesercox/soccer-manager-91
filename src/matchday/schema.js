@@ -27,6 +27,7 @@
     CROSS:'CROSS', SHOT_POST:'SHOT_POST', INTERCEPTION:'INTERCEPTION',
     FREE_KICK:'FREE_KICK',     // stage B2: a direct free kick is given (the ball is placed, the wall forms); the kick itself is a GOAL or a SHOT_ event with setPiece 'fk'
     PENALTY:'PENALTY',         // stage B3: a penalty is given (the referee points to the spot); the kick itself is a GOAL or a SHOT_ event with setPiece 'pen'
+    TAKE_ON:'TAKE_ON',         // stage C1: the man on the ball runs at a defender, who backs off and jockeys; outcome 'beat' (he cuts past and goes on), 'held' (he turns back and plays it backwards or square) or 'tackled' (with the TACKLE that follows). Presentation only: never in the record
     SHOOTOUT_KICK:'SHOOTOUT_KICK', SHOOTOUT_SHOT:'SHOOTOUT_SHOT', SHOOTOUT_BALL:'SHOOTOUT_BALL',   // stage B4: a shoot-out's taker walks forward, his kick, the ball brought back (never a goal or a shot of the match)
   };
   // Illustrative detail carried on events (all optional, all presentation only; none of it changes a result):

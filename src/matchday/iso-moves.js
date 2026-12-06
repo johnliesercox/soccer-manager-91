@@ -169,6 +169,40 @@
     carrywalk: [8, f => holdBall(walk8(f))],
   };
   for (const k of Object.keys(B3)) SOURCE[k] = B3[k];
+  // ---- stage C1 (John, 6 December 2026): running with the ball and taking men on, and a sprint of its own ----
+  //   sprint     ten frames: the run's cycle with a longer reach, more lean and a stronger arm drive, for a man flat out (so
+  //              that the ground each stride covers is a sprinter's, and the feet do not slide under him)
+  //   touch      the dribbling touch: running, the leading foot reaching forward low to push the ball on
+  //   feint      0 the dip: the weight dropped onto the outside foot, the shoulder going one way; 1 the cut: pushing off it
+  //              the other way, the body low and leaning into the new line
+  //   turn       turning back with the ball: the sole on top of it, dragging it back, the body coming round
+  //   jockey     four frames: the defender's shuffle, side-on and low, knees bent, arms a little out, the feet stepping
+  //              without crossing
+  //   lunge      the beaten lunge: low and stretched, one leg thrust out sideways at the ball that has gone
+  const C1 = {
+    sprint: [10, f => { const j = stride(f, 10, 0.5, 0.24, 0.44); return j; }],
+    touch: [1, () => { const j = stride(3, 12, 0.36, 0.16, 0.26); reach(j, 'leg', 'R', [0.44, 0.05, -0.9], [0.4, 0, 0.25]); return j; }],
+    feint: [2, f => { const j = skeleton();
+      if (f===0){ trunk(j, [0, 0.06, 0.86], [0.18, 0.22, 0.96], [0, 0.97, -0.24]);
+        reach(j, 'leg', 'L', [0.05, -0.12, -1], [0.5, 0, 0]); reach(j, 'leg', 'R', [0.18, 0.5, -0.86], [0.4, 0, 0.3]);
+        reach(j, 'arm', 'L', [0.1, -0.7, -0.5], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.2, 0.5, -0.7], [0, 0, 0.3]); return j; }
+      trunk(j, [0.06, -0.05, 0.84], [0.4, -0.3, 0.86], [0, 0.95, 0.3]);
+      reach(j, 'leg', 'L', [0.35, -0.3, -0.9], [0.5, 0, 0.2]); reach(j, 'leg', 'R', [-0.2, 0.45, -0.86], [0.4, 0, 0.3]);
+      reach(j, 'arm', 'L', [0.3, -0.75, -0.4], [0, 0, 0.3]); reach(j, 'arm', 'R', [-0.2, 0.6, -0.6], [0, 0, 0.3]); return j; }],
+    turn: [1, () => { const j = skeleton(); trunk(j, [-0.04, 0, 0.9], [-0.1, 0.1, 1], [0.3, 0.95, 0]);
+      reach(j, 'leg', 'L', [-0.05, -0.12, -1], [0.5, 0, 0]); reach(j, 'leg', 'R', [0.55, 0.08, -0.84], [0.4, 0, 0.4]);
+      reach(j, 'arm', 'L', [-0.2, -0.6, -0.7], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.3, 0.55, -0.7], [0, 0, 0.3]); return j; }],
+    jockey: [4, f => { const j = skeleton(); const u = f/4, sw = 0.14*Math.sin(u*Math.PI*2), up = 0.05*Math.max(0, Math.cos(u*Math.PI*2));
+      trunk(j, [0, 0, 0.82], [0.22, 0, 0.97], [0.26, 0.96, 0]);
+      reach(j, 'leg', 'L', [0.12 + sw*0.5, -0.32 - sw, -0.94 + up], [0.6, 0, 0]); reach(j, 'leg', 'R', [-0.1 - sw*0.5, 0.34 - sw, -0.94 + (0.05 - up)], [0.6, 0, 0]);
+      reach(j, 'arm', 'L', [0.25, -0.55, -0.8], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.25, 0.55, -0.8], [0, 0, 0.3]); return j; }],
+    lunge: [1, () => { const j = skeleton(); trunk(j, [0, -0.05, 0.62], [0.3, 0.25, 0.92], [0, 0.95, -0.3]);
+      j.kneeL = [0.38, -0.2, 0.42]; j.footL = [0.14, -0.24, 0.05]; reach(j, 'leg', 'R', [0.35, 0.86, -0.36], [0, 0, 0.5]);
+      reach(j, 'arm', 'L', [-0.2, -0.75, 0.1], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.25, 0.5, -0.5], [0, 0, 0.3]); return j; }],
+  };
+  for (const k of Object.keys(C1)) SOURCE[k] = C1[k];
+  const C1_ACTION = { feint: 'feint', turn: 'turn', lunge: 'lunge', touch: 'touch' };
+  const SPRINT_V = 6.6;   // m/s from which a man flat out is drawn in the sprint (where the style has it)
   // The goalkeeper's parry by the height the ball arrives at, where the style has the pictures: below LOW along the ground
   // (the hand 0.42 m up), from LOW to HIGH at the waist (0.95 m), above HIGH as it always was (1.47 m). The two heights are
   // half way between the hands, so the ball is never more than about a quarter of a metre above or below one of them.
@@ -235,14 +269,23 @@
       else if (pl.action==='carry' && lib.poses.carry){ const moving = (pl.speedMs || 0) >= 0.7;
         if (!moving){ out.pose = 'carry'; out.frame = 0; }
         else if (lib.poses.carrywalk){ const w = M.walk(lib, a); out.pose = 'carrywalk'; out.frame = (w.frame || 0) % 8; } } }
+    // stage C1: the feint, the turn back, the beaten lunge, the dribbling touch; a defender jockeying; and a man flat out
+    if (pl && lib.poses.jockey){ const ph = pl.actionPhase || 0;
+      if (pl.action && C1_ACTION[pl.action] && lib.poses[C1_ACTION[pl.action]] && !(pl.action==='lunge' && (pl.speedMs || 0) > 1.6)){   /* the lunge only once he has planted */ const n = lib.poses[C1_ACTION[pl.action]]; out.pose = C1_ACTION[pl.action]; out.frame = Math.min(n - 1, Math.floor(ph*n)); }
+      else if (!pl.action || pl.action==='none'){
+        if (pl.intent==='jockey' && (pl.speedMs || 0) < 5.5){ out.pose = 'jockey'; out.frame = Math.floor(frac(a)*4) % 4; }
+        else if (out.pose===lib.moves.run && (pl.speedMs || 0) >= SPRINT_V && lib.poses.sprint){ out.pose = 'sprint'; out.frame = Math.floor(frac(a)*10) % 10; } } }
+    const loco2 = loco || out.pose==='sprint';
+    if (loco2 && !loco && a.was){ const n = lib.poses[out.pose], k = nearestFrame(lib, a.was.pose, a.was.frame, out.pose); a.cyc = Math.floor(a.cyc || 0) + (k + 0.02)/n; out.frame = k; a.was = null; }
     if (loco){ if (a.was){ const n = lib.poses[out.pose], k = nearestFrame(lib, a.was.pose, a.was.frame, out.pose); a.cyc = Math.floor(a.cyc || 0) + (k + 0.02)/n; out.frame = k; a.was = null; } }
     else a.was = (out.pose!=='idle' && out.pose!=='runcheer' && lib.poses[out.pose])? { pose: out.pose, frame: out.frame } : null;
   }
   const M = MD.isoMoves = {
     settle,
-    SOURCE: Object.fromEntries(Object.entries(SOURCE).map(([k, v]) => [k, v[0]])), RULE: { RISE, FAST, WINDOW, HOLD_M, EASE, STEP_OFF, WALK_TURN, LEAD, PARRY_LOW, PARRY_HIGH }, BETWEEN,
+    SOURCE: Object.fromEntries(Object.entries(SOURCE).map(([k, v]) => [k, v[0]])), RULE: { RISE, FAST, WINDOW, HOLD_M, EASE, STEP_OFF, WALK_TURN, LEAD, PARRY_LOW, PARRY_HIGH, SPRINT_V }, BETWEEN,
     B2: Object.fromEntries(Object.entries(B2).map(([k, v]) => [k, v[0]])),      // the poses of stage B2, with their frame counts
     B3: Object.fromEntries(Object.entries(B3).map(([k, v]) => [k, v[0]])),      // and of the close of stage B3: the full-length dive and carrying the ball
+    C1: Object.fromEntries(Object.entries(C1).map(([k, v]) => [k, v[0]])),      // and of stage C1: the sprint, the dribbling touch, the feint, the turn, the jockey and the lunge
     refine,
     // null unless the style being drawn brings its own movement
     active(){ const lib = library(); return lib && lib.moves && (lib.moves.run || lib.moves.walk)? lib : null; },
