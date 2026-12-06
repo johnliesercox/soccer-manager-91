@@ -1,5 +1,7 @@
 # Milestone 4, Stage C1: dribbling, taking men on, and how the players move
 
+**Stage C1 is complete: formally approved by John on 6 December 2026 at 16:19. Commit `4cc3eca` is the completed C1 checkpoint.**
+
 Prepared 6 December 2026 for John's review. **This is the C1 checkpoint: C2 does not begin until John has reviewed it.** No substitution work is authorised (that waits for C2 and a detailed Stage S plan). Nothing is merged into `main`, deployed or tagged; the work is on `milestone-4-matchday`, after the completed Stage B checkpoint `649f32b`, which stays where it is.
 
 John's message of 6 December 2026, 09:49, is recorded in his words at the end of `MATCHDAY-STAGE-B.md`.
@@ -291,3 +293,146 @@ All 46 suites pass from a clean copy of the branch (6 December 2026, after the l
 ### 8.5 Status
 
 C1 is ready for John to close. C2 does not begin until he has closed C1 and approved the C2 checkpoints proposed in `MATCHDAY-STAGE-C2-PROPOSAL.md`. No substitution work is authorised. Nothing is merged, deployed or tagged.
+
+
+## John's message of 6 December 2026, 16:19 (C1 approved complete; C2a approved to begin), in his words
+
+Thanks for completing the C1 closeout.
+
+I've reviewed the latest build and I'm very happy with the improvements. The midfielder dribbling past an opponent looks especially good!
+
+This is exactly the sort of natural football movement I wanted to see from C1.
+
+**I formally approve C1 as complete.**
+
+Please preserve commit `4cc3eca` as our completed C1 checkpoint.
+
+### 1. C1 remaining points
+
+I'm happy with the successful-dribble refinements and the improved balance between attackers beating opponents, being held up and being tackled.
+
+I'm also satisfied with your explanation of the three movement-test thresholds and approve the revised checks.
+
+Please retain the existing performance, tactical and contact thresholds.
+
+The three remaining ball-contact exceptions should be addressed during C2a, as proposed.
+
+I'm comfortable leaving the stopping-from-a-walk limitation in the backlog.
+
+### 2. C2 checkpoints: Approved
+
+I've reviewed the C2 proposal and agree with the four checkpoints and their order:
+
+- **C2a:** Ball bounces, skids, deflections, chest and thigh control, and the remaining contact corrections.
+- **C2b:** Ordinary throw-ins and long throws.
+- **C2c:** Finishing, volleys, headers, diving headers and bicycle kicks.
+- **C2d:** Goalkeeper punches, tips, smothering saves, spectacular reactions and the final C2 closeout.
+
+Please also include the two additional goal celebrations, as detailed below, within whichever C2 checkpoint you consider most appropriate.
+
+Please retain separate approval checkpoints for each, as we did successfully during Stage B.
+
+For now, please begin C2a only.
+
+### 3. Frequencies and variety
+
+I'm happy with your proposed starting frequencies, subject to reviewing the measured results at the relevant checkpoints.
+
+I particularly agree that spectacular football actions should remain relatively rare.
+
+A bicycle kick, exceptional diving header or spectacular goalkeeper save should feel special when it happens.
+
+I'm comfortable with the proposed maximum of one bicycle kick and two spectacular moments per match.
+
+For ordinary throw-ins, please distinguish between how frequently they occur in a football match and how frequently we need to show them in our highlights.
+
+I don't want to watch dozens of routine throw-ins during every match. They should contribute naturally to the passage of play, with particular emphasis on long throws or throw-ins that lead to interesting attacking opportunities.
+
+Please retain the authoritative match record and existing shot budgets throughout.
+
+### 4. Additional goal celebrations: Approved
+
+On reflection, I'd like to include the two additional goal celebrations within C2.
+
+Having watched a number of matches, I feel that the current goal celebrations look very similar each time.
+
+I'd particularly like to see:
+
+- **Knee-slide celebration towards the crowd:** The goalscorer runs towards the supporters before sliding on his knees, celebrating with his arms outstretched or raised, with teammates following him.
+- **High fives between players:** The goalscorer and nearby teammates approach each other and celebrate with natural high fives.
+
+Please retain the existing celebrations and introduce these as additional variations rather than replacements.
+
+I'd also like the celebrations to reflect the circumstances and importance of the goal where possible.
+
+For example:
+
+- A routine goal might result in a simple high five or teammates congratulating the scorer.
+- A spectacular goal might result in a more expressive celebration.
+- A late equaliser or winning goal might result in the scorer running towards the crowd, sliding on his knees and being joined by his teammates.
+- A consolation goal when a team is losing heavily might result in a much more subdued reaction.
+
+I'd like to see variation in how teammates approach the goalscorer, rather than everyone following exactly the same movements every time.
+
+Please ensure the camera captures the celebration naturally and that the crowd reactions complement what's happening on the pitch.
+
+For the knee slide, please ensure the player remains properly grounded and doesn't appear to float or glide unnaturally. For high fives, please ensure the players' hand movements and timing align convincingly.
+
+Both celebrations should use our existing locked Blender D2 model and reusable animation workflow.
+
+I think these additions will add greater depth, emotion and personality to the matchday experience without significantly expanding the scope of C2.
+
+### 5. C2a: Approved to begin
+
+I'm particularly looking forward to seeing more natural interaction between the players and the ball.
+
+Please focus on:
+
+- Natural ball bounces and skids.
+- The ball losing speed naturally after landing.
+- Convincing deflections off players.
+- Players controlling dropping balls with their chest or thigh.
+- Natural transitions from controlling the ball into passing, dribbling or shooting.
+- Correct ball contact and the resolution of the three outstanding contact exceptions.
+
+I'd like these improvements to enhance ordinary football throughout a match, rather than simply appear as isolated scripted sequences.
+
+Please ensure the ball's movement and the player's reactions remain consistent with each other.
+
+### 6. Developer-only action review
+
+I approve the proposed Review actions feature, including the development-only rare-incident trigger.
+
+This will be particularly useful when reviewing bicycle kicks, diving headers, spectacular saves and the additional goal celebrations later in C2.
+
+Please ensure these reviews continue to operate independently of my actual saved game and that the rare-incident triggers cannot appear in release builds.
+
+There is no need to produce video recordings.
+
+### 7. Performance and safeguards
+
+Please continue monitoring the animation setup time and the difference in pass length between Short and Direct teams, as both are relatively close to their existing limits.
+
+Please retain the existing thresholds rather than adjusting them to accommodate new features.
+
+Continue using our locked Blender D2 model and reusable animation workflow, together with all our existing safeguards around official results, statistics, tactical presentation, ball contact, mobile performance, memory consumption, offline functionality, saved games and hot-seat play.
+
+### 8. Next checkpoint
+
+Please provide a playable offline preview for my Galaxy, together with the relevant measurements, visual audit and full regression results.
+
+**Please stop at the C2a checkpoint for my review before beginning C2b.**
+
+Our agreed development order remains C2, followed by the detailed Stage S implementation plan for planned and half-time substitutions, then Stage D.
+
+No substitution implementation is authorised at this stage.
+
+As always, everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+
+Nothing is to be merged into main, deployed or tagged without my explicit approval.
+
+I'm really pleased with how the game is progressing, particularly the improvements to normal attacking play and dribbling.
+
+I'm looking forward to seeing greater variety in the football actions, as well as more emotion and personality in the players' reactions and celebrations.
+
+Please proceed with C2a.

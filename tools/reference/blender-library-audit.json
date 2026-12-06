@@ -1,9 +1,9 @@
 {
 "what": "The Blender player library, audit baseline (tools/blender-library/audit.py). Separate from the painted library's audits.",
-"pictures": 19152,
+"pictures": 19728,
 "counts": {
 "patterns": 9,
-"whole": 396,
+"whole": 402,
 "kit": 273,
 "face": 45,
 "head": 3
@@ -14,23 +14,23 @@
 0.795,
 1.231
 ],
-"pictures": 6384
+"pictures": 6576
 },
 "16": {
 "headAreaAgainstStanding": [
 0.766,
 1.308
 ],
-"pictures": 6384
+"pictures": 6576
 },
 "12": {
 "headAreaAgainstStanding": [
 0.763,
 1.28
 ],
-"pictures": 6384
+"pictures": 6576
 },
-"rendersChecked": 6384
+"rendersChecked": 6576
 },
 "findings": [
 {
@@ -4882,6 +4882,48 @@
 "size": 12,
 "picture": "gk|sprint|1|2",
 "heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "thigh|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "thigh|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "thigh|0|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|thigh|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|thigh|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|thigh|0|2",
+"heading": "N",
 "said": "no boots"
 },
 {

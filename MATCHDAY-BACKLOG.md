@@ -86,6 +86,7 @@ These are about how the players move, in the Blender player library (style D). T
 | Sprinting slides more than jogging | Addressed: a new ten-frame sprint; 0.53 m a metre against 0.73 m |
 | Acceleration and changes of direction | Measured (`tools/movement-audit.js`) and changed: quick from standing (6.7 m/s each second), slower at a run (3.1), braking as before (5.7); changes of direction as before (22.8 a minute), with the feint and the turn drawn at a take-on |
 | C1 closeout (John, 6 December, 15:02) | Stopping from a walk accepted for now and kept here. The ball contacts over tolerance (three at the closeout: two blocks from corner crosses, one shot) go to C2a, with the tolerances unchanged and not taken into any baseline |
+| C2a (6 December 2026) | The three contacts over tolerance at the C1 closeout are fixed (80 matches, none over, tolerances unchanged). Stopping from a walk is still open, kept here as John agreed (16:19). New in C2a: a chest or thigh control is drawn only for a man who is set for it; a running chest control would need a moving pose |
 | New at C1 | Four ball contacts over their limit against two at Stage B (two shots a little off the foot, two blocks from corner crosses): for C2. The page is 10.26 MB against 9.28 MB |
 
 ## 3c. For checkpoint 3 of the Blender library (John, 4 December 2026)

@@ -86,7 +86,10 @@
           // the first touch; it ends before his next kick begins (a late-collected ball can run close to it)
           const ct = k.controlT||k.t; const nextKick = (nk && nk.kind==='launch' && nk.carrier===k.carrier)? nk.t - 0.5 : Infinity;
           const to = Math.min(ct + 0.55, nextKick - 0.05);
-          if (to > ct - 0.15) add(k.carrier, ct-0.15, to, 'receive', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: ct, z: k.z1||0, intercept: !!k.intercept });
+          const c2on = !!(MD.STYLE && MD.STYLE.c1!==false && MD.STYLE.b2!==false && MD.STYLE.c2!==false);
+          if (c2on && k.c2c){ add(k.carrier, ct-0.25, Math.min(ct + 0.4, nextKick - 0.05), k.c2c, { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: ct, z: k.z1||0 }); }   // stage C2a: on the chest or the thigh, cushioned down
+          else if (c2on && k.c2d){ add(k.carrier, ct-0.2, ct + 0.3, 'block', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: ct, z: 0, deflect: true }); }   // stage C2a: a leg out, and the ball comes off it
+          else if (to > ct - 0.15) add(k.carrier, ct-0.15, to, 'receive', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: ct, z: k.z1||0, intercept: !!k.intercept });
         }
       }
       if (k.save && k.carrier){
@@ -134,6 +137,22 @@
     const lerp = (a,b,u) => a + (b-a)*u; const smooth = u => u<0? 0 : u>1? 1 : u*u*(3-2*u);
     const held = !k1 || k1.t<=k0.t || k1.cut;
     const dead = k0.kind==='goal' || k0.out || (held && k0.kind!=='restart' && k0.kind!=='hold' && k0.kind!=='arrive');
+    const c2on = !!(MD.STYLE && MD.STYLE.c1!==false && MD.STYLE.b2!==false && MD.STYLE.c2!==false);
+    if (k0.kind==='launch' && k1 && k0.c2 && c2on){
+      // stage C2a: along the ground, losing pace as it rolls (it arrives at a little over half the speed it set off at); or in
+      // the air, landing short of where it is met, then a hop or two, each as high as its time off the ground allows (a ball
+      // in the air for t seconds rises g t^2 / 8), skidding on and slowing
+      const u = Math.max(0, Math.min(1, (t-k0.t)/(k1.t-k0.t))), T = k1.t - k0.t, z0 = k0.z0||0, z1 = k1.z1||0; let s, z;
+      if (k0.c2.m==='g'){ const K = 0.55; s = (2*u - (1 - K)*u*u)/(1 + K); z = lerp(z0, z1, u); }
+      else {
+        const a = k0.c2.a, ua = 0.55*a/(1 - 0.45*a), H = Math.min(1, Math.hypot(k1.x-k0.x, k1.y-k0.y)*1.6)*(k0.arc!==undefined? k0.arc : 1);
+        if (u < ua){ const w = u/ua; s = a*w; z = H*Math.sin(Math.PI*w) + z0*(1 - w); }
+        else { const w = (u - ua)/(1 - ua), Tg = T*(1 - ua); s = a + (1 - a)*(2*w - 0.5*w*w)/1.5;
+          const hop = (w0, w1) => { const tb = (w1 - w0)*Tg, hm = 9.8*tb*tb/8; return (w >= w0 && w < w1)? Math.min(H*0.35, hm/3)*Math.sin(Math.PI*(w - w0)/(w1 - w0)) : 0; };
+          z = hop(0, 0.45) + hop(0.45, 0.7) + z1*w; }
+      }
+      return { x: lerp(k0.x,k1.x,s), y: lerp(k0.y,k1.y,s), z, carrier:null, team:k0.team, state:'travelling', inFlight:true, from:k0, to:k1, progress:u };
+    }
     if (k0.kind==='launch' && k1){
       const u = (t-k0.t)/(k1.t-k0.t); const dist = Math.hypot(k1.x-k0.x, k1.y-k0.y);
       // a flight rises in an arc over the straight line from its launch height to the height it is met at
@@ -184,15 +203,26 @@
     // stage C1: at the end of a run with the ball he has it at his feet a moment before he plays it (half a second), so
     // that he is on it, not still chasing it, as he strikes it
     const c1on = !!(MD.STYLE && MD.STYLE.c1!==false && MD.STYLE.b2!==false);
-    const early = (c1on && k0.carrier && k1.kind==='launch' && k1.carrier===k0.carrier && k1.t - ct > 1.2 && Math.hypot((k1.x - k0.x)*DIM.L, (k1.y - k0.y)*DIM.W)/(k1.t - ct) > 1.6)? 0.5 : 0;
-    const T = Math.max(0.01, k1.t-ct-early); let ramp = Math.min(0.3, 0.25*T)/T; const uu = Math.max(0, Math.min(1, (t-ct)/T));
+    // stage C2a: a pass cut out by a leg runs off him a few metres, slowing, with a little hop, before he has it again; the
+    // run with it that follows starts from there
+    let bx0 = k0.x, by0 = k0.y, bct = ct;
+    if (k0.c2d && c2on){ const d = k0.c2d, te = ct + d.dur;
+      if (t < te){ const w = (t - ct)/d.dur, sd = (2*w - 0.6*w*w)/1.4, z = w < 0.5? (d.hop||0.25)/3*Math.sin(Math.PI*w/0.5) : 0;
+        return { x: lerp(k0.x, d.x, sd), y: lerp(k0.y, d.y, sd), z, carrier:null, team:k0.team, state:'loose', inFlight:false, deflected:true, from:k0, to:k1, progress:0 }; }
+      if (k1.t > te + 0.05){ bx0 = d.x; by0 = d.y; bct = te; } }
+    const early = (c1on && k0.carrier && k1.kind==='launch' && k1.carrier===k0.carrier && k1.t - bct > 1.2 && Math.hypot((k1.x - bx0)*DIM.L, (k1.y - by0)*DIM.W)/(k1.t - bct) > 1.6)? 0.5 : 0;
+    const T = Math.max(0.01, k1.t-bct-early); let ramp = Math.min(0.3, 0.25*T)/T; const uu = Math.max(0, Math.min(1, (t-bct)/T));
     // stage C1: a real run with the ball (over two metres a second) speeds up and slows down as fast as the man with it can,
     // at about four and a half metres a second each second, rather than in the old three tenths of a second
-    if (k0.carrier && c1on){ const vAvg = Math.hypot((k1.x - k0.x)*DIM.L, (k1.y - k0.y)*DIM.W)/T; if (vAvg > 2) ramp = Math.max(ramp, Math.min(0.4, vAvg/4.5/T, Math.max(0, 1 - vAvg/6.5))); }   // (and never faster at its quickest than a man can run with it, 6.5 m/s)
+    if (k0.carrier && c1on){ const vAvg = Math.hypot((k1.x - bx0)*DIM.L, (k1.y - by0)*DIM.W)/T; if (vAvg > 2) ramp = Math.max(ramp, Math.min(0.4, vAvg/4.5/T, Math.max(0, 1 - vAvg/6.5))); }   // (and never faster at its quickest than a man can run with it, 6.5 m/s)
     const u = k0.carrier? trapezoid(uu, ramp) : smooth(uu);
     const state = k0.carrier? 'controlled' : (k0.kind==='goal'? 'dead' : 'loose');
     const CHEST = 1.15/3;
     let zHold = (k0.z1 && k1.kind==='launch' && k1.t - k0.t < 0.6)? lerp(k0.z1, k1.z0||0, u) : (k0.z1 && k0.post)? k0.z1*(1-u) : 0;
+    // stage C2a: met on the chest or the thigh, it drops to his feet as a ball falls (from 1.3 m in half a second), and
+    // bounces once, low, before he has it on the ground
+    if (k0.c2c && c2on && t >= ct){ const z1m = (k0.z1||0)*3, tf = Math.sqrt(2*z1m/9.8), tau = t - ct;
+      zHold = tau < tf? (z1m - 4.9*tau*tau)/3 : (tau < tf + 0.2? 0.12/3*Math.sin(Math.PI*(tau - tf)/0.2) : 0); }
     if (k0.catch && k0.carrier && k0.save){                      // caught and clutched to the chest, lowered as he rolls it out
       const down = k1.kind==='launch'? Math.max(0, Math.min(1, (t - (k1.t - 0.6))/0.6)) : 0;
       zHold = lerp(lerp(k0.z1||CHEST, CHEST, Math.min(1, (t - ct)/0.3)), k1.z0||0, down);
@@ -200,7 +230,7 @@
     // the ball rolls to the next key (a dribble when carried, a slow roll when loose); a dead ball stays in the net until the
     // restart, which is a cut (it used to glide to the centre spot over the last two seconds, dragging the camera across an empty pitch)
     if (k0.kind==='goal'){ const x = k0.x + (k0.x>0.5? 0.012 : -0.012); return { x, y: k0.y, z:0, carrier:null, team:k0.team, state:'dead', inFlight:false, from:k0, to:k1, progress:0 }; }
-    return { x: lerp(k0.x,k1.x,u), y: lerp(k0.y,k1.y,u), z: zHold, carrier:k0.carrier, team:k0.team, state, inFlight:false, from:k0, to:k1, progress:u };
+    return { x: lerp(bx0,k1.x,u), y: lerp(by0,k1.y,u), z: zHold, carrier:k0.carrier, team:k0.team, state, inFlight:false, from:k0, to:k1, progress:u };
   }
 
   // Where the camera should look: the ball plus whoever is about to matter

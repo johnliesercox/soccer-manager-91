@@ -125,7 +125,8 @@
         const ahead = ctx.ballAt(launching? Math.min(t + lead, k1.t - 0.02) : t + lead); tx = ahead.x; ty = ahead.y; band = BAND.SPRINT; role = 'carrier';
         // in the last second he heads for the spot he strikes from (a fixed target, so he brakes to arrive on it)
         const still = launching && ball.from && dm(ball.from.x, ball.from.y, k1.x, k1.y) < 0.3;   // a restart, or a ball he strikes from where he got it
-        if (launching && k1.sox!==undefined && (k1.t - t < 1.0 || still)){ tx = k1.x + k1.sox; ty = k1.y + k1.soy; if (still) band = BAND.RUN; }
+        const runIn = ctx.c2 && launching && ball.from && dm(ball.from.x, ball.from.y, k1.x, k1.y)/Math.max(0.1, k1.t - ball.from.t) > 3;   // (stage C2a: a man running in fast with it starts for the spot half a second earlier, so that he has room to slow to it)
+        if (launching && k1.sox!==undefined && (k1.t - t < (runIn? 1.5 : 1.0) || still)){ tx = k1.x + k1.sox; ty = k1.y + k1.soy; if (still || ctx.c2) band = BAND.RUN; }   // (stage C2a: he comes on to it at a run, not flat out, so that he is set as he strikes it rather than carried past it)
       }
       // the man who has just struck it holds his follow-through for a moment rather than sprinting off at the instant of
       // the kick (the plan for the launch tick would otherwise move him before the ball has left his foot)

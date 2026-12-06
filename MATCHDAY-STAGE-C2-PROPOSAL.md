@@ -1,4 +1,16 @@
-# Milestone 4, Stage C2: proposed checkpoints (for John's approval)
+# Milestone 4, Stage C2: the checkpoints (approved by John, 6 December 2026)
+
+**Approved by John on 6 December 2026 at 16:19** (his message is recorded in his words at the end of `MATCHDAY-STAGE-C1.md`): the four checkpoints and their order, each with its own approval; **C2a approved to begin, and only C2a**. His decisions, besides the proposal below:
+
+* **Frequencies:** the starting points in section 4 are approved, subject to the measured results at each checkpoint; at most one bicycle kick and two spectacular moments a match; spectacular actions stay rare, so that they feel special.
+* **Throw-ins:** how often they happen in a match is not how often they need to be shown. Routine throw-ins should not be watched by the dozen: they should carry the play on naturally, with the emphasis on long throws and throw-ins that lead to something in attack. The authoritative record and the existing shot budgets are kept throughout.
+* **Two more goal celebrations, added to C2,** as variations alongside the existing ones, not replacing them: a **knee slide towards the crowd** (the scorer runs to the supporters and slides on his knees, arms out or raised, team-mates following), and **high fives** between the scorer and nearby team-mates. The celebration should fit the goal where it can: a routine goal a high five or team-mates congratulating him; a spectacular goal something more expressive; a late equaliser or winner the run to the crowd, the knee slide and the team-mates joining; a consolation when losing heavily something subdued. Team-mates should not all come the same way. The camera should frame it naturally and the crowd should fit what is happening. The knee slide must stay grounded (no floating or gliding); the high fives must have hands and timing that meet. The locked Blender D2 model and the same workflow. **They go in C2d**, with the goalkeepers' spectacular reactions: how a celebration fits a goal depends on the finishes of C2c, so it comes after them.
+* **Review actions** is approved, with the development-only trigger for rare incidents. It must stay independent of the saved game, and the trigger must not be able to appear in a release build. The trigger is built when the rare actions are (C2c); C2a's actions are common enough to find in a friendly or two.
+* Monitoring of the scene build time and of the Short and Direct pass difference continues, with the thresholds unchanged. No substitution work is authorised; the order after C2 is the detailed Stage S plan, then Stage D.
+
+The proposal as it was put to John follows.
+
+## The proposal (6 December 2026)
 
 Prepared 6 December 2026 with the C1 closeout, as John asked on 6 December at 15:02. **A proposal only: nothing in it is built, and C2 does not begin until John has closed C1 and approved these checkpoints.** No substitution work is authorised. Everything stays on `milestone-4-matchday`; nothing is merged, deployed or tagged.
 

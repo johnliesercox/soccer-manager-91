@@ -33,7 +33,10 @@
   const DETAIL_KEYS = ['z','slide','line','kind','beaten','firstTime','intercept','parry','variant','full','cph'];   // (full, cph: the close of stage B3, the full-length dive and the phase of its contact)
   function cueDetail(c){ let d = null; for (const k of DETAIL_KEYS) if (c[k]!==undefined){ (d||(d={}))[k] = c[k]; } return d; }
   const AHEAD = 0.3;               // metres a controlled ball is shown ahead of its owner's feet
-  const ANIM_ALIAS = { pass:'kick', shoot:'shoot', volley:'volley', header:'header', dive:'dive', catch:'catch', getup:'getup', tackle:'slide', block:'block', receive:'receive', feint:'feint', lunge:'lunge', turn:'turn', touch:'touch', set:'set', celebrate:'celebrate', booked:'booked', dismay:'dismay' };
+  // stage C2a: the share of a bouncing flight's time spent in the air before it lands, for a landing a share a of the way along
+  // (in the air at v, then along the ground at about 0.55 v on average: a*D/(T*ua)*0.55 = (1-a)*D/(T*(1-ua)))
+  const bounceUa = a => 0.55*a/(1 - 0.45*a);
+  const ANIM_ALIAS = { pass:'kick', shoot:'shoot', volley:'volley', header:'header', dive:'dive', catch:'catch', getup:'getup', tackle:'slide', block:'block', receive:'receive', feint:'feint', lunge:'lunge', turn:'turn', touch:'touch', chest:'chest', thigh:'thigh', set:'set', celebrate:'celebrate', booked:'booked', dismay:'dismay' };
   const movementOf = s => s < 0.5? 'idle' : s < 2.4? 'walk' : s < 4.8? 'jog' : s < 7.2? 'run' : 'sprint';
 
   function lastIndex(arr, t, get){ // last i with get(arr[i]) <= t, binary search
@@ -188,6 +191,51 @@
     keys.forEach((k,i)=>{ k.i = i; });
     keys.sort((a,b)=>a.t-b.t || a.i-b.i);
     keys.forEach((k,i)=>{ k.idx = i; delete k.i; });
+    // ---- stage C2a (John, 6 December 2026): the ball itself ----
+    // The record says where each pass, clearance and interception starts and ends and when; C2a draws how the ball gets there.
+    //   a pass of under 24 m goes along the ground and loses pace as it rolls (k0.c2 'g'), and most of those of 24 to 30 m;
+    //   a longer one, and a clearance of 18 m or more, is in the air, lands short of where it is met, bounces once or twice
+    //     (each hop as high as its time in the air allows) and skids on, slowing (k0.c2 'b');
+    //   some long passes are met in the air instead: on the chest (one in ten) or the thigh (one in twelve or so), when the man
+    //     has the time to bring it down before he plays it (k1.c2c, with the height it is met at);
+    //   about one interception in eight is a pass cut out by a leg: it deflects two to four metres off him the way he goes on
+    //     with it, or, when he plays it from where he won it, pops up off his shin and drops beside him (k1.c2d).
+    // Every one keeps the record's times and places: the ball leaves when it did and arrives where and when it did.
+    const C2ON = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false || MD.STYLE.c2===false));
+    const controls = [];
+    if (C2ON){
+      const firstKey = {}; for (const k of keys) if (k.eventId && k.kind==='launch' && firstKey[k.eventId]===undefined) firstKey[k.eventId] = k.idx;
+      const roleOf = id => { const q = byId[id]; return q? q.role : null; }; const ctlN = {};
+      for (const e of p.events){
+        if (e.type!==EV.PASS && e.type!==EV.CLEARANCE && e.type!==EV.INTERCEPTION) continue;
+        const i0 = firstKey[e.id]; if (i0===undefined) continue; const k0 = keys[i0], k1 = keys[i0 + 1];
+        if (!k1 || k1.eventId!==e.id || k0.technique==='header' || k0.technique==='volley' || k1.aerial || (k1.z1||0) > 0 || (k0.z0||0) > 0) continue;
+        const D = Math.hypot((k1.x - k0.x)*B.PX, (k1.y - k0.y)*B.PY), T = k1.t - k0.t; if (T <= 0.3 || D < 3) continue;
+        const r = (MD.hashString(e.id + ':c2') % 1000)/1000, r2 = (MD.hashString(e.id + ':c2b') % 1000)/1000;
+        const nk = keys[k1.idx + 1], gap = (nk && nk.kind==='launch' && k1.carrier && nk.carrier===k1.carrier)? nk.t - k1.t : 0;
+        if (e.type===EV.CLEARANCE){ if (D >= 18) k0.c2 = { m: 'b', a: 0.62 + 0.18*r2 }; continue; }
+        if (D < 24 || (D < 30 && r2 >= 0.35)){
+          k0.c2 = { m: 'g' };
+          // (it comes off him the way he will go with it, a little to one side, and no further than most of the way: he follows it)
+          const onD = nk? Math.hypot((nk.x - k1.x)*B.PX, (nk.y - k1.y)*B.PY) : 0;
+          // (when he plays it from where he won it, it pops up off his shin a metre or so to the side and he steps to it)
+          if (e.type===EV.INTERCEPTION && k1.carrier && gap >= 1.4 && r < 0.12 && roleOf(k1.carrier)!=='GK'){
+            const far = onD >= 3, bx = far? (nk.x - k1.x)*B.PX/onD : (k1.x - k0.x)*B.PX/D, by = far? (nk.y - k1.y)*B.PY/onD : (k1.y - k0.y)*B.PY/D;
+            const ux = bx, uy = by, rot = (r2 < 0.5? 1 : -1)*(far? 0.15 + 0.35*((r2*5)%1) : 0.7 + 0.5*((r2*5)%1)), m = far? Math.min(2 + 2*((r*7)%1), 0.7*onD) : 0.5 + 0.3*((r*7)%1);
+            const cx = ux*Math.cos(rot) - uy*Math.sin(rot), cy = ux*Math.sin(rot) + uy*Math.cos(rot);
+            k1.c2d = { x: Math.max(0.02, Math.min(0.98, k1.x + cx*m/B.PX)), y: Math.max(0.02, Math.min(0.98, k1.y + cy*m/B.PY)), dur: far? 0.55 + 0.1*m : 0.6, hop: far? 0.25 : 0.5 };
+            controls.push({ t: k1.t, playerId: k1.carrier, kind: 'deflect' });
+          }
+          continue;
+        }
+        if (e.type===EV.PASS && k1.carrier && gap >= 1.1 && D >= 28 && roleOf(k1.carrier)!=='GK' && r < 0.18 && (ctlN[r < 0.10? 'chest' : 'thigh'] || 0) < 7){   // (at most seven of each a match, so that it does not become a habit)
+          const kind = r < 0.10? 'chest' : 'thigh'; ctlN[kind] = (ctlN[kind] || 0) + 1; k1.c2c = kind; k1.z1 = (kind==='chest'? 1.3 : 0.95)/3;
+          controls.push({ t: k1.t, playerId: k1.carrier, kind }); continue;
+        }
+        k0.c2 = { m: 'b', a: 0.62 + 0.18*r2 };
+        if (e.type===EV.PASS && k1.carrier) controls.push({ t: k0.t + T*bounceUa(k0.c2.a), playerId: k1.carrier, kind: 'bounce' });
+      }
+    }
     // Stage B2: a direct free kick's timing, from the moment it is given (G) to the kick (L): how far the taker's run-up is (metres),
     // how long he takes over it, and when he is down placing the ball. Until then the ball lies loose on its spot where the foul
     // was, and nobody has it: the restart key is moved to the moment he reaches it, so the ball is never his from metres away.
@@ -249,6 +297,10 @@
       // whoever meets the corner (an attacker, a defender heading clear, the keeper claiming) waits where it will land
       const met = keys[ck.idx+2];
       if (kick && met && met.kind==='arrive' && met.carrier){ targets[met.carrier] = MD.interactions.standOf(met); band[met.carrier] = B.BAND.RUN; }
+      // stage C2a: and a man who blocks the shot that comes from it takes his place goal-side of where it will be struck from, so
+      // that he is there to block it rather than running in from his marking position as it is struck
+      const sh = keys[ck.idx+3], bl = keys[ck.idx+4];
+      if (C2ON && kick && met && sh && sh.kind==='launch' && sh.shot && bl && bl.block && !bl.line && bl.carrier && bl.carrier!==met.carrier && bl.t - kickAt < 6){ targets[bl.carrier] = { x: bl.x, y: bl.y }; band[bl.carrier] = B.BAND.RUN; }
       // nobody takes up a corner position while the ball is still in play: the window opens at the last touch
       let j = ck.idx - 1; while (j > 0 && !keys[j].carrier) j--;
       const deadAt = keys[j].t;
@@ -575,7 +627,8 @@
     const cards = p.events.filter(e=>e.type===EV.CARD && e.playerId!==null && e.playerId!==undefined && index[e.playerId]!==undefined).map(e=>{ const f = fouls.filter(x=>x.playerId===e.playerId && x.t <= e.matchSecond && e.matchSecond - x.t < 8).pop(); return { from: Math.max(e.matchSecond - 4.5, f? f.t + 0.7 : -1), to: e.matchSecond + 2.7, playerId: e.playerId }; });
     const cardAt = t => { const i = lastIndex(cards, t, c=>c.from); const c = i>=0? cards[i] : null; return (c && t<=c.to)? c : null; };
     ctx.fouls = fouls; ctx.foulAt = foulAt; ctx.cardAt = cardAt;
-    ctx.c1 = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false));   // stage C1 switched on (it builds on B2: with B2 off, the pictures of the earlier stages)
+    ctx.c1 = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false));   
+    ctx.c2 = C2ON;   // stage C2a   // stage C1 switched on (it builds on B2: with B2 off, the pictures of the earlier stages)
     // stage C1, a man taken on: from jockeyFrom the defender backs off in front of him; at the moment they meet the attacker
     // cuts past (the defender lunges, is left, and turns to chase back), turns back with it, or is tackled (the TACKLE does that)
     const takeOns = p.events.filter(e => e.type===EV.TAKE_ON && index[e.playerId]!==undefined && index[e.defenderId]!==undefined && e.at)
@@ -584,6 +637,12 @@
     ctx.takeOns = takeOns; ctx.takeOnAt = t => { for (let i = lastIndex(takeOns, t, x => x.from); i >= 0 && i >= lastIndex(takeOns, t - 4.5, x => x.from); i--){ const x = takeOns[i]; if (t <= x.to) return x; } return null; };
     const traj = MD.trajectories.build(ctx);
     MD.interactions.controlTimes(ctx, traj);
+    // stage C2a: a ball met on the chest or the thigh only where he is there to meet it as it comes (within half a metre, on
+    // time, and all but still); otherwise it comes down and bounces to him as other long balls do
+    if (controls.length){ for (const k of keys){ if (!k.c2c) continue; const at = traj.at(index[k.carrier], k.t), was = traj.at(index[k.carrier], k.t - 0.3), late = (k.controlT||k.t) > k.t + 0.05;
+      const moving = at && was && Math.hypot((at.x - was.x)*B.PX, (at.y - was.y)*B.PY)/0.3 > 1.5;   // (and set for it: a man still moving on as it comes would slide in a standing pose)
+      if (late || !at || moving || Math.hypot((at.x - k.x)*B.PX, (at.y - k.y)*B.PY) > 0.5){ const pk = keys[k.idx - 1]; if (pk && pk.kind==='launch') pk.c2 = { m: 'b', a: 0.7 }; k.z1 = 0;
+        const c = controls.find(x => x.t===k.t && x.playerId===k.carrier); if (c){ c.kind = 'bounce'; c.t = pk? pk.t + (k.t - pk.t)*bounceUa(0.7) : k.t; } delete k.c2c; } } }
     // stage C1: a take-on is drawn as one only where the defender did get to his man (within three and a half metres as they
     // meet); otherwise the run with the ball goes on past him and no feint, lunge or turn is shown
     for (const x of takeOns){ const di = ctx.takeOnDef && ctx.takeOnDef[x.t]; if (di!==undefined && players[di]) x.defenderId = players[di].id; }   // the man who did meet him
@@ -833,7 +892,7 @@
     // the camera's cuts are the scene's: every restart from the centre spot after the first (a half placed rather than run
     // to, the kick-off after a goal), where the picture cuts to the centre circle rather than whipping across the pitch
     const lastCutAt = t => { let c = -1; for (const x of cutTimes){ if (x <= t) c = x; else break; } return c; };
-    return { getSceneAt, frameAt, duration, keyframes: keys, anchors: anchorSets[0].anchors, anchorSets, phases, windows, formations, trajectory: traj, cutTimes, takeOns: ctx.takeOns };   // (takeOns: stage C1, the duels drawn as such)
+    return { getSceneAt, frameAt, duration, keyframes: keys, anchors: anchorSets[0].anchors, anchorSets, phases, windows, formations, trajectory: traj, cutTimes, takeOns: ctx.takeOns, controls };   // (takeOns: stage C1, the duels drawn as such)
   }
 
   MD.createScene = createScene; MD.PHASE_LABEL = PHASE_LABEL;

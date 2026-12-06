@@ -118,7 +118,8 @@
       // stage C1: the Blender library has its own feint, turn, touch and lunge (iso-moves.js); the painted library keeps the man
       // running through the feint, the turn and the touch, and shows the beaten lunge as a man stretching to block
       case 'feint': case 'turn': case 'touch': break;
-      case 'lunge': if ((pl.speedMs || 0) <= 1.6) pose = 'block'; break;   // a man still carried along by his pace keeps his legs going: only a man who has planted is drawn stretching
+      case 'lunge': if ((pl.speedMs || 0) <= 1.6) pose = 'block'; break;
+      case 'chest': case 'thigh': if (ph < 0.45 || (pl.speedMs || 0) <= 1.2){ pose = 'receive'; frame = ph < 0.45? 0 : 1; } break;   // stage C2a: the painted library brings a dropping ball down with its first touch   // a man still carried along by his pace keeps his legs going: only a man who has planted is drawn stretching
       case 'booked': pose = 'booked'; break;
       case 'dismay': pose = v===1? 'kneel' : v===2? 'appeal' : 'dismay'; break;   // head in hands, down on the knees, arms out appealing
       default: break;
@@ -158,7 +159,7 @@
     // at the fastest playback)
     const moved = Math.hypot((pl.x - a.lx)*DIM.L, (pl.y - a.ly)*DIM.W); if (!st.sceneCut && moved < 12){ a.dist += moved; GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;
     const act = pl.action||'none';
-    if (pl.aim && (act==='pass' || act==='shoot' || act==='volley' || act==='header' || act==='dive' || act==='catch' || act==='tackle' || act==='block' || act==='receive') && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){
+    if (pl.aim && (act==='pass' || act==='shoot' || act==='volley' || act==='header' || act==='dive' || act==='catch' || act==='tackle' || act==='block' || act==='receive' || act==='chest' || act==='thigh') && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){
       a.dir = PR.dir8(angleTo(pl, pl.aim), a.dir, 0.05);         // face the ball for a kick, a trap, a block; fly towards it for a dive or a slide
     } else if (pl.facingAngle!==undefined && (pl.speedMs > 0.2 || act!=='none')) a.dir = PR.dir8(pl.facingAngle, a.dir, HYST);
     const dv = (pl.actionDetail && pl.actionDetail.variant)||0;

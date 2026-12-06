@@ -201,7 +201,26 @@
       reach(j, 'arm', 'L', [-0.2, -0.75, 0.1], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.25, 0.5, -0.5], [0, 0, 0.3]); return j; }],
   };
   for (const k of Object.keys(C1)) SOURCE[k] = C1[k];
-  const C1_ACTION = { feint: 'feint', turn: 'turn', lunge: 'lunge', touch: 'touch' };
+  // ---- stage C2a (John, 6 December 2026): a dropping ball controlled on the chest or the thigh ----
+  //   chest      0 meeting it: leaning back from the hips, the chest out under the ball, the arms out wide for balance and the
+  //              knees a little bent; 1 the cushion: the body coming forward over it as it drops, the arms lowering
+  //   thigh      0 meeting it: the thigh raised level in front of him, the standing leg a little bent, the arms out; 1 the leg
+  //              coming down as the ball drops to his feet
+  const C2 = {
+    chest: [2, f => { const j = skeleton();
+      if (f===0){ trunk(j, [-0.04, 0, 0.9], [-0.3, 0, 0.95]);
+        reach(j, 'leg', 'L', [0.12, -0.08, -1], [0.5, 0, 0]); reach(j, 'leg', 'R', [-0.1, 0.06, -1], [0.5, 0, 0]);
+        reach(j, 'arm', 'L', [-0.15, -0.85, -0.5], [0, 0, 0.3]); reach(j, 'arm', 'R', [-0.15, 0.85, -0.5], [0, 0, 0.3]); return j; }
+      trunk(j, [0, 0, 0.91], [0.1, 0, 0.99]);
+      reach(j, 'leg', 'L', [0.08, -0.08, -1], [0.5, 0, 0]); reach(j, 'leg', 'R', [-0.08, 0.06, -1], [0.5, 0, 0]);
+      reach(j, 'arm', 'L', [0.05, -0.6, -0.8], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.05, 0.6, -0.8], [0, 0, 0.3]); return j; }],
+    thigh: [2, f => { const j = skeleton(); trunk(j, [-0.02, 0, 0.93], [-0.12, 0, 0.99]);
+      reach(j, 'leg', 'L', [0.02, -0.05, -1], [0.4, 0, 0]);
+      if (f===0){ j.kneeR = [0.42, 0.13, 0.82]; j.footR = [0.3, 0.14, 0.38]; } else { j.kneeR = [0.3, 0.13, 0.62]; j.footR = [0.22, 0.14, 0.18]; }
+      reach(j, 'arm', 'L', [0.05, -0.8, -0.55], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.05, 0.8, -0.55], [0, 0, 0.3]); return j; }],
+  };
+  for (const k of Object.keys(C2)) SOURCE[k] = C2[k];
+  const C1_ACTION = { feint: 'feint', turn: 'turn', lunge: 'lunge', touch: 'touch', chest: 'chest', thigh: 'thigh' };   // (with stage C2a's chest and thigh)
   const SPRINT_V = 6.6;   // m/s from which a man flat out is drawn in the sprint (where the style has it)
   // The goalkeeper's parry by the height the ball arrives at, where the style has the pictures: below LOW along the ground
   // (the hand 0.42 m up), from LOW to HIGH at the waist (0.95 m), above HIGH as it always was (1.47 m). The two heights are
@@ -271,7 +290,7 @@
         else if (lib.poses.carrywalk){ const w = M.walk(lib, a); out.pose = 'carrywalk'; out.frame = (w.frame || 0) % 8; } } }
     // stage C1: the feint, the turn back, the beaten lunge, the dribbling touch; a defender jockeying; and a man flat out
     if (pl && lib.poses.jockey){ const ph = pl.actionPhase || 0;
-      if (pl.action && C1_ACTION[pl.action] && lib.poses[C1_ACTION[pl.action]] && !(pl.action==='lunge' && (pl.speedMs || 0) > 1.6)){   /* the lunge only once he has planted */ const n = lib.poses[C1_ACTION[pl.action]]; out.pose = C1_ACTION[pl.action]; out.frame = Math.min(n - 1, Math.floor(ph*n)); }
+      if (pl.action && C1_ACTION[pl.action] && lib.poses[C1_ACTION[pl.action]] && !(pl.action==='lunge' && (pl.speedMs || 0) > 1.6) && !((pl.action==='chest' || pl.action==='thigh') && ph >= 0.45 && (pl.speedMs || 0) > 1.2)){   /* the lunge only once he has planted; the chest and the thigh until the ball drops, then only while he is set (moving off with it, his legs go) */ const n = lib.poses[C1_ACTION[pl.action]]; out.pose = C1_ACTION[pl.action]; out.frame = Math.min(n - 1, Math.floor(ph*n)); }
       else if (!pl.action || pl.action==='none'){
         if (pl.intent==='jockey' && (pl.speedMs || 0) < 5.5){ out.pose = 'jockey'; out.frame = Math.floor(frac(a)*4) % 4; }
         else if (out.pose===lib.moves.run && (pl.speedMs || 0) >= SPRINT_V && lib.poses.sprint){ out.pose = 'sprint'; out.frame = Math.floor(frac(a)*10) % 10; } } }
@@ -286,6 +305,7 @@
     B2: Object.fromEntries(Object.entries(B2).map(([k, v]) => [k, v[0]])),      // the poses of stage B2, with their frame counts
     B3: Object.fromEntries(Object.entries(B3).map(([k, v]) => [k, v[0]])),      // and of the close of stage B3: the full-length dive and carrying the ball
     C1: Object.fromEntries(Object.entries(C1).map(([k, v]) => [k, v[0]])),      // and of stage C1: the sprint, the dribbling touch, the feint, the turn, the jockey and the lunge
+    C2: Object.fromEntries(Object.entries(C2).map(([k, v]) => [k, v[0]])),      // and of stage C2a: the chest and the thigh
     refine,
     // null unless the style being drawn brings its own movement
     active(){ const lib = library(); return lib && lib.moves && (lib.moves.run || lib.moves.walk)? lib : null; },
