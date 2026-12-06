@@ -72,7 +72,7 @@ console.log('3. the first touch');
 }
 
 console.log('4. contacts');
-{ const out = cp.execFileSync(process.execPath, [path.join(__dirname, 'tools/ball-audit.js'), '--matches', '12', '--json', path.join(require('os').tmpdir(), 'sm91-ball-' + process.pid + '.json')], { encoding: 'utf8', maxBuffer: 1 << 24 });
+{ const out = cp.execFileSync(process.execPath, [path.join(__dirname, 'tools/ball-audit.js'), '--matches', '12', '--style', 'painted', '--json', path.join(require('os').tmpdir(), 'sm91-ball-' + process.pid + '.json')], { encoding: 'utf8', maxBuffer: 1 << 24 });
   const j = JSON.parse(fs.readFileSync(path.join(require('os').tmpdir(), 'sm91-ball-' + process.pid + '.json'), 'utf8'));
   // stage C2b: the Blender pictures as well (the game's default): C2a measured the painted pictures' rules only, under which the chest
   // looked right while the Blender chest picture met the ball 0.49 m off

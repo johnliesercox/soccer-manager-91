@@ -132,6 +132,7 @@ function againstPlain(label, seed, weeks, override){
   const R = JSON.parse(fs.readFileSync(out, 'utf8')); fs.unlinkSync(out); const g = R.groups, d = (k, f) => g[k + '1'][f] - g[k + '-1'][f]; const f1 = x => x.toFixed(1), pc = x => (100*x).toFixed(1);
   // the targets of TACTICS-SLICE-3-PROPOSAL.md, section 5 (S2 to S5), which John approved as the initial objectives. The goals-from-
   // outside-the-area target of S4 is withdrawn: he asked that goals stay the goals they were, and section 3 above holds them to that.
+  // (a pass: a PASS or CROSS played with the feet, from where it is struck to where it is aimed; a throw-in is not one: see tools/highlight-style.js)
   const T = { passLen: 7.5 /* the objective was 8: see the note below */, long: 0.12, spell: 1.2, wonDist: 8, wonHigh: 0.15, allowed: 0.8, outside: 0.18 /* the objective was 0.20: see the note at the check */, possCorr: 0.6, possGap: 4, possStyle: 0.02 };
   // passing. The length objective was 8 m; 7.8 is what the lean reaches. A Short side's pass cannot be drawn shorter than about 17 m without
   // moving team-mates closer to the man on the ball, and where players stand is Stage B, which is deferred; a Direct side's is as long as

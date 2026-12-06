@@ -33,14 +33,18 @@ const DIM = PR.DIM; const BALL_Z_M = PR.BALL_Z_M;
 // below 0.9 m) and gathers a low or chest-high ball differently from a high one, and the copy knew neither. So the audit
 // measured every parry against the high picture and reported low shots as passing under the hand when in the game they do
 // not (the "five parries outside the limit" of checkpoint 3 and of stage B1). It now asks the game itself, so the two cannot
-// drift apart again. The painted library's rule is used (key pictures); the Blender style shows the same key picture at the
-// instant of contact.
+// drift apart again. With the painted players the painted library's rule is used (key pictures); the Blender style shows the same
+// key picture at the instant of contact.
 for (const f of ['iso-assets', 'renderers/iso-pitch', 'renderers/iso-stadium', 'renderers/iso-actors']) require(path.join(__dirname, '..', 'src', 'matchday', f + '.js'));
 require(path.join(__dirname, '..', 'src', 'matchday', 'iso-moves.js'));
 // --style D (stage B2): the Blender players, which have pictures the painted library has not (the parry at waist height and
 // the way down to a low one, the men of a wall). The game then chooses among those too, and the skeleton measured is the one
 // that picture was rendered from (iso-moves.js). Without it: the painted library, as before.
-const STYLE = (() => { const i = process.argv.indexOf('--style'); return i >= 0? process.argv[i+1] : (process.env.AUDIT_STYLE || ''); })();
+// Since stage C2b (John, 6 December 2026, 22:17: "all future contact reports explicitly identify the player style being measured and
+// the default Blender D2 build is the primary reference"): the default is the Blender players, as the game draws them; the painted
+// players only when asked (--style painted, or E). Every report names the style it measured.
+const STYLE = (() => { const i = process.argv.indexOf('--style'); const v = i >= 0? process.argv[i+1] : (process.env.AUDIT_STYLE || 'D'); return /^(painted|e|none)$/i.test(v)? '' : v; })();
+const STYLE_NAME = STYLE? 'Blender ' + STYLE + '2 (the players as the game draws them: the primary reference)' : 'painted (the comparison style, not the game\'s default)';
 const LIB = STYLE? JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'assets', 'matchday', 'isometric', STYLE, 'blender-24.json'), 'utf8')) : null;
 const ACT = MD.iso.actors; if (MD.isoAssets) MD.isoAssets.library = () => LIB;
 function poseFor(pl){ const o = ACT.poseFor(pl, { dir: 'S', cyc: 0 }, 0); return { pose: o.pose, frame: o.frame || 0, lift: o.lift || 0 }; }
@@ -168,7 +172,7 @@ if (require.main === module){
   const pres = matches(seed, N, club===''? undefined : +club); const rows = [];
   for (const p of pres) rows.push(...auditMatch(p));
   const sum = summarise(rows);
-  console.log(`ball-contact audit: ${pres.length} matches (seed ${seed}${club!==''? ', club '+club+': '+pres.map(p=>p.matchId.replace('-league','')).join(' ') : ''}), ${rows.length} contacts\n`);
+  console.log(`ball-contact audit, players measured: ${STYLE_NAME}\n${pres.length} matches (seed ${seed}${club!==''? ', club '+club+': '+pres.map(p=>p.matchId.replace('-league','')).join(' ') : ''}), ${rows.length} contacts\n`);
   console.log('class    n    pass   action  frame   height  heading  median   p95    max   limit');
   for (const cls of Object.keys(CLASSES)){ const s = sum[cls]; if (!s) continue;
     const pc = v => (100*v/s.n).toFixed(0).padStart(3)+'%';
@@ -178,6 +182,6 @@ if (require.main === module){
   for (const cls of Object.keys(CLASSES)){ const s = sum[cls]; if (!s) continue;
     for (const r of s.worst.slice(0, worstN)) console.log(`  ${cls.padEnd(7)} ${r.matchId} t=${r.t} ${r.player} ${r.event}${r.technique? ' ('+r.technique+')' : ''} action=${r.action}@${r.phase} ${r.pose}/${r.frame} ${r.dir} ${r.joint}: ${r.dist}m (ground ${r.ground}m, ball z ${r.ballZ}m${r.lift? ', jump '+r.lift+'m' : ''})${r.headingErr!==null? ' heading off by '+r.headingErr+'°' : ''}${r.actionOk? '' : ' WRONG ACTION'}${r.frameOk? '' : ' WRONG FRAME'}${r.zOk? '' : ' WRONG HEIGHT'}`);
   }
-  if (jsonOut) require('fs').writeFileSync(jsonOut, JSON.stringify({ seed, matches: pres.map(p=>p.matchId), rows, summary: Object.fromEntries(Object.entries(sum).map(([k,v])=>[k, Object.assign({}, v, { worst: v.worst.slice(0, 20) })])) }, null, 1));
+  if (jsonOut) require('fs').writeFileSync(jsonOut, JSON.stringify({ style: STYLE || 'painted', styleName: STYLE_NAME, seed, matches: pres.map(p=>p.matchId), rows, summary: Object.fromEntries(Object.entries(sum).map(([k,v])=>[k, Object.assign({}, v, { worst: v.worst.slice(0, 20) })])) }, null, 1));
 }
-module.exports = { contactsOf, measure, auditMatch, summarise, matches, CLASSES, poseFor, headingFor, skeletonInWorld };
+module.exports = { STYLE: STYLE || 'painted', STYLE_NAME, contactsOf, measure, auditMatch, summarise, matches, CLASSES, poseFor, headingFor, skeletonInWorld };

@@ -5,6 +5,11 @@
 // It plays whole seasons through the engine, builds every match's timeline exactly as the game does (Matchday.capture and
 // Matchday.withTimeline: the events the isometric highlights are drawn from), and measures each side's football AS DRAWN:
 //   passing   passes in a spell of possession, how long they are, how many are long balls
+//             A pass, for these measures, is a PASS or CROSS event of the illustrative play with a start and an end, played
+//             with the feet: its length is the straight distance from where it is struck to where it is aimed, in metres
+//             (105 x 68 m pitch), averaged over the passes of every side that played the style, in the first ninety minutes.
+//             A throw-in (technique 'throw', stage C2b) is a different kind of restart and is not a pass (John, 6 December
+//             2026, 22:17). The Short and Direct sides' average passes must differ by at least 7.5 m (test-style.js).
 //   pressing  where a side wins the ball back, and how long the other side is allowed to keep it
 //   shooting  where its shots are struck from, how many from outside the area, how its goals are finished
 //   the ball  the time it has the ball under control, and its share of the passes drawn, against the possession the match engine gave it

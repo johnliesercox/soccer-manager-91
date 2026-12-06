@@ -3462,8 +3462,9 @@ if (typeof module!=='undefined') module.exports = Engine;
     c2: true,
     OUT_INT: 0.35,                     // the share of passes cut out on the flank that go out of play instead, for the other side's throw
     OUT_CLR: 0.45,                     // the share of clearances towards the flank that go out, for a throw to the side that had the ball
-    LONG_THROW: 0.55,                  // of those throws in the last third, the share thrown long into the box (the defence heads them clear)
-    THROW_CROSS: 0.15,                 // the share of the match's crosses from the flank that come instead from a long throw (the cross is blocked out first)
+    LONG_THROW: 0.15,                  // of those throws in the last third, the share thrown long into the box (the defence heads them clear); 0.55 at C2b, fewer since (John, 22:17)
+    LONG_MAX: 3,                       // at most three long throws a match (John, 6 December 2026, 22:17)
+    THROW_CROSS: 0.5,                  // the share of the match's crosses from the flank that come instead from a long throw (the cross is blocked out first): a long throw as part of an attacking chance the match was making anyway (0.15 at C2b)
     STEP: [4, 9],                      // the shortest and longest time between passes. The shortest is what it is with no lean: at 2.8 a man was asked to
                                        // receive before he could get there about three times as often (receives drawn over a metre from the ball: 92 in 55,900 against 34)
   };
@@ -3779,6 +3780,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     // and throws it, short to a team-mate (a routine throw, quick) or, long, into the box. Returns the second of the throw's release,
     // with the ball, the carrier and the possession set for the throw (poss is `taker`; bAx, bY in its frame, at the line).
     const C2ON = C1ON && STYLE.c2!==false;
+    let longThrows = 0;                   // stage C2b: long throws so far this match (at most STYLE.LONG_MAX)
     const c2rng = (tag, second) => MD.seededRandom(MD.hashString(p.matchId + ':c2' + tag + ':' + Math.round(second*10)));
     const goOut = (team, dir, kind, byPl, fromAx, fromY, lineAx, side, second, dur) => {
       const lineY = side < 0? 0 : 1, outAt = toAbs(dir, lineAx, lineY);
@@ -4146,9 +4148,9 @@ if (typeof module!=='undefined') module.exports = Engine;
           else second = carryTo(clampAx(Math.max(bAx, r(0.84, 0.9))), clampY(bY + (bY<0.5? -0.03 : 0.03)), second, until - 4.5);
           // stage C2b: sometimes the full-back blocks the cross out for a throw, and the ball goes into the box from a long throw instead
           if (C2ON && second + 25 <= until){ const rc = c2rng('x', second);
-            if (rc() < STYLE.THROW_CROSS){ const def = defenderNear(other(team), bAx, bY, gk), side = bY < 0.5? -1 : 1;
+            if (rc() < STYLE.THROW_CROSS && longThrows < STYLE.LONG_MAX){ longThrows++; const def = defenderNear(other(team), bAx, bY, gk), side = bY < 0.5? -1 : 1;
               const o = goOut(other(team), attackDir(p, other(team), second), EV.CLEARANCE, def, 1 - bAx, bY, 1 - clampAx(bAx - 0.02), side, second + 0.4, 0.6);
-              const th = takeThrow(team, o.outAt, o.outT, true, rc); const out = deliverCross(th.release, false, true);
+              const th = takeThrow(team, o.outAt, o.outT, true, rc); th.ev.inChance = true; const out = deliverCross(th.release, false, true);
               { const cx = events.find(e => e.type===EV.CROSS && e.technique==='throw' && e.matchSecond > th.release); if (cx) th.ev.release = Math.round((cx.matchSecond - cx.duration)*1000)/1000; }   // (the cross's own timing: it leaves on the second)
               const nx = events.filter(e => e.matchSecond > th.release && e.matchSecond <= th.release + 4);
               th.ev.outcome = nx.some(e => /^SHOT_|^GOAL$/.test(e.type))? 'chance' : nx.some(e => e.type===EV.CROSS && e.catch)? 'claimed' : 'headed';
@@ -4424,7 +4426,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       if (C2ON && Math.abs(away.y - 0.5) > 0.2 && Math.round(second) + 1 + 21 <= until){ const rc = c2rng('c', second);
         if (rc() < STYLE.OUT_CLR){ const side = away.y < 0.5? -1 : 1, lineAx = clampAx(bAx - 0.04 - 0.06*rc());
           const o = goOut(other(team), attackDir(p, other(team), second), EV.CLEARANCE, opp, 1 - bAx, bY, 1 - lineAx, side, Math.round(second), 1.0);
-          const long = lineAx >= 0.66 && rc() < STYLE.LONG_THROW;
+          const long = lineAx >= 0.66 && rc() < STYLE.LONG_THROW && longThrows < STYLE.LONG_MAX; if (long) longThrows++;
           if (long) beginChance();   // (a long throw into the box is an attacking moment the programme may show, from the ball going out; it has no shot)
           const th = takeThrow(team, o.outAt, o.outT, long, rc);
           if (long){ const lt = throwLongCleared(team, th.dir, th.release, until, rc); th.ev.outcome = lt.outcome; endChance(); return lt.t; }

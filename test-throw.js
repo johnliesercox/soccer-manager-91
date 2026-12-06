@@ -75,25 +75,25 @@ console.log('3. the play');
 }
 
 console.log('4. how often (200 matches)');
-{ const st = E.newGame({ seed: 2026, userClub: 3 }); let n = 0, rout = 0, lng = 0, chance = 0, routineInChance = 0, extraChance = 0, none = 0, shownLong = 0, shownRoutine = 0, matchesShowing = 0;
+{ const st = E.newGame({ seed: 2026, userClub: 3 }); let n = 0, rout = 0, lng = 0, mostLong = 0, noLong = 0, inAttack = 0, chance = 0, routineInChance = 0, extraChance = 0, none = 0, shownLong = 0, shownRoutine = 0, matchesShowing = 0;
   while (n < 200){ const res = E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; st.clubs[st.userClub].confidence = E.CFG.CONF_START; st.clubs[st.userClub].overdraftWeeks = 0; }
-    for (const m of res){ if (n >= 200) break; n++; const p = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); let k = 0;
+    for (const m of res){ if (n >= 200) break; n++; const p = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); let k = 0; const lm = p.events.filter(e => e.type===EV.THROW_IN && e.long); mostLong = Math.max(mostLong, lm.length); if (!lm.length) noLong++; inAttack += lm.filter(e => e.inChance).length;
       for (const e of p.events){ if (e.type!==EV.THROW_IN) continue; k++; if (!e.long){ rout++; if (e.chanceId) routineInChance++; } else { lng++; if (e.outcome==='chance'){ chance++; if (!e.chanceId) extraChance++; } } }
       { const segs = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS).segs.filter(x => !x.ff); let any = false;
         for (const e of p.events) if (e.type===EV.THROW_IN && segs.some(x => e.release >= x.a && e.release < x.b)){ any = true; if (e.long) shownLong++; else shownRoutine++; } if (any) matchesShowing++; }
       if (!k) none++; } }
   ok(rout/n >= 8 && rout/n <= 25, `routine throws ${ (rout/n).toFixed(1) } a match (${none} matches with no throw-in at all)`);
-  ok(lng/n >= 1 && lng/n <= 6, `long throws ${(lng/n).toFixed(1)} a match`);
+  ok(lng/n >= 0.4 && lng/n <= 1.5 && mostLong <= 3 && noLong/n >= 0.25 && inAttack/lng >= 0.2, `long throws ${(lng/n).toFixed(2)} a match, at most ${mostLong} in one (no more than three, John 22:17), ${noLong} of ${n} matches with none, ${(100*inAttack/lng).toFixed(0)}% of them part of an attacking chance the match was making`);
   ok(chance/n > 0 && chance/n < 0.6 && extraChance===0, `long throws making a chance ${(chance/n).toFixed(2)} a match (${chance} in ${n}), each one a chance the match was making (${extraChance} not)`);
   ok(routineInChance===0, `no routine throw is part of a chance, so none is a highlight of its own (${routineInChance})`);
-  ok(shownRoutine===0 && shownLong/n >= 0.15 && shownLong/n <= 0.6, `in the highlights: a long throw now and then (${(shownLong/n).toFixed(2)} a match, in ${matchesShowing} of ${n} matches), a routine throw never as a highlight (${shownRoutine})`);
+  ok(shownRoutine===0 && shownLong/n >= 0.1 && shownLong/n <= 0.6, `in the highlights: a long throw now and then (${(shownLong/n).toFixed(2)} a match, in ${matchesShowing} of ${n} matches), a routine throw never as a highlight (${shownRoutine})`);
 }
 
 console.log('5. contacts, the pictures and the review');
 { const tmp = path.join(require('os').tmpdir(), 'sm91-throw-' + process.pid + '.json');
   // both styles: the painted pictures' rules and the Blender pictures' (the game's default), which C2a measured only with the former
   const audit = style => { cp.execFileSync(process.execPath, [path.join(__dirname, 'tools/ball-audit.js'), '--matches', '12', '--json', tmp].concat(style? ['--style', style] : []), { encoding: 'utf8', maxBuffer: 1 << 24 }); const r = JSON.parse(fs.readFileSync(tmp, 'utf8')); fs.unlinkSync(tmp); return r; };
-  const j = audit(null), jD = audit('D'); j.rows = j.rows.concat(jD.rows);
+  const j = audit('painted'), jD = audit('D'); j.rows = j.rows.concat(jD.rows);
   const lim = { kick: 0.6, header: 0.55, volley: 0.6, catch: 0.6, parry: 0.75, block: 0.8, chest: 0.45, thigh: 0.45, deflect: 0.6, throw: 0.5 };
   const thr = j.rows.filter(r => r.cls==='throw'), over = j.rows.filter(r => r.dist > lim[r.cls]);
   ok(thr.length > 100 && thr.every(r => r.actionOk && r.frameOk), `every throw is released from both hands above the head, in the throw's release picture (${thr.length} throws)`);

@@ -1,5 +1,7 @@
 # Milestone 4, Stage C2b: throw-ins and long throws
 
+**Stage C2b is complete: formally approved by John on 6 December 2026 at 22:17. Commit `f75d910` is the completed C2b checkpoint.** He accepted the failed camera check on the largest desktop screen temporarily, for resolution in Stage D (the proposed patch kept for reference in `tools/proposals/`, not applied, and the test not changed), and deferred the kick contacts to C2d as outstanding defects, not an accepted baseline. His message is recorded below in his words.
+
 Prepared 6 December 2026 for John's review. **This is the C2b checkpoint: C2c does not begin until John has reviewed it.** No substitution work is authorised. Nothing is merged into `main`, deployed or tagged. The work is on `milestone-4-matchday`, after the completed C2a checkpoint `5434415`, which stays where it is. John's message approving C2a and C2b (6 December 2026, 18:55) is recorded in his words at the end of `MATCHDAY-STAGE-C2A.md`. Build `1.8.0-matchday3j`.
 
 ## 1. In short
@@ -135,3 +137,152 @@ From a clean copy of the branch after the last change (6 December 2026), **46 of
 ## 9. Next
 
 C2c (finishes, volleys, headers, diving headers and bicycle kicks, with the rare-incident trigger) waits for John's review of this checkpoint. Then C2d (goalkeeping, the knee slide and high fives, and the C2 closeout), the detailed Stage S plan, and Stage D.
+
+
+## John's message of 6 December 2026, 22:17 (C2b approved complete; C2c approved to begin), in his words
+
+Thanks for completing C2b and providing the detailed report.
+
+I'm happy with the overall approach to throw-ins and long throws, particularly that they contribute naturally to the football without unnecessarily increasing the number or duration of highlights.
+
+**I'm happy to approve C2b as complete, with the outstanding camera and contact issues explicitly recorded for later resolution.**
+
+Please preserve commit `f75d910` as our completed C2b checkpoint.
+
+### 1. Camera
+
+I would prefer not to apply the proposed camera correction.
+
+Improving ball visibility from 99.4% to 100% on the largest desktop screen isn't worth the reduction in visibility of the striker and goal during shots, particularly as we are about to introduce more spectacular finishes.
+
+Please retain the existing camera implementation and the existing test threshold.
+
+I'm explicitly accepting this particular failed camera check temporarily, with the issue recorded for resolution during Stage D.
+
+Please preserve your proposed patch for reference, but don't apply it or change the test to hide the failure.
+
+### 2. Throw-in frequencies
+
+I'm happy to retain the overall frequency of approximately 19 throw-ins per match.
+
+I don't see sufficient benefit in increasing this towards 30–40, particularly if it means replacing more of the open play we've worked hard to improve.
+
+However, I'd like to reconsider the frequency of long throws slightly.
+
+The original proposal suggested zero to three per match, with many matches containing none. The current implementation averages 2.5, with only 12.5% of matches containing none and a maximum of nine.
+
+I'd prefer long throws to be slightly less frequent, with a maximum of three per match, and to feel more like a deliberate attacking opportunity.
+
+Where possible, please favour situations where a long throw can naturally form part of an existing attacking chance.
+
+Please don't invent additional shots, chances or goals to achieve this.
+
+I'm happy with the current highlight selection and the decision not to make routine throw-ins highlights in their own right.
+
+Please keep any frequency adjustment small and contained.
+
+### 3. Ball contacts and audit accuracy
+
+Thank you for identifying and correcting the C2a chest-control measurement error.
+
+I'm pleased that the actual contact has now been corrected and that both picture styles are being audited.
+
+However, this is the second occasion where the contact measurement tool has produced misleading results.
+
+Please ensure that all future contact reports explicitly identify the player style being measured and that the default Blender D2 build is the primary reference.
+
+I'm comfortable deferring the remaining kick-contact issues to C2d, but please retain them as outstanding defects rather than incorporating them into an accepted baseline.
+
+The second sample also shows seven kick-contact exceptions in C2b compared with five in C2a. Please investigate that difference as part of the final correction.
+
+I'd like these issues resolved across both existing samples and an additional independent sample before we formally close C2.
+
+Please retain all existing contact tolerances.
+
+### 4. Tactical presentation
+
+I'm happy with excluding throw-ins from the Short versus Direct passing measurement.
+
+A throw-in is a different type of restart and shouldn't distort the measurement of a team's passing tactics.
+
+Please retain the existing 7.5 m threshold and document the measurement definition.
+
+### 5. Animation setup performance
+
+Thank you for investigating where the animation setup time is being spent.
+
+Given how close we are to the existing 400 ms limit, I think it's now worth undertaking some targeted, low-risk optimisation.
+
+I'd suggest initially investigating:
+
+- Calculating each team's shape once per planning step rather than separately for every player, where the calculation is genuinely identical.
+- Caching repeated lookups within the same planning step.
+
+Please measure the actual savings and verify that the existing match presentation and movement remain unchanged.
+
+The more substantial player-separation optimisation can remain an option if further savings are needed.
+
+I don't want to reduce the frequency of player intelligence calculations or compromise the movement improvements achieved in C1.
+
+Please keep optimisation changes separate and measurable, with before-and-after comparisons under equivalent machine conditions.
+
+Retain the existing 400 ms threshold and mobile performance safeguards.
+
+### 6. C2c: Finishing and headers: Approved to begin
+
+I'm happy for you to proceed with C2c, following our previously agreed scope.
+
+I'm particularly looking forward to seeing:
+
+- Natural first-time shots and volleys.
+- Placed and powerful finishes.
+- Chipped finishes, particularly when the goalkeeper is off his line.
+- Flicked and glancing headers.
+- Diving headers.
+- Bicycle kicks and overhead kicks.
+
+I'd like the finishing technique to reflect the position and movement of the player, the height and direction of the incoming ball, and the position of the goalkeeper.
+
+I don't want spectacular finishes to be selected simply because we haven't seen one recently. The circumstances must make the chosen action believable.
+
+Please retain our agreed starting frequencies and limits on spectacular moments.
+
+For bicycle kicks, diving headers and other rare actions, please use a sufficiently large sample to establish their actual frequency. The development-only rare-incident trigger should be used for visual review, not for measuring natural frequencies.
+
+The authoritative match record, scorer, goal timing, assists and shot budgets must remain unchanged.
+
+Please pay particular attention to the transition into the striking animation, ball contact, landing and recovery.
+
+### 7. Developer-only review
+
+Please extend Review actions to include all the new finishing techniques and the agreed rare-incident trigger.
+
+I'd like to be able to review successful and unsuccessful examples, including bicycle kicks and diving headers that result in a goal, save or miss.
+
+As always, these reviews must operate independently of my actual saved game and must not be available in release builds.
+
+There is no need to produce video recordings.
+
+### 8. C2c checkpoint
+
+Please provide a playable offline preview for my Galaxy, together with:
+
+- Frequency measurements for the new finishing actions.
+- Visual and ball-contact audits.
+- Performance and memory measurements.
+- The results of any targeted optimisations.
+- Full regression results, with the outstanding camera exception clearly identified.
+
+Please retain our locked Blender D2 model and all existing safeguards.
+
+The goalkeeper improvements, knee-slide celebration towards the crowd and high fives between players remain scheduled for C2d.
+
+**Please stop at the C2c checkpoint for my review before beginning C2d.**
+
+No substitution implementation is authorised at this stage.
+
+Everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+
+Nothing is to be merged into main, deployed or tagged without my explicit approval.
+
+Please proceed with C2c.
