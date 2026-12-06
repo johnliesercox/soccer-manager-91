@@ -207,7 +207,11 @@
         const o = out[di]; const gx = ownGoalX(di); const bx = ball.x, by = ball.y;
         const dxm = (gx - bx)*PX, dym = (0.5 - by)*PY, dd = Math.sqrt(dxm*dxm + dym*dym) || 1;
         if (to.outcome==='beat' && t >= to.t - 0.4 && t < to.t + 0.7){ o.x = dp.x; o.y = dp.y; o.band = BAND.STILL; o.role = 'set'; }   /* beaten: he plants and lunges where he is, then stops before he turns */
-        else if (t < to.t){ const close = to.outcome==='tackled'? 0.6 : to.outcome==='beat'? 1.2 : 2.0, gap = (to.t - t < 0.6)? close + (2.2 - close)*(to.t - t)/0.6 : 2.2 + 1.2*Math.max(0, Math.min(1, (to.t - t - 0.6)/1.2));   /* in the last moment he steps in: to tackle, to lunge, or to hold him up */ o.x = clamp(bx + dxm/dd*gap/PX, 0, 1); o.y = clamp(by + dym/dd*gap/PY, 0, 1); o.band = BAND.SPRINT; o.role = 'jockey'; }   /* (the point he keeps to moves with the ball: he may need his pace to stay with it) */
+        else if (t < to.t){ const close = to.outcome==='tackled'? 0.6 : to.outcome==='beat'? 1.2 : 2.0, gap = (to.t - t < 0.6)? close + (2.2 - close)*(to.t - t)/0.6 : 2.2 + 1.2*Math.max(0, Math.min(1, (to.t - t - 0.6)/1.2));   /* in the last moment he steps in: to tackle, to lunge, or to hold him up */ if (to.outcome==='tackled'){ o.x = clamp(bx + dxm/dd*gap/PX, 0, 1); o.y = clamp(by + dym/dd*gap/PY, 0, 1); }
+          else {   /* to beat him or hold him up, he must be in his path: he keeps goal-side of the point where they will meet, which the man on the ball is running to, so that the attacker comes to him rather than running past him across the pitch */
+            const mx = (gx - to.x)*PX, my = (0.5 - to.y)*PY, md = Math.sqrt(mx*mx + my*my) || 1;
+            o.x = clamp(to.x + mx/md*gap/PX, 0, 1); o.y = clamp(to.y + my/md*gap/PY, 0, 1); }
+          o.band = BAND.SPRINT; o.role = 'jockey'; }   /* (the point he keeps to moves with the ball: he may need his pace to stay with it) */
         else if (to.outcome==='beat'){ o.x = clamp(bx + dxm/dd*3.5/PX, 0, 1); o.y = clamp(by + dym/dd*3.5/PY, 0, 1); o.band = BAND.SPRINT; o.role = 'recover'; }
         else if (to.outcome==='held'){ o.x = dp.x; o.y = dp.y; o.band = BAND.WALK; o.role = 'jockey'; }
       }

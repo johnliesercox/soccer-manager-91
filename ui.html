@@ -609,7 +609,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday3g';   // a development build: milestone 4 (the matchday experience), the C1 checkpoint (6 December 2026): men run with the ball, take men on (beaten, held up or tackled), defenders jockey and step in, more running and sprinting with quicker starts, the ball touched ahead, new Blender poses (sprint, touch, feint, turn, jockey, lunge) and a movement review in the development build
+const APP_VERSION = '1.8.0-matchday3h';   // a development build: milestone 4 (the matchday experience), the C1 closeout (6 December 2026): more successful dribbles drawn (the defender in the attacker's path, the attacker breaking away after beating him), and from the C1 checkpoint: men run with the ball, take men on (beaten, held up or tackled), defenders jockey and step in, more running and sprinting with quicker starts, the ball touched ahead, new Blender poses (sprint, touch, feint, turn, jockey, lunge) and a movement review in the development build
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',

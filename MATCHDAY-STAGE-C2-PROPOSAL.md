@@ -1,0 +1,69 @@
+# Milestone 4, Stage C2: proposed checkpoints (for John's approval)
+
+Prepared 6 December 2026 with the C1 closeout, as John asked on 6 December at 15:02. **A proposal only: nothing in it is built, and C2 does not begin until John has closed C1 and approved these checkpoints.** No substitution work is authorised. Everything stays on `milestone-4-matchday`; nothing is merged, deployed or tagged.
+
+## 1. What C2 is for
+
+A greater variety of real football actions, seen in normal play, at about the frequency they happen, so that a bicycle kick or a great diving header feels special when it comes. John's list (6 December):
+
+* ordinary throw-ins, and long throws into the penalty area;
+* chest and thigh control;
+* first-time shots and volleys;
+* flicked and glancing headers; diving headers;
+* bicycle kicks and overhead kicks;
+* chipped, placed and powerful shots;
+* more natural bounces and deflections;
+* goalkeeper punches, tips, smothering saves and spectacular reactions.
+
+## 2. The rules C2 keeps
+
+* **The engine decides every official result.** Every new action is how a moment the record already holds is drawn. A goal's scorer, minute, kind (corner, header, volley, rebound, other) and the record's technique (kick, first-time, volley, header) never change: a bicycle kick is drawn only for a recorded volley, a diving header only for a recorded header, and a chip, a placed or a powerful shot only for a recorded kick. A throw-in fills time the record already gives to the side that has the ball.
+* **Blender D2 only**, under the lock `58a929fcc820`: new poses from the same figure, scripts and reference pictures, with the contact, anatomy and kit audits.
+* **The existing limits stay:**
+  * the ball-contact tolerances, unchanged. The three contacts still over them at the C1 closeout (two blocks from corner crosses and one shot) are fixed in C2a, not added to a baseline;
+  * the 400 ms limit on building a match's scene, measured at every checkpoint;
+  * frames on the phone stand-in, the memory used by the player pictures and the picture cache, measured at every checkpoint;
+  * the 7.5 m difference in pass length between Short and Direct, measured at every checkpoint;
+  * offline play, save format 4, hot-seat and the `?rules=1.7` and `?rules=1.8` switches.
+* **With C2 switched off** (`Matchday.STYLE.c2 = false`) the viewer is exactly C1's, checked against a fingerprint of the C1 closeout, as C1 is checked against Stage B.
+
+## 3. Proposed checkpoints
+
+Four checkpoints, as Stage B was, each stopping for John's review with a playable preview for his Galaxy, the measures and the full regression.
+
+| | What | New Blender poses (estimate) | Risk |
+|---|---|---|---|
+| **C2a. The ball and the first touch** | More natural bounces, skids and a ball that dies on landing; deflections off a body or a leg; chest and thigh control on a dropping ball; the three contact exceptions fixed | 2 (chest, thigh) | Low: mostly code |
+| **C2b. Throw-ins and long throws** | The ball leaves play over the touchline in the illustrative play, and the throw is taken correctly (both hands, from behind the head, feet on or behind the line). Near the area, sometimes a long throw with a run-up into a crowd of players, leading to a header, a clearance or a chance only where the record has one | 3 (throw, long-throw run-up and release) | Medium: a new kind of restart in normal play |
+| **C2c. Finishes and headers** | First-time shots and volleys; chipped, placed and powerful shots; flicked and glancing headers; diving headers; bicycle and overhead kicks | 4 (overhead kick, diving header, glancing header, chip) | Medium: rare actions need the frequency controls below |
+| **C2d. Goalkeeping and closeout** | Punches, tips over the bar and round the post, smothers at a forward's feet, and spectacular reactions (a full stretch, a scramble back); then the whole of C2 measured together | 5 or 6 keeper poses | Medium: contact accuracy for hands and fists |
+
+About 15 new poses in all, about 0.6 MB. The page would go from 10.27 MB to about 10.9 MB. Two more goal celebrations were in the original C2 plan; John's list does not have them, so I have left them out unless he wants them.
+
+## 4. How often (proposed, for approval with measured figures)
+
+Each action gets a target range, and each checkpoint reports what was measured over 200 matches or more: how often it happens a match, how many matches have none, and the most in any one match. The figures below are starting points for John to adjust, set so that the ordinary actions are common and the spectacular ones rare. At C2b and C2c I will set them against counts from league football of the era where I can find reliable figures, as was done for penalties in Stage B.
+
+| Action | Proposed starting point |
+|---|---|
+| Throw-ins | Most stoppages over the touchline: a few dozen a match, as in real matches |
+| Long throws into the area | 0 to 3 a match, from sides near the opposition area; many matches with none |
+| Chest or thigh control | A few a match, on high balls that are controlled |
+| First-time shots | A share of the shots the record already marks first-time; not more |
+| Volleys | As recorded; drawn more naturally |
+| Chips, placed and powerful shots | A mix within the recorded kicks: placed most often, powerful next, a chip now and then (a chip mostly when the goalkeeper is off his line) |
+| Glancing and flicked headers | A share of the recorded headers |
+| Diving headers | About 1 in 8 to 10 matches |
+| Bicycle and overhead kicks | Attempts about 1 in 20 matches; as a goal, about 1 in 100 or more |
+| Goalkeeper punches, tips and smothers | One or two of these a match, in place of some catches and parries |
+| Spectacular saves and reactions | About 1 in 4 matches |
+
+A limit stops any single match from having more than one bicycle kick or more than two spectacular moments, so a match cannot be a highlights reel.
+
+## 5. Reviewing the actions on the Galaxy
+
+The development review grows from **Review movement** into **Review actions**: a list of every new action, from throw-in and long throw to overhead kick and tip over the bar. Choose one, and it finds a real moment of that kind in a friendly (a copy of the game, never the save) and plays it from a few seconds before to a few after, with the usual controls. For the rare ones it uses the development-only way to trigger a rare incident that John approved on 30 November, so he does not have to wait a hundred matches to see a bicycle kick. That trigger exists only in development builds and never touches a saved game.
+
+## 6. Order and what comes after
+
+C2a, C2b, C2c, C2d, each approved before the next. Then Stage S (planned and half-time substitutions, with fatigue), for which a detailed plan comes to John first; then Stage D; then the commercial release preparation.

@@ -4,6 +4,8 @@ A phone-first football management game in the spirit of the 1991 Amiga originals
 
 Live at https://johnliesercox.github.io/soccer-manager-91/
 
+**Waiting for John (6 December 2026, evening): to close C1 after the closeout (`MATCHDAY-STAGE-C1.md`, section 8), and to approve the C2 checkpoints proposed in `MATCHDAY-STAGE-C2-PROPOSAL.md`. C2 is not started.** Build `1.8.0-matchday3h`.
+
 **Waiting for John (6 December 2026): the Stage C1 checkpoint, `MATCHDAY-STAGE-C1.md` (dribbling, taking men on, and how the players move). Stop there: C2 does not begin until John has reviewed it, and no substitution work is authorised.** John approved Stage B as complete on 6 December at 09:49 (commit `649f32b` is the completed Stage B checkpoint) and set the order C1, C2, Stage S (planned and half-time substitutions), Stage D. The build is labelled `1.8.0-matchday3g`. With `Matchday.STYLE.c1 = false` the viewer is exactly Stage B's. Nothing is merged, deployed or tagged.
 
 **Waiting for John (5 December 2026, night): the substitutions feasibility study, `SUBSTITUTIONS-FEASIBILITY.md` (Stage S). Stop there: Stage C1 is NOT started, and no substitution work is authorised.** Stage B is closed (the closeout is commit `649f32b`): John approved B4 (the penalty shoot-out, commit `8a3a37d`) and the two new animations at 21:00, and the closeout paces a long sudden death (from the thirteenth kick more of each taker's walk and carrying is cut, the kicks themselves shown whole). The final Stage B report is `MATCHDAY-STAGE-B-FINAL-REPORT.md`. Build label `1.8.0-matchday3f`.

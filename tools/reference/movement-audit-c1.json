@@ -42,54 +42,62 @@
   "pressingDefender": {
    "within4mShare": 67.1,
    "backingOffShareOfThat": 22.8
+  },
+  "withBall": {
+   "runs": 522,
+   "fastOnceUnderControl": 252,
+   "atFootShareAt3ms": 0.99,
+   "over08mAheadShareAt3ms": 0.0,
+   "matches": 5,
+   "measuredBy": "test-movement.js section 3, run against commit 649f32b (Stage B), seed 1991"
   }
  },
  "after": {
   "matches": 12,
   "minutes": 526,
   "speeds": {
-   "idle": 34.9,
+   "idle": 34.8,
    "walk": 21.3,
    "jog": 39.3,
    "run": 4.3,
    "sprint": 0.2
   },
-  "sprintStartsPerMinute": 3.78,
-  "menWhoSprintPerMatch": 16,
+  "sprintStartsPerMinute": 3.73,
+  "menWhoSprintPerMatch": 15.6,
   "accel": {
    "fromSlow": 6.72,
    "atJog": 4.8,
-   "atRun": 3.11,
+   "atRun": 3.08,
    "braking": 5.69
   },
-  "turnsPerMinute": 22.78,
+  "turnsPerMinute": 22.69,
   "onTheBall": {
    "speeds": {
     "idle": 21.7,
-    "walk": 66.7,
-    "jog": 11,
+    "walk": 66.4,
+    "jog": 11.3,
     "run": 0.6,
     "sprint": 0
    },
    "ballFromFeet": {
     "mean": 0.33,
     "p10": 0.3,
-    "p90": 0.41
+    "p90": 0.42
    },
    "speedAsHeStrikes": {
     "mean": 0.13,
     "p90": 0.6
    }
   },
-  "takeOnsPerMatch": 29.4,
+  "takeOnsPerMatch": 28.8,
   "takeOnEnds": {
    "tackled": 183,
    "held": 67,
-   "beat": 103
+   "beat": 95
   },
   "pressingDefender": {
    "within4mShare": 66.9,
-   "backingOffShareOfThat": 27.7
+   "backingOffShareOfThat": 27.8
   }
  }
 }

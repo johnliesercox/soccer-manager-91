@@ -446,11 +446,13 @@
       const done = arrivedAt? Math.hypot((bAx - arrivedAt.ax)*DIM.L, (bY - arrivedAt.y)*DIM.W) : 0;   // the few metres he has already moved it since it reached him
       let d = Math.min(v*avail - done, (v - 1.0)*(avail - 0.7) - done, STYLE.CARRY_MAX, back? 9 : dist*(0.35 + 0.35*rc()));   // (time to get going and to settle before he plays it: a short spell on the ball is a short run)
       // stay on the pitch and short of the far area (a run into the box is a chance's business)
-      const room = ux > 0? (0.84 - bAx)*DIM.L/ux : Infinity; d = Math.min(d, Math.max(0, room)); if (d < 4) return dur;
+      const room = ux > 0? (0.84 - bAx)*DIM.L/ux : Infinity; d = Math.min(d, Math.max(0, room));
+      if (ps===2 && !back && ux > 0) d = Math.min(d, Math.max(0, (0.87 - tgt.ax)*DIM.L/ux));   // a Direct side plays its long ball early: he runs with it only as far as leaves the pass its length
+      if (d < 4) return dur;
       const A = { ax: bAx, y: bY }, t0 = lastArrival + 0.8, tEnd = Math.min(second - 0.15, t0 + d/v);   // (from when he has it under control)
       const takeOn = rc() < STYLE.TAKEON[ps]*(STYLE.TAKEON_ROLE[role]||1) && d >= 6;
       if (takeOn){
-        const f = back? 0.85 : 0.5 + 0.2*rc();                           // where he meets his man, along the run
+        const f = back? 0.85 : 0.38 + 0.17*rc();                         // where he meets his man, along the run (one who beats him meets him early enough to break away after)
         const M = { ax: clampAx(A.ax + ux*d*f/DIM.L), y: clampY(A.y + uy*d*f/DIM.W) }, tm = Math.round((t0 + (tEnd - t0)*f)*10)/10;
         const opp = defenderNearAt(other(team), M.ax, M.y, toAbs(dir, M.ax, M.y), Math.round(tm));
         if (opp && !sentOff.has(opp.id)){
@@ -459,7 +461,10 @@
             text: rc() < 0.35? (back? carrier.name + ' is held up.' : carrier.name + ' goes past his man.') : null });   // (the man he meets is the scene's: see behaviour.js)
           if (back){ bAx = clampAx(M.ax - 1.6/DIM.L); bY = M.y; }          // he turns back with it
           else { const rot = side*(0.45 + 0.25*rc()), cx = ux*Math.cos(rot) - uy*Math.sin(rot), cy = ux*Math.sin(rot) + uy*Math.cos(rot);   // he cuts past him and goes on
-            const rest = d*(1 - f); bAx = clampAx(M.ax + cx*rest/DIM.L); bY = clampY(M.y + cy*rest/DIM.W); }
+            // past him, he breaks away into the space: in the time he has before he settles for his pass (0.7 s), at about 5.8 m/s
+            // with the ball (at most twice the ground he had left, 16 m in all), and short of the far area
+            let rest = Math.max(d*(1 - f), Math.min(5.8*Math.max(0, second - 0.7 - tm), d*(1 - f)*2.2, 16)); if (cx > 0) rest = Math.min(rest, Math.max(d*(1 - f), (0.84 - M.ax)*DIM.L/cx));
+            bAx = clampAx(M.ax + cx*rest/DIM.L); bY = clampY(M.y + cy*rest/DIM.W); }
           return reshape(team, tgt, dur, dist, A, ps, back);
         }
       }
@@ -469,7 +474,7 @@
     // after a run: a Direct side's pass still goes long (the ball is played on into the space beyond the man, by a little more than the
     // ground the run made), the others' is shorter; a pass already quick is not made quicker, a slow one by the shorter way
     const reshape = (team, tgt, dur, dist, A, ps, back) => {
-      if (ps===2 && !back){ const gain = Math.max(0, bAx - A.ax)*1.5; tgt.ax = clampAx(Math.max(tgt.ax, Math.min(0.87, tgt.ax + gain))); }
+      if (ps===2 && !back){ const gain = Math.max(0, bAx - A.ax)*1.8; tgt.ax = clampAx(Math.max(tgt.ax, Math.min(0.87, tgt.ax + gain))); }
       const nd = Math.hypot((tgt.ax - bAx)*DIM.L, (tgt.y - bY)*DIM.W);
       return Math.max(Math.min(dur, 1.6), Math.min(dur, dur*nd/Math.max(1, dist)));
     };

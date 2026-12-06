@@ -3777,11 +3777,13 @@ if (typeof module!=='undefined') module.exports = Engine;
       const done = arrivedAt? Math.hypot((bAx - arrivedAt.ax)*DIM.L, (bY - arrivedAt.y)*DIM.W) : 0;   // the few metres he has already moved it since it reached him
       let d = Math.min(v*avail - done, (v - 1.0)*(avail - 0.7) - done, STYLE.CARRY_MAX, back? 9 : dist*(0.35 + 0.35*rc()));   // (time to get going and to settle before he plays it: a short spell on the ball is a short run)
       // stay on the pitch and short of the far area (a run into the box is a chance's business)
-      const room = ux > 0? (0.84 - bAx)*DIM.L/ux : Infinity; d = Math.min(d, Math.max(0, room)); if (d < 4) return dur;
+      const room = ux > 0? (0.84 - bAx)*DIM.L/ux : Infinity; d = Math.min(d, Math.max(0, room));
+      if (ps===2 && !back && ux > 0) d = Math.min(d, Math.max(0, (0.87 - tgt.ax)*DIM.L/ux));   // a Direct side plays its long ball early: he runs with it only as far as leaves the pass its length
+      if (d < 4) return dur;
       const A = { ax: bAx, y: bY }, t0 = lastArrival + 0.8, tEnd = Math.min(second - 0.15, t0 + d/v);   // (from when he has it under control)
       const takeOn = rc() < STYLE.TAKEON[ps]*(STYLE.TAKEON_ROLE[role]||1) && d >= 6;
       if (takeOn){
-        const f = back? 0.85 : 0.5 + 0.2*rc();                           // where he meets his man, along the run
+        const f = back? 0.85 : 0.38 + 0.17*rc();                         // where he meets his man, along the run (one who beats him meets him early enough to break away after)
         const M = { ax: clampAx(A.ax + ux*d*f/DIM.L), y: clampY(A.y + uy*d*f/DIM.W) }, tm = Math.round((t0 + (tEnd - t0)*f)*10)/10;
         const opp = defenderNearAt(other(team), M.ax, M.y, toAbs(dir, M.ax, M.y), Math.round(tm));
         if (opp && !sentOff.has(opp.id)){
@@ -3790,7 +3792,10 @@ if (typeof module!=='undefined') module.exports = Engine;
             text: rc() < 0.35? (back? carrier.name + ' is held up.' : carrier.name + ' goes past his man.') : null });   // (the man he meets is the scene's: see behaviour.js)
           if (back){ bAx = clampAx(M.ax - 1.6/DIM.L); bY = M.y; }          // he turns back with it
           else { const rot = side*(0.45 + 0.25*rc()), cx = ux*Math.cos(rot) - uy*Math.sin(rot), cy = ux*Math.sin(rot) + uy*Math.cos(rot);   // he cuts past him and goes on
-            const rest = d*(1 - f); bAx = clampAx(M.ax + cx*rest/DIM.L); bY = clampY(M.y + cy*rest/DIM.W); }
+            // past him, he breaks away into the space: in the time he has before he settles for his pass (0.7 s), at about 5.8 m/s
+            // with the ball (at most twice the ground he had left, 16 m in all), and short of the far area
+            let rest = Math.max(d*(1 - f), Math.min(5.8*Math.max(0, second - 0.7 - tm), d*(1 - f)*2.2, 16)); if (cx > 0) rest = Math.min(rest, Math.max(d*(1 - f), (0.84 - M.ax)*DIM.L/cx));
+            bAx = clampAx(M.ax + cx*rest/DIM.L); bY = clampY(M.y + cy*rest/DIM.W); }
           return reshape(team, tgt, dur, dist, A, ps, back);
         }
       }
@@ -3800,7 +3805,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     // after a run: a Direct side's pass still goes long (the ball is played on into the space beyond the man, by a little more than the
     // ground the run made), the others' is shorter; a pass already quick is not made quicker, a slow one by the shorter way
     const reshape = (team, tgt, dur, dist, A, ps, back) => {
-      if (ps===2 && !back){ const gain = Math.max(0, bAx - A.ax)*1.5; tgt.ax = clampAx(Math.max(tgt.ax, Math.min(0.87, tgt.ax + gain))); }
+      if (ps===2 && !back){ const gain = Math.max(0, bAx - A.ax)*1.8; tgt.ax = clampAx(Math.max(tgt.ax, Math.min(0.87, tgt.ax + gain))); }
       const nd = Math.hypot((tgt.ax - bAx)*DIM.L, (tgt.y - bY)*DIM.W);
       return Math.max(Math.min(dur, 1.6), Math.min(dur, dur*nd/Math.max(1, dist)));
     };
@@ -4927,7 +4932,11 @@ if (typeof module!=='undefined') module.exports = Engine;
         const o = out[di]; const gx = ownGoalX(di); const bx = ball.x, by = ball.y;
         const dxm = (gx - bx)*PX, dym = (0.5 - by)*PY, dd = Math.sqrt(dxm*dxm + dym*dym) || 1;
         if (to.outcome==='beat' && t >= to.t - 0.4 && t < to.t + 0.7){ o.x = dp.x; o.y = dp.y; o.band = BAND.STILL; o.role = 'set'; }   /* beaten: he plants and lunges where he is, then stops before he turns */
-        else if (t < to.t){ const close = to.outcome==='tackled'? 0.6 : to.outcome==='beat'? 1.2 : 2.0, gap = (to.t - t < 0.6)? close + (2.2 - close)*(to.t - t)/0.6 : 2.2 + 1.2*Math.max(0, Math.min(1, (to.t - t - 0.6)/1.2));   /* in the last moment he steps in: to tackle, to lunge, or to hold him up */ o.x = clamp(bx + dxm/dd*gap/PX, 0, 1); o.y = clamp(by + dym/dd*gap/PY, 0, 1); o.band = BAND.SPRINT; o.role = 'jockey'; }   /* (the point he keeps to moves with the ball: he may need his pace to stay with it) */
+        else if (t < to.t){ const close = to.outcome==='tackled'? 0.6 : to.outcome==='beat'? 1.2 : 2.0, gap = (to.t - t < 0.6)? close + (2.2 - close)*(to.t - t)/0.6 : 2.2 + 1.2*Math.max(0, Math.min(1, (to.t - t - 0.6)/1.2));   /* in the last moment he steps in: to tackle, to lunge, or to hold him up */ if (to.outcome==='tackled'){ o.x = clamp(bx + dxm/dd*gap/PX, 0, 1); o.y = clamp(by + dym/dd*gap/PY, 0, 1); }
+          else {   /* to beat him or hold him up, he must be in his path: he keeps goal-side of the point where they will meet, which the man on the ball is running to, so that the attacker comes to him rather than running past him across the pitch */
+            const mx = (gx - to.x)*PX, my = (0.5 - to.y)*PY, md = Math.sqrt(mx*mx + my*my) || 1;
+            o.x = clamp(to.x + mx/md*gap/PX, 0, 1); o.y = clamp(to.y + my/md*gap/PY, 0, 1); }
+          o.band = BAND.SPRINT; o.role = 'jockey'; }   /* (the point he keeps to moves with the ball: he may need his pace to stay with it) */
         else if (to.outcome==='beat'){ o.x = clamp(bx + dxm/dd*3.5/PX, 0, 1); o.y = clamp(by + dym/dd*3.5/PY, 0, 1); o.band = BAND.SPRINT; o.role = 'recover'; }
         else if (to.outcome==='held'){ o.x = dp.x; o.y = dp.y; o.band = BAND.WALK; o.role = 'jockey'; }
       }
@@ -10643,7 +10652,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday3g';   // a development build: milestone 4 (the matchday experience), the C1 checkpoint (6 December 2026): men run with the ball, take men on (beaten, held up or tackled), defenders jockey and step in, more running and sprinting with quicker starts, the ball touched ahead, new Blender poses (sprint, touch, feint, turn, jockey, lunge) and a movement review in the development build
+const APP_VERSION = '1.8.0-matchday3h';   // a development build: milestone 4 (the matchday experience), the C1 closeout (6 December 2026): more successful dribbles drawn (the defender in the attacker's path, the attacker breaking away after beating him), and from the C1 checkpoint: men run with the ball, take men on (beaten, held up or tackled), defenders jockey and step in, more running and sprinting with quicker starts, the ball touched ahead, new Blender poses (sprint, touch, feint, turn, jockey, lunge) and a movement review in the development build
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',

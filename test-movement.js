@@ -69,9 +69,10 @@ console.log('3. running with the ball');
     for (let t = 120; t < 5300; t += 0.2){ const s = sc.getSceneAt(t); if (!s.ball.carrierId || s.ball.inFlight || s.setPiece) continue; const c = s.players.find(q => q.id===s.ball.carrierId); if (!c || c.speedMs < 3) continue; n++;
       const g = dm(c, s.ball); if (g < 0.5) near++; if (g > 0.8) far++; if (g > 2.2) varies++; } }
   // the speed of a run is taken once he has the ball under control and before he sets himself for the pass (1.6 s between them)
-  ok(runs > 150 && fast > 100, `men run with the ball: ${runs} runs of more than 5 m in 5 matches, ${fast} of them at over 3.5 m/s once under control`);
+  const B = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/movement-audit-c1.json'), 'utf8')).before.withBall;   // Stage B, measured the same way
+  ok(runs > 1.3*B.runs && fast > 1.2*B.fastOnceUnderControl, `men run with the ball more than at Stage B: ${runs} runs of more than 5 m in 5 matches (${B.runs}), ${fast} of them at over 3.5 m/s once under control (${B.fastOnceUnderControl})`);
   ok(worst <= 6.6, `never faster than a footballer can run with it (${worst.toFixed(1)} m/s at most, allowing a stride at each end)`);
-  ok(n > 200 && near/n > 0.1 && far/n > 0.1 && varies/n < 0.01, `at 3 m/s or more the ball is touched ahead and caught up with: at his foot ${(100*near/n).toFixed(0)}% of the time, over 0.8 m ahead ${(100*far/n).toFixed(0)}%, never far from him (${varies} of ${n} moments over 2.2 m)`);
+  ok(n > 200 && near/n > 0.1 && far/n > 0.1 && far/n < 0.3 && varies/n < 0.01, `at 3 m/s or more the ball is touched ahead and caught up with: at his foot ${(100*near/n).toFixed(0)}% of the time, over 0.8 m ahead ${(100*far/n).toFixed(0)}%, never far from him (${varies} of ${n} moments over 2.2 m)`);
 }
 
 console.log('4. movement');
