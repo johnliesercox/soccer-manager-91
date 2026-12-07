@@ -267,9 +267,57 @@
       trunk(j, [0, 0, 0.2], [-1, 0, 0.12]); reach(j, 'leg', 'R', [1, 0.1, -0.08]); reach(j, 'leg', 'L', [1, -0.1, -0.12]);
       reach(j, 'arm', 'L', [-0.2, -0.7, -0.7], [0, 0, 0.3]); reach(j, 'arm', 'R', [-0.2, 0.7, -0.7], [0, 0, 0.3]); return j; }],
   };
+  // stage C2d (John, 7 December 2026, 10:08): the goalkeeper's punch (both fists, rising to meet a ball above his head, then landing),
+  // the fingertip save over the bar (a leap back with one arm at full stretch, then falling away), the smother at a forward's feet
+  // (going down sideways, lying across the ball with his arms round it, then gathered), the scramble up off the ground (on his
+  // hands and knees, then rising and driving across), and the high five (the hand drawn up, then the palms meeting in front, a
+  // little to his left of his right shoulder, so that two men facing each other meet hand to hand). Round the post he uses the
+  // dives he has (the full-length dive from close in), as the brief asked
+  // a limb bent to put its end at a point (the joint pushed out towards `out`), its two bones keeping their lengths
+  function bendTo(j, kind, side, end, out){
+    const top = kind==='arm'? j['sh'+side] : j['hip'+side], L1 = kind==='arm'? LIMB.upper : LIMB.thigh, L2 = kind==='arm'? LIMB.fore : LIMB.shin;
+    let v = [end[0] - top[0], end[1] - top[1], end[2] - top[2]]; let d = Math.hypot(v[0], v[1], v[2]); const u = unitV(v); d = Math.max(Math.abs(L1 - L2) + 0.02, Math.min(L1 + L2 - 0.01, d));
+    const a = (L1*L1 - L2*L2 + d*d)/(2*d), h = Math.sqrt(Math.max(0, L1*L1 - a*a));
+    const o = out || [0, 0, -1], k = o[0]*u[0] + o[1]*u[1] + o[2]*u[2]; const pp = unitV([o[0] - k*u[0], o[1] - k*u[1], o[2] - k*u[2]]);
+    const mid = [top[0] + u[0]*a + pp[0]*h, top[1] + u[1]*a + pp[1]*h, top[2] + u[2]*a + pp[2]*h], tip = along(top, u, d);
+    if (kind==='arm'){ j['el'+side] = mid; j['hand'+side] = tip; } else { j['knee'+side] = mid; j['foot'+side] = tip; }
+  }
+  const C2D = {
+    punch: [3, f => { const j = skeleton();
+      if (f===0){ trunk(j, [0.02, 0, 0.98], [0.1, 0, 1]); reach(j, 'leg', 'L', [0.05, -0.12, -1], [0.5, 0, 0]); reach(j, 'leg', 'R', [0.55, 0.1, -0.62], [0.4, 0, 0.5]);
+        bendTo(j, 'arm', 'L', [0.32, -0.14, 1.5], [0, -0.6, -1]); bendTo(j, 'arm', 'R', [0.32, 0.14, 1.5], [0, 0.6, -1]); return j; }
+      if (f===1){ trunk(j, [0.04, 0, 1.04], [0.14, 0, 1]); reach(j, 'leg', 'L', [-0.05, -0.1, -1], [0.3, 0, 0]); reach(j, 'leg', 'R', [0.3, 0.1, -0.9], [0.4, 0, 0.3]);
+        reach(j, 'arm', 'L', [0.46, 0.26, 0.85]); reach(j, 'arm', 'R', [0.46, -0.26, 0.85]); return j; }
+      trunk(j, [0, 0, 0.9], [0.08, 0, 1]); reach(j, 'leg', 'L', [0.02, -0.14, -1], [0.6, 0, 0]); reach(j, 'leg', 'R', [0.1, 0.14, -1], [0.6, 0, 0]);
+      reach(j, 'arm', 'L', [0.62, -0.4, 0.3], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.62, 0.4, 0.3], [0, 0, 0.3]); return j; }],
+    tip: [3, f => { const j = skeleton();
+      if (f===0){ trunk(j, [-0.04, 0, 0.95], [-0.12, 0.05, 1]); reach(j, 'leg', 'L', [0.12, -0.12, -1], [0.5, 0, 0]); reach(j, 'leg', 'R', [0.42, 0.12, -0.72], [0.4, 0, 0.4]);
+        reach(j, 'arm', 'R', [0.05, 0.08, 1]); reach(j, 'arm', 'L', [0.2, -0.62, -0.5], [0, 0, 0.3]); return j; }
+      if (f===1){ trunk(j, [-0.1, 0, 1.05], [-0.15, 0.08, 1]); reach(j, 'leg', 'L', [0.22, -0.1, -0.95], [0.3, 0, 0]); reach(j, 'leg', 'R', [0.38, 0.12, -0.85], [0.3, 0, 0.3]);
+        reach(j, 'arm', 'R', [0.15, -0.35, 0.92]); reach(j, 'arm', 'L', [0.1, -0.88, 0.2], [0, 0, 0.3]); return j; }
+      trunk(j, [-0.25, 0, 0.66], [-0.72, 0.05, 0.7]); reach(j, 'leg', 'L', [0.62, -0.12, -0.7], [0, 0, 0.4]); reach(j, 'leg', 'R', [0.76, 0.12, -0.5], [0, 0, 0.4]);
+      reach(j, 'arm', 'R', [-0.55, 0.4, 0.6], [0, 0, 0.3]); reach(j, 'arm', 'L', [-0.3, -0.62, 0.3], [0, 0, 0.3]); return j; }],
+    smother: [3, f => { const j = skeleton();
+      if (f===0){ trunk(j, [0.1, -0.12, 0.86], [0.42, 0.42, 0.8]); reach(j, 'leg', 'L', [-0.1, -0.3, -0.9], [0.6, 0, 0]); reach(j, 'leg', 'R', [0.3, -0.12, -0.9], [0.5, 0, 0.3]);
+        reach(j, 'arm', 'L', [0.86, 0.05, -0.5], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.86, 0.3, -0.44], [0, 0, 0.3]); return j; }
+      // lying on his side across the forward's line, chest towards him, the arms out to the ball in front of it
+      if (f===1){ trunk(j, [0.06, -0.42, 0.3], [0, 1, 0.08], [0, 0, 1]); reach(j, 'leg', 'L', [0.1, -1, -0.12], [0.3, 0, 0]); reach(j, 'leg', 'R', [0.25, -0.95, 0.1], [0.4, 0, 0]);
+        bendTo(j, 'arm', 'L', [0.6, 0.02, 0.12], [0, 0, -1]); bendTo(j, 'arm', 'R', [0.6, 0.2, 0.22], [0, 0.6, 1]); return j; }
+      trunk(j, [0.04, -0.42, 0.34], [0.05, 1, 0.1], [0, 0, 1]); reach(j, 'leg', 'L', [0.5, -0.85, -0.1], [0.6, 0, 0]); reach(j, 'leg', 'R', [0.56, -0.78, 0.12], [0.6, 0, 0]);
+      bendTo(j, 'arm', 'L', [0.32, 0.04, 0.2], [0.4, 0, -1]); bendTo(j, 'arm', 'R', [0.32, 0.12, 0.36], [0.4, 0.4, 1]); return j; }],
+    scramble: [2, f => { const j = skeleton();
+      if (f===0){ trunk(j, [-0.05, 0, 0.45], [0.9, 0, 0.4]); bendTo(j, 'leg', 'L', [-0.32, -0.14, 0.06], [0.4, 0, -1]); bendTo(j, 'leg', 'R', [0.36, 0.14, 0.05], [1, 0, 0.6]);
+        bendTo(j, 'arm', 'L', [0.6, -0.26, 0.05], [-0.2, -0.3, 1]); bendTo(j, 'arm', 'R', [0.64, 0.22, 0.05], [-0.2, 0.3, 1]); return j; }
+      trunk(j, [0.06, 0, 0.8], [0.62, 0, 0.8]); reach(j, 'leg', 'L', [-0.45, -0.12, -0.85], [0.5, 0, 0]); reach(j, 'leg', 'R', [0.36, 0.12, -0.86], [0.5, 0, 0.3]);
+      reach(j, 'arm', 'L', [0.5, -0.5, -0.5], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.62, 0.3, -0.42], [0, 0, 0.3]); return j; }],
+    highfive: [2, f => { const j = skeleton();
+      if (f===0){ trunk(j, [0, 0, 0.95], [0.06, 0, 1]); bendTo(j, 'arm', 'R', [0.06, 0.3, 1.92], [-0.3, 0.6, -1]); reach(j, 'arm', 'L', [0.1, -0.3, -0.95], [0, 0, 0.3]); return j; }
+      trunk(j, [0.02, 0, 0.95], [0.12, 0, 1]); reach(j, 'arm', 'R', [0.5, -0.42, 0.76]); reach(j, 'arm', 'L', [0.05, -0.32, -0.94], [0, 0, 0.3]); return j; }],
+  };
+  for (const k of Object.keys(C2D)) C2C[k] = C2D[k];
   for (const k of Object.keys(C2C)) C2[k] = C2C[k];
   for (const k of Object.keys(C2)) SOURCE[k] = C2[k];
-  const C1_ACTION = { feint: 'feint', turn: 'turn', lunge: 'lunge', touch: 'touch', chest: 'chest', thigh: 'thigh', throw: 'throw', throwrun: 'throwrun', chip: 'chip', glance: 'glance', divehead: 'divehead', bicycle: 'bicycle' };   // (stage C2c: the chip, the glancing header, the diving header and the overhead kick)   // (with stage C2a's chest and thigh, and C2b's throw-in)   // (with stage C2a's chest and thigh)
+  const C1_ACTION = { feint: 'feint', turn: 'turn', lunge: 'lunge', touch: 'touch', chest: 'chest', thigh: 'thigh', throw: 'throw', throwrun: 'throwrun', chip: 'chip', glance: 'glance', divehead: 'divehead', bicycle: 'bicycle', punch: 'punch', tip: 'tip', smother: 'smother', scramble: 'scramble', highfive: 'highfive' };   // (stage C2c: the chip, the glancing header, the diving header and the overhead kick)   // (with stage C2a's chest and thigh, and C2b's throw-in)   // (with stage C2a's chest and thigh)
   const SPRINT_V = 6.6;   // m/s from which a man flat out is drawn in the sprint (where the style has it)
   // The goalkeeper's parry by the height the ball arrives at, where the style has the pictures: below LOW along the ground
   // (the hand 0.42 m up), from LOW to HIGH at the waist (0.95 m), above HIGH as it always was (1.47 m). The two heights are

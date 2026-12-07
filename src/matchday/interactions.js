@@ -61,12 +61,12 @@
     // stage C2c: how a shot is struck (timeline.js finishes; the chip is chosen in scene.js). A flick and a glance are both met off
     // the side of the head; an overhead kick and a bicycle kick are the same strike, he has his back to the goal
     const FIN_ACTION = { diving: 'divehead', bicycle: 'bicycle', overhead: 'bicycle', glance: 'glance', flick: 'glance', placed: 'placed', chip: 'chip' };
-    const strikeAction = k => (k.fin && FIN_ACTION[k.fin]) || (k.technique==='header'? 'header' : k.technique==='volley'? 'volley' : k.technique==='throw'? 'throw' : k.shot? 'shoot' : 'pass');   // (stage C2b: a throw-in)
+    const strikeAction = k => (k.fin && FIN_ACTION[k.fin]) || (k.technique==='header'? 'header' : k.technique==='volley'? 'volley' : k.technique==='throw'? 'throw' : k.technique==='punch'? 'punch' : k.shot? 'shoot' : 'pass');   // (stage C2d: a keeper's punched clearance)   // (stage C2b: a throw-in)
     const deliveredFrom = i => { for (let j = i - 1; j >= 0 && j >= i - 3; j--) if (keys[j].kind==='launch') return keys[j]; return null; };   // where the ball he meets was played from
     for (let i=0;i<keys.length;i++){
       const k = keys[i]; const nk = keys[i+1], pk = keys[i-1];
       if (k.kind==='launch' && k.carrier && !k.parry){
-        const act = strikeAction(k); const aerial = act==='header' || act==='volley' || act==='glance';
+        const act = strikeAction(k); const aerial = act==='header' || act==='volley' || act==='glance' || act==='punch';
         // the wind-up starts half a second before the strike, or just after the block or save he has only just made
         const lead = Math.min(aerial? 0.45 : act==='throw'? 0.6 : 0.5, (pk && pk.carrier===k.carrier && (pk.block || pk.save || pk.tackle))? Math.max(0.1, k.t - pk.t - 0.15) : 9);
         // stage C2c: a diving header (the take-off, flat out at the contact, down on his chest, then up) and an overhead kick (the
@@ -108,7 +108,16 @@
         }
       }
       if (k.save && k.carrier){
-        if (k.catch) add(k.carrier, k.t-0.5, k.t+0.8, 'catch', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, z: k.z1||0 });
+        // stage C2d: a second save straight after his first: he scrambles up and across to it, rather than getting up at leisure
+        if (k.scramble && ctx.c2d){ const cs = cues[k.carrier]; for (let c = cs.length - 1; c >= 0; c--){ const q = cs[c]; if (q.action==='getup' && q.from < k.t && q.from > k.t - 4.5){ q.action = 'scramble'; q.to = Math.max(q.from + 0.2, k.t - 0.5); break; } } }
+        // stage C2d (timeline.js keepers): his fingertips over the bar; a smother at a forward's feet; a high ball straight at him
+        // punched away with both fists. Round the post is the dive he has (at full length from close in)
+        const at = { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, z: k.z1||0 };
+        if (ctx.c2d && k.gk==='tipover'){ add(k.carrier, k.t-0.45, k.t+0.55, 'tip', at); add(k.carrier, k.t+0.55, k.t+1.7, 'getup', {}); }
+        else if (ctx.c2d && k.gk==='smother'){ add(k.carrier, k.t-0.4, k.t+0.6, 'smother', at); add(k.carrier, k.t+0.6, k.t+1.5, 'getup', { held: true }); }
+        else if (ctx.c2d && k.gk==='fist'){ add(k.carrier, k.t-0.45, k.t+0.4, 'punch', at); }
+        else if (ctx.c2d && k.gk==='tippost'){ add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: !k.full, full: !!k.full, tip: true }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
+        else if (k.catch) add(k.carrier, k.t-0.5, k.t+0.8, 'catch', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, z: k.z1||0 });
         else { add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: !!k.parried, full: !!pk && fullDive(k, pk) }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
       }
       if (k.block && k.carrier && !k.wall){ add(k.carrier, k.t-0.4, k.t+0.6, 'block', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, slide: !!k.slide, line: !!k.line }); }
@@ -287,7 +296,7 @@
   // of the kick and shoot poses, the volley foot, the head thrown forward, the keeper's hands (reaching up for a high ball,
   // in front of the chest for one at chest height, low for one along the ground), the outstretched hand of a parry, the
   // receiving foot, the shins of a standing block, the leading foot of a sliding block, a slide tackle or a standing poke
-  const STAND = { pass: 0.42, shoot: 0.52, volley: 0.6, header: 0.27, catch: 0.46, catchChest: 0.26, catchLow: 0.3, parry: 1.25, receive: 0.32, block: 0.1, slide: 0.6, tackle: 0.7, poke: 0.62, chest: 0.12, throw: 0.26, chip: 0.41, glance: 0.22, divehead: 0.84, bicycle: 0.13 };   // (stage C2c: from their contact pictures, iso-moves.js)   // (stage C2a: chest; C2b: throw, a stride's fraction behind the line, the ball above and in front of his head)
+  const STAND = { punch: 0.38, tip: -0.1, smother: 0.55, highfive: 0.29, pass: 0.42, shoot: 0.52, volley: 0.6, header: 0.27, catch: 0.46, catchChest: 0.26, catchLow: 0.3, parry: 1.25, receive: 0.32, block: 0.1, slide: 0.6, tackle: 0.7, poke: 0.62, chest: 0.12, throw: 0.26, chip: 0.41, glance: 0.22, divehead: 0.84, bicycle: 0.13 };   // (stage C2c: from their contact pictures, iso-moves.js)   // (stage C2a: chest; C2b: throw, a stride's fraction behind the line, the ball above and in front of his head)
   const catchStand = z => { const zm = (z||0)*3; return zm < 0.8? STAND.catchLow : zm < 1.45? STAND.catchChest : STAND.catch; };
   // the world direction of the eight-way sprite heading a world direction is drawn with (iso-projection.dir8 and
   // iso-sprites.HEADING, in closed form): the screen direction of (dX, dY) is (dX - dY, (dX + dY)/2); the sector centre
@@ -303,7 +312,7 @@
     const PX = DIM.L, PY = DIM.W; const k = keys[i], nk = keys[i+1], pk = keys[i-1]; if (!(k && k.kind==='launch' && k.carrier && !k.parry && nk)) return;
     const unit = (from, to) => { const dx = (to.x - from.x)*PX, dy = (to.y - from.y)*PY; const d = Math.sqrt(dx*dx + dy*dy); return d > 1e-6? quantised(dx/d, dy/d) : null; };
     const set = (k, u, off) => { if (!u){ k.sox = 0; k.soy = 0; return; } k.sox = -off*u.x/PX; k.soy = -off*u.y/PY; };
-        const off = k.technique==='header'? STAND.header : k.technique==='volley'? STAND.volley : k.technique==='throw'? STAND.throw : k.shot? STAND.shoot : STAND.pass;
+        const off = k.technique==='header'? STAND.header : k.technique==='volley'? STAND.volley : k.technique==='throw'? STAND.throw : k.technique==='punch'? STAND.punch : k.shot? STAND.shoot : STAND.pass;
         // stage C2c: the finishes, each from its own contact picture; a glance or a flick faces the ball coming in, so he stands on
         // the far side of the ball from where it was played
         const fin = k.fin==='diving'? STAND.divehead : (k.fin==='bicycle' || k.fin==='overhead')? STAND.bicycle : k.fin==='placed'? STAND.pass : k.fin==='chip'? STAND.chip : null;
@@ -320,7 +329,8 @@
       const k = keys[i], nk = keys[i+1], pk = keys[i-1];
       if (k.kind==='launch' && k.carrier && !k.parry && nk) standLaunch(keys, i);
       else if (k.kind==='arrive' && k.save && k.carrier && pk){
-        if (k.catch) set(k, unit(k, pk), catchStand(k.z1));                              // facing the shooter, hands in front at the ball's height
+        if (k.gk && MD.STYLE && MD.STYLE.c2d!==false && (k.gk==='tipover' || k.gk==='smother' || k.gk==='fist')) set(k, unit(k, pk), STAND[k.gk==='tipover'? 'tip' : k.gk==='fist'? 'punch' : 'smother']);   // stage C2d: facing the shooter (a ball over his head just behind his fingertips; a smother lying across it; fists at it)
+        else if (k.catch) set(k, unit(k, pk), catchStand(k.z1));                              // facing the shooter, hands in front at the ball's height
         else { const g = { x: k.x < 0.5? 0 : 1, y: 0.5 }; set(k, unit(g, k), STAND.parry); }   // diving from the middle of his goal at the ball
       } else if (k.kind==='arrive' && k.carrier && !k.save && !k.block && pk && pk.kind==='launch' && k.sox===undefined){
         set(k, unit(k, pk), k.c2c==='chest'? STAND.chest : STAND.receive);               // the first touch, facing the ball (stage C2a: under it, for the chest)

@@ -83,6 +83,14 @@
       case 'divehead': { pose = 'dive'; frame = ph < 0.33? 0 : ph < 0.67? 1 : 2; const zm = (d.z||0)*PR.BALL_Z_M; if (ph >= 0.33 && ph < 0.67) lift = Math.max(0, Math.min(0.3, zm - 0.62)); break; }
       case 'bicycle': { pose = 'volley'; frame = ph < 0.25? 0 : ph < 0.5? 1 : 2; const zm = (d.z||0)*PR.BALL_Z_M; if (ph >= 0.25 && ph < 0.5) lift = Math.max(0, Math.min(0.3, zm - 1.63)); break; }
       case 'volley': pose = 'volley'; frame = ph < 0.35? 0 : ph < 0.7? 1 : 2; break;
+      // stage C2d: the keeper's punch and his fingertips over the bar, each lifted so that his fists (2.07 m standing) or his
+      // fingertips (2.06 m) meet the ball at the contact (phase 0.33 to 0.67); the smother, the scramble and the high five. The
+      // painted library reaches up to catch for the first two, goes down as it dives for the smother, gets up for the scramble and
+      // raises its arms for the high five
+      case 'punch': case 'tip': { pose = 'catch'; frame = 0; const zm = (d.z||0)*PR.BALL_Z_M; if (ph >= 0.2 && ph < 0.8) lift = Math.max(0, Math.min(0.6, zm - (pl.action==='punch'? 2.07 : 2.06)))*Math.sin(Math.PI*Math.min(1, Math.max(0, (ph - 0.2)/0.6))); break; }
+      case 'smother': pose = 'dive'; frame = ph < 0.3? 1 : 2; break;
+      case 'scramble': pose = 'getup'; frame = ph < 0.5? 0 : 1; break;
+      case 'highfive': pose = 'celebrate'; frame = 0; break;
       case 'header': case 'glance': {   // (stage C2c: a glancing header or a flick, met as a header is, off the side of the head)
         pose = 'header'; frame = ph < 0.3? 0 : ph < 0.72? 1 : 2;
         const ballZ = (d.z||0)*PR.BALL_Z_M;                     // metres; the head of the jump frame is at 1.82 m standing
@@ -107,7 +115,11 @@
       case 'getup': pose = 'getup'; frame = ph < 0.5? 0 : 1; break;
       case 'celebrate': {
         // variants: arms aloft (0), running to the crowd (1), the knee slide (2), the group hug (3)
-        if (v===1 || (v===2 && ph < 0.45)){ if ((pl.speedMs||0) < 0.5){ pose = 'celebrate'; frame = Math.floor((t||0)*3)%2; } else { pose = 'runcheer'; frame = runFrame(SP.POSES.runcheer); } }   // arms up on the spot once he has stopped
+        if (v===2 && d.slideX!==undefined){   // stage C2d: on his knees for the last metres of the run, then still there, arms up
+          const left = Math.hypot((d.slideX - pl.x)*DIM.L, (d.slideY - pl.y)*DIM.W), sp = pl.speedMs || 0;
+          if (sp > 0.8 && left < 5.5 && ph > 0.1){ pose = 'kneeslide'; frame = 0; } else if (sp <= 0.8 && left < 1.6){ pose = 'kneeslide'; frame = 1; } else if (sp < 0.5){ pose = 'celebrate'; frame = Math.floor((t||0)*3)%2; } else { pose = 'runcheer'; frame = runFrame(SP.POSES.runcheer); }
+        }
+        else if (v===1 || (v===2 && ph < 0.45)){ if ((pl.speedMs||0) < 0.5){ pose = 'celebrate'; frame = Math.floor((t||0)*3)%2; } else { pose = 'runcheer'; frame = runFrame(SP.POSES.runcheer); } }   // arms up on the spot once he has stopped
         else if (v===2){ pose = 'kneeslide'; frame = ph < 0.7? 0 : 1; }
         else if (v===3){ pose = 'hug'; frame = ph < 0.4? 0 : 1; }
         else { pose = 'celebrate'; frame = Math.floor((t||0)*3)%2; }
@@ -165,7 +177,7 @@
     // at the fastest playback)
     const moved = Math.hypot((pl.x - a.lx)*DIM.L, (pl.y - a.ly)*DIM.W); if (!st.sceneCut && moved < 12){ a.dist += moved; GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;
     const act = pl.action||'none';
-    if (pl.aim && (act==='pass' || act==='shoot' || act==='volley' || act==='header' || act==='dive' || act==='catch' || act==='tackle' || act==='block' || act==='receive' || act==='chest' || act==='thigh' || act==='throw' || act==='placed' || act==='chip' || act==='glance' || act==='divehead' || act==='bicycle') && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){
+    if (pl.aim && (act==='pass' || act==='shoot' || act==='volley' || act==='header' || act==='dive' || act==='catch' || act==='tackle' || act==='block' || act==='receive' || act==='chest' || act==='thigh' || act==='throw' || act==='placed' || act==='chip' || act==='glance' || act==='divehead' || act==='bicycle' || act==='punch' || act==='tip' || act==='smother' || act==='highfive') && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){
       a.dir = PR.dir8(angleTo(pl, pl.aim) + (act==='bicycle'? Math.PI : 0), a.dir, 0.05);   // face the ball for a kick, a trap, a block; fly towards it for a dive or a slide (stage C2c: an overhead kick with his back to where it goes)
     } else if (pl.facingAngle!==undefined && (pl.speedMs > 0.2 || act!=='none')) a.dir = PR.dir8(pl.facingAngle, a.dir, HYST);
     const dv = (pl.actionDetail && pl.actionDetail.variant)||0;

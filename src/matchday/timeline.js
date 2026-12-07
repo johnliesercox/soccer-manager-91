@@ -1480,6 +1480,7 @@
     events.sort((a,b)=>a.matchSecond-b.matchSecond || a._i-b._i);
     events.forEach(e=>{ delete e._i; });
     if (C2ON && STYLE.c2c!==false) finishes(p, events);
+    if (C2ON && STYLE.c2d!==false) keepers(p, events);
     events.overdrawn = overdrawn;     // stage B2: shots drawn beyond the recorded shots (not part of the events; the tests hold it to nought)
     return events;
   }
@@ -1534,6 +1535,85 @@
       const pw = rng(); S.finish = dist >= 24? 'powerful' : dist >= 16? (pw < 0.4? 'powerful' : 'placed') : (tech==='first-time' && dist >= 12 && pw < 0.25)? 'powerful' : 'placed';
     }
     events.spectacular = spectacular;
+  }
+
+  // ---- stage C2d: goalkeeping (John, 7 December 2026, 10:08). How each keeper's save or claim is made, from what is around it:
+  // the height and line of the ball, how hard it was struck and from where, the men in front of him. Presentation only: every save
+  // stays a save, at the same second, by the same keeper, from the same shot, and whatever followed it (a corner, a rebound, the
+  // keeper with the ball) follows it still. Each choice draws from numbers of its own (the match and the event), so nothing else
+  // in the match moves; a spectacular save needs its circumstances, and shares the match's limit with the C2c finishes.
+  //   a parry behind     over the bar when the ball was coming in high (1.5 m or more): his fingertips push it over, a leap
+  //                      back with the arm at full stretch (spectacular); otherwise round the post: the ball is met by the post,
+  //                      at full stretch from close in (spectacular), with the shorter dive and a push from further out
+  //   a parry back out   a ball at his head or above straight at him is punched away with both fists
+  //   a catch            a man through on goal with the ball at his feet, close in: he comes out and smothers it at his feet
+  //   a claim            a cross into a crowded box (a corner or a long throw), driven in, or met well off his line: punched clear,
+  //                      to the team-mate he would have rolled it to (otherwise he catches it, as before)
+  //   a second save      within a few seconds of a parry, by the same keeper: he scrambles up and across to it (spectacular)
+  const KEEP = { TIP_HIGH: 0.5, TIP_FULL_DIST: 20, FIST_Z: 0.53, FIST_Y: 1.3, SMOTHER_DIST: 13, SMOTHER_Y: 10, SMOTHER_P: 0.75,
+    PUNCH_BASE: 0.2, PUNCH_CROWD: 0.4, PUNCH_DRIVEN: 0.2, PUNCH_OUT: 0.15, PUNCH_MIN: 9, SCRAMBLE_GAP: 4 };
+  STYLE.KEEPER = KEEP;   // (not STYLE.KEEP, which is the build-up's own)
+  function keepers(p, events){
+    const PX = 105, PY = 68; const nameOf = id => { const pl = p.players.find(q => q.id===id); return pl? pl.name : 'The keeper'; };
+    const dev = MD.devRare(p); let spectacular = events.spectacular||0; const room = () => spectacular < STYLE.SPECTACULAR_MAX;
+    let moved = false; const kinds = {};
+    for (let i = 0; i < events.length; i++){
+      const S = events[i]; const rng = MD.seededRandom(MD.hashString(p.matchId + ':c2d:' + (S.id||i)));
+      if (S.type===EV.SHOT_SAVED && S.keeperId && S.from && S.to && !S.setPiece){
+        const goalX = S.to.x > 0.5? 1 : 0, dist = Math.hypot((goalX - S.from.x)*PX, (0.5 - S.from.y)*PY), launch = S.matchSecond - (S.duration||0);
+        // the ball that came off him: behind for a corner, or back out into the box
+        let N = null; for (let j = i + 1; j < events.length && events[j].matchSecond <= S.matchSecond + 8; j++){ const e = events[j]; if (e.type===EV.DEFLECTION && e.from && Math.hypot((e.from.x - S.to.x)*PX, (e.from.y - S.to.y)*PY) < 1){ N = e; break; } }
+        const behind = !!(N && N.to && (N.to.x < 0.012 || N.to.x > 0.988));
+        // a second save within a few seconds of his first: he scrambles up and across to it
+        let P = null; for (let j = i - 1; j >= 0 && events[j].matchSecond >= S.matchSecond - KEEP.SCRAMBLE_GAP; j--){ const e = events[j]; if (e.type===EV.SHOT_SAVED && e.keeperId===S.keeperId && e.save==='parry'){ P = e; break; } }
+        if (P && (room() || dev==='scramble')){ S.scramble = true; S.spectacular = true; spectacular++; kinds.scramble = (kinds.scramble||0) + 1; }
+        if (S.save==='parry' && behind && N.matchSecond - (N.duration||0) > S.matchSecond + 0.6) continue;   // (turned behind but drawn leaving him only later: left as it was)
+        if (S.save==='parry' && behind){
+          const zm = (S.to.z||0)*3;
+          if ((S.to.z||0) >= KEEP.TIP_HIGH || dev==='tipover'){
+            if (room() || dev==='tipover'){ S.gk = 'tipover'; S.to = Object.assign({}, S.to, { z: (2.2 + 0.15*rng())/3 }); N.from = Object.assign({}, S.to); N.tip = 'over'; if (!S.spectacular){ S.spectacular = true; spectacular++; } }
+          } else {
+            // round the post: the ball is met at the post on the side it went behind
+            const side = (S.to.y - 0.5) || (N.to.y - 0.5) || 1, y = 0.5 + Math.sign(side)*(2.9 + 0.45*rng())/PY, z = Math.max(0.1, Math.min(0.55, zm/3 + (rng() - 0.5)*0.1));
+            S.to = Object.assign({}, S.to, { y, z }); N.from = Object.assign({}, S.to); N.tip = 'post'; S.gk = 'tippost';
+            if (dist <= KEEP.TIP_FULL_DIST && (room() || dev==='tippost') && !S.spectacular){ S.full = true; S.spectacular = true; spectacular++; }
+          }
+          if (S.gk){ kinds[S.gk] = (kinds[S.gk]||0) + 1;
+            // off his fingertips the ball goes at once, and quickly, rather than hanging by his hand and drifting to the flag
+            const arr = Math.min(N.matchSecond, Math.round((S.matchSecond + 1.6)*100)/100); if (arr!==N.matchSecond) moved = true; N.matchSecond = arr; N.duration = Math.round((arr - S.matchSecond - 0.02)*100)/100; }
+          continue;
+        }
+        if (S.save==='parry' && !behind && (S.to.z||0) >= KEEP.FIST_Z && Math.abs(S.to.y - 0.5)*PY <= KEEP.FIST_Y){ S.gk = 'fist'; S.to = Object.assign({}, S.to, { z: (2.0 + 0.15*rng())/3 }); if (N) N.from = Object.assign({}, S.to); kinds.fist = (kinds.fist||0) + 1; continue; }   // (met with his fists above his head)
+        if (S.save==='catch' && (S.technique==='kick' || S.technique==='first-time') && dist <= KEEP.SMOTHER_DIST && Math.abs(S.from.y - 0.5)*PY <= KEEP.SMOTHER_Y){
+          // through on goal: a pass to his feet, or the ball carried in, with no cross or header before it
+          let D = null; for (let j = i - 1; j >= 0 && events[j].matchSecond >= launch - 1.5; j--){ const e = events[j]; if (e.to && Math.hypot((e.to.x - S.from.x)*PX, (e.to.y - S.from.y)*PY) < 1.5){ D = e; break; } }
+          const through = !D || D.type===EV.PASS || D.type===EV.RUN || D.type===EV.INTERCEPTION;
+          if (through && (dev==='smother' || rng() < KEEP.SMOTHER_P)){
+            const ux = (goalX - S.from.x)*PX, uy = (0.5 - S.from.y)*PY, ul = Math.hypot(ux, uy) || 1, at = 1.3 + 0.4*rng();
+            S.to = { x: S.from.x + ux/ul*at/PX, y: S.from.y + uy/ul*at/PY, z: 0.04/3 }; S.duration = 0.18; S.gk = 'smother'; S.text = nameOf(S.keeperId) + ' is out to smother it at his feet!';
+            kinds.smother = (kinds.smother||0) + 1;
+          }
+        }
+        continue;
+      }
+      // a claim: the keeper comes for a cross (the next event is his roll-out to a team-mate)
+      if (S.type===EV.CROSS && S.catch && S.toPlayerId && S.to && S.from){
+        const R = events.slice(i + 1, i + 4).find(e => e.type===EV.PASS && e.playerId===S.toPlayerId && e.from && e.to);
+        if (!R) continue;
+        let crowded = S.technique==='throw'; for (let j = i - 1; j >= 0 && events[j].matchSecond >= S.matchSecond - 9; j--) if (events[j].type===EV.CORNER){ crowded = true; break; }
+        const len = Math.hypot((S.to.x - S.from.x)*PX, (S.to.y - S.from.y)*PY), driven = len/Math.max(0.3, S.duration||1) >= 17;
+        const goalX = S.to.x > 0.5? 1 : 0, offLine = Math.abs(goalX - S.to.x)*PX >= 4.5;
+        const pr = Math.min(0.85, KEEP.PUNCH_BASE + (crowded? KEEP.PUNCH_CROWD : 0) + (driven? KEEP.PUNCH_DRIVEN : 0) + (offLine? KEEP.PUNCH_OUT : 0));
+        const far = Math.hypot((R.to.x - S.to.x)*PX, (R.to.y - S.to.y)*PY);
+        if (far < KEEP.PUNCH_MIN || !(dev==='punch' || rng() < pr)) continue;
+        const z = (2.3 + 0.15*rng())/3, from = Object.assign({}, S.to, { z }), dur = Math.max(0.8, Math.min(1.4, far/17));
+        S.to = from; S.catch = false; S.punch = true; S.say = (S.say||'').replace(/claimed by ([^.]+)\./, '$1 comes for it...');
+        R.type = EV.CLEARANCE; R.technique = 'punch'; R.from = from; R.duration = Math.round(dur*100)/100; R.matchSecond = Math.round((S.matchSecond + 0.02 + dur)*100)/100;
+        R.say = nameOf(R.playerId) + ' punches it clear.'; R.text = null; R.punch = true; moved = true; kinds.punch = (kinds.punch||0) + 1;
+      }
+    }
+    if (moved){ events.forEach((e, i) => { e._i = i; }); events.sort((a, b) => a.matchSecond - b.matchSecond || a._i - b._i); events.forEach(e => { delete e._i; }); }
+    events.spectacular = spectacular; events.keeping = kinds;
   }
 
   // Returns a new frozen presentation with events attached (the input is not modified).

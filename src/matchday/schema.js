@@ -45,7 +45,7 @@
   //   Stage B3, a penalty from the match's record: FOUL.setPiece 'pen' (victimId, handball, keeper: the goalkeeper gave it away);
   //   PENALTY { at (the spot), foulAt, playerId (the taker), kickAt, shown, pen { style 'placed' | 'driven' | 'dink', col, high, dive,
   //   outcome, run, tense, why, foulAt, foulT, wait } }; the kick: technique 'penalty', setPiece 'pen', and the same detail as fk.
-  const TECHNIQUES = ['kick', 'first-time', 'volley', 'header', 'freekick', 'penalty', 'throw'];   // 'throw' (stage C2b): a throw-in, from above the head   // 'freekick' (stage B2): struck from a placed ball after a run-up; 'penalty' (stage B3): from the spot
+  const TECHNIQUES = ['kick', 'first-time', 'volley', 'header', 'freekick', 'penalty', 'throw', 'punch'];   // 'punch' (stage C2d): a keeper's punched clearance, both fists   // 'throw' (stage C2b): a throw-in, from above the head   // 'freekick' (stage B2): struck from a placed ball after a run-up; 'penalty' (stage B3): from the spot
   const OFFICIAL_TYPES = new Set([EVENT.KICK_OFF, EVENT.HALF_TIME, EVENT.SECOND_HALF, EVENT.FULL_TIME, EVENT.ET_START, EVENT.ET_HALF, EVENT.ET_END, EVENT.PENALTIES, EVENT.SHOOTOUT_RESULT, EVENT.GOAL, EVENT.CARD, EVENT.SENT_OFF]);
 
   // Periods in match seconds. Extra time is 2 x 15 minutes.

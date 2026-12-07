@@ -30,13 +30,13 @@
   const smooth = t => t<0? 0 : t>1? 1 : t*t*(3-2*t);
   // what a renderer needs to know about an action beyond its name and phase: the ball height it meets, whether a
   // tackle or block is a slide or a goal-line clearance, what a reaction is about, whether a keeper was beaten
-  const DETAIL_KEYS = ['z','slide','line','kind','beaten','firstTime','intercept','parry','variant','full','cph'];   // (full, cph: the close of stage B3, the full-length dive and the phase of its contact)
+  const DETAIL_KEYS = ['z','slide','line','kind','beaten','firstTime','intercept','parry','variant','full','cph','slideX','slideY','tip'];   // (slideX, slideY, tip: stage C2d)   // (full, cph: the close of stage B3, the full-length dive and the phase of its contact)
   function cueDetail(c){ let d = null; for (const k of DETAIL_KEYS) if (c[k]!==undefined){ (d||(d={}))[k] = c[k]; } return d; }
   const AHEAD = 0.3;               // metres a controlled ball is shown ahead of its owner's feet
   // stage C2a: the share of a bouncing flight's time spent in the air before it lands, for a landing a share a of the way along
   // (in the air at v, then along the ground at about 0.55 v on average: a*D/(T*ua)*0.55 = (1-a)*D/(T*(1-ua)))
   const bounceUa = a => 0.55*a/(1 - 0.45*a);
-  const ANIM_ALIAS = { pass:'kick', shoot:'shoot', volley:'volley', header:'header', dive:'dive', catch:'catch', getup:'getup', tackle:'slide', block:'block', receive:'receive', feint:'feint', lunge:'lunge', turn:'turn', touch:'touch', chest:'chest', thigh:'thigh', throw:'throw', throwrun:'throwrun', placed:'kick', chip:'chip', glance:'glance', divehead:'divehead', bicycle:'bicycle', set:'set', celebrate:'celebrate', booked:'booked', dismay:'dismay' };
+  const ANIM_ALIAS = { punch:'catch', tip:'dive', smother:'dive', scramble:'getup', highfive:'celebrate', pass:'kick', shoot:'shoot', volley:'volley', header:'header', dive:'dive', catch:'catch', getup:'getup', tackle:'slide', block:'block', receive:'receive', feint:'feint', lunge:'lunge', turn:'turn', touch:'touch', chest:'chest', thigh:'thigh', throw:'throw', throwrun:'throwrun', placed:'kick', chip:'chip', glance:'glance', divehead:'divehead', bicycle:'bicycle', set:'set', celebrate:'celebrate', booked:'booked', dismay:'dismay' };
   const movementOf = s => s < 0.5? 'idle' : s < 2.4? 'walk' : s < 4.8? 'jog' : s < 7.2? 'run' : 'sprint';
 
   function lastIndex(arr, t, get){ // last i with get(arr[i]) <= t, binary search
@@ -159,8 +159,8 @@
           // a rebound falls to whoever plays it next (a follow-up shot, a hacked clearance) within a couple of seconds
           let taker = null;
           if (e.rebound){ const nx = p.events.find(x=>x.matchSecond > e.matchSecond && x.from && x.playerId && x.matchSecond - (x.duration||0) <= e.matchSecond + 2.5 && x.matchSecond - (x.duration||0) >= e.matchSecond - 0.01); if (nx) taker = nx.playerId; }
-          flight(e, { arc: e.rebound? 0.5 : 0.25, parry: true }, { out: !e.rebound, rebound: !!e.rebound }, taker, e.teamId); break; }
-        case EV.SHOT_SAVED: flight(e, Object.assign({ arc: 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { save: true, catch: e.save==='catch', parried: e.save==='parry', fk: e.fk||null }, e.keeperId||null, e.teamId); break;
+          flight(e, Object.assign({ arc: e.rebound? 0.5 : 0.25, parry: true }, e.tip==='over'? { apex: 0.42, peak: 0.4 } : {}), { out: !e.rebound, rebound: !!e.rebound }, taker, e.teamId); break; }   // (stage C2d: tipped over the bar, it rises over it at once)
+        case EV.SHOT_SAVED: flight(e, Object.assign({ arc: e.gk==='smother'? 0 : 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), Object.assign({ save: true, catch: e.save==='catch', parried: e.save==='parry', fk: e.fk||null }, e.gk? { gk: e.gk, full: !!e.full } : {}, e.scramble? { scramble: true } : {}), e.keeperId||null, e.teamId); break;   // (stage C2d: how the keeper makes it, timeline.js keepers)
         case EV.SHOT_WIDE: flight(e, Object.assign({ arc: e.miss==='over'? 0.6 : 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { out: true, miss: e.miss||'wide', fk: e.fk||null }, null, e.teamId); break;
         case EV.SHOT_POST: flight(e, Object.assign({ arc: 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { post: true, woodwork: e.woodwork||'post', keeper: e.keeperId||null, fk: e.fk||null }, null, e.teamId); break;
         case EV.SHOT_BLOCKED: flight(e, Object.assign({ arc: 0.3, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { block: !!e.blockerId, slide: !!e.slide, line: !!e.line, keeper: e.keeperId||null, wall: !!e.wall }, e.blockerId||null, e.blockerId? other(e.teamId) : e.teamId, e.blockerId? 'hold' : 'arrive'); break;
@@ -209,6 +209,8 @@
     //     with it, or, when he plays it from where he won it, pops up off his shin and drops beside him (k1.c2d).
     // Every one keeps the record's times and places: the ball leaves when it did and arrives where and when it did.
     const C2ON = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false || MD.STYLE.c2===false));
+    const C2DON = C2ON && !(MD.STYLE && MD.STYLE.c2d===false);   // stage C2d
+    const HF_WAYS = [5.497787143782138, 0.32288591161895097, 0.7853981633974483, 1.2479104151759455, 2.356194490192345, 3.4644785652087444, 3.9269908169872414, 4.389503068765738];   // (the eight headings a man is drawn in, iso-sprites.js HEADING: for the high fives)
     const controls = [];
     if (C2ON){
       const firstKey = {}; for (const k of keys) if (k.eventId && k.kind==='launch' && firstKey[k.eventId]===undefined) firstKey[k.eventId] = k.idx;
@@ -374,6 +376,10 @@
       const from = k.t - 1.4, to = nk.t + 0.4; if (windows.some(w => w.from < to && w.to > from)) continue;
       const gx = nk.x > 0.5? 1 : 0, dx = (k.x - gx)*B.PX, dy = (k.y - 0.5)*B.PY, d = Math.hypot(dx, dy) || 1, out = Math.min(6, d - 5);
       windows.push({ from, to, targets: { [gid]: { x: gx + out*dx/d/B.PX, y: 0.5 + out*dy/d/B.PY } }, band: { [gid]: B.BAND.RUN }, kind: 'finish', phase: 'rush', tight: {} }); }
+    // stage C2d: a keeper smothering at a forward's feet has come out to him, flat out, to where he goes down (timeline.js keepers)
+    if (C2DON) for (const k of keys){ if (!(k.kind==='arrive' && k.save && k.gk==='smother' && k.carrier)) continue; const pk = keys[k.idx - 1]; if (!pk) continue;
+      const from = pk.t - 1.4, to = k.t + 0.05; if (windows.some(w => w.from < to && w.to > from)) continue;
+      windows.push({ from, to, targets: { [k.carrier]: { x: k.x + (k.sox||0), y: k.y + (k.soy||0) } }, band: { [k.carrier]: B.BAND.SPRINT }, kind: 'finish', phase: 'rush', tight: {} }); }
     for (const k of keys){ const end = downOf(k); if (!end) continue; const nk = keys[k.idx + 1]; if (!nk) continue;
       const st = { x: k.x + (k.sox||0), y: k.y + (k.soy||0) }; let land = st;
       if (k.fin==='diving'){ const dx = (nk.x - k.x)*B.PX, dy = (nk.y - k.y)*B.PY, d = Math.hypot(dx, dy) || 1; land = { x: st.x + 0.8*dx/d/B.PX, y: st.y + 0.8*dy/d/B.PY }; }
@@ -628,7 +634,7 @@
       const team = gk.team, sk0 = keys[gk.idx - 1], t = (sk0 && sk0.carrier===gk.scorer && downOf(sk0))? Math.max(gk.t, downOf(sk0)) : gk.t;   // (stage C2c: a scorer down after a diving header or an overhead kick celebrates once he is up)
       if (to - t < 2.5) continue;
       const scorer = gk.scorer && byId[gk.scorer]? byId[gk.scorer] : null;
-      const targets = {}, band = {}, anim = {};
+      const targets = {}, band = {}, anim = {}; let hf = null;
       // how much it matters: an equaliser or a lead taken, late in the game, by a side that was behind
       const tally = tt => { let h=0, a=0; for (const g of goalEvents){ if (g.matchSecond<=tt){ if (g.teamId===H) h++; else a++; } } return { home:h, away:a }; };
       const before = tally(t - 0.5), after = tally(t + 0.5);
@@ -637,7 +643,17 @@
       const late = t > P.regulation.end - 15*60 || t > P.regulation.end;
       const big = swing && late? 2 : (swing || late)? 1 : 0;
       const ge = goalEvents.find(e=>e.id===gk.eventId) || {}; const seed = MD.hashString(p.matchId+':'+(ge.id||t));
-      const style = seed % 4;                                    // 0 arms aloft, 1 run to the crowd, 2 knee slide, 3 group hug
+      let style = seed % 4;                                      // 0 arms aloft, 1 run to the crowd, 2 knee slide, 3 group hug
+      // stage C2d (John, 7 December 2026, 10:08): two more, and a simple choice by the goal. A routine goal mostly high fives (4), or
+      // arms aloft or a huddle; a goal that matters (an equaliser or a lead taken, or late) more often the run to the crowd or the knee
+      // slide; a late equaliser or winner mostly the knee slide towards the crowd with the team-mates piling in; a spectacular finish
+      // (an overhead kick, a diving header, a chip, a shot from range) something expressive; a consolation for a side still two or more
+      // behind something subdued (5): a quick high five on the way back. The choice within each is the goal's own number
+      const sk = keys[gk.idx-1], fin = sk && sk.kind==='launch' && sk.carrier===gk.scorer? sk.fin : null;
+      const fromRange = sk && sk.carrier===gk.scorer && Math.hypot((sk.x - (gk.x > 0.5? 1 : 0))*B.PX, (sk.y - 0.5)*B.PY) >= 24;
+      const showy = fin==='bicycle' || fin==='overhead' || fin==='diving' || fin==='chip' || fromRange;
+      if (C2DON){ const r = (seed >>> 3) % 100;
+        style = lead <= -2? 5 : big===2? (r < 65? 2 : r < 90? 1 : 3) : showy? (r < 40? 1 : r < 75? 2 : 0) : big===1? (r < 35? 2 : r < 60? 1 : r < 80? 3 : 4) : (r < 40? 4 : r < 60? 0 : r < 82? 3 : r < 92? 1 : 2); }
       const span = to - t;
       if (scorer){
         const shot = keys[gk.idx-1]; const sx = shot? shot.x : gk.x, sy = shot? shot.y : gk.y;
@@ -654,10 +670,35 @@
           mates.forEach((pl,i)=>{ targets[pl.id] = ring(crowd, i, mates.length, 0.03); band[pl.id] = B.BAND.SPRINT; anim[pl.id] = [{ from: 0.8, to: 4.6, action: 'celebrate', extra: { variant: 1 } }, { from: 4.6, to: span, action: 'celebrate', extra: { variant: 3 } }]; });
         } else if (style===2){
           // a short run and the knee slide towards the crowd, the others arriving to pile in
-          const slideAt = { x: Math.max(0.06, Math.min(0.94, sx - dir*0.08)), y: sy < 0.5? 0.22 : 0.78 };
+          const slideAt = C2DON? { x: Math.max(0.06, Math.min(0.94, sx - dir*0.07)), y: sy < 0.5? 0.1 : 0.9 } : { x: Math.max(0.06, Math.min(0.94, sx - dir*0.08)), y: sy < 0.5? 0.22 : 0.78 };   // (stage C2d: right up to the supporters)
           targets[scorer.id] = slideAt; band[scorer.id] = B.BAND.SPRINT;
-          anim[scorer.id] = [{ from: 0.4, to: 5.0, action: 'celebrate', extra: { variant: 2 }, aim: crowd }, { from: 5.0, to: span, action: 'celebrate', extra: { variant: 3 } }];
-          mates.forEach((pl,i)=>{ targets[pl.id] = ring(slideAt, i, mates.length, 0.028); band[pl.id] = B.BAND.SPRINT; anim[pl.id] = [{ from: 0.8, to: 4.5, action: 'celebrate', extra: { variant: 1 } }, { from: 4.5, to: span, action: 'celebrate', extra: { variant: 3 } }]; });
+          // (stage C2d: the slide itself is drawn from where he is, not the clock: on his knees once he is within a few metres of the
+          // spot and slowing, so it is the last of his run carried on along the ground, and he stops there, arms up: iso-actors.js)
+          const kneel = C2DON? Math.max(5.0, Math.min(span - 0.8, 6.2)) : 5.0;   // (stage C2d: time to finish the slide and stay on his knees a moment, arms up, before they pile in)
+          anim[scorer.id] = [{ from: 0.4, to: kneel, action: 'celebrate', extra: C2DON? { variant: 2, slideX: slideAt.x, slideY: slideAt.y } : { variant: 2 }, aim: crowd }, { from: kneel, to: span, action: 'celebrate', extra: { variant: 3 } }];
+          mates.forEach((pl,i)=>{ targets[pl.id] = ring(slideAt, i, mates.length, 0.028); band[pl.id] = (C2DON && i % 2)? B.BAND.RUN : B.BAND.SPRINT; anim[pl.id] = [{ from: C2DON? 0.7 + 0.35*i : 0.8, to: 4.5, action: 'celebrate', extra: { variant: 1 } }, { from: 4.5, to: span, action: 'celebrate', extra: { variant: 3 } }]; });   // (stage C2d: not all the same way: one flat out, the next at a run, each setting off a moment after the last)
+        } else if (style===4 || style===5){
+          // stage C2d, high fives: the scorer comes a few steps to meet the nearest of his team-mates, and they meet palm to palm, each
+          // standing a stride from the other and facing him (iso-moves.js highfive: the hand 0.37 m in front, so 0.74 m apart); the
+          // next comes to him from another side a moment later; the rest arrive and pat him. Subdued (a consolation): one quick high
+          // five on the way back to his own half, nobody else
+          const back = { x: Math.max(0.1, Math.min(0.9, sx - dir*(style===5? 0.1 : 0.04))), y: Math.max(0.12, Math.min(0.88, sy + (0.5 - sy)*0.35)) };
+          const meet = style===5? back : { x: Math.max(0.08, Math.min(0.92, sx - dir*0.05)), y: Math.max(0.14, Math.min(0.86, sy + (sy < 0.5? 0.06 : -0.06))) };
+          targets[scorer.id] = meet; band[scorer.id] = style===5? B.BAND.JOG : B.BAND.RUN;
+          const at = anchorsAt(t), slots = [], HF = 0.74;   // (where they are meant to be at the goal: the runs themselves are made later)
+          const five = style===5? mates.slice(0, 1) : mates.slice(0, 2);
+          five.forEach((pl, i) => { const a = at[pl.id]; let ux = (a.x - meet.x)*B.PX, uy = (a.y - meet.y)*B.PY; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+            if (i===1 && slots.length){ const p0 = slots[0]; if (ux*p0.ux + uy*p0.uy > 0.3){ const sg = (p0.ux*uy - p0.uy*ux >= 0)? 1 : -1; const tx = -p0.uy*sg, ty = p0.ux*sg; ux = tx; uy = ty; } }   // (from another side than the first)
+            // along the nearest of the eight ways a man is drawn facing (the isometric headings, iso-sprites.js HEADING, in metres on the
+            // pitch), so that each, facing the other, has his hand on the line between them
+            let best = 0, bd = -2; for (const h of HF_WAYS){ const c = Math.cos(h)*ux + Math.sin(h)*uy; if (c > bd){ bd = c; best = h; } } ux = Math.cos(best); uy = Math.sin(best);
+            const spot = { x: meet.x + ux*HF/B.PX, y: meet.y + uy*HF/B.PY }; slots.push({ pl, spot, ux, uy }); targets[pl.id] = spot; band[pl.id] = B.BAND.SPRINT; });
+          // the moments the palms meet are found once the runs are known (placeHighFives, below): the first time both men are there
+          // and still. Until then (and if they never are) they celebrate without one
+          anim[scorer.id] = [{ from: 0.4, to: span, action: 'celebrate', extra: { variant: style===5? 3 : 0 } }];
+          for (const sl of slots) anim[sl.pl.id] = [{ from: 0.6, to: span, action: 'celebrate', extra: { variant: 1 } }];
+          hf = { a: scorer.id, mates: slots.map(sl => ({ id: sl.pl.id, spot: sl.spot })), meet, subdued: style===5 };
+          if (style===4) mates.slice(2).forEach((pl, i) => { targets[pl.id] = ring(meet, i + 2, mates.length + 1, 0.03); band[pl.id] = i % 2? B.BAND.RUN : B.BAND.SPRINT; anim[pl.id] = [{ from: 0.9 + 0.3*i, to: 4.4, action: 'celebrate', extra: { variant: 1 } }, { from: 4.4, to: span, action: 'celebrate', extra: { variant: 3 } }]; });
         } else if (style===3){
           // turns and meets his teammates: a huddle
           targets[scorer.id] = huddle; band[scorer.id] = B.BAND.RUN;
@@ -675,7 +716,7 @@
       const beaten = gkOf[other(team)]; if (beaten){ targets[beaten] = { x: gk.x, y: gk.y }; band[beaten] = B.BAND.JOG; anim[beaten] = [{ from: 1.2, to: Math.min(span, 5.5), action: 'dismay', extra: { variant: seed % 2? 1 : 0 } }]; }
       const defs = teamOf(other(team)).filter(x=>x.role!=='GK' && !offAt(x.id, t)).map(x=>({ x, d: Math.hypot((anchorsAt(t)[x.id].x - gk.x), (anchorsAt(t)[x.id].y - gk.y)) })).sort((a,b)=>a.d-b.d).slice(0, 1 + (big? 1 : 0)).map(o=>o.x);
       defs.forEach((pl,i)=>{ anim[pl.id] = [{ from: 0.8, to: Math.min(span, 4.5), action: 'dismay', extra: { variant: (seed + i + 1) % 3 } }]; });
-      windows.push({ from: t, to, targets, band, anim, kind:'celebration', teamId: team, style, big, focusId: scorer? scorer.id : null });
+      windows.push({ from: t, to, targets, band, anim, kind:'celebration', teamId: team, style, big, focusId: scorer? scorer.id : null, crowd: style===5? 0.6 : (style===2 && C2DON)? 1.15 : 1, hf, tight: hf? Object.fromEntries([hf.a].concat(hf.mates.map(m => m.id)).map(id => [id, true])) : undefined });   // (stage C2d: the crowd as the goal is: quieter for a consolation, louder for the slide in front of them)
     }
     windows.sort((a,b)=>a.from-b.from);
     const windowAt = t => { const i = lastIndex(windows, t, w=>w.from); const w = i>=0? windows[i] : null; return (w && t<=w.to)? w : null; };
@@ -729,6 +770,24 @@
     ctx.takeOns = takeOns.filter(x => { if (x.outcome==='tackled') return true; const a = traj.at(index[x.defenderId], x.t), b = ctx.ballAt(x.t);
       const g = dirAt(byId[x.defenderId].teamId, x.t)===1? 0 : 1, a0 = traj.at(index[x.defenderId], x.t - 0.5), b0 = ctx.ballAt(x.t - 0.5);   // and was goal-side of the ball as they met
       return Math.hypot((a.x - b.x)*B.PX, (a.y - b.y)*B.PY) < 3.5 && Math.abs(a0.x - g) < Math.abs(b0.x - g) + 0.5/B.PX; });
+    // stage C2d, the high fives: for each pair in turn, the first moment (from a second and a quarter after the goal, and after the
+    // last pair) both men are on their spots, a stride apart, and still: the palms meet then, at phase one half of a 0.7 s high five
+    // (iso-moves.js highfive: its contact picture), each facing the other. If that moment never comes they celebrate without it
+    for (const w of windows){ if (!w.hf) continue; const ia = index[w.hf.a]; let after = w.from + 1.25; const segA = [];
+      for (const m of w.hf.mates){ const ib = index[m.id]; if (ia===undefined || ib===undefined) continue; let T = null;
+        for (let t = after; t < w.to - 0.5; t += 0.05){ const a = traj.at(ia, t), b = traj.at(ib, t), a0 = traj.at(ia, t - 0.15), b0 = traj.at(ib, t - 0.15); if (!a || !b || !a0 || !b0) continue;
+          const va = Math.hypot((a.x - a0.x)*B.PX, (a.y - a0.y)*B.PY)/0.15, vb = Math.hypot((b.x - b0.x)*B.PX, (b.y - b0.y)*B.PY)/0.15, g = Math.hypot((a.x - b.x)*B.PX, (a.y - b.y)*B.PY);
+          if (va < 0.5 && vb < 0.5 && g > 0.62 && g < 0.86){ const a2 = traj.at(ia, t + 0.4), b2 = traj.at(ib, t + 0.4), a3 = traj.at(ia, t + 0.3), b3 = traj.at(ib, t + 0.3); const g2 = a2 && b2? Math.hypot((a2.x - b2.x)*B.PX, (a2.y - b2.y)*B.PY) : 0;
+            let still = !!(a3 && b3); for (let u = t + 0.1; still && u <= t + 0.7; u += 0.1){ const au = traj.at(ia, u), bu = traj.at(ib, u); if (!au || !bu || Math.hypot((au.x - a2.x)*B.PX, (au.y - a2.y)*B.PY) > 0.08 || Math.hypot((bu.x - b2.x)*B.PX, (bu.y - b2.y)*B.PY) > 0.08) still = false; }
+            if (g2 > 0.62 && g2 < 0.86 && still){ T = t + 0.4; break; } } }   // (and still there, still, when the palms meet)
+        if (T===null || T + 0.35 > w.to) continue;
+        // each faces the other where he is, and the palms meet at phase 0.57 of the high five (its contact picture, frame 1 of 2, from phase one half)
+        const pa = traj.at(ia, T), pb = traj.at(ib, T); segA.push({ T, mate: m, aim: { x: pb.x, y: pb.y } });
+        w.anim[m.id] = [{ from: 0.6, to: T - 0.4 - w.from, action: 'celebrate', extra: { variant: 1 } }, { from: T - 0.4 - w.from, to: T + 0.3 - w.from, action: 'highfive', extra: { contact: T }, aim: { x: pa.x, y: pa.y } }, { from: T + 0.3 - w.from, to: w.to - w.from, action: 'celebrate', extra: { variant: 3 } }];
+        after = T + 0.8; }
+      if (segA.length){ const v = w.hf.subdued? 3 : 0; const sa = []; let last = 0.4;
+        for (const sg of segA){ const f = sg.T - 0.4 - w.from; if (f > last) sa.push({ from: last, to: f, action: 'celebrate', extra: { variant: v } }); sa.push({ from: f, to: f + 0.7, action: 'highfive', extra: { contact: sg.T }, aim: sg.aim }); last = f + 0.7; }
+        sa.push({ from: last, to: w.to - w.from, action: 'celebrate', extra: { variant: v } }); w.anim[w.hf.a] = sa; w.hf.at = segA.map(sg => ({ id: sg.mate.id, t: sg.T })); } }
     const cues = MD.interactions.actions(ctx);
     // the moments a renderer may mark with a flash of contact: a header or volley struck, a catch, a parry, a block, a
     // goal-line clearance, the woodwork; each with where it happens and how high
@@ -840,7 +899,7 @@
       const win = windowAt(t);
       // the crowd's moment: the celebration window (or the goal flash before it), for the scoring side
       const contact = contactAt(t);
-      const crowd = (win && win.kind==='celebration')? { teamId: win.teamId, age: t - win.from, intensity: 1 + 0.5*(win.big||0) } : (flash? { teamId: flash.teamId, age: flash.age, intensity: 1 } : null);
+      const crowd = (win && win.kind==='celebration')? { teamId: win.teamId, age: t - win.from, intensity: (1 + 0.5*(win.big||0))*(win.crowd||1) } : (flash? { teamId: flash.teamId, age: flash.age, intensity: 1 } : null);
       const out = players.map((pl, i)=>{
         const q = s.players[i];
         let x = q.x, y = q.y;

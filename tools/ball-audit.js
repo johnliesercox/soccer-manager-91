@@ -50,7 +50,7 @@ const ACT = MD.iso.actors; if (MD.isoAssets) MD.isoAssets.library = () => LIB;
 function poseFor(pl){ const o = ACT.poseFor(pl, { dir: 'S', cyc: 0 }, 0); return { pose: o.pose, frame: o.frame || 0, lift: o.lift || 0 }; }
 const skeletonOf = (pose, frame) => LIB? MD.isoMoves.pose(pose, frame) : SP.pose(pose, frame);
 // the renderer's heading for a player record (iso-actors.actorItem, without the hysteresis of the previous frame)
-const AIMED = new Set(['pass','shoot','volley','header','dive','catch','tackle','block','receive','chest','thigh','throw','placed','chip','glance','divehead','bicycle']);   // (stage C2c: the finishes; an overhead kick faces away from its aim)   // (stage C2a: the chest and the thigh face the ball as it comes, as the game draws them)
+const AIMED = new Set(['pass','shoot','volley','header','dive','catch','tackle','block','receive','chest','thigh','throw','placed','chip','glance','divehead','bicycle','punch','tip','smother','highfive']);   // (stage C2c: the finishes; an overhead kick faces away from its aim)   // (stage C2a: the chest and the thigh face the ball as it comes, as the game draws them)
 const angleTo = (pl, pt) => Math.atan2((pt.y - pl.y)*DIM.W, (pt.x - pl.x)*DIM.L);
 function headingFor(pl){
   const act = pl.action||'none';
@@ -92,6 +92,12 @@ const CLASSES = {
   glance:   { joints: ['head'], actions: ['glance'], frame: 1, maxDist: 0.55, zMin: 1.3 },
   divehead: { joints: ['head'], actions: ['divehead'], frame: 1, maxDist: 0.55, zMax: 1.0, blenderOnly: true },
   bicycle:  { joints: ['footR','footL'], actions: ['bicycle'], frame: 1, maxDist: 0.6, zMin: 1.2, blenderOnly: true },
+  // stage C2d (7 December 2026): the keeper's own new contacts, each with the tolerance of the save it is (the punch and the smother
+  // are met with both hands, as a catch is; the fingertips over the bar reach as a parry does). The painted style reaches up as it
+  // catches for the punch and the tip, and goes down as it dives for the smother
+  punch:    { joints: ['handR','handL'], actions: ['punch'], frame: null, pose: ['punch', 'catch'], maxDist: 0.6, zMin: 1.7 },
+  tip:      { joints: ['handR','handL'], actions: ['tip'], frame: null, pose: ['tip', 'catch'], maxDist: 0.75, zMin: 1.9 },
+  smother:  { joints: ['handR','handL','chest'], actions: ['smother'], frame: null, pose: ['smother', 'dive'], maxDist: 0.6, zMax: 0.5 },
 };
 const FIN_CLASS = { diving: 'divehead', bicycle: 'bicycle', overhead: 'bicycle', glance: 'glance', flick: 'glance' };
 const isShot = t => t===EV.SHOT_SAVED || t===EV.SHOT_WIDE || t===EV.SHOT_BLOCKED || t===EV.SHOT_POST || t===EV.GOAL;
@@ -103,10 +109,10 @@ function contactsOf(p){
     const launch = Math.round((e.matchSecond - e.duration)*100)/100;
     const strikes = isShot(e.type) || e.type===EV.PASS || e.type===EV.CROSS || e.type===EV.CLEARANCE;
     if (strikes && e.playerId){
-      const cls = (e.finish && FIN_CLASS[e.finish]) || (e.technique==='header'? 'header' : e.technique==='volley'? 'volley' : e.technique==='throw'? 'throw' : 'kick');
+      const cls = (e.finish && FIN_CLASS[e.finish]) || (e.technique==='header'? 'header' : e.technique==='volley'? 'volley' : e.technique==='throw'? 'throw' : e.technique==='punch'? 'punch' : 'kick');
       out.push({ cls, t: launch, playerId: e.playerId, e, phase: 'launch' });
     }
-    if (e.type===EV.SHOT_SAVED && e.keeperId) out.push({ cls: e.save==='catch'? 'catch' : 'parry', t: e.matchSecond, playerId: e.keeperId, e, phase: 'arrive' });
+    if (e.type===EV.SHOT_SAVED && e.keeperId) out.push({ cls: e.gk==='tipover'? 'tip' : e.gk==='smother'? 'smother' : e.gk==='fist'? 'punch' : e.save==='catch'? 'catch' : 'parry', t: e.matchSecond, playerId: e.keeperId, e, phase: 'arrive' });   // (stage C2d: how he made it)
     if (e.type===EV.SHOT_BLOCKED && e.blockerId) out.push({ cls: 'block', t: e.matchSecond, playerId: e.blockerId, e, phase: 'arrive' });
   }
   return out;
