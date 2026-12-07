@@ -159,7 +159,7 @@
           // a rebound falls to whoever plays it next (a follow-up shot, a hacked clearance) within a couple of seconds
           let taker = null;
           if (e.rebound){ const nx = p.events.find(x=>x.matchSecond > e.matchSecond && x.from && x.playerId && x.matchSecond - (x.duration||0) <= e.matchSecond + 2.5 && x.matchSecond - (x.duration||0) >= e.matchSecond - 0.01); if (nx) taker = nx.playerId; }
-          flight(e, Object.assign({ arc: e.rebound? 0.5 : 0.25, parry: true }, e.tip==='over'? { apex: 0.42, peak: 0.4 } : {}), { out: !e.rebound, rebound: !!e.rebound }, taker, e.teamId); break; }   // (stage C2d: tipped over the bar, it rises over it at once)
+          flight(e, Object.assign({ arc: e.rebound? 0.5 : 0.25, parry: true }, e.tip==='over'? { tipOver: true } : {}), { out: !e.rebound, rebound: !!e.rebound }, taker, e.teamId); break; }   // (stage C2d: tipped over the bar, it rises over it at once, interactions.js ballAt)
         case EV.SHOT_SAVED: flight(e, Object.assign({ arc: e.gk==='smother'? 0 : 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), Object.assign({ save: true, catch: e.save==='catch', parried: e.save==='parry', fk: e.fk||null }, e.gk? { gk: e.gk, full: !!e.full } : {}, e.scramble? { scramble: true } : {}), e.keeperId||null, e.teamId); break;   // (stage C2d: how the keeper makes it, timeline.js keepers)
         case EV.SHOT_WIDE: flight(e, Object.assign({ arc: e.miss==='over'? 0.6 : 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { out: true, miss: e.miss||'wide', fk: e.fk||null }, null, e.teamId); break;
         case EV.SHOT_POST: flight(e, Object.assign({ arc: 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { post: true, woodwork: e.woodwork||'post', keeper: e.keeperId||null, fk: e.fk||null }, null, e.teamId); break;
@@ -210,7 +210,7 @@
     // Every one keeps the record's times and places: the ball leaves when it did and arrives where and when it did.
     const C2ON = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false || MD.STYLE.c2===false));
     const C2DON = C2ON && !(MD.STYLE && MD.STYLE.c2d===false);   // stage C2d
-    const HF_WAYS = [5.497787143782138, 0.32288591161895097, 0.7853981633974483, 1.2479104151759455, 2.356194490192345, 3.4644785652087444, 3.9269908169872414, 4.389503068765738];   // (the eight headings a man is drawn in, iso-sprites.js HEADING: for the high fives)
+    const HF_WAYS = [5.497787143782138, 2.356194490192345];   // (for the high fives: two of the eight headings a man is drawn in, iso-sprites.js HEADING, the ones across the screen, E and W, so that the two men stand side by side as the camera sees them, not one in front of the other)
     const controls = [];
     if (C2ON){
       const firstKey = {}; for (const k of keys) if (k.eventId && k.kind==='launch' && firstKey[k.eventId]===undefined) firstKey[k.eventId] = k.idx;
@@ -689,9 +689,9 @@
           const five = style===5? mates.slice(0, 1) : mates.slice(0, 2);
           five.forEach((pl, i) => { const a = at[pl.id]; let ux = (a.x - meet.x)*B.PX, uy = (a.y - meet.y)*B.PY; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
             if (i===1 && slots.length){ const p0 = slots[0]; if (ux*p0.ux + uy*p0.uy > 0.3){ const sg = (p0.ux*uy - p0.uy*ux >= 0)? 1 : -1; const tx = -p0.uy*sg, ty = p0.ux*sg; ux = tx; uy = ty; } }   // (from another side than the first)
-            // along the nearest of the eight ways a man is drawn facing (the isometric headings, iso-sprites.js HEADING, in metres on the
-            // pitch), so that each, facing the other, has his hand on the line between them
-            let best = 0, bd = -2; for (const h of HF_WAYS){ const c = Math.cos(h)*ux + Math.sin(h)*uy; if (c > bd){ bd = c; best = h; } } ux = Math.cos(best); uy = Math.sin(best);
+            // along the nearer of the two ways across the screen a man is drawn facing (the isometric headings E and W, iso-sprites.js HEADING,
+            // in metres on the pitch), so that each, facing the other, has his hand on the line between them
+            let best = 0, bd = -2; for (const h of HF_WAYS){ const c = Math.cos(h)*ux + Math.sin(h)*uy; if (c > bd){ bd = c; best = h; } } if (i===1 && slots.length) best = HF_WAYS.find(h => Math.abs(Math.cos(h) - slots[0].ux) > 1e-6) || best; ux = Math.cos(best); uy = Math.sin(best);   // (the second comes to his other side)
             const spot = { x: meet.x + ux*HF/B.PX, y: meet.y + uy*HF/B.PY }; slots.push({ pl, spot, ux, uy }); targets[pl.id] = spot; band[pl.id] = B.BAND.SPRINT; });
           // the moments the palms meet are found once the runs are known (placeHighFives, below): the first time both men are there
           // and still. Until then (and if they never are) they celebrate without one

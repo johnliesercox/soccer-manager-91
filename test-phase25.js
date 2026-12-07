@@ -45,7 +45,7 @@ for (const { p } of samples){
         const thrower = (sc.throwIns || []).some(x => x.playerId===pl.id && t >= x.ready - 8 && t <= x.t + 2);   // (stage C2b: a thrower stands behind the touchline, his feet off the pitch, up to 0.8 m)
         ok(pl.x>=0 && pl.x<=1 && ((pl.y>=0 && pl.y<=1) || (thrower && pl.y>=-0.0125 && pl.y<=1.0125)), 'on pitch '+id);
         ok(['idle','walk','jog','run','sprint'].includes(pl.movement), 'movement band '+pl.movement);
-        ok(['none','pass','shoot','volley','header','receive','catch','tackle','block','dive','set','getup','celebrate','booked','dismay','wall','walljump','place','ready','pickup','carry','feint','lunge','turn','touch','chest','thigh','throw','throwrun','placed','chip','glance','divehead','bicycle'].includes(pl.action), 'action '+pl.action);   // (stage C2c: the finishes)   // (wall, walljump, place, ready: a direct free kick, stage B2; pickup, carry: the ball picked up and carried to the spot, the close of B3)
+        ok(['none','pass','shoot','volley','header','receive','catch','tackle','block','dive','set','getup','celebrate','booked','dismay','wall','walljump','place','ready','pickup','carry','feint','lunge','turn','touch','chest','thigh','throw','throwrun','placed','chip','glance','divehead','bicycle','punch','tip','smother','scramble','highfive'].includes(pl.action), 'action '+pl.action);   // (stage C2c: the finishes)   // (wall, walljump, place, ready: a direct free kick, stage B2; pickup, carry: the ball picked up and carried to the spot, the close of B3)
         ok(pl.actionPhase>=0 && pl.actionPhase<=1.0001, 'action phase in range');
         if (prev && !cut){ const q = prev.players.find(x=>x.id===pl.id); if (q && !q.sentOff){ const v = dm(pl, q)/DT; worstV = Math.max(worstV, v); vNow[pl.id] = v; if (prevV && prevV[pl.id]!==undefined) worstA = Math.max(worstA, Math.abs(v - prevV[pl.id])/DT); } }
       }
@@ -82,7 +82,7 @@ for (const { p } of samples){
     for (const k of sc.keyframes.filter(k=>k.kind==='launch' && k.carrier && !k.parry).slice(0, 400)){
       const before = sc.getSceneAt(k.t - 0.02); const pl = before.players.find(x=>x.id===k.carrier);
       ok(pl && dm(pl, before.ball) < 4.0, 'ball at the kicker before contact '+id);
-      ok(pl && ['pass','shoot','volley','header','throw','placed','chip','glance','divehead','bicycle'].includes(pl.action), 'kicker shows a striking action ('+(pl&&pl.action)+') '+id);
+      ok(pl && ['pass','shoot','volley','header','throw','placed','chip','glance','divehead','bicycle','punch'].includes(pl.action), 'kicker shows a striking action ('+(pl&&pl.action)+') '+id);
       const after = sc.getSceneAt(k.t + 0.1); ok(after.ball.state==='travelling' && !after.ball.carrierId, 'ball travelling after contact '+id);
     }
     for (const g of p.events.filter(e=>e.type==='GOAL')){

@@ -4893,11 +4893,12 @@ if (typeof module!=='undefined') module.exports = Engine;
       if (S.type===EV.SHOT_SAVED && S.keeperId && S.from && S.to && !S.setPiece){
         const goalX = S.to.x > 0.5? 1 : 0, dist = Math.hypot((goalX - S.from.x)*PX, (0.5 - S.from.y)*PY), launch = S.matchSecond - (S.duration||0);
         // the ball that came off him: behind for a corner, or back out into the box
-        let N = null; for (let j = i + 1; j < events.length && events[j].matchSecond <= S.matchSecond + 3; j++){ const e = events[j]; if (e.type===EV.DEFLECTION && e.from && Math.hypot((e.from.x - S.to.x)*PX, (e.from.y - S.to.y)*PY) < 1){ N = e; break; } }
+        let N = null; for (let j = i + 1; j < events.length && events[j].matchSecond <= S.matchSecond + 8; j++){ const e = events[j]; if (e.type===EV.DEFLECTION && e.from && Math.hypot((e.from.x - S.to.x)*PX, (e.from.y - S.to.y)*PY) < 1){ N = e; break; } }
         const behind = !!(N && N.to && (N.to.x < 0.012 || N.to.x > 0.988));
         // a second save within a few seconds of his first: he scrambles up and across to it
         let P = null; for (let j = i - 1; j >= 0 && events[j].matchSecond >= S.matchSecond - KEEP.SCRAMBLE_GAP; j--){ const e = events[j]; if (e.type===EV.SHOT_SAVED && e.keeperId===S.keeperId && e.save==='parry'){ P = e; break; } }
         if (P && (room() || dev==='scramble')){ S.scramble = true; S.spectacular = true; spectacular++; kinds.scramble = (kinds.scramble||0) + 1; }
+        if (S.save==='parry' && behind && N.matchSecond - (N.duration||0) > S.matchSecond + 0.6) continue;   // (turned behind but drawn leaving him only later: left as it was)
         if (S.save==='parry' && behind){
           const zm = (S.to.z||0)*3;
           if ((S.to.z||0) >= KEEP.TIP_HIGH || dev==='tipover'){
@@ -4908,7 +4909,10 @@ if (typeof module!=='undefined') module.exports = Engine;
             S.to = Object.assign({}, S.to, { y, z }); N.from = Object.assign({}, S.to); N.tip = 'post'; S.gk = 'tippost';
             if (dist <= KEEP.TIP_FULL_DIST && (room() || dev==='tippost') && !S.spectacular){ S.full = true; S.spectacular = true; spectacular++; }
           }
-          if (S.gk) kinds[S.gk] = (kinds[S.gk]||0) + 1;
+          if (S.gk){ kinds[S.gk] = (kinds[S.gk]||0) + 1;
+            // off his fingertips the ball goes at once (over the bar it rises over it and drops behind the goal, then runs on to the
+            // flag, scene.js), rather than hanging by his hand; it reaches the flag when it always did, so the corner is as it was
+            N.duration = Math.round((N.matchSecond - S.matchSecond - 0.02)*100)/100; }
           continue;
         }
         if (S.save==='parry' && !behind && (S.to.z||0) >= KEEP.FIST_Z && Math.abs(S.to.y - 0.5)*PY <= KEEP.FIST_Y){ S.gk = 'fist'; S.to = Object.assign({}, S.to, { z: (2.0 + 0.15*rng())/3 }); if (N) N.from = Object.assign({}, S.to); kinds.fist = (kinds.fist||0) + 1; continue; }   // (met with his fists above his head)
@@ -5578,7 +5582,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         if (ctx.c2d && k.gk==='tipover'){ add(k.carrier, k.t-0.45, k.t+0.55, 'tip', at); add(k.carrier, k.t+0.55, k.t+1.7, 'getup', {}); }
         else if (ctx.c2d && k.gk==='smother'){ add(k.carrier, k.t-0.4, k.t+0.6, 'smother', at); add(k.carrier, k.t+0.6, k.t+1.5, 'getup', { held: true }); }
         else if (ctx.c2d && k.gk==='fist'){ add(k.carrier, k.t-0.45, k.t+0.4, 'punch', at); }
-        else if (ctx.c2d && k.gk==='tippost'){ add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: !k.full, full: !!k.full, tip: true }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
+        else if (ctx.c2d && k.gk==='tippost'){ add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: true, full: !!k.full, tip: true }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
         else if (k.catch) add(k.carrier, k.t-0.5, k.t+0.8, 'catch', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, z: k.z1||0 });
         else { add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: !!k.parried, full: !!pk && fullDive(k, pk) }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
       }
@@ -5648,6 +5652,9 @@ if (typeof module!=='undefined') module.exports = Engine;
       // stage B2, a direct free kick: its own height (apex, peaking early for one that goes up and over the wall and down)
       // and its bend off the straight line (metres, greatest half way: a steady pull to one side, as a ball struck with spin has)
       if (k0.apex!==undefined) z = Math.max(0, Math.min(1.1, k0.apex*Math.sin(Math.PI*Math.pow(u, k0.peak||1)) + lerp(k0.z0||0, k1.z1||0, u)));
+      // stage C2d, off the fingertips over the bar: up over it in a third of a second, down behind the goal by a second and a tenth
+      // (a small bounce), then along the ground to where it lies for the corner
+      if (k0.tipOver){ const tau = t - k0.t, z0 = (k0.z0||0)*3; z = (tau < 0.35? z0 + (3.3 - z0)*Math.sin(Math.PI/2*tau/0.35) : tau < 1.1? 3.3*(1 - Math.pow((tau - 0.35)/0.75, 2)) : tau < 1.4? 0.3*Math.sin(Math.PI*(tau - 1.1)/0.3) : 0)/3; }
       if (k0.bend){ const dx = (k1.x - k0.x)*DIM.L, dy = (k1.y - k0.y)*DIM.W, len = Math.sqrt(dx*dx + dy*dy) || 1, off = k0.bend*4*u*(1 - u); x += -dy/len*off/DIM.L; y += dx/len*off/DIM.W; }
       return { x, y, z, carrier:null, team:k0.team, state:'travelling', inFlight:true, from:k0, to:k1, progress:u };
     }
@@ -5713,6 +5720,8 @@ if (typeof module!=='undefined') module.exports = Engine;
     if (k0.catch && k0.carrier && k0.save){                      // caught and clutched to the chest, lowered as he rolls it out
       const down = k1.kind==='launch'? Math.max(0, Math.min(1, (t - (k1.t - 0.6))/0.6)) : 0;
       zHold = lerp(lerp(k0.z1||CHEST, CHEST, Math.min(1, (t - ct)/0.3)), k1.z0||0, down);
+      // stage C2d: smothered at a forward's feet, it stays in his arms on the ground while he is down, and comes up with him
+      if (k0.gk==='smother' && c2on) zHold = lerp(lerp(0.25/3, CHEST, Math.max(0, Math.min(1, (t - (k0.t + 0.6))/0.9))), k1.z0||0, down);
     }
     // the ball rolls to the next key (a dribble when carried, a slow roll when loose); a dead ball stays in the net until the
     // restart, which is a cut (it used to glide to the centre spot over the last two seconds, dragging the camera across an empty pitch)
@@ -5852,7 +5861,7 @@ if (typeof module!=='undefined') module.exports = Engine;
   const smooth = t => t<0? 0 : t>1? 1 : t*t*(3-2*t);
   // what a renderer needs to know about an action beyond its name and phase: the ball height it meets, whether a
   // tackle or block is a slide or a goal-line clearance, what a reaction is about, whether a keeper was beaten
-  const DETAIL_KEYS = ['z','slide','line','kind','beaten','firstTime','intercept','parry','variant','full','cph'];   // (full, cph: the close of stage B3, the full-length dive and the phase of its contact)
+  const DETAIL_KEYS = ['z','slide','line','kind','beaten','firstTime','intercept','parry','variant','full','cph','slideX','slideY','tip'];   // (slideX, slideY, tip: stage C2d)   // (full, cph: the close of stage B3, the full-length dive and the phase of its contact)
   function cueDetail(c){ let d = null; for (const k of DETAIL_KEYS) if (c[k]!==undefined){ (d||(d={}))[k] = c[k]; } return d; }
   const AHEAD = 0.3;               // metres a controlled ball is shown ahead of its owner's feet
   // stage C2a: the share of a bouncing flight's time spent in the air before it lands, for a landing a share a of the way along
@@ -5981,7 +5990,7 @@ if (typeof module!=='undefined') module.exports = Engine;
           // a rebound falls to whoever plays it next (a follow-up shot, a hacked clearance) within a couple of seconds
           let taker = null;
           if (e.rebound){ const nx = p.events.find(x=>x.matchSecond > e.matchSecond && x.from && x.playerId && x.matchSecond - (x.duration||0) <= e.matchSecond + 2.5 && x.matchSecond - (x.duration||0) >= e.matchSecond - 0.01); if (nx) taker = nx.playerId; }
-          flight(e, Object.assign({ arc: e.rebound? 0.5 : 0.25, parry: true }, e.tip==='over'? { apex: 0.42, peak: 0.4 } : {}), { out: !e.rebound, rebound: !!e.rebound }, taker, e.teamId); break; }   // (stage C2d: tipped over the bar, it rises over it at once)
+          flight(e, Object.assign({ arc: e.rebound? 0.5 : 0.25, parry: true }, e.tip==='over'? { tipOver: true } : {}), { out: !e.rebound, rebound: !!e.rebound }, taker, e.teamId); break; }   // (stage C2d: tipped over the bar, it rises over it at once, interactions.js ballAt)
         case EV.SHOT_SAVED: flight(e, Object.assign({ arc: e.gk==='smother'? 0 : 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), Object.assign({ save: true, catch: e.save==='catch', parried: e.save==='parry', fk: e.fk||null }, e.gk? { gk: e.gk, full: !!e.full } : {}, e.scramble? { scramble: true } : {}), e.keeperId||null, e.teamId); break;   // (stage C2d: how the keeper makes it, timeline.js keepers)
         case EV.SHOT_WIDE: flight(e, Object.assign({ arc: e.miss==='over'? 0.6 : 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { out: true, miss: e.miss||'wide', fk: e.fk||null }, null, e.teamId); break;
         case EV.SHOT_POST: flight(e, Object.assign({ arc: 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { post: true, woodwork: e.woodwork||'post', keeper: e.keeperId||null, fk: e.fk||null }, null, e.teamId); break;
@@ -6032,6 +6041,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     // Every one keeps the record's times and places: the ball leaves when it did and arrives where and when it did.
     const C2ON = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false || MD.STYLE.c2===false));
     const C2DON = C2ON && !(MD.STYLE && MD.STYLE.c2d===false);   // stage C2d
+    const HF_WAYS = [5.497787143782138, 2.356194490192345];   // (for the high fives: two of the eight headings a man is drawn in, iso-sprites.js HEADING, the ones across the screen, E and W, so that the two men stand side by side as the camera sees them, not one in front of the other)
     const controls = [];
     if (C2ON){
       const firstKey = {}; for (const k of keys) if (k.eventId && k.kind==='launch' && firstKey[k.eventId]===undefined) firstKey[k.eventId] = k.idx;
@@ -6495,20 +6505,24 @@ if (typeof module!=='undefined') module.exports = Engine;
           targets[scorer.id] = slideAt; band[scorer.id] = B.BAND.SPRINT;
           // (stage C2d: the slide itself is drawn from where he is, not the clock: on his knees once he is within a few metres of the
           // spot and slowing, so it is the last of his run carried on along the ground, and he stops there, arms up: iso-actors.js)
-          anim[scorer.id] = [{ from: 0.4, to: 5.0, action: 'celebrate', extra: C2DON? { variant: 2, slideX: slideAt.x, slideY: slideAt.y } : { variant: 2 }, aim: crowd }, { from: 5.0, to: span, action: 'celebrate', extra: { variant: 3 } }];
+          const kneel = C2DON? Math.max(5.0, Math.min(span - 0.8, 6.2)) : 5.0;   // (stage C2d: time to finish the slide and stay on his knees a moment, arms up, before they pile in)
+          anim[scorer.id] = [{ from: 0.4, to: kneel, action: 'celebrate', extra: C2DON? { variant: 2, slideX: slideAt.x, slideY: slideAt.y } : { variant: 2 }, aim: crowd }, { from: kneel, to: span, action: 'celebrate', extra: { variant: 3 } }];
           mates.forEach((pl,i)=>{ targets[pl.id] = ring(slideAt, i, mates.length, 0.028); band[pl.id] = (C2DON && i % 2)? B.BAND.RUN : B.BAND.SPRINT; anim[pl.id] = [{ from: C2DON? 0.7 + 0.35*i : 0.8, to: 4.5, action: 'celebrate', extra: { variant: 1 } }, { from: 4.5, to: span, action: 'celebrate', extra: { variant: 3 } }]; });   // (stage C2d: not all the same way: one flat out, the next at a run, each setting off a moment after the last)
         } else if (style===4 || style===5){
           // stage C2d, high fives: the scorer comes a few steps to meet the nearest of his team-mates, and they meet palm to palm, each
-          // standing a stride from the other and facing him (iso-moves.js highfive: the hand 0.29 m in front, so 0.58 m apart); the
+          // standing a stride from the other and facing him (iso-moves.js highfive: the hand 0.37 m in front, so 0.74 m apart); the
           // next comes to him from another side a moment later; the rest arrive and pat him. Subdued (a consolation): one quick high
           // five on the way back to his own half, nobody else
           const back = { x: Math.max(0.1, Math.min(0.9, sx - dir*(style===5? 0.1 : 0.04))), y: Math.max(0.12, Math.min(0.88, sy + (0.5 - sy)*0.35)) };
           const meet = style===5? back : { x: Math.max(0.08, Math.min(0.92, sx - dir*0.05)), y: Math.max(0.14, Math.min(0.86, sy + (sy < 0.5? 0.06 : -0.06))) };
           targets[scorer.id] = meet; band[scorer.id] = style===5? B.BAND.JOG : B.BAND.RUN;
-          const at = anchorsAt(t), slots = [], HF = 0.58;   // (where they are meant to be at the goal: the runs themselves are made later)
+          const at = anchorsAt(t), slots = [], HF = 0.74;   // (where they are meant to be at the goal: the runs themselves are made later)
           const five = style===5? mates.slice(0, 1) : mates.slice(0, 2);
           five.forEach((pl, i) => { const a = at[pl.id]; let ux = (a.x - meet.x)*B.PX, uy = (a.y - meet.y)*B.PY; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
             if (i===1 && slots.length){ const p0 = slots[0]; if (ux*p0.ux + uy*p0.uy > 0.3){ const sg = (p0.ux*uy - p0.uy*ux >= 0)? 1 : -1; const tx = -p0.uy*sg, ty = p0.ux*sg; ux = tx; uy = ty; } }   // (from another side than the first)
+            // along the nearer of the two ways across the screen a man is drawn facing (the isometric headings E and W, iso-sprites.js HEADING,
+            // in metres on the pitch), so that each, facing the other, has his hand on the line between them
+            let best = 0, bd = -2; for (const h of HF_WAYS){ const c = Math.cos(h)*ux + Math.sin(h)*uy; if (c > bd){ bd = c; best = h; } } if (i===1 && slots.length) best = HF_WAYS.find(h => Math.abs(Math.cos(h) - slots[0].ux) > 1e-6) || best; ux = Math.cos(best); uy = Math.sin(best);   // (the second comes to his other side)
             const spot = { x: meet.x + ux*HF/B.PX, y: meet.y + uy*HF/B.PY }; slots.push({ pl, spot, ux, uy }); targets[pl.id] = spot; band[pl.id] = B.BAND.SPRINT; });
           // the moments the palms meet are found once the runs are known (placeHighFives, below): the first time both men are there
           // and still. Until then (and if they never are) they celebrate without one
@@ -6594,13 +6608,16 @@ if (typeof module!=='undefined') module.exports = Engine;
       for (const m of w.hf.mates){ const ib = index[m.id]; if (ia===undefined || ib===undefined) continue; let T = null;
         for (let t = after; t < w.to - 0.5; t += 0.05){ const a = traj.at(ia, t), b = traj.at(ib, t), a0 = traj.at(ia, t - 0.15), b0 = traj.at(ib, t - 0.15); if (!a || !b || !a0 || !b0) continue;
           const va = Math.hypot((a.x - a0.x)*B.PX, (a.y - a0.y)*B.PY)/0.15, vb = Math.hypot((b.x - b0.x)*B.PX, (b.y - b0.y)*B.PY)/0.15, g = Math.hypot((a.x - b.x)*B.PX, (a.y - b.y)*B.PY);
-          if (va < 0.5 && vb < 0.5 && g < 0.8){ T = t + 0.4; break; } }
+          if (va < 0.5 && vb < 0.5 && g > 0.62 && g < 0.86){ const a2 = traj.at(ia, t + 0.4), b2 = traj.at(ib, t + 0.4), a3 = traj.at(ia, t + 0.3), b3 = traj.at(ib, t + 0.3); const g2 = a2 && b2? Math.hypot((a2.x - b2.x)*B.PX, (a2.y - b2.y)*B.PY) : 0;
+            let still = !!(a3 && b3); for (let u = t + 0.1; still && u <= t + 0.7; u += 0.1){ const au = traj.at(ia, u), bu = traj.at(ib, u); if (!au || !bu || Math.hypot((au.x - a2.x)*B.PX, (au.y - a2.y)*B.PY) > 0.08 || Math.hypot((bu.x - b2.x)*B.PX, (bu.y - b2.y)*B.PY) > 0.08) still = false; }
+            if (g2 > 0.62 && g2 < 0.86 && still){ T = t + 0.4; break; } } }   // (and still there, still, when the palms meet)
         if (T===null || T + 0.35 > w.to) continue;
-        segA.push({ T, mate: m });
-        w.anim[m.id] = [{ from: 0.6, to: T - 0.35 - w.from, action: 'celebrate', extra: { variant: 1 } }, { from: T - 0.35 - w.from, to: T + 0.35 - w.from, action: 'highfive', extra: { contact: T }, aim: w.hf.meet }, { from: T + 0.35 - w.from, to: w.to - w.from, action: 'celebrate', extra: { variant: 3 } }];
+        // each faces the other where he is, and the palms meet at phase 0.57 of the high five (its contact picture, frame 1 of 2, from phase one half)
+        const pa = traj.at(ia, T), pb = traj.at(ib, T); segA.push({ T, mate: m, aim: { x: pb.x, y: pb.y } });
+        w.anim[m.id] = [{ from: 0.6, to: T - 0.4 - w.from, action: 'celebrate', extra: { variant: 1 } }, { from: T - 0.4 - w.from, to: T + 0.3 - w.from, action: 'highfive', extra: { contact: T }, aim: { x: pa.x, y: pa.y } }, { from: T + 0.3 - w.from, to: w.to - w.from, action: 'celebrate', extra: { variant: 3 } }];
         after = T + 0.8; }
       if (segA.length){ const v = w.hf.subdued? 3 : 0; const sa = []; let last = 0.4;
-        for (const sg of segA){ const f = sg.T - 0.35 - w.from; if (f > last) sa.push({ from: last, to: f, action: 'celebrate', extra: { variant: v } }); sa.push({ from: f, to: f + 0.7, action: 'highfive', extra: { contact: sg.T }, aim: sg.mate.spot }); last = f + 0.7; }
+        for (const sg of segA){ const f = sg.T - 0.4 - w.from; if (f > last) sa.push({ from: last, to: f, action: 'celebrate', extra: { variant: v } }); sa.push({ from: f, to: f + 0.7, action: 'highfive', extra: { contact: sg.T }, aim: sg.aim }); last = f + 0.7; }
         sa.push({ from: last, to: w.to - w.from, action: 'celebrate', extra: { variant: v } }); w.anim[w.hf.a] = sa; w.hf.at = segA.map(sg => ({ id: sg.mate.id, t: sg.T })); } }
     const cues = MD.interactions.actions(ctx);
     // the moments a renderer may mark with a flash of contact: a header or volley struck, a catch, a parry, a block, a
@@ -10665,8 +10682,13 @@ if (typeof module!=='undefined') module.exports = Engine;
       if (!lastCam || cam.P!==lastCam.P) return;
       const dx = cam.ox - lastCam.ox, dy = cam.oy - lastCam.oy;   // the picture slides the other way from the camera: ox falls as the view moves right
       const tx0 = Math.floor(-cam.ox/T), tx1 = Math.floor((w - cam.ox)/T), ty0 = Math.floor(-cam.oy/T), ty1 = Math.floor((h - cam.oy)/T);
-      if (dx){ const tx = dx < 0? tx1 + 1 : tx0 - 1; for (let ty=ty0; ty<=ty1; ty++) if (!world.has(tx, ty)){ begin(world, tx, ty, false, until); return; } }
-      if (dy){ const ty = dy < 0? ty1 + 1 : ty0 - 1; for (let tx=tx0; tx<=tx1; tx++) if (!world.has(tx, ty)){ begin(world, tx, ty, false, until); return; } }
+      // (stage C2d: on a slant, the edge the camera will reach first is painted first: a pan that only ever painted its columns ahead
+      // used to uncover a whole row in one frame when it crossed into the next one)
+      const remX = dx < 0? (tx1 + 1)*T + cam.ox - w : -(tx0*T + cam.ox), remY = dy < 0? (ty1 + 1)*T + cam.oy - h : -(ty0*T + cam.oy);   // pixels until the next column, the next row, comes into view
+      const colFirst = !dy || (!!dx && remX/Math.abs(dx) <= remY/Math.abs(dy));
+      for (const axis of colFirst? ['x', 'y'] : ['y', 'x']){
+        if (axis==='x' && dx){ const tx = dx < 0? tx1 + 1 : tx0 - 1; for (let ty=ty0; ty<=ty1; ty++) if (!world.has(tx, ty)){ begin(world, tx, ty, false, until); return; } }
+        if (axis==='y' && dy){ const ty = dy < 0? ty1 + 1 : ty0 - 1; for (let tx=tx0; tx<=tx1; tx++) if (!world.has(tx, ty)){ begin(world, tx, ty, false, until); return; } } }
       if (world.size() >= world.max) return;
       for (let ty=ty0-1; ty<=ty1+1; ty++) for (let tx=tx0-1; tx<=tx1+1; tx++) if ((ty < ty0 || ty > ty1 || tx < tx0 || tx > tx1) && !world.has(tx, ty)){ begin(world, tx, ty, false, until); return; }
     }

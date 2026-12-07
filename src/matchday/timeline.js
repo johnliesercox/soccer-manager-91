@@ -1579,8 +1579,9 @@
             if (dist <= KEEP.TIP_FULL_DIST && (room() || dev==='tippost') && !S.spectacular){ S.full = true; S.spectacular = true; spectacular++; }
           }
           if (S.gk){ kinds[S.gk] = (kinds[S.gk]||0) + 1;
-            // off his fingertips the ball goes at once, and quickly, rather than hanging by his hand and drifting to the flag
-            const arr = Math.min(N.matchSecond, Math.round((S.matchSecond + 1.6)*100)/100); if (arr!==N.matchSecond) moved = true; N.matchSecond = arr; N.duration = Math.round((arr - S.matchSecond - 0.02)*100)/100; }
+            // off his fingertips the ball goes at once (over the bar it rises over it and drops behind the goal, then runs on to the
+            // flag, scene.js), rather than hanging by his hand; it reaches the flag when it always did, so the corner is as it was
+            N.duration = Math.round((N.matchSecond - S.matchSecond - 0.02)*100)/100; }
           continue;
         }
         if (S.save==='parry' && !behind && (S.to.z||0) >= KEEP.FIST_Z && Math.abs(S.to.y - 0.5)*PY <= KEEP.FIST_Y){ S.gk = 'fist'; S.to = Object.assign({}, S.to, { z: (2.0 + 0.15*rng())/3 }); if (N) N.from = Object.assign({}, S.to); kinds.fist = (kinds.fist||0) + 1; continue; }   // (met with his fists above his head)

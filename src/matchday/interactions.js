@@ -116,7 +116,7 @@
         if (ctx.c2d && k.gk==='tipover'){ add(k.carrier, k.t-0.45, k.t+0.55, 'tip', at); add(k.carrier, k.t+0.55, k.t+1.7, 'getup', {}); }
         else if (ctx.c2d && k.gk==='smother'){ add(k.carrier, k.t-0.4, k.t+0.6, 'smother', at); add(k.carrier, k.t+0.6, k.t+1.5, 'getup', { held: true }); }
         else if (ctx.c2d && k.gk==='fist'){ add(k.carrier, k.t-0.45, k.t+0.4, 'punch', at); }
-        else if (ctx.c2d && k.gk==='tippost'){ add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: !k.full, full: !!k.full, tip: true }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
+        else if (ctx.c2d && k.gk==='tippost'){ add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: true, full: !!k.full, tip: true }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
         else if (k.catch) add(k.carrier, k.t-0.5, k.t+0.8, 'catch', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, z: k.z1||0 });
         else { add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: !!k.parried, full: !!pk && fullDive(k, pk) }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
       }
@@ -186,6 +186,9 @@
       // stage B2, a direct free kick: its own height (apex, peaking early for one that goes up and over the wall and down)
       // and its bend off the straight line (metres, greatest half way: a steady pull to one side, as a ball struck with spin has)
       if (k0.apex!==undefined) z = Math.max(0, Math.min(1.1, k0.apex*Math.sin(Math.PI*Math.pow(u, k0.peak||1)) + lerp(k0.z0||0, k1.z1||0, u)));
+      // stage C2d, off the fingertips over the bar: up over it in a third of a second, down behind the goal by a second and a tenth
+      // (a small bounce), then along the ground to where it lies for the corner
+      if (k0.tipOver){ const tau = t - k0.t, z0 = (k0.z0||0)*3; z = (tau < 0.35? z0 + (3.3 - z0)*Math.sin(Math.PI/2*tau/0.35) : tau < 1.1? 3.3*(1 - Math.pow((tau - 0.35)/0.75, 2)) : tau < 1.4? 0.3*Math.sin(Math.PI*(tau - 1.1)/0.3) : 0)/3; }
       if (k0.bend){ const dx = (k1.x - k0.x)*DIM.L, dy = (k1.y - k0.y)*DIM.W, len = Math.sqrt(dx*dx + dy*dy) || 1, off = k0.bend*4*u*(1 - u); x += -dy/len*off/DIM.L; y += dx/len*off/DIM.W; }
       return { x, y, z, carrier:null, team:k0.team, state:'travelling', inFlight:true, from:k0, to:k1, progress:u };
     }
@@ -251,6 +254,8 @@
     if (k0.catch && k0.carrier && k0.save){                      // caught and clutched to the chest, lowered as he rolls it out
       const down = k1.kind==='launch'? Math.max(0, Math.min(1, (t - (k1.t - 0.6))/0.6)) : 0;
       zHold = lerp(lerp(k0.z1||CHEST, CHEST, Math.min(1, (t - ct)/0.3)), k1.z0||0, down);
+      // stage C2d: smothered at a forward's feet, it stays in his arms on the ground while he is down, and comes up with him
+      if (k0.gk==='smother' && c2on) zHold = lerp(lerp(0.25/3, CHEST, Math.max(0, Math.min(1, (t - (k0.t + 0.6))/0.9))), k1.z0||0, down);
     }
     // the ball rolls to the next key (a dribble when carried, a slow roll when loose); a dead ball stays in the net until the
     // restart, which is a cut (it used to glide to the centre spot over the last two seconds, dragging the camera across an empty pitch)

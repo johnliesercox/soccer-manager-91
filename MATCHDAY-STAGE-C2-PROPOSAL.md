@@ -23,6 +23,8 @@
 
 **C2c was built on 7 December 2026 and approved complete at 10:08 the same day** (commit `359cba9`; his message at the end of `MATCHDAY-STAGE-C2C.md`): the clearance correction kept and the shoot-out tie accepted until a larger-sample measure of save variety, fitted to each shot, is proposed at C2d; a brief look at bicycle-kick goals, with no frequency change unless justified; no more finishing animations; no more optimisation unless a performance problem appears; the camera exception kept for Stage D and monitored; the kick contacts resolved in C2d across three samples before C2 closes. **C2d approved to begin:** punches, fingertip saves over the bar and round the post, smothers at a forward's feet, scrambles and recovery, spectacular saves where appropriate, using the existing dives, catches and parries where possible and chosen by the ball's height, speed and direction, the keeper's position and the players around; ordinary catches not replaced unnecessarily; the spectacular limits across the whole match; the knee slide towards the crowd with team-mates joining and natural high fives, simply selected by the goal's circumstances and importance; Review actions with all of them; stop at the C2d checkpoint.
 
+**C2d was built on 7 December 2026 and is at its checkpoint** (`MATCHDAY-STAGE-C2D.md`, with the final C2 report `MATCHDAY-STAGE-C2-REPORT.md`), waiting for John's review before C2 is closed.
+
 The proposal as it was put to John follows.
 
 ## The proposal (6 December 2026)

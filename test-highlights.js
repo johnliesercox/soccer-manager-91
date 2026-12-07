@@ -262,17 +262,17 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
         const sc1 = s.players.find(q=>q.id===w.focusId); if (sc1 && sc1.action==='celebrate') scorerCues.push(sc1.actionDetail? sc1.actionDetail.variant||0 : 0);
         const gk = s.players.find(q=>q.role==='GK' && q.teamId!==w.teamId); if (gk && gk.action==='dismay') gkCue = gk.actionDetail;
         mateCount = Math.max(mateCount, s.players.filter(q=>q.teamId===w.teamId && q.id!==w.focusId && q.action==='celebrate').length);
-        if (s.crowd){ crowdN++; if (s.crowd.teamId===w.teamId && s.crowd.age >= 0 && s.crowd.intensity >= 1) crowdOk++; }
+        if (s.crowd){ crowdN++; if (s.crowd.teamId===w.teamId && s.crowd.age >= 0 && s.crowd.intensity >= (w.style===5? 0.5 : 1)) crowdOk++; }   // (stage C2d: a consolation for a side still well behind is subdued, the crowd too)
       }
       ok(scorerCues.length > 4, 'the scorer celebrates through the window '+p.matchId);
-      keeperReacts.push(!!gkCue); mates.push(mateCount);
+      keeperReacts.push(!!gkCue); mates.push(w.style===5? mateCount + 1 : mateCount);   // (stage C2d: a consolation is one quick high five on the way back, nobody else: one team-mate is all of it)
     }
     for (let t=0; t<sc.duration; t+=1){ const s = sc.getSceneAt(t); for (const q of s.players) if (q.action==='dismay' && q.actionDetail) dismayKinds.add(q.actionDetail.variant||0); }
   }
   console.log(`celebrations: styles ${[...styles].sort().join(',')}, keeper reacts in ${keeperReacts.filter(Boolean).length}/${keeperReacts.length}, teammates joining ${Math.min(...mates)}..${Math.max(...mates)}, crowd frames ${crowdOk}/${crowdN}, dismay variants ${[...dismayKinds].sort().join(',')}`);
   ok(styles.size >= 3, 'at least three celebration styles across the sample');
   ok(keeperReacts.length && keeperReacts.every(Boolean), 'the beaten keeper reacts to every goal');
-  ok(mates.length && mates.every(n=>n >= 2), 'teammates join every celebration');
+  ok(mates.length && mates.every(n=>n >= 2), 'teammates join every celebration (a consolation: the one who gives him a high five)');
   ok(crowdN > 0 && crowdOk===crowdN, 'the crowd signal names the scoring side for the whole celebration');
   ok(dismayKinds.size >= 2, 'missed chances draw more than one kind of reaction');
 }

@@ -4,7 +4,7 @@ A phone-first football management game in the spirit of the 1991 Amiga originals
 
 Live at https://johnliesercox.github.io/soccer-manager-91/
 
-**In progress (7 December 2026): Stage C2d, goalkeeping and celebrations, then the final C2 checkpoint for John's review. No substitution work is authorised.** C2c was approved complete at 10:08 on 7 December (commit `359cba9`). Build `1.8.0-matchday3k`. With `Matchday.STYLE.c2 = false` the viewer is exactly C1's. Nothing is merged, deployed or tagged.
+**Waiting for John (7 December 2026): the Stage C2d checkpoint, `MATCHDAY-STAGE-C2D.md` (goalkeeping and celebrations, the kick contacts resolved), and the final C2 report, `MATCHDAY-STAGE-C2-REPORT.md`. C2 is not closed until he has reviewed them; no substitution work is authorised.** C2c was approved complete at 10:08 on 7 December (commit `359cba9`). Build `1.8.0-matchday3l`. Build `1.8.0-matchday3k`. With `Matchday.STYLE.c2 = false` the viewer is exactly C1's. Nothing is merged, deployed or tagged.
 
 **Waiting for John (6 December 2026, evening): to close C1 after the closeout (`MATCHDAY-STAGE-C1.md`, section 8), and to approve the C2 checkpoints proposed in `MATCHDAY-STAGE-C2-PROPOSAL.md`. C2 is not started.** Build `1.8.0-matchday3h`.
 

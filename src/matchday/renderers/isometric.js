@@ -350,8 +350,13 @@
       if (!lastCam || cam.P!==lastCam.P) return;
       const dx = cam.ox - lastCam.ox, dy = cam.oy - lastCam.oy;   // the picture slides the other way from the camera: ox falls as the view moves right
       const tx0 = Math.floor(-cam.ox/T), tx1 = Math.floor((w - cam.ox)/T), ty0 = Math.floor(-cam.oy/T), ty1 = Math.floor((h - cam.oy)/T);
-      if (dx){ const tx = dx < 0? tx1 + 1 : tx0 - 1; for (let ty=ty0; ty<=ty1; ty++) if (!world.has(tx, ty)){ begin(world, tx, ty, false, until); return; } }
-      if (dy){ const ty = dy < 0? ty1 + 1 : ty0 - 1; for (let tx=tx0; tx<=tx1; tx++) if (!world.has(tx, ty)){ begin(world, tx, ty, false, until); return; } }
+      // (stage C2d: on a slant, the edge the camera will reach first is painted first: a pan that only ever painted its columns ahead
+      // used to uncover a whole row in one frame when it crossed into the next one)
+      const remX = dx < 0? (tx1 + 1)*T + cam.ox - w : -(tx0*T + cam.ox), remY = dy < 0? (ty1 + 1)*T + cam.oy - h : -(ty0*T + cam.oy);   // pixels until the next column, the next row, comes into view
+      const colFirst = !dy || (!!dx && remX/Math.abs(dx) <= remY/Math.abs(dy));
+      for (const axis of colFirst? ['x', 'y'] : ['y', 'x']){
+        if (axis==='x' && dx){ const tx = dx < 0? tx1 + 1 : tx0 - 1; for (let ty=ty0; ty<=ty1; ty++) if (!world.has(tx, ty)){ begin(world, tx, ty, false, until); return; } }
+        if (axis==='y' && dy){ const ty = dy < 0? ty1 + 1 : ty0 - 1; for (let tx=tx0; tx<=tx1; tx++) if (!world.has(tx, ty)){ begin(world, tx, ty, false, until); return; } } }
       if (world.size() >= world.max) return;
       for (let ty=ty0-1; ty<=ty1+1; ty++) for (let tx=tx0-1; tx<=tx1+1; tx++) if ((ty < ty0 || ty > ty1 || tx < tx0 || tx > tx1) && !world.has(tx, ty)){ begin(world, tx, ty, false, until); return; }
     }
