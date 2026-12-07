@@ -2,7 +2,7 @@
 
 Opened 7 December 2026, at John's instruction of 16:00 that day (his message is recorded in his words at the end of `MATCHDAY-STAGE-C2D.md`).
 
-**No Stage Q work is authorised at present.** This list collects what Stage Q will look at, so that Stages S and D are not interrupted for minor visual issues. Defects that affect results, statistics, saved games or progression are not held here: they are investigated when found.
+**No Stage Q work is authorised at present** (John, 7 December 2026, 17:22: "No S3, Stage D or Stage Q implementation is authorised at this stage"). This list collects what Stage Q will look at, so that Stages S and D are not interrupted for minor visual issues. Defects that affect results, statistics, saved games or progression are not held here: they are investigated when found.
 
 ## Where Stage Q sits
 
@@ -28,9 +28,9 @@ Stage Q is a functional feature freeze: no new features, only fixes, optimisatio
 |---|---|---|---|---|
 | Q1 | John, 7 December 2026 | "A player sometimes shoots and the ball appears to enter the net, but no goal is awarded." | Goals and the net; the record against the view | To investigate in Stage Q. The record decides every goal, so as far as is known this is the picture only; if it turned out the record itself were wrong, it would be investigated at once. |
 | Q2 | John, 7 December 2026 | "A player can sometimes concede a corner from near his own halfway line." | Restarts; positioning | To investigate in Stage Q |
-| Q3 | Save-variety measure, 7 December 2026 | One save in 1,441 on the second independent sample (seed 2027) is a full-length dive for a ball arriving almost straight at the keeper (0.6 m from him, 0.9 m high, from 15 m). The rule for the full-length dive (since the close of Stage B3) measures how far the ball is from the middle of the goal, not from the keeper; here he had been drawn across by a shot against the post and a deflection a few seconds earlier. Picture only; the save, its second and its outcome are the engine's. | Goalkeeping; positioning | **For John's decision now** (`MATCHDAY-STAGE-C2D.md`, "The C2 closeout"): fix it in the closeout, or hold it here. The approved save-variety test cannot become the regression check until it is settled. |
-| Q4 | C2d review, 7 December 2026 | The penalty sequence's share of slow frames on the review probe (`pk-perf.js`, not a suite limit) moves between about 0.9% and 3.4% on the test machine, for C2d and C2c alike. | Performance | Look at with the phone and penalty probes in Stage Q |
-| Q5 | Stage C2 | Match setup time: 382 to 396 ms on the test machine at C2d (C2c 389 to 410 ms). Target towards 300 ms, stretch 250 ms. | Performance | Stage Q objective 1; monitored through Stage S (setup time into half-time substitutions, building in halves). On the C2 closeout run `test-phase25.js` read 439 ms against its 400 ms limit on a busy machine, and 390 ms on two reruns: close to its limit. |
+| Q3 | Save-variety measure, 7 December 2026 | One save in 1,441 on the second independent sample (seed 2027) was a full-length dive for a ball arriving almost straight at the keeper: the dive rule measured from the middle of the goal, not from him. | Goalkeeping; positioning | **Resolved, 7 December 2026.** Option A (John, 17:22): the dive is measured from where the keeper stands (commit `d33e8c0`). Both samples then met every threshold (1,391 of 1,391 and 1,441 of 1,441 saves fit), with no new contact, movement or presentation defects (`MATCHDAY-STAGE-C2D.md`, section 10.5). |
+| Q4 | C2d review, 7 December 2026 (kept by John, 17:22) | The penalty sequence's share of slow frames on the review probe (`pk-perf.js`, not a suite limit) moves between about 0.9% and 3.4% on the test machine, for C2d and C2c alike. | Performance | Look at with the phone and penalty probes in Stage Q |
+| Q5 | Stage C2 (kept by John, 17:22) | Match setup time: 382 to 396 ms on the test machine at C2d (C2c 389 to 410 ms). Target towards 300 ms, stretch 250 ms. | Performance | Stage Q objective 1; monitored through Stage S (setup time into half-time substitutions, building in halves). On the C2 closeout run `test-phase25.js` read 439 ms against its 400 ms limit on a busy machine, and 390 ms on two reruns: close to its limit. |
 
 ## Lists that Stage Q will also sweep
 

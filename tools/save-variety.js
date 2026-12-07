@@ -41,17 +41,19 @@ const path = require('path');
 const A = require(path.join(__dirname, 'ball-audit.js'));
 const MD = globalThis.Matchday; const PR = MD.iso.projection;
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0? process.argv[i + 1] : d; };
-const N = +arg('matches', 400), seed = +arg('seed', 1991), jsonOut = arg('json', '');
 const PX = 105, PY = 68;
 
-// the kind of save drawn, from the keeper's action and picture at the contact
-function kindOf(pl, pose){
-  const a = pl.action, d = pl.actionDetail || {};
-  if (a==='catch'){ const zm = (d.z||0)*PR.BALL_Z_M; return zm < 0.8? 'catch low' : zm < 1.45? 'catch chest' : 'catch high'; }
+// the kind of save drawn, from what the viewer shows at the contact: the keeper's action and the picture drawn for it, placed in
+// the world (its hands' height measured from the skeleton of that picture, not taken from the save's own numbers), so that the
+// measure looks at the drawing, not at the rules that chose it
+function kindOf(pl){
+  const a = pl.action, d = pl.actionDetail || {}; const pf = A.poseFor(pl); const sk = A.skeletonInWorld(pl, pf.pose, pf.frame, pf.lift);
+  const hands = (sk.handL && sk.handR)? Math.max(sk.handL.Z, sk.handR.Z) : 0;
+  if (a==='catch') return hands >= 1.6? 'catch high' : hands >= 0.75? 'catch chest' : 'catch low';
   if (a==='smother') return 'smother';
   if (a==='punch') return 'fists';
   if (a==='tip') return 'fingertips over';
-  if (a==='dive'){ if (pose==='fulldive' || d.full) return 'full-length dive'; const zm = (d.z||0)*PR.BALL_Z_M; return zm < 0.68? 'short dive low' : zm < 1.2? 'parry at the waist' : 'short dive high'; }
+  if (a==='dive'){ if (pf.pose==='fulldive') return 'full-length dive'; if (pf.pose==='dive' && d.full) return 'full-length dive'; return hands < 0.75? 'short dive low' : hands < 1.3? 'parry at the waist' : 'short dive high'; }
   return 'other: ' + a;
 }
 // what its circumstances allow
@@ -71,31 +73,42 @@ function allowed(c){
   return ['full-length dive', 'short dive low', 'parry at the waist', 'short dive high'];
 }
 
+function measure(seed, N){
 const rows = [];
-for (const p of A.matches(seed, N)){
-  const sc = MD.createScene(p);
-  const evById = {}; for (const e of p.events) evById[e.id] = e;
-  for (let i = 0; i < sc.keyframes.length; i++){
-    const k = sc.keyframes[i]; if (!(k.kind==='arrive' && k.save && k.carrier)) continue;
-    const pk = sc.keyframes[i - 1]; if (!pk || pk.kind!=='launch') continue;
-    const e = evById[k.eventId] || evById[pk.eventId] || {}; if (e.setPiece==='pen') continue;
-    const s = sc.getSceneAt(k.t); const pl = s.players.find(q => q.id===k.carrier); if (!pl) continue;
-    const at0 = sc.getSceneAt(pk.t).players.find(q => q.id===k.carrier);   // where he stood as it was struck
-    const zm = (k.z1||0)*3;
-    const reachM = at0? Math.hypot((k.x - at0.x)*PX, (k.y - at0.y)*PY) : 0;
-    const dist = Math.hypot(((k.x > 0.5? 1 : 0) - pk.x)*PX, (0.5 - pk.y)*PY), flight = Math.hypot((k.x - pk.x)*PX, (k.y - pk.y)*PY);   // (from the goal, and the ball's own way to him: the game's full-length dive is for a ball struck from within 25 m of where it reaches him)
-    const nk = sc.keyframes[i + 1]; const behind = !!(nk && nk.kind==='launch' && sc.keyframes[i + 2] && (sc.keyframes[i + 2].x < 0.012 || sc.keyframes[i + 2].x > 0.988) && !k.catch);
-    const c = { height: zm < 0.75? 'low' : zm >= 1.45? 'high' : 'middle', reach: reachM < 1.2? 'at him' : reachM <= 2.5? 'a stretch' : 'a dive away', close: dist <= 13, mid: dist > 13 && flight <= 25, range: flight > 25,
-      became: k.catch? 'held' : behind? 'behind' : 'parried', freeKick: e.setPiece==='fk' };
-    const { pose } = A.poseFor(pl); const kind = kindOf(pl, pose); const fits = allowed(c).includes(kind);
-    rows.push({ matchId: p.matchId, t: k.t, keeper: pl.name, kind, fits, c, reach: +reachM.toFixed(2), height: +zm.toFixed(2), dist: +dist.toFixed(1) });
+  for (const p of A.matches(seed, N)){
+    const sc = MD.createScene(p);
+    const evById = {}; for (const e of p.events) evById[e.id] = e;
+    for (let i = 0; i < sc.keyframes.length; i++){
+      const k = sc.keyframes[i]; if (!(k.kind==='arrive' && k.save && k.carrier)) continue;
+      const pk = sc.keyframes[i - 1]; if (!pk || pk.kind!=='launch') continue;
+      const e = evById[k.eventId] || evById[pk.eventId] || {}; if (e.setPiece==='pen') continue;
+      const s = sc.getSceneAt(k.t); const pl = s.players.find(q => q.id===k.carrier); if (!pl) continue;
+      const at0 = sc.getSceneAt(pk.t).players.find(q => q.id===k.carrier);   // where he stood as it was struck
+      const zm = (k.z1||0)*3;
+      const reachM = at0? Math.hypot((k.x - at0.x)*PX, (k.y - at0.y)*PY) : 0;
+      const dist = Math.hypot(((k.x > 0.5? 1 : 0) - pk.x)*PX, (0.5 - pk.y)*PY), flight = Math.hypot((k.x - pk.x)*PX, (k.y - pk.y)*PY);   // (from the goal, and the ball's own way to him: the game's full-length dive is for a ball struck from within 25 m of where it reaches him)
+      const nk = sc.keyframes[i + 1]; const behind = !!(nk && nk.kind==='launch' && sc.keyframes[i + 2] && (sc.keyframes[i + 2].x < 0.012 || sc.keyframes[i + 2].x > 0.988) && !k.catch);
+      const c = { height: zm < 0.75? 'low' : zm >= 1.45? 'high' : 'middle', reach: reachM < 1.2? 'at him' : reachM <= 2.5? 'a stretch' : 'a dive away', close: dist <= 13, mid: dist > 13 && flight <= 25, range: flight > 25,
+        became: k.catch? 'held' : behind? 'behind' : 'parried', freeKick: e.setPiece==='fk' };
+      const kind = kindOf(pl); const fits = allowed(c).includes(kind);
+      rows.push({ matchId: p.matchId, t: k.t, keeper: pl.name, kind, fits, c, reach: +reachM.toFixed(2), height: +zm.toFixed(2), dist: +dist.toFixed(1) });
+    }
   }
+  
+  const n = rows.length, mix = {}; for (const r of rows) mix[r.kind] = (mix[r.kind]||0) + 1;
+  const kinds = Object.keys(mix).sort((a, b) => mix[b] - mix[a]);
+  const top = kinds.length? mix[kinds[0]]/n : 0, H = -kinds.reduce((h, k) => { const q = mix[k]/n; return h + q*Math.log(q); }, 0);
+  const byCirc = {}; for (const r of rows){ const key = r.c.became + ', ' + r.c.reach + (r.c.became==='behind'? ', ' + (r.c.height==='high'? 'high' : 'not high') : ''); (byCirc[key] = byCirc[key] || {})[r.kind] = (byCirc[key][r.kind]||0) + 1; }
+  const misfits = rows.filter(r => !r.fits);
+  return { style: A.STYLE, styleName: A.STYLE_NAME, seed, matches: N, saves: n, fit: n? (n - misfits.length)/n : 1, misfits, kinds: kinds.length, kindNames: kinds, mix, commonestShare: top, effectiveKinds: Math.exp(H), byCircumstance: byCirc };
 }
-const n = rows.length, mix = {}; for (const r of rows) mix[r.kind] = (mix[r.kind]||0) + 1;
-const kinds = Object.keys(mix).sort((a, b) => mix[b] - mix[a]);
-const top = kinds.length? mix[kinds[0]]/n : 0, H = -kinds.reduce((h, k) => { const q = mix[k]/n; return h + q*Math.log(q); }, 0);
-const byCirc = {}; for (const r of rows){ const key = r.c.became + ', ' + r.c.reach + (r.c.became==='behind'? ', ' + (r.c.height==='high'? 'high' : 'not high') : ''); (byCirc[key] = byCirc[key] || {})[r.kind] = (byCirc[key][r.kind]||0) + 1; }
-const misfits = rows.filter(r => !r.fits);
+// the approved thresholds (John, 7 December 2026, 16:00): regression safeguards, not targets the keeper is steered towards
+const THRESHOLDS = { fit: 1, kinds: 7, commonestShare: 0.45, effectiveKinds: 4.5 };
+const passes = r => r.fit >= THRESHOLDS.fit && r.kinds >= THRESHOLDS.kinds && r.commonestShare <= THRESHOLDS.commonestShare && r.effectiveKinds >= THRESHOLDS.effectiveKinds;
+module.exports = { measure, THRESHOLDS, passes, kindOf, allowed };
+if (require.main===module){
+  const N = +arg('matches', 400), seed = +arg('seed', 1991), jsonOut = arg('json', '');
+  const R = measure(seed, N); const { saves: n, misfits, mix, byCircumstance: byCirc } = R; const kinds = R.kindNames, top = R.commonestShare, H = Math.log(R.effectiveKinds);
 console.log(`goalkeeper-save variety, players measured: ${A.STYLE_NAME}`);
 console.log(`${N} matches (seed ${seed}), ${n} saves (open play and direct free kicks)\n`);
 console.log(`1. fit: ${n - misfits.length} of ${n} saves (${(100*(n - misfits.length)/Math.max(1, n)).toFixed(1)}%) are a save their circumstances allow`);
@@ -104,6 +117,6 @@ console.log(`\n2. variety: ${kinds.length} kinds of save; the commonest (${kinds
 for (const k of kinds) console.log(`     ${k.padEnd(20)} ${String(mix[k]).padStart(5)}  ${(100*mix[k]/n).toFixed(1)}%`);
 console.log('\n3. by circumstance:');
 for (const key of Object.keys(byCirc).sort()){ const m = byCirc[key], t = Object.values(m).reduce((a, b) => a + b, 0); console.log(`     ${key.padEnd(34)} ${String(t).padStart(5)}: ` + Object.keys(m).sort((a, b) => m[b] - m[a]).map(k => `${k} ${m[k]}`).join(', ')); }
-const out = { style: A.STYLE, styleName: A.STYLE_NAME, seed, matches: N, saves: n, fit: n? (n - misfits.length)/n : 1, misfits, kinds: kinds.length, mix, commonestShare: top, effectiveKinds: Math.exp(H), byCircumstance: byCirc };
-if (jsonOut) require('fs').writeFileSync(jsonOut, JSON.stringify(out, null, 1));
-module.exports = out;
+console.log(`\nagainst the thresholds (fit 100%, at least ${THRESHOLDS.kinds} kinds, the commonest at most ${100*THRESHOLDS.commonestShare}%, effective kinds at least ${THRESHOLDS.effectiveKinds}): ${passes(R)? 'within' : 'NOT within'}`);
+  if (jsonOut) require('fs').writeFileSync(jsonOut, JSON.stringify(R, null, 1));
+}

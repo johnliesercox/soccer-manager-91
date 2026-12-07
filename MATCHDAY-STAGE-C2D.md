@@ -278,6 +278,40 @@ All 51 suites (the 50 of C2d and `test-save-variety.js`), run from a clean copy 
 * `test-camera.js`: the known 1920 desktop exception (99.3%), accepted by John for Stage D. Unchanged.
 * `test-phase25.js`: its stopwatch read 439 ms a match against its 400 ms limit on the full run, on a machine that was busy; run again twice alone it passed both times (390 ms). The game's code is the same as at `b53c081`, where it passed. This is the stopwatch behaviour already in `TESTING-BACKLOG.md`, section 3, and setup time is the first item of Stage Q (`STAGE-Q-BACKLOG.md`, Q5).
 
+### 10.5 Option A: the dive corrected, and the measure adopted (John, 7 December 2026, 17:22)
+
+John chose option A. His message is recorded in his words at the end of `MATCHDAY-STAGE-S-PLAN.md`.
+
+**The correction** (commit `d33e8c0`, build `1.8.0-matchday3m`, after `b53c081`, which stays the completed C2 visual checkpoint). With stage C2d on, the full-length dive's "at least 1.7 m" is measured across the goal from where the keeper stands as the ball is struck, not from the middle of the goal (`interactions.js`; `scene.js` passes the players' runs to the cue builder). The 1.7 m is unchanged. With C2d off, the rule of the close of Stage B3 is as it was.
+
+**Both samples again, 400 matches each, Blender D2, thresholds unchanged:**
+
+| | Seed 1991 | Seed 2027 | Approved threshold |
+|---|---|---|---|
+| Appropriate to their circumstances | 1,391 of 1,391 (100%) | 1,441 of 1,441 (100%) | 100% |
+| Kinds of save | 9 | 9 | at least 7 |
+| Commonest kind | catch high, 33.6% | catch high, 34.4% | at most 45% |
+| Effective number of kinds | 5.9 | 6.1 | at least 4.5 |
+
+**What else it changed.** Saves drawn as full-length dives fall from 318 to 90 (seed 1991) and from 330 to 95 (seed 2027), because a keeper usually stands towards the ball's side, so a ball 1.7 m from the middle of the goal is often much nearer him. Those saves now show the ordinary dive or parry. When the keeper is beaten for a goal it goes slightly the other way: over 200 matches, 82 dives became the ordinary one and 123 became full length. John was told of this before the commit, with the option of a shorter distance from the keeper if he wants more full-length dives; nothing was tuned towards a figure.
+
+**No new contact, movement or presentation defects:**
+
+* **Contacts:** the three samples of 80 matches (seeds 1991, 1992, 1993), Blender D2 and painted. Every class is as at `b53c081`, with one exception: parries, which meet the ball slightly more closely (Blender median 0.20 to 0.21 m before, 0.16 to 0.17 m after; worst 0.29 to 0.31 m, all within the 0.75 m tolerance). Painted: identical to `b53c081`.
+* **Movement and events:** the cue builder runs after the players' runs are settled, so nothing moves. The match events and the scene positions of the six fingerprint matches are identical to `b53c081`.
+* **The earlier stages:** the C2c and C2d-off fingerprints are identical.
+* **Penalties and shoot-outs:** untouched. Their dives are chosen by their own rule, and every check in `test-shootout.js` stays.
+
+**The approved test,** committed separately: `tools/save-variety.js`, `test-save-variety.js` (seed 1991, 400 matches, the approved thresholds) and `test-shootout.js` with only the old general count removed. The regression results are in 10.6.
+
+### 10.6 The final regression run of the C2 closeout
+
+All 51 suites of the closeout (the 50 of C2d and `test-save-variety.js`), from a clean copy installed with `npm ci`, with the dive correction and the test change in place:
+
+* **49 pass,** including `test-save-variety.js` (seed 1991: every threshold met), `test-shootout.js` with every penalty and shoot-out check, `test-goalkeeping.js`, `test-contact.js` and `test-ball.js`.
+* `test-camera.js`: the known 1920 desktop exception (99.3%), accepted by John for Stage D. Unchanged.
+* `test-phase25.js`: its stopwatch read 470 ms a match against its 400 ms limit. The session moved to a slower machine during the afternoon, and on it the stopwatch is over the limit for `b53c081` as well: alternating runs gave `b53c081` 515 and 413 ms, and the corrected build 394 and 423 ms. So it is the machine, not the correction (`TESTING-BACKLOG.md`, section 3), and setup time is the first item of Stage Q (Q5).
+
 ### 10.3 Documents
 
 Recorded as complete: `MATCHDAY-PROPOSAL.md` (with the revised roadmap: Stage S, Stage D, Stage Q, Milestone 5, Milestone 6), `PHASE-4-HANDOVER.md`, `README.md`, `MATCHDAY-BACKLOG.md`, `MATCHDAY-STAGE-C2-PROPOSAL.md`, `MATCHDAY-STAGE-C2-REPORT.md`, `TESTING-BACKLOG.md`. New: `STAGE-Q-BACKLOG.md` and the detailed Stage S plan, `MATCHDAY-STAGE-S-PLAN.md`, for John's review.

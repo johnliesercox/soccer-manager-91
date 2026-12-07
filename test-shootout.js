@@ -114,10 +114,9 @@ console.log('7. the full-length dive and carrying the ball');
   ok(pick({ parry: true, z: 1.6/3, full: true }, 0.38, LIB).lift > 0.5 && pick({ parry: true, z: 0.9/3, full: true }, 0.38, LIB).lift === 0, 'he is lifted to meet a high ball, and not for one at his hands\' height');
   ok(pick({ parry: true, z: 0.95/3 }, 0.4, LIB).pose === 'parrymid' && pick({ parry: true, z: 0.42/3 }, 0.25, LIB).pose === 'lowdive', 'a ball nearer him keeps the dives there were (the waist-height and the low parry)');
   ok(pick({ parry: true, z: 1.6/3, full: true }, 0.38, null).pose !== 'fulldive', 'the painted style draws the dive as it always did');
-  // which saves get it: a penalty or a shot from close in towards a corner, between half a metre and the bar
-  let full = 0, other = 0;
-  for (const p of A.matches(1991, 60)){ const sc = MD.createScene(p); for (const k of sc.keyframes.filter(k => k.kind === 'arrive' && k.save && !k.catch)){ const s = sc.getSceneAt(k.t); const q = s.players.find(x => x.id === k.carrier); if (q && q.action === 'dive'){ if (q.actionDetail && q.actionDetail.full) full++; else other++; } } }
-  ok(full > 5 && other > full, `saves are not all alike: ${full} full-length dives and ${other} others in 60 matches`);
+  // (the C2 closeout, John, 7 December 2026, 16:00: the general count of full-length dives against other saves in 60 matches that stood
+  // here is replaced by the measure of save variety fitted to each shot, test-save-variety.js; the checks of the dive itself above
+  // and every penalty and shoot-out check below are unchanged)
   const move = (action, speed, lib) => { MD.isoAssets.library = () => lib; const o = ACT.poseFor({ action, actionPhase: 0.5, movement: speed > 0.7? 'walk' : 'idle', speedMs: speed }, { dir: 'S', cyc: 0.3 }, 0); MD.isoAssets.library = was; return o.pose; };
   ok(move('carry', 0, LIB) === 'carry' && move('carry', 1.5, LIB) === 'carrywalk' && move('pickup', 0, LIB) === 'pickup', 'a man with the ball in his hands: standing with it, walking with it, bending to pick it up');
   ok(move('carry', 1.5, null) !== 'carrywalk' && move('pickup', 0, null) === 'kneel', 'the painted style: walking, and down on one knee to pick it up (its ball is drawn at his feet)');
