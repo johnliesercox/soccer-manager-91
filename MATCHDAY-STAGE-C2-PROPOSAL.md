@@ -1,5 +1,7 @@
 # Milestone 4, Stage C2: the checkpoints (approved by John, 6 December 2026)
 
+**All four checkpoints are complete (C2a, C2b, C2c, and C2d with the closeout), and Stage C2 was approved complete by John on 7 December 2026 at 16:00. The completed C2 visual checkpoint is commit `b53c081`, build `1.8.0-matchday3l`.** The final report is `MATCHDAY-STAGE-C2-REPORT.md`.
+
 **Approved by John on 6 December 2026 at 16:19** (his message is recorded in his words at the end of `MATCHDAY-STAGE-C1.md`): the four checkpoints and their order, each with its own approval; **C2a approved to begin, and only C2a**. His decisions, besides the proposal below:
 
 * **Frequencies:** the starting points in section 4 are approved, subject to the measured results at each checkpoint; at most one bicycle kick and two spectacular moments a match; spectacular actions stay rare, so that they feel special.

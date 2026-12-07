@@ -6,6 +6,8 @@ Opened 21 November 2026, at John's approval of Stage A of tactics slice 3. Thing
 
 The artwork has its own list (`ARTWORK-BACKLOG.md`).
 
+**7 December 2026: Stage C2 is complete** (John, 16:00; commit `b53c081` is the completed C2 visual checkpoint). C2's items below stay as recorded. From now on, minor visual issues found during Stages S and D go to the Stage Q backlog (`STAGE-Q-BACKLOG.md`) rather than interrupting the work, and Stage Q will sweep this list too. The save-variety measure approved by John to replace the shoot-out suite's general count of full-length dives is described in `MATCHDAY-STAGE-C2D.md`, sections 5 and 10.
+
 ## 1. Three old blemishes in the play between the official moments
 
 > **Milestone 4, Stage A2 (30 November 2026), at John's instruction: items A and B below are cured, and so is the corner taker drawn metres from the ball** (the first of the "two more rarities" under the table). Counted over 8,320 matches with the default plan on both sides before and after: corners never taken 37 of 14,597 before, none of 14,560 after; goal kicks lost in the second they were placed 8 before, none after; corners with the taker more than three metres from the ball when given 5 of 2,652 before, none of 2,646 after. The cures are in `src/matchday/timeline.js` under one switch (`MD.STYLE.cures`), `tools/defect-audit.js` counts all three, and `test-restarts.js` and `test-highlights.js` now hold A and B at none. The baselines were handled as section 4 asks: see `MATCHDAY-STAGE-A2.md`. **Still open:** item C (a woodwork strike with no rebound) and the ball not quite at a kicker's feet before a kick. Neither was in the Stage A2 list.

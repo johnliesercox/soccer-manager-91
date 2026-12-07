@@ -1,0 +1,42 @@
+# Stage Q backlog: quality assurance, optimisation and final polish
+
+Opened 7 December 2026, at John's instruction of 16:00 that day (his message is recorded in his words at the end of `MATCHDAY-STAGE-C2D.md`).
+
+**No Stage Q work is authorised at present.** This list collects what Stage Q will look at, so that Stages S and D are not interrupted for minor visual issues. Defects that affect results, statistics, saved games or progression are not held here: they are investigated when found.
+
+## Where Stage Q sits
+
+The roadmap from 7 December 2026:
+
+1. Stage S: planned and half-time substitutions, with fatigue and injuries during the match
+2. Stage D: drama and presentation
+3. **Stage Q: quality assurance, optimisation and final polish**
+4. Milestone 5: commercial release preparation
+5. Milestone 6: marketing and commercial launch
+
+Stage Q is a functional feature freeze: no new features, only fixes, optimisation and polish.
+
+## Its three objectives (John, 7 December 2026)
+
+1. **Performance.** Match setup time towards 300 ms, with 250 ms as a stretch target; the final targets are set after Stages S and D. Also frame rate, memory and caching, phone and desktop, long sessions, saving and loading, and how quickly the menus respond. Never at the expense of intelligence, quality, function or the integrity of the records.
+2. **A visual bug sweep,** from this backlog and a full review of: goals and the net, restarts, contacts, positioning, transitions, the camera, the commentary and the scoreboard, the record against what is shown, and the management side of the game.
+3. **Release-candidate testing:** long careers, season transitions, hot-seat, saved games, playing offline, substitutions, fatigue, every competition, and John's own playtesting.
+
+## The backlog
+
+| # | Found | What | Area | Status |
+|---|---|---|---|---|
+| Q1 | John, 7 December 2026 | "A player sometimes shoots and the ball appears to enter the net, but no goal is awarded." | Goals and the net; the record against the view | To investigate in Stage Q. The record decides every goal, so as far as is known this is the picture only; if it turned out the record itself were wrong, it would be investigated at once. |
+| Q2 | John, 7 December 2026 | "A player can sometimes concede a corner from near his own halfway line." | Restarts; positioning | To investigate in Stage Q |
+| Q3 | Save-variety measure, 7 December 2026 | One save in 1,441 on the second independent sample (seed 2027) is a full-length dive for a ball arriving almost straight at the keeper (0.6 m from him, 0.9 m high, from 15 m). The rule for the full-length dive (since the close of Stage B3) measures how far the ball is from the middle of the goal, not from the keeper; here he had been drawn across by a shot against the post and a deflection a few seconds earlier. Picture only; the save, its second and its outcome are the engine's. | Goalkeeping; positioning | **For John's decision now** (`MATCHDAY-STAGE-C2D.md`, "The C2 closeout"): fix it in the closeout, or hold it here. The approved save-variety test cannot become the regression check until it is settled. |
+| Q4 | C2d review, 7 December 2026 | The penalty sequence's share of slow frames on the review probe (`pk-perf.js`, not a suite limit) moves between about 0.9% and 3.4% on the test machine, for C2d and C2c alike. | Performance | Look at with the phone and penalty probes in Stage Q |
+| Q5 | Stage C2 | Match setup time: 382 to 396 ms on the test machine at C2d (C2c 389 to 410 ms). Target towards 300 ms, stretch 250 ms. | Performance | Stage Q objective 1; monitored through Stage S (setup time into half-time substitutions, building in halves). On the C2 closeout run `test-phase25.js` read 439 ms against its 400 ms limit on a busy machine, and 390 ms on two reruns: close to its limit. |
+
+## Lists that Stage Q will also sweep
+
+* `MATCHDAY-BACKLOG.md`: the match-picture items held since Stage A of tactics slice 3.
+* `ARTWORK-BACKLOG.md`: the artwork items.
+* `TESTING-BACKLOG.md`: the suites' own known issues.
+* `BALANCE-BACKLOG.md`: the balance items.
+
+The camera exception on a 1920 desktop (`test-camera.js`, 99.3% of frames against its limit) is already accepted by John for Stage D, not Stage Q.

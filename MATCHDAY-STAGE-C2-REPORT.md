@@ -1,5 +1,7 @@
 # Milestone 4, Stage C2: the final report
 
+**Stage C2 is complete: approved by John on 7 December 2026 at 16:00. Commit `b53c081` and build `1.8.0-matchday3l` are the completed C2 visual checkpoint.** His message is at the end of `MATCHDAY-STAGE-C2D.md`, with the closeout in its section 10. The report below is as it was put to him.
+
 Prepared 7 December 2026 with the C2d checkpoint (`MATCHDAY-STAGE-C2D.md`), for John's review before C2 is formally closed. Each sub-stage has its own report: `MATCHDAY-STAGE-C2A.md`, `MATCHDAY-STAGE-C2B.md`, `MATCHDAY-STAGE-C2C.md` and `MATCHDAY-STAGE-C2D.md`. The plan is `MATCHDAY-STAGE-C2-PROPOSAL.md`.
 
 ## 1. What C2 set out to do
