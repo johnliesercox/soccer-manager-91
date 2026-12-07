@@ -115,6 +115,10 @@ A man is credited with an event only if it happens within his own time on the pi
 As proposed, and as John named them: **S-a** match engine, bench, fatigue, injuries, cards and substitution rules; **S-b** computer management and gameplay balance; **S-c** the half-time interface, week progression, saved games and hot-seat; **S-d** the match viewer, reporting and the final Stage S regression. The rules-off whole-season fingerprints come first in S-a, before the engine changes. **Only S-a is authorised;** it stops at its checkpoint for John's review.
 
 
+### 0.8 John's points of 20:40 (S-a approved; S-b approved to begin)
+
+His message is at the end of `MATCHDAY-STAGE-S-A.md`, and S-b answers it point by point in `MATCHDAY-STAGE-S-B.md`: the save categories after the correction, the late equaliser measured with and without, extra-time goals counting (approved), the fatigue study and the trade-off between a tired better man and a fresher weaker one, the playing-time accounting at the exact minute, strengths every five minutes, red cards by when they come and what reorganising wins back, the computer managers (approved to decide from the score, fitness, fatigue, injuries, knocks, bookings, positions, ability and the bench, not the ratings), the full balance with each mechanism apart, sensible decisions against none, the forwards' share and performance.
+
 ---
 
 ## 1. Scope

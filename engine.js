@@ -263,7 +263,7 @@ const CFG = {
   SUBS: { on: false,
     BENCH: 2, CHANGES: 2,
     // each mechanism on its own, for the measurements of S-b; all false is the neutral engine (minute by minute, nothing else)
-    MECH: { fatigue: true, injuries: true, reds: true, subs: true, halftime: true },
+    MECH: { fatigue: true, injuries: true, reds: true, subs: true, halftime: true, late: true, chase: false },   // chase: an S-b experiment only (see subsRecompute)   // late: today's late equaliser (S-b measures the new engine with and without it)
     // match fatigue (section 0.2): builds from nothing at kick-off, by the minute; a man's worth is multiplied by 1 - EFFECT x
     // fatigue. Per minute by position, more under a high press (PRESS for each step of the pressing control), more for a man who
     // started below 90 fitness (FIT for each 30 points below). A midfielder at 90 under a balanced plan reaches 1 at 90 minutes,
@@ -277,6 +277,21 @@ const CFG = {
     RATING_MIN: 20,          // minutes for a rating (John, decision 5); every other statistic counts for any time on the pitch
     CS_MIN: 60,              // minutes, with nothing conceded while he was on, for an individual clean sheet (goalkeepers and defenders)
     CONDITIONAL_FROM: 46,    // a planned change with a condition and no minute is looked at from this minute
+    // Computer managers (checkpoint S-b; John, 7 December 2026, 20:40, section 6). They decide with the same tools a human has (a
+    // bench, up to two planned changes set before kick-off, and the half-time review), from the same information: the score, each
+    // man's condition, knocks, injuries and bookings, positions and ability, the bench; never the match ratings, never anything
+    // still to come. planned / halftimeSubs / halftimeTactics switch each kind of decision, for the measurements; passive: clubs
+    // whose managers take no action at all beyond the engine's own injury and keeper cover (a measurement only; null in the game).
+    AI: { on: true, planned: true, halftimeSubs: true, halftimeTactics: true, passive: null,
+      TIRED: 66,              // a planned like-for-like change when a man's shown condition falls below this, from the hour
+      MARGIN: 1.0,            // ...and only if the fresh substitute is worth at least this share of the tired man as he then is
+      CHASE: [62, 74],        // a planned attacking change if losing, at a minute in this range (the more adventurous the manager, the earlier)
+      PROTECT: [72, 82],      // a planned defensive change if winning, at a minute in this range (the more cautious, the earlier)
+      KNOCK_KEEP: 0.85,       // at half-time a man carrying a knock is replaced if a substitute is worth this share of him in his position
+      BOOKED_KEEP: 0.95,      // a booked defender or midfielder only if the substitute is nearly as good (and the side presses high, or the manager is cautious)
+      TACTIC_MARGIN: 0.005,   // at half-time a change of plan or shape is made only if it is expected to be worth this many points more than playing on
+      TIRED_HT: 68,           // at half-time a man is relieved for tiredness only if his condition is already below this (and the fresh man will be worth more)
+    },
   },
 };
 
@@ -741,7 +756,7 @@ function subsSide(state, club, xi, k, plan, opts){
   const xiIds = new Set(xi.map(x => x.p.id));
   const bench = (opts['bench'+k] || autoBench(state, club, xi)).map(b => typeof b==='number'? state.players[b] : b).filter(p => p && available(p) && !xiIds.has(p.id)).slice(0, CFG.SUBS.BENCH);
   return { k, club, plan: cleanPlan(plan), plan0: cleanPlan(plan), men: xi.map(x => ({ p: x.p, slot: x.slot, line: x.slot, on: 0, off: null, why: null, f: 0, fit0: x.p.fitness, booked: 0, yc: 0, knock: false, injured: false })),
-    bench, used: 0, planned: subsCleanPlanned(opts['planned'+k]), cover: Object.assign({ GK: 'best', DEF: 'best', MID: 'best', FWD: 'best' }, opts['cover'+k] || {}), changes: [], lapsed: [], short: 0 }; }
+    bench, used: 0, planned: subsCleanPlanned(opts['planned'+k]!==undefined? opts['planned'+k] : subsAIFor(state, club, opts) && CFG.SUBS.AI.planned? subsAIPlan(state, club, xi, bench, opts, plan) : []), cover: Object.assign({ GK: 'best', DEF: 'best', MID: 'best', FWD: 'best' }, opts['cover'+k] || {}), changes: [], lapsed: [], short: 0 }; }
 const subsOnPitch = sd => sd.men.filter(x => x.off===null);
 const subsDuring = (x, t) => x.on < t && (x.off===null || x.off >= t);        // on the pitch during minute t (from t-1 to t)
 function subsStart(state, home, away, opts={}){
@@ -753,6 +768,7 @@ function subsStart(state, home, away, opts={}){
     ln: [M.sdH*nrm(subsU(key, SU.LUCK, 0, 0, 0), subsU(key, SU.LUCK, 0, 0, 1)), M.sdA*nrm(subsU(key, SU.LUCK, 0, 1, 0), subsU(key, SU.LUCK, 0, 1, 1))],
     g: [0, 0], scorers: [], cards: [], injuries: [], knocks: [], rates: [[0], [0]], mu: [M.muH, M.muA], first: null, minute: 0, done: false, extra: null, total: 90 };
   mp.pre = CFG.RECORDS.on? matchPre(M, xiH, xiA) : null;
+  mp.planned0 = mp.sides.map(sd => sd.planned.map(p => ({ on: p.on, off: p.off, minute: p.minute, cond: p.cond, slot: p.slot })));
   subsRecompute(mp);
   subsPlay(mp, 1, 45);
   mp.first = subsSnapshot(mp);
@@ -760,7 +776,11 @@ function subsStart(state, home, away, opts={}){
 // each side's strength from the men on the pitch now, as tired as they are; the goals a minute follow from it
 function subsRecompute(mp){
   const S = CFG.SUBS, E = S.FATIGUE, list = sd => sd.men.filter(x => x.off===null || (!mp.MECH.reds && x.why==='sent off') || (!mp.MECH.injuries && x.why==='injured')).map(x => ({ p: x.p, slot: x.slot, mf: mp.MECH.fatigue? Math.max(E.FLOOR, 1 - E.EFFECT*x.f) : 1 }));
-  const [H, A] = mp.sides; const m = matchModel(mp.state, mp.home, mp.away, list(H), list(A), Object.assign({}, mp.opts, { tH: H.plan, tA: A.plan }));
+  const [H, A] = mp.sides; let tH = H.plan, tA = A.plan;
+  // an experiment for S-b only, off unless asked for (MECH.chase): instead of today's late equaliser, a side one goal behind in the last
+  // ten minutes throws men forward (its mentality at attacking), through the same match plan rules as any other change
+  if (mp.MECH.chase && mp.minute >= 81 && mp.minute <= 90){ const d = mp.g[0] - mp.g[1]; if (d === -1) tH = Object.assign({}, tH, { m: 1 }); if (d === 1) tA = Object.assign({}, tA, { m: 1 }); }
+  const m = matchModel(mp.state, mp.home, mp.away, list(H), list(A), Object.assign({}, mp.opts, { tH, tA }));
   mp.mu = [m.muH, m.muA]; }
 function subsCond(x){ return Math.round(x.fit0 - CFG.SUBS.FATIGUE.COND*x.f); }   // his condition as the manager sees it
 function subsPickScorer(men, plan, u){
@@ -773,7 +793,7 @@ function subsPlay(mp, a, b){
   const hz = p => -Math.log(1 - Math.min(0.999, p));
   for (let m = a; m <= b; m++){
     mp.minute = m;
-    if (mp.MECH.fatigue && m > 1 && (m - 1) % E.EVERY === 0) subsRecompute(mp);
+    if ((mp.MECH.fatigue && m > 1 && (m - 1) % E.EVERY === 0) || (mp.MECH.chase && m >= 81 && m <= 91)) subsRecompute(mp);
     const per = m > 90? 0.3/30 : 1/90, rate = [0, 1].map(s => mp.mu[s]*Math.exp(mp.ln[s])*per);
     mp.rates[0][m] = rate[0]; mp.rates[1][m] = rate[1];
     let changed = false;
@@ -800,11 +820,12 @@ function subsPlay(mp, a, b){
     // 4. substitutions
     for (const sd of mp.sides) if (subsStep(mp, sd, m)) changed = true;
     // 5. fatigue
-    for (const sd of mp.sides){ for (const x of sd.men){ if (x.off!==null) continue; x.f += (E[x.slot]||E.MID)*(1 + E.PRESS*sd.plan.r)*(1 + E.FIT*Math.max(0, 90 - x.fit0)/30); } }
+    // (every man on the pitch during this minute tires by it, the man who went off at its end included; the man who came on at its end not)
+    for (const sd of mp.sides){ for (const x of sd.men){ if (!subsDuring(x, m)) continue; x.f += (E[x.slot]||E.MID)*(1 + E.PRESS*sd.plan.r)*(1 + E.FIT*Math.max(0, 90 - x.fit0)/30); } }
     if (changed) subsRecompute(mp);
     // the late equaliser (today's rule), once, after everything in the 90th minute: a side one behind scores in stoppage time,
     // by a man on the pitch then (not one sent off, injured or brought on in that minute)
-    if (m===90 && Math.abs(mp.g[0] - mp.g[1])===1 && subsU(key, SU.LATE, 90, 0, 0) < CFG.LATE_EQUALISER){ const s = mp.g[0] < mp.g[1]? 0 : 1, sd = mp.sides[s];
+    if (m===90 && mp.MECH.late && Math.abs(mp.g[0] - mp.g[1])===1 && subsU(key, SU.LATE, 90, 0, 0) < CFG.LATE_EQUALISER){ mp.lateFired = true; const s = mp.g[0] < mp.g[1]? 0 : 1, sd = mp.sides[s];
       const men = sd.men.filter(x => x.on < 90 && (x.off===null || (x.off===90 && x.why==='substituted')) && !(x.injured && mp.MECH.injuries));
       if (men.length){ const x = subsPickScorer(men, sd.plan, subsU(key, SU.LATESC, 90, s, 0)); mp.g[s]++; mp.scorers.push({ side: sd.k, p: x.p, min: 90, late: true }); } }
   } }
@@ -862,13 +883,20 @@ function subsCondMet(mp, sd, pc, offX){
   if (typeof c==='object' && c.fitBelow) return subsCond(offX) < c.fitBelow;
   return false; }
 // a side's formation: the men on the pitch put into the shape asked for, by today's selection rules among them
-function subsReslot(sd, formationName){
-  const fm = FORMATIONS[formationName]; if (!fm) return false; const men = subsOnPitch(sd), keeper = men.find(x => x.slot==='GK'), field = men.filter(x => x!==keeper), used = new Set(), want = [['DEF', fm.d], ['MID', fm.m], ['FWD', fm.f]];
+// a side's formation: the men on the pitch put into the shape asked for, by today's selection rules among them. subsAssign works it out
+// without changing anything (the computer managers weigh shapes with it); subsReslot applies it.
+function subsAssign(men, formationName){
+  const fm = FORMATIONS[formationName]; if (!fm) return null; const keeper = men.find(x => x.slot==='GK'), field = men.filter(x => x!==keeper), used = new Set(), want = [['DEF', fm.d], ['MID', fm.m], ['FWD', fm.f]];
   const assign = {};
   for (const [slot, n] of want){ const c = field.filter(x => x.p.pos===slot && !used.has(x)).sort((a, b) => effSkill(b.p, slot) - effSkill(a.p, slot) || a.p.id - b.p.id); for (let i = 0; i < n && i < c.length; i++){ used.add(c[i]); assign[c[i].p.id] = slot; } }
   for (const [slot, n] of want){ let have = Object.values(assign).filter(v => v===slot).length; if (have >= n) continue;
     const c = field.filter(x => !used.has(x)).sort((a, b) => effSkill(b.p, slot) - effSkill(a.p, slot) || a.p.id - b.p.id); for (const x of c){ if (have >= n) break; used.add(x); assign[x.p.id] = slot; have++; } }
-  for (const x of field) x.slot = assign[x.p.id] || x.slot;
+  for (const x of field) if (!assign[x.p.id]) assign[x.p.id] = x.slot;
+  if (keeper) assign[keeper.p.id] = 'GK';
+  return assign; }
+function subsReslot(sd, formationName){
+  const assign = subsAssign(subsOnPitch(sd), formationName); if (!assign) return false;
+  for (const x of subsOnPitch(sd)) x.slot = assign[x.p.id] || x.slot;
   sd.formation = formationName; return true; }
 // The first half as it was: kept once, and never changed afterwards.
 function subsSnapshot(mp){
@@ -887,7 +915,7 @@ function subsHalfTimeView(mp, s){
   return { score: s===0? [mp.g[0], mp.g[1]] : [mp.g[1], mp.g[0]], minute: 45,
     mine: Object.assign(pub(sd), { players: subsOnPitch(sd).map(x => ({ id: x.p.id, name: x.p.name, slot: x.slot, pos: x.p.pos, outOfPosition: x.p.pos!==x.slot, condition: subsCond(x), rating: rating[x.p.id]===undefined? null : rating[x.p.id], booked: x.booked > 0, knock: x.knock })),
       benchLeft: subsBenchLeft(sd).map(p => ({ id: p.id, name: p.name, pos: p.pos, fitness: p.fitness })), changesLeft: CFG.SUBS.CHANGES - sd.used, planned: sd.planned.filter(p => p.state==='pending').map(p => Object.assign({}, p)), formation: sd.formation || sd.club.formation, plan: Object.assign({}, sd.plan) }),
-    theirs: pub(op) }; }
+    theirs: Object.assign(pub(op), { onPitch: subsOnPitch(op).map(x => ({ id: x.p.id, name: x.p.name, slot: x.slot, pos: x.p.pos })) }) }; }
 // A side's half-time decisions: { changes: [{ on, off, slot? }], formation, plan, planned }. Each is checked; anything not allowed
 // is left out and reported back. Nothing here touches the club's own formation or plan for later matches.
 function subsHalfTime(mp, s, d){
@@ -898,6 +926,7 @@ function subsHalfTime(mp, s, d){
     if (allowSubs && onP && offX && subsChange(mp, sd, 45, onP, offX, 'half-time', c.slot || offX.slot)) out.made.push(c); else out.refused.push(c); }
   if (allowTac && d.plan) sd.plan = cleanPlan(Object.assign({}, sd.plan, d.plan));
   if (d.planned) sd.planned = sd.planned.filter(p => p.state!=='pending').concat(subsCleanPlanned(d.planned).slice(0, Math.max(0, S.CHANGES - sd.used)));
+  mp.ht = mp.ht || [null, null]; mp.ht[s] = { changes: out.made.map(c => ({ on: +c.on, off: +c.off, slot: c.slot || null })), formation: allowTac && d.formation && FORMATIONS[d.formation]? d.formation : null, plan: allowTac && d.plan? Object.assign({}, sd.plan) : null, planned: sd.planned.filter(p => p.state==='pending').length };
   subsRecompute(mp); return out; }
 // the second half, extra time if the tie needs it, and the shoot-out's winner; the record, shaped as playMatch's
 function subsFinish(mp){
@@ -919,7 +948,7 @@ function subsFinish(mp){
   if (CFG.TACTICS.on){ rec.tH = H.plan0; rec.tA = A.plan0; rec.poss = mp.M.pH; }
   rec.S = { spans, total, first: mp.first, rates: mp.rates, injuries: mp.injuries.map(i => ({ side: i.side, id: i.p.id, min: i.min, weeks: i.weeks })), knocks: mp.knocks.map(k => ({ side: k.side, id: k.p.id, min: k.min })),
     changes: mp.sides.map(sd => sd.changes.map(c => ({ min: c.min, on: c.on.id, off: c.off.id, why: c.why }))), lapsed: mp.sides.map(sd => sd.lapsed.slice()), end: mp.sides.map(sd => subsOnPitch(sd).map(x => ({ p: x.p, slot: x.slot }))),
-    fatigue: mp.sides.map(sd => sd.men.map(x => ({ id: x.p.id, f: Math.round(1000*x.f)/1000, cond: subsCond(x) }))), mech: Object.assign({}, mp.MECH), mu0: [mp.M.muH, mp.M.muA], plans: mp.sides.map(sd => sd.plan0), press: mp.sides.map(sd => sd.plan0.r) };
+    fatigue: mp.sides.map(sd => sd.men.map(x => ({ id: x.p.id, f: Math.round(1000*x.f)/1000, cond: subsCond(x) }))), halfTime: mp.ht || [null, null], late: !!mp.lateFired, planned0: mp.planned0 || null, mech: Object.assign({}, mp.MECH), mu0: [mp.M.muH, mp.M.muA], plans: mp.sides.map(sd => sd.plan0), press: mp.sides.map(sd => sd.plan0.r) };
   if (mp.pre) Object.defineProperty(rec, '_pre', { value: mp.pre, enumerable: false, configurable: true, writable: true });
   Object.defineProperty(rec, '_mp', { value: mp, enumerable: false, configurable: true, writable: true });
   mp.rec = rec; return rec; }
@@ -945,10 +974,94 @@ function subsCommit(state, rec){
   const onPitch = new Set([...rec.xiH, ...rec.xiA].map(x => x.p.id));
   for (const c of [rec.home, rec.away]){ c.matches = (c.matches||0)+1; for (const p of squadOf(state, c)) if (p.ban>0 && !onPitch.has(p.id)) p.ban--; }
   return rec; }
+// ---- Computer managers (checkpoint S-b; John, 7 December 2026, 20:40, section 6). See CFG.SUBS.AI. ----
+// They use a human's tools (a bench, up to two planned changes, the half-time review) and a human's information: before kick-off
+// their own squad and bench; at half-time the half-time view (subsHalfTimeView: the score and the first half's public events, each
+// man's condition, knocks, bookings and position) and their own players' ability. Nothing still to come: the second half's numbers
+// are drawn only after every decision of the match is made, and these functions are handed nothing that holds them. Not the match
+// ratings either (milestone 3: nothing in the engine reads the record to decide anything). Their variety comes from a leaning drawn
+// for each club and season, never from the match's own numbers.
+function subsAIFor(state, club, opts){ const A = CFG.SUBS.AI; return !!(A.on && club && !isHuman(state, club.id) && !(A.passive && A.passive.has(club.id)) && !(opts && opts.noAI)); }
+function subsAILean(state, club){ return 2*subsU(0x5bd1e995, club.id, state.season, 77, 0) - 1; }   // -1 cautious to +1 adventurous
+function subsFatigueRate(slot, r, fit0){ const E = CFG.SUBS.FATIGUE; return (E[slot]||E.MID)*(1 + E.PRESS*(r||0))*(1 + E.FIT*Math.max(0, 90 - fit0)/30); }
+function subsMf(f){ const E = CFG.SUBS.FATIGUE; return Math.max(E.FLOOR, 1 - E.EFFECT*f); }
+function subsBestBench(bench, slot, used){ let b = null, bv = -1; for (const p of bench){ if (used && used.has(p.id)) continue; if ((p.pos==='GK') !== (slot==='GK')) continue; const v = effSkill(p, slot); if (v > bv || (v===bv && b && p.id < b.id)){ b = p; bv = v; } } return b; }
+// the planned changes a computer manager sets before kick-off
+function subsAIPlan(state, club, xi, bench, opts, plan){
+  const A = CFG.SUBS.AI, E = CFG.SUBS.FATIGUE, lean = subsAILean(state, club), r = (plan||{}).r||0, out = [], used = new Set();
+  const field = xi.filter(x => x.slot!=='GK');
+  // 1. the man most worth relieving when he tires: a like-for-like change once his condition falls below TIRED, from the hour, and
+  //    only if the fresh substitute is then worth at least as much as he is (the freshest man is not automatically the better one)
+  let best = null;
+  for (const x of field){ const fT = Math.max(0, (x.p.fitness - A.TIRED)/E.COND), when = fT/subsFatigueRate(x.slot, r, x.p.fitness); if (when > 88) continue;
+    const tired = effSkill(x.p, x.slot)*subsMf(fT), b = subsBestBench(bench, x.slot, used); if (!b) continue; const fresh = effSkill(b, x.slot);
+    if (fresh < tired*A.MARGIN) continue; const gain = fresh - tired; if (!best || gain > best.gain || (gain===best.gain && when < best.when)) best = { x, b, gain, when }; }
+  if (best){ out.push({ on: best.b.id, off: best.x.p.id, cond: { fitBelow: A.TIRED }, from: 60 }); used.add(best.b.id); }
+  // 2. the tactical change: an attacking one if losing (the adventurous earlier), a defensive one if winning (the cautious earlier)
+  const minute = (rg, t) => Math.round(rg[0] + t*(rg[1] - rg[0]));
+  const att = subsBestBench(bench.filter(p => p.pos==='FWD' || p.pos==='MID'), 'FWD', used), def = subsBestBench(bench.filter(p => p.pos==='DEF' || p.pos==='MID'), 'DEF', used);
+  const weakest = slots => { let w = null, wv = Infinity; for (const x of field){ if (!slots.includes(x.slot) || out.some(o => o.off===x.p.id)) continue; const v = effSkill(x.p, x.slot); if (v < wv || (v===wv && w && x.p.id > w.p.id)){ w = x; wv = v; } } return w; };
+  const chase = () => { const off = weakest(field.filter(x => x.slot==='DEF').length >= 4? ['DEF'] : ['MID']); if (att && off) out.push({ on: att.id, off: off.p.id, minute: minute(A.CHASE, (1 - lean)/2), cond: 'losing', slot: 'FWD' }); };
+  const protect = () => { const off = weakest(['FWD']); if (def && off && field.filter(x => x.slot==='FWD').length >= 2) out.push({ on: def.id, off: off.p.id, minute: minute(A.PROTECT, (1 + lean)/2), cond: 'winning', slot: 'DEF' }); };
+  if (lean >= 0){ chase(); if (out.length < 2) protect(); } else { protect(); if (out.length < 2) chase(); }
+  return out.slice(0, CFG.SUBS.CHANGES); }
+// The computer manager's weighing of plans and shapes at half-time (S-b). Points expected over the second half, from the score now and
+// each side's goals expected on the match rules (strengths as the manager can judge them; no luck of the day, which nobody knows).
+function subsXPoints(gd, lf, la){ const pois = (l, n) => { let p = Math.exp(-l); for (let i = 1; i <= n; i++) p *= l/i; return p; }; let w = 0, dr = 0;
+  for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++){ const p = pois(lf, i)*pois(la, j), f = gd + i - j; if (f > 0) w += p; else if (f === 0) dr += p; } return 3*w + dr; }
+function subsAIWeigh(mp, s, v, lean){
+  const A = CFG.SUBS.AI, E = CFG.SUBS.FATIGUE, state = mp.state, P = id => state.players[id], gd = v.score[0] - v.score[1];
+  const own = v.mine.players.map(x => ({ p: P(x.id), slot: x.slot, f: Math.max(0, (P(x.id).fitness - x.condition)/E.COND) }));
+  const avgF = own.filter(x => x.slot!=='GK').reduce((a, x) => a + x.f, 0)/Math.max(1, own.length - 1);
+  const opp = v.theirs.onPitch.map(x => ({ p: P(x.id), slot: x.slot, f: x.slot==='GK'? avgF*0.35 : avgF }));
+  const oppPlan = { p: 0, r: 0, s: 0, m: 0 };   // (the other side's plan is its own business (decision 6): taken as balanced)
+  const cur = v.mine.formation, plan0 = Object.assign({ p: 0, r: 0, s: 0, m: 0 }, v.mine.plan);
+  const shapes = [null]; if (gd < 0 && (FORMATIONS[cur]||{}).f < 3) shapes.push('4-3-3'); if (gd > 0 && (FORMATIONS[cur]||{}).d < 5) shapes.push(own.length < 11? '5-3-2' : '5-4-1');
+  const value = (shape, plan) => { const assign = shape? subsAssign(own.map(x => ({ p: x.p, slot: x.slot })), shape) : null;
+    const list = own.map(x => { const slot = assign? assign[x.p.id] : x.slot; return { p: x.p, slot, mf: subsMf(x.f + subsFatigueRate(slot, plan.r, x.p.fitness)*22.5) }; });
+    const olist = opp.map(x => ({ p: x.p, slot: x.slot, mf: subsMf(x.f + subsFatigueRate(x.slot, oppPlan.r, x.p.fitness)*22.5) }));
+    const H = s? olist : list, Aw = s? list : olist, M = matchModel(state, mp.home, mp.away, H, Aw, Object.assign({}, mp.opts, { tH: s? oppPlan : plan, tA: s? plan : oppPlan }));
+    const muF = s? M.muA : M.muH, muA = s? M.muH : M.muA; return subsXPoints(gd, muF/2, muA/2); };
+  const base = value(null, plan0); let best = { xp: base, formation: null, plan: null };
+  for (const shape of shapes) for (const m of [-1, 0, 1]) for (const r of [-1, 0, 1]){ const plan = Object.assign({}, plan0, { m, r }), xp = value(shape, plan) + (m > 0? 0.002*lean : 0);
+    if (xp > best.xp + A.TACTIC_MARGIN) best = { xp, formation: shape, plan: (m!==plan0.m || r!==plan0.r)? { m, r } : null }; }
+  return best; }
+// a computer manager's half-time decisions, from the half-time view and his own players' ability
+function subsAIHalfTime(mp, s){
+  const A = CFG.SUBS.AI, E = CFG.SUBS.FATIGUE, v = subsHalfTimeView(mp, s), state = mp.state, club = mp.sides[s].club, lean = subsAILean(state, club);
+  const P = id => state.players[id], men = v.mine.players, gd = v.score[0] - v.score[1], r = (v.mine.plan||{}).r||0;
+  const d = { changes: [], planned: null, formation: null, plan: null };
+  let left = v.mine.changesLeft; const bench = v.mine.benchLeft.map(b => P(b.id)).filter(Boolean), used = new Set(), off = new Set();
+  const worth = x => effSkill(P(x.id), x.slot), fNow = x => Math.max(0, (P(x.id).fitness - x.condition)/E.COND);
+  const avgTired = (x, rr) => worth(x)*subsMf(fNow(x) + subsFatigueRate(x.slot, rr, P(x.id).fitness)*22.5);
+  const avgFresh = (b, slot, rr) => effSkill(b, slot)*subsMf(subsFatigueRate(slot, rr, b.fitness)*22.5);
+  const take = (b, x, slot) => { d.changes.push({ on: b.id, off: x.id, slot: slot || x.slot }); used.add(b.id); off.add(x.id); left--; };
+  // the plan and the shape for the second half, weighed: each way of playing it is worked out with the game's own match rules on what
+  // the manager can see (his men as tired as they are, the other side's men on the pitch, taken as tired as his own), and the one with
+  // the most points expected from the score now is chosen; a change must be worth it (TACTIC_MARGIN) or the team plays on as it is
+  if (A.halftimeTactics){ const best = subsAIWeigh(mp, s, v, lean); if (best.formation) d.formation = best.formation; if (best.plan) d.plan = best.plan; }
+  const rr = d.plan && d.plan.r!==undefined? d.plan.r : r;
+  if (A.halftimeSubs && left > 0){
+    let budget = Math.min(left, men.filter(x => x.knock).length >= 2? 2 : 1);                    // one change kept in hand for injuries, as a rule
+    // a knock: replaced if a substitute is a fair match for him in his position
+    for (const x of men.filter(x => x.knock)){ if (budget <= 0) break; const b = subsBestBench(bench, x.slot, used); if (b && effSkill(b, x.slot) >= A.KNOCK_KEEP*worth(x)){ take(b, x); budget--; } }
+    // a booked defender or midfielder, if a substitute is nearly as good
+    if (rr > 0 || lean < -0.3) for (const x of men.filter(x => x.booked && (x.slot==='DEF' || x.slot==='MID') && !off.has(x.id))){   /* (a side pressing high, or a cautious manager) */ if (budget <= 0) break; const b = subsBestBench(bench, x.slot, used); if (b && effSkill(b, x.slot) >= A.BOOKED_KEEP*worth(x) && avgFresh(b, x.slot, rr) >= avgTired(x, rr)){ take(b, x); budget--; } }
+    // a tired man, only if the fresh man will be worth more over the second half than he will
+    let best = null; for (const x of men.filter(x => x.slot!=='GK' && !off.has(x.id) && x.condition < A.TIRED_HT)){ const b = subsBestBench(bench, x.slot, used); if (!b) continue; const gain = avgFresh(b, x.slot, rr) - avgTired(x, rr)*1.03; if (gain > 0 && (!best || gain > best.gain)) best = { x, b, gain }; }
+    if (budget > 0 && best) take(best.b, best.x); }
+  // the planned changes for the second half, written again from what is now known
+  if (A.planned){ const onPitch = men.filter(x => !off.has(x.id)).map(x => ({ p: P(x.id), slot: x.slot })), restBench = bench.filter(b => !used.has(b.id));
+    const pl = left > 0? subsAIPlan(state, club, onPitch, restBench, null, Object.assign({}, v.mine.plan, d.plan||{})) : [];
+    // a man already tired: his fitness for the plan is his condition now
+    for (const q of pl) if (q.cond && q.cond.fitBelow){ const x = men.find(y => y.id===q.off); if (x && x.condition < A.TIRED) delete q.cond, q.minute = 55; }
+    if (gd < 0) for (const q of pl) if (q.cond==='losing') q.minute = Math.max(55, q.minute - 8);   // behind at half-time: chase sooner
+    d.planned = pl.slice(0, left); }
+  return d; }
 // one match from start to end with each side's half-time decision (decide(mp, side) or none): what the week calls
 function playMatchSubs(state, home, away, opts={}){
   const mp = subsStart(state, home, away, opts);
-  for (const s of [0, 1]){ const d = opts.halfTime? opts.halfTime(mp, s) : null; if (d) subsHalfTime(mp, s, d); }
+  for (const s of [0, 1]){ const d = opts.halfTime? opts.halfTime(mp, s) : subsAIFor(state, mp.sides[s].club, opts)? subsAIHalfTime(mp, s) : null; if (d) subsHalfTime(mp, s, d); }
   const rec = subsFinish(mp); subsCommit(state, rec); return rec; }
 function playMatchAny(state, home, away, opts={}){ return subsOn(state)? playMatchSubs(state, home, away, opts) : playMatch(state, home, away, opts); }
 // Ratings for a match settled minute by minute (and, up to minute `upTo`, for the half-time screen): the milestone 3 method,
@@ -2708,7 +2821,7 @@ function restore(state){ let m=0; for (const id in state.players) m=Math.max(m, 
 
 // ---------- Exports ----------
 const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, autoSelect, tableFor, squadOf, divClubs, expectedPos,
-  subsOn, enableSubs, subsStart, subsHalfTime, subsHalfTimeView, subsFinish, subsCommit, playMatchSubs, playMatchAny, autoBench, subsReslot, subsRate, subsCond,
+  subsOn, enableSubs, subsStart, subsHalfTime, subsHalfTimeView, subsFinish, subsCommit, playMatchSubs, playMatchAny, autoBench, subsReslot, subsRate, subsCond, subsAIPlan, subsAIHalfTime, subsAIFor, subsAILean, subsPickScorer, pickScorer,
   buyFromList, bidForPlayer, acceptOffer, acceptJob, teamStrength, effSkill, fmt, seedRng, CUP_ROUND_NAMES, refreshValues, wageFor, valueFor,
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
   setPieceRows, shootOutRows,

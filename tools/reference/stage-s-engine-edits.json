@@ -87,7 +87,7 @@
    ""
   ],
   [
-   "  subsOn, enableSubs, subsStart, subsHalfTime, subsHalfTimeView, subsFinish, subsCommit, playMatchSubs, playMatchAny, autoBench, subsReslot, subsRate, subsCond,",
+   "  subsOn, enableSubs, subsStart, subsHalfTime, subsHalfTimeView, subsFinish, subsCommit, playMatchSubs, playMatchAny, autoBench, subsReslot, subsRate, subsCond, subsAIPlan, subsAIHalfTime, subsAIFor, subsAILean, subsPickScorer, pickScorer,",
    ""
   ]
  ]

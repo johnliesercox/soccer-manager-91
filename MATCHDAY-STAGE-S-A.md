@@ -1,5 +1,7 @@
 # Milestone 4, Stage S, checkpoint S-a: the match engine underneath
 
+**S-a is COMPLETE: formally approved by John on 7 December 2026 at 20:40, with points to address in S-b.** **The completed S-a checkpoint is commit `d1ad24f`** (the fingerprints first at `a15c4fe`, then the engine at `d1ad24f`). The page committed at `d1ad24f` is still build `1.8.0-matchday3m`, made at `d33e8c0`: S-a changed `engine.js` behind a switch that is off and did not rebuild the page, so the page's inlined engine is the one from before Stage S (with the rules off the two play identically: `test-subs-off.js`). The next build, at S-b, inlines the Stage S engine under a new label. His message is recorded in his words at the end of this report. S-b is approved to begin; S-c needs his approval.
+
 Prepared 7 December 2026 for John's review. **S-a is built and stops here: S-b (the computer managers and the balance) is not started and needs his approval.** No screens have changed, and in the game the substitution rules stay switched off: they are built and tested, and come into play when the screens, the week in two steps and the saved game are ready (S-c). Nothing is merged, deployed or tagged. The work is on `milestone-4-matchday`, after the C2 closeout. The plan is `MATCHDAY-STAGE-S-PLAN.md`, with John's decisions and clarifications of 7 December at 17:22 in its section 0.
 
 ## 1. In short
@@ -124,3 +126,182 @@ All 53 suites (the 51 of the C2 closeout and the two new ones), from a clean cop
 
 * **S-b, when approved:** the computer managers' planned and half-time decisions from the past only (with the no-knowledge-of-the-future test), and the full balance measurement: 200 seasons, the tolerances of section 0.6, each mechanism on its own and together, and the fatigue study (position, pressing, starting fitness, minutes, fresh substitutes).
 * **Two things to confirm,** both consequences of playing a match minute by minute: the late equaliser in stoppage time at 90, and extra-time goals counting when the tie is still level afterwards.
+
+---
+
+## John's message of 7 December 2026, 20:40 (S-a approved complete; S-b approved to begin), in his words
+
+Thanks for completing the C2 closeout and the S-a checkpoint.
+
+I've reviewed the updated Stage S plan, Stage Q backlog and S-a report.
+
+I'm particularly pleased that the rules-off fingerprints were established before changing the engine and that the existing results and saved-game fingerprints remain identical with the new rules disabled.
+
+**I formally approve S-a as complete, with the following points to be addressed during S-b.**
+
+Please record and preserve the exact completed S-a commit and build reference as our checkpoint.
+
+### 1. C2 closeout: Approved
+
+I'm happy with the goalkeeper dive correction and the adoption of the new save-variety regression test.
+
+Please retain the existing 1.7 m distance from the goalkeeper.
+
+I don't want to increase the frequency of full-length dives simply because we have an impressive animation available.
+
+However, given the substantial reduction in full-length dives, please confirm that all the save-variety measurements were recalculated from the corrected build and provide the revised distribution of the nine save categories.
+
+Please ensure the measurement reflects the actual animation drawn rather than an intermediate classification.
+
+There is no need to reopen the graphics scope. Any further visual concerns can be considered during Stage Q.
+
+### 2. Late equaliser rule
+
+I'm comfortable provisionally accepting the late equaliser occurring in stoppage time at 90 minutes.
+
+However, I'm increasingly questioning whether we still need this rule now that we have a minute-by-minute match engine.
+
+My concern is that it could create an artificially high frequency of last-minute equalisers or undermine legitimate managerial decisions made to protect a lead.
+
+During S-b, please measure:
+
+- How frequently the rule is triggered.
+- How many draws result from it.
+- The distribution of goals by minute, particularly the 90th minute.
+- The effect of running the new engine with and without this rule.
+- Whether substitutions, defensive tactical changes and the remaining strength of each team influence its outcome.
+
+I'd like your recommendation on whether the rule remains necessary within the new engine.
+
+Please don't remove or alter it permanently until we've reviewed the findings.
+
+### 3. Extra-time goals: Approved
+
+I'm happy for extra-time goals to count even when the tie remains level and subsequently goes to penalties.
+
+A goal that has genuinely been scored should not disappear from the match record because both teams scored during extra time.
+
+Please ensure the match result, aggregate score, applicable competition rules, player statistics, commentary and subsequent penalty shoot-out all remain consistent.
+
+### 4. Fatigue, fitness and substitutions
+
+I'm happy with the separation of immediate match fatigue from longer-term fitness.
+
+During S-b, please complete the agreed fatigue study, including:
+
+- Differences between playing positions.
+- High, balanced and low pressing.
+- Different starting fitness levels.
+- Fatigue accumulated during each half and extra time.
+- The impact of fresh substitutes.
+- Injury and knock probabilities.
+- Weekly fitness, recovery and training balance over multiple seasons.
+
+I'd particularly like to understand the trade-off between retaining a superior but tired player and introducing a fresher but less talented substitute.
+
+The freshest player should not automatically be the best option.
+
+Please also verify the fatigue and playing-time accounting at the exact minute of substitutions, injuries and dismissals, so that outgoing and incoming players receive the correct allocation.
+
+I noticed that team strength is recalculated every five minutes and after changes, rather than every minute as originally proposed.
+
+I'm comfortable with this if the difference is negligible, but please confirm that it doesn't create unintended delays in the effects of fatigue or managerial decisions.
+
+### 5. Red cards
+
+I'm happy with red cards weakening a team for the remainder of the match.
+
+However, the impact on the overall number of goals doesn't necessarily tell us whether the dismissal meaningfully affects the team concerned.
+
+Please measure the effect on the affected team's expected goals, likelihood of winning and expected points, depending on when the dismissal occurs.
+
+Representative comparisons at approximately 15, 45 and 75 minutes would be useful.
+
+I'd also like to understand how effectively a manager can mitigate the disadvantage by reorganising his team at half-time.
+
+### 6. Computer managers: Approved
+
+I'm comfortable with computer managers initially making decisions from the score, fitness, fatigue, injuries, knocks, bookings, positions, player ability and the available bench, rather than directly reading match ratings.
+
+However, I want computer managers to make intelligent tactical decisions as well as straightforward fitness and injury-related substitutions.
+
+I'd particularly like to see:
+
+- Attacking changes when trailing.
+- Defensive changes when protecting a lead.
+- Formation and match-plan adjustments at half-time.
+- Sensible responses to dismissals.
+- Appropriate replacement of tired, injured or booked players.
+- Occasionally retaining unused substitutes rather than making unnecessary changes.
+
+Our agreed starting point remains an average of one to 1.5 substitutions per team per match, with most occurring after the hour.
+
+This is a balance reference, not a quota.
+
+Computer managers must only use information available at the time of their decisions, and equivalent human and computer decisions must receive equivalent treatment from the engine.
+
+### 7. Gameplay balance
+
+The initial S-a figures look encouraging.
+
+Please proceed with the full S-b balance investigation using our previously agreed samples and statistical tolerances.
+
+In particular, please investigate the increase in the proportion of goals scored by forwards in the neutral engine, from 45.9% to 46.5%.
+
+I'd like to establish whether this is statistical variation or a genuine difference in the new engine's scorer selection.
+
+Please don't adjust the figures simply to make the new engine match the old one.
+
+I'd like the balance report to distinguish clearly between the effects of:
+
+- The new minute-by-minute engine itself.
+- Fatigue.
+- Injuries and knocks.
+- Red cards.
+- Planned substitutions.
+- Half-time substitutions.
+- Half-time tactical changes.
+- The late equaliser rule.
+- All mechanisms operating together.
+
+Please include comparisons of sensible managerial decisions against taking no action, so we can establish whether the new functionality adds meaningful depth without making substitutions excessively powerful.
+
+### 8. Performance and regression safeguards
+
+I noticed that a season now takes approximately 2.3 seconds to simulate with the new rules enabled, compared with 0.6 seconds with the rules disabled.
+
+I'm comfortable with this for the time being, but please continue monitoring engine processing times as we introduce computer management decisions and the two-step week.
+
+Please record this in the Stage Q performance backlog.
+
+There is no need for a separate optimisation exercise now unless performance becomes a genuine obstacle.
+
+Please retain the rules-off fingerprints, established regression safeguards and existing desktop camera exception for Stage D.
+
+Any changes to existing tests must be justified and documented rather than simply made to accommodate the new implementation.
+
+### 9. S-b: Approved to begin
+
+Please proceed with S-b, covering computer managers and gameplay balance, including the investigations outlined above.
+
+The substitution rules should remain switched off in the playable game until the screens, saved-game migration and two-step week are ready during S-c.
+
+Please provide the full balance report, relevant measurements, recommended adjustments and regression results.
+
+**Please stop at the S-b checkpoint for my review before beginning S-c.**
+
+There is no S3, Stage D or Stage Q implementation authorised at this stage.
+
+Our agreed development order remains:
+
+1. Complete Stage S.
+2. Stage D.
+3. Stage Q: Quality assurance, optimisation and final polish.
+4. Milestone 5: Commercial release preparation.
+5. Milestone 6: Marketing and commercial launch.
+
+Everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+
+Nothing is to be merged into main, deployed or tagged without my explicit approval.
+
+Please proceed with S-b.

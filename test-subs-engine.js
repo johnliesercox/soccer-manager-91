@@ -108,5 +108,30 @@ console.log('3. a week with a domestic and a European match');
           else if (x.fit0!==before[id].f) wrong++; } } } }
   ok(checked > 0 && wrong===0, `the European match starts from the domestic one's state: fitness spent, and nobody injured in it plays (${checked} sides checked)`); }
 
+// ---------- 4. S-b: playing time and fatigue at the exact minute; extra time consistent everywhere ----------
+console.log('4. playing time and fatigue at the exact minute of a change, an injury or a dismissal; extra time consistent');
+{ const g = E.newGame({ seed: 51, managers: ['Probe'], gameId: 'acc' }); const H = g.clubs[2], A = g.clubs[3]; const F = S.FATIGUE;
+  const xh = E.autoSelect(g, H), xa = E.autoSelect(g, A), bh = E.autoBench(g, H, xh), mid = xh.find(x => x.slot === 'MID').p;
+  const mp = E.subsStart(g, H, A, { xiH: xh, xiA: xa, benchH: bh, plannedH: [{ on: bh[0].id, off: mid.id, minute: 60 }], plannedA: [], mech: { injuries: false, reds: false }, comp: 'acc', noAI: true });
+  const r = E.subsFinish(mp), sd = mp.sides[0], out = sd.men.find(x => x.p === mid), inn = sd.men.find(x => x.p === bh[0]);
+  const rate = (slot, fit) => (F[slot]||F.MID)*(1 + F.PRESS*sd.plan.r)*(1 + F.FIT*Math.max(0, 90 - fit)/30);
+  ok(r.S.spans[mid.id][1] === 60 && r.S.spans[bh[0].id][0] === 60 && r.S.spans[bh[0].id][1] === 90, 'a change at the 60th minute: the man going off played 60 minutes, the substitute 30');
+  ok(Math.abs(out.f - 60*rate('MID', out.fit0)) < 1e-9 && Math.abs(inn.f - 30*rate(inn.slot, inn.fit0)) < 1e-9, 'his fatigue counts the 60th minute, which he played; the substitute\'s starts with the 61st');
+  let seen = { injured: 0, sent: 0 }, okAll = true;
+  for (let i = 0; i < 400 && (seen.injured < 20 || seen.sent < 10); i++){ const a1 = g.clubs[i % 60], b1 = g.clubs[(i*7 + 1) % 60]; if (a1 === b1) continue; g.week = 1 + i % 40;
+    const m2 = E.subsStart(g, a1, b1, { comp: 'acc:' + i, noAI: true, mech: { halftime: false } }); const r2 = E.subsFinish(m2);
+    for (const sd2 of m2.sides) for (const x of sd2.men){ if (x.why !== 'injured' && x.why !== 'sent off') continue; if (x.why === 'injured') seen.injured++; else seen.sent++;
+      const want = (x.off - x.on)*(F[x.slot]||F.MID)*(1 + F.PRESS*sd2.plan.r)*(1 + F.FIT*Math.max(0, 90 - x.fit0)/30); if (Math.abs(x.f - want) > 1e-9 && sd2.plan.r === sd2.plan0.r) okAll = false; if (r2.S.spans[x.p.id][1] !== x.off) okAll = false; } }
+  g.week = 1; ok(okAll && seen.injured > 0 && seen.sent > 0, `an injured man (${seen.injured}) and a man sent off (${seen.sent}) are credited with the minutes up to the one they left in, and tire through it`); }
+{ let et = 0, level = 0, bad = []; const g = E.newGame({ seed: 52, managers: ['Probe'], gameId: 'et' });
+  while (g.season <= 2){ for (const m of E.advanceWeek(g)){ if (!m.extra) continue; et++;
+      const etH = m.scorers.filter(s => s.et && s.side === 'H').length, etA = m.scorers.filter(s => s.et && s.side === 'A').length, h = m.scorers.filter(s => s.side === 'H').length, a = m.scorers.filter(s => s.side === 'A').length;
+      if (h !== m.gH || a !== m.gA) bad.push('score and scorers differ');
+      if (m.extra.startsWith('pens') && etH === etA && etH > 0) level++;
+      if (m.extra.startsWith('pens') && !(m.stats && m.stats.pk)) bad.push('no shoot-out recorded');
+      if (m.euro && m.euro.leg === 2 && m.agg){ const t = [m.agg.a, m.agg.b]; if (m.extra.startsWith('pens') && t[0] !== t[1]) bad.push('penalties with the aggregate not level'); }
+      if (m.cup && !m.euro){ const hw = m.gH > m.gA || m.extra === 'pens-H'; if (m.extra.startsWith('pens') && m.gH !== m.gA) bad.push('penalties with the score not level'); void hw; } } }
+  ok(et > 0 && bad.length === 0, `extra time (${et} ties): the score is its scorers, goals in a level extra time count (${level} ties went to penalties with goals in extra time), the shoot-out is recorded, and penalties only follow a level score or aggregate` + (bad.length? ': ' + bad.slice(0, 3).join('; ') : '')); }
+
 S.on = was;
 console.log(`\n${checks} checks, ${fails? fails + ' FAILURES' : 'all passed'}`); process.exit(fails? 1 : 0);

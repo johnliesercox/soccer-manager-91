@@ -312,6 +312,8 @@ All 51 suites of the closeout (the 50 of C2d and `test-save-variety.js`), from a
 * `test-camera.js`: the known 1920 desktop exception (99.3%), accepted by John for Stage D. Unchanged.
 * `test-phase25.js`: its stopwatch read 470 ms a match against its 400 ms limit. The session moved to a slower machine during the afternoon, and on it the stopwatch is over the limit for `b53c081` as well: alternating runs gave `b53c081` 515 and 413 ms, and the corrected build 394 and 423 ms. So it is the machine, not the correction (`TESTING-BACKLOG.md`, section 3), and setup time is the first item of Stage Q (Q5).
 
+**After John's approval of 20:40:** the nine save categories from the corrected build, with the figures before it, are in `MATCHDAY-STAGE-S-B.md`, section 2. The 1.7 m from the keeper is kept, as he asked.
+
 ### 10.3 Documents
 
 Recorded as complete: `MATCHDAY-PROPOSAL.md` (with the revised roadmap: Stage S, Stage D, Stage Q, Milestone 5, Milestone 6), `PHASE-4-HANDOVER.md`, `README.md`, `MATCHDAY-BACKLOG.md`, `MATCHDAY-STAGE-C2-PROPOSAL.md`, `MATCHDAY-STAGE-C2-REPORT.md`, `TESTING-BACKLOG.md`. New: `STAGE-Q-BACKLOG.md` and the detailed Stage S plan, `MATCHDAY-STAGE-S-PLAN.md`, for John's review.
