@@ -50,11 +50,11 @@ const ACT = MD.iso.actors; if (MD.isoAssets) MD.isoAssets.library = () => LIB;
 function poseFor(pl){ const o = ACT.poseFor(pl, { dir: 'S', cyc: 0 }, 0); return { pose: o.pose, frame: o.frame || 0, lift: o.lift || 0 }; }
 const skeletonOf = (pose, frame) => LIB? MD.isoMoves.pose(pose, frame) : SP.pose(pose, frame);
 // the renderer's heading for a player record (iso-actors.actorItem, without the hysteresis of the previous frame)
-const AIMED = new Set(['pass','shoot','volley','header','dive','catch','tackle','block','receive','chest','thigh','throw']);   // (stage C2a: the chest and the thigh face the ball as it comes, as the game draws them)
+const AIMED = new Set(['pass','shoot','volley','header','dive','catch','tackle','block','receive','chest','thigh','throw','placed','chip','glance','divehead','bicycle']);   // (stage C2c: the finishes; an overhead kick faces away from its aim)   // (stage C2a: the chest and the thigh face the ball as it comes, as the game draws them)
 const angleTo = (pl, pt) => Math.atan2((pt.y - pl.y)*DIM.W, (pt.x - pl.x)*DIM.L);
 function headingFor(pl){
   const act = pl.action||'none';
-  if (pl.aim && AIMED.has(act) && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4) return PR.dir8(angleTo(pl, pl.aim), 'S', 0);
+  if (pl.aim && AIMED.has(act) && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4) return PR.dir8(angleTo(pl, pl.aim) + (act==='bicycle'? Math.PI : 0), 'S', 0);
   if (pl.facingAngle!==undefined) return PR.dir8(pl.facingAngle, 'S', 0);
   return 'S';
 }
@@ -73,7 +73,7 @@ const ballWorld = b => { const m = PR.toMetres(b.x, b.y); return { X: m.X, Y: m.
 // ---- the contact classes ----
 // each: which events, the contact instant, the player, the striking joints, the action expected and the frame that is the contact
 const CLASSES = {
-  kick:   { joints: ['footR','footL'], actions: ['pass','shoot'], frame: 1, maxDist: 0.6, zMax: 0.4 },
+  kick:   { joints: ['footR','footL'], actions: ['pass','shoot','placed'], frame: 1, maxDist: 0.6, zMax: 0.4 },   // (stage C2c: a placed finish is a kick)
   header: { joints: ['head'], actions: ['header'], frame: 1, maxDist: 0.55, zMin: 1.3 },
   volley: { joints: ['footR','footL'], actions: ['volley'], frame: 1, maxDist: 0.6, zMin: 0.2, zMax: 1.3 },
   catch:  { joints: ['handR','handL'], actions: ['catch'], frame: null, pose: 'catch', maxDist: 0.6 },   // the game chooses the picture by the ball's height (see poseFor above): the right action and a catch picture is what is asked
@@ -85,7 +85,15 @@ const CLASSES = {
   thigh:  { joints: ['kneeR','kneeL'], actions: ['thigh'], frame: 0, maxDist: 0.45, zMin: 0.6, zMax: 1.2 },
   deflect: { joints: ['footR','footL','kneeR','kneeL'], actions: ['block'], frame: null, maxDist: 0.6, zMax: 0.4 },
   throw:  { joints: ['handR','handL'], actions: ['throw'], frame: null, pose: ['throw', 'celebrate'], maxDist: 0.5, zMin: 1.7 },   // (the painted style throws with its arms raised: celebrate)   // stage C2b: a throw-in, released from both hands above the head (a class of its own, with its own tolerance)   // (wall, walljump: a free kick that strikes a man of the wall, stage B2)
+  // stage C2c (6 December 2026): the finishes with pictures of their own, each with the tolerance of the strike it is (a chip is a
+  // kick, a glancing header and a diving header are headers, an overhead kick is a volley). The diving header and the overhead
+  // kick are measured only with the Blender players: the painted library has no pictures for them (it is the comparison style)
+  chip:     { joints: ['footR','footL'], actions: ['chip'], frame: 1, maxDist: 0.6, zMax: 0.4 },
+  glance:   { joints: ['head'], actions: ['glance'], frame: 1, maxDist: 0.55, zMin: 1.3 },
+  divehead: { joints: ['head'], actions: ['divehead'], frame: 1, maxDist: 0.55, zMax: 1.0, blenderOnly: true },
+  bicycle:  { joints: ['footR','footL'], actions: ['bicycle'], frame: 1, maxDist: 0.6, zMin: 1.2, blenderOnly: true },
 };
+const FIN_CLASS = { diving: 'divehead', bicycle: 'bicycle', overhead: 'bicycle', glance: 'glance', flick: 'glance' };
 const isShot = t => t===EV.SHOT_SAVED || t===EV.SHOT_WIDE || t===EV.SHOT_BLOCKED || t===EV.SHOT_POST || t===EV.GOAL;
 
 function contactsOf(p){
@@ -95,7 +103,7 @@ function contactsOf(p){
     const launch = Math.round((e.matchSecond - e.duration)*100)/100;
     const strikes = isShot(e.type) || e.type===EV.PASS || e.type===EV.CROSS || e.type===EV.CLEARANCE;
     if (strikes && e.playerId){
-      const cls = e.technique==='header'? 'header' : e.technique==='volley'? 'volley' : e.technique==='throw'? 'throw' : 'kick';
+      const cls = (e.finish && FIN_CLASS[e.finish]) || (e.technique==='header'? 'header' : e.technique==='volley'? 'volley' : e.technique==='throw'? 'throw' : 'kick');
       out.push({ cls, t: launch, playerId: e.playerId, e, phase: 'launch' });
     }
     if (e.type===EV.SHOT_SAVED && e.keeperId) out.push({ cls: e.save==='catch'? 'catch' : 'parry', t: e.matchSecond, playerId: e.keeperId, e, phase: 'arrive' });
@@ -131,7 +139,8 @@ function auditMatch(p){
   const scene = MD.createScene(p); scene.matchId = p.matchId;
   const rows = [];
   const extra = (scene.controls || []).filter(c => CLASSES[c.kind]).map(c => ({ cls: c.kind, t: c.t, playerId: c.playerId, e: { type: 'PASS' }, phase: 'arrive' }));   // stage C2a
-  for (const c of contactsOf(p).concat(extra)){ const m = measure(scene, c); if (m) rows.push(m); }
+  const chips = new Set(scene.keyframes.filter(k => k.kind==='launch' && k.fin==='chip').map(k => k.carrier + '@' + Math.round(k.t*100)/100));   // stage C2c: a chip is chosen in the scene
+  for (const c of contactsOf(p).concat(extra)){ if (c.cls==='kick' && chips.has(c.playerId + '@' + c.t)) c.cls = 'chip'; if (!STYLE && CLASSES[c.cls].blenderOnly) continue; const m = measure(scene, c); if (m) rows.push(m); }
   return rows;
 }
 
@@ -168,11 +177,12 @@ function matches(seed, n, club){
 
 if (require.main === module){
   const arg = (k, d) => { const i = process.argv.indexOf('--'+k); return i>=0? process.argv[i+1] : d; };
-  const N = +arg('matches', 20), seed = +arg('seed', 1991), worstN = +arg('worst', 6), jsonOut = arg('json', ''); const club = arg('club', ''); 
+  const N = +arg('matches', 20), seed = +arg('seed', 1991), worstN = +arg('worst', 6), jsonOut = arg('json', ''); const club = arg('club', ''); const rare = arg('rare', '');
+  if (rare){ MD.DEV_BUILD = true; MD.DEV_RARE = rare; }   // stage C2c: the development trigger (every shot whose circumstances allow it takes that finish), to measure the rare finishes' contacts; never in the game's release build
   const pres = matches(seed, N, club===''? undefined : +club); const rows = [];
   for (const p of pres) rows.push(...auditMatch(p));
   const sum = summarise(rows);
-  console.log(`ball-contact audit, players measured: ${STYLE_NAME}\n${pres.length} matches (seed ${seed}${club!==''? ', club '+club+': '+pres.map(p=>p.matchId.replace('-league','')).join(' ') : ''}), ${rows.length} contacts\n`);
+  console.log(`ball-contact audit, players measured: ${STYLE_NAME}${rare? '; rare finish triggered: '+rare : ''}\n${pres.length} matches (seed ${seed}${club!==''? ', club '+club+': '+pres.map(p=>p.matchId.replace('-league','')).join(' ') : ''}), ${rows.length} contacts\n`);
   console.log('class    n    pass   action  frame   height  heading  median   p95    max   limit');
   for (const cls of Object.keys(CLASSES)){ const s = sum[cls]; if (!s) continue;
     const pc = v => (100*v/s.n).toFixed(0).padStart(3)+'%';

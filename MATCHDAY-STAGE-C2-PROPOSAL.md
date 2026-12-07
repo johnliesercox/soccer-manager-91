@@ -19,6 +19,10 @@
 
 **C2b was built on 6 December 2026 and is at its checkpoint** (`MATCHDAY-STAGE-C2B.md`), waiting for John's review, with two decisions for him: the camera on the largest desktop screen, and the number of throw-ins.
 
+**John's decisions of 6 December 2026, 22:17** (C2b approved complete at commit `f75d910`; his message is at the end of `MATCHDAY-STAGE-C2B.md`): the camera correction not applied (the failed check on the largest desktop screen accepted temporarily, for Stage D, the patch kept unapplied and the test unchanged); about 19 throw-ins a match kept, long throws a little rarer (at most three a match) and where possible part of an attacking chance, with no invented shots, chances or goals; every contact report to name the player style measured, Blender D2 the primary reference; the kick contacts deferred to C2d as open defects, to be resolved across both samples and a third, independent one, with the difference between C2a and C2b on the second sample investigated; throw-ins left out of the Short and Direct measure, the 7.5 m threshold kept and the definition written down; targeted, low-risk optimisation of the scene build (each side's shape once a planning step, repeated lookups remembered), measured, with the pictures unchanged and the planning not made less frequent; **C2c approved to begin** (first-time shots and volleys, placed, powerful and chipped finishes, flicked and glancing headers, diving headers, bicycle and overhead kicks, chosen by the circumstances and never because one has not been seen lately; the agreed frequencies and limits; large samples for the rare ones, the development trigger for looking only), Review actions with all of them and the trigger; stop at the C2c checkpoint.
+
+**C2c was built on 7 December 2026 and is at its checkpoint** (`MATCHDAY-STAGE-C2C.md`), waiting for John's review.
+
 The proposal as it was put to John follows.
 
 ## The proposal (6 December 2026)

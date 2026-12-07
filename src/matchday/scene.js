@@ -36,7 +36,7 @@
   // stage C2a: the share of a bouncing flight's time spent in the air before it lands, for a landing a share a of the way along
   // (in the air at v, then along the ground at about 0.55 v on average: a*D/(T*ua)*0.55 = (1-a)*D/(T*(1-ua)))
   const bounceUa = a => 0.55*a/(1 - 0.45*a);
-  const ANIM_ALIAS = { pass:'kick', shoot:'shoot', volley:'volley', header:'header', dive:'dive', catch:'catch', getup:'getup', tackle:'slide', block:'block', receive:'receive', feint:'feint', lunge:'lunge', turn:'turn', touch:'touch', chest:'chest', thigh:'thigh', throw:'throw', throwrun:'throwrun', set:'set', celebrate:'celebrate', booked:'booked', dismay:'dismay' };
+  const ANIM_ALIAS = { pass:'kick', shoot:'shoot', volley:'volley', header:'header', dive:'dive', catch:'catch', getup:'getup', tackle:'slide', block:'block', receive:'receive', feint:'feint', lunge:'lunge', turn:'turn', touch:'touch', chest:'chest', thigh:'thigh', throw:'throw', throwrun:'throwrun', placed:'kick', chip:'chip', glance:'glance', divehead:'divehead', bicycle:'bicycle', set:'set', celebrate:'celebrate', booked:'booked', dismay:'dismay' };
   const movementOf = s => s < 0.5? 'idle' : s < 2.4? 'walk' : s < 4.8? 'jog' : s < 7.2? 'run' : 'sprint';
 
   function lastIndex(arr, t, get){ // last i with get(arr[i]) <= t, binary search
@@ -151,7 +151,7 @@
         case EV.KICK_OFF: case EV.SECOND_HALF: case EV.ET_START: key(e.matchSecond, centre, e.playerId||kicker(e.teamId), e.teamId, 'restart', Object.assign({ eventId: e.id }, (e.type!==EV.KICK_OFF || e.matchSecond > 0)? { cut:true } : {})); break;   // every restart from the centre but the first is a cut: everyone is placed for it
         case EV.PASS: case EV.RUN: if (e.out){ flight(e, { arc: 1 }, { out: true, touch: true }, null, e.teamId); break; }   // stage C2b: over the touchline
           flight(e, { arc: 1 }, {}, e.type===EV.RUN? e.playerId : e.toPlayerId, e.teamId); break;
-        case EV.CROSS: flight(e, { arc: 1.3, cross: true }, { aerial: true, catch: !!e.catch }, e.toPlayerId, e.toTeamId||e.teamId); break;
+        case EV.CROSS: flight(e, { arc: e.low? 0.35 : 1.3, cross: true }, { aerial: true, catch: !!e.catch }, e.toPlayerId, e.toTeamId||e.teamId); break;   // (stage C2c: a cross driven in low, for a diving header)
         case EV.INTERCEPTION: flight(e, { arc: 0.9 }, { intercept: true }, e.toPlayerId, other(e.teamId)); break;
         case EV.DEFLECTION: {
           // off the woodwork to the keeper's hand: he dives and pushes it on (a parry where the ball reaches him)
@@ -160,11 +160,11 @@
           let taker = null;
           if (e.rebound){ const nx = p.events.find(x=>x.matchSecond > e.matchSecond && x.from && x.playerId && x.matchSecond - (x.duration||0) <= e.matchSecond + 2.5 && x.matchSecond - (x.duration||0) >= e.matchSecond - 0.01); if (nx) taker = nx.playerId; }
           flight(e, { arc: e.rebound? 0.5 : 0.25, parry: true }, { out: !e.rebound, rebound: !!e.rebound }, taker, e.teamId); break; }
-        case EV.SHOT_SAVED: flight(e, Object.assign({ arc: 0.35, shot: true }, fkShape(e)), { save: true, catch: e.save==='catch', parried: e.save==='parry', fk: e.fk||null }, e.keeperId||null, e.teamId); break;
-        case EV.SHOT_WIDE: flight(e, Object.assign({ arc: e.miss==='over'? 0.6 : 0.35, shot: true }, fkShape(e)), { out: true, miss: e.miss||'wide', fk: e.fk||null }, null, e.teamId); break;
-        case EV.SHOT_POST: flight(e, Object.assign({ arc: 0.35, shot: true }, fkShape(e)), { post: true, woodwork: e.woodwork||'post', keeper: e.keeperId||null, fk: e.fk||null }, null, e.teamId); break;
-        case EV.SHOT_BLOCKED: flight(e, Object.assign({ arc: 0.3, shot: true }, fkShape(e)), { block: !!e.blockerId, slide: !!e.slide, line: !!e.line, keeper: e.keeperId||null, wall: !!e.wall }, e.blockerId||null, e.blockerId? other(e.teamId) : e.teamId, e.blockerId? 'hold' : 'arrive'); break;
-        case EV.GOAL: if (e.from && e.to){ goalKeys.push(flight(e, Object.assign({ arc: 0.35, shot: true }, fkShape(e)), { scorer: e.playerId||null, fk: e.fk||null }, null, e.teamId, 'goal')); } break;
+        case EV.SHOT_SAVED: flight(e, Object.assign({ arc: 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { save: true, catch: e.save==='catch', parried: e.save==='parry', fk: e.fk||null }, e.keeperId||null, e.teamId); break;
+        case EV.SHOT_WIDE: flight(e, Object.assign({ arc: e.miss==='over'? 0.6 : 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { out: true, miss: e.miss||'wide', fk: e.fk||null }, null, e.teamId); break;
+        case EV.SHOT_POST: flight(e, Object.assign({ arc: 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { post: true, woodwork: e.woodwork||'post', keeper: e.keeperId||null, fk: e.fk||null }, null, e.teamId); break;
+        case EV.SHOT_BLOCKED: flight(e, Object.assign({ arc: 0.3, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { block: !!e.blockerId, slide: !!e.slide, line: !!e.line, keeper: e.keeperId||null, wall: !!e.wall }, e.blockerId||null, e.blockerId? other(e.teamId) : e.teamId, e.blockerId? 'hold' : 'arrive'); break;
+        case EV.GOAL: if (e.from && e.to){ goalKeys.push(flight(e, Object.assign({ arc: 0.35, shot: true }, fkShape(e), e.finish? { fin: e.finish } : {}), { scorer: e.playerId||null, fk: e.fk||null }, null, e.teamId, 'goal')); } break;
         case EV.THROW_IN: {
           // stage C2b: the ball lies where it ran on to over the line; the thrower collects it there and brings it to where it went out
           const outK = keys.slice().reverse().find(k => k.touch && k.t <= e.matchSecond); if (outK && e.ballAt){ outK.restX = e.ballAt.x; outK.restY = e.ballAt.y; }
@@ -363,6 +363,21 @@
       throwSpans.push({ id: thrower, from: outT + 0.2, to: R + 1.5 });   // (he may stand behind the touchline: from setting off for the ball until he has stepped back on after the throw)
     }
     for (const w of throwWins) windows.push(Object.assign({ tight: {} }, w));
+    // stage C2c: a man who has thrown himself at the ball to head it goes on about a metre as he comes down on his chest; one who
+    // has met it overhead comes down where he struck it. Each stays down for a moment and gets up (interactions.js) before the
+    // play, or a celebration, takes him on
+    const DOWN = { diving: 1.5, bicycle: 2.1, overhead: 2.1 };
+    const downOf = k => (k && k.kind==='launch' && k.carrier && DOWN[k.fin])? k.t + DOWN[k.fin] : 0;
+    // stage C2c: a man through on goal who chips it: the keeper has come out to meet him, some six metres off his line on the
+    // way to the ball, and stays there as it goes over him (where no set piece's own positions are in force)
+    for (const k of keys){ if (k.kind!=='launch' || k.fin!=='chip' || !k.carrier) continue; const nk = keys[k.idx + 1]; const gid = gkOf[other(k.team)]; if (!nk || !gid) continue;
+      const from = k.t - 1.4, to = nk.t + 0.4; if (windows.some(w => w.from < to && w.to > from)) continue;
+      const gx = nk.x > 0.5? 1 : 0, dx = (k.x - gx)*B.PX, dy = (k.y - 0.5)*B.PY, d = Math.hypot(dx, dy) || 1, out = Math.min(6, d - 5);
+      windows.push({ from, to, targets: { [gid]: { x: gx + out*dx/d/B.PX, y: 0.5 + out*dy/d/B.PY } }, band: { [gid]: B.BAND.RUN }, kind: 'finish', phase: 'rush', tight: {} }); }
+    for (const k of keys){ const end = downOf(k); if (!end) continue; const nk = keys[k.idx + 1]; if (!nk) continue;
+      const st = { x: k.x + (k.sox||0), y: k.y + (k.soy||0) }; let land = st;
+      if (k.fin==='diving'){ const dx = (nk.x - k.x)*B.PX, dy = (nk.y - k.y)*B.PY, d = Math.hypot(dx, dy) || 1; land = { x: st.x + 0.8*dx/d/B.PX, y: st.y + 0.8*dy/d/B.PY }; }
+      windows.push({ from: k.t + 0.02, to: end, targets: { [k.carrier]: land }, band: { [k.carrier]: k.fin==='diving'? B.BAND.RUN : B.BAND.STILL }, kind: 'finish', phase: 'down', tight: {} }); }
     // ---- stage B2: a direct free kick ----
     // From the free kick being given to the kick: the wall forms where the timeline put each man, the goalkeeper takes
     // his place on the side the wall does not cover, attackers and their markers gather level with the wall, and the
@@ -610,7 +625,8 @@
       const restart = keys.slice(gk.idx+1).find(k=>k.kind==='restart');
       const to = restart? restart.t - 0.5 : gk.t + 4.5;
       if (to - gk.t < 4) continue;   // a goal right before a whistle: no time to celebrate
-      const team = gk.team, t = gk.t;
+      const team = gk.team, sk0 = keys[gk.idx - 1], t = (sk0 && sk0.carrier===gk.scorer && downOf(sk0))? Math.max(gk.t, downOf(sk0)) : gk.t;   // (stage C2c: a scorer down after a diving header or an overhead kick celebrates once he is up)
+      if (to - t < 2.5) continue;
       const scorer = gk.scorer && byId[gk.scorer]? byId[gk.scorer] : null;
       const targets = {}, band = {}, anim = {};
       // how much it matters: an equaliser or a lead taken, late in the game, by a side that was behind
@@ -697,6 +713,8 @@
       .sort((a, b) => a.from - b.from);
     ctx.takeOns = takeOns; ctx.takeOnAt = t => { for (let i = lastIndex(takeOns, t, x => x.from); i >= 0 && i >= lastIndex(takeOns, t - 4.5, x => x.from); i--){ const x = takeOns[i]; if (t <= x.to) return x; } return null; };
     const traj = MD.trajectories.build(ctx);
+    // stage C2c, the chip (timeline.js finishes): the foot under the ball, which rises some three metres and drops behind the keeper
+    for (const k of keys){ if (k.kind==='launch' && k.fin==='chip'){ const r = MD.seededRandom(MD.hashString(p.matchId + ':chip:' + k.eventId)); k.apex = (2.6 + 0.6*r())/3; k.peak = 0.9; } }
     MD.interactions.controlTimes(ctx, traj);
     // stage C2a: a ball met on the chest or the thigh only where he is there to meet it as it comes (within half a metre, on
     // time, and all but still); otherwise it comes down and bounces to him as other long balls do
@@ -832,7 +850,7 @@
         if (ci>=0 && t<=cl[ci].to){ const c = cl[ci]; action = c.action; actionPhase = (t - c.from)/Math.max(0.01, c.to - c.from); if (c.aimX!==undefined) aim = { x: c.aimX, y: c.aimY }; actionDetail = cueDetail(c); }
         const speed = q.speed; const movement = movementOf(speed);                      // a dismissed man walks off, he does not slide
         let facingAngle = q.facing;
-        if (aim && action!=='celebrate' && action!=='booked'){ const d = Math.hypot((aim.y - y)*B.PY, (aim.x - x)*B.PX); if (d > 0.3) facingAngle = Math.atan2((aim.y - y)*B.PY, (aim.x - x)*B.PX); }
+        if (aim && action!=='celebrate' && action!=='booked'){ const d = Math.hypot((aim.y - y)*B.PY, (aim.x - x)*B.PX); if (d > 0.3) facingAngle = Math.atan2((aim.y - y)*B.PY, (aim.x - x)*B.PX) + (action==='bicycle'? Math.PI : 0); }   // (stage C2c: an overhead kick is struck with his back to where it goes)
         return { id: pl.id, teamId: pl.teamId, name: pl.name, shirtNo: pl.shirtNo, role: roleAt(i, t), x, y, vx: q.vx, vy: q.vy, speedMs: speed, movement, facingAngle, action, actionPhase, actionDetail, anim: ANIM_ALIAS[action]||'idle', aim, intent: q.role, hasBall: ball.carrier===pl.id, sentOff: off };
       });
       // stage C1: the dribbling touch, drawn as he plays the ball on (the first seventh of each touch's stretch)

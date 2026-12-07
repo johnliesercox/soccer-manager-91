@@ -609,7 +609,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday3j';   // a development build: milestone 4 (the matchday experience), the C2b checkpoint (6 December 2026): throw-ins (the ball over the touchline, the right side throwing, the thrower fetching it and carrying it, quick short throws and long throws with a run-up into a filled box, Review actions for both); and from the C2a checkpoint: passes along the ground losing pace, long balls landing and bouncing, chest and thigh control, deflections off a leg, Review actions; and from the C1 closeout: more successful dribbles drawn (the defender in the attacker's path, the attacker breaking away after beating him), and from the C1 checkpoint: men run with the ball, take men on (beaten, held up or tackled), defenders jockey and step in, more running and sprinting with quicker starts, the ball touched ahead, new Blender poses (sprint, touch, feint, turn, jockey, lunge) and a movement review in the development build
+const APP_VERSION = '1.8.0-matchday3k';   // a development build: milestone 4 (the matchday experience), the C2c checkpoint (7 December 2026): finishes and headers (placed, powerful and chipped shots, glancing and flicked headers, diving headers, overhead and bicycle kicks, each chosen by its circumstances; Review actions with each, and the development-only rare-incident trigger); and from the C2b checkpoint (6 December 2026): throw-ins (the ball over the touchline, the right side throwing, the thrower fetching it and carrying it, quick short throws and long throws with a run-up into a filled box, Review actions for both); and from the C2a checkpoint: passes along the ground losing pace, long balls landing and bouncing, chest and thigh control, deflections off a leg, Review actions; and from the C1 closeout: more successful dribbles drawn (the defender in the attacker's path, the attacker breaking away after beating him), and from the C1 checkpoint: men run with the ball, take men on (beaten, held up or tackled), defenders jockey and step in, more running and sprinting with quicker starts, the ball touched ahead, new Blender poses (sprint, touch, feint, turn, jockey, lunge) and a movement review in the development build
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -1038,9 +1038,10 @@ const SCREENS = {
       action: `<button class="b quiet" data-a="back">Back</button>` };
   },
   mvreview(){
-    const R = S.mvr || (S.mvr = { want: 'any', n: 0, tried: 0, note: '', last: '', busy: false });
+    const R = S.mvr || (S.mvr = { want: 'any', out: 'any', trigger: true, n: 0, tried: 0, note: '', last: '', busy: false });
     return { main: `<section class="card"><h1>Review actions</h1><p class="dim">In this development build only (stages C1 and C2). Choose a kind of moment. Friendlies are then played, in a copy of your game, until one has it, and you watch the few seconds around it. Nothing counts and nothing is saved.</p></section>
       <section class="card plan"><p class="plab" id="mvr-w">What to watch</p><div class="grid3" role="group" aria-labelledby="mvr-w">${MV_WANT.map(([k, name]) => `<button class="b ${R.want===k? 'on' : ''}" data-a="mv-want" data-v="${k}">${name}</button>`).join('')}</div></section>
+      ${MV_FIN[R.want]? `<section class="card plan"><p class="plab" id="mvr-o">What came of it</p><div class="grid3" role="group" aria-labelledby="mvr-o">${MV_OUT.map(([k, name]) => `<button class="b ${(R.out||'any')===k? 'on' : ''}" data-a="mv-out" data-v="${k}">${name}</button>`).join('')}</div>${MV_RARE[R.want]? `<p class="plab" id="mvr-t">Rare-incident trigger (development only)</p><div class="grid3" role="group" aria-labelledby="mvr-t"><button class="b ${R.trigger!==false? 'on' : ''}" data-a="mv-trig" data-v="1">On: wherever it could happen</button><button class="b ${R.trigger===false? 'on' : ''}" data-a="mv-trig" data-v="0">Off: left to chance</button></div><p class="dim">With the trigger on, every shot whose circumstances allow it is struck this way in the friendlies played here; how often it happens in real matches is measured without it.</p>` : ''}</section>` : ''}
       <section class="card spgo"><button class="b" data-a="mv-find" ${R.busy? 'disabled' : ''}>${ic('ball')}${R.n? 'Show another' : 'Show one'}</button><p class="dim" id="mvr-note" aria-live="polite">${esc(R.note||'')}</p>${R.last? `<p class="dim">The last one shown: ${esc(R.last)}.</p>` : ''}</section>`,
       action: `<button class="b quiet" data-a="back">Back</button>` };
   },
@@ -2108,15 +2109,28 @@ const soWords = so => { const n = so.kicks.length, last = so.kicks[n-1]; return 
 // stage C2 (John, 6 December 2026): the review of football actions, grown from it; each checkpoint of C2 adds its own kinds
 const MV_WANT = [['any', 'Any take-on or run'], ['beat', 'Beating his man'], ['tackled', 'Tackled taking a man on'], ['held', 'Held up, turning back'], ['mid', 'A midfielder going past a man'], ['run', 'A long run with the ball'],
   ['bounce', 'A long ball landing and bouncing'], ['chest', 'Chest control'], ['thigh', 'Thigh control'], ['deflect', 'A pass deflected off a leg'],
-  ['throw', 'A routine throw-in'], ['longthrow', 'A long throw: any'], ['longclear', 'A long throw headed clear or claimed'], ['longchance', 'A long throw that makes a chance']];
+  ['throw', 'A routine throw-in'], ['longthrow', 'A long throw: any'], ['longclear', 'A long throw headed clear or claimed'], ['longchance', 'A long throw that makes a chance'],
+  ['firsttime', 'A first-time shot'], ['volleyshot', 'A volley'], ['placed', 'A placed finish'], ['powerful', 'A powerful shot'], ['chip', 'A chip'],
+  ['glance', 'A glancing header'], ['flick', 'A flicked header'], ['diving', 'A diving header'], ['bicycle', 'An overhead or bicycle kick']];
+// stage C2c (John, 6 December 2026, 22:17): the finishes, each with what came of it (a goal, a save, or a miss: wide, over, the
+// woodwork or blocked); the rare ones with the development trigger, on unless asked to be left to chance
+const MV_FIN = { firsttime: k => k.technique==='first-time', volleyshot: k => k.fin==='volley', placed: k => k.fin==='placed', powerful: k => k.fin==='powerful', chip: k => k.fin==='chip',
+  glance: k => k.fin==='glance', flick: k => k.fin==='flick', diving: k => k.fin==='diving', bicycle: k => k.fin==='bicycle' || k.fin==='overhead' };
+const MV_RARE = { chip: 'chip', diving: 'diving', bicycle: 'bicycle' };
+const MV_OUT = [['any', 'Any outcome'], ['goal', 'A goal'], ['save', 'Saved'], ['miss', 'Missed or blocked']];
+const finOutcome = nk => !nk? null : nk.kind==='goal'? 'goal' : nk.save? 'save' : 'miss';
+const FIN_WORDS = { placed: 'places a finish', powerful: 'strikes it with power', chip: 'chips the keeper', glance: 'glances a header', flick: 'flicks a header on', diving: 'goes for a diving header', volley: 'volleys', bicycle: 'tries a bicycle kick', overhead: 'tries an overhead kick' };
 const MV_WHAT = { bounce: 'gets a long ball that lands and bounces', chest: 'brings it down on his chest', thigh: 'brings it down on his thigh', deflect: 'cuts out a pass with a leg' };
-const mvMoments = (pres, want, sc) => { const EVT = Matchday.EVENT, out = [], role = id => (pres.players.find(q => q.id===id) || {}).role;
+const mvMoments = (pres, want, sc, outWant) => { const EVT = Matchday.EVENT, out = [], role = id => (pres.players.find(q => q.id===id) || {}).role;
   for (const e of (sc? sc.takeOns : [])){ if (want==='any' || want===e.outcome || (want==='mid' && e.outcome==='beat' && role(e.playerId)==='MID')) out.push({ t: e.t, what: ({ beat: 'beats his man', held: 'is held up and turns back', tackled: 'is tackled taking a man on' })[e.outcome], who: e.playerId }); }   // (the duels the pictures draw as such)
   if (want==='run' || want==='any'){ const ps = pres.events.filter(e => e.type===EVT.PASS && e.from && e.to);
     for (let i = 1; i < ps.length; i++){ const a = ps[i-1], b = ps[i]; if (a.toPlayerId!==b.playerId) continue; const d = Math.hypot((b.from.x - a.to.x)*105, (b.from.y - a.to.y)*68), dt = (b.matchSecond - (b.duration||0)) - a.matchSecond;
       if (d >= 12 && dt > 0 && d/dt >= 4.2) out.push({ t: a.matchSecond + dt/2, what: `runs ${Math.round(d)} m with the ball`, who: b.playerId }); } }
   if (sc && MV_WHAT[want]) for (const c of (sc.controls || [])) if (c.kind===want) out.push({ t: c.t, what: MV_WHAT[want], who: c.playerId });   // stage C2a
   // stage C2b: throw-ins (the moment shown is the throw; the window opens on the ball going out)
+  if (sc && MV_FIN[want]) for (let i = 0; i < sc.keyframes.length; i++){ const k = sc.keyframes[i]; if (k.kind!=='launch' || !k.shot || !k.carrier || !MV_FIN[want](k)) continue;
+    const o = finOutcome(sc.keyframes[i + 1]); if (outWant && outWant!=='any' && o!==outWant) continue;
+    out.push({ t: k.t, what: (want==='firsttime'? 'shoots first time' : (FIN_WORDS[k.fin] || 'shoots')) + ' (' + ({ goal: 'a goal', save: 'saved', miss: 'missed' })[o] + ')', who: k.carrier }); }
   if (sc && /^(throw|long)/.test(want)) for (const x of (sc.throwIns || [])){ const ok = want==='throw'? !x.long : want==='longthrow'? x.long : want==='longclear'? x.long && x.outcome!=='chance' : x.long && x.outcome==='chance';
     if (ok && x.t!==undefined) out.push({ t: x.t - (x.long? 2 : 1), what: x.long? (x.outcome==='chance'? 'takes a long throw that makes a chance' : 'takes a long throw') : 'takes a throw-in', who: x.playerId }); }
   return out.filter(x => x.t > 60); };
@@ -2126,12 +2140,13 @@ function findMovement(){ const R = S.mvr; if (!R || R.busy) return; R.busy = tru
     const copy = E.restore(JSON.parse(JSON.stringify(st))); const opp = opps[(R.n + R.tried) % opps.length]; const atHome = (R.n + R.tried) % 2===0;
     const h = atHome? copy.clubs[u.id] : copy.clubs[opp.id], a = atHome? copy.clubs[opp.id] : copy.clubs[u.id];
     const m = E.playMatch(copy, h, a, { xiH: E.autoSelect(copy, h, h.formation||'4-4-2'), xiA: E.autoSelect(copy, a, a.formation||'4-4-2') }); R.tried++; E.matchStats(copy, m);
-    R.n++; copy.lastWeekInfo = { season: copy.season, week: copy.week, competition: 'review-mv-'+R.n };
+    const rare = (R.trigger!==false && MV_RARE[R.want]) || null; Matchday.DEV_BUILD = reviewBuild();   // (the trigger: in this friendly only, by its id; never in a release build)
+    R.n++; copy.lastWeekInfo = { season: copy.season, week: copy.week, competition: 'review-mv-'+R.n + (rare? '-rare-'+rare : '') };
     let pres = null; try { pres = Matchday.withTimeline(Matchday.capture(copy, m, copy.lastWeekInfo)); } catch(err){ pres = null; }
     let sc = null; try { sc = pres? Matchday.createScene(pres) : null; } catch(err){ sc = null; }
-    const all = pres? mvMoments(pres, R.want, sc) : []; if (!all.length && R.tried < 20){ setTimeout(slice, 0); return; }
+    const all = pres? mvMoments(pres, R.want, sc, MV_FIN[R.want]? R.out : 'any') : []; if (!all.length && R.tried < (MV_FIN[R.want]? 60 : 20)){ setTimeout(slice, 0); return; }
     R.busy = false; if (!all.length){ R.note = `None in ${R.tried} friendlies. Try again.`; render(); return; }
-    const pick = all[(R.n*7) % all.length], who = pres.players.find(q => q.id===pick.who); R.last = `${m.home.short} - ${m.away.short}, ${Math.floor(pick.t/60) + 1}': ${who? who.name : 'a player'} ${pick.what}`; R.note = '';
+    const pick = all[(R.n*7) % all.length], who = pres.players.find(q => q.id===pick.who); R.last = `${m.home.short} - ${m.away.short}, ${Math.floor(pick.t/60) + 1}': ${who? who.name : 'a player'} ${pick.what}${rare? ', with the development trigger on' : ''}`; R.note = '';
     if (!Matchday.ui.previewMatch(copy, m, { kind: 'move', at: pick.t, back: 'mvreview' })){ R.note = 'That one could not be shown. Try again.'; render(); } };
   setTimeout(slice, 30); }
 function findShootOut(){ findSetPiece(S.sor, 'soreview', 'sor-note', null, null, 'It is a rare one: try again, or ask for any kind.', true); }
@@ -2320,6 +2335,8 @@ async function act(a, d){
     case 'so-find': if (reviewBuild() && S.sor && !multi()) findShootOut(); break;
     case 'mvreview': if (reviewBuild() && !multi()){ S.from = 'home'; go('mvreview'); } break;
     case 'mv-want': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.want = d.v; S.mvr.note = ''; render(); } break;
+    case 'mv-out': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.out = d.v; S.mvr.note = ''; render(); } break;   // stage C2c
+    case 'mv-trig': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.trigger = d.v==='1'; S.mvr.note = ''; render(); } break;
     case 'mv-find': if (reviewBuild() && S.mvr && !multi()) findMovement(); break;
     case 'pk-want': if (reviewBuild() && S.pkr && !S.pkr.busy){ S.pkr.want = d.v; S.pkr.note = ''; render(); } break;
     case 'pk-why': if (reviewBuild() && S.pkr && !S.pkr.busy){ S.pkr.why = d.v; S.pkr.note = ''; render(); } break;

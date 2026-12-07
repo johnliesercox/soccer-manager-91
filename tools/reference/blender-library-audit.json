@@ -1,36 +1,37 @@
 {
 "what": "The Blender player library, audit baseline (tools/blender-library/audit.py). Separate from the painted library's audits.",
-"pictures": 21024,
+"pictures": 22896,
 "counts": {
-"patterns": 9,
-"whole": 406,
-"kit": 273,
-"face": 81,
-"head": 170
+"patterns": 17,
+"whole": 466,
+"kit": 593,
+"face": 159,
+"head": 188,
+"feet": 69
 },
 "measures": {
 "24": {
 "headAreaAgainstStanding": [
-0.769,
+0.699,
 1.409
 ],
-"pictures": 7008
+"pictures": 7632
 },
 "16": {
 "headAreaAgainstStanding": [
 0.614,
 1.462
 ],
-"pictures": 7008
+"pictures": 7632
 },
 "12": {
 "headAreaAgainstStanding": [
-0.684,
+0.625,
 1.6
 ],
-"pictures": 7008
+"pictures": 7632
 },
-"rendersChecked": 7008
+"rendersChecked": 7632
 },
 "findings": [
 {
@@ -95,6 +96,818 @@
 "picture": "point|0|2",
 "heading": "E",
 "said": "stripes cover 24% of the shirt"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|0",
+"heading": "SE",
+"said": "102 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|1|0",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "bicycle|1|0",
+"heading": "S",
+"said": "head of 88 pixels against 121 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|0",
+"heading": "S",
+"said": "96 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|0",
+"heading": "W",
+"said": "199 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|0",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|2|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|0",
+"heading": "SE",
+"said": "93 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|2|0",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|0",
+"heading": "S",
+"said": "92 shirt pixels against 195 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|2|0",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|0",
+"heading": "W",
+"said": "200 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|0",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|0",
+"heading": "E",
+"said": "205 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|0",
+"heading": "E",
+"said": "91 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|0",
+"heading": "W",
+"said": "204 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|0",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "bicycle|3|0",
+"heading": "NW",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "bicycle|3|0",
+"heading": "NE",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|1",
+"heading": "SE",
+"said": "102 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|1|1",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "bicycle|1|1",
+"heading": "S",
+"said": "head of 79 pixels against 113 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|1",
+"heading": "S",
+"said": "96 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|1",
+"heading": "W",
+"said": "199 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|1",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|2|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|1",
+"heading": "SE",
+"said": "93 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|2|1",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "bicycle|2|1",
+"heading": "S",
+"said": "head of 79 pixels against 113 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|1",
+"heading": "S",
+"said": "92 shirt pixels against 195 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|2|1",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|1",
+"heading": "W",
+"said": "200 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|1",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|1",
+"heading": "E",
+"said": "205 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|1",
+"heading": "E",
+"said": "91 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|1",
+"heading": "W",
+"said": "204 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|1",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "bicycle|3|1",
+"heading": "NW",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "bicycle|3|1",
+"heading": "NE",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|2",
+"heading": "SE",
+"said": "102 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|1|2",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|2",
+"heading": "S",
+"said": "96 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|2",
+"heading": "W",
+"said": "199 shirt pixels against 121 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|1|2",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|2",
+"heading": "E",
+"said": "195 shirt pixels against 121 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|2|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|2",
+"heading": "SE",
+"said": "93 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|2|2",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|2",
+"heading": "S",
+"said": "92 shirt pixels against 195 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "bicycle|2|2",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|2",
+"heading": "W",
+"said": "200 shirt pixels against 121 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|2|2",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|2",
+"heading": "E",
+"said": "205 shirt pixels against 121 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|2",
+"heading": "E",
+"said": "91 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|2",
+"heading": "W",
+"said": "204 shirt pixels against 121 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "bicycle|3|2",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "bicycle|3|2",
+"heading": "NW",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "bicycle|3|2",
+"heading": "NE",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|0",
+"heading": "SE",
+"said": "102 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|1|0",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "gk|bicycle|1|0",
+"heading": "S",
+"said": "head of 88 pixels against 121 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|0",
+"heading": "S",
+"said": "96 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|0",
+"heading": "W",
+"said": "199 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|0",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|2|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|0",
+"heading": "SE",
+"said": "93 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|2|0",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|0",
+"heading": "S",
+"said": "92 shirt pixels against 195 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|2|0",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|0",
+"heading": "W",
+"said": "200 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|0",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|0",
+"heading": "E",
+"said": "205 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|0",
+"heading": "E",
+"said": "91 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|0",
+"heading": "W",
+"said": "204 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|0",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|bicycle|3|0",
+"heading": "NW",
+"said": "the lowest pixel is 19 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|bicycle|3|0",
+"heading": "NE",
+"said": "the lowest pixel is 19 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|1",
+"heading": "SE",
+"said": "102 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|1|1",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "gk|bicycle|1|1",
+"heading": "S",
+"said": "head of 79 pixels against 113 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|1",
+"heading": "S",
+"said": "96 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|1",
+"heading": "W",
+"said": "199 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|1",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|2|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|1",
+"heading": "SE",
+"said": "93 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|2|1",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 24,
+"picture": "gk|bicycle|2|1",
+"heading": "S",
+"said": "head of 79 pixels against 113 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|1",
+"heading": "S",
+"said": "92 shirt pixels against 195 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|2|1",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|1",
+"heading": "W",
+"said": "200 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|1",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|1",
+"heading": "E",
+"said": "205 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|1",
+"heading": "E",
+"said": "91 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|1",
+"heading": "W",
+"said": "204 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|1",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|bicycle|3|1",
+"heading": "NW",
+"said": "the lowest pixel is 19 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|bicycle|3|1",
+"heading": "NE",
+"said": "the lowest pixel is 19 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|2",
+"heading": "SE",
+"said": "102 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|1|2",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|2",
+"heading": "S",
+"said": "96 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|2",
+"heading": "W",
+"said": "199 shirt pixels against 121 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|1|2",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|2",
+"heading": "E",
+"said": "195 shirt pixels against 121 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|2|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|2",
+"heading": "SE",
+"said": "93 shirt pixels against 193 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|2|2",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|2",
+"heading": "S",
+"said": "92 shirt pixels against 195 standing"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "gk|bicycle|2|2",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|2",
+"heading": "W",
+"said": "200 shirt pixels against 121 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|2|2",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|2",
+"heading": "E",
+"said": "205 shirt pixels against 121 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|2",
+"heading": "E",
+"said": "91 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|2",
+"heading": "W",
+"said": "204 shirt pixels against 121 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|bicycle|3|2",
+"heading": "W",
+"said": "85 socks pixels against 29 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|bicycle|3|2",
+"heading": "NW",
+"said": "the lowest pixel is 19 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|bicycle|3|2",
+"heading": "NE",
+"said": "the lowest pixel is 19 below the standing picture's, more than his stance explains (16): he sinks"
 },
 {
 "check": "whole",
@@ -284,6 +1097,769 @@
 "picture": "gk|carrywalk|7|2",
 "heading": "N",
 "said": "no glove"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|0",
+"heading": "SE",
+"said": "91 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|0",
+"heading": "S",
+"said": "48 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|0",
+"heading": "S",
+"said": "19 shorts pixels against 108 standing"
+},
+{
+"check": "patterns",
+"size": 24,
+"picture": "divehead|0|0",
+"heading": "S",
+"said": "hoops cover 0% of the shirt"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|0",
+"heading": "SW",
+"said": "93 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|1|0",
+"heading": "E",
+"said": "199 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|1|0",
+"heading": "E",
+"said": "92 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|1|0",
+"heading": "W",
+"said": "200 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|1|0",
+"heading": "W",
+"said": "86 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|2|0",
+"heading": "E",
+"said": "201 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|2|0",
+"heading": "E",
+"said": "89 socks pixels against 31 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "divehead|2|0",
+"heading": "SE",
+"said": "the lowest pixel is 20 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "divehead|2|0",
+"heading": "S",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "divehead|2|0",
+"heading": "SW",
+"said": "the lowest pixel is 20 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|2|0",
+"heading": "W",
+"said": "201 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|2|0",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|1",
+"heading": "E",
+"said": "200 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|1",
+"heading": "SE",
+"said": "97 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|1",
+"heading": "S",
+"said": "60 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|1",
+"heading": "S",
+"said": "25 shorts pixels against 108 standing"
+},
+{
+"check": "patterns",
+"size": 24,
+"picture": "divehead|0|1",
+"heading": "S",
+"said": "hoops cover 13% of the shirt"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|1",
+"heading": "SW",
+"said": "101 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|1",
+"heading": "W",
+"said": "198 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|1|1",
+"heading": "E",
+"said": "199 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|1|1",
+"heading": "E",
+"said": "92 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|1|1",
+"heading": "W",
+"said": "202 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|1|1",
+"heading": "W",
+"said": "86 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|2|1",
+"heading": "E",
+"said": "203 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|2|1",
+"heading": "E",
+"said": "89 socks pixels against 31 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "divehead|2|1",
+"heading": "SE",
+"said": "the lowest pixel is 20 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "divehead|2|1",
+"heading": "S",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "divehead|2|1",
+"heading": "SW",
+"said": "the lowest pixel is 20 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|2|1",
+"heading": "W",
+"said": "204 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|2|1",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|2",
+"heading": "SE",
+"said": "75 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|2",
+"heading": "S",
+"said": "37 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|2",
+"heading": "S",
+"said": "11 shorts pixels against 108 standing"
+},
+{
+"check": "patterns",
+"size": 24,
+"picture": "divehead|0|2",
+"heading": "S",
+"said": "hoops cover 0% of the shirt"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|0|2",
+"heading": "SW",
+"said": "77 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|1|2",
+"heading": "E",
+"said": "92 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|1|2",
+"heading": "W",
+"said": "86 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|2|2",
+"heading": "E",
+"said": "89 socks pixels against 31 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "divehead|2|2",
+"heading": "SE",
+"said": "the lowest pixel is 20 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|2|2",
+"heading": "S",
+"said": "107 shirt pixels against 195 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "divehead|2|2",
+"heading": "S",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "divehead|2|2",
+"heading": "SW",
+"said": "the lowest pixel is 20 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "divehead|2|2",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|0",
+"heading": "SE",
+"said": "91 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|0",
+"heading": "S",
+"said": "48 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|0",
+"heading": "S",
+"said": "19 shorts pixels against 108 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|0",
+"heading": "SW",
+"said": "93 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|1|0",
+"heading": "E",
+"said": "199 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|1|0",
+"heading": "E",
+"said": "92 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|1|0",
+"heading": "W",
+"said": "200 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|1|0",
+"heading": "W",
+"said": "86 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|2|0",
+"heading": "E",
+"said": "201 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|2|0",
+"heading": "E",
+"said": "89 socks pixels against 31 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|divehead|2|0",
+"heading": "SE",
+"said": "the lowest pixel is 21 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|divehead|2|0",
+"heading": "S",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|divehead|2|0",
+"heading": "SW",
+"said": "the lowest pixel is 21 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|2|0",
+"heading": "W",
+"said": "201 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|2|0",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|1",
+"heading": "E",
+"said": "200 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|1",
+"heading": "SE",
+"said": "97 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|1",
+"heading": "S",
+"said": "60 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|1",
+"heading": "S",
+"said": "25 shorts pixels against 108 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|1",
+"heading": "SW",
+"said": "101 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|1",
+"heading": "W",
+"said": "198 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|1|1",
+"heading": "E",
+"said": "199 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|1|1",
+"heading": "E",
+"said": "92 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|1|1",
+"heading": "W",
+"said": "202 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|1|1",
+"heading": "W",
+"said": "86 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|2|1",
+"heading": "E",
+"said": "203 shirt pixels against 123 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|2|1",
+"heading": "E",
+"said": "89 socks pixels against 31 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|divehead|2|1",
+"heading": "SE",
+"said": "the lowest pixel is 21 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|divehead|2|1",
+"heading": "S",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|divehead|2|1",
+"heading": "SW",
+"said": "the lowest pixel is 21 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|2|1",
+"heading": "W",
+"said": "204 shirt pixels against 122 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|2|1",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|2",
+"heading": "SE",
+"said": "75 shirt pixels against 193 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|2",
+"heading": "S",
+"said": "37 shirt pixels against 195 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|2",
+"heading": "S",
+"said": "11 shorts pixels against 108 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|0|2",
+"heading": "SW",
+"said": "77 shirt pixels against 190 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|1|2",
+"heading": "E",
+"said": "92 socks pixels against 31 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|1|2",
+"heading": "W",
+"said": "86 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|2|2",
+"heading": "E",
+"said": "89 socks pixels against 31 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|divehead|2|2",
+"heading": "SE",
+"said": "the lowest pixel is 21 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|2|2",
+"heading": "S",
+"said": "107 shirt pixels against 195 standing"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|divehead|2|2",
+"heading": "S",
+"said": "the lowest pixel is 18 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "feet",
+"size": 24,
+"picture": "gk|divehead|2|2",
+"heading": "SW",
+"said": "the lowest pixel is 21 below the standing picture's, more than his stance explains (16): he sinks"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|divehead|2|2",
+"heading": "W",
+"said": "87 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "glance|1|0",
+"heading": "SE",
+"said": "20 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "glance|1|0",
+"heading": "S",
+"said": "3 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "glance|1|0",
+"heading": "SW",
+"said": "21 socks pixels against 72 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "glance|1|1",
+"heading": "SE",
+"said": "20 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "glance|1|1",
+"heading": "S",
+"said": "3 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "glance|1|1",
+"heading": "SW",
+"said": "21 socks pixels against 72 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "glance|1|2",
+"heading": "SE",
+"said": "20 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "glance|1|2",
+"heading": "S",
+"said": "3 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "glance|1|2",
+"heading": "SW",
+"said": "21 socks pixels against 72 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|glance|1|0",
+"heading": "SE",
+"said": "20 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|glance|1|0",
+"heading": "S",
+"said": "3 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|glance|1|0",
+"heading": "SW",
+"said": "21 socks pixels against 72 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|glance|1|1",
+"heading": "SE",
+"said": "20 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|glance|1|1",
+"heading": "S",
+"said": "3 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|glance|1|1",
+"heading": "SW",
+"said": "21 socks pixels against 72 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|glance|1|2",
+"heading": "SE",
+"said": "20 socks pixels against 70 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|glance|1|2",
+"heading": "S",
+"said": "3 socks pixels against 61 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|glance|1|2",
+"heading": "SW",
+"said": "21 socks pixels against 72 standing"
 },
 {
 "check": "kit",
@@ -1679,6 +3255,412 @@
 "said": "head of 56 pixels against 43 standing"
 },
 {
+"check": "kit",
+"size": 16,
+"picture": "bicycle|1|0",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|1|0",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "bicycle|1|0",
+"heading": "S",
+"said": "42 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|2|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "bicycle|2|0",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|2|0",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "bicycle|2|0",
+"heading": "S",
+"said": "35 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|2|0",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "bicycle|1|1",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|1|1",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "bicycle|1|1",
+"heading": "S",
+"said": "head of 33 pixels against 46 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "bicycle|1|1",
+"heading": "S",
+"said": "42 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|2|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "bicycle|2|1",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|2|1",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "bicycle|2|1",
+"heading": "S",
+"said": "35 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|2|1",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "bicycle|1|2",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|1|2",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "bicycle|1|2",
+"heading": "S",
+"said": "head of 41 pixels against 57 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "bicycle|1|2",
+"heading": "S",
+"said": "43 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|2|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "bicycle|2|2",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|2|2",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "bicycle|2|2",
+"heading": "S",
+"said": "35 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "bicycle|2|2",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|1|0",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|1|0",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|1|0",
+"heading": "S",
+"said": "42 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|2|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|2|0",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|2|0",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|2|0",
+"heading": "S",
+"said": "35 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|2|0",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|bicycle|3|0",
+"heading": "NW",
+"said": "the lowest pixel is 12 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|bicycle|3|0",
+"heading": "NE",
+"said": "the lowest pixel is 12 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|1|1",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|1|1",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|bicycle|1|1",
+"heading": "S",
+"said": "head of 33 pixels against 46 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|1|1",
+"heading": "S",
+"said": "42 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|2|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|2|1",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|2|1",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|2|1",
+"heading": "S",
+"said": "35 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|2|1",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|bicycle|3|1",
+"heading": "NW",
+"said": "the lowest pixel is 12 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|bicycle|3|1",
+"heading": "NE",
+"said": "the lowest pixel is 12 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|1|2",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|1|2",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "gk|bicycle|1|2",
+"heading": "S",
+"said": "head of 41 pixels against 57 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|1|2",
+"heading": "S",
+"said": "43 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|2|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|2|2",
+"heading": "SE",
+"said": "41 shirt pixels against 92 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|2|2",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|bicycle|2|2",
+"heading": "S",
+"said": "35 shirt pixels against 95 standing"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "gk|bicycle|2|2",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|bicycle|3|2",
+"heading": "NW",
+"said": "the lowest pixel is 12 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|bicycle|3|2",
+"heading": "NE",
+"said": "the lowest pixel is 12 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
 "check": "whole",
 "size": 16,
 "picture": "gk|carry|0|0",
@@ -1866,6 +3848,503 @@
 "picture": "gk|carrywalk|7|2",
 "heading": "N",
 "said": "no glove"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|0",
+"heading": "SE",
+"said": "39 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|0",
+"heading": "S",
+"said": "21 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|0",
+"heading": "S",
+"said": "7 shorts pixels against 48 standing"
+},
+{
+"check": "patterns",
+"size": 16,
+"picture": "divehead|0|0",
+"heading": "S",
+"said": "hoops cover 10% of the shirt"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|0",
+"heading": "SW",
+"said": "39 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|0",
+"heading": "SW",
+"said": "19 shorts pixels against 49 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|1|0",
+"heading": "E",
+"said": "45 socks pixels against 14 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "divehead|1|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "divehead|2|0",
+"heading": "SE",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "divehead|2|0",
+"heading": "S",
+"said": "the lowest pixel is 12 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "divehead|2|0",
+"heading": "SW",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|1",
+"heading": "SE",
+"said": "44 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|1",
+"heading": "S",
+"said": "27 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|1",
+"heading": "S",
+"said": "11 shorts pixels against 48 standing"
+},
+{
+"check": "patterns",
+"size": 16,
+"picture": "divehead|0|1",
+"heading": "S",
+"said": "hoops cover 7% of the shirt"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|1",
+"heading": "SW",
+"said": "44 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|1",
+"heading": "SW",
+"said": "19 shorts pixels against 49 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|1|1",
+"heading": "E",
+"said": "45 socks pixels against 14 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "divehead|1|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "divehead|2|1",
+"heading": "SE",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "divehead|2|1",
+"heading": "S",
+"said": "the lowest pixel is 12 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "divehead|2|1",
+"heading": "SW",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|2",
+"heading": "SE",
+"said": "32 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|2",
+"heading": "S",
+"said": "16 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|2",
+"heading": "S",
+"said": "3 shorts pixels against 48 standing"
+},
+{
+"check": "patterns",
+"size": 16,
+"picture": "divehead|0|2",
+"heading": "S",
+"said": "hoops cover 0% of the shirt"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|2",
+"heading": "SW",
+"said": "32 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|0|2",
+"heading": "SW",
+"said": "19 shorts pixels against 49 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|1|2",
+"heading": "E",
+"said": "45 socks pixels against 14 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "divehead|1|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "divehead|1|2",
+"heading": "S",
+"said": "52 shirt pixels against 95 standing"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "divehead|2|2",
+"heading": "SE",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "divehead|2|2",
+"heading": "S",
+"said": "the lowest pixel is 12 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "divehead|2|2",
+"heading": "SW",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|0",
+"heading": "SE",
+"said": "39 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|0",
+"heading": "S",
+"said": "21 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|0",
+"heading": "S",
+"said": "7 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|0",
+"heading": "SW",
+"said": "39 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|0",
+"heading": "SW",
+"said": "19 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|1|0",
+"heading": "E",
+"said": "45 socks pixels against 14 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|divehead|1|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|divehead|2|0",
+"heading": "SE",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|divehead|2|0",
+"heading": "S",
+"said": "the lowest pixel is 13 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|divehead|2|0",
+"heading": "SW",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|1",
+"heading": "SE",
+"said": "44 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|1",
+"heading": "S",
+"said": "27 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|1",
+"heading": "S",
+"said": "11 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|1",
+"heading": "SW",
+"said": "44 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|1",
+"heading": "SW",
+"said": "19 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|1|1",
+"heading": "E",
+"said": "45 socks pixels against 14 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|divehead|1|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|divehead|2|1",
+"heading": "SE",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|divehead|2|1",
+"heading": "S",
+"said": "the lowest pixel is 13 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|divehead|2|1",
+"heading": "SW",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|2",
+"heading": "SE",
+"said": "32 shirt pixels against 92 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|2",
+"heading": "S",
+"said": "16 shirt pixels against 95 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|2",
+"heading": "S",
+"said": "3 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|2",
+"heading": "SW",
+"said": "32 shirt pixels against 91 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|0|2",
+"heading": "SW",
+"said": "19 shorts pixels against 48 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|1|2",
+"heading": "E",
+"said": "45 socks pixels against 14 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|divehead|1|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|divehead|1|2",
+"heading": "S",
+"said": "52 shirt pixels against 95 standing"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|divehead|2|2",
+"heading": "SE",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|divehead|2|2",
+"heading": "S",
+"said": "the lowest pixel is 13 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "feet",
+"size": 16,
+"picture": "gk|divehead|2|2",
+"heading": "SW",
+"said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "glance|1|0",
+"heading": "S",
+"said": "1 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "glance|1|1",
+"heading": "S",
+"said": "1 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "glance|1|2",
+"heading": "S",
+"said": "1 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|glance|1|0",
+"heading": "S",
+"said": "1 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|glance|1|1",
+"heading": "S",
+"said": "1 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|glance|1|2",
+"heading": "S",
+"said": "1 socks pixels against 30 standing"
 },
 {
 "check": "kit",
@@ -4584,6 +7063,552 @@
 "said": "no boots"
 },
 {
+"check": "kit",
+"size": 12,
+"picture": "bicycle|0|0",
+"heading": "E",
+"said": "26 socks pixels against 8 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|1|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|1|0",
+"heading": "SE",
+"said": "24 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|1|0",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "bicycle|1|0",
+"heading": "S",
+"said": "head of 20 pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|1|0",
+"heading": "S",
+"said": "27 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|2|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|2|0",
+"heading": "SE",
+"said": "27 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|2|0",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "bicycle|2|0",
+"heading": "S",
+"said": "head of 23 pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|2|0",
+"heading": "S",
+"said": "22 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|2|0",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|2|0",
+"heading": "W",
+"said": "23 socks pixels against 8 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|0|1",
+"heading": "E",
+"said": "26 socks pixels against 8 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|1|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|1|1",
+"heading": "SE",
+"said": "24 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|1|1",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "bicycle|1|1",
+"heading": "S",
+"said": "head of 18 pixels against 25 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|1|1",
+"heading": "S",
+"said": "27 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|2|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|2|1",
+"heading": "SE",
+"said": "27 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|2|1",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|2|1",
+"heading": "S",
+"said": "22 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|2|1",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|2|1",
+"heading": "W",
+"said": "23 socks pixels against 8 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|0|2",
+"heading": "E",
+"said": "26 socks pixels against 8 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|0|2",
+"heading": "NW",
+"said": "27 shirt pixels against 51 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|0|2",
+"heading": "NE",
+"said": "27 shirt pixels against 51 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|1|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|1|2",
+"heading": "SE",
+"said": "25 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|1|2",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "bicycle|1|2",
+"heading": "S",
+"said": "head of 25 pixels against 38 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|1|2",
+"heading": "S",
+"said": "27 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|2|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|2|2",
+"heading": "SE",
+"said": "27 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|2|2",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|2|2",
+"heading": "S",
+"said": "22 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "bicycle|2|2",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "bicycle|2|2",
+"heading": "W",
+"said": "23 socks pixels against 8 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|0|0",
+"heading": "E",
+"said": "26 socks pixels against 8 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|1|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|1|0",
+"heading": "SE",
+"said": "24 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|1|0",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|bicycle|1|0",
+"heading": "S",
+"said": "head of 20 pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|1|0",
+"heading": "S",
+"said": "27 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|2|0",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|2|0",
+"heading": "SE",
+"said": "27 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|2|0",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|bicycle|2|0",
+"heading": "S",
+"said": "head of 23 pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|2|0",
+"heading": "S",
+"said": "22 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|2|0",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|2|0",
+"heading": "W",
+"said": "23 socks pixels against 8 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|0|1",
+"heading": "E",
+"said": "26 socks pixels against 8 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|1|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|1|1",
+"heading": "SE",
+"said": "24 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|1|1",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|bicycle|1|1",
+"heading": "S",
+"said": "head of 18 pixels against 25 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|1|1",
+"heading": "S",
+"said": "27 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|2|1",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|2|1",
+"heading": "SE",
+"said": "27 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|2|1",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|2|1",
+"heading": "S",
+"said": "22 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|2|1",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|2|1",
+"heading": "W",
+"said": "23 socks pixels against 8 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|0|2",
+"heading": "E",
+"said": "26 socks pixels against 8 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|0|2",
+"heading": "NW",
+"said": "27 shirt pixels against 51 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|0|2",
+"heading": "NE",
+"said": "27 shirt pixels against 51 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|1|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|1|2",
+"heading": "SE",
+"said": "25 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|1|2",
+"heading": "S",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "head",
+"size": 12,
+"picture": "gk|bicycle|1|2",
+"heading": "S",
+"said": "head of 25 pixels against 38 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|1|2",
+"heading": "S",
+"said": "27 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|2|2",
+"heading": "SE",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|2|2",
+"heading": "SE",
+"said": "27 shirt pixels against 53 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|2|2",
+"heading": "S",
+"said": "0 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|2|2",
+"heading": "S",
+"said": "22 shirt pixels against 52 standing"
+},
+{
+"check": "face",
+"size": 12,
+"picture": "gk|bicycle|2|2",
+"heading": "SW",
+"said": "1 eye pixels, 2 to 2 expected"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|bicycle|2|2",
+"heading": "W",
+"said": "23 socks pixels against 8 standing"
+},
+{
 "check": "whole",
 "size": 12,
 "picture": "gk|carry|0|0",
@@ -4775,6 +7800,769 @@
 {
 "check": "whole",
 "size": 12,
+"picture": "chip|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "chip|1|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "chip|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "chip|1|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "chip|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "chip|1|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|chip|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|chip|1|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|chip|1|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|chip|1|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|chip|1|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|chip|1|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|0",
+"heading": "SE",
+"said": "23 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|0",
+"heading": "S",
+"said": "14 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|0",
+"heading": "S",
+"said": "5 shorts pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|0",
+"heading": "S",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "divehead|0|0",
+"heading": "S",
+"said": "hoops cover 0% of the shirt"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|0",
+"heading": "SW",
+"said": "23 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|1|0",
+"heading": "E",
+"said": "23 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|1|0",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|1|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|1|0",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|1|0",
+"heading": "W",
+"said": "24 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|2|0",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "divehead|2|0",
+"heading": "SE",
+"said": "the lowest pixel is 10 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|2|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|2|0",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "divehead|2|0",
+"heading": "SW",
+"said": "the lowest pixel is 10 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|1",
+"heading": "SE",
+"said": "24 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|1",
+"heading": "S",
+"said": "16 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|1",
+"heading": "S",
+"said": "7 shorts pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|1",
+"heading": "S",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "divehead|0|1",
+"heading": "S",
+"said": "hoops cover 0% of the shirt"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|1",
+"heading": "SW",
+"said": "24 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|1|1",
+"heading": "E",
+"said": "23 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|1|1",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|1|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|1|1",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|1|1",
+"heading": "W",
+"said": "24 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|2|1",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "divehead|2|1",
+"heading": "SE",
+"said": "the lowest pixel is 10 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|2|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|2|1",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "divehead|2|1",
+"heading": "SW",
+"said": "the lowest pixel is 10 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|2",
+"heading": "SE",
+"said": "19 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|2",
+"heading": "S",
+"said": "10 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|2",
+"heading": "S",
+"said": "1 shorts pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|2",
+"heading": "S",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|0|2",
+"heading": "SW",
+"said": "19 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|1|2",
+"heading": "E",
+"said": "23 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|1|2",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|1|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|1|2",
+"heading": "S",
+"said": "27 shirt pixels against 52 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|1|2",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "divehead|1|2",
+"heading": "W",
+"said": "24 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|2|2",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "divehead|2|2",
+"heading": "SE",
+"said": "the lowest pixel is 10 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|2|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "divehead|2|2",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "divehead|2|2",
+"heading": "SW",
+"said": "the lowest pixel is 10 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|0",
+"heading": "SE",
+"said": "23 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|0",
+"heading": "S",
+"said": "14 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|0",
+"heading": "S",
+"said": "5 shorts pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|0",
+"heading": "S",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|0",
+"heading": "SW",
+"said": "23 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|1|0",
+"heading": "E",
+"said": "23 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|1|0",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|1|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|1|0",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|1|0",
+"heading": "W",
+"said": "24 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|2|0",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "gk|divehead|2|0",
+"heading": "SE",
+"said": "the lowest pixel is 11 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|2|0",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "gk|divehead|2|0",
+"heading": "S",
+"said": "the lowest pixel is 10 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|2|0",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "gk|divehead|2|0",
+"heading": "SW",
+"said": "the lowest pixel is 11 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|1",
+"heading": "SE",
+"said": "24 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|1",
+"heading": "S",
+"said": "16 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|1",
+"heading": "S",
+"said": "7 shorts pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|1",
+"heading": "S",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|1",
+"heading": "SW",
+"said": "24 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|1|1",
+"heading": "E",
+"said": "23 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|1|1",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|1|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|1|1",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|1|1",
+"heading": "W",
+"said": "24 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|2|1",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "gk|divehead|2|1",
+"heading": "SE",
+"said": "the lowest pixel is 11 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|2|1",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "gk|divehead|2|1",
+"heading": "S",
+"said": "the lowest pixel is 10 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|2|1",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "gk|divehead|2|1",
+"heading": "SW",
+"said": "the lowest pixel is 11 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|2",
+"heading": "SE",
+"said": "19 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|2",
+"heading": "S",
+"said": "10 shirt pixels against 52 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|2",
+"heading": "S",
+"said": "1 shorts pixels against 32 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|2",
+"heading": "S",
+"said": "4 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|0|2",
+"heading": "SW",
+"said": "19 shirt pixels against 53 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|1|2",
+"heading": "E",
+"said": "23 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|1|2",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|1|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|1|2",
+"heading": "S",
+"said": "27 shirt pixels against 52 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|1|2",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|divehead|1|2",
+"heading": "W",
+"said": "24 socks pixels against 8 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|2|2",
+"heading": "SE",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "gk|divehead|2|2",
+"heading": "SE",
+"said": "the lowest pixel is 11 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|2|2",
+"heading": "S",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "gk|divehead|2|2",
+"heading": "S",
+"said": "the lowest pixel is 10 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|divehead|2|2",
+"heading": "SW",
+"said": "no boots"
+},
+{
+"check": "feet",
+"size": 12,
+"picture": "gk|divehead|2|2",
+"heading": "SW",
+"said": "the lowest pixel is 11 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "whole",
+"size": 12,
 "picture": "fulldive|1|2",
 "heading": "S",
 "said": "no shorts"
@@ -4785,6 +8573,90 @@
 "picture": "gk|fulldive|1|2",
 "heading": "S",
 "said": "no shorts"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "glance|1|0",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "glance|1|0",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "glance|1|1",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "glance|1|1",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "glance|1|2",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "glance|1|2",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|glance|1|0",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|glance|1|0",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|glance|1|1",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|glance|1|1",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|glance|1|2",
+"heading": "S",
+"said": "no socks"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|glance|1|2",
+"heading": "S",
+"said": "0 socks pixels against 16 standing"
 },
 {
 "check": "whole",

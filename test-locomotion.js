@@ -14,8 +14,8 @@ for (const f of ['schema','capture','timeline','behaviour','trajectories','inter
 const MD = globalThis.Matchday; const EV = MD.EVENT; const ACT = MD.iso.actors;
 let fails = 0, checks = 0; const ok = (c, msg) => { checks++; if (!c){ fails++; if (fails <= 30) console.log('FAIL', msg); } return c; };
 const DIM = { L: 105, W: 68 };
-const LEGS = new Set(['walk', 'run', 'runcheer', 'slide', 'kneeslide', 'dive', 'parry', 'catch', 'throwrun']);   // (stage C2b: a long throw's run-up has a jog's legs)   // poses that carry a man along (a keeper flies in a parry and steps into a catch)
-const STRIKES = new Set(['kick', 'shoot', 'volley', 'header', 'poke']);                   // short actions a running man may strike in
+const LEGS = new Set(['walk', 'run', 'runcheer', 'slide', 'kneeslide', 'dive', 'parry', 'catch', 'throwrun', 'divehead']);   // (stage C2c: a diving header carries him on as he lands)   // (stage C2b: a long throw's run-up has a jog's legs)   // poses that carry a man along (a keeper flies in a parry and steps into a catch)
+const STRIKES = new Set(['kick', 'shoot', 'volley', 'header', 'poke', 'chip', 'glance']);   // (stage C2c: the chip and the glancing header)                   // short actions a running man may strike in
 
 function matches(weeks, seed){
   const out = []; const st = E.newGame({ seed, userClub: 3 });

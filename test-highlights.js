@@ -37,8 +37,8 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
       outcomes[o] = (outcomes[o]||0) + 1;
       ok(MD.TECHNIQUES.includes(e.technique), 'shot technique '+e.technique);
       // the ball is met where the technique says: headers around head height, volleys around the knee
-      if (e.technique==='header' && ((e.from.z||0)*3 < 1.7 || (e.from.z||0)*3 > 2.5)) badZ++;   // met between 1.7 and 2.5 m (a jump for most)
-      if (e.technique==='volley' && Math.abs((e.from.z||0) - G.VOLLEY_Z) > 0.08) badZ++;
+      if (e.technique==='header' && (e.finish==='diving'? ((e.from.z||0)*3 < 0.5 || (e.from.z||0)*3 > 0.76) : ((e.from.z||0)*3 < 1.7 || (e.from.z||0)*3 > 2.5))) badZ++;   // met between 1.7 and 2.5 m (a jump for most); stage C2c: a diving header low, 0.5 to 0.75 m
+      if (e.technique==='volley' && ((e.finish==='overhead' || e.finish==='bicycle')? ((e.from.z||0)*3 < 1.44 || (e.from.z||0)*3 > 1.76) : Math.abs((e.from.z||0) - G.VOLLEY_Z) > 0.08)) badZ++;   // (stage C2c: an overhead kick high, 1.45 to 1.75 m)
       const gx = e.to.x > 0.5? 1 : 0;
       if (e.type===EV.SHOT_POST){
         if (e.woodwork==='bar' && (Math.abs((e.to.z||0) - G.BAR_Z) > 0.02 || Math.abs(e.to.y - 0.5) > G.POST_Y)) badBar++;
@@ -68,7 +68,7 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
       if (prior && g.playerId && prior.type===EV.PENALTY) ok(g.setPiece==='pen' && prior.playerId===g.playerId && g.technique==='penalty', 'a goal from a penalty is scored by the man it was given to '+p.matchId);
       if (prior && g.playerId && prior.type===EV.FREE_KICK) ok(g.setPiece==='fk' && prior.playerId===g.playerId && g.technique==='freekick', 'a goal from a free kick is scored by the man it was given to '+p.matchId);
       if (prior && g.playerId && (prior.type===EV.PASS || prior.type===EV.CROSS)) ok(prior.toPlayerId===g.playerId || prior.playerId===g.playerId, 'last pass before a goal reaches the scorer '+p.matchId+' '+prior.type+' '+prior.toPlayerId+' vs '+g.playerId);
-      if (g.technique==='header') ok(prior && prior.type===EV.CROSS && Math.abs((prior.to.z||0) - (g.from.z||0)) < 0.01 && (g.from.z||0)*3 >= 1.7, 'a headed goal comes from a cross met at the height it is headed from '+p.matchId);
+      if (g.technique==='header') ok(prior && prior.type===EV.CROSS && Math.abs((prior.to.z||0) - (g.from.z||0)) < 0.01 && ((g.from.z||0)*3 >= 1.7 || (g.finish==='diving' && (g.from.z||0)*3 >= 0.5 && (g.from.z||0)*3 <= 0.76)), 'a headed goal comes from a cross met at the height it is headed from (stage C2c: or, for a diving header, from a cross driven in low) '+p.matchId);
       if (g.technique==='volley') ok(prior && prior.type===EV.CROSS, 'a volleyed goal comes from a cross '+p.matchId);
     }
   }
@@ -103,9 +103,9 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
         const launch = e.matchSecond - e.duration;
         const s = sc.getSceneAt(launch - 0.02); const pl = s.players.find(x=>x.id===e.playerId);
         if (!pl) continue;
-        if (e.technique==='header'){ headers++; if (pl.action==='header' && s.ball.z > G.HEAD_Z - 0.2 && dm(pl, s.ball) < 3) headersOk++; }
-        if (e.technique==='volley'){ volleys++; if (pl.action==='volley' && s.ball.z > 0.05 && dm(pl, s.ball) < 3) volleysOk++; }
-        if (e.technique==='first-time'){ firstTime++; if ((pl.action==='shoot' || pl.action==='pass') && dm(pl, s.ball) < 3.5) firstTimeOk++; }
+        if (e.technique==='header'){ headers++; if ((pl.action==='header' || pl.action==='glance' || pl.action==='divehead') && (e.finish==='diving' || s.ball.z > G.HEAD_Z - 0.2) && dm(pl, s.ball) < 3) headersOk++; }   // (stage C2c: a glancing header, a flick, a diving header met low)
+        if (e.technique==='volley'){ volleys++; if ((pl.action==='volley' || pl.action==='bicycle') && s.ball.z > 0.05 && dm(pl, s.ball) < 3) volleysOk++; }   // (stage C2c: or met overhead)
+        if (e.technique==='first-time'){ firstTime++; if ((pl.action==='shoot' || pl.action==='pass' || pl.action==='placed' || pl.action==='chip') && dm(pl, s.ball) < 3.5) firstTimeOk++; }   // (stage C2c: placed side-foot, or chipped)
         if (e.type===EV.SHOT_SAVED && e.save==='catch'){ catches++; const s2 = sc.getSceneAt(e.matchSecond + 0.3); const gk = s2.players.find(x=>x.id===e.keeperId); if (gk && gk.action==='catch' && s2.ball.carrierId===e.keeperId) catchesOk++; }
         if (e.type===EV.SHOT_POST){ posts++; const s2 = sc.getSceneAt(e.matchSecond - 0.05), s3 = sc.getSceneAt(e.matchSecond + 1.0), s4 = sc.getSceneAt(e.matchSecond + 1.6); const gx = e.to.x > 0.5? 1 : 0; const shooter = s3.players.find(x=>x.id===e.playerId); if (Math.abs(s2.ball.x - gx) < 0.03 && Math.max(dm(s3.ball, e.to), dm(s4.ball, e.to)) > 1.5) postsOk++; if (shooter && shooter.action==='dismay') dismay++; }
         if (e.type===EV.SHOT_BLOCKED && e.blockerId){ blocks++; const s2 = sc.getSceneAt(e.matchSecond - 0.05); const b = s2.players.find(x=>x.id===e.blockerId); if (b && (b.action==='block' || (e.wall && (b.action==='wall' || b.action==='walljump'))) && dm(b, s2.ball) < 2.5) blocksOk++; }   // (a man of a free kick's wall is struck where he stands, or as he jumps)

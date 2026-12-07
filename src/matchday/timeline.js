@@ -133,6 +133,17 @@
     OUT_CLR: 0.45,                     // the share of clearances towards the flank that go out, for a throw to the side that had the ball
     LONG_THROW: 0.15,                  // of those throws in the last third, the share thrown long into the box (the defence heads them clear); 0.55 at C2b, fewer since (John, 22:17)
     LONG_MAX: 3,                       // at most three long throws a match (John, 6 December 2026, 22:17)
+    // ---- stage C2c: finishes and headers (John, 6 December 2026, 22:17). How each recorded shot is struck, from what is around it: where
+    // the ball comes from and at what height, where the man is, which way it goes. Presentation only, from numbers of its own: the
+    // shooter, the time, the outcome and the record's technique (kick, first-time, volley, header) never change; with c2c false
+    // (or c2) the shots are drawn as at C2b ----
+    c2c: true,
+    c2fix: true,                       // a correction made at C2c to the play between the recorded moments: a clearance from midfield lands short of the other side's goal line (off with c2c to see C2b's viewer exactly)
+    DIVE_HEAD: 0.17,                   // of headers met within 13 m of goal from a cross or a pass, the share where the ball comes in low and is met diving
+    BIKE: 0.2,                         // of volleys within 16 m from a ball coming across him (70 degrees or more), the share met overhead
+    BIKE_GOAL: 0.35,                   // and for a volley the record makes a goal, that share times this (an overhead kick goes in less often than a volley)
+    CHIP: 0.22,                        // of shots through on goal (a pass played to him, 11 to 20 m out, not wide of the posts) that go in, over, wide or onto the bar, the share chipped over a keeper who comes out
+    SPECTACULAR_MAX: 2,                // at most two spectacular moments a match (a diving header, an overhead kick), and one overhead kick (John, 16:19)
     THROW_CROSS: 0.5,                  // the share of the match's crosses from the flank that come instead from a long throw (the cross is blocked out first): a long throw as part of an attacking chance the match was making anyway (0.15 at C2b)
     STEP: [4, 9],                      // the shortest and longest time between passes. The shortest is what it is with no lean: at 2.8 a man was asked to
                                        // receive before he could get there about three times as often (receives drawn over a metre from the ball: 92 in 55,900 against 34)
@@ -1090,6 +1101,7 @@
       }
       const opp = defenderNearAt(other(team), bAx, bY, at, Math.round(second) + 1 - 1.2);
       const away = { ax: clampAx(bAx - r(0.15, 0.3)), y: clampY(bY + r(-0.3, 0.3)) };
+      if (C2ON && STYLE.c2fix!==false && away.ax < 0.1) away.ax = 0.1;   // (stage C2c: a clearance from midfield lands short of the other side's goal line, not on it: it was found landing on the byline, where the man it reached was then drawn shooting from the line itself)
       // stage C2b: a clearance towards the flank may go out of play instead, for a throw to the side that had the ball: short, or in
       // the last third often long into the box, where the defence heads it clear
       if (C2ON && Math.abs(away.y - 0.5) > 0.2 && Math.round(second) + 1 + 21 <= until){ const rc = c2rng('c', second);
@@ -1464,8 +1476,61 @@
     events.forEach((e,i)=>{ e._i = i; });
     events.sort((a,b)=>a.matchSecond-b.matchSecond || a._i-b._i);
     events.forEach(e=>{ delete e._i; });
+    if (C2ON && STYLE.c2c!==false) finishes(p, events);
     events.overdrawn = overdrawn;     // stage B2: shots drawn beyond the recorded shots (not part of the events; the tests hold it to nought)
     return events;
+  }
+
+  // ---- stage C2c: how each shot is struck ----
+  // For every shot of open play (not a free kick, a penalty or a shoot-out kick) the delivery is the ball that came to the shooter
+  // (the event ending where the shot starts, within a second and a half before it is struck). From the delivery and the shot:
+  //   headers   met low (a driven cross or pass, the ball at 0.5 to 0.75 m) within 13 m, now and then: a diving header; otherwise
+  //             by how far the ball's line turns: under 25 degrees a flick on (the ball carries on past him), under 60 a glancing
+  //             header off the side of the head, more a header proper
+  //   volleys   a ball coming across him (70 degrees or more) within 16 m, now and then met high (1.45 to 1.75 m): an overhead
+  //             kick, a bicycle kick when it comes from the goal side of him (115 degrees or more); otherwise a volley
+  //   kicks     a chip for a man through on goal (a pass to him, 11 to 20 m out, in front of the goal) now and then, the keeper
+  //             coming out to meet him (scene.js); struck with power from 24 m or more, and four times in ten from 16 to 24 m (a quarter of first-time shots from 12 to
+  //             16 m); otherwise placed, side-foot, as most finishes are
+  // A spectacular finish needs its circumstances; the share of them that become one is fixed, not "because we have not seen one".
+  // At most two spectacular moments a match and one overhead kick. The development trigger (MD.devRare: Review actions, development
+  // builds only) makes every shot whose circumstances allow that finish take it, so that it can be looked at; never in a release build.
+  // the development trigger: in a development build only (MD.DEV_BUILD, set by the game where its version says so), for a friendly
+  // that Review actions plays with the trigger on (its match id ends "-rare-<kind>"), or for a tool that asks (MD.DEV_RARE)
+  MD.devRare = p => (MD.DEV_BUILD && (MD.DEV_RARE || ((/-rare-([a-z]+)$/.exec((p && p.matchId) || '') || [])[1]))) || null;
+  function finishes(p, events){
+    const PX = 105, PY = 68; const m = (a, b) => ({ x: (b.x - a.x)*PX, y: (b.y - a.y)*PY });
+    const ang = (u, v) => { const lu = Math.hypot(u.x, u.y), lv = Math.hypot(v.x, v.y); if (lu < 0.5 || lv < 0.5) return null; return Math.acos(Math.max(-1, Math.min(1, (u.x*v.x + u.y*v.y)/(lu*lv))))*180/Math.PI; };
+    const dev = MD.devRare(p);
+    let spectacular = 0, bikes = 0;
+    for (let i = 0; i < events.length; i++){
+      const S = events[i];
+      if (!/^SHOT_(SAVED|WIDE|BLOCKED|POST)$|^GOAL$/.test(S.type) || !S.from || !S.to || S.fk || S.setPiece || S.pen) continue;
+      const tech = S.technique; if (tech!=='header' && tech!=='volley' && tech!=='kick' && tech!=='first-time') continue;
+      const launch = S.matchSecond - (S.duration||0);
+      let D = null; for (let j = i - 1; j >= 0; j--){ const e = events[j]; if (e.matchSecond < launch - 1.5) break; if (e.to && e.matchSecond <= launch + 0.05 && Math.hypot((e.to.x - S.from.x)*PX, (e.to.y - S.from.y)*PY) < 1.5){ D = e; break; } }
+      const dir = attackDir(p, S.teamId, launch), goal = { x: dir===1? 1 : 0, y: 0.5 };
+      const dist = Math.hypot((goal.x - S.from.x)*PX, (goal.y - S.from.y)*PY);
+      const turn = D && D.from? ang(m(D.from, S.from), m(S.from, S.to)) : null;
+      const rng = MD.seededRandom(MD.hashString(p.matchId + ':c2c:' + S.id));
+      const aerial = D && (D.type===EV.CROSS || D.type===EV.PASS || D.type===EV.CLEARANCE || D.type===EV.DEFLECTION);
+      const room = spectacular < STYLE.SPECTACULAR_MAX;
+      if (tech==='header'){
+        const can = room && aerial && (D.type===EV.CROSS || D.type===EV.PASS) && dist <= 13;
+        if (can && (dev==='diving' || rng() < STYLE.DIVE_HEAD)){ const z = (0.5 + 0.25*rng())/3; S.from = Object.assign({}, S.from, { z }); D.to = Object.assign({}, D.to, { z }); D.low = true; S.finish = 'diving'; spectacular++; continue; }
+        S.finish = turn!==null && turn < 25? 'flick' : turn!==null && turn < 60? 'glance' : 'header'; continue;
+      }
+      if (tech==='volley'){
+        const can = room && bikes < 1 && aerial && dist <= 16 && turn!==null && turn >= 70;
+        if (can && (dev==='bicycle' || rng() < STYLE.BIKE*(S.type===EV.GOAL? STYLE.BIKE_GOAL : 1))){ const z = (1.45 + 0.3*rng())/3; S.from = Object.assign({}, S.from, { z }); D.to = Object.assign({}, D.to, { z }); S.finish = turn >= 115? 'bicycle' : 'overhead'; spectacular++; bikes++; continue; }
+        S.finish = 'volley'; continue;
+      }
+      // a man through on goal with the keeper coming out lifts it over him: the keeper's run out is drawn in the scene (scene.js)
+      const through = D && D.type===EV.PASS && dist >= 11 && dist <= 20 && Math.abs(S.from.y - 0.5)*PY < 12 && (S.type===EV.GOAL || (S.type===EV.SHOT_WIDE && (S.miss==='over' || S.miss==='wide')) || (S.type===EV.SHOT_POST && S.woodwork==='bar'));
+      const ch = rng(); if (through && (dev==='chip' || ch < STYLE.CHIP)){ S.finish = 'chip'; continue; }
+      const pw = rng(); S.finish = dist >= 24? 'powerful' : dist >= 16? (pw < 0.4? 'powerful' : 'placed') : (tech==='first-time' && dist >= 12 && pw < 0.25)? 'powerful' : 'placed';
+    }
+    events.spectacular = spectacular;
   }
 
   // Returns a new frozen presentation with events attached (the input is not modified).

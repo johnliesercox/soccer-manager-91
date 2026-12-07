@@ -77,9 +77,13 @@
     switch (pl.action){
       // the kick cue runs from half a second before the ball leaves to a third of a second after, so the ball leaves at
       // phase 0.59: the wind-up until just before that, the contact frame as it goes, then the follow-through
-      case 'pass': case 'shoot': pose = pl.action==='pass'? 'kick' : 'shoot'; frame = ph < 0.55? 0 : ph < 0.74? 1 : ph < 0.9? 2 : 3; break;
+      case 'pass': case 'shoot': case 'placed': case 'chip': pose = (pl.action==='pass' || pl.action==='placed')? 'kick' : 'shoot'; frame = ph < 0.55? 0 : ph < 0.74? 1 : ph < 0.9? 2 : 3; break;   // (stage C2c: a placed finish is side-footed; the chip has its own pictures in the Blender style)
+      // stage C2c: the diving header, flat out at the contact (phase 0.33 to 0.67) and lifted so that his head meets the ball; the
+      // overhead kick, his foot meeting it above his chest. The painted library dives as a goalkeeper does and volleys the other
+      case 'divehead': { pose = 'dive'; frame = ph < 0.33? 0 : ph < 0.67? 1 : 2; const zm = (d.z||0)*PR.BALL_Z_M; if (ph >= 0.33 && ph < 0.67) lift = Math.max(0, Math.min(0.3, zm - 0.62)); break; }
+      case 'bicycle': { pose = 'volley'; frame = ph < 0.25? 0 : ph < 0.5? 1 : 2; const zm = (d.z||0)*PR.BALL_Z_M; if (ph >= 0.25 && ph < 0.5) lift = Math.max(0, Math.min(0.3, zm - 1.63)); break; }
       case 'volley': pose = 'volley'; frame = ph < 0.35? 0 : ph < 0.7? 1 : 2; break;
-      case 'header': {
+      case 'header': case 'glance': {   // (stage C2c: a glancing header or a flick, met as a header is, off the side of the head)
         pose = 'header'; frame = ph < 0.3? 0 : ph < 0.72? 1 : 2;
         const ballZ = (d.z||0)*PR.BALL_Z_M;                     // metres; the head of the jump frame is at 1.82 m standing
         const h = Math.max(JUMP.base, Math.min(JUMP.maxExtra + JUMP.base, ballZ - JUMP.headHeight));   // so the head meets the ball
@@ -161,8 +165,8 @@
     // at the fastest playback)
     const moved = Math.hypot((pl.x - a.lx)*DIM.L, (pl.y - a.ly)*DIM.W); if (!st.sceneCut && moved < 12){ a.dist += moved; GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;
     const act = pl.action||'none';
-    if (pl.aim && (act==='pass' || act==='shoot' || act==='volley' || act==='header' || act==='dive' || act==='catch' || act==='tackle' || act==='block' || act==='receive' || act==='chest' || act==='thigh' || act==='throw') && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){
-      a.dir = PR.dir8(angleTo(pl, pl.aim), a.dir, 0.05);         // face the ball for a kick, a trap, a block; fly towards it for a dive or a slide
+    if (pl.aim && (act==='pass' || act==='shoot' || act==='volley' || act==='header' || act==='dive' || act==='catch' || act==='tackle' || act==='block' || act==='receive' || act==='chest' || act==='thigh' || act==='throw' || act==='placed' || act==='chip' || act==='glance' || act==='divehead' || act==='bicycle') && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){
+      a.dir = PR.dir8(angleTo(pl, pl.aim) + (act==='bicycle'? Math.PI : 0), a.dir, 0.05);   // face the ball for a kick, a trap, a block; fly towards it for a dive or a slide (stage C2c: an overhead kick with his back to where it goes)
     } else if (pl.facingAngle!==undefined && (pl.speedMs > 0.2 || act!=='none')) a.dir = PR.dir8(pl.facingAngle, a.dir, HYST);
     const dv = (pl.actionDetail && pl.actionDetail.variant)||0;
     if (act==='booked' || act==='dismay' || (act==='celebrate' && (dv===0 || dv===3))) a.dir = 'S';

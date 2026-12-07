@@ -230,8 +230,46 @@
     if (f===1){ trunk(j, [0, 0, 0.92], [0.08, 0, 1]); throwLegs(j); reach(j, 'arm', 'L', [0.38, 0.18, 0.91], [0, -0.3, 0]); reach(j, 'arm', 'R', [0.38, -0.18, 0.91], [0, 0.3, 0]); return j; }
     trunk(j, [0.02, 0, 0.9], [0.32, 0, 0.95]); throwLegs(j); reach(j, 'arm', 'L', [0.9, 0.12, -0.1], [0, -0.3, 0.3]); reach(j, 'arm', 'R', [0.9, -0.12, -0.1], [0, 0.3, 0.3]); return j; }];
   C2.throwrun = [6, f => { const j = stride(f*2, 12, 0.36, 0.16, 0.26); reach(j, 'arm', 'L', [0.05, 0.2, 0.98], [0, -0.4, 0]); reach(j, 'arm', 'R', [0.05, -0.2, 0.98], [0, 0.4, 0]); return j; }];
+  // ---- stage C2c (John, 6 December 2026, 22:17): finishes and headers. In each, frame 1 is the contact ----
+  //   chip      0 the standing foot planted beside the ball, the kicking leg drawn back, the body over it; 1 the foot under the
+  //             ball, the body leaning back; 2 a short, high follow-through
+  //   glance    a header met off the side of the head, the head turned (the header's own three pictures, the head and the
+  //             neck turned to his right): a glancing header, or a flick on with the ball carrying on past him
+  //   divehead  0 the take-off, thrown forward off one foot; 1 flat out in the air, the head on the ball about 0.6 m up, the
+  //             arms by his sides; 2 down on his chest, the hands taking his weight (then he gets up: the game's getup)
+  //   bicycle   facing away from the goal: 0 the take-off, leaning back, the other leg swung up; 1 on his back in the air,
+  //             the kicking leg straight up meeting the ball about 1.65 m up above his chest; 2 coming down; 3 landed on his
+  //             back and hands (then the getup)
+  const C2C = {
+    chip: [3, f => { const j = skeleton();
+      if (f===0){ trunk(j, [0, 0, 0.92], [0.12, 0, 1]); reach(j, 'leg', 'L', [0.02, -0.1, -1], [0.5, 0, 0]); reach(j, 'leg', 'R', [-0.55, 0.02, -0.78], [0.3, 0, 0.3]);
+        reach(j, 'arm', 'L', [0.3, -0.85, -0.35], [0, 0, 0.3]); reach(j, 'arm', 'R', [-0.2, 0.85, -0.45], [0, 0, 0.3]); return j; }
+      if (f===1){ trunk(j, [-0.04, 0, 0.9], [-0.28, 0, 1]); reach(j, 'leg', 'L', [0.05, -0.1, -1], [0.5, 0, 0]); reach(j, 'leg', 'R', [0.5, 0.02, -0.86], [0.4, 0, 0.2]);
+        reach(j, 'arm', 'L', [0.1, -0.9, -0.25], [0, 0, 0.3]); reach(j, 'arm', 'R', [-0.1, 0.9, -0.3], [0, 0, 0.3]); return j; }
+      trunk(j, [-0.06, 0, 0.9], [-0.32, 0, 1]); reach(j, 'leg', 'L', [0.06, -0.1, -1], [0.5, 0, 0]); reach(j, 'leg', 'R', [0.85, 0.02, -0.25], [0, 0, 0.5]);
+      reach(j, 'arm', 'L', [0.15, -0.9, -0.2], [0, 0, 0.3]); reach(j, 'arm', 'R', [-0.15, 0.9, -0.25], [0, 0, 0.3]); return j; }],
+    glance: [3, f => { const j = SP.pose('header', f); const turn = f===1? 0.09 : f===0? 0.03 : 0.05;
+      j.head = [j.head[0] - 0.05, j.head[1] + turn, j.head[2] - 0.02]; j.neck = [j.neck[0] - 0.02, j.neck[1] + turn*0.5, j.neck[2]]; return j; }],
+    divehead: [3, f => { const j = skeleton();
+      if (f===0){ trunk(j, [0.12, 0, 0.82], [1, 0, 0.45]); reach(j, 'leg', 'L', [-0.35, -0.1, -0.94], [0.5, 0, 0]); reach(j, 'leg', 'R', [-0.75, 0.1, -0.5], [0, 0, -0.4]);
+        reach(j, 'arm', 'L', [0.35, -0.3, -0.9], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.35, 0.3, -0.9], [0, 0, 0.3]); return j; }
+      if (f===1){ trunk(j, [0, 0, 0.55], [1, 0, 0.08]); reach(j, 'leg', 'L', [-1, -0.08, 0.04]); reach(j, 'leg', 'R', [-1, 0.08, 0.12], [0, 0, 0.2]);
+        reach(j, 'arm', 'L', [-0.85, -0.25, -0.3], [0, 0, 0.3]); reach(j, 'arm', 'R', [-0.85, 0.25, -0.3], [0, 0, 0.3]); return j; }
+      trunk(j, [0, 0, 0.2], [1, 0, 0.06]); reach(j, 'leg', 'L', [-1, -0.08, -0.12]); reach(j, 'leg', 'R', [-1, 0.08, -0.1]);
+      reach(j, 'arm', 'L', [0.45, -0.4, -0.8], [0, 0, 0.3]); reach(j, 'arm', 'R', [0.45, 0.4, -0.8], [0, 0, 0.3]); return j; }],
+    bicycle: [4, f => { const j = skeleton();
+      if (f===0){ trunk(j, [0, 0, 1.0], [-0.42, 0, 1]); reach(j, 'leg', 'L', [0.75, -0.08, 0.15], [0, 0, 0.4]); reach(j, 'leg', 'R', [0.1, 0.1, -1], [0.5, 0, 0]);
+        reach(j, 'arm', 'L', [0, -0.9, 0.1], [0, 0, 0.3]); reach(j, 'arm', 'R', [0, 0.9, 0.1], [0, 0, 0.3]); return j; }
+      if (f===1){ trunk(j, [0, 0, 0.75], [-1, 0, -0.08]); reach(j, 'leg', 'R', [-0.15, 0.06, 1], [0.4, 0, 0]); reach(j, 'leg', 'L', [0.75, -0.08, -0.45], [0, 0, 0.4]);
+        reach(j, 'arm', 'L', [-0.3, -0.9, -0.35], [0, 0, 0.3]); reach(j, 'arm', 'R', [-0.3, 0.9, -0.35], [0, 0, 0.3]); return j; }
+      if (f===2){ trunk(j, [0, 0, 0.5], [-1, 0, -0.2]); reach(j, 'leg', 'R', [0.45, 0.08, 0.8], [0, 0, 0.3]); reach(j, 'leg', 'L', [0.85, -0.08, -0.1], [0, 0, 0.3]);
+        reach(j, 'arm', 'L', [-0.45, -0.75, -0.6], [0, 0, 0.3]); reach(j, 'arm', 'R', [-0.45, 0.75, -0.6], [0, 0, 0.3]); return j; }
+      trunk(j, [0, 0, 0.2], [-1, 0, 0.12]); reach(j, 'leg', 'R', [1, 0.1, -0.08]); reach(j, 'leg', 'L', [1, -0.1, -0.12]);
+      reach(j, 'arm', 'L', [-0.2, -0.7, -0.7], [0, 0, 0.3]); reach(j, 'arm', 'R', [-0.2, 0.7, -0.7], [0, 0, 0.3]); return j; }],
+  };
+  for (const k of Object.keys(C2C)) C2[k] = C2C[k];
   for (const k of Object.keys(C2)) SOURCE[k] = C2[k];
-  const C1_ACTION = { feint: 'feint', turn: 'turn', lunge: 'lunge', touch: 'touch', chest: 'chest', thigh: 'thigh', throw: 'throw', throwrun: 'throwrun' };   // (with stage C2a's chest and thigh, and C2b's throw-in)   // (with stage C2a's chest and thigh)
+  const C1_ACTION = { feint: 'feint', turn: 'turn', lunge: 'lunge', touch: 'touch', chest: 'chest', thigh: 'thigh', throw: 'throw', throwrun: 'throwrun', chip: 'chip', glance: 'glance', divehead: 'divehead', bicycle: 'bicycle' };   // (stage C2c: the chip, the glancing header, the diving header and the overhead kick)   // (with stage C2a's chest and thigh, and C2b's throw-in)   // (with stage C2a's chest and thigh)
   const SPRINT_V = 6.6;   // m/s from which a man flat out is drawn in the sprint (where the style has it)
   // The goalkeeper's parry by the height the ball arrives at, where the style has the pictures: below LOW along the ground
   // (the hand 0.42 m up), from LOW to HIGH at the waist (0.95 m), above HIGH as it always was (1.47 m). The two heights are

@@ -58,14 +58,23 @@
     // time to move his feet); a ball nearer him, along the ground or from further out keeps the dives and parries there were.
     const fullDive = (at, from) => { const side = Math.abs(at.y - 0.5)*DIM.W, zm = (at.z1||0)*3, dist = from? Math.hypot((at.x - from.x)*DIM.L, (at.y - from.y)*DIM.W) : 99;
       return side >= 1.7 && zm >= 0.5 && zm <= 2.5 && dist <= 25; };
-    const strikeAction = k => k.technique==='header'? 'header' : k.technique==='volley'? 'volley' : k.technique==='throw'? 'throw' : k.shot? 'shoot' : 'pass';   // (stage C2b: a throw-in)
+    // stage C2c: how a shot is struck (timeline.js finishes; the chip is chosen in scene.js). A flick and a glance are both met off
+    // the side of the head; an overhead kick and a bicycle kick are the same strike, he has his back to the goal
+    const FIN_ACTION = { diving: 'divehead', bicycle: 'bicycle', overhead: 'bicycle', glance: 'glance', flick: 'glance', placed: 'placed', chip: 'chip' };
+    const strikeAction = k => (k.fin && FIN_ACTION[k.fin]) || (k.technique==='header'? 'header' : k.technique==='volley'? 'volley' : k.technique==='throw'? 'throw' : k.shot? 'shoot' : 'pass');   // (stage C2b: a throw-in)
+    const deliveredFrom = i => { for (let j = i - 1; j >= 0 && j >= i - 3; j--) if (keys[j].kind==='launch') return keys[j]; return null; };   // where the ball he meets was played from
     for (let i=0;i<keys.length;i++){
       const k = keys[i]; const nk = keys[i+1], pk = keys[i-1];
       if (k.kind==='launch' && k.carrier && !k.parry){
-        const act = strikeAction(k); const aerial = act==='header' || act==='volley';
+        const act = strikeAction(k); const aerial = act==='header' || act==='volley' || act==='glance';
         // the wind-up starts half a second before the strike, or just after the block or save he has only just made
         const lead = Math.min(aerial? 0.45 : act==='throw'? 0.6 : 0.5, (pk && pk.carrier===k.carrier && (pk.block || pk.save || pk.tackle))? Math.max(0.1, k.t - pk.t - 0.15) : 9);
-        add(k.carrier, k.t-lead, k.t+(aerial? 0.45 : 0.35), act, { aimX: nk? nk.x : k.x, aimY: nk? nk.y : k.y, contact: k.t, z: k.z0||0, firstTime: k.technique==='first-time' });
+        // stage C2c: a diving header (the take-off, flat out at the contact, down on his chest, then up) and an overhead kick (the
+        // take-off, the contact on his back in the air, coming down, landed, then up); a glance and a flick face the ball as it comes
+        if (act==='divehead'){ add(k.carrier, k.t - 0.4, k.t + 0.5, act, { aimX: nk? nk.x : k.x, aimY: nk? nk.y : k.y, contact: k.t, z: k.z0||0 }); add(k.carrier, k.t + 0.5, k.t + 1.5, 'getup', {}); }
+        else if (act==='bicycle'){ add(k.carrier, k.t - 0.45, k.t + 1.15, act, { aimX: nk? nk.x : k.x, aimY: nk? nk.y : k.y, contact: k.t, z: k.z0||0, back: true }); add(k.carrier, k.t + 1.15, k.t + 2.1, 'getup', {}); }
+        else if (act==='glance'){ const df = deliveredFrom(i) || pk || k; add(k.carrier, k.t - lead, k.t + 0.45, act, { aimX: df.x, aimY: df.y, contact: k.t, z: k.z0||0 }); }
+        else add(k.carrier, k.t-lead, k.t+(aerial? 0.45 : 0.35), act, { aimX: nk? nk.x : k.x, aimY: nk? nk.y : k.y, contact: k.t, z: k.z0||0, firstTime: k.technique==='first-time' });
         if (k.shot && nk){
           const gk = nk.keeper || (nk.save? nk.carrier : null) || ctx.gkOf[ctx.other(k.team)];
           // the keeper facing a shot sets himself as it is struck, then saves, is beaten or dives in vain
@@ -78,9 +87,10 @@
             if (side){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: 0.5 + side*2.9/DIM.W, beaten: true, full: true, cph: 0.36, z: Math.max(nk.z1||0, 0.9/3) }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }   // (the close of stage B3: at full length)
             else add(gk, nk.t-0.45, nk.t+0.9, 'set', { aimX: k.x, aimY: k.y });
           }
+          else if (gk && k.fin==='chip' && (nk.kind==='goal' || nk.post)){ add(gk, k.t, nk.t+0.8, 'dismay', { variant: 0 }); }   // stage C2c: chipped: it goes over him, and he knows it
           else if (gk && (nk.kind==='goal' || nk.post || nk.line)){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: nk.y, beaten: true, full: fullDive(nk, k), cph: 0.36, z: nk.z1||0 }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }
           // a miss, the woodwork or a last-gasp clearance: the shooter shows it, one of three ways
-          if (nk.out || nk.post || nk.line){ const h = MD.hashString((k.eventId||'')+':'+k.carrier); const variant = nk.post? (h%2? 2 : 0) : (h%3); add(k.carrier, nk.t+0.6, nk.t+3.2, 'dismay', { kind: nk.post? 'woodwork' : nk.line? 'line' : (nk.miss||'wide'), variant }); }
+          if (nk.out || nk.post || nk.line){ const h = MD.hashString((k.eventId||'')+':'+k.carrier); const variant = nk.post? (h%2? 2 : 0) : (h%3); const up = act==='divehead'? k.t + 1.5 : act==='bicycle'? k.t + 2.1 : 0; add(k.carrier, Math.max(nk.t+0.6, up), Math.max(nk.t+3.2, up + 2.6), 'dismay', { kind: nk.post? 'woodwork' : nk.line? 'line' : (nk.miss||'wide'), variant }); }
         }
       }
       if (k.kind==='arrive' && k.carrier && !k.save && !k.block){
@@ -277,7 +287,7 @@
   // of the kick and shoot poses, the volley foot, the head thrown forward, the keeper's hands (reaching up for a high ball,
   // in front of the chest for one at chest height, low for one along the ground), the outstretched hand of a parry, the
   // receiving foot, the shins of a standing block, the leading foot of a sliding block, a slide tackle or a standing poke
-  const STAND = { pass: 0.42, shoot: 0.52, volley: 0.6, header: 0.27, catch: 0.46, catchChest: 0.26, catchLow: 0.3, parry: 1.25, receive: 0.32, block: 0.1, slide: 0.6, tackle: 0.7, poke: 0.62, chest: 0.12, throw: 0.26 };   // (stage C2a: chest; C2b: throw, a stride's fraction behind the line, the ball above and in front of his head)
+  const STAND = { pass: 0.42, shoot: 0.52, volley: 0.6, header: 0.27, catch: 0.46, catchChest: 0.26, catchLow: 0.3, parry: 1.25, receive: 0.32, block: 0.1, slide: 0.6, tackle: 0.7, poke: 0.62, chest: 0.12, throw: 0.26, chip: 0.41, glance: 0.22, divehead: 0.84, bicycle: 0.13 };   // (stage C2c: from their contact pictures, iso-moves.js)   // (stage C2a: chest; C2b: throw, a stride's fraction behind the line, the ball above and in front of his head)
   const catchStand = z => { const zm = (z||0)*3; return zm < 0.8? STAND.catchLow : zm < 1.45? STAND.catchChest : STAND.catch; };
   // the world direction of the eight-way sprite heading a world direction is drawn with (iso-projection.dir8 and
   // iso-sprites.HEADING, in closed form): the screen direction of (dX, dY) is (dX - dY, (dX + dY)/2); the sector centre
@@ -295,7 +305,11 @@
       const k = keys[i], nk = keys[i+1], pk = keys[i-1];
       if (k.kind==='launch' && k.carrier && !k.parry && nk){
         const off = k.technique==='header'? STAND.header : k.technique==='volley'? STAND.volley : k.technique==='throw'? STAND.throw : k.shot? STAND.shoot : STAND.pass;
-        set(k, unit(k, nk), off);
+        // stage C2c: the finishes, each from its own contact picture; a glance or a flick faces the ball coming in, so he stands on
+        // the far side of the ball from where it was played
+        const fin = k.fin==='diving'? STAND.divehead : (k.fin==='bicycle' || k.fin==='overhead')? STAND.bicycle : k.fin==='placed'? STAND.pass : k.fin==='chip'? STAND.chip : null;
+        if (k.fin==='glance' || k.fin==='flick'){ let df = null; for (let j = i - 1; j >= 0 && j >= i - 3; j--) if (keys[j].kind==='launch'){ df = keys[j]; break; } set(k, df? unit(k, df) : unit(k, nk), STAND.glance); }
+        else set(k, unit(k, nk), fin!==null? fin : off);
         // met first time: he waits where the strike will be made, not where the ball lands
         if (pk && pk.kind==='arrive' && pk.carrier===k.carrier && k.t - pk.t < 0.6 && !pk.save){ pk.sox = k.sox; pk.soy = k.soy; }
       } else if (k.kind==='arrive' && k.save && k.carrier && pk){
