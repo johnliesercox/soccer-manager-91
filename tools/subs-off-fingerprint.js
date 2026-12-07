@@ -1,0 +1,33 @@
+// Stage S, checkpoint S-a (John, 7 December 2026, 17:22: "Please establish the rules-off whole-season fingerprints before
+// changing the engine"). With the substitution rules off, the engine must give exactly the results it gave before Stage S.
+// This plays whole seasons from fixed seeds, engine only, and prints a hash of the saved game after every week (the game as
+// ui.html saves it: everything but the last week's match objects). The reference, tools/reference/subs-off-fingerprint.json,
+// was written from the engine as it stood at commit be9d9eb, before any Stage S change; test-subs-off.js compares with it.
+//
+//   node tools/subs-off-fingerprint.js [root] [--seasons N] [--out file]
+//
+// Three games: one manager (seed 1991), two managers (seed 2027), four managers (seed 77), three seasons each by default.
+const path = require('path'), fs = require('fs');
+const args = process.argv.slice(2); const flag = (k, d) => { const i = args.indexOf(k); return i>=0? args[i+1] : d; };
+const ROOT = path.resolve(args[0] && !args[0].startsWith('--')? args[0] : path.join(__dirname, '..'));
+const SEASONS = +flag('--seasons', 3), OUT = flag('--out', null);
+const E = require(path.join(ROOT, 'engine.js'));
+if (E.CFG.SUBS) E.CFG.SUBS.on = false;   // (from Stage S: the rules off; before it there is no such switch)
+const h = s => { let a = 2166136261; for (let i = 0; i < s.length; i++){ a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(16).padStart(8, '0'); };
+const snapshot = st => JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null }));
+const GAMES = [
+  { name: 'one manager', seed: 1991, managers: ['John'] },
+  { name: 'two managers', seed: 2027, managers: ['Ann', 'Bob'] },
+  { name: 'four managers', seed: 77, managers: ['Ann', 'Bob', 'Cat', 'Dan'] },
+];
+const out = {};
+for (const g of GAMES){
+  const st = E.newGame({ seed: g.seed, managers: g.managers, gameId: 'fp-' + g.seed });
+  const weeks = [h(snapshot(st))]; let n = 0;
+  while (st.season <= SEASONS && n < SEASONS*(E.CFG.WEEKS + 2)){ E.advanceWeek(st); n++; weeks.push(h(snapshot(st))); }
+  const goals = st.honours? st.honours.length : 0;
+  out[g.name] = { seed: g.seed, weeks: weeks.length, final: weeks[weeks.length - 1], hashes: weeks, honours: goals };
+}
+const text = JSON.stringify(out);
+if (OUT) fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
+else console.log(text);
