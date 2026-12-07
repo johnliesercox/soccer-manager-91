@@ -4,7 +4,7 @@
 
 Prepared 7 December 2026, at John's request of 16:00 that day (his message is recorded in his words at the end of `MATCHDAY-STAGE-C2D.md`). It builds on the feasibility study, `SUBSTITUTIONS-FEASIBILITY.md`, which John reviewed with Stage B, and on a fresh reading of the engine (`engine.js`: `playMatch`, `matchModel`, `matchStats`, `shootOut`, `playEuroWeek`, `advanceWeek`) and of the week's flow in `ui.html` and `src/matchday/matchday-ui.js`.
 
-**This is a plan only. No substitution work has been done, and none will be until John has reviewed and approved it.** Nothing is merged, deployed or tagged.
+**John reviewed this plan on 7 December 2026 at 17:22, took a decision on each of the ten questions, added clarifications, and authorised S-a only, after the C2 test closeout.** His decisions and clarifications, and how the plan now reads on each, are in section 0, which takes precedence over anything later in this document that it changes. His message is recorded in his words at the end. S-a stops at its checkpoint for his review before S-b; S-b, S-c, S-d, S3, Stage D and Stage Q are not authorised. Nothing is merged, deployed or tagged.
 
 ---
 
@@ -21,6 +21,99 @@ Prepared 7 December 2026, at John's request of 16:00 that day (his message is re
 9. **Four checkpoints, S-a to S-d,** each with acceptance criteria, its own tests and a stop for John's review; a playable preview at S-c and S-d.
 
 There are ten decisions for John in section 13. Each has a recommendation, so that a quick "as recommended" is enough to start.
+
+
+---
+
+## 0. John's decisions and clarifications (7 December 2026, 17:22), and how the plan now reads
+
+### 0.1 The ten decisions
+
+| # | Decision | What the plan now says |
+|---|---|---|
+| 1 | Red cards: **yes** | A side reduced in numbers is weaker for the rest of the match (its strength worked out from the men left, as the engine already values a side short of a man). A dismissed player is never replaced. |
+| 2 | Half-time tactical changes: **yes** | At half-time a manager may change his formation and all four match plan controls, whether or not he makes a substitution. |
+| 3 | Half-time review: **every half-time by default** | With a one-tap "Keep the team" and the settings to reduce interruptions (every half-time / only when something needs attention / never). |
+| 4 | Extra time: **planned changes may take effect** | Within the same two-substitution allowance for the whole match; no screen before extra time (section 0.4). |
+| 5 | Ratings and clean sheets: **20 minutes for a rating; 60 minutes without conceding while on the pitch for an individual clean sheet** | Individual clean sheets (a goalkeeper or defender) are kept apart from team clean sheets (the club's, for the match). Goals, assists, cards, shots and every other statistic count for any time on the pitch, however short; only the rating needs 20 minutes. |
+| 6 | Opponent information: **as proposed** | Public match information only: no opponent fitness, tactics or planned changes. |
+| 7 | Computer substitutions: **one to 1.5 a side a match on average, most after the hour, as a starting point** | Not forced: the computer managers' rules decide from the match, and the S-b report says where the average falls and why. No substitution is made to reach the figure. |
+| 8 | Goalkeeper injuries: **an outfield player may go in goal when no reserve keeper is available** | Goalkeeper dismissals as well (section 0.3). |
+| 9 | Animations: **reuse the Blender D2 library** | Nothing beyond what is strictly needed to show substitutions and injuries. |
+| 10 | Two human managers in one match: **shared viewing, private half-time decisions** | As proposed. |
+
+### 0.2 Match fatigue, kept apart from fitness (John's section 3)
+
+John's point: with today's formula, the seven points of fitness a match costs move a player's worth by only 1.4 percentage points (`0.8 + 0.2 × fitness/100`), so a fresh substitute would barely matter except for an injured man.
+
+**How it will be built (S-a), and measured (S-b):**
+
+* **Two things, not one.** *Fitness* stays exactly what it is: the weekly figure that training, recovery and the physio look after, that falls by about 7 after a full match and that the squad screen shows. *Match fatigue* is new: it starts at nothing at kick-off and builds up minute by minute during that match only. It is gone by the next match; what carries over is only the fitness spent, as today.
+* **What match fatigue does.** A player's worth in the match is today's worth (which already includes his weekly fitness) multiplied by a match-fatigue factor that falls from 1 as fatigue builds. The size of that factor is a parameter of its own, not tied to the weekly fitness term, so that tiredness late in a match can matter without making the weekly economy any harsher.
+* **What makes it build faster:** position (midfielders most, then forwards, then defenders, the goalkeeper least), pressing (a high press faster, a low one slower), starting fitness (a man who starts below his best tires sooner) and minutes played. A substitute starts with none, which is what makes him fresh.
+* **The weekly balance is preserved.** Fitness spent after a match stays 7 for a full 90 (with today's pressing adjustment), and in proportion to minutes for a man who played less. Training, recovery and the squad's fitness through a season are therefore unchanged for a regular starter; `test-training.js` and the fitness checks are kept, and S-b reports fitness through a season with the rules off and on.
+* **Injuries and knocks stay balanced.** Their chance in each minute rises with match fatigue and low fitness, and the base chance is set so that, over a typical match, injuries a match and weeks lost a season stay at today's level; the rise only moves the risk towards the tired men. S-b measures it.
+* **Not tuned to a target.** The fatigue factor is set from a stated basis (for example, a midfielder at today's average fitness playing the full 90 at about nine-tenths of himself in the last quarter of an hour, under a balanced plan), and S-b reports what it produces: the effect of position, pressing, starting fitness, minutes played and fresh substitutes, in points a match and in goals by quarter of an hour. John then decides whether it is right; nothing is tuned to reach a predetermined substitution advantage.
+
+### 0.3 Match engine and record integrity (John's section 4)
+
+**The late equaliser.** Today's rule adds a goal for the side one behind at the end of the match, with a fixed chance, at a random minute. With the rules on it can neither change anything already settled nor credit a man who was off the pitch:
+
+* it is checked once, at the end of the 90th minute, after everything else in that minute, on the score as it then stands;
+* if it applies, the goal is scored in stoppage time at the end of the 90th minute (shown as "90") by a man on the pitch at that moment, chosen by today's scorer rule from the men on the pitch;
+* so it comes after every earlier goal, card, injury and substitution, and it cannot contradict a conditional substitution that already looked at the score;
+* extra time, if any, follows from the new score as today.
+
+**The order of events within a minute.** "Minute *m*" is the span from *m*−1 to *m*. Within it, in this order:
+
+1. Goals, each by a man on the pitch during the minute; if both sides score in the same minute, the one with the earlier time within the minute (drawn) comes first.
+2. Cards, to a man on the pitch during the minute. A second booking and a red card take him off at the end of step 2.
+3. Knocks and injuries, to a man still on the pitch. An injured man leaves at the end of step 3.
+4. Substitutions: first injury cover (and goalkeeper cover, below), then planned changes whose minute or condition has come, judged on the state after steps 1 to 3. A substitute brought on in minute *m* plays from minute *m*+1. The man taken off was on the pitch for all of minute *m*.
+5. Match fatigue builds for every man on the pitch.
+
+A man is credited with an event only if it happens within his own time on the pitch, and a test checks every event of every match over many seasons against each man's time on (section 12).
+
+**Goalkeepers sent off or injured.** A goalkeeper sent off is never replaced: his side has one man fewer for the rest of the match. If a substitute keeper is named and a change is left, the keeper cover rule may bring him on *in place of an outfield player* (the side stays one short); otherwise an outfield player goes in goal, worth 0.45 of himself there. An injured goalkeeper is replaced by a substitute keeper if one is named and a change is left, otherwise by any substitute coming on with an outfield player going in goal, otherwise by an outfield player in goal with the side one short.
+
+**The first half identical, whatever follows.** First-half goals, statistics, ratings and the viewer's first half are produced only from the stored first-half record. The test of section 3.3 compares all four (record, statistics, first-half ratings and the picture's fingerprint) byte for byte under several half-time decisions.
+
+**Extra time.** A planned change may name any minute from 1 to 120. A change for minute 91 or later takes effect only if extra time is played, and lapses ("no extra time") otherwise; a conditional change keeps being checked into extra time. The two-substitution allowance covers the whole match, extra time included, and a man who comes off does not return. There is no stop before extra time.
+
+### 0.4 Planned substitutions and half-time management (John's section 5)
+
+* **At a glance on the half-time screen:** the score and the first-half match statistics (shots, on target, possession, cards); each player's fitness now and first-half rating; marks for knocks and injuries, bookings and playing out of position; the substitutes with their fitness; the substitutions remaining. One screen, no scrolling on a phone for the eleven.
+* **When a planned change will lapse:** before the match each planned change reads as a sentence ("70: Smith for Jones, if we are losing"), and one with a condition says plainly that it will not happen if the condition is not met at that minute. After the match, and at half-time for a first-half change, the record says what happened ("70: did not happen, we were winning").
+* **At half-time** planned second-half changes can be cancelled or amended, and new ones set.
+* **Half-time changes do not carry over.** A formation or match plan changed at half-time applies to the rest of that match only. The manager's chosen starting formation and plan for future matches stay as they were; a test checks this.
+* **Speed and simplicity.** "Keep the team" is one tap; the half-time setting can reduce stops further; in hot-seat each half-time is a pass screen and one screen. S-c reports the number of taps a week adds for one, two and four managers.
+
+### 0.5 Saved games and hot-seat integrity (John's section 6)
+
+* **Format 5 and the migration as agreed:** existing saves at the start of their next season, new games at once.
+* **The backup of the old save is made and checked before anything overwrites it.** The format-4 save is copied to its own slot, read back and compared with the original; only if that succeeds is the upgraded save written. If the browser refuses the copy (storage full, private window), the old save is left untouched, nothing is overwritten, the existing "the game could not be saved" warning shows on every screen until a save works, and export to a file is offered. Neither save can be lost by a failed write, and a test simulates storage refusing each write in turn.
+* **Weeks with a domestic and a European match.** Everything about a player's state that a second match needs is applied when the first match's round closes: fitness spent, injuries and their length, bans given and bans served, and who is available. The second round then starts from that state, exactly as today, even though the week's money, statistics and records wait until the week closes. A test plays double weeks and compares, player by player, with the state today's engine carries into the European match (rules-off) and with the rules on.
+* **Interrupted and resumed weeks are tested at every point,** including a save made after one human manager has confirmed his half-time decisions and before another has: the resumed game goes to the second manager's pass screen, the first manager's decisions stay sealed and unchanged, and nothing is processed twice.
+* **The existing safeguards stay:** private manager information, duplicate financial processing, statistics and season progression (`test-save-safeguard.js` and the others), and the new tests are added beside them.
+
+### 0.6 Gameplay balance (John's section 7)
+
+**Samples and tolerances, fixed before anything is measured:**
+
+* Each comparison uses at least 200 whole seasons from fixed seeds (some 400,000 matches), the same seeds for each setting.
+* **Neutral engine against rules off** (does the minute-by-minute engine itself change anything?): goals a match, the home/draw/away shares, goals by the scorer's position, cards a match and injuries a club a season must each agree within three standard errors, and in any case within 1% for goals a match and 1 percentage point for each result share.
+* **Each mechanism on its own, and all together:** reported, not held to a band, with the change in goals a match, results, goals by quarter of an hour, upsets by strength gap, injuries and weeks lost, and points a match for the decisions concerned. The proposed bands for everything together (goals a match within 2% of rules off, each result share within 1.5 percentage points, injuries a club a season within 5%) are put to John with the results, and anything outside is explained rather than tuned away.
+* **The report separates:** the minute-by-minute engine itself; fatigue; injuries and knocks; red cards; substitutions; half-time tactical changes; all together.
+
+**Equal treatment.**
+
+* The match engine has no idea whether a manager is human or computer: every decision (planned change, injury cover, half-time change) reaches it in the same form. A test gives the same decisions once through the human path and once through the computer path and requires identical records.
+* **No advantage from watching, skipping or an instant result.** The viewer only draws what the engine has settled. A test settles the same weeks with each match watched, skipped and shown instantly, and requires the same saved game, byte for byte.
+
+### 0.7 Checkpoints
+
+As proposed, and as John named them: **S-a** match engine, bench, fatigue, injuries, cards and substitution rules; **S-b** computer management and gameplay balance; **S-c** the half-time interface, week progression, saved games and hot-seat; **S-d** the match viewer, reporting and the final Stage S regression. The rules-off whole-season fingerprints come first in S-a, before the engine changes. **Only S-a is authorised;** it stops at its checkpoint for John's review.
+
 
 ---
 
@@ -106,6 +199,8 @@ Three guarantees, each tested:
 
 ### 3.4 Fatigue during the match
 
+*John's clarification of 17:22 changes this section: match fatigue is kept apart from weekly fitness, with its own factor. Section 0.2 is the plan; what follows is the first proposal, kept for the record.*
+
 * Each player starts with his fitness as today and has a **condition** during the match, which falls minute by minute.
 * How fast it falls: a base rate, more for midfielders, a little more for forwards than defenders, very little for a goalkeeper; more under a high press and less under a low one (today's pressing effect on fitness, `PRESS_FIT_HI` and `PRESS_FIT_LO`, moves into the match); faster still for a man who started below 70.
 * What it does: his worth in the side uses his condition where it uses fitness today (`effSkill` already takes `0.8 + 0.2 × fitness/100`), so a man who has fallen from 90 to 70 plays about 4% below himself. The side's strength is recalculated each minute from the men on the pitch.
@@ -120,6 +215,8 @@ Three guarantees, each tested:
 * **When a man is injured,** he leaves the field at that minute. If his side has a substitute left, the injury cover rule brings one on (section 5.3). If not, the side plays on with ten. The injury and its minute go into the record and the match report.
 
 ### 3.6 Cards
+
+*Decided (section 0.1, decision 1): a side reduced in numbers is weaker for the rest of the match; goalkeeper dismissals are in section 0.3.*
 
 * Cards are drawn at today's rates, now at a minute within each man's time on the pitch: a substitute can be booked after he comes on; a man who has gone off cannot be booked afterwards.
 * A man sent off leaves the field and cannot be replaced. Today a red card changes nothing in the score. Whether a side reduced to ten should be weaker for the minutes that remain is decision 1 (recommended: yes, using the side's strength with ten men, as the engine already values a side short of a man).
@@ -384,7 +481,7 @@ Each checkpoint stops for John's review, with a report in the project, and nothi
 
 ## 13. Decisions for John
 
-Each has a recommendation; "as recommended" answers all ten.
+**Decided by John on 7 December 2026 at 17:22: section 0.1.** The questions as they were put:
 
 1. **Red cards:** should a side reduced to ten be weaker for the minutes that remain? *Recommended: yes,* valued as the engine already values a side short of a man. (Today a red card does not affect the score.)
 2. **Tactical changes at half-time:** formation and the four match plan controls, as well as substitutions? *Recommended: yes;* the engine already models both, and "any tactical changes" was in John's list.
@@ -405,3 +502,199 @@ Each has a recommendation; "as recommended" answers all ten.
 * **Balance.** Fatigue and injuries during matches change who wins a little. Mitigation: the neutral setting, each cause measured on its own, and the bands at S-b before any screen is built.
 * **Phone performance at half-time.** Building the second half while the half-time screen is up: about a second on the Galaxy by estimate. Mitigation: measured at S-d against the existing limits; the half-time screen gives the time naturally.
 * **Old saves.** Mitigation: rules off until the next season, the old save kept as a slot, and the upgrade tested on saves from every released and milestone build.
+
+---
+
+## John's message of 7 December 2026, 17:22 (C2 option A; the ten decisions; clarifications; S-a authorised), in his words
+
+Thanks for completing the C2 documentation and preparing the detailed Stage S implementation plan.
+
+I've reviewed the C2 closeout, Stage Q backlog and Stage S proposal in full.
+
+### 1. C2 closeout: Option A approved
+
+Please proceed with Option A and correct the goalkeeper dive rule so that it measures the ball's position relative to the goalkeeper rather than the centre of the goal.
+
+The independent sample has demonstrated the value of the new measurement by identifying a genuine visual defect.
+
+Please retain `b53c081` as our completed C2 visual checkpoint and implement the correction as a separate commit.
+
+Please then:
+
+- Re-measure both independent 400-match samples.
+- Retain all the approved save-variety thresholds.
+- Confirm that the correction does not introduce new contact, movement or presentation defects.
+- Retain all penalty and shoot-out-specific safeguards.
+- Commit the approved save-variety test separately.
+- Rerun the full regression suite.
+
+Please mark Q3 as resolved once the correction is verified.
+
+I'm comfortable with your explanation of the penalty performance measurements. Please retain the penalty performance and animation setup investigations in the Stage Q backlog.
+
+There is no need to reopen the wider C2 graphics scope.
+
+### 2. Stage S: Decisions
+
+I'm broadly happy with your recommendations on all ten decisions.
+
+Please proceed on the following basis:
+
+1. **Red cards:** Yes. A team reduced in numbers should be weakened for the remainder of the match. A dismissed player cannot be replaced.
+
+2. **Half-time tactical changes:** Yes. Managers should be able to change formation and all four existing match-plan controls, independently of whether they make a substitution.
+
+3. **Half-time review:** Every half-time by default, with a quick one-tap option to continue and the proposed settings to reduce interruptions.
+
+4. **Extra time:** Planned substitutions may take effect during extra time, subject to the same overall two-substitution allowance. No additional interactive substitution screen before extra time.
+
+5. **Ratings and clean sheets:** I'm happy with 20 minutes for a rating and 60 minutes without conceding whilst on the pitch for an individual clean sheet. Please distinguish individual clean sheets from team clean sheets. Goals, assists and other statistics must still count for players who have played fewer than 20 minutes.
+
+6. **Opponent information:** Approved as proposed. Public match information only, with no visibility of private fitness information, tactics or planned changes.
+
+7. **Computer substitutions:** The proposed average of one to 1.5 substitutions per team per match is an acceptable starting point, with most after the hour. Please don't force substitutions simply to achieve the target.
+
+8. **Goalkeeper injuries:** An outfield player can take over in goal when no reserve goalkeeper is available. Please also handle goalkeeper dismissals correctly, without allowing the dismissed player to be replaced.
+
+9. **Animations:** Reuse the existing Blender D2 library. There is no need for further animation development beyond what is strictly necessary to present substitutions and injuries.
+
+10. **Human managers playing each other:** Shared match viewing with private half-time decisions, as proposed.
+
+### 3. Match fatigue and fitness
+
+One area I'd like to investigate carefully is the distinction between a player's existing fitness and fatigue accumulated during a match.
+
+Under the proposed formula, losing seven fitness points reduces the effective skill multiplier by only 1.4 percentage points.
+
+I'm concerned that fresh substitutes may have too little influence unless they are replacing an injured player.
+
+I don't want to create an exaggerated advantage from substitutions, but I do want fitness and fatigue to provide meaningful managerial decisions.
+
+Please investigate whether immediate match fatigue should be distinguished from the longer-term fitness and recovery system.
+
+I'd like to preserve the established weekly fitness and training balance whilst ensuring that fatigue during matches matters.
+
+Please measure the effects of position, pressing intensity, starting fitness, minutes played and fresh substitutes.
+
+Please also ensure that the injury and knock probabilities remain balanced when a player's condition falls during a match.
+
+There is no requirement to artificially tune these mechanisms to achieve a predetermined substitution advantage. Please present the results for review at S-b.
+
+### 4. Match engine and record integrity
+
+I'm happy with the proposed minute-by-minute approach, independent random streams and immutable first-half record.
+
+Please ensure that the existing late-equaliser rule cannot retrospectively alter previously settled events or contradict the players who were on the pitch at the relevant time.
+
+Please define the ordering of goals, cards, injuries and substitutions that occur in the same minute.
+
+A player must never be credited with an event that occurred outside his time on the pitch.
+
+Please ensure that first-half goals, statistics, ratings and visual presentation remain identical regardless of subsequent half-time decisions.
+
+For extra time, please clarify how scheduled substitutions can be planned for minutes beyond 90 and ensure the existing two-substitution allowance remains in force.
+
+### 5. Planned substitutions and half-time management
+
+I'm happy with the proposed pre-planned substitutions, conditional changes and injury cover.
+
+Please keep the interface simple and intuitive.
+
+A manager should be able to identify at a glance:
+
+- The current score and first-half match statistics.
+- Each player's fitness and first-half rating.
+- Players carrying knocks or injuries.
+- Players who have been booked.
+- Players operating out of position.
+- Available substitutes and their fitness.
+- The number of substitutions remaining.
+
+Please make it clear when a scheduled substitution will lapse, particularly if its condition is not met at the specified minute.
+
+At half-time, managers should be able to cancel or amend planned second-half changes.
+
+Please also ensure that tactical changes and formation adjustments do not unintentionally alter the manager's preferred starting formation or tactics for future matches.
+
+I'm keen to retain the speed and simplicity of our existing game flow, particularly when playing with multiple human managers.
+
+### 6. Saved games and hot-seat integrity
+
+I consider this one of the most important parts of Stage S.
+
+Please retain the proposed save format 5 and the migration rules we agreed.
+
+Existing saved games receive the new functionality at the start of their next season, and new games receive it immediately.
+
+Please ensure that the backup of the old save is successfully created before attempting to overwrite it, and that browser storage limitations or failed writes cannot cause the loss of either save.
+
+Please pay particular attention to weeks containing both domestic and European matches.
+
+Fitness, injuries, suspensions and player availability must carry correctly from the first match into the second, even though final weekly processing may take place later.
+
+Please test interrupted and resumed weeks, including saves made after one human manager has confirmed his half-time decisions but before another has done so.
+
+Please retain our existing safeguards around private manager information, duplicate financial processing, statistics and season progression.
+
+### 7. Gameplay balance
+
+I'm happy with the proposed neutral-engine comparison and the independent measurement of each new mechanism.
+
+Please establish clearly defined statistical tolerances and sufficiently large samples before assessing the results.
+
+I'd like the S-b report to distinguish between the effects of:
+
+- The new minute-by-minute engine itself.
+- Fatigue.
+- Injuries and knocks.
+- Red cards.
+- Substitutions.
+- Half-time tactical changes.
+- All mechanisms operating together.
+
+Please also ensure that computer managers and human managers using equivalent decisions receive equivalent treatment from the match engine.
+
+There must be no hidden advantage from watching, skipping or instantly resolving a match.
+
+### 8. Stage S checkpoints
+
+I'm happy with the proposed four checkpoints:
+
+- **S-a:** Match engine, bench, fatigue, injuries, cards and substitution rules.
+- **S-b:** Computer management and gameplay balance.
+- **S-c:** Half-time interface, week progression, saved games and hot-seat integration.
+- **S-d:** Match viewer, reporting and final Stage S regression.
+
+Please incorporate the clarifications above into the implementation plan.
+
+Following the completion of the approved C2 test closeout, **I authorise you to begin S-a only.**
+
+Please establish the rules-off whole-season fingerprints before changing the engine.
+
+Please stop at the S-a checkpoint for my review before beginning S-b.
+
+### 9. Remaining roadmap and production controls
+
+Our agreed remaining development order is:
+
+1. Stage S.
+2. Stage D.
+3. Stage Q.
+4. Milestone 5: Commercial release preparation.
+5. Milestone 6: Marketing and commercial launch.
+
+Stage Q remains a functional feature freeze, dedicated to optimisation, bug fixes, quality assurance and final polish.
+
+Please continue recording minor visual defects in the Stage Q backlog without interrupting the current development scope.
+
+Any defects affecting actual match outcomes, statistics, saved games or game progression should still be investigated when discovered.
+
+No S3, Stage D or Stage Q implementation is authorised at this stage.
+
+Everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+
+Nothing is to be merged into main, deployed or tagged without my explicit approval.
+
+There is no need to produce video recordings.
+
+Please proceed with the C2 test closeout followed by S-a.
