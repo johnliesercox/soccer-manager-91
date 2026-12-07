@@ -56,7 +56,12 @@
     // style has it (iso-moves.js), for a ball that arrives towards a corner, at least 1.7 m from the middle of the goal, between
     // half a metre and the bar, struck from inside some 25 m (a penalty, a free kick or a shot from close in, which leaves him no
     // time to move his feet); a ball nearer him, along the ground or from further out keeps the dives and parries there were.
-    const fullDive = (at, from) => { const side = Math.abs(at.y - 0.5)*DIM.W, zm = (at.z1||0)*3, dist = from? Math.hypot((at.x - from.x)*DIM.L, (at.y - from.y)*DIM.W) : 99;
+    // The C2 closeout (John, 7 December 2026, 17:22, option A): with stage C2d on, "at least 1.7 m" is measured across the goal
+    // from where the keeper himself stands as the ball is struck, not from the middle of the goal, so that a keeper drawn across
+    // by an earlier shot or deflection does not dive full length for a ball that comes straight at him (and one left on the wrong
+    // side may). With C2d off, the rule of the close of stage B3 as it was.
+    const fullDive = (at, from, gkId) => { let side = Math.abs(at.y - 0.5)*DIM.W; const zm = (at.z1||0)*3, dist = from? Math.hypot((at.x - from.x)*DIM.L, (at.y - from.y)*DIM.W) : 99;
+      if (ctx.c2d && ctx.traj && from && gkId!==undefined && ctx.index[gkId]!==undefined){ const g = ctx.traj.at(ctx.index[gkId], from.t); if (g) side = Math.abs(at.y - g.y)*DIM.W; }
       return side >= 1.7 && zm >= 0.5 && zm <= 2.5 && dist <= 25; };
     // stage C2c: how a shot is struck (timeline.js finishes; the chip is chosen in scene.js). A flick and a glance are both met off
     // the side of the head; an overhead kick and a bicycle kick are the same strike, he has his back to the goal
@@ -88,7 +93,7 @@
             else add(gk, nk.t-0.45, nk.t+0.9, 'set', { aimX: k.x, aimY: k.y });
           }
           else if (gk && k.fin==='chip' && (nk.kind==='goal' || nk.post)){ add(gk, k.t, nk.t+0.8, 'dismay', { variant: 0 }); }   // stage C2c: chipped: it goes over him, and he knows it
-          else if (gk && (nk.kind==='goal' || nk.post || nk.line)){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: nk.y, beaten: true, full: fullDive(nk, k), cph: 0.36, z: nk.z1||0 }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }
+          else if (gk && (nk.kind==='goal' || nk.post || nk.line)){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: nk.y, beaten: true, full: fullDive(nk, k, gk), cph: 0.36, z: nk.z1||0 }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }
           // a miss, the woodwork or a last-gasp clearance: the shooter shows it, one of three ways
           if (nk.out || nk.post || nk.line){ const h = MD.hashString((k.eventId||'')+':'+k.carrier); const variant = nk.post? (h%2? 2 : 0) : (h%3); const up = act==='divehead'? k.t + 1.5 : act==='bicycle'? k.t + 2.1 : 0; add(k.carrier, Math.max(nk.t+0.6, up), Math.max(nk.t+3.2, up + 2.6), 'dismay', { kind: nk.post? 'woodwork' : nk.line? 'line' : (nk.miss||'wide'), variant }); }
         }
@@ -118,7 +123,7 @@
         else if (ctx.c2d && k.gk==='fist'){ add(k.carrier, k.t-0.45, k.t+0.4, 'punch', at); }
         else if (ctx.c2d && k.gk==='tippost'){ add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: true, full: !!k.full, tip: true }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
         else if (k.catch) add(k.carrier, k.t-0.5, k.t+0.8, 'catch', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, z: k.z1||0 });
-        else { add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: !!k.parried, full: !!pk && fullDive(k, pk) }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
+        else { add(k.carrier, k.t-0.5, k.t+0.8, 'dive', { aimX: k.x, aimY: k.y, contact: k.t, z: k.z1||0, parry: !!k.parried, full: !!pk && fullDive(k, pk, k.carrier) }); add(k.carrier, k.t+0.8, k.t+2.0, 'getup', {}); }
       }
       if (k.block && k.carrier && !k.wall){ add(k.carrier, k.t-0.4, k.t+0.6, 'block', { aimX: pk? pk.x : k.x, aimY: pk? pk.y : k.y, contact: k.t, slide: !!k.slide, line: !!k.line }); }
       if (k.tackle && k.carrier){ const aim = k.tackleFrom? k : (pk||k); add(k.carrier, k.t-0.5, k.t+0.55, 'tackle', { aimX: aim.x, aimY: aim.y, contact: k.t, slide: k.slide!==false }); }

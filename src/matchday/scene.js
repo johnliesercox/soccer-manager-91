@@ -788,6 +788,7 @@
       if (segA.length){ const v = w.hf.subdued? 3 : 0; const sa = []; let last = 0.4;
         for (const sg of segA){ const f = sg.T - 0.4 - w.from; if (f > last) sa.push({ from: last, to: f, action: 'celebrate', extra: { variant: v } }); sa.push({ from: f, to: f + 0.7, action: 'highfive', extra: { contact: sg.T }, aim: sg.aim }); last = f + 0.7; }
         sa.push({ from: last, to: w.to - w.from, action: 'celebrate', extra: { variant: v } }); w.anim[w.hf.a] = sa; w.hf.at = segA.map(sg => ({ id: sg.mate.id, t: sg.T })); } }
+    ctx.traj = traj;   // (the C2 closeout: where the keeper stands as a shot is struck, for the full-length dive, interactions.js)
     const cues = MD.interactions.actions(ctx);
     // the moments a renderer may mark with a flash of contact: a header or volley struck, a catch, a parry, a block, a
     // goal-line clearance, the woodwork; each with where it happens and how high
