@@ -118,12 +118,15 @@ const tallyOf = (E, weeks) => { const t = {}; for (const { season, rs } of weeks
   // Since milestone 3, stage 3 there is one reader: a scout's report names an opponent's players in form, from their last five ratings.
   // It is allowed here by name and by place (the one line, inside scoutReport), and scoutReport is itself read by nothing in the engine:
   // it is information for the manager, and the game decides nothing by it (test-scouting.js).
+  // Stage S (John, 7 December 2026, 17:22): a match played minute by minute writes the same two things playMatch writes, in its own
+  // function: what the record needs from before the match, and that carried on the match. Written, never read to decide anything.
+  allowed.push(/^mp\.pre = CFG\.RECORDS\.on\? matchPre\(M, xiH, xiA\) : null;/, /^if \(mp\.pre\) Object\.defineProperty\(rec, '_pre'/);
   const reader = /^out\.form = squad\.map\(p=>\{ const r = playerRecord\(state, p\), f = r && r\.now\? r\.now\.form : \[\];/;
   const sFrom = lines.findIndex(l => l.startsWith('function scoutReport(')), sTo = lines.findIndex(l => l.startsWith('function scoutFixture('));
   const readers = lines.map((l, i) => [l.trim(), i]).filter(([l]) => reader.test(l));
   const stray = outside.filter(l => !allowed.some(r => r.test(l)) && !reader.test(l));
   ok(stray.length === 0, 'outside its own functions the engine touches the record in five places only, each of them writing it: ' + (stray.length? stray.map(l => l.slice(0, 90)).join(' || ') : 'none other'));
-  ok(outside.length === 6 && readers.length === 1 && sFrom > 0 && readers[0][1] > sFrom && readers[0][1] < sTo, `those five lines, and the one line of a scout's report that reads a player's form, are all there is (${outside.length})`);
+  ok(outside.length === 8 && readers.length === 1 && sFrom > 0 && readers[0][1] > sFrom && readers[0][1] < sTo, `those lines (five, and Stage S's two), and the one line of a scout's report that reads a player's form, are all there is (${outside.length})`);
   const calls = lines.filter(l => !l.trim().startsWith('//') && /scoutReport\(/.test(l)).map(l => l.trim());
   ok(calls.length === 1 && calls[0].startsWith('function scoutReport('), `and nothing in the engine reads a scout's report: it is asked for only from outside (${calls.length} line)`);
   console.log('the record has its own source of luck, seeded from the match; the game\'s own random numbers are never drawn on; nothing in the engine reads the record back to decide anything');

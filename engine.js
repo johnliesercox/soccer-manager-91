@@ -254,6 +254,30 @@ const CFG = {
   CONF_REVERT: 0.03,
   SACK_CONF: 5,
   OVERDRAFT_SACK_WEEKS: 8,
+  // ---- Stage S (milestone 4): planned and half-time substitutions, with fatigue and injuries during the match. John's plan of
+  // 7 December 2026 (MATCHDAY-STAGE-S-PLAN.md, with his decisions of 17:22 in its section 0). OFF: every match is today's
+  // playMatch, line for line (test-subs-off.js holds the whole-season fingerprints). ON, for a game whose state.subs says so
+  // (from the season it names): the match is played minute by minute in parts (first half, second half, extra time), each from
+  // numbers of its own, with two named substitutes and two changes in the whole match. At checkpoint S-a the switch stays off in
+  // the game: the rules are built and tested; the screens, the week in two steps and the saved game come at S-c.
+  SUBS: { on: false,
+    BENCH: 2, CHANGES: 2,
+    // each mechanism on its own, for the measurements of S-b; all false is the neutral engine (minute by minute, nothing else)
+    MECH: { fatigue: true, injuries: true, reds: true, subs: true, halftime: true },
+    // match fatigue (section 0.2): builds from nothing at kick-off, by the minute; a man's worth is multiplied by 1 - EFFECT x
+    // fatigue. Per minute by position, more under a high press (PRESS for each step of the pressing control), more for a man who
+    // started below 90 fitness (FIT for each 30 points below). A midfielder at 90 under a balanced plan reaches 1 at 90 minutes,
+    // so about nine-tenths of himself over the last quarter of an hour. COND: how far the shown condition falls at fatigue 1.
+    FATIGUE: { GK: 0.35/90, DEF: 0.85/90, MID: 1/90, FWD: 0.92/90, PRESS: 0.15, FIT: 0.3, EFFECT: 0.11, FLOOR: 0.6, COND: 30, EVERY: 5 },
+    // injuries in the match: today's chance for a whole match (INJURY_BASE, doubled for a man who ends it under 70 fitness, by
+    // the physio) spread over the minutes he plays. With the injuries mechanism on, a knock (KNOCK a match) raises his chance
+    // KNOCK_MULT times for the rest of it, and fatigue raises it by FATIGUE at fatigue 1; SCALE keeps the injuries of a match
+    // at today's level overall (measured, tools/subs-balance.js).
+    INJ: { KNOCK: 0.02, KNOCK_MULT: 3, FATIGUE: 0.8, SCALE: 0.735 },
+    RATING_MIN: 20,          // minutes for a rating (John, decision 5); every other statistic counts for any time on the pitch
+    CS_MIN: 60,              // minutes, with nothing conceded while he was on, for an individual clean sheet (goalkeepers and defenders)
+    CONDITIONAL_FROM: 46,    // a planned change with a condition and no minute is looked at from this minute
+  },
 };
 
 // ---------- Static data ----------
@@ -389,7 +413,7 @@ function autoSelect(state, club, formationName, everyone){   // everyone: count 
 }
 
 function teamStrength(xi){
-  const grp = s => xi.filter(x=>x.slot===s).map(x=>effSkill(x.p, s));
+  const grp = s => xi.filter(x=>x.slot===s).map(x=>effSkill(x.p, s)*(x.mf||1));   // (x.mf: a man's match fatigue, Stage S; never set with the rules off)
   const mean = a => a.length? a.reduce((s,v)=>s+v,0)/a.length : 15;
   // the worth of a unit by its size. Up to 1.7.1 a power of the size, under which 3-5-2 beat every other formation with equal
   // players and a lone forward lost a third of the attack. From Milestone 1, a complete eleven in one of the six formations is
@@ -674,6 +698,284 @@ function reconcileRecord(scorers, cards){
   scorers.sort((a,b)=>a.min-b.min); cards.sort((a,b)=>a.min-b.min);
 }
 
+// ---------- Stage S: substitutions, with fatigue and injuries during the match (milestone 4). See CFG.SUBS. ----------
+// The plan is MATCHDAY-STAGE-S-PLAN.md (John's decisions and clarifications of 7 December 2026, 17:22, in its section 0).
+// With the rules off nothing here runs: every match is playMatch above, as it was.
+//
+// A match with the rules on is played minute by minute: subsStart settles the first half and keeps its record (mp.first), which
+// nothing afterwards changes; subsHalfTime applies a side's half-time decisions; subsFinish plays the second half, extra time if
+// the tie needs it and the shoot-out's winner, and returns a record shaped as playMatch's (with the minute by minute detail in
+// rec.S); subsCommit then applies to the players what playMatch applies (appearances, fitness, injuries, goals, cards and bans,
+// bans served). Every number is drawn from the match's own key by hashing (subsU): the kind of draw, the minute and the player or
+// side, so the same minute meets the same luck whatever was decided before it (a second half with a substitution and the same
+// second half without one differ only where the change alters the odds), and nothing depends on the order matches are played in.
+//
+// Within a minute, in this order (section 0.3): 1 goals (both sides' in the order of their time within the minute), 2 cards
+// (a dismissal takes the man off), 3 knocks and injuries (an injured man leaves), 4 substitutions (injury and keeper cover first,
+// then planned changes, judged on the state after 1 to 3; a man brought on in minute m plays from minute m+1), 5 fatigue. The
+// late equaliser of today's engine is looked at once, after everything in the 90th minute.
+function subsOn(state){ return !!(CFG.SUBS.on && state && state.subs && state.season >= state.subs.from); }
+// switch the rules on for a game from a season (a new game from its first; an existing one from its next, at S-c). The salt
+// keeps a game's matches from being worked out in advance; it is drawn once and kept in the game.
+function enableSubs(state, fromSeason){ if (state.subs) return state.subs; state.subs = { from: fromSeason || state.season, salt: Math.floor(rand()*4294967296)>>>0 }; return state.subs; }
+const SU = { LUCK: 1, GOAL: 2, TIME: 3, SCORER: 4, YEL: 5, RED: 6, YEL2: 7, KNOCK: 8, INJ: 9, INJLEN: 10, BAN: 11, LATE: 12, LATESC: 13, PENS: 14, HALF: 15 };
+function subsMix(h, v){ h = Math.imul(h ^ (v|0), 0x9E3779B1); h ^= h>>>15; h = Math.imul(h, 0x85EBCA77); h ^= h>>>13; return h; }
+function subsU(seed, a, b, c, d){ let h = seed|0; h = subsMix(h, a); h = subsMix(h, b); h = subsMix(h, c||0); h = subsMix(h, d||0); h = Math.imul(h ^ (h>>>16), 0x7FEB352D); h ^= h>>>15; h = Math.imul(h, 0x846CA68B); h ^= h>>>16; return (h>>>0)/4294967296; }
+function subsStr(s){ let h = 0x811C9DC5; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h>>>0; }
+function subsKey(state, home, away, opts){
+  let h = (state.subs && state.subs.salt)|0; for (const v of [state.season, state.week, home.id, away.id, subsStr(opts.comp || (opts.knockout? 'cup' : 'league')), opts.leg||0, opts.neutral? 1 : 0]) h = subsMix(h, v);
+  return h>>>0; }
+function poissonInv(u, l){ if (!(l > 0)) return 0; let k = 0, p = Math.exp(-l), c = p; while (u > c && k < 25){ k++; p *= l/k; c += p; } return k; }
+// the two substitutes a club names when its manager names none: the best man left to cover the defence and midfield, and the best
+// to cover midfield and attack (a goalkeeper only if asked)
+function autoBench(state, club, xi, wantKeeper){
+  const used = new Set(xi.map(x => x.p.id)), avail = squadOf(state, club).filter(p => available(p) && !used.has(p.id)), out = [];
+  const best = (slots, ok) => { let b = null, bv = -1; for (const p of avail){ if (out.includes(p) || !ok(p)) continue; const v = Math.max(...slots.map(s => effSkill(p, s))); if (v > bv || (v===bv && b && p.id < b.id)){ b = p; bv = v; } } return b; };
+  if (wantKeeper){ const k = best(['GK'], p => p.pos==='GK'); if (k) out.push(k); }
+  const d = best(['DEF','MID'], p => p.pos!=='GK'); if (d && out.length < CFG.SUBS.BENCH) out.push(d);
+  const f = best(['MID','FWD'], p => p.pos!=='GK'); if (f && out.length < CFG.SUBS.BENCH) out.push(f);
+  return out; }
+function subsCleanPlanned(list){ return (list||[]).slice(0, CFG.SUBS.CHANGES).filter(c => c && c.on!==undefined && c.off!==undefined).map(c => ({ on: +c.on, off: +c.off, minute: c.minute? Math.max(1, Math.min(120, Math.round(c.minute))) : null, cond: c.cond || null, from: c.from || CFG.SUBS.CONDITIONAL_FROM, slot: c.slot || null, state: 'pending' })); }
+// a side as the match holds it
+function subsSide(state, club, xi, k, plan, opts){
+  const xiIds = new Set(xi.map(x => x.p.id));
+  const bench = (opts['bench'+k] || autoBench(state, club, xi)).map(b => typeof b==='number'? state.players[b] : b).filter(p => p && available(p) && !xiIds.has(p.id)).slice(0, CFG.SUBS.BENCH);
+  return { k, club, plan: cleanPlan(plan), plan0: cleanPlan(plan), men: xi.map(x => ({ p: x.p, slot: x.slot, line: x.slot, on: 0, off: null, why: null, f: 0, fit0: x.p.fitness, booked: 0, yc: 0, knock: false, injured: false })),
+    bench, used: 0, planned: subsCleanPlanned(opts['planned'+k]), cover: Object.assign({ GK: 'best', DEF: 'best', MID: 'best', FWD: 'best' }, opts['cover'+k] || {}), changes: [], lapsed: [], short: 0 }; }
+const subsOnPitch = sd => sd.men.filter(x => x.off===null);
+const subsDuring = (x, t) => x.on < t && (x.off===null || x.off >= t);        // on the pitch during minute t (from t-1 to t)
+function subsStart(state, home, away, opts={}){
+  const S = CFG.SUBS, MECH = Object.assign({}, S.MECH, opts.mech||{});
+  const xiH = opts.xiH || autoSelect(state, home), xiA = opts.xiA || autoSelect(state, away);
+  const M = matchModel(state, home, away, xiH, xiA, opts), key = subsKey(state, home, away, opts);
+  const nrm = (u, v) => Math.sqrt(-2*Math.log(1 - u))*Math.cos(2*Math.PI*v);   // as rNorm, from the match's own numbers
+  const mp = { state, home, away, opts, MECH, key, M, sides: [subsSide(state, home, xiH, 'H', M.tH, opts), subsSide(state, away, xiA, 'A', M.tA, opts)],
+    ln: [M.sdH*nrm(subsU(key, SU.LUCK, 0, 0, 0), subsU(key, SU.LUCK, 0, 0, 1)), M.sdA*nrm(subsU(key, SU.LUCK, 0, 1, 0), subsU(key, SU.LUCK, 0, 1, 1))],
+    g: [0, 0], scorers: [], cards: [], injuries: [], knocks: [], rates: [[0], [0]], mu: [M.muH, M.muA], first: null, minute: 0, done: false, extra: null, total: 90 };
+  mp.pre = CFG.RECORDS.on? matchPre(M, xiH, xiA) : null;
+  subsRecompute(mp);
+  subsPlay(mp, 1, 45);
+  mp.first = subsSnapshot(mp);
+  return mp; }
+// each side's strength from the men on the pitch now, as tired as they are; the goals a minute follow from it
+function subsRecompute(mp){
+  const S = CFG.SUBS, E = S.FATIGUE, list = sd => sd.men.filter(x => x.off===null || (!mp.MECH.reds && x.why==='sent off') || (!mp.MECH.injuries && x.why==='injured')).map(x => ({ p: x.p, slot: x.slot, mf: mp.MECH.fatigue? Math.max(E.FLOOR, 1 - E.EFFECT*x.f) : 1 }));
+  const [H, A] = mp.sides; const m = matchModel(mp.state, mp.home, mp.away, list(H), list(A), Object.assign({}, mp.opts, { tH: H.plan, tA: A.plan }));
+  mp.mu = [m.muH, m.muA]; }
+function subsCond(x){ return Math.round(x.fit0 - CFG.SUBS.FATIGUE.COND*x.f); }   // his condition as the manager sees it
+function subsPickScorer(men, plan, u){
+  const T = CFG.TACTICS, s = plan? plan.s : 0, W = { FWD: 5*(1-T.SHOOT_FWD*s), MID: 2.5*(1+T.SHOOT_MID*s), DEF: 0.7, GK: 0.02 };
+  const list = men.slice().sort((a, b) => a.p.id - b.p.id), w = list.map(x => effSkill(x.p, x.slot)*W[x.slot]); let t = u*w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++){ t -= w[i]; if (t <= 0) return list[i]; } return list[list.length - 1]; }
+// play minutes a to b (inclusive)
+function subsPlay(mp, a, b){
+  const S = CFG.SUBS, C = CFG.CARD, T = CFG.TACTICS, E = S.FATIGUE, I = S.INJ, key = mp.key;
+  const hz = p => -Math.log(1 - Math.min(0.999, p));
+  for (let m = a; m <= b; m++){
+    mp.minute = m;
+    if (mp.MECH.fatigue && m > 1 && (m - 1) % E.EVERY === 0) subsRecompute(mp);
+    const per = m > 90? 0.3/30 : 1/90, rate = [0, 1].map(s => mp.mu[s]*Math.exp(mp.ln[s])*per);
+    mp.rates[0][m] = rate[0]; mp.rates[1][m] = rate[1];
+    let changed = false;
+    // 1. goals
+    const goals = []; for (const s of [0, 1]){ const n = poissonInv(subsU(key, SU.GOAL, m, s, 0), rate[s]); for (let j = 0; j < n; j++) goals.push({ s, j, t: subsU(key, SU.TIME, m, s, j) }); }
+    goals.sort((x, y) => x.t - y.t || x.s - y.s);
+    for (const g of goals){ const sd = mp.sides[g.s], men = sd.men.filter(x => x.off===null && !(x.injured && mp.MECH.injuries)); if (!men.length) continue;
+      const x = subsPickScorer(men, sd.plan, subsU(key, SU.SCORER, m, g.s, g.j)); mp.g[g.s]++; mp.scorers.push(Object.assign({ side: sd.k, p: x.p, min: m }, m > 90? { et: true } : {})); }
+    // 2. cards
+    for (const sd of mp.sides){ for (const x of sd.men.slice().sort((p, q) => p.p.id - q.p.id)){ if (x.off!==null) continue; const id = x.p.id;
+      const cy = (C.yellow[x.slot]||0.05)*(1+T.PRESS_CARD*sd.plan.r);
+      if (subsU(key, SU.RED, m, id, 0) < hz(C.straightRed)/90){ mp.cards.push({ side: sd.k, p: x.p, min: m, type: 'R', straight: true }); x.off = m; x.why = 'sent off'; changed = true; continue; }
+      if (!x.booked){ if (subsU(key, SU.YEL, m, id, 0) < hz(cy)/90){ mp.cards.push({ side: sd.k, p: x.p, min: m, type: 'Y' }); x.booked = 1; x.yc = cy; } }
+      else if (x.booked===1){ if (subsU(key, SU.YEL2, m, id, 0) < hz(C.second*x.yc)/45 && mp.cards.some(c => c.p===x.p && c.type==='Y' && c.min < m)){ mp.cards.push({ side: sd.k, p: x.p, min: m, type: 'R', second: true }); x.booked = 2; x.off = m; x.why = 'sent off'; changed = true; } } } }
+    // 3. knocks and injuries
+    for (const sd of mp.sides){ const physio = (mp.state.clubs[sd.club.id]||{ staff: { physio: 1 } }).staff.physio, press = sd.plan0.r;
+      for (const x of sd.men.slice().sort((p, q) => p.p.id - q.p.id)){ if (x.off!==null || x.injured) continue; const id = x.p.id;
+        const after = x.fit0 - (7 + (press>0? T.PRESS_FIT_HI : press<0? -T.PRESS_FIT_LO : 0));
+        let h = hz(CFG.INJURY_BASE*(after<70? 2 : 1)*CFG.PHYSIO_INJ_CHANCE[physio])/90;
+        if (mp.MECH.injuries) h *= I.SCALE*(1 + I.FATIGUE*x.f)*(x.knock? I.KNOCK_MULT : 1);
+        if (subsU(key, SU.INJ, m, id, 0) < h){ const u = subsU(key, SU.INJLEN, m, id, 0), weeks = Math.max(1, Math.round((1+Math.floor(Math.pow(u, 2)*9))*CFG.PHYSIO_INJ_LEN[physio]));
+          mp.injuries.push({ side: sd.k, p: x.p, min: m, weeks }); x.injured = true; if (mp.MECH.injuries){ x.off = m; x.why = 'injured'; changed = true; } continue; }
+        if (mp.MECH.injuries && !x.knock && subsU(key, SU.KNOCK, m, id, 0) < hz(I.KNOCK)/90){ x.knock = true; mp.knocks.push({ side: sd.k, p: x.p, min: m }); } } }
+    // 4. substitutions
+    for (const sd of mp.sides) if (subsStep(mp, sd, m)) changed = true;
+    // 5. fatigue
+    for (const sd of mp.sides){ for (const x of sd.men){ if (x.off!==null) continue; x.f += (E[x.slot]||E.MID)*(1 + E.PRESS*sd.plan.r)*(1 + E.FIT*Math.max(0, 90 - x.fit0)/30); } }
+    if (changed) subsRecompute(mp);
+    // the late equaliser (today's rule), once, after everything in the 90th minute: a side one behind scores in stoppage time,
+    // by a man on the pitch then (not one sent off, injured or brought on in that minute)
+    if (m===90 && Math.abs(mp.g[0] - mp.g[1])===1 && subsU(key, SU.LATE, 90, 0, 0) < CFG.LATE_EQUALISER){ const s = mp.g[0] < mp.g[1]? 0 : 1, sd = mp.sides[s];
+      const men = sd.men.filter(x => x.on < 90 && (x.off===null || (x.off===90 && x.why==='substituted')) && !(x.injured && mp.MECH.injuries));
+      if (men.length){ const x = subsPickScorer(men, sd.plan, subsU(key, SU.LATESC, 90, s, 0)); mp.g[s]++; mp.scorers.push({ side: sd.k, p: x.p, min: 90, late: true }); } }
+  } }
+// a change: the bench man on for the man off, in the slot given (or the one he leaves)
+function subsChange(mp, sd, m, onP, offX, why, slot){
+  const S = CFG.SUBS; if (sd.used >= S.CHANGES || !onP || !sd.bench.includes(onP) || sd.men.some(x => x.p===onP)) return false;
+  const x = { p: onP, slot: slot || offX.slot, line: slot || offX.slot, on: m, off: null, why: null, f: 0, fit0: onP.fitness, booked: 0, yc: 0, knock: false, injured: false };
+  if (offX.off===null){ offX.off = m; offX.why = 'substituted'; }
+  sd.men.push(x); sd.used++; sd.changes.push({ min: m, on: onP, off: offX.p, why });
+  if (mp.pre){ const v = effSkill(onP, x.slot); mp.pre.e[onP.id] = v; mp.pre.c[onP.id] = onP.skill>0? v/onP.skill : 1; }
+  return true; }
+const subsBenchLeft = sd => sd.bench.filter(p => !sd.men.some(x => x.p===p));
+function subsBestFor(list, slot){ let b = null, bv = -1; for (const p of list){ const v = effSkill(p, slot); if (v > bv || (v===bv && b && p.id < b.id)){ b = p; bv = v; } } return b; }
+// with no keeper on the pitch: the outfield man best in goal goes in (worth what the engine has always made a man out of position)
+function subsKeeperFromField(sd){ const field = subsOnPitch(sd).filter(x => x.slot!=='GK'); if (!field.length || subsOnPitch(sd).some(x => x.slot==='GK')) return null;
+  let b = null, bv = -1; for (const x of field){ const v = effSkill(x.p, 'GK'); if (v > bv || (v===bv && b && x.p.id < b.p.id)){ b = x; bv = v; } } const was = b.slot; b.slot = 'GK'; return was; }
+function subsStep(mp, sd, m){
+  const S = CFG.SUBS; let changed = false;
+  if (!mp.MECH.subs){ for (const x of sd.men) if (x.off===m && x.slot==='GK' && ((x.why==='injured' && mp.MECH.injuries) || (x.why==='sent off' && mp.MECH.reds))){ subsKeeperFromField(sd); changed = true; } return changed; }
+  // a. injury cover, and the keeper's: for each man who left in this minute
+  for (const x of sd.men.filter(y => y.off===m && ((y.why==='injured' && mp.MECH.injuries) || (y.why==='sent off' && mp.MECH.reds)))){
+    const left = subsBenchLeft(sd), rule = sd.cover[x.slot] || 'best';
+    if (x.why==='injured'){
+      if (sd.used < S.CHANGES && left.length && rule!=='none'){
+        const named = typeof rule==='number'? left.find(p => p.id===rule) : null;
+        if (x.slot==='GK'){ const gk = named || left.find(p => p.pos==='GK');
+          if (gk){ subsChange(mp, sd, m, gk, x, 'injury', 'GK'); }
+          else { const was = subsKeeperFromField(sd); const sub = named || subsBestFor(left, was || 'MID'); if (sub) subsChange(mp, sd, m, sub, x, 'injury', was || 'MID'); } }
+        else subsChange(mp, sd, m, named || subsBestFor(left, x.slot), x, 'injury', x.slot);
+      } else if (x.slot==='GK') subsKeeperFromField(sd);
+      changed = true; continue; }
+    // sent off: never replaced. A keeper sent off: a named substitute keeper may come on for an outfield man (the side stays one
+    // short), otherwise an outfield man goes in goal
+    if (x.slot==='GK'){ const gk = left.find(p => p.pos==='GK');
+      if (gk && sd.used < S.CHANGES && rule!=='none' && mp.MECH.reds){ const field = subsOnPitch(sd).filter(y => y.slot!=='GK'); let w = null, wv = Infinity;
+        for (const y of field){ const v = effSkill(y.p, y.slot)*(y.slot==='FWD'? 0.8 : 1); if (v < wv || (v===wv && w && y.p.id > w.p.id)){ w = y; wv = v; } }   // a forward goes first
+        if (w){ subsChange(mp, sd, m, gk, w, 'keeper', 'GK'); } else subsKeeperFromField(sd); }
+      else subsKeeperFromField(sd);
+      changed = true; } }
+  // b. planned changes whose minute or condition has come
+  for (const pc of sd.planned){ if (pc.state!=='pending') continue;
+    const due = pc.minute? m===pc.minute : m >= pc.from; if (!due) continue;
+    const offX = sd.men.find(x => x.p.id===pc.off), onP = sd.bench.find(p => p.id===pc.on);
+    const lapse = why => { pc.state = 'lapsed'; pc.why = why; pc.at = m; sd.lapsed.push({ min: m, on: pc.on, off: pc.off, why, minute: pc.minute, cond: pc.cond }); };
+    if (!offX || offX.off!==null){ lapse(offX && offX.why==='sent off'? 'he was sent off' : offX && offX.why==='injured'? 'he was injured' : 'he had already gone off'); continue; }
+    if (!onP || sd.men.some(x => x.p===onP)){ lapse('the substitute was already on'); continue; }
+    if (sd.used >= S.CHANGES){ lapse('no substitutions left'); continue; }
+    const ok = subsCondMet(mp, sd, pc, offX);
+    if (!ok){ if (pc.minute) lapse('the condition was not met at ' + pc.minute); continue; }
+    if (subsChange(mp, sd, m, onP, offX, 'planned', pc.slot || offX.slot)){ pc.state = 'done'; pc.at = m; changed = true; } }
+  return changed; }
+function subsCondMet(mp, sd, pc, offX){
+  const c = pc.cond; if (!c) return true; const s = sd.k==='H'? 0 : 1, gf = mp.g[s], ga = mp.g[1-s];
+  if (c==='winning') return gf > ga; if (c==='drawing') return gf===ga; if (c==='losing') return gf < ga; if (c==='booked') return offX.booked > 0;
+  if (typeof c==='object' && c.fitBelow) return subsCond(offX) < c.fitBelow;
+  return false; }
+// a side's formation: the men on the pitch put into the shape asked for, by today's selection rules among them
+function subsReslot(sd, formationName){
+  const fm = FORMATIONS[formationName]; if (!fm) return false; const men = subsOnPitch(sd), keeper = men.find(x => x.slot==='GK'), field = men.filter(x => x!==keeper), used = new Set(), want = [['DEF', fm.d], ['MID', fm.m], ['FWD', fm.f]];
+  const assign = {};
+  for (const [slot, n] of want){ const c = field.filter(x => x.p.pos===slot && !used.has(x)).sort((a, b) => effSkill(b.p, slot) - effSkill(a.p, slot) || a.p.id - b.p.id); for (let i = 0; i < n && i < c.length; i++){ used.add(c[i]); assign[c[i].p.id] = slot; } }
+  for (const [slot, n] of want){ let have = Object.values(assign).filter(v => v===slot).length; if (have >= n) continue;
+    const c = field.filter(x => !used.has(x)).sort((a, b) => effSkill(b.p, slot) - effSkill(a.p, slot) || a.p.id - b.p.id); for (const x of c){ if (have >= n) break; used.add(x); assign[x.p.id] = slot; have++; } }
+  for (const x of field) x.slot = assign[x.p.id] || x.slot;
+  sd.formation = formationName; return true; }
+// The first half as it was: kept once, and never changed afterwards.
+function subsSnapshot(mp){
+  const ev = { g: mp.g.slice(), scorers: mp.scorers.map(s => [s.side, s.p.id, s.min]), cards: mp.cards.map(c => [c.side, c.p.id, c.min, c.type]), injuries: mp.injuries.map(i => [i.side, i.p.id, i.min, i.weeks]), knocks: mp.knocks.map(k => [k.side, k.p.id, k.min]),
+    sides: mp.sides.map(sd => ({ men: sd.men.map(x => [x.p.id, x.slot, x.on, x.off, x.why, Math.round(1000*x.f)/1000, x.booked, x.knock? 1 : 0, subsCond(x)]), changes: sd.changes.map(c => [c.min, c.on.id, c.off.id, c.why]), lapsed: sd.lapsed.map(l => [l.min, l.on, l.off, l.why]), used: sd.used })),
+    rates: [mp.rates[0].slice(0, 46), mp.rates[1].slice(0, 46)] };
+  ev.ratings = subsHalfRatings(mp);
+  return JSON.parse(JSON.stringify(ev)); }
+// First-half ratings for the half-time screen: the milestone 3 method on the first half's own record
+function subsHalfRatings(mp){ const out = {}; const r = subsRate(mp, 45, mp.g.slice()); for (const id in r) out[id] = r[id]; return out; }
+// What a manager may see at half-time (section 6.1 and decision 6): his own side in full; of the other side, only what is public
+function subsHalfTimeView(mp, s){
+  const sd = mp.sides[s], op = mp.sides[1-s], f = mp.first, rating = f.ratings;
+  const pub = sd2 => ({ goals: mp.scorers.filter(x => x.side===sd2.k).map(x => ({ id: x.p.id, name: x.p.name, min: x.min })), cards: mp.cards.filter(c => c.side===sd2.k).map(c => ({ id: c.p.id, name: c.p.name, min: c.min, type: c.type })),
+    injuries: mp.injuries.filter(i => i.side===sd2.k && mp.MECH.injuries).map(i => ({ id: i.p.id, name: i.p.name, min: i.min })), changes: sd2.changes.map(c => ({ min: c.min, on: c.on.name, off: c.off.name })), bench: sd2.bench.map(p => ({ id: p.id, name: p.name, pos: p.pos })) });
+  return { score: s===0? [mp.g[0], mp.g[1]] : [mp.g[1], mp.g[0]], minute: 45,
+    mine: Object.assign(pub(sd), { players: subsOnPitch(sd).map(x => ({ id: x.p.id, name: x.p.name, slot: x.slot, pos: x.p.pos, outOfPosition: x.p.pos!==x.slot, condition: subsCond(x), rating: rating[x.p.id]===undefined? null : rating[x.p.id], booked: x.booked > 0, knock: x.knock })),
+      benchLeft: subsBenchLeft(sd).map(p => ({ id: p.id, name: p.name, pos: p.pos, fitness: p.fitness })), changesLeft: CFG.SUBS.CHANGES - sd.used, planned: sd.planned.filter(p => p.state==='pending').map(p => Object.assign({}, p)), formation: sd.formation || sd.club.formation, plan: Object.assign({}, sd.plan) }),
+    theirs: pub(op) }; }
+// A side's half-time decisions: { changes: [{ on, off, slot? }], formation, plan, planned }. Each is checked; anything not allowed
+// is left out and reported back. Nothing here touches the club's own formation or plan for later matches.
+function subsHalfTime(mp, s, d){
+  const S = CFG.SUBS, sd = mp.sides[s], out = { made: [], refused: [] }; if (!d || mp.done || !mp.first) return out;
+  const allowSubs = mp.MECH.subs, allowTac = mp.MECH.halftime;
+  if (allowTac && d.formation && FORMATIONS[d.formation]) subsReslot(sd, d.formation);
+  for (const c of (d.changes||[])){ const onP = sd.bench.find(p => p.id===+c.on), offX = sd.men.find(x => x.p.id===+c.off && x.off===null);
+    if (allowSubs && onP && offX && subsChange(mp, sd, 45, onP, offX, 'half-time', c.slot || offX.slot)) out.made.push(c); else out.refused.push(c); }
+  if (allowTac && d.plan) sd.plan = cleanPlan(Object.assign({}, sd.plan, d.plan));
+  if (d.planned) sd.planned = sd.planned.filter(p => p.state!=='pending').concat(subsCleanPlanned(d.planned).slice(0, Math.max(0, S.CHANGES - sd.used)));
+  subsRecompute(mp); return out; }
+// the second half, extra time if the tie needs it, and the shoot-out's winner; the record, shaped as playMatch's
+function subsFinish(mp){
+  if (mp.done) return mp.rec; const opts = mp.opts, key = mp.key;
+  subsPlay(mp, 46, 90);
+  const dec = opts.decide || (opts.knockout? { et: (h, a) => h===a, pens: (h, a) => h===a } : null);
+  let extra = null;
+  if (dec && dec.et(mp.g[0], mp.g[1])){ subsPlay(mp, 91, 120); mp.total = 120; extra = 'aet';
+    if (dec.pens(mp.g[0], mp.g[1])) extra = subsU(key, SU.PENS, 120, 0, 0) < 0.5? 'pens-H' : 'pens-A'; }
+  for (const sd of mp.sides) for (const pc of sd.planned) if (pc.state==='pending'){ pc.state = 'lapsed'; const why = pc.minute && pc.minute > 90 && mp.total===90? 'no extra time' : pc.minute? 'the time never came' : 'the condition was never met'; pc.why = why; sd.lapsed.push({ min: null, on: pc.on, off: pc.off, why, minute: pc.minute, cond: pc.cond }); }
+  mp.extra = extra; mp.done = true;
+  const [H, A] = mp.sides, state = mp.state, total = mp.total;
+  mp.scorers.sort((a, b) => a.min - b.min); mp.cards.sort((a, b) => a.min - b.min);
+  const played = sd => sd.men.map(x => ({ p: x.p, slot: x.line }));
+  const spans = {}; for (const sd of mp.sides) for (const x of sd.men) spans[x.p.id] = [x.on, x.off===null? total : x.off];
+  const leaguePos = mp.home.leaguePos||8, att = opts.neutral? opts.finalAtt : attendanceFor(state, mp.home, mp.away, leaguePos, opts.demandMult||1);
+  const xg = s => { let t = 0; for (let m = 1; m <= 90; m++) t += mp.rates[s][m]||0; return t; };
+  const rec = { home: mp.home, away: mp.away, gH: mp.g[0], gA: mp.g[1], scorers: mp.scorers, extra, att, injuries: mp.injuries.map(i => i.p), cards: mp.cards, bans: [], xiH: played(H), xiA: played(A), xgH: xg(0), xgA: xg(1) };
+  if (CFG.TACTICS.on){ rec.tH = H.plan0; rec.tA = A.plan0; rec.poss = mp.M.pH; }
+  rec.S = { spans, total, first: mp.first, rates: mp.rates, injuries: mp.injuries.map(i => ({ side: i.side, id: i.p.id, min: i.min, weeks: i.weeks })), knocks: mp.knocks.map(k => ({ side: k.side, id: k.p.id, min: k.min })),
+    changes: mp.sides.map(sd => sd.changes.map(c => ({ min: c.min, on: c.on.id, off: c.off.id, why: c.why }))), lapsed: mp.sides.map(sd => sd.lapsed.slice()), end: mp.sides.map(sd => subsOnPitch(sd).map(x => ({ p: x.p, slot: x.slot }))),
+    fatigue: mp.sides.map(sd => sd.men.map(x => ({ id: x.p.id, f: Math.round(1000*x.f)/1000, cond: subsCond(x) }))), mech: Object.assign({}, mp.MECH), mu0: [mp.M.muH, mp.M.muA], plans: mp.sides.map(sd => sd.plan0), press: mp.sides.map(sd => sd.plan0.r) };
+  if (mp.pre) Object.defineProperty(rec, '_pre', { value: mp.pre, enumerable: false, configurable: true, writable: true });
+  Object.defineProperty(rec, '_mp', { value: mp, enumerable: false, configurable: true, writable: true });
+  mp.rec = rec; return rec; }
+// What playMatch applies to the players, for a match settled minute by minute: appearances (and substitute appearances), minutes,
+// fitness spent in proportion to the minutes played (a full match costs what it always has), injuries, goals, cards and bans, and
+// bans served. Applied once (rec.S.committed).
+function subsCommit(state, rec){
+  if (!rec || !rec.S || rec.S.committed) return rec; rec.S.committed = true;
+  const T = CFG.TACTICS, C = CFG.CARD, mp = rec._mp, key = mp? mp.key : 0, total = rec.S.total;
+  [[rec.xiH, 0], [rec.xiA, 1]].forEach(([xi, s]) => { const r = rec.S.press[s];
+    for (const x of xi){ const p = x.p, sp = rec.S.spans[p.id], mins = sp[1] - sp[0];
+      p.apps++; if (sp[0] > 0) p.subApps = (p.subApps||0) + 1; p.mins = (p.mins||0) + mins;
+      const cost = 7 + (r>0? T.PRESS_FIT_HI : r<0? -T.PRESS_FIT_LO : 0); p.fitness = clamp(p.fitness - Math.round(cost*mins/total), 30, 100); } });
+  for (const i of rec.S.injuries){ const p = state.players[i.id]; if (p) p.injury = Math.max(p.injury||0, i.weeks); }
+  for (const s of rec.scorers) s.p.goals++;
+  const bans = [];
+  for (const c of rec.cards){ const p = c.p;
+    if (c.type==='R'){ p.reds = (p.reds||0)+1; if (c.second){ p.ban = Math.max(p.ban||0, 1); bans.push({ p, n: 1, why: 'two bookings' }); }
+      else { const n = C.redBan[0] + Math.floor(subsU(key, SU.BAN, c.min, p.id, 0)*(C.redBan[1] - C.redBan[0] + 1)); p.ban = Math.max(p.ban||0, n); bans.push({ p, n, why: 'sent off' }); } continue; }
+    p.yellows = (p.yellows||0)+1; if (rec.cards.some(d => d.p===p && d.type==='R' && d.second)) continue;
+    const k = C.yellowBans.indexOf(p.yellows); if (k >= 0){ const n = k + 1; p.ban = Math.max(p.ban||0, n); bans.push({ p, n, why: `${p.yellows} bookings` }); } }
+  rec.bans = bans;
+  const onPitch = new Set([...rec.xiH, ...rec.xiA].map(x => x.p.id));
+  for (const c of [rec.home, rec.away]){ c.matches = (c.matches||0)+1; for (const p of squadOf(state, c)) if (p.ban>0 && !onPitch.has(p.id)) p.ban--; }
+  return rec; }
+// one match from start to end with each side's half-time decision (decide(mp, side) or none): what the week calls
+function playMatchSubs(state, home, away, opts={}){
+  const mp = subsStart(state, home, away, opts);
+  for (const s of [0, 1]){ const d = opts.halfTime? opts.halfTime(mp, s) : null; if (d) subsHalfTime(mp, s, d); }
+  const rec = subsFinish(mp); subsCommit(state, rec); return rec; }
+function playMatchAny(state, home, away, opts={}){ return subsOn(state)? playMatchSubs(state, home, away, opts) : playMatch(state, home, away, opts); }
+// Ratings for a match settled minute by minute (and, up to minute `upTo`, for the half-time screen): the milestone 3 method,
+// for each man over his own time on the pitch. The side's play while he was on (its chances against what they were worth), what
+// it conceded while he was on, the result in proportion to his share of the match, his own goals, assists and cards, a clean
+// sheet only if he played CS_MIN and conceded nothing while on. No rating under RATING_MIN minutes (null).
+function subsRate(mp, upTo, g, assists){
+  const R = CFG.RECORDS.RATING, S = CFG.SUBS, out = {}, exact = {}, first = (a, n) => n<=0? 0 : a[0] + a[1]*(n-1), pre = mp.pre || { e: {}, c: {} };
+  const scorers = mp.scorers.filter(s => s.min <= upTo), cards = mp.cards.filter(c => c.min <= upTo);
+  const made = {}; (assists||[]).forEach(a => { if (a) made[a] = (made[a]||0)+1; });
+  for (const s of [0, 1]){ const sd = mp.sides[s], k = sd.k, gF = g[s], gA = g[1-s], muF = mp.M[s? 'muA' : 'muH'], muA = mp.M[s? 'muH' : 'muA'], full = upTo > 90? upTo : Math.min(upTo, 90);
+    const pts = gF>gA? 3 : gF===gA? 1 : 0, result = R.RESULT*(pts - expectedPoints(muF*full/90, muA*full/90));
+    const starters = sd.men.filter(x => x.on===0), cond = starters.length? starters.reduce((a, x) => a + (pre.c[x.p.id]||1), 0)/starters.length : 1;
+    for (const x of sd.men){ if (x.on >= upTo){ if (x.on===upTo) out[x.p.id] = null; continue; } const id = x.p.id, a = x.on, b = Math.min(x.off===null? upTo : x.off, upTo), mins = b - a; if (mins <= 0){ out[id] = null; continue; }
+      let xF = 0, xA = 0, mF = 0, mA = 0; for (let m = a + 1; m <= b; m++){ xF += mp.rates[s][m]||0; xA += mp.rates[1-s][m]||0; const per = m > 90? 0.3/30 : 1/90; mF += muF*per; mA += muA*per; }
+      const gAon = scorers.filter(z => z.side!==k && z.min > a && z.min <= b).length, L = R.LINE[x.line] || R.LINE.MID;
+      const make = R.MAKE*clamp(Math.log(Math.max(1e-6, xF)/Math.max(1e-6, mF)), -R.CLIP, R.CLIP), hold = R.HOLD*clamp(-Math.log(Math.max(1e-6, xA)/Math.max(1e-6, mA)), -R.CLIP, R.CLIP), keep = clamp(xA - gAon, -R.KEEP_CLIP, R.KEEP_CLIP);
+      const goals = scorers.filter(z => z.side===k && z.p===x.p).length, yellows = cards.filter(c => c.p===x.p && c.type==='Y').length, red = cards.some(c => c.p===x.p && c.type==='R');
+      let v = R.BASE + (L.base||0) + L.make*make + L.hold*hold + L.keep*keep + result*mins/full;
+      v += Math.min(R.GOAL_MAX, first(R.GOAL, goals)) + Math.min(R.ASSIST_MAX, first(R.ASSIST, made[id]||0));
+      if (gAon===0 && mins >= Math.min(S.CS_MIN, full)) v += R.CLEAN[x.line]||0;
+      v -= R.YELLOW*yellows + (red? R.RED : 0);
+      v += clamp(R.CONDITION*((pre.c[id]||1) - cond), -R.CONDITION_CLIP, R.CONDITION_CLIP);
+      exact[id] = clamp(v, 1, 10); out[id] = mins >= Math.min(S.RATING_MIN, full)? Math.round(10*exact[id]) : null; } }
+  Object.defineProperty(out, 'exact', { value: exact, enumerable: false });
+  return out; }
+
 // ---------- Match statistics, ratings and records (milestone 3, stage 1). See CFG.RECORDS. ----------
 // what the record needs from before the match: what each side's play was worth before luck, and each starter's effective skill
 // and condition (the share of his own skill he brought: fitness, morale and whether he knew the position)
@@ -734,28 +1036,32 @@ function matchStats(state, m){
     for (const k of m.scorers) if (k.side===side && shots[k.p.id]!==undefined){ shots[k.p.id]++; target[k.p.id]++; }   // every goal is a shot on target, and its scorer's
     const worth = xg<=S.KNEE? xg : S.KNEE + S.OVER*(xg-S.KNEE);
     const others = poissonFrom(rnd, Math.max(0.5, ((S.BASE + S.PER_XG*worth)*(1+S.STYLE*plan.s) - Math.min(xg, S.BASE + S.PER_XG*worth - 1))*extra)), pT = S.TARGET*(1-S.TARGET_STYLE*plan.s);
-    const wt = xi.map(x => Math.max(0, pre.e[x.p.id]*w[x.slot]*(redMin[x.p.id]!==undefined? redMin[x.p.id]/90 : 1))), all = wt.reduce((a, b) => a + b, 0);   // who shoots: a player sent off only for the minutes he was on
+    const share = x => m.S? (m.S.spans[x.p.id][1] - m.S.spans[x.p.id][0])/m.S.total : redMin[x.p.id]!==undefined? redMin[x.p.id]/90 : 1;   // (Stage S: each man for his own minutes on the pitch)
+    const wt = xi.map(x => Math.max(0, pre.e[x.p.id]*w[x.slot]*share(x))), all = wt.reduce((a, b) => a + b, 0);   // who shoots: a player sent off only for the minutes he was on
     let on = 0; for (let n=0;n<others;n++){ let t = rnd()*all, i = 0; while (i<xi.length-1 && (t -= wt[i])>0) i++; const id = xi[i].p.id, hit = rnd()<pT; shots[id]++; if (hit){ target[id]++; on++; } }
     team.sh[i] = g + others; team.so[i] = g + on; });
   for (const k of m.scorers){ const xi = k.side==='H'? m.xiH : m.xiA, plan = (k.side==='H'? m.tH : m.tA) || BALANCED;
-    const mates = xi.filter(x => x.p!==k.p && !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min));   // on the pitch when it was scored, and not the scorer
+    const mates = xi.filter(x => x.p!==k.p && (m.S? m.S.spans[x.p.id][0] < k.min && m.S.spans[x.p.id][1] >= k.min : !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min)));   // on the pitch when it was scored, and not the scorer
     const none = rnd()<A.NONE; if (none || !mates.length){ as.push(0); continue; }
     as.push(pick(mates, x => Math.pow(pre.e[x.p.id], A.POWER)*A.W[x.slot]*(x.slot==='DEF'? 1+A.DIRECT_DEF*plan.p : x.slot==='GK'? 1+A.DIRECT_GK*plan.p : 1)).p.id); }
-  const rating = rateMatch(m, pre, as), rows = [];
+  const rating = m.S && m._mp? subsRate(m._mp, m.S.total, [m.gH, m.gA], as) : rateMatch(m, pre, as), rows = [];   // (Stage S: each man over his own minutes; none under CFG.SUBS.RATING_MIN)
   for (const side of ['H','A']) for (const x of (side==='H'? m.xiH : m.xiA)) rows.push([x.p.id, Math.max(0, LINES.indexOf(x.slot)), rating[x.p.id], shots[x.p.id], target[x.p.id]]);
   const scored = {}, made = {}; for (const k of m.scorers) scored[k.p.id] = (scored[k.p.id]||0)+1; for (const a of as) if (a) made[a] = (made[a]||0)+1;
   const nh = m.xiH.length, goalsOf = id => scored[id]||0, madeOf = id => made[id]||0, won = i => (i<nh? m.gH>m.gA : m.gA>m.gH)? 1 : 0;
   let bi = -1; const better = (a, b) => rows[a][2]-rows[b][2] || rating.exact[rows[a][0]]-rating.exact[rows[b][0]] || won(a)-won(b) || rows[b][0]-rows[a][0];
-  for (let i=0;i<rows.length;i++) if (bi<0 || better(i, bi)>0) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side
+  for (let i=0;i<rows.length;i++) if (rows[i][2]!==null && (bi<0 || better(i, bi)>0)) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side
   const r2 = v => Math.round(100*v)/100;
   m.stats = { mu: [r2(pre.muH), r2(pre.muA)], sh: team.sh, so: team.so, as, nh, r: rows, motm: best? best[0] : 0 };
+  if (m.S){ m.stats.on = rows.map(r => m.S.spans[r[0]].slice()); m.stats.tcs = [m.gA===0? 1 : 0, m.gH===0? 1 : 0]; }   // (Stage S: each man's minutes on and off; the team clean sheets, apart from the individual ones)
   // penalties, direct free kicks and the shoot-out: noted last, from a source of their own, after everything above is settled (see CFG.RECORDS.SETPIECE)
   if (C.SETPIECE && C.SETPIECE.on){ const rsp = mulberry32((matchSeed(state, m) ^ 0x5E7B1ECE)>>>0); m.stats.sp = setPieces(m, pre, shots, target, as, team, rsp); const pk = shootOut(m, pre, rsp); if (pk) m.stats.pk = pk; }
   // each first-team player's season (clubs of the four divisions only)
   rows.forEach((row, i) => { const p = state.players[row[0]], club = p && state.clubs[p.club]; if (!p || !club || !(club.div>=1)) return;
     const P = perfOf(state, p), gA = i<nh? m.gA : m.gH;
-    P[PF.N]++; P[PF.T] += row[2]; if (row[2]>P[PF.BEST]) P[PF.BEST] = row[2]; P[PF.FORM].push(row[2]); while (P[PF.FORM].length>C.FORM) P[PF.FORM].shift();
-    P[PF.G] += goalsOf(p.id); P[PF.A] += madeOf(p.id); P[PF.SH] += row[3]; P[PF.SO] += row[4]; if (m.stats.motm===p.id) P[PF.MOTM]++; if (gA===0 && row[1]<=1) P[PF.CS]++; });
+    if (row[2]!==null){ P[PF.N]++; P[PF.T] += row[2]; if (row[2]>P[PF.BEST]) P[PF.BEST] = row[2]; P[PF.FORM].push(row[2]); while (P[PF.FORM].length>C.FORM) P[PF.FORM].shift(); }   // (Stage S: a man too short a time on to rate keeps everything else)
+    P[PF.G] += goalsOf(p.id); P[PF.A] += madeOf(p.id); P[PF.SH] += row[3]; P[PF.SO] += row[4]; if (m.stats.motm===p.id) P[PF.MOTM]++;
+    if (m.S){ const sp = m.S.spans[p.id], side = i<nh? 'H' : 'A'; if (row[1]<=1 && sp[1] - sp[0] >= Math.min(CFG.SUBS.CS_MIN, m.S.total) && !m.scorers.some(k => k.side!==side && k.min > sp[0] && k.min <= sp[1])) P[PF.CS]++; }   // an individual clean sheet: 60 minutes, nothing conceded while on
+    else if (gA===0 && row[1]<=1) P[PF.CS]++; });
   return m.stats; }
 // ---------- Penalties, direct free kicks and the shoot-out (milestone 4, stage B1). See CFG.RECORDS.SETPIECE. ----------
 // One event is a short list (setPieceRows() reads it back with names on):
@@ -781,7 +1087,7 @@ function setPieces(m, pre, shots, target, as, team, rnd){
   const C = CFG.RECORDS.SETPIECE, out = [];
   const xiOf = s => s? m.xiA : m.xiH, sideOf = c => c==='H'? 0 : 1;
   const redMin = {}; for (const c of m.cards) if (c.type==='R') redMin[c.p.id] = c.min;
-  const on = (x, min) => redMin[x.p.id]===undefined || redMin[x.p.id] > min;                 // on the pitch for the whole of that minute
+  const on = (x, min) => m.S? m.S.spans[x.p.id][0] < min && m.S.spans[x.p.id][1] >= min && redMin[x.p.id]!==min : redMin[x.p.id]===undefined || redMin[x.p.id] > min;   // on the pitch for the whole of that minute (Stage S: within his own time on it)
   const goalAt = {}, cardAt = {}, scored = {}; for (const k of m.scorers){ goalAt[k.min] = (goalAt[k.min]||0)+1; scored[k.p.id] = (scored[k.p.id]||0)+1; } for (const c of m.cards) cardAt[c.min] = (cardAt[c.min]||0)+1;
   let pens = 0; const usedCard = new Set(), held = new Set(), usedOn = {}, usedOff = {};                    // cards already tied to one; minutes one is in; shots already said to be one
   const pick = (list, w) => { const ws = list.map(w); let t = rnd()*ws.reduce((a, b) => a + b, 0); for (let i=0;i<list.length;i++){ t -= ws[i]; if (t<=0) return list[i]; } return list[list.length-1]; };
@@ -849,7 +1155,7 @@ function setPieces(m, pre, shots, target, as, team, rnd){
 function shootOut(m, pre, rnd){
   if (!m.extra || (m.extra!=='pens-H' && m.extra!=='pens-A')) return null; const C = CFG.RECORDS.SETPIECE, want = m.extra==='pens-H'? 0 : 1;
   const off = new Set(m.cards.filter(c => c.type==='R').map(c => c.p.id));
-  const order = s => (s? m.xiA : m.xiH).filter(x => !off.has(x.p.id)).map(x => ({ x, v: (pre.e[x.p.id]||1)*(C.SO_ORDER[x.slot]||0.5)*(0.85+0.3*rnd()) })).sort((a, b) => b.v-a.v || a.x.p.id-b.x.p.id).map(o => o.x);
+  const order = s => (m.S? m.S.end[s] : s? m.xiA : m.xiH).filter(x => !off.has(x.p.id)).map(x => ({ x, v: (pre.e[x.p.id]||1)*(C.SO_ORDER[x.slot]||0.5)*(0.85+0.3*rnd()) })).sort((a, b) => b.v-a.v || a.x.p.id-b.x.p.id).map(o => o.x);
   const men = [order(0), order(1)]; if (!men[0].length || !men[1].length) return null;
   const among = shares => { let t = rnd(), i = 0; while (i<shares.length-1 && (t -= shares[i])>0) i++; return i; };
   for (let attempt = 0; attempt<400; attempt++){ const f = rnd()<0.5? 0 : 1, k = [], sc = [0, 0], n = [0, 0]; let done = false;
@@ -1013,7 +1319,7 @@ function playEuroWeek(state, results){
     if (es.final){
       if (e.alive.length!==2) continue;
       const h = state.clubs[e.alive[0]], a = state.clubs[e.alive[1]];
-      const m = playMatch(state, h, a, { knockout:true, neutral:true, finalAtt: def.finalAtt, xiH: euroXI(state,h), xiA: euroXI(state,a) });
+      const m = playMatchAny(state, h, a, { knockout:true, neutral:true, finalAtt: def.finalAtt, xiH: euroXI(state,h), xiA: euroXI(state,a), comp: key+'-final' });
       m.euro = { comp:key, round: e.round, final:true }; results.push(m);
       const hWins = m.gH>m.gA || m.extra==='pens-H'; const winner = hWins? h : a, loser = hWins? a : h;
       const g = Math.round(m.att*def.finalTicket/2); credit(state, h, g, `${def.name} final gate`); credit(state, a, g, `${def.name} final gate`);
@@ -1032,7 +1338,10 @@ function playEuroWeek(state, results){
     for (const t of e.ties){
       const A = state.clubs[t.a], B = state.clubs[t.b];
       const home = es.leg===1? A : B, away = es.leg===1? B : A;
-      const m = playMatch(state, home, away, { demandMult: CFG.EURO.crowdMult, xiH: euroXI(state,home), xiA: euroXI(state,away) });
+      // (Stage S, with the rules on: the second leg knows from the start of extra time whether the tie needs it, from the aggregate
+      // and away goals, so that extra time is played minute by minute in the match and nothing is drawn after it; see below)
+      const decide = es.leg===2? { et: (gH, gA) => (t.g1[0] + gA)===(t.g1[1] + gH) && gA===t.g1[1], pens: (gH, gA) => (t.g1[0] + gA)===(t.g1[1] + gH) } : null;
+      const m = playMatchAny(state, home, away, Object.assign({ demandMult: CFG.EURO.crowdMult, xiH: euroXI(state,home), xiA: euroXI(state,away), comp: key, leg: es.leg }, decide && subsOn(state)? { decide } : {}));
       m.euro = { comp:key, round: compRound, leg: es.leg };
       credit(state, home, Math.round(m.att*ticketOf(home)), `${def.name} gate`); recordGate(home, m.att);
       if (es.leg===1){ t.g1 = [m.gH, m.gA]; results.push(m); const rh = m.gH>m.gA?'W':m.gH<m.gA?'L':'D'; confMatch(home, away, rh, true); confMatch(away, home, rh==='W'?'L':rh==='L'?'W':'D', true); continue; }
@@ -1040,7 +1349,8 @@ function playEuroWeek(state, results){
       let gH = m.gH, gA = m.gA;
       let aggA = t.g1[0] + gA, aggB = t.g1[1] + gH;   // A's goals: home in leg 1 + away in leg 2
       let winner = null;
-      if (aggA!==aggB) winner = aggA>aggB? A : B;
+      if (m.S){ if (aggA!==aggB) winner = aggA>aggB? A : B; else if (!m.extra) winner = gA>t.g1[1]? A : B; else winner = m.extra==='pens-H'? home : away; }   // (Stage S: settled in the match, extra time and all)
+      else if (aggA!==aggB) winner = aggA>aggB? A : B;
       else if (gA!==t.g1[1]) winner = gA>t.g1[1]? A : B;   // away goals: A scored gA away, B scored g1[1] away
       else {
         const eH = poisson(m.xgH*0.3), eA = poisson(m.xgA*0.3);
@@ -1189,7 +1499,8 @@ function advanceWeek(state){
         const opts = {};
         if (h.xi) opts.xiH = h.xi;
         if (a.xi) opts.xiA = a.xi;
-        const m = playMatch(state, h, a, opts);
+        opts.comp = 'league';
+        const m = playMatchAny(state, h, a, opts);
         recordLeague(m); results.push(m);
         const hmg = managerOf(state, h.id); const holders = (hmg && hmg.seasonTicket)? Math.round(hmg.seasonTicket.sold*CFG.ST_HOLDER_WALKUP) : 0;
         credit(state, h, Math.round(Math.max(0, m.att-holders)*ticketOf(h)), 'Gate receipts');
@@ -1209,7 +1520,8 @@ function advanceWeek(state){
       const opts = {knockout:true, neutral, finalAtt: def.finalAtt};
       if (h.xi) opts.xiH = h.xi;
       if (a.xi) opts.xiA = a.xi;
-      const m = playMatch(state, h, a, opts); m.cup = r; m.cupKey = key; results.push(m);
+      opts.comp = key;
+      const m = playMatchAny(state, h, a, opts); m.cup = r; m.cupKey = key; results.push(m);
       const hWins = m.gH>m.gA || m.extra==='pens-H';
       const winner = hWins? h : a, loser = hWins? a : h;
       if (neutral){ const g = Math.round(m.att*def.finalTicket/2); credit(state,h,g,`${def.name} final gate`); credit(state,a,g,`${def.name} final gate`); }
@@ -1395,7 +1707,7 @@ function reservesSeasonEnd(state){
     for (const p of reservesOf(state, c)){
       p.age++;
       const room = p.pot - p.skill; const d = room>0? Math.min(room, rInt(0,2) + Math.round(room/8)) : 0;
-      p.skill = clamp(p.skill+d, 10, 99); p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.value = valueFor(p);
+      p.skill = clamp(p.skill+d, 10, 99); p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.value = valueFor(p); if (p.subApps!==undefined){ p.subApps = 0; p.mins = 0; }
       if (p.age>CFG.RESERVES_MAX_AGE){ p.club = -1; newsTo(state, c.id, `${p.name} is too old for the youth team and has left.`, 'info'); }
     }
     reservesOf(state, c);
@@ -2087,7 +2399,7 @@ function developPlayers(state){
       else if (p.age<=30) d = rInt(-2,1); else d = rInt(-6,-2);
       p.skill = clamp(p.skill+d, 10, 99);
       if (p.age>=28) p.pot = p.skill;
-      p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.rebuffs = 0;
+      p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.rebuffs = 0; if (p.subApps!==undefined){ p.subApps = 0; p.mins = 0; }
       if ((p.age>=34 && rand()<0.5) || p.age>=36){ p.retired = true; }
       revalue(p);
     }
@@ -2181,7 +2493,7 @@ function endSeason(state){
   for (const c of state.clubs){ if (c.div>=1) c.support = Math.round((1-CFG.SUPPORT_BLEND)*supportOf(state, c) + CFG.SUPPORT_BLEND*demandTarget(state, c)); }
   expireContracts(state);
   developPlayers(state);
-  if (CFG.FIXES.FREE_AGENT_COUNTERS) for (const id of state.freeAgents||[]){ const p = state.players[id]; if (p && p.club===-2){ p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; } }   // the season's counters start from nought for a player without a club too: see CFG.FIXES
+  if (CFG.FIXES.FREE_AGENT_COUNTERS) for (const id of state.freeAgents||[]){ const p = state.players[id]; if (p && p.club===-2){ p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; if (p.subApps!==undefined){ p.subApps = 0; p.mins = 0; } } }   // the season's counters start from nought for a player without a club too: see CFG.FIXES
   for (const c of state.clubs) c.matches = 0;
   aiStrengthen(state);
   reservesSeasonEnd(state);
@@ -2235,6 +2547,7 @@ function newGame(opts={}){
   if (mode==='skint') setupSkint(st);
   if (mode==='relegation') setupRelegation(st);
   if (mode==='big') setupBigJob(st);
+  if (CFG.SUBS.on) enableSubs(st, 1);   // (Stage S: a new game has the substitution rules from the outset, when they are switched on)
   return st;
 }
 const MODES = {
@@ -2395,6 +2708,7 @@ function restore(state){ let m=0; for (const id in state.players) m=Math.max(m, 
 
 // ---------- Exports ----------
 const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, autoSelect, tableFor, squadOf, divClubs, expectedPos,
+  subsOn, enableSubs, subsStart, subsHalfTime, subsHalfTimeView, subsFinish, subsCommit, playMatchSubs, playMatchAny, autoBench, subsReslot, subsRate, subsCond,
   buyFromList, bidForPlayer, acceptOffer, acceptJob, teamStrength, effSkill, fmt, seedRng, CUP_ROUND_NAMES, refreshValues, wageFor, valueFor,
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
   setPieceRows, shootOutRows,

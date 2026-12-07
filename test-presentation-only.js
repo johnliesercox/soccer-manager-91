@@ -69,14 +69,25 @@ ok(REF.commit === '747543d' && /^[0-9a-f]{32}$/.test(REF.engine), 'the reference
 // test-setpieces.js plays whole games on both: everything but the new record must be identical, to the letter, and with the
 // record switched off the saved game must be the Milestone 3 saved game. B1 changes no module of the match viewer and no art.
 ok(md5('legacy/engine.milestone3.js') === REF.engine, 'the Milestone 3 engine is kept byte for byte (legacy/engine.milestone3.js), for the whole-game identity test of test-setpieces.js: no result, scorer, card, injury, statistic, saved game or random number may differ from it');
-{ const src = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8'), old = fs.readFileSync(path.join(__dirname, 'legacy/engine.milestone3.js'), 'utf8');
+// STAGE S (John, 7 December 2026, 17:22: S-a, the substitution rules in the engine): the ENGINE is changed again, and the rules
+// are off in the game at S-a. Held three ways: test-subs-off.js plays three games for three seasons and holds the saved game after
+// every week to the engine before Stage S (commit be9d9eb); that engine is kept byte for byte as legacy/engine.pre-stage-s.js; and
+// here, every change Stage S has made (tools/reference/stage-s-engine-edits.json) taken out again must leave that file to the
+// letter, and that file must be the B1 engine checked below. A Stage S change not listed there fails this check.
+const SE = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/stage-s-engine-edits.json'), 'utf8'));
+ok(md5(SE.before) === SE.beforeMd5, 'the engine before Stage S is kept byte for byte (legacy/engine.pre-stage-s.js, from be9d9eb)');
+{ let t = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8'); const pre = fs.readFileSync(path.join(__dirname, SE.before), 'utf8'); let found = true;
+  for (const [from, to] of SE.blocks){ const i = t.indexOf(from), j = t.indexOf(to, i); if (i < 0 || j < 0){ found = false; break; } t = t.slice(0, i) + t.slice(j); }
+  for (const [now, before] of SE.pairs){ const k = before===''? now + '\n' : now; if (t.indexOf(k) < 0){ found = false; break; } t = t.replace(k, before); }
+  ok(found && t === pre, 'engine.js is the engine before Stage S with Stage S\'s listed changes and nothing else: its settings, its functions and its ' + SE.pairs.length + ' listed lines taken out again leave that file to the letter'); }
+{ const src = fs.readFileSync(path.join(__dirname, SE.before), 'utf8'), old = fs.readFileSync(path.join(__dirname, 'legacy/engine.milestone3.js'), 'utf8');
   // what B1 added, taken out again, leaves the Milestone 3 engine: so nothing else in the file was touched
   const cut = (t, from, to) => { const i = t.indexOf(from), j = t.indexOf(to, i); return i < 0 || j < 0? null : t.slice(0, i) + t.slice(j); };
   let back = src; back = cut(back, '    FORM: 5,\n    // ---- Penalties, direct free kicks and the shoot-out', '  SEAT_COST: 120,'); if (back) back = back.replace('  SEAT_COST: 120,', '    FORM: 5 },\n  SEAT_COST: 120,');
   if (back) back = cut(back, '  // penalties, direct free kicks and the shoot-out: noted last', '  // each first-team player\'s season (clubs of the four divisions only)');
   if (back) back = cut(back, '// ---------- Penalties, direct free kicks and the shoot-out (milestone 4, stage B1). See CFG.RECORDS.SETPIECE. ----------', 'const LINES = [\'GK\', \'DEF\', \'MID\', \'FWD\'];');
   if (back) back = back.replace('  setPieceRows, shootOutRows,\n', '');
-  ok(back === old, 'engine.js is the Milestone 3 engine with stage B1\'s record added and nothing else changed: its settings, its two functions, the one line that calls them and their two names taken out again leave the Milestone 3 file to the letter'); }
+  ok(back === old, 'the engine before Stage S is the Milestone 3 engine with stage B1\'s record added and nothing else changed: its settings, its two functions, the one line that calls them and their two names taken out again leave the Milestone 3 file to the letter'); }
 { const now = walk('src/matchday').sort(), then = Object.keys(REF.matchday).sort(); const moved = now.filter(f => !VIEWER_CHANGED.includes(f) && REF.matchday[f] !== md5(f)), gone = then.filter(f => !now.includes(f)), added = now.filter(f => !then.includes(f) && !VIEWER_CHANGED.includes(f));
   ok(moved.length === 0 && gone.length === 0 && added.length === 0, `the match viewer: all ${then.length} modules are the Milestone 3 ones, apart from the ${VIEWER_CHANGED.length} a stage has said it changed` + (moved.length || gone.length || added.length? ` | changed: ${moved.join(', ')} gone: ${gone.join(', ')} new: ${added.join(', ')}` : '')); }
 { const art = walk('assets/matchday').sort(); const allowed = f => ART_CHANGED.some(r => r.test(f)); const each = REF.art.each;

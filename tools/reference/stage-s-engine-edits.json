@@ -1,0 +1,94 @@
+{
+ "about": "Stage S (John, 7 December 2026, 17:22; checkpoint S-a): every change Stage S makes to engine.js, so that test-presentation-only.js can take them out again and find the engine as it was before Stage S, to the letter. Two blocks (the settings CFG.SUBS and the Stage S functions) are cut between their markers; each pair below is [the line(s) now, the line(s) before] (an empty 'before' is a line Stage S added). Each later checkpoint of Stage S adds its own changes here, in its own commit, for John's review.",
+ "before": "legacy/engine.pre-stage-s.js",
+ "beforeMd5": "1e32db0b061ffc13c29197f5af6c02ec",
+ "beforeCommit": "be9d9eb",
+ "blocks": [
+  [
+   "  // ---- Stage S (milestone 4): planned",
+   "};"
+  ],
+  [
+   "// ---------- Stage S: substitutions",
+   "// ---------- Match statistics, ratings and records"
+  ]
+ ],
+ "pairs": [
+  [
+   "  const grp = s => xi.filter(x=>x.slot===s).map(x=>effSkill(x.p, s)*(x.mf||1));   // (x.mf: a man's match fatigue, Stage S; never set with the rules off)",
+   "  const grp = s => xi.filter(x=>x.slot===s).map(x=>effSkill(x.p, s));"
+  ],
+  [
+   "    const share = x => m.S? (m.S.spans[x.p.id][1] - m.S.spans[x.p.id][0])/m.S.total : redMin[x.p.id]!==undefined? redMin[x.p.id]/90 : 1;   // (Stage S: each man for his own minutes on the pitch)\n    const wt = xi.map(x => Math.max(0, pre.e[x.p.id]*w[x.slot]*share(x))), all = wt.reduce((a, b) => a + b, 0);   // who shoots: a player sent off only for the minutes he was on",
+   "    const wt = xi.map(x => Math.max(0, pre.e[x.p.id]*w[x.slot]*(redMin[x.p.id]!==undefined? redMin[x.p.id]/90 : 1))), all = wt.reduce((a, b) => a + b, 0);   // who shoots: a player sent off only for the minutes he was on"
+  ],
+  [
+   "    const mates = xi.filter(x => x.p!==k.p && (m.S? m.S.spans[x.p.id][0] < k.min && m.S.spans[x.p.id][1] >= k.min : !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min)));   // on the pitch when it was scored, and not the scorer",
+   "    const mates = xi.filter(x => x.p!==k.p && !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min));   // on the pitch when it was scored, and not the scorer"
+  ],
+  [
+   "  const rating = m.S && m._mp? subsRate(m._mp, m.S.total, [m.gH, m.gA], as) : rateMatch(m, pre, as), rows = [];   // (Stage S: each man over his own minutes; none under CFG.SUBS.RATING_MIN)",
+   "  const rating = rateMatch(m, pre, as), rows = [];"
+  ],
+  [
+   "  for (let i=0;i<rows.length;i++) if (rows[i][2]!==null && (bi<0 || better(i, bi)>0)) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side",
+   "  for (let i=0;i<rows.length;i++) if (bi<0 || better(i, bi)>0) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side"
+  ],
+  [
+   "  if (m.S){ m.stats.on = rows.map(r => m.S.spans[r[0]].slice()); m.stats.tcs = [m.gA===0? 1 : 0, m.gH===0? 1 : 0]; }   // (Stage S: each man's minutes on and off; the team clean sheets, apart from the individual ones)",
+   ""
+  ],
+  [
+   "    if (row[2]!==null){ P[PF.N]++; P[PF.T] += row[2]; if (row[2]>P[PF.BEST]) P[PF.BEST] = row[2]; P[PF.FORM].push(row[2]); while (P[PF.FORM].length>C.FORM) P[PF.FORM].shift(); }   // (Stage S: a man too short a time on to rate keeps everything else)\n    P[PF.G] += goalsOf(p.id); P[PF.A] += madeOf(p.id); P[PF.SH] += row[3]; P[PF.SO] += row[4]; if (m.stats.motm===p.id) P[PF.MOTM]++;\n    if (m.S){ const sp = m.S.spans[p.id], side = i<nh? 'H' : 'A'; if (row[1]<=1 && sp[1] - sp[0] >= Math.min(CFG.SUBS.CS_MIN, m.S.total) && !m.scorers.some(k => k.side!==side && k.min > sp[0] && k.min <= sp[1])) P[PF.CS]++; }   // an individual clean sheet: 60 minutes, nothing conceded while on\n    else if (gA===0 && row[1]<=1) P[PF.CS]++; });",
+   "    P[PF.N]++; P[PF.T] += row[2]; if (row[2]>P[PF.BEST]) P[PF.BEST] = row[2]; P[PF.FORM].push(row[2]); while (P[PF.FORM].length>C.FORM) P[PF.FORM].shift();\n    P[PF.G] += goalsOf(p.id); P[PF.A] += madeOf(p.id); P[PF.SH] += row[3]; P[PF.SO] += row[4]; if (m.stats.motm===p.id) P[PF.MOTM]++; if (gA===0 && row[1]<=1) P[PF.CS]++; });"
+  ],
+  [
+   "  const on = (x, min) => m.S? m.S.spans[x.p.id][0] < min && m.S.spans[x.p.id][1] >= min && redMin[x.p.id]!==min : redMin[x.p.id]===undefined || redMin[x.p.id] > min;   // on the pitch for the whole of that minute (Stage S: within his own time on it)",
+   "  const on = (x, min) => redMin[x.p.id]===undefined || redMin[x.p.id] > min;                 // on the pitch for the whole of that minute"
+  ],
+  [
+   "  const order = s => (m.S? m.S.end[s] : s? m.xiA : m.xiH).filter(x => !off.has(x.p.id)).map(x => ({ x, v: (pre.e[x.p.id]||1)*(C.SO_ORDER[x.slot]||0.5)*(0.85+0.3*rnd()) })).sort((a, b) => b.v-a.v || a.x.p.id-b.x.p.id).map(o => o.x);",
+   "  const order = s => (s? m.xiA : m.xiH).filter(x => !off.has(x.p.id)).map(x => ({ x, v: (pre.e[x.p.id]||1)*(C.SO_ORDER[x.slot]||0.5)*(0.85+0.3*rnd()) })).sort((a, b) => b.v-a.v || a.x.p.id-b.x.p.id).map(o => o.x);"
+  ],
+  [
+   "      const m = playMatchAny(state, h, a, { knockout:true, neutral:true, finalAtt: def.finalAtt, xiH: euroXI(state,h), xiA: euroXI(state,a), comp: key+'-final' });",
+   "      const m = playMatch(state, h, a, { knockout:true, neutral:true, finalAtt: def.finalAtt, xiH: euroXI(state,h), xiA: euroXI(state,a) });"
+  ],
+  [
+   "      // (Stage S, with the rules on: the second leg knows from the start of extra time whether the tie needs it, from the aggregate\n      // and away goals, so that extra time is played minute by minute in the match and nothing is drawn after it; see below)\n      const decide = es.leg===2? { et: (gH, gA) => (t.g1[0] + gA)===(t.g1[1] + gH) && gA===t.g1[1], pens: (gH, gA) => (t.g1[0] + gA)===(t.g1[1] + gH) } : null;\n      const m = playMatchAny(state, home, away, Object.assign({ demandMult: CFG.EURO.crowdMult, xiH: euroXI(state,home), xiA: euroXI(state,away), comp: key, leg: es.leg }, decide && subsOn(state)? { decide } : {}));",
+   "      const m = playMatch(state, home, away, { demandMult: CFG.EURO.crowdMult, xiH: euroXI(state,home), xiA: euroXI(state,away) });"
+  ],
+  [
+   "      if (m.S){ if (aggA!==aggB) winner = aggA>aggB? A : B; else if (!m.extra) winner = gA>t.g1[1]? A : B; else winner = m.extra==='pens-H'? home : away; }   // (Stage S: settled in the match, extra time and all)\n      else if (aggA!==aggB) winner = aggA>aggB? A : B;",
+   "      if (aggA!==aggB) winner = aggA>aggB? A : B;"
+  ],
+  [
+   "        opts.comp = 'league';\n        const m = playMatchAny(state, h, a, opts);",
+   "        const m = playMatch(state, h, a, opts);"
+  ],
+  [
+   "      opts.comp = key;\n      const m = playMatchAny(state, h, a, opts); m.cup = r; m.cupKey = key; results.push(m);",
+   "      const m = playMatch(state, h, a, opts); m.cup = r; m.cupKey = key; results.push(m);"
+  ],
+  [
+   "      p.skill = clamp(p.skill+d, 10, 99); p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.value = valueFor(p); if (p.subApps!==undefined){ p.subApps = 0; p.mins = 0; }",
+   "      p.skill = clamp(p.skill+d, 10, 99); p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.value = valueFor(p);"
+  ],
+  [
+   "      p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.rebuffs = 0; if (p.subApps!==undefined){ p.subApps = 0; p.mins = 0; }",
+   "      p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.rebuffs = 0;"
+  ],
+  [
+   "  if (CFG.FIXES.FREE_AGENT_COUNTERS) for (const id of state.freeAgents||[]){ const p = state.players[id]; if (p && p.club===-2){ p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; if (p.subApps!==undefined){ p.subApps = 0; p.mins = 0; } } }   // the season's counters start from nought for a player without a club too: see CFG.FIXES",
+   "  if (CFG.FIXES.FREE_AGENT_COUNTERS) for (const id of state.freeAgents||[]){ const p = state.players[id]; if (p && p.club===-2){ p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; } }   // the season's counters start from nought for a player without a club too: see CFG.FIXES"
+  ],
+  [
+   "  if (CFG.SUBS.on) enableSubs(st, 1);   // (Stage S: a new game has the substitution rules from the outset, when they are switched on)",
+   ""
+  ],
+  [
+   "  subsOn, enableSubs, subsStart, subsHalfTime, subsHalfTimeView, subsFinish, subsCommit, playMatchSubs, playMatchAny, autoBench, subsReslot, subsRate, subsCond,",
+   ""
+  ]
+ ]
+}
