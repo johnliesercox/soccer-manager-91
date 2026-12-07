@@ -1,5 +1,7 @@
 # Milestone 4, Stage C2c: finishes and headers
 
+**Stage C2c is complete: formally approved by John on 7 December 2026 at 10:08. Commit `359cba9` is the completed C2c checkpoint.** He kept the clearance correction and accepted the 56/56 shoot-out tie temporarily, asking for a larger-sample measure of save variety, fitted to the circumstances of each shot, to be proposed at C2d; asked for a brief look at why no bicycle kick scored in 2,000 matches, with no frequency change unless the findings justify one; kept the camera exception for Stage D, to be monitored; kept the kick contacts as defects to be resolved in C2d across three samples before C2 closes; and approved C2d to begin (goalkeeping, the knee slide and high fives, Review actions, then the final C2 checkpoint). His message is at the end of this report.
+
 Prepared 7 December 2026 for John's review. **This is the C2c checkpoint: C2d does not begin until John has reviewed it.** No substitution work is authorised. Nothing is merged into `main`, deployed or tagged. The work is on `milestone-4-matchday`, after the completed C2b checkpoint `f75d910`, which stays where it is. John's message approving C2b and C2c (6 December 2026, 22:17) is recorded in his words at the end of `MATCHDAY-STAGE-C2B.md`. Build `1.8.0-matchday3k`.
 
 ## 1. In short
@@ -139,3 +141,150 @@ Commit `7b9136d`, on its own. Within one step of the planner (a quarter second o
 ## 8. Next
 
 C2d (goalkeeping: punches, tips, smothering saves and spectacular reactions; the knee slide towards the crowd and high fives; the C2 closeout, including the kick contacts across three samples) waits for John's review of this checkpoint. Then the detailed Stage S plan, Stage S and Stage D.
+
+## John's message of 7 December 2026, 10:08 (C2c approved complete; C2d approved to begin), in his words
+
+Thanks for completing C2c.
+
+I've reviewed the new animations and the graphics look great!
+
+I'm very pleased with the additional finishing techniques, particularly the variety we're introducing through chips, headers, volleys and spectacular finishes.
+
+**I formally approve C2c as complete, with the agreed outstanding issues retained for C2d and Stage D.**
+
+Please preserve commit `359cba9` as our completed C2c checkpoint.
+
+### 1. C2b corrections and optimisation: Approved
+
+I'm happy with the revised long-throw frequency and the improved balance between routine defensive outcomes and genuine attacking opportunities.
+
+Please retain the current overall throw-in frequency and maximum of three long throws per match.
+
+I'm also pleased with the targeted performance optimisation, particularly that you've achieved measurable savings without changing player movement or reducing the frequency of player intelligence calculations.
+
+There is no need to undertake further optimisation at this stage unless we encounter another performance issue.
+
+Please retain all existing performance and tactical thresholds.
+
+### 2. Clearance correction and goalkeeper-save test
+
+Please retain the clearance correction.
+
+I don't want to reintroduce an unrealistic football sequence simply to satisfy a test that previously passed by a single save.
+
+I'm comfortable accepting the 56/56 tie temporarily.
+
+However, as C2d specifically focuses on goalkeeper actions, I'd like you to reassess this test during that checkpoint.
+
+Please use a larger sample and recommend a meaningful way of measuring goalkeeper-save variety, ensuring the type of save is appropriate to the circumstances of the shot.
+
+I don't want the test simply changed from requiring a majority to allowing a tie.
+
+Please bring me the proposed revised measurement and results for approval.
+
+### 3. Finishing frequencies
+
+I'm happy with the overall frequencies of the new finishing techniques.
+
+I particularly agree that spectacular finishes should only occur when the circumstances make them believable.
+
+I did notice that no bicycle kick specifically resulted in a goal across the 2,000-match sample, although 12 overhead kicks did.
+
+Please briefly investigate whether this is simply a consequence of the small number of eligible bicycle kick attempts or whether there is something in the selection logic making bicycle kick goals disproportionately unlikely.
+
+There is no need to change the frequencies unless the findings justify it.
+
+I don't want artificial goals or spectacular incidents introduced simply to meet a statistical target.
+
+I'm comfortable accepting the shared overhead and bicycle kick animation and the current limitation with diving headers starting from a relatively stationary position.
+
+There is no need to create further finishing animations at this stage.
+
+### 4. Remaining camera and contact issues
+
+Please retain the existing desktop camera exception for Stage D, with the threshold and test unchanged.
+
+However, please continue monitoring it to ensure the issue does not deteriorate substantially.
+
+The remaining kick-contact defects must be addressed during C2d before we formally close C2.
+
+Although they are extremely rare, I noticed that one of the exceptions involved the ball being 5.43 metres from the player, which would be quite noticeable if it occurred during a highlight.
+
+Please complete the previously agreed investigation across both existing samples and a third independent sample.
+
+Retain the existing contact tolerances, with Blender D2 as the primary reference, and ensure the corrections don't introduce new movement, timing or contact problems.
+
+### 5. C2d: Goalkeeping improvements: Approved to begin
+
+Please proceed with C2d, following our previously agreed scope.
+
+I'm particularly looking forward to seeing:
+
+- Goalkeepers punching crosses clear.
+- Fingertip saves over the crossbar and around the post.
+- Goalkeepers smothering the ball at an attacker's feet.
+- Natural scrambling and recovery movements.
+- Spectacular saves where appropriate.
+
+Please make use of our existing full-length dive, shorter dives, catches and parries wherever possible.
+
+I'd like the goalkeeper's choice of action to reflect the height, speed and direction of the ball, his positioning and the surrounding players.
+
+I don't want spectacular saves to become routine or ordinary catches replaced unnecessarily.
+
+Please retain the agreed frequencies and limits on spectacular moments across the entire match, including the finishes introduced in C2c.
+
+All outcomes must remain consistent with the authoritative match record, without inventing additional goals, shots or scoring opportunities.
+
+### 6. Goal celebrations
+
+Please include our two previously agreed celebration improvements:
+
+- The goalscorer running towards the crowd and sliding on his knees, with teammates joining him.
+- Natural high fives between teammates.
+
+Please reuse and enhance our existing knee-slide animation where possible.
+
+I'd like these additions to provide greater variety alongside the existing celebrations, with relatively simple selection based on the circumstances and importance of the goal.
+
+Please pay attention to player coordination, hand contact, grounded knee slides, camera positioning and crowd reactions.
+
+I don't want to introduce an unnecessarily complicated celebration system or expand the scope beyond the agreed additions.
+
+### 7. Developer-only review
+
+Please extend Review actions to include the new goalkeeper actions and both additional celebrations.
+
+I'm happy with how the rare-incident trigger has been implemented and would like it retained for reviewing spectacular saves where appropriate.
+
+Please continue measuring natural frequencies independently of the trigger.
+
+There is no need to produce video recordings.
+
+### 8. Final C2 checkpoint
+
+Please provide a playable offline preview for my Galaxy, together with:
+
+- Frequency measurements for the new goalkeeper actions and celebrations.
+- Visual and ball-contact audits.
+- The resolution of the outstanding kick-contact defects.
+- The proposed goalkeeper-save variety measurement.
+- Performance and memory measurements.
+- Full regression results.
+- A final C2 report documenting the completed scope and remaining limitations.
+
+Please retain our existing locked Blender D2 model and all safeguards around official results, statistics, tactical presentation, performance, saved games, offline functionality and hot-seat play.
+
+**Please stop at the C2d checkpoint for my review before formally closing C2.**
+
+Following C2, our next step is the detailed Stage S implementation plan for pre-planned and half-time substitutions, including player fatigue.
+
+No substitution implementation is authorised at this stage.
+
+Everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+
+Nothing is to be merged into main, deployed or tagged without my explicit approval.
+
+I'm very pleased with the new animations and the greater variety we're now seeing in the football.
+
+Please proceed with C2d.
