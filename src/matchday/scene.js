@@ -705,7 +705,8 @@
     const cardAt = t => { const i = lastIndex(cards, t, c=>c.from); const c = i>=0? cards[i] : null; return (c && t<=c.to)? c : null; };
     ctx.fouls = fouls; ctx.foulAt = foulAt; ctx.cardAt = cardAt;
     ctx.c1 = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false));   
-    ctx.c2 = C2ON;   // stage C2a   // stage C1 switched on (it builds on B2: with B2 off, the pictures of the earlier stages)
+    ctx.c2 = C2ON;   // stage C2a
+    ctx.c2d = C2ON && !(MD.STYLE && MD.STYLE.c2d===false);   // stage C2d   // stage C1 switched on (it builds on B2: with B2 off, the pictures of the earlier stages)
     // stage C1, a man taken on: from jockeyFrom the defender backs off in front of him; at the moment they meet the attacker
     // cuts past (the defender lunges, is left, and turns to chase back), turns back with it, or is tackled (the TACKLE does that)
     const takeOns = p.events.filter(e => e.type===EV.TAKE_ON && index[e.playerId]!==undefined && index[e.defenderId]!==undefined && e.at)

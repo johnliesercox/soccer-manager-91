@@ -134,7 +134,11 @@
         // in the last second he heads for the spot he strikes from (a fixed target, so he brakes to arrive on it)
         const still = launching && ball.from && dm(ball.from.x, ball.from.y, k1.x, k1.y) < 0.3;   // a restart, or a ball he strikes from where he got it
         const runIn = ctx.c2 && launching && ball.from && dm(ball.from.x, ball.from.y, k1.x, k1.y)/Math.max(0.1, k1.t - ball.from.t) > 3;   // (stage C2a: a man running in fast with it starts for the spot half a second earlier, so that he has room to slow to it)
-        if (launching && k1.sox!==undefined && (k1.t - t < (runIn? 1.5 : 1.0) || still)){ tx = k1.x + k1.sox; ty = k1.y + k1.soy; if (still || ctx.c2) band = BAND.RUN; }   // (stage C2a: he comes on to it at a run, not flat out, so that he is set as he strikes it rather than carried past it)
+        // (stage C2d: and, running with it to shoot, he makes for that spot as soon as he would need the room to slow to it, so that he is
+        // not carried past it, the ball having then to come back to him: a shot is struck from its own spot, which never moves)
+        let brake = ctx.c2d && launching && k1.shot && k1.sox!==undefined && !still && dm(pos[i].x, pos[i].y, k1.x + k1.sox, k1.y + k1.soy) < (pos[i].v||0)*(pos[i].v||0)/10 + 0.6;
+        if (ctx.c2d && launching && k1.shot){ const bm = mem.brake || (mem.brake = {}); if (brake) bm[pl.id] = k1.idx; else brake = bm[pl.id]===k1.idx; }   // (once he has started for it, he keeps to it)
+        if (launching && k1.sox!==undefined && (k1.t - t < (runIn? 1.5 : 1.0) || still || brake)){ tx = k1.x + k1.sox; ty = k1.y + k1.soy; if (still || ctx.c2) band = (ctx.c2d && dm(pos[i].x, pos[i].y, tx, ty) > 10)? BAND.SPRINT : BAND.RUN; }   // (stage C2d: still well short of a ball he has to get to, he goes flat out until he is near it)   // (stage C2a: he comes on to it at a run, not flat out, so that he is set as he strikes it rather than carried past it)
       }
       // the man who has just struck it holds his follow-through for a moment rather than sprinting off at the instant of
       // the kick (the plan for the launch tick would otherwise move him before the ball has left his foot)

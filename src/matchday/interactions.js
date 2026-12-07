@@ -74,7 +74,7 @@
         if (act==='divehead'){ add(k.carrier, k.t - 0.4, k.t + 0.5, act, { aimX: nk? nk.x : k.x, aimY: nk? nk.y : k.y, contact: k.t, z: k.z0||0 }); add(k.carrier, k.t + 0.5, k.t + 1.5, 'getup', {}); }
         else if (act==='bicycle'){ add(k.carrier, k.t - 0.45, k.t + 1.15, act, { aimX: nk? nk.x : k.x, aimY: nk? nk.y : k.y, contact: k.t, z: k.z0||0, back: true }); add(k.carrier, k.t + 1.15, k.t + 2.1, 'getup', {}); }
         else if (act==='glance'){ const df = deliveredFrom(i) || pk || k; add(k.carrier, k.t - lead, k.t + 0.45, act, { aimX: df.x, aimY: df.y, contact: k.t, z: k.z0||0 }); }
-        else add(k.carrier, k.t-lead, k.t+(aerial? 0.45 : 0.35), act, { aimX: nk? nk.x : k.x, aimY: nk? nk.y : k.y, contact: k.t, z: k.z0||0, firstTime: k.technique==='first-time' });
+        else { const full = aerial? 0.45 : act==='throw'? 0.6 : 0.5, tail = aerial? 0.45 : 0.35; add(k.carrier, k.t-lead, k.t+((ctx.c2d && lead < full)? Math.max(0.08, tail*lead/full) : tail), act, { aimX: nk? nk.x : k.x, aimY: nk? nk.y : k.y, contact: k.t, z: k.z0||0, firstTime: k.technique==='first-time' }); }   // (stage C2d: a kick made straight after winning the ball is quicker all through, so that the foot still meets it in the contact picture)
         if (k.shot && nk){
           const gk = nk.keeper || (nk.save? nk.carrier : null) || ctx.gkOf[ctx.other(k.team)];
           // the keeper facing a shot sets himself as it is struck, then saves, is beaten or dives in vain
@@ -297,13 +297,12 @@
     const sector = Math.round(Math.atan2(sy, sx)/(Math.PI/4))*(Math.PI/4); const a = Math.cos(sector), b = Math.sin(sector);
     const wx = (a + 2*b)/2, wy = (2*b - a)/2; const d = Math.sqrt(wx*wx + wy*wy); return { x: wx/d, y: wy/d };
   }
-  function standOffsets(keys){
-    const PX = DIM.L, PY = DIM.W;
+  // the launch's own stand (stage C2d: also asked again by the trajectories when a kick's spot is moved after it was first set,
+  // so that he stands behind the ball for the way it is now played, not the way it was first meant to go)
+  function standLaunch(keys, i){
+    const PX = DIM.L, PY = DIM.W; const k = keys[i], nk = keys[i+1], pk = keys[i-1]; if (!(k && k.kind==='launch' && k.carrier && !k.parry && nk)) return;
     const unit = (from, to) => { const dx = (to.x - from.x)*PX, dy = (to.y - from.y)*PY; const d = Math.sqrt(dx*dx + dy*dy); return d > 1e-6? quantised(dx/d, dy/d) : null; };
     const set = (k, u, off) => { if (!u){ k.sox = 0; k.soy = 0; return; } k.sox = -off*u.x/PX; k.soy = -off*u.y/PY; };
-    for (let i=0;i<keys.length;i++){
-      const k = keys[i], nk = keys[i+1], pk = keys[i-1];
-      if (k.kind==='launch' && k.carrier && !k.parry && nk){
         const off = k.technique==='header'? STAND.header : k.technique==='volley'? STAND.volley : k.technique==='throw'? STAND.throw : k.shot? STAND.shoot : STAND.pass;
         // stage C2c: the finishes, each from its own contact picture; a glance or a flick faces the ball coming in, so he stands on
         // the far side of the ball from where it was played
@@ -312,7 +311,15 @@
         else set(k, unit(k, nk), fin!==null? fin : off);
         // met first time: he waits where the strike will be made, not where the ball lands
         if (pk && pk.kind==='arrive' && pk.carrier===k.carrier && k.t - pk.t < 0.6 && !pk.save){ pk.sox = k.sox; pk.soy = k.soy; }
-      } else if (k.kind==='arrive' && k.save && k.carrier && pk){
+  }
+  function standOffsets(keys){
+    const PX = DIM.L, PY = DIM.W;
+    const unit = (from, to) => { const dx = (to.x - from.x)*PX, dy = (to.y - from.y)*PY; const d = Math.sqrt(dx*dx + dy*dy); return d > 1e-6? quantised(dx/d, dy/d) : null; };
+    const set = (k, u, off) => { if (!u){ k.sox = 0; k.soy = 0; return; } k.sox = -off*u.x/PX; k.soy = -off*u.y/PY; };
+    for (let i=0;i<keys.length;i++){
+      const k = keys[i], nk = keys[i+1], pk = keys[i-1];
+      if (k.kind==='launch' && k.carrier && !k.parry && nk) standLaunch(keys, i);
+      else if (k.kind==='arrive' && k.save && k.carrier && pk){
         if (k.catch) set(k, unit(k, pk), catchStand(k.z1));                              // facing the shooter, hands in front at the ball's height
         else { const g = { x: k.x < 0.5? 0 : 1, y: 0.5 }; set(k, unit(g, k), STAND.parry); }   // diving from the middle of his goal at the ball
       } else if (k.kind==='arrive' && k.carrier && !k.save && !k.block && pk && pk.kind==='launch' && k.sox===undefined){
@@ -338,5 +345,5 @@
   }
   const standOf = k => ({ x: k.x + (k.sox||0), y: k.y + (k.soy||0) });
 
-  MD.interactions = { controlTimes, presetControl, actions, ballAt, cameraInterest, standOffsets, standOf, STAND, catchStand, CONTROL_RADIUS, CONTROL_GRACE };
+  MD.interactions = { controlTimes, presetControl, actions, ballAt, cameraInterest, standOffsets, standLaunch, standOf, STAND, catchStand, CONTROL_RADIUS, CONTROL_GRACE };
 })(typeof window!=='undefined'? window : globalThis);

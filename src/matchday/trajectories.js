@@ -105,6 +105,9 @@
     // played first time from the arriving ball, which must start where that ball lands.
     const REAIM = 7, REAIM_CLEAR = 22, REAIM_REBOUND = 14;
     let nextLaunch = 0; const launches = ctx.keys.filter(k=>k.kind==='launch' && !k.shot && (!k.parry || (ctx.keys[k.idx+1] && ctx.keys[k.idx+1].carrier)));
+    const reachIn = (T, v0) => { const UP = 5.0, DOWN = ACCEL*0.9, VE = 2.0, VM = B.BAND.SPRINT; let best = 0;
+      for (let vp = Math.max(v0, VE); vp <= VM + 1e-9; vp += 0.25){ const t1 = (vp - v0)/UP, t3 = (vp - VE)/DOWN; if (t1 + t3 > T) break; best = (v0 + vp)/2*t1 + vp*(T - t1 - t3) + (vp + VE)/2*t3; }
+      return best || Math.max(VE*T, v0*T - 0.5*DOWN*T*T); };   // (already too fast to slow in time: what he covers braking all the way)
     function reaim(k, t){
       const a = ctx.keys[k.idx+1]; if (!a || a.kind!=='arrive' || !a.carrier) return;
       const i = ctx.index[a.carrier]; if (i===undefined || !onAt(i, t)) return;
@@ -112,20 +115,49 @@
       const after = ctx.keys[a.idx+1]; const struckNow = !!(after && after.kind==='launch' && after.carrier===a.carrier && after.t - a.t < 0.6);
       const flight = Math.max(0.3, a.t - k.t) + (struckNow? 0.05 : 0.4);
       const dx = (a.x + (a.sox||0) - px[i])*PX, dy = (a.y + (a.soy||0) - py[i])*PY; const d = Math.sqrt((dx)*(dx) + (dy)*(dy));
-      const reach = B.BAND.SPRINT*0.95*flight;
+      let reach = B.BAND.SPRINT*0.95*flight;
+      // stage C2d: a ball he strikes first time he meets on the move and set for it, not flat out: how far he can get in the
+      // time, from the speed he has towards it, speeding up and then slowing to some two metres a second for the strike
+      if (ctx.c2d && struckNow){ const v0 = Math.max(0, (vx[i]*dx + vy[i]*dy)/Math.max(1e-6, d)); reach = reachIn(flight, v0); }
       if (d <= reach) return;
       // move the arrival point along the line towards the receiver, by at most REAIM metres (a clearance is a
       // hoof towards a team-mate rather than a pass to a spot, so it may land a good deal nearer him)
-      const move = Math.min(k.clearance? REAIM_CLEAR : k.parry? REAIM_REBOUND : REAIM, d - reach); const ux = dx/d, uy = dy/d;
+      // stage C2d (the kick contacts): a long pass to a man who is far from where it was aimed may land nearer him, by up to a
+      // third of its length, so that he is not still metres short when he has to play it on (a forty-metre ball to a forward
+      // still in his own half at a kick-off)
+      const len = Math.hypot((a.x - k.x)*PX, (a.y - k.y)*PY), soon = !!(after && after.kind==='launch' && after.carrier===a.carrier && after.t - a.t < 3.2);   // (only when he has to play it on within some three seconds: with longer he collects it and carries it on)
+      const long = ctx.c2d && soon && !k.clearance && !k.parry && len >= 25? Math.max(REAIM, 0.34*len) : REAIM;
+      const move = Math.min(k.clearance? REAIM_CLEAR : k.parry? REAIM_REBOUND : long, d - reach); const ux = dx/d, uy = dy/d;
       const nx = Math.max(0.01, Math.min(0.99, a.x - ux*move/PX)), ny = Math.max(0.01, Math.min(0.99, a.y - uy*move/PY));
       const ddx = nx - a.x, ddy = ny - a.y; a.x = nx; a.y = ny;
       // (a first-time strike moves with its arrival so the ball stays continuous; a shot after a carry does not)
       let j = a.idx+1;
-      for (; j<ctx.keys.length; j++){ const kk = ctx.keys[j]; if (kk.carrier!==a.carrier || kk.kind==='restart' || kk.cut) break; if (kk.shot && kk.t - a.t > 0.6 && kk.technique!=='first-time') break; if (kk.kind!=='hold' && kk.kind!=='launch') break; kk.x = Math.max(0.01, Math.min(0.99, kk.x + ddx)); kk.y = Math.max(0.01, Math.min(0.99, kk.y + ddy)); if (kk.shot) break; }
+      for (; j<ctx.keys.length; j++){ const kk = ctx.keys[j]; if (kk.carrier!==a.carrier || kk.kind==='restart' || kk.cut) break; if (kk.shot && kk.t - a.t > 0.6 && kk.technique!=='first-time') break; if (kk.kind!=='hold' && kk.kind!=='launch') break; kk.x = Math.max(0.01, Math.min(0.99, kk.x + ddx)); kk.y = Math.max(0.01, Math.min(0.99, kk.y + ddy)); if (ctx.c2d && kk.kind==='launch') MD.interactions.standLaunch(ctx.keys, kk.idx); if (kk.shot) break; }   // (stage C2d: and stands behind it for the way it is now played)
       // stage C1: and a challenge or clearance by the other side on him straight after (within three seconds of the ball
       // reaching him) is made where he now is, not where the ball was first aimed (a man was asked to clear a ball fifteen
       // metres from him). Never a shot, and only with stage C1 on.
       if (ctx.c1){ const kk = ctx.keys[j]; if (kk && kk.carrier && kk.carrier!==a.carrier && !kk.shot && !kk.cut && kk.kind!=='restart' && (kk.kind==='hold' || kk.kind==='launch') && kk.t - a.t < 3){ kk.x = Math.max(0.01, Math.min(0.99, kk.x + ddx)); kk.y = Math.max(0.01, Math.min(0.99, kk.y + ddy)); } }
+    }
+
+    // stage C2d (the kick contacts): a challenge made on the man with the ball by a man of the other side who cannot get there in
+    // time. A second before the kick, if the man who makes it cannot reach the spot running flat out, the spot comes towards him:
+    // the man with the ball carries it on into him, by at most LATE_MAX metres. Never a shot, a restart, a throw-in or a ball
+    // the kicker already has.
+    // Decided as the man with the ball takes it, so that his run with it is the one drawn from the start; the spot moves no more
+    // than he could carry it at a run (LATE_DRIBBLE) and never more than LATE_MAX metres.
+    const LATE_MAX = 10, LATE_DRIBBLE = 7.0; let nextLate = 0;
+    const lates = ctx.c2d? ctx.keys.filter(k => { if (k.kind!=='launch' || k.shot || !k.carrier || k.technique==='throw' || k.cut) return false; const pk = ctx.keys[k.idx-1]; return !!(pk && pk.carrier && pk.carrier!==k.carrier && (pk.kind==='arrive' || pk.kind==='hold') && !pk.restart && k.t - pk.t > 0.3); })
+      .map(k => ({ k, at: (ctx.keys[k.idx-1].controlT || ctx.keys[k.idx-1].t) })).sort((a, b) => a.at - b.at) : [];
+    function late(o, t){
+      const k = o.k, pk = ctx.keys[k.idx-1]; const i = ctx.index[k.carrier]; if (i===undefined || !onAt(i, t)) return;
+      const T = Math.max(0, k.t - t), sx = k.x + (k.sox||0), sy = k.y + (k.soy||0);
+      const dx = (sx - px[i])*PX, dy = (sy - py[i])*PY, d = Math.sqrt(dx*dx + dy*dy), reach = Math.max(0, B.BAND.SPRINT*0.85*T - 0.5);
+      if (d <= reach + 0.3) return;
+      const ux = dx/d, uy = dy/d; let move = Math.min(LATE_MAX, d - reach + 0.8);   // (and a little to spare: he slows as he comes to it)
+      // no faster than a run with the ball, from where he takes it
+      { const R = LATE_DRIBBLE*Math.max(0.3, k.t - o.at), qx = (k.x - pk.x)*PX, qy = (k.y - pk.y)*PY;   // |q - u m| <= R: the largest m along his way
+        const b = qx*ux + qy*uy, c = qx*qx + qy*qy - R*R, disc = b*b - c; const mMax = disc < 0? 0 : b + Math.sqrt(disc); move = Math.max(0, Math.min(move, mMax)); }
+      k.x = Math.max(0.01, Math.min(0.99, k.x - ux*move/PX)); k.y = Math.max(0.01, Math.min(0.99, k.y - uy*move/PY)); k.late = move; MD.interactions.standLaunch(ctx.keys, k.idx);
     }
 
     placeAll(0);
@@ -137,7 +169,9 @@
       // a new period: everyone is placed, not run, to the kick-off (the camera cuts here too)
       while (cutIdx < cuts.length && cuts[cutIdx] <= t){ placeAll(cuts[cutIdx]); cutIdx++; mem.press = mem.cover = undefined; }
       while (nextLaunch < launches.length && launches[nextLaunch].t <= t + DT){ reaim(launches[nextLaunch], t); nextLaunch++; }
+      while (nextLate < lates.length && lates[nextLate].at <= t + DT){ late(lates[nextLate], t); nextLate++; }
       for (let i=0;i<n;i++){ pos[i].x = px[i]; pos[i].y = py[i]; }
+      if (ctx.c2d) for (let i=0;i<n;i++) pos[i].v = Math.sqrt(vx[i]*vx[i] + vy[i]*vy[i]);   // (stage C2d: the planner knows how fast each man is going)
       pos.ref = { x: rpx, y: rpy };
       // the positions at this tick are the ones the plan is made from; the step below takes everyone to the next tick
       for (let i=0;i<n;i++){ X[k*n+i] = px[i]; Y[k*n+i] = py[i]; F[k*n+i] = face[i]; }

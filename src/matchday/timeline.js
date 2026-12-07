@@ -143,7 +143,10 @@
     BIKE: 0.2,                         // of volleys within 16 m from a ball coming across him (70 degrees or more), the share met overhead
     BIKE_GOAL: 0.35,                   // and for a volley the record makes a goal, that share times this (an overhead kick goes in less often than a volley)
     CHIP: 0.22,                        // of shots through on goal (a pass played to him, 11 to 20 m out, not wide of the posts) that go in, over, wide or onto the bar, the share chipped over a keeper who comes out
-    SPECTACULAR_MAX: 2,                // at most two spectacular moments a match (a diving header, an overhead kick), and one overhead kick (John, 16:19)
+    SPECTACULAR_MAX: 2,
+    // ---- stage C2d (John, 7 December 2026, 10:08): goalkeeping, two celebrations and the kick contacts. With c2d false the viewer is
+    // exactly C2c's (tools/c1-off-fingerprint.js c2doff, against the C2c closeout ad7a206)
+    c2d: true,                // at most two spectacular moments a match (a diving header, an overhead kick), and one overhead kick (John, 16:19)
     THROW_CROSS: 0.5,                  // the share of the match's crosses from the flank that come instead from a long throw (the cross is blocked out first): a long throw as part of an attacking chance the match was making anyway (0.15 at C2b)
     STEP: [4, 9],                      // the shortest and longest time between passes. The shortest is what it is with no lean: at 2.8 a man was asked to
                                        // receive before he could get there about three times as often (receives drawn over a metre from the ball: 92 in 55,900 against 34)
