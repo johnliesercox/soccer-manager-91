@@ -128,6 +128,16 @@ His message is at the end of `MATCHDAY-STAGE-S-A.md`, and S-b answers it point b
 * The closed build is `1.8.0-matchday3o`. The original S-b checkpoint, `39c103a` / `1.8.0-matchday3n`, is preserved. Report: `MATCHDAY-STAGE-S-B-CLOSEOUT.md`, section 9.
 * **S-c is not authorised** and starts only with John's approval. No Stage D or Stage Q work.
 
+
+### 0.10 S-c authorised (John, 8 December 2026, 15:17) and built
+
+* S-b approved and closed at `5517b6a` / `1.8.0-matchday3o`. S-c authorised "in accordance with the existing agreed development plan"; S-d, Stage D and Stage Q not authorised.
+* Built as sections 5 to 7 and 12 describe, with these points settled in the building (`MATCHDAY-STAGE-S-C.md`):
+  * both sides decide at half-time from the match as it stood at the end of the first half (the S-b engine let the away side's computer manager see the home side's half-time changes; section 4.1 of the report);
+  * the preview is a separate file with its own saved games, made by `PREVIEW=subs python3 build.py`;
+  * watching a match played with substitutions, and the first half before half-time, wait for S-d: until then matchday shows the full-time result.
+* The playable preview and the S-c report wait for John's review.
+
 ---
 
 ## 1. Scope

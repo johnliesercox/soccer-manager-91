@@ -67,3 +67,13 @@ John approved `tools/save-variety.js` and its thresholds (every save appropriate
 | What still covers the old rule | The rules-off engine keeps its late equaliser; `test-subs-off.js` holds that engine's whole-season fingerprints, unchanged. |
 | Recorded in | The test itself, and `MATCHDAY-STAGE-S-B-CLOSEOUT.md`, section 9.2. |
 
+## 8. Stage S, S-c: new suites and one tool made stricter (8 December 2026)
+
+| | |
+|---|---|
+| New suites | `test-subs-save.js` (the week in two steps against saving, reloading and failing part way), `test-subs-migrate.js` (saves from seven earlier builds), `test-subs-ui.js` (the screens, hot-seat privacy, reopening at half-time, the copy kept before an upgrade, the taps a week), `test-subs-on.js` (the rules-on fingerprints, from S-c). |
+| The preview file | `test-subs-ui.js` needs `soccer-manager-91-subs-preview.html`, which is not committed; the suite makes it (`PREVIEW=subs python3 build.py`) when it is missing. |
+| Comparing whole games | Two saves of the same game can list an object's fields in a different order. The save tests compare the games' content in a fixed order, which is what matters, and also fill in the defaults that loading adds (E.migrate) at the same points in the run that is not reloaded. |
+| The list of Stage S engine changes | `tools/stage-s-edits.py` now lists nearby changes together, each with enough unchanged lines around it to be found in one place only, and checks that taking them out in order gives back the engine before Stage S. The S-c reorganisation of the week made the old one-line pairs ambiguous. `test-presentation-only.js` itself is unchanged. |
+| No existing test changed | |
+

@@ -1,0 +1,29 @@
+// Stage S, checkpoint S-c: whole-season fingerprints with the substitution rules ON (the rules-off ones are
+// tools/subs-off-fingerprint.js). S-c reorganises the week into two steps (the first halves, the half-time decisions, then the
+// second halves and everything that follows them). Played straight through, with no manager changing anything at half-time, that
+// must give exactly what the S-b closing engine gave, except where a deliberate, documented change says otherwise. This plays
+// whole seasons from fixed seeds, engine only, with the rules on from the first season, and prints a hash of the saved game after
+// every week (the game as ui.html saves it). References are in tools/reference/.
+//
+//   node tools/subs-on-fingerprint.js [root] [--seasons N] [--out file]
+const path = require('path'), fs = require('fs');
+const args = process.argv.slice(2); const flag = (k, d) => { const i = args.indexOf(k); return i>=0? args[i+1] : d; };
+const ROOT = path.resolve(args[0] && !args[0].startsWith('--')? args[0] : path.join(__dirname, '..'));
+const SEASONS = +flag('--seasons', 2), OUT = flag('--out', null);
+const E = require(path.join(ROOT, 'engine.js'));
+E.CFG.SUBS.on = true;
+const h = s => { let a = 2166136261; for (let i = 0; i < s.length; i++){ a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(16).padStart(8, '0'); };
+const snapshot = st => JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null }));
+const GAMES = [
+  { name: 'one manager', seed: 1991, managers: ['John'] },
+  { name: 'two managers', seed: 2027, managers: ['Ann', 'Bob'] },
+  { name: 'four managers', seed: 77, managers: ['Ann', 'Bob', 'Cat', 'Dan'] },
+];
+const out = {};
+for (const g of GAMES){
+  const st = E.newGame({ seed: g.seed, managers: g.managers, gameId: 'fpon-' + g.seed });
+  const weeks = [h(snapshot(st))]; let n = 0;
+  while (st.season <= SEASONS && n < SEASONS*(E.CFG.WEEKS + 2)){ E.advanceWeek(st); n++; weeks.push(h(snapshot(st))); }
+  out[g.name] = { seed: g.seed, weeks: weeks.length, final: weeks[weeks.length - 1], hashes: weeks };
+}
+if (OUT) fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n'); else console.log(JSON.stringify(out));

@@ -17,6 +17,7 @@ Not a backlog item but a reference point. With the substitution rules on (they a
 * It sits outside the bands first proposed for goals and draws (`MATCHDAY-STAGE-S-PLAN.md`, section 0.6). The reasons are understood and an independent sample supports the findings (`MATCHDAY-STAGE-S-B-CLOSEOUT.md`, sections 2 to 4).
 * **No compensatory adjustments:** nothing in attacking or defensive strength, home advantage, scoring chances or elsewhere in the engine is changed to bring back the earlier statistics.
 * To be revisited only if actual playtesting identifies a genuine concern.
+* **S-c (8 December 2026):** with both sides now deciding at half-time from the same moment (a fairness fix, `MATCHDAY-STAGE-S-C.md`, section 4.1), the same samples give 2.666 goals and 49.0 / 22.6 / 28.4% (independent sample 2.659, 49.0 / 22.7 / 28.3%), injuries 0.570: within a tenth of a point of the baseline. Nothing adjusted.
 
 ## 1. A manager's club develops its players faster than a computer club, and the gap grows every season
 

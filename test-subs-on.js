@@ -1,0 +1,15 @@
+// Stage S, checkpoint S-c: whole-season fingerprints with the substitution rules ON. Three games (one, two and four managers),
+// two seasons each, played straight through with no human change at half-time; the saved game is hashed after every week and
+// compared with tools/reference/subs-on-fingerprint.json, written at S-c. A later change that moves any rules-on result shows here
+// and must be explained. (tools/reference/subs-on-fingerprint-3o.json is the same measure from the S-b closing engine, 5517b6a:
+// the week in two steps reproduces it exactly when both sides of a match decide at half-time in turn, as that engine had them;
+// at S-c both decide from the match as it stood at half-time, which is why the two references differ. MATCHDAY-STAGE-S-C.md.)
+const { execFileSync } = require('child_process'); const path = require('path'); const fs = require('fs');
+let fails = 0; const ok = (c, m) => { console.log((c? '  ok   ' : '  FAIL ') + m); if (!c) fails++; };
+const ref = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools', 'reference', 'subs-on-fingerprint.json'), 'utf8'));
+const now = JSON.parse(execFileSync(process.execPath, [path.join(__dirname, 'tools', 'subs-on-fingerprint.js'), __dirname], { maxBuffer: 64*1024*1024 }).toString());
+for (const name of Object.keys(ref)){ const a = ref[name], b = now[name];
+  ok(!!b && b.weeks===a.weeks, `${name}: ${a.weeks} weeks played (seed ${a.seed})`); if (!b) continue;
+  const first = a.hashes.findIndex((h, i) => b.hashes[i]!==h);
+  ok(first<0, `${name}: with the rules on, the saved game identical after every week of two seasons` + (first<0? ` (final ${b.final})` : `: first differs after week ${first}`)); }
+console.log(`\n${fails? fails + ' FAILURES' : 'all passed'}`); process.exit(fails? 1 : 0);

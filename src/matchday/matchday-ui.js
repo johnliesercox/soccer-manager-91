@@ -366,8 +366,8 @@
         const reduced = reducedMotion();
         return { main: `<h1>Matchday</h1><p class="dim">${compLabel(m, S.results.week)}. ${where}.</p>
           <div class="md-tie"><span class="${us?'hot':''}">${esc(m.home.name)}</span><br><span class="dim" style="font-size:14px">v</span><br><span class="${!us?'hot':''}">${esc(m.away.name)}</span></div>
-          <button class="b" data-a="md-watch">Watch the match<br><span class="dim">About a minute and a half${reduced? ', with reduced motion' : ''}. Skip to the result at any time.</span></button>
-          <button class="b" data-a="md-instant">Instant result</button>
+          ${m.S? `<p class="dim">Watching a match played with substitutions comes with the next stage of Stage S (S-d): until then the result is shown, with every change, injury and card the match had.</p>` : `<button class="b" data-a="md-watch">Watch the match<br><span class="dim">About a minute and a half${reduced? ', with reduced motion' : ''}. Skip to the result at any time.</span></button>`}
+          <button class="b" data-a="md-instant">${m.S? 'Full-time result' : 'Instant result'}</button>
           ${C.multi()? `<p class="dim">${esc(C.mgr().managerName)}'s game. Nobody else's result is shown until everyone has had their turn.</p>` : ''}` };
       },
       matchview(){

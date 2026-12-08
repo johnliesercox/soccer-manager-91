@@ -608,8 +608,14 @@ const E = Engine;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
-const SAVE_KEY = 'sm91-save';
-const APP_VERSION = '1.8.0-matchday3o';   // a development build: milestone 4 (the matchday experience), Stage S, S-b closed (the substitution rules in the engine, switched off in the game: no late equaliser with them on, match fatigue 0.15); before it, the S-b checkpoint 1.8.0-matchday3n (7 December 2026: the full-length dive measured from where the keeper stands); before it, the C2d checkpoint (7 December 2026): goalkeeping (punches, fingertips over the bar and round the post, smothers, scrambles), the knee slide and high fives, the kick contacts resolved. Before it, the C2c checkpoint: finishes and headers (placed, powerful and chipped shots, glancing and flicked headers, diving headers, overhead and bicycle kicks, each chosen by its circumstances; Review actions with each, and the development-only rare-incident trigger); and from the C2b checkpoint (6 December 2026): throw-ins (the ball over the touchline, the right side throwing, the thrower fetching it and carrying it, quick short throws and long throws with a run-up into a filled box, Review actions for both); and from the C2a checkpoint: passes along the ground losing pace, long balls landing and bouncing, chest and thigh control, deflections off a leg, Review actions; and from the C1 closeout: more successful dribbles drawn (the defender in the attacker's path, the attacker breaking away after beating him), and from the C1 checkpoint: men run with the ball, take men on (beaten, held up or tackled), defenders jockey and step in, more running and sprinting with quicker starts, the ball touched ahead, new Blender poses (sprint, touch, feint, turn, jockey, lunge) and a movement review in the development build
+// The Stage S playable preview (checkpoint S-c, John, 8 December 2026, 15:17: "isolated from the normal game and production builds,
+// with the default substitution rules remaining off"): a separate file made by build.py, which sets SM91_PREVIEW before this
+// script. It switches the rules on for that file only, keeps its saves apart from the game's, and sends nothing anywhere.
+const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs';
+if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
+const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
+const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
+const APP_VERSION = '1.8.0-matchday3p';   // a development build: milestone 4 (the matchday experience), Stage S checkpoint S-c (the week in two steps, the bench, planned changes and the half-time review, saved games in format 5; the substitution rules switched off in the game, on only in the preview file); before it, the S-b closing build 1.8.0-matchday3o
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -687,9 +693,9 @@ const CHANGELOG = [
 const SEEN_KEY = 'sm91-seen-version';
 function seenVersion(){ try{ return localStorage.getItem(SEEN_KEY)||''; }catch(e){ return APP_VERSION; } }
 function markSeen(){ try{ localStorage.setItem(SEEN_KEY, APP_VERSION); }catch(e){} }
-const ANALYTICS_TOKEN = 'f070e2a73ed4ad02f5341aa8b1f5b605';   // Mixpanel project token; empty means nothing is sent
+const ANALYTICS_TOKEN = PREVIEW_SUBS? '' : 'f070e2a73ed4ad02f5341aa8b1f5b605';   // Mixpanel project token; empty means nothing is sent
 const ANALYTICS_HOST = 'https://api.mixpanel.com';
-const LADDER_URL = 'https://sm91-ladder.john-liesercox.workers.dev';   // Cloudflare Worker for the shared ladder; empty means local hall of fame only
+const LADDER_URL = PREVIEW_SUBS? '' : 'https://sm91-ladder.john-liesercox.workers.dev';   // Cloudflare Worker for the shared ladder; empty means local hall of fame only
 const LADDER_SECRET = '2a7f90e50ccfeefa95b4aac8af049fb6';
 // ---------- hall of fame and ladder ----------
 const HOF_KEY = 'sm91-hof', NICK_KEY = 'sm91-nick', LADDER_OPT = 'sm91-ladder';
@@ -773,7 +779,7 @@ const Store = {
   // or switched off, as in some private windows) the value is kept in memory so the page in hand goes on working, and the answer is
   // false: the callers must then say so to the player and never report a save (the failed-save safeguard, 29 November 2026).
   async set(k,v){
-    const packed = (k===SAVE_KEY || k.startsWith('sm91-slot-'))? await Pack.pack(v) : v;
+    const packed = (k===SAVE_KEY || k.startsWith(SLOT_PREFIX))? await Pack.pack(v) : v;
     if (window.storage && window.storage.set){ try{ await window.storage.set(k, packed, false); return true; }catch(e){} }
     try{ localStorage.setItem(k,packed); delete mem[k]; return true; }catch(e){ mem[k]=v; return false; }
   },
@@ -785,13 +791,13 @@ const Store = {
   }
 };
 function serialize(state){
-  const copy = Object.assign({}, state, { lastResults: null, lastWeek: null, v: E.SAVE_VERSION, app: APP_VERSION });
+  const copy = Object.assign({}, state, { lastResults: null, lastWeek: null, v: E.saveVersion(), app: APP_VERSION });
   copy.clubs = state.clubs.map(c=>Object.assign({}, c, { xi: null }));
   return JSON.stringify(copy);
 }
 // The game in progress is saved after every action. If the browser will not take it, S.saveFailed is set and every screen says so
 // until a save succeeds again (saveWarn, in render): a failed save is never passed over in silence.
-async function save(){ if (!S.state) return false; let ok = false; try{ E.saveCurrent(S.state); ok = await Store.set(SAVE_KEY, serialize(S.state)); }catch(e){ ok = false; }
+async function save(){ if (!S.state) return false; let ok = false; try{ E.saveCurrent(S.state); ok = S.keepOld? false : await Store.set(SAVE_KEY, serialize(S.state)); }catch(e){ ok = false; }
   const was = !!S.saveFailed; S.saveFailed = !ok; if (was !== S.saveFailed && S.screen && S.screen!=='matchview'){ try{ render(); }catch(e){} } return ok; }
 const SAVE_FAIL_WORDS = 'Your browser\'s storage is full or switched off.';
 function saveWarn(){ return `<div class="savewarn" role="alert"><b>This game is not being saved.</b> ${SAVE_FAIL_WORDS} It will be lost when this page closes unless you export it to a file${S.slotCount? ', or delete a saved game you no longer need' : ''}.<div class="sw-b"><button class="b small" data-a="exportgame">Export to a file</button>${S.screen!=='saves'? '<button class="b small" data-a="saves">Saved games</button>' : ''}</div></div>`; }
@@ -803,17 +809,18 @@ async function exportGame(){ const st = S.state; if (!st) return null; E.saveCur
 // Reads a file made by exportGame (or the plain text of a save). Answers null when the game is loaded, or what was wrong.
 async function importGame(file){
   let text = null; try{ text = file.text? await file.text() : await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsText(file); }); }catch(e){ return 'That file could not be read.'; }
-  let st = null; try{ const raw = await Pack.unpack(String(text||'').trim()); st = raw? JSON.parse(raw) : null; }catch(e){ st = null; }
+  let st = null, raw = null; try{ raw = await Pack.unpack(String(text||'').trim()); st = raw? JSON.parse(raw) : null; }catch(e){ st = null; }
   if (!st || typeof st!=='object' || !st.players || !Array.isArray(st.clubs) || !st.season) return 'That file is not a Soccer Manager \'91 saved game.';
-  if (st.v && st.v>E.SAVE_VERSION) return 'That game was saved by a newer version of the game than this one.';
+  if (st.v && st.v>E.saveVersion()) return 'That game was saved by a newer version of the game than this one.';
+  if (needsUpgrade(st)) await keepBeforeUpgrade(raw, JSON.parse(raw));
   try{ st = E.restore(st); }catch(e){ return 'That saved game could not be opened.'; }
   S.state = st; S.hasSave = true; S.pendingReview = false; S.results = null; clearManagerUI();
   await save(); return null; }
-const SLOT_INDEX = 'sm91-slots';
+const SLOT_INDEX = PREVIEW_SUBS? 'sm91-subsprev-slots' : 'sm91-slots';
 async function listSlots(){ try{ const raw = await Store.get(SLOT_INDEX); return raw? JSON.parse(raw) : []; }catch(e){ return []; } }
 async function saveSlot(name){
   const st = S.state; E.saveCurrent(st);
-  const slots = await listSlots(); const id = Date.now(); const key = 'sm91-slot-'+id;
+  const slots = await listSlots(); const id = Date.now(); const key = SLOT_PREFIX+id;
   // Answers the new list, or null when the browser would not take the save. Nothing is dropped or listed until the new save is
   // really stored: a save that failed must never appear in the list, and an older save is never given up for one that failed.
   if (!(await Store.set(key, serialize(st)))){ await Store.del(key); return null; }
@@ -826,13 +833,26 @@ async function saveSlot(name){
 async function loadSlot(id){
   const slots = await listSlots(); const s = slots.find(x=>x.id===id); if (!s) return 'That save has gone.';
   const raw = await Store.get(s.key); if (!raw) return 'That save is empty.';
-  S.state = E.restore(JSON.parse(raw)); S.hasSave = true; S.pendingReview = false; S.results = null; clearManagerUI();
+  const st0 = JSON.parse(raw); if (st0.v && st0.v>E.saveVersion()) return 'That game was saved by a newer version of the game than this one.';
+  S.state = E.restore(st0); S.hasSave = true; S.pendingReview = false; S.results = null; clearManagerUI();
   await save(); return null;
 }
 async function deleteSlot(id){ const slots = await listSlots(); const s = slots.find(x=>x.id===id); if (s) await Store.del(s.key); await Store.set(SLOT_INDEX, JSON.stringify(slots.filter(x=>x.id!==id))); }
 function multi(){ return S.state && E.activeManagers(S.state).length>1; }
 function mgr(){ return S.state.managers[S.state.cur]; }
-async function load(){ try{ const raw = await Store.get(SAVE_KEY); if (!raw) return null; const st = JSON.parse(raw); return E.restore(st); }catch(e){ return null; } }
+async function load(){ try{ const raw = await Store.get(SAVE_KEY); if (!raw) return null; const st = JSON.parse(raw); await keepBeforeUpgrade(raw, st); return E.restore(st); }catch(e){ return null; } }
+// Stage S (section 7.4 and John's section 6 of 17:22): before a saved game from before the substitution rules is upgraded, a copy of it
+// is kept as a named save ("Before substitutions, season N week W"), written, read back and compared. Only then may the upgraded game
+// be saved over the old one; if the copy cannot be made, the old save is left exactly as it is, nothing overwrites it, and every
+// screen says the game is not being saved until the player exports it or the copy is made.
+function needsUpgrade(st){ return !!(E.CFG.SUBS.on && st && !st.subs && (st.v||1) < E.SAVE_VERSION_SUBS); }
+async function keepBeforeUpgrade(raw, st){
+  if (!needsUpgrade(st)) return true;
+  const id = Date.now(), key = SLOT_PREFIX+id, ok = (await Store.set(key, raw)) && (await Store.get(key))===raw;
+  if (ok){ const slots = await listSlots(), club = st.clubs && st.clubs[st.userClub];
+    const next = [{ id, key, name: `Before substitutions, season ${st.season} week ${st.week}`, club: club? club.name : '', manager: st.managerName||'', managers: (st.managers||[1]).filter(m=>!m.retired).length, season: st.season, week: st.week, ts: id, kept: true }].concat(slots);
+    if (await Store.set(SLOT_INDEX, JSON.stringify(next))){ S.keepOld = false; return true; } }
+  await Store.del(key); S.keepOld = true; return false; }
 
 // ---------- app state ----------
 // What each menu remembers while a manager is in it: which tab, which division, the scout's brief and the list it found.
@@ -863,7 +883,7 @@ function clearManagerUI(){
   S.pid = null; S.from = null; S.fromUnder = undefined; S.cYears = null; S.cWage = null;
   S.confirmRelease = null; S.confirmRetire = false; S.confirmResign = false; S.confirmQuit = false;
   S.retrainAsk = null; S.learnOpen = null; S.xiMode = 'league'; S.trainOpen = undefined; S.planOpen = undefined;
-  S.rep = null; S.oppo = null;
+  S.rep = null; S.oppo = null; S.benchOpen = false; S.pcEdit = null;
 }
 
 function user(){ return S.state.clubs[S.state.userClub]; }
@@ -936,7 +956,7 @@ function render(){
   const pd = pdOn(); document.body.classList.toggle('pd', pd);
   main.dataset.s = S.screen; main.dataset.w = PD_NARROW.has(S.screen)? 'n' : '';
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = pd? '#07131E' : '#0055AA';
-  if (!st || S.screen==='title' || S.screen==='setup' || S.screen==='pass' || S.screen==='matchview' || S.screen==='matchpick' || ((S.screen==='saves'||S.screen==='help'||S.screen==='hof'||S.screen==='whatsnew') && !st)){
+  if (!st || S.screen==='title' || S.screen==='setup' || S.screen==='pass' || S.screen==='halftime' || S.screen==='matchview' || S.screen==='matchpick' || ((S.screen==='saves'||S.screen==='help'||S.screen==='hof'||S.screen==='whatsnew') && !st)){
     hdr.innerHTML = ''; hdr.style.display='none'; nav.style.display='none';
   } else {
     hdr.style.display=''; nav.style.display='';
@@ -957,6 +977,7 @@ function render(){
 const SCREENS = {
   title(){
     return { main: `<div class="title"><div class="logo">Soccer<br>Manager <span>'91</span></div><div class="sub">Four divisions. Sixteen players. One overdraft.</div>
+      ${PREVIEW_SUBS? `<p class="savewarn" role="note"><b>Preview: substitutions and half-time (Stage S, S-c).</b> Not the real game. Its saved games are kept apart from the game's, and it sends nothing anywhere. To try an existing career, export it to a file from the real game's Saved games and load it here from a file: it keeps a copy of the game as it was, and the substitution rules start from its next season.</p>` : ''}
       ${S.hasSave? `<button class="b" data-a="continue">Continue current game</button>`:''}
       ${S.slotCount? `<button class="b" data-a="saves">Load a saved game</button>` : `<button class="b" data-a="saves">Load a game from a file</button>`}
       ${S.storageOff? `<p class="savewarn" role="alert"><b>This browser is not keeping saved games.</b> It may be a private window, or storage may be switched off. You can still play; export your game to a file from Saved games to keep it.</p>` : ''}
@@ -1121,7 +1142,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
   pass(){
     const st = S.state; const m = mgr(); const c = st.clubs[m.userClub];
     return { main: `<div class="title"><div class="logo">${esc(m.managerName)}</div><div class="sub">${esc(c.name)}, Division ${c.div}. Week ${st.week}.</div>
-      <p class="dim">${S.md && S.md.passing? 'Matchday. ' : ''}Pass the phone over. Nobody else should be looking.</p>
+      <p class="dim">${st.weekStep? 'Half-time. Pass the phone over for the half-time team talk.' : S.md && S.md.passing? 'Matchday. Pass the phone over.' : 'Pass the phone over.'} Nobody else should be looking.</p>
       <button class="b" data-a="taketurn">I'm ${esc(m.managerName)}</button></div>` };
   },
   weekmulti(){
@@ -1222,6 +1243,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       <div class="grid3">${fms.map(f=>`<button class="b ${fmName===f?'on':''}" data-a="formation" data-f="${f}">${f}</button>`).join('')}</div>
       <div class="row"><button class="b" data-a="autopick">${ic('squad')}Pick the best XI</button><button class="b" data-a="clearpick">${ic('refresh')}Clear</button></div></section>
       ${planCard()}
+      ${subsCard()}
       <section class="card"><p class="dim ttl" style="margin:12px 0 6px">Training this week</p>
       <div class="grid3">${['light','normal','hard'].map(k=>`<button class="b ${u.training===k?'on':''}" data-a="training" data-t="${k}">${{light:'Light',normal:'Normal',hard:'Hard'}[k]}</button>`).join('')}</div>
       <p class="dim">${{light:'Rest and recover. Fitness comes back faster, nobody improves much.',normal:'A normal week. Younger players edge forward if the coach is any good.',hard:'Push them. Faster improvement, tired legs and the odd training knock.'}[u.training]} ${u.staff.scout>=1?'':'Hire a scout to see who has room to improve.'}</p>${trainingPanel()}</section>
@@ -2030,11 +2052,18 @@ function statBars(V, which){
   return `<div class="sb-key"><span class="h"><i></i>${esc(V.H.short)}</span><span class="a">${esc(V.A.short)}<i></i></span></div>${ring}${which.map(bar).join('')}`;
 }
 // the full-time screen's header, for the matchday flow: the match as it was just settled. Nothing unless the record is on
+// Stage S: the changes each side made, from the record (with the rules off there are none)
+function subsFoot(m){
+  if (!m || !m.S) return [];
+  const out = [], side = s => s===0? m.home : m.away;
+  m.S.changes.forEach((list, s) => { if (list.length) out.push(`${esc(side(s).short)} changes: ${list.map(c=>`${c.min===45? 'half-time' : c.min+"'"} ${esc(pName(c.on))} for ${esc(pName(c.off))}${c.why==='injury'? ' (injury)' : c.why==='keeper'? ' (in goal)' : ''}`).join(', ')}`); });
+  return out;
+}
 function fullTimeHead(m, extra){
   if (!recordsOn() || !m || !m.stats || !m.home || !m.away) return ''; const u = user();
   return scoreHead({ H: m.home, A: m.away, goals: [m.gH, m.gA], us: m.home.id===u.id? 0 : m.away.id===u.id? 1 : -1,
     sc: m.scorers.map(k=>[k.side==='H'? 0 : 1, k.p.id, k.min]), as: m.stats.as, cd: (m.cards||[]).map(c=>[c.side==='H'? 0 : 1, c.p.id, c.min, c.type==='R'? 1 : 0]), sp: E.setPieceRows(m.stats),
-    state: ftWords(m.extra, m.home, m.away, E.shootOutRows(m.stats)), foot: (extra||[]).concat(m.att? ['Attendance '+E.fmt(m.att)] : []) });
+    state: ftWords(m.extra, m.home, m.away, E.shootOutRows(m.stats)), foot: (extra||[]).concat(subsFoot(m), m.att? ['Attendance '+E.fmt(m.att)] : []) });
 }
 // the week summary's card for one of the manager's matches: the ring and bars, the player of the match, and the way to the report
 function weekStats(w, euro){
@@ -2213,6 +2242,7 @@ function selectionSummary(){ const st=S.state,u=user(); const cnt = ids => (ids|
 // ---------- actions ----------
 async function act(a, d){
   const st = S.state;
+  if (a.startsWith('sb-')) return subsAct(a, d);
   switch(a){
     case 'setup': go('setup'); setTimeout(()=>{ const i=document.querySelector('.mgrname'); if(i) i.focus(); }, 50); break;
     case 'setupcount': S.setupNames = Array.from(document.querySelectorAll('.mgrname')).map(i=>i.value); S.setupCount = +d.n; if (S.setupCount>1) S.setupMode = 'classic'; render(); break;
@@ -2225,7 +2255,7 @@ async function act(a, d){
       S.state = seedQ!==null && seedQ!=='' && isFinite(+seedQ)? E.newGame({ managers: names, mode, seed: +seedQ, userClub: q.get('club')!==null && isFinite(+q.get('club'))? +q.get('club') : undefined }) : E.newGame({ managers: names, mode });
       Track.send('game_started', { number_of_managers: names.length, mode });
       S.hasSave = true; await save(); startTurn(0); break; }
-    case 'continue': startTurn(st.cur); break;
+    case 'continue': resumeTurn(); break;
     case 'taketurn': if (S.md && S.md.passing) Matchday.ui.afterPass(); else arriveAtTurn(); break;
     case 'ready': await endTurn(); break;
     case 'nextround': { if (S.pendingReview){ S.pendingReview=false; S.from='afterseason'; go('standings'); } else startTurn(firstActive()); } break;
@@ -2302,7 +2332,7 @@ async function act(a, d){
     case 'pingtest': S.pingResult = 'Sending...'; render(); S.pingResult = await Track.test(); render(); break;
     case 'title': S.slots = await listSlots(); S.slotCount = S.slots.length; go('title'); break;
     case 'saveslot': { const name = ($('#slotname')&&$('#slotname').value.trim()) || `Season ${st.season} week ${st.week}`; const made = await saveSlot(name); if (!made){ S.slotName = name; S.slotFailed = true; S.slots = await listSlots(); S.slotCount = S.slots.length; toast('Not saved.'); render(); break; } S.slotFailed = false; S.slots = made; S.slotCount = made.length; toast('Saved.'); render(); break; }
-    case 'loadslot': { const err = await loadSlot(+d.i); if (err){ toast(err); break; } toast('Loaded.'); startTurn(S.state.cur); break; }
+    case 'loadslot': { const err = await loadSlot(+d.i); if (err){ toast(err); break; } toast('Loaded.'); resumeTurn(); break; }
     case 'delslot': { if (S.confirmDel!==+d.i){ S.confirmDel = +d.i; render(); setTimeout(()=>{ if (S.confirmDel===+d.i){ S.confirmDel=null; if (S.screen==='saves') render(); } }, 4000); break; } S.confirmDel=null; await deleteSlot(+d.i); S.slots = await listSlots(); S.slotCount = S.slots.length; render(); break; }
     case 'results': S.from = (S.screen==='weekdone'||S.screen==='weekmulti')? S.screen : 'home'; enter('results'); break;
     case 'rdiv': S.tab.results = +d.d; render(); break;
@@ -2381,10 +2411,13 @@ function startTurn(idx){
 }
 function arriveAtTurn(){
   const st = S.state; const m = mgr();
+  if (st.weekStep){ if (E.subsWeekPending(st, st.cur).length){ S.ht = { mgr: st.cur }; htOpen(); } else htNext(); return; }   // Stage S, S-c: a half-time waiting
   if (st.gameOver) go('sacked');
   else if (m.pendingReview) go('review');
   else go('home');
 }
+// a game put in play (continued or loaded): its turn, or the half-time it was saved at, with the first manager still to decide
+function resumeTurn(){ const st = S.state; if (st.weekStep){ S.ht = null; htNext(); } else startTurn(st.cur||0); }
 async function endTurn(){
   const st = S.state; const m = mgr(); m.ready = true; E.saveCurrent(st); await save();
   const next = st.managers.findIndex(x=>!x.retired && !x.ready);
@@ -2396,6 +2429,7 @@ async function playWeek(){
   const week = st.week; const wk = st.schedule[week-1];
   if (!multi() && E.buildXI(st, u, sel(), u.formation).length<11) toast('Fewer than 11 fit players. Playing short.');
   if (before===1 && week===1) Track.once(st, 'kick', 'first_match_kicked_off', { number_of_managers: st.managers.length, set_preseason: !(st.preseason && st.preseason.pending) });
+  if (E.subsOn(st)){ E.subsWeekStart(st); await save(); return htNext(); }   // Stage S, S-c: the first halves, then half-time (htNext)
   const results = E.advanceWeek(st);
   S.pendingReview = st.season>before;
   if (st.season>before){ Ladder.record(st); let skipped = false; try{ skipped = !!localStorage.getItem('sm91-nick-skipped'); }catch(e){} if (Ladder.on()){ if (Ladder.nick()) Ladder.submit(st); else if (!skipped) S.nickPrompt = true; } }
@@ -2410,13 +2444,210 @@ async function playWeek(){
   Matchday.ui.startWeek();
 }
 
+// ---------- Stage S (checkpoint S-c): substitutes, planned changes and half-time ----------
+// With the substitution rules on (E.subsOn), a manager names two substitutes and up to two planned changes on the Squad screen,
+// and the week is played in two steps: the first halves, then each human manager's half-time review (behind the pass screen in
+// hot-seat), then the second halves and everything after them (MATCHDAY-STAGE-S-PLAN.md, sections 5 to 7). The engine plays
+// every minute; these screens only collect the decisions and show what the engine has settled. With the rules off none of this
+// is shown and the week is played as before.
+function subsUI(){ return !!(S.state && E.subsOn(S.state)); }
+function subsSoon(){ const st = S.state; return !!(st && st.subs && E.CFG.SUBS.on && st.season < st.subs.from); }
+function subsPlanOf(c){ if (!c.subsPlan) c.subsPlan = { bench: [], planned: [], cover: null }; return c.subsPlan; }
+const SB_MINUTES = [55, 60, 65, 70, 75, 80, 85];
+const pName = id => { const p = S.state.players[id]; return p? p.name : 'a player who has left'; };
+// a planned change as a sentence (section 0.4): "70': Smith for Jones, if we are losing"
+function pcWords(pc){
+  const on = esc(pName(pc.on)), off = esc(pName(pc.off)), c = pc.cond;
+  const cw = !c? '' : c==='winning'? 'we are winning' : c==='drawing'? 'the score is level' : c==='losing'? 'we are losing' : c==='booked'? `${off} has been booked` : c.fitBelow? `${off}'s condition is below ${c.fitBelow}` : '';
+  if (pc.minute) return `<b>${pc.minute}'</b>: ${on} for ${off}${cw? `, if ${cw}. <span class="dim">If not, the change is not made.</span>` : '.'}`;
+  return `<b>As soon as</b> ${cw} (from the ${ordinal(pc.from||E.CFG.SUBS.CONDITIONAL_FROM)} minute): ${on} for ${off}.`;
+}
+function ordinal(n){ const s = n%100>=11 && n%100<=13? 'th' : ({1:'st',2:'nd',3:'rd'}[n%10]||'th'); return n+s; }
+// the bench as the match will have it: the manager's two, or the assistant's choice from what is left after the eleven
+function subsBenchNow(u, xi){
+  const sp = subsPlanOf(u), xiIds = new Set(xi.map(x=>x.p.id));
+  const mine = (sp.bench||[]).map(id=>S.state.players[id]).filter(p=>p && p.club===u.id && E.available(p) && !xiIds.has(p.id));
+  return sp.bench && sp.bench.length? { list: mine, auto: false } : { list: E.autoBench(S.state, u, xi), auto: true };
+}
+// the Substitutes card on the Squad screen
+function subsCard(){
+  if (!subsUI() && !subsSoon()) return '';
+  const st = S.state, u = user(), sp = subsPlanOf(u), m = mgr();
+  if (!subsUI()) return `<section class="card"><p class="dim ttl">Substitutes</p><p class="dim">From season ${st.subs.from} two substitutes may be named for every match, with up to two changes, and changes can be made at half-time. You can set them here when that season starts.</p></section>`;
+  const xi = E.buildXI(st, u, st.userSel||[], u.formation), b = subsBenchNow(u, xi), benchIds = new Set(b.list.map(p=>p.id)), xiIds = new Set(xi.map(x=>x.p.id));
+  const posName = p => `<span class="dim">${p.pos}</span> ${esc(p.name)} <span class="dim">fit ${p.fitness}</span>`;
+  let body = `<p class="dim ttl" style="margin:0 0 6px">Substitutes</p>`;
+  body += `<div class="kv"><span class="wrap">${b.list.length? b.list.map(posName).join('<br>') : '<span class="dim">Nobody available</span>'}</span><span><button class="b small" data-a="sb-benchopen" aria-expanded="${!!S.benchOpen}">${S.benchOpen? 'Done' : 'Choose'}</button></span></div>`;
+  body += `<p class="dim">${b.auto? 'Chosen by your assistant: the best cover for defence and midfield, and for midfield and attack.' : 'Your choice.'} The same two sit on the bench in Europe.</p>`;
+  if (S.benchOpen){
+    const avail = E.squadOf(st, u).filter(p=>E.available(p) && !xiIds.has(p.id)).sort((a,c)=>posOrder(a.pos)-posOrder(c.pos)||c.skill-a.skill);
+    body += `<table>${avail.map(p=>{ const on = !b.auto && benchIds.has(p.id); return `<tr class="tap ${on?'sel':''}" data-a="sb-bench" data-id="${p.id}"><td class="tk"><span class="tick ${on?'on':''}">${on?'<span class="mark">■</span>':'□'}</span></td><td class="ps">${posCell(p)}</td><td class="wrap">${esc(p.name)}</td><td class="n">${p.skill}</td><td class="n">${p.fitness}</td></tr>`; }).join('')}</table>
+      <button class="b" data-a="sb-benchauto">${ic('refresh')}Let the assistant choose</button>`;
+  }
+  // planned changes
+  body += `<p class="dim ttl" style="margin:14px 0 6px">Planned changes</p>`;
+  const planned = sp.planned||[];
+  body += planned.length? planned.map((pc, i)=>{ const bad = !xiIds.has(pc.off)? `${esc(pName(pc.off))} is not in the team` : !benchIds.has(pc.on)? `${esc(pName(pc.on))} is not on the bench` : '';
+    return `<div class="kv"><span class="wrap">${pcWords(pc)}${bad? `<br><span class="mark">Will not happen: ${bad}.</span>` : ''}</span><span><button class="b small" data-a="sb-pcrm" data-n="${i}">Remove</button></span></div>`; }).join('') : `<p class="dim">None. Your substitutes come on only for an injury, or when you make a change at half-time.</p>`;
+  if (S.pcEdit && S.pcEdit.ctx==='squad') body += pcEditor(xi.map(x=>x.p), b.list);
+  else if (planned.length < E.CFG.SUBS.CHANGES && b.list.length) body += `<button class="b" data-a="sb-pcadd">Plan a change</button>`;
+  // injury cover and the half-time setting
+  const none = sp.cover && sp.cover.DEF==='none';
+  body += `<p class="dim ttl" style="margin:14px 0 6px">If a player is injured</p><div class="grid2"><button class="b ${!none?'on':''}" data-a="sb-cover" data-v="best">Best substitute on</button><button class="b ${none?'on':''}" data-a="sb-cover" data-v="none">Play on a man short</button></div>
+    <p class="dim">${none? 'Your substitutes are kept for the planned changes and for half-time. An injured goalkeeper is still covered.' : 'The substitute who fits his position best comes on, if a change is left.'}</p>`;
+  const set = E.subsHalfTimeSetting(m);
+  body += `<p class="dim ttl" style="margin:14px 0 6px">Half-time team talk</p><div class="grid3">${[['every','Every match'],['attention','When needed'],['never','Never']].map(([k,l])=>`<button class="b ${set===k?'on':''}" data-a="sb-htset" data-v="${k}">${l}</button>`).join('')}</div>
+    <p class="dim">${set==='every'? 'At every half-time you see the first half and can make changes. Keep the team is one tap.' : set==='attention'? 'Only when something needs you: a knock, a booking, an injury, a man sent off, a tired player or a planned change that could not be made.' : 'No half-time stop. Your planned changes and injury cover stand.'}</p>`;
+  return `<section class="card subs">${body}</section>`;
+}
+// the planned-change editor, a step at a time: who comes off, who comes on, when, and on what condition
+function pcEditor(men, bench){
+  const e = S.pcEdit, cancel = `<button class="b quiet" data-a="sb-pccancel">Cancel</button>`;
+  const used = new Set((e.taken||[]));
+  if (e.step==='off') return `<p class="plab">Who comes off?</p><div class="grid2">${men.filter(p=>!used.has(p.id)).map(p=>`<button class="b" data-a="sb-pcoff" data-id="${p.id}"><span class="dim">${p.pos}</span> ${esc(p.name)}</button>`).join('')}</div>${cancel}`;
+  if (e.step==='on') return `<p class="plab">Who comes on for ${esc(pName(e.off))}?</p><div class="grid2">${bench.filter(p=>!used.has(p.id)).map(p=>`<button class="b" data-a="sb-pcon" data-id="${p.id}"><span class="dim">${p.pos}</span> ${esc(p.name)}</button>`).join('')}</div>${cancel}`;
+  if (e.step==='when') return `<p class="plab">When?</p><div class="grid3">${SB_MINUTES.filter(n=>n>(e.after||0)).map(n=>`<button class="b" data-a="sb-pcwhen" data-v="${n}">${n}'</button>`).join('')}</div><button class="b" data-a="sb-pcwhen" data-v="0">As soon as something happens</button>${cancel}`;
+  const off = esc(pName(e.off)), conds = [e.minute? ['always', 'Whatever the score'] : null, ['winning', 'If we are winning'], ['drawing', 'If the score is level'], ['losing', 'If we are losing'], ['tired', `If ${off} is tired (below ${E.CFG.SUBS.ATTENTION_COND})`], ['booked', `If ${off} has been booked`]].filter(Boolean);
+  return `<p class="plab">${e.minute? `At ${e.minute}'` : 'As soon as'}...</p><div class="grid2">${conds.map(([k,l])=>`<button class="b" data-a="sb-pccond" data-v="${k}">${l}</button>`).join('')}</div>${cancel}`;
+}
+function pcBuild(e, cond){ return { on: e.on, off: e.off, minute: e.minute||null, cond: cond==='always'? null : cond==='tired'? { fitBelow: E.CFG.SUBS.ATTENTION_COND } : cond, from: e.minute? undefined : (e.after? e.after+1 : E.CFG.SUBS.CONDITIONAL_FROM) }; }
+
+// ---- the half-time flow ----
+// The next manager with a half-time decision waiting, behind the pass screen in hot-seat; when none is left, the second halves.
+async function htNext(){
+  const st = S.state, pend = E.subsWeekPending(st);
+  if (pend.length){
+    const idx = pend[0].mgr;
+    if (multi() || st.cur!==idx) startTurn(idx);   // the turn's own hand-over: the pass screen, then arriveAtTurn opens his half-time
+    else { S.ht = { mgr: idx }; htOpen(); }
+    return;
+  }
+  const ws = st.weekStep, info = { before: ws.season, week: ws.week, wk: st.schedule[ws.week-1] };
+  let results = null;
+  try { results = E.subsWeekContinue(st, false); }
+  catch(err){ console.error(err); toast('Something went wrong in the second half. The game is reloaded from half-time.'); const back = await load(); if (back){ S.state = back; } go('title'); return; }
+  if (!results){ await save(); return htNext(); }   // Europe's half-time is next
+  S.ht = null; await finishWeek(results, info);
+}
+function htOpen(){
+  const st = S.state, items = E.subsWeekPending(st, S.ht.mgr); if (!items.length) return htNext();
+  const it = items[0], v = E.subsWeekView(st, it.i, it.s);
+  S.ht = { mgr: S.ht.mgr, i: it.i, s: it.s, v, open: false, draft: { changes: [], formation: null, plan: null, planned: null }, pickOff: null };
+  S.pcEdit = null; go('halftime');
+}
+// the draft as the screen shows it: who is on, who is left on the bench, the shape and plan
+function htState(){
+  const h = S.ht, v = h.v, d = h.draft;
+  const offIds = new Set(d.changes.map(c=>c.off)), onIds = new Set(d.changes.map(c=>c.on));
+  const men = v.mine.players.filter(x=>!offIds.has(x.id)).concat(d.changes.map(c=>{ const p = S.state.players[c.on], was = v.mine.players.find(x=>x.id===c.off); return { id: c.on, name: p.name, slot: was? was.slot : p.pos, pos: p.pos, condition: p.fitness, rating: null, booked: false, knock: false, fresh: true }; }));
+  return { men, bench: v.mine.benchLeft.filter(b=>!onIds.has(b.id)), left: v.mine.changesLeft - d.changes.length, formation: d.formation || v.mine.formation, plan: Object.assign({}, v.mine.plan, d.plan||{}), planned: d.planned || v.mine.planned };
+}
+function htDecision(){
+  const h = S.ht, d = h.draft, v = h.v, x = htState();
+  const plan = d.plan? x.plan : null, changed = d.changes.length || d.formation || plan || d.planned;
+  return changed? { changes: d.changes.map(c=>({ on: c.on, off: c.off })), formation: d.formation, plan, planned: d.planned || undefined } : null;
+}
+const SUBS_SCREENS = {
+  halftime(){
+    const st = S.state, h = S.ht, v = h.v, x = htState(), us = v.side, H = st.clubs[v.home], A = st.clubs[v.away];
+    const myClub = us==='H'? H : A, oppClub = us==='H'? A : H, gMine = v.score[0], gTheirs = v.score[1];
+    const label = v.comp==='league'? `League, week ${st.weekStep.week}` : (v.comp && E.CFG.CUPS[v.comp])? `${E.CFG.CUPS[v.comp].name}` : v.comp && euroComp(String(v.comp).replace('-final',''))? `${euroComp(String(v.comp).replace('-final','')).name}${v.leg? ', '+(v.leg===1? 'first' : 'second')+' leg' : String(v.comp).endsWith('-final')? ' final' : ''}` : 'Match';
+    const ev = (side, mine) => { const out = [];
+      for (const g of side.goals) out.push([g.min, `<span class="${mine?'us':''}">${g.min}' GOAL ${esc(g.name)}</span>`]);
+      for (const c of side.cards) out.push([c.min, `<span>${c.min}' <span class="${c.type==='R'?'mark':''}">${c.type==='R'? 'Sent off' : 'Booked'}</span> ${esc(c.name)}</span>`]);
+      for (const i of side.injuries) out.push([i.min, `<span>${i.min}' <span class="mark">Injured</span> ${esc(i.name)}</span>`]);
+      for (const c of side.changes) out.push([c.min, `<span>${c.min}' ${esc(c.on)} on for ${esc(c.off)}</span>`]);
+      return out; };
+    const lines = ev(v.mine, true).map(e=>[e[0], `<div>${e[1]} <span class="dim">(${esc(myClub.short)})</span></div>`]).concat(ev(v.theirs, false).map(e=>[e[0], `<div>${e[1]} <span class="dim">(${esc(oppClub.short)})</span></div>`])).sort((a,b)=>a[0]-b[0]).map(e=>e[1]).join('');
+    const agg = v.leg1? (() => { const [g1h, g1a] = v.leg1; const mineAgg = us==='H'? g1a + gMine : g1h + gMine, theirsAgg = us==='H'? g1h + gTheirs : g1a + gTheirs; return `<p class="dim">Aggregate ${mineAgg}-${theirsAgg}.</p>`; })() : '';
+    const rows = x.men.map(p=>{ const marks = [p.booked? '<span class="mark" title="booked: one more and he is off">B</span>' : '', p.knock? '<span class="mark" title="a knock: more likely to be injured">K</span>' : '', p.pos!==p.slot && p.slot!=='GK'? '<span class="dim" title="out of position">@</span>' : '', p.fresh? '<span class="pill">on</span>' : ''].filter(Boolean).join(' ');
+      const tap = h.open && !p.fresh && x.left > 0; const picked = h.pickOff===p.id;
+      return `<tr class="${tap?'tap':''} ${picked?'sel':''}" ${tap? `data-a="sb-htoff" data-id="${p.id}"` : ''}><td class="ps"><span class="dim">${p.slot}</span></td><td class="wrap">${esc(p.name)} ${marks}</td><td class="n ${p.condition < E.CFG.SUBS.ATTENTION_COND? 'hot' : ''}">${p.condition}</td><td class="n">${p.rating!==null && p.rating!==undefined? rtSpan(p.rating) : '<span class="dim">-</span>'}</td></tr>`; }).join('');
+    const bench = x.bench.map(b=>{ const tap = h.open && h.pickOff!==null && x.left > 0; return `<tr class="${tap?'tap':''}" ${tap? `data-a="sb-hton" data-id="${b.id}"` : ''}><td class="ps"><span class="dim">${b.pos}</span></td><td class="wrap">${esc(b.name)}</td><td class="n">${b.fitness}</td><td></td></tr>`; }).join('');
+    const madeNow = h.draft.changes.map((c, i)=>`<div class="kv"><span class="wrap">${esc(pName(c.on))} on for ${esc(pName(c.off))}</span><span><button class="b small" data-a="sb-htundo" data-n="${i}">Undo</button></span></div>`).join('');
+    const planned = x.planned.length? x.planned.map((pc, i)=>`<div class="kv"><span class="wrap">${pcWords(pc)}</span><span>${h.open? `<button class="b small" data-a="sb-htpcx" data-n="${i}">Cancel</button>` : ''}</span></div>`).join('') : '<p class="dim">No changes planned for the second half.</p>';
+    let changeArea = '';
+    if (h.open){
+      const fms = Object.keys(E.FORMATIONS);
+      changeArea = `<h2>Changes</h2><p class="dim">${x.left > 0? (h.pickOff!==null? `Now tap the substitute to bring on for ${esc(pName(h.pickOff))}.` : 'Tap a player in your team to take him off, then a substitute.') : 'No changes left.'} ${x.left} change${x.left===1?'':'s'} left.</p>${madeNow}
+        <p class="plab">Shape for the second half</p><div class="grid3">${fms.map(f=>`<button class="b ${x.formation===f?'on':''}" data-a="sb-htfm" data-f="${f}">${f}</button>`).join('')}</div>
+        ${tacticsOn()? PLAN.map(c=>`<p class="plab">${c.name}</p><div class="grid3">${c.opts.map((o,i)=>`<button class="b ${x.plan[c.k]===i-1?'on':''}" data-a="sb-httac" data-k="${c.k}" data-v="${i-1}">${o}</button>`).join('')}</div>`).join('') : ''}
+        ${S.pcEdit && S.pcEdit.ctx==='ht'? pcEditor(x.men.filter(p=>!p.fresh).map(p=>st.players[p.id]), x.bench.map(b=>st.players[b.id])) : (x.planned.length + h.draft.changes.length < v.mine.changesLeft && x.bench.length? `<button class="b" data-a="sb-htpcadd">Plan a second-half change</button>` : '')}`;
+    }
+    const opp = v.theirs, oppBench = opp.bench.length? opp.bench.map(b=>`${esc(b.name)} <span class="dim">${b.pos}</span>`).join(', ') : 'none';
+    const main = `<h1>Half-time</h1><p class="dim" style="text-align:center">${esc(label)}</p>
+      <div class="score"><span class="${us==='H'?'hot':''}">${esc(H.short)}</span> ${us==='H'? gMine : gTheirs} - ${us==='H'? gTheirs : gMine} <span class="${us==='A'?'hot':''}">${esc(A.short)}</span></div>${agg}
+      <div class="events">${lines || '<div class="dim">Nothing to report from the first half.</div>'}</div>
+      <h2>Your team</h2><table><tr><th></th><th>Player</th><th class="n">Cond</th><th class="n">1st half</th></tr>${rows}</table>
+      <p class="dim note">Condition now, out of 100: it falls as a player tires, and a tired player is worth less. B booked (one more and he is off), K a knock (more likely to be injured), @ out of position. First-half ratings.</p>
+      <h2>Bench</h2>${x.bench.length? `<table><tr><th></th><th>Player</th><th class="n">Fit</th><th></th></tr>${bench}</table>` : '<p class="dim">Nobody left on the bench.</p>'}
+      <p class="dim">${x.left} of ${E.CFG.SUBS.CHANGES} changes left.</p>
+      <h2>Planned for the second half</h2>${planned}
+      ${changeArea}
+      <h2>${esc(oppClub.name)}</h2><p class="dim">Their substitutes: ${oppBench}. Only what the crowd can see is shown: their tactics, fitness and plans are their own.</p>`;
+    const keep = !htDecision();
+    return { main: cards(main, {}), action: `<div class="grid2"><button class="b" data-a="sb-htopen" aria-expanded="${h.open}">${h.open? 'Close changes' : 'Make changes'}</button><button class="b on" data-a="sb-htseal">${keep? 'Keep the team' : 'Confirm and play on'}</button></div>` };
+  },
+};
+async function subsAct(a, d){
+  const st = S.state, u = user(), sp = subsPlanOf(u);
+  switch (a){
+    case 'sb-benchopen': S.benchOpen = !S.benchOpen; render(); break;
+    case 'sb-bench': { const id = +d.id, xi = E.buildXI(st, u, st.userSel||[], u.formation), cur = subsBenchNow(u, xi);
+      let list = cur.auto? [] : cur.list.map(p=>p.id); if (list.includes(id)) list = list.filter(x=>x!==id); else { if (list.length >= E.CFG.SUBS.BENCH) list.shift(); list.push(id); }
+      sp.bench = list; sp.planned = (sp.planned||[]).filter(pc=>list.includes(pc.on) || !list.length); render(); break; }
+    case 'sb-benchauto': sp.bench = []; render(); break;
+    case 'sb-pcadd': { const xi = E.buildXI(st, u, st.userSel||[], u.formation), b = subsBenchNow(u, xi); if (b.auto) sp.bench = b.list.map(p=>p.id);   // a planned change needs a named bench: the assistant's choice is kept
+      S.pcEdit = { ctx: 'squad', step: 'off', taken: (sp.planned||[]).flatMap(pc=>[pc.on, pc.off]) }; render(); break; }
+    case 'sb-htpcadd': { const x = htState(); S.pcEdit = { ctx: 'ht', step: 'off', after: 45, taken: x.planned.flatMap(pc=>[pc.on, pc.off]) }; render(); break; }
+    case 'sb-pccancel': S.pcEdit = null; render(); break;
+    case 'sb-pcoff': S.pcEdit.off = +d.id; S.pcEdit.step = 'on'; render(); break;
+    case 'sb-pcon': S.pcEdit.on = +d.id; S.pcEdit.step = 'when'; render(); break;
+    case 'sb-pcwhen': S.pcEdit.minute = +d.v || null; S.pcEdit.step = 'cond'; render(); break;
+    case 'sb-pccond': { const e = S.pcEdit, pc = pcBuild(e, d.v); S.pcEdit = null;
+      if (e.ctx==='squad'){ sp.planned = (sp.planned||[]).concat([pc]).slice(0, E.CFG.SUBS.CHANGES); }
+      else { const x = htState(); S.ht.draft.planned = x.planned.map(q=>Object.assign({}, q)).concat([pc]); }
+      render(); break; }
+    case 'sb-pcrm': sp.planned = (sp.planned||[]).filter((_, i)=>i!==+d.n); render(); break;
+    case 'sb-cover': sp.cover = d.v==='none'? { GK: 'best', DEF: 'none', MID: 'none', FWD: 'none' } : null; render(); break;
+    case 'sb-htset': mgr().halfTime = d.v==='every'? undefined : d.v; render(); break;
+    case 'sb-htopen': S.ht.open = !S.ht.open; S.ht.pickOff = null; S.pcEdit = null; render(); break;
+    case 'sb-htoff': S.ht.pickOff = +d.id; render(); break;
+    case 'sb-hton': { const h = S.ht; if (h.pickOff===null) break; h.draft.changes.push({ on: +d.id, off: h.pickOff }); h.pickOff = null;
+      if (h.draft.planned || h.v.mine.planned.length){ const x = htState(); h.draft.planned = x.planned.filter(pc=>pc.off!==h.draft.changes[h.draft.changes.length-1].off && pc.on!==+d.id); }   // a planned change for a man now off, or with a substitute now on, is dropped
+      render(); break; }
+    case 'sb-htundo': S.ht.draft.changes.splice(+d.n, 1); render(); break;
+    case 'sb-htfm': S.ht.draft.formation = d.f===S.ht.v.mine.formation? null : d.f; render(); break;
+    case 'sb-httac': { const dr = S.ht.draft; dr.plan = Object.assign({}, dr.plan||{}, { [d.k]: +d.v }); if (Object.keys(dr.plan).every(k=>dr.plan[k]===(S.ht.v.mine.plan||{})[k])) dr.plan = null; render(); break; }
+    case 'sb-htpcx': { const x = htState(); S.ht.draft.planned = x.planned.filter((_, i)=>i!==+d.n); render(); break; }
+    case 'sb-htseal': { const h = S.ht, dec = htDecision(); const r = E.subsWeekDecide(st, h.mgr, [{ i: h.i, s: h.s, d: dec }]);
+      if (!r.ok){ toast(r.why==='a change is not allowed'? 'One of those changes is not allowed. Check the team and try again.' : 'That cannot be done now.'); break; }
+      S.pcEdit = null; await save(); await htNext(); break; }
+  }
+}
+// the end of a week, once every match is settled: what playWeek has always done after advanceWeek
+async function finishWeek(results, info){
+  const st = S.state, before = info.before, week = info.week, wk = info.wk;
+  S.pendingReview = st.season>before;
+  if (st.season>before){ Ladder.record(st); let skipped = false; try{ skipped = !!localStorage.getItem('sm91-nick-skipped'); }catch(e){} if (Ladder.on()){ if (Ladder.nick()) Ladder.submit(st); else if (!skipped) S.nickPrompt = true; } }
+  const played = st.season>before? E.CFG.WEEKS : week;
+  if (before===1 && played===1) Track.once(st, 'w1', 'week_1_completed', { number_of_managers: st.managers.length });
+  if (before===1 && played===5) Track.once(st, 'w5', 'week_5_completed', { number_of_managers: st.managers.length });
+  if (st.season>before) Track.once(st, 's'+before, 'season_completed', { season: before, number_of_managers: st.managers.length, division: user().div });
+  if (st.season===2 && before===1) Track.once(st, 's2start', 'season_2_started', { number_of_managers: st.managers.length, division: user().div });
+  S.results = { results, userMatch: null, week, type: wk.type, cup: wk.cup };
+  await save();
+  Matchday.ui.startWeek();
+}
+
 // ---------- matchday viewer ----------
 Matchday.ui.install({ S, SCREENS, E, go, render, esc, $, toast, user, mgr, multi, euroComp, Track, version: APP_VERSION, fullTime: fullTimeHead });
+Object.assign(SCREENS, SUBS_SCREENS);
 
 // ---------- wiring ----------
 let busy = false;
 document.addEventListener('click', async e => {
-  const n = e.target.closest('[data-nav]'); if (n){ if (S.anim || busy || inMatchday()) return; enter(n.dataset.nav); return; }
+  const n = e.target.closest('[data-nav]'); if (n){ if (S.anim || busy || inMatchday() || S.screen==='halftime') return; enter(n.dataset.nav); return; }
   const t = e.target.closest('[data-a]'); if (!t) return;
   if (S.anim && t.dataset.a!=='skipanim') return;
   if (busy) return;
@@ -2429,7 +2660,7 @@ document.addEventListener('pointerdown', () => { KB = false; }, true);
 
 document.addEventListener('change', async e => { const t = e.target; if (!t || t.id!=='importfile' || !t.files || !t.files[0]) return;
   const err = await importGame(t.files[0]); if (err){ S.fileBad = true; S.fileMsg = err; if (S.screen==='saves') render(); return; }
-  S.fileBad = false; S.fileMsg = null; S.slots = await listSlots(); S.slotCount = S.slots.length; toast(S.saveFailed? 'Loaded from the file. Not saved in this browser.' : 'Loaded from the file.'); startTurn(S.state.cur||0); });
+  S.fileBad = false; S.fileMsg = null; S.slots = await listSlots(); S.slotCount = S.slots.length; toast(S.saveFailed? 'Loaded from the file. Not saved in this browser.' : 'Loaded from the file.'); resumeTurn(); });
 window.__sm91 = { S, E, render, go, version: APP_VERSION, Store, save, saveSlot, exportGame, importGame };
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && document.querySelector('link[rel="manifest"]')){
   navigator.serviceWorker.register('sw.js').then(reg => {

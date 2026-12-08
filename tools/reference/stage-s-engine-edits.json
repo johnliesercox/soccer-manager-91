@@ -23,20 +23,12 @@
    "    const wt = xi.map(x => Math.max(0, pre.e[x.p.id]*w[x.slot]*(redMin[x.p.id]!==undefined? redMin[x.p.id]/90 : 1))), all = wt.reduce((a, b) => a + b, 0);   // who shoots: a player sent off only for the minutes he was on"
   ],
   [
-   "    const mates = xi.filter(x => x.p!==k.p && (m.S? m.S.spans[x.p.id][0] < k.min && m.S.spans[x.p.id][1] >= k.min : !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min)));   // on the pitch when it was scored, and not the scorer",
-   "    const mates = xi.filter(x => x.p!==k.p && !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min));   // on the pitch when it was scored, and not the scorer"
+   "    const mates = xi.filter(x => x.p!==k.p && (m.S? m.S.spans[x.p.id][0] < k.min && m.S.spans[x.p.id][1] >= k.min : !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min)));   // on the pitch when it was scored, and not the scorer\n    const none = rnd()<A.NONE; if (none || !mates.length){ as.push(0); continue; }\n    as.push(pick(mates, x => Math.pow(pre.e[x.p.id], A.POWER)*A.W[x.slot]*(x.slot==='DEF'? 1+A.DIRECT_DEF*plan.p : x.slot==='GK'? 1+A.DIRECT_GK*plan.p : 1)).p.id); }\n  const rating = m.S && m._mp? subsRate(m._mp, m.S.total, [m.gH, m.gA], as) : rateMatch(m, pre, as), rows = [];   // (Stage S: each man over his own minutes; none under CFG.SUBS.RATING_MIN)",
+   "    const mates = xi.filter(x => x.p!==k.p && !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min));   // on the pitch when it was scored, and not the scorer\n    const none = rnd()<A.NONE; if (none || !mates.length){ as.push(0); continue; }\n    as.push(pick(mates, x => Math.pow(pre.e[x.p.id], A.POWER)*A.W[x.slot]*(x.slot==='DEF'? 1+A.DIRECT_DEF*plan.p : x.slot==='GK'? 1+A.DIRECT_GK*plan.p : 1)).p.id); }\n  const rating = rateMatch(m, pre, as), rows = [];"
   ],
   [
-   "  const rating = m.S && m._mp? subsRate(m._mp, m.S.total, [m.gH, m.gA], as) : rateMatch(m, pre, as), rows = [];   // (Stage S: each man over his own minutes; none under CFG.SUBS.RATING_MIN)",
-   "  const rating = rateMatch(m, pre, as), rows = [];"
-  ],
-  [
-   "  for (let i=0;i<rows.length;i++) if (rows[i][2]!==null && (bi<0 || better(i, bi)>0)) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side",
-   "  for (let i=0;i<rows.length;i++) if (bi<0 || better(i, bi)>0) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side"
-  ],
-  [
-   "  if (m.S){ m.stats.on = rows.map(r => m.S.spans[r[0]].slice()); m.stats.tcs = [m.gA===0? 1 : 0, m.gH===0? 1 : 0]; }   // (Stage S: each man's minutes on and off; the team clean sheets, apart from the individual ones)",
-   ""
+   "  for (let i=0;i<rows.length;i++) if (rows[i][2]!==null && (bi<0 || better(i, bi)>0)) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side\n  const r2 = v => Math.round(100*v)/100;\n  m.stats = { mu: [r2(pre.muH), r2(pre.muA)], sh: team.sh, so: team.so, as, nh, r: rows, motm: best? best[0] : 0 };\n  if (m.S){ m.stats.on = rows.map(r => m.S.spans[r[0]].slice()); m.stats.tcs = [m.gA===0? 1 : 0, m.gH===0? 1 : 0]; }   // (Stage S: each man's minutes on and off; the team clean sheets, apart from the individual ones)",
+   "  for (let i=0;i<rows.length;i++) if (bi<0 || better(i, bi)>0) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side\n  const r2 = v => Math.round(100*v)/100;\n  m.stats = { mu: [r2(pre.muH), r2(pre.muA)], sh: team.sh, so: team.so, as, nh, r: rows, motm: best? best[0] : 0 };"
   ],
   [
    "    if (row[2]!==null){ P[PF.N]++; P[PF.T] += row[2]; if (row[2]>P[PF.BEST]) P[PF.BEST] = row[2]; P[PF.FORM].push(row[2]); while (P[PF.FORM].length>C.FORM) P[PF.FORM].shift(); }   // (Stage S: a man too short a time on to rate keeps everything else)\n    P[PF.G] += goalsOf(p.id); P[PF.A] += madeOf(p.id); P[PF.SH] += row[3]; P[PF.SO] += row[4]; if (m.stats.motm===p.id) P[PF.MOTM]++;\n    if (m.S){ const sp = m.S.spans[p.id], side = i<nh? 'H' : 'A'; if (row[1]<=1 && sp[1] - sp[0] >= Math.min(CFG.SUBS.CS_MIN, m.S.total) && !m.scorers.some(k => k.side!==side && k.min > sp[0] && k.min <= sp[1])) P[PF.CS]++; }   // an individual clean sheet: 60 minutes, nothing conceded while on\n    else if (gA===0 && row[1]<=1) P[PF.CS]++; });",
@@ -51,35 +43,59 @@
    "  const order = s => (s? m.xiA : m.xiH).filter(x => !off.has(x.p.id)).map(x => ({ x, v: (pre.e[x.p.id]||1)*(C.SO_ORDER[x.slot]||0.5)*(0.85+0.3*rnd()) })).sort((a, b) => b.v-a.v || a.x.p.id-b.x.p.id).map(o => o.x);"
   ],
   [
-   "      const m = playMatchAny(state, h, a, { knockout:true, neutral:true, finalAtt: def.finalAtt, xiH: euroXI(state,h), xiA: euroXI(state,a), comp: key+'-final' });",
+   "// the week's European matches, in the order they are played, each with what playMatch is given (Stage S, checkpoint S-c: made\n// a list of its own so that with the substitution rules on their first halves can be played before any second half; with the\n// rules off each is played and applied in turn, exactly as before)\nfunction euroFixtures(state){\n  const es = euroSlot(state.week), out = []; if (!es || !state.euro) return out;",
+   "function playEuroWeek(state, results){\n  const es = euroSlot(state.week); if (!es || !state.euro) return;"
+  ],
+  [
+   "      out.push({ key, final: true, h, a, opts: { knockout:true, neutral:true, finalAtt: def.finalAtt, xiH: euroXI(state,h), xiA: euroXI(state,a), comp: key+'-final' } });\n      continue;\n    }\n    const compRound = es.slot;\n    if (compRound!==e.round || !e.ties.length) continue;\n    e.ties.forEach((t, ti) => {\n      const A = state.clubs[t.a], B = state.clubs[t.b];\n      const home = es.leg===1? A : B, away = es.leg===1? B : A;\n      // (Stage S, with the rules on: the second leg knows from the start of extra time whether the tie needs it, from the aggregate\n      // and away goals, so that extra time is played minute by minute in the match and nothing is drawn after it; see subsLegDecide)\n      out.push({ key, ti, t, A, B, h: home, a: away, opts: Object.assign({ demandMult: CFG.EURO.crowdMult, xiH: euroXI(state,home), xiA: euroXI(state,away), comp: key, leg: es.leg }, es.leg===2 && subsOn(state)? { leg1: t.g1.slice() } : {}) });\n    });\n  }\n  return out;\n}\nfunction playEuroWeek(state, results, play, fixtures){\n  const es = euroSlot(state.week); if (!es || !state.euro) return;\n  fixtures = fixtures || euroFixtures(state); play = play || (f => playMatchAny(state, f.h, f.a, f.opts));\n  for (const key in CFG.EURO.comps){\n    const def = CFG.EURO.comps[key]; const e = state.euro[key]; if (!e || e.winner!==null) continue;\n    const mine = fixtures.filter(f => f.key===key);\n    if (es.final){\n      if (!mine.length) continue;\n      const h = mine[0].h, a = mine[0].a;\n      const m = play(mine[0]);",
    "      const m = playMatch(state, h, a, { knockout:true, neutral:true, finalAtt: def.finalAtt, xiH: euroXI(state,h), xiA: euroXI(state,a) });"
   ],
   [
-   "      // (Stage S, with the rules on: the second leg knows from the start of extra time whether the tie needs it, from the aggregate\n      // and away goals, so that extra time is played minute by minute in the match and nothing is drawn after it; see below)\n      const decide = es.leg===2? { et: (gH, gA) => (t.g1[0] + gA)===(t.g1[1] + gH) && gA===t.g1[1], pens: (gH, gA) => (t.g1[0] + gA)===(t.g1[1] + gH) } : null;\n      const m = playMatchAny(state, home, away, Object.assign({ demandMult: CFG.EURO.crowdMult, xiH: euroXI(state,home), xiA: euroXI(state,away), comp: key, leg: es.leg }, decide && subsOn(state)? { decide } : {}));",
-   "      const m = playMatch(state, home, away, { demandMult: CFG.EURO.crowdMult, xiH: euroXI(state,home), xiA: euroXI(state,away) });"
+   "    for (const fx of mine){\n      const t = fx.t, A = fx.A, B = fx.B, home = fx.h, away = fx.a;\n      const m = play(fx);",
+   "    for (const t of e.ties){\n      const A = state.clubs[t.a], B = state.clubs[t.b];\n      const home = es.leg===1? A : B, away = es.leg===1? B : A;\n      const m = playMatch(state, home, away, { demandMult: CFG.EURO.crowdMult, xiH: euroXI(state,home), xiA: euroXI(state,away) });"
   ],
   [
    "      if (m.S){ if (aggA!==aggB) winner = aggA>aggB? A : B; else if (!m.extra) winner = gA>t.g1[1]? A : B; else winner = m.extra==='pens-H'? home : away; }   // (Stage S: settled in the match, extra time and all)\n      else if (aggA!==aggB) winner = aggA>aggB? A : B;",
    "      if (aggA!==aggB) winner = aggA>aggB? A : B;"
   ],
   [
-   "        opts.comp = 'league';\n        const m = playMatchAny(state, h, a, opts);",
+   "// The week (Stage S, checkpoint S-c, reorganised so that with the substitution rules on it can be played in two steps: the\n// first halves, the half-time decisions, then the second halves and everything that follows them; see subsWeekStart). With the\n// rules off the week is played exactly as before, in the same order: weekOpen, the round (weekFixtures and weekRound, each\n// match played and applied in turn), Europe (playEuroWeek), weekClose.\nfunction advanceWeek(state){\n  if (subsOn(state)) return subsAdvanceWeek(state);\n  const ctx = weekOpen(state), results = [];\n  weekRound(state, ctx.wk, weekFixtures(state, ctx.wk), f => playMatchAny(state, f.h, f.a, f.opts), results);\n  playEuroWeek(state, results);\n  return weekClose(state, ctx, results);\n}\nfunction weekOpen(state){\n  const wk = state.schedule[state.week-1];",
+   "function advanceWeek(state){\n  const wk = state.schedule[state.week-1];\n  const results = [];"
+  ],
+  [
+   "  return { wk, keepCur };\n}\n// the round's matches, in the order they are played, each with what playMatch is given\nfunction weekFixtures(state, wk){\n  const out = [];",
+   ""
+  ],
+  [
+   "        opts.comp = 'league';\n        out.push({ h, a, opts });\n      }\n    }\n  } else {\n    const key = wk.cup, cup = state.cups[key], def = CFG.CUPS[key];\n    const r = wk.round; cup.round = r;\n    const neutral = r===5;\n    for (const t of cup.ties){\n      const h = state.clubs[t.h], a = state.clubs[t.a];\n      const opts = {knockout:true, neutral, finalAtt: def.finalAtt};\n      if (h.xi) opts.xiH = h.xi;\n      if (a.xi) opts.xiA = a.xi;\n      opts.comp = key;\n      out.push({ h, a, opts });\n    }\n  }\n  return out;\n}\n// the round's matches played (play) and applied, one after another\nfunction weekRound(state, wk, fixtures, play, results){\n  if (wk.type==='league'){\n    for (const fx of fixtures){\n        const h = fx.h, a = fx.a;\n        const m = play(fx);",
    "        const m = playMatch(state, h, a, opts);"
   ],
   [
-   "      opts.comp = key;\n      const m = playMatchAny(state, h, a, opts); m.cup = r; m.cupKey = key; results.push(m);",
-   "      const m = playMatch(state, h, a, opts); m.cup = r; m.cupKey = key; results.push(m);"
+   "        confMatch(h,a,rh,false); confMatch(a,h,ra,false);\n    }",
+   "        confMatch(h,a,rh,false); confMatch(a,h,ra,false);\n      }\n    }"
   ],
   [
-   "      p.skill = clamp(p.skill+d, 10, 99); p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.value = valueFor(p); if (p.subApps!==undefined){ p.subApps = 0; p.mins = 0; }",
+   "    const r = wk.round;\n    const neutral = r===5;\n    const nextAlive = [];\n    for (const fx of fixtures){\n      const h = fx.h, a = fx.a;\n      const m = play(fx); m.cup = r; m.cupKey = key; results.push(m);",
+   "    const r = wk.round; cup.round = r;\n    const neutral = r===5;\n    const nextAlive = [];\n    for (const t of cup.ties){\n      const h = state.clubs[t.h], a = state.clubs[t.a];\n      const opts = {knockout:true, neutral, finalAtt: def.finalAtt};\n      if (h.xi) opts.xiH = h.xi;\n      if (a.xi) opts.xiA = a.xi;\n      const m = playMatch(state, h, a, opts); m.cup = r; m.cupKey = key; results.push(m);"
+  ],
+  [
+   "}\nfunction weekClose(state, ctx, results){\n  const wk = ctx.wk, keepCur = ctx.keepCur;",
+   "  playEuroWeek(state, results);"
+  ],
+  [
+   "  if (state.subs) subsSeasonNews(state);",
+   ""
+  ],
+  [
+   "      p.skill = clamp(p.skill+d, 10, 99); p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.value = valueFor(p); if (p.subApps!==undefined || p.mins!==undefined){ p.subApps = 0; p.mins = 0; }",
    "      p.skill = clamp(p.skill+d, 10, 99); p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.value = valueFor(p);"
   ],
   [
-   "      p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.rebuffs = 0; if (p.subApps!==undefined){ p.subApps = 0; p.mins = 0; }",
+   "      p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.rebuffs = 0; if (p.subApps!==undefined || p.mins!==undefined){ p.subApps = 0; p.mins = 0; }",
    "      p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.rebuffs = 0;"
   ],
   [
-   "  if (CFG.FIXES.FREE_AGENT_COUNTERS) for (const id of state.freeAgents||[]){ const p = state.players[id]; if (p && p.club===-2){ p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; if (p.subApps!==undefined){ p.subApps = 0; p.mins = 0; } } }   // the season's counters start from nought for a player without a club too: see CFG.FIXES",
+   "  if (CFG.FIXES.FREE_AGENT_COUNTERS) for (const id of state.freeAgents||[]){ const p = state.players[id]; if (p && p.club===-2){ p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; if (p.subApps!==undefined || p.mins!==undefined){ p.subApps = 0; p.mins = 0; } } }   // the season's counters start from nought for a player without a club too: see CFG.FIXES",
    "  if (CFG.FIXES.FREE_AGENT_COUNTERS) for (const id of state.freeAgents||[]){ const p = state.players[id]; if (p && p.club===-2){ p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; } }   // the season's counters start from nought for a player without a club too: see CFG.FIXES"
   ],
   [
@@ -87,8 +103,16 @@
    ""
   ],
   [
-   "  subsOn, enableSubs, subsStart, subsHalfTime, subsHalfTimeView, subsFinish, subsCommit, playMatchSubs, playMatchAny, autoBench, subsReslot, subsRate, subsCond, subsAIPlan, subsAIHalfTime, subsAIFor, subsAILean, subsPickScorer, pickScorer,",
+   "  subsMigrate(state, from);\n  state.v = saveVersion();",
+   "  state.v = SAVE_VERSION;"
+  ],
+  [
+   "  subsWeekStart, subsWeekPending, subsWeekView, subsWeekDecide, subsWeekContinue, subsAdvanceWeek, subsFreeze, subsThaw, subsHalfTimeSetting, subsNeedsAttention, weekFixtures, euroFixtures,\n  subsOn, enableSubs, subsStart, subsHalfTime, subsHalfTimeView, subsFinish, subsCommit, playMatchSubs, playMatchAny, autoBench, subsReslot, subsRate, subsCond, subsAIPlan, subsAIHalfTime, subsAIFor, subsAILean, subsPickScorer, pickScorer,",
    ""
+  ],
+  [
+   "  euroSlot, euroTieFor, euroStatus, euroRoundName, EURO_POOL, SAVE_VERSION, SAVE_VERSION_SUBS, saveVersion, subsMigrate, migrate,",
+   "  euroSlot, euroTieFor, euroStatus, euroRoundName, EURO_POOL, SAVE_VERSION, migrate,"
   ]
  ]
 }

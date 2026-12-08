@@ -91,4 +91,13 @@ out = ui.replace('/*ENGINE*/', eng).replace('/*MATCHDAY*/', md)
 open('soccer-manager-91.html', 'w').write(out.replace('<!--SITE-->', ''))
 site = out.replace('<!--SITE-->', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-192.png">')
 open('index.html', 'w').write(site)
+# PREVIEW=subs python3 build.py also writes the Stage S playable preview (checkpoint S-c): the same game as soccer-manager-91.html with
+# the substitution rules switched on for that file alone (SM91_PREVIEW, read by ui.html), its own saved games, nothing sent anywhere.
+# It is a file to open from disk, never deployed, and is not committed.
+if os.environ.get('PREVIEW') == 'subs':
+    import re
+    ver = re.search(r"const APP_VERSION = '([^']+)'", out).group(1)
+    prev = out.replace('<!--SITE-->', '').replace('<head>', "<head>\n<script>window.SM91_PREVIEW='subs';</script>", 1).replace("<title>Soccer Manager '91</title>", "<title>Soccer Manager '91 (substitutions preview)</title>", 1).replace("const APP_VERSION = '%s'" % ver, "const APP_VERSION = '%s subs preview'" % ver, 1)
+    open('soccer-manager-91-subs-preview.html', 'w').write(prev)
+    print('preview: soccer-manager-91-subs-preview.html')
 print(len(out), 'bytes, matchday modules:', len(MATCHDAY_FILES), 'asset sets:', ', '.join(assets.keys()) or 'none', '| Iso draws', default_style or 'the generated art')
