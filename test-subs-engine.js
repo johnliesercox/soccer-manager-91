@@ -1,5 +1,5 @@
 // Stage S, checkpoint S-a: the match engine with the substitution rules on (MATCHDAY-STAGE-S-PLAN.md, section 0).
-// Record integrity, the order within a minute, the late equaliser, substitutions (planned, conditional, at half-time, injury and
+// Record integrity, the order within a minute, no late equaliser with the rules on, substitutions (planned, conditional, at half-time, injury and
 // keeper cover), the first half unchanged by anything decided at half-time, half-time changes not carried to later matches, a
 // second match in the week starting from the first one's state, equal treatment, and the shoot-out's takers.
 const E = require('./engine.js'); const S = E.CFG.SUBS;
@@ -35,7 +35,10 @@ for (const seed of [11, 12, 13]){
         m.stats.r.forEach((r, i) => { const d = sp[r[0]][1] - sp[r[0]][0]; if (d < Math.min(S.RATING_MIN, T) && r[2]!==null) flag('a rating under 20 minutes'); if (d >= Math.min(S.RATING_MIN, T) && r[2]===null) flag('no rating over 20 minutes'); if (r[2]===null) unrated++; }); }
     } } }
 ok(bad.length===0, `${recs} matches: every goal, card, injury, assist and set piece within its man's time on the pitch; at most two changes; nobody returns; the sent off never replaced; one keeper at the end; the men left add up` + (bad.length? ': ' + bad.slice(0, 6).join('; ') + (bad.length > 6? ` (and ${bad.length - 6} more)` : '') : ''));
-ok(latesSeen > 0, `the late equaliser comes at 90 by a man on the pitch then (${latesSeen} seen)`);
+// (Changed at the S-b closeout, as John decided on 8 December 2026 at 13:44: the rules-on engine no longer has today's fixed late
+// equaliser, so where S-a checked that it came at 90 by a man on the pitch, this now checks that it never comes at all. The rules-off
+// engine keeps it, and test-subs-off.js holds that engine's results unchanged.)
+ok(latesSeen === 0, `no goal is awarded by today's late equaliser with the rules on (${latesSeen} seen); every goal comes from the minutes`);
 ok(pens > 0, `every shoot-out kick by a man on the pitch at the end (${pens} shoot-outs)`);
 ok(injCovered > 0 && unrated > 0 && subGoals > 0, `injuries covered from the bench (${injCovered}); substitutes too short a time on are unrated (${unrated}); goals by substitutes count (${subGoals})`);
 

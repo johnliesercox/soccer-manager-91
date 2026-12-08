@@ -2,7 +2,7 @@
 // Plays whole seasons from fixed seeds, the same seeds for every setting, and reports goals, results, scorers by position, goals by
 // minute, cards, injuries and weeks lost, substitutions, extra time, the late equaliser, and points by the strength of the sides.
 //
-// Settings (every rules-on setting keeps today's late equaliser unless it ends "-nolate"):
+// Settings (with the rules on there is no late equaliser: John, 8 December 2026, 13:44; match fatigue 0.15 unless --effect says otherwise):
 //   off           the rules off: today's engine
 //   neutral       the rules on with every mechanism off: the minute-by-minute engine itself
 //   fatigue       + match fatigue
@@ -12,30 +12,26 @@
 //   htsubs        + the computer managers' half-time substitutions
 //   httactics     + the computer managers' half-time changes of formation and plan
 //   all           every mechanism and every kind of decision
-//   all-nolate, neutral-nolate   the same without the late equaliser
-//   all-latestr   the late equaliser's chance tied to the side behind's own chance in the 90th minute (S-b closeout)
-//   all-gamestate the late game in the ordinary minutes: a side one behind attacks and a side one ahead defends in the last ten (S-b closeout)
-//   --nolate      every rules-on setting without the late equaliser (S-b closeout)
 //   --effect X    the match-fatigue effect (CFG.SUBS.FATIGUE.EFFECT) for the whole run
-//   all-chase, neutral-chase   an S-b experiment: no late equaliser; instead a side one goal behind in the last ten minutes attacks
-//   all-every1    everything, with strengths worked out every minute rather than every five
 //   passive-odd, passive-even    everything, with the managers of odd (even) numbered clubs taking no action at all; paired, the two
 //                 give what sensible decisions are worth against none. planned-odd/-even and ht-odd/-even: the same for planned changes
 //                 alone and for half-time decisions alone.
-//   node tools/subs-balance.js [--seasons 2] [--games 100] [--first 0] [--settings off,neutral,all] [--json out.json] [--fitness]
+// (The S-b closeout's comparisons of the late game, with and without today's late equaliser and three alternatives, were made with
+// this tool before the alternatives were taken out: MATCHDAY-STAGE-S-B-CLOSEOUT.md.)
+//   node tools/subs-balance.js [--seasons 2] [--games 100] [--first 0] [--settings off,neutral,all] [--effect X] [--json out.json] [--fitness]
 // With "off" and "neutral" both run, each measure fixed for the neutral engine is compared within three standard errors.
 const path = require('path'), fs = require('fs');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf('--' + k); return i >= 0? args[i + 1] : d; };
 const E = require(path.join(__dirname, '..', 'engine.js'));
 const EFFECT = arg('effect', null); if (EFFECT !== null) E.CFG.SUBS.FATIGUE.EFFECT = +EFFECT;
 const SEASONS = +arg('seasons', 2), GAMES = +arg('games', 10), FIRST = +arg('first', 0), SETTINGS = arg('settings', 'off,neutral,all').split(','), JSON_OUT = arg('json', null);
-const MECHS = ['fatigue', 'injuries', 'reds', 'subs', 'halftime', 'late', 'chase'], AIS = ['planned', 'halftimeSubs', 'halftimeTactics'];
+const MECHS = ['fatigue', 'injuries', 'reds', 'subs', 'halftime'], AIS = ['planned', 'halftimeSubs', 'halftimeTactics'];
 const KEEP = { MECH: Object.assign({}, E.CFG.SUBS.MECH), AI: Object.assign({}, E.CFG.SUBS.AI), EVERY: E.CFG.SUBS.FATIGUE.EVERY };
 function configure(setting){
   const S = E.CFG.SUBS; S.on = setting !== 'off'; S.FATIGUE.EVERY = /every1$/.test(setting)? 1 : 5; S.AI.passive = null; S.AI.on = true;
-  const base = setting.replace(/-(odd|even|nolate|every1|chase|latestr|gamestate)$/, ''), mech = {}, ai = {};
-  for (const k of MECHS) mech[k] = false; for (const k of AIS) ai[k] = false; mech.late = true;
-  const allMech = () => { for (const k of MECHS) mech[k] = k !== 'chase'; };
+  const base = setting.replace(/-(odd|even|every1)$/, ''), mech = {}, ai = {};
+  for (const k of MECHS) mech[k] = false; for (const k of AIS) ai[k] = false;
+  const allMech = () => { for (const k of MECHS) mech[k] = true; };
   if (base === 'fatigue') mech.fatigue = true;
   else if (base === 'injuries'){ mech.injuries = true; mech.subs = true; }
   else if (base === 'reds') mech.reds = true;
@@ -45,10 +41,6 @@ function configure(setting){
   else if (base === 'all' || base === 'passive'){ allMech(); for (const k of AIS) ai[k] = true; }
   else if (base === 'planned'){ allMech(); ai.planned = true; }
   else if (base === 'ht'){ allMech(); ai.halftimeSubs = true; ai.halftimeTactics = true; }
-  if (/nolate$/.test(setting) || args.includes('--nolate')) mech.late = false;   // (--nolate: every rules-on setting without the late equaliser)
-  if (/chase$/.test(setting)){ mech.late = false; mech.chase = true; }
-  if (/latestr$/.test(setting)) mech.late = 'strength';                 // S-b closeout: the late equaliser tied to the side behind's chance
-  if (/gamestate$/.test(setting)){ mech.late = false; mech.chase = 'both'; }   // S-b closeout: the late game in the ordinary minutes, both sides
   Object.assign(S.MECH, mech); Object.assign(S.AI, ai);
   return /-(odd|even)$/.test(setting)? (setting.endsWith('odd')? 1 : 0) : null; }
 function restore(){ const S = E.CFG.SUBS; Object.assign(S.MECH, KEEP.MECH); Object.assign(S.AI, KEEP.AI); S.FATIGUE.EVERY = KEEP.EVERY; S.on = false; S.AI.passive = null; }
@@ -85,7 +77,7 @@ function run(setting){
         if (m.S){ A.knocks += m.S.knocks.length;
           for (const s of [0, 1]){ A.sides++; const ch = m.S.changes[s]; if (!ch.length) A.sidesNone++; A.subs.push(ch.length);
             for (const c of ch){ A.subWhy[c.why] = (A.subWhy[c.why] || 0) + 1; A.subMin[c.why === 'half-time'? 'ht' : c.min <= 45? 'first' : c.min <= 60? '46-60' : c.min <= 75? '61-75' : c.min <= 90? '76-90' : 'et']++; } }
-          // the late equaliser: matches one goal apart at the end of the 90th minute, before it is looked at
+          // today's late equaliser (none with the rules on since the S-b closeout; counted as a check that it stays at nothing)
           const s90 = m.scorers.filter(s => s.min <= 90 && !s.late), h90 = s90.filter(s => s.side === 'H').length, a90 = s90.filter(s => s.side === 'A').length;
           if (Math.abs(h90 - a90) === 1){ A.oneGoalAt90++; const lead = h90 > a90? 0 : 1, fired = !!m.S.late; if (fired) A.late++;
             const defended = m.S.changes[lead].some(c => c.why === 'planned' && (m.S.planned0[lead] || []).some(p => p.on === c.on && p.cond === 'winning')) || (((m.S.halfTime[lead] || {}).plan || {}).m < 0);

@@ -1,20 +1,18 @@
-// Stage S, S-b closeout: how well a manager can protect a lead under each way of handling the late game (John, 8 December 2026,
-// 09:34, section 3). For each variant the same matches are played twice from the same numbers, the home side's manager otherwise
-// taking no action and the away side's managed as usual:
+// Stage S, S-b closeout: how well a manager can protect a lead (John, 8 December 2026, 09:34, section 3). The same matches are played
+// twice from the same numbers, the home side's manager otherwise taking no action and the away side's managed as usual:
 //   at half-time   the home side one goal up at the break: sitting deeper for the second half (mentality at defending) against not
 //   at 75 minutes  the home side one goal up at 75: a defender on for its weakest forward at the end of the 75th minute against not
 // Reported: how often the lead becomes a win, how often an equaliser is conceded, the points expected from the moment of the decision
-// (from the match's own minute-by-minute chances; these leave out today's fixed late equaliser, which the points actually won include)
-// and the points actually won.
-//   variants: fixed (today's late equaliser), none (removed), strength (tied to the side behind's chance), gamestate (the late game in
-//   the ordinary minutes, both sides), chase (the side behind only)
-//   node tools/subs-late.js [--matches 30000] [--effect 0.11] [--variants fixed,none,strength,gamestate] [--json out.json]
+// (from the match's own minute-by-minute chances) and the points actually won.
+// (In the closeout this was run under five ways of handling the late game; John chose to have no late equaliser with the rules on,
+// and the alternatives were taken out of the engine. The comparison is in MATCHDAY-STAGE-S-B-CLOSEOUT.md.)
+//   node tools/subs-late.js [--matches 30000] [--effect 0.15] [--json out.json]
 const path = require('path'), fs = require('fs');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf('--' + k); return i >= 0? args[i + 1] : d; };
 const E = require(path.join(__dirname, '..', 'engine.js')); const S = E.CFG.SUBS;
-const N = +arg('matches', 30000), VARIANTS = arg('variants', 'fixed,none,strength,gamestate').split(','), JSON_OUT = arg('json', null);
+const N = +arg('matches', 30000), VARIANTS = ['as approved'], JSON_OUT = arg('json', null);
 if (arg('effect', null) !== null) S.FATIGUE.EFFECT = +arg('effect');
-S.on = true; for (const k of Object.keys(S.MECH)) S.MECH[k] = k !== 'chase'; for (const k of ['planned', 'halftimeSubs', 'halftimeTactics']) S.AI[k] = true;
+S.on = true; for (const k of Object.keys(S.MECH)) S.MECH[k] = true; for (const k of ['planned', 'halftimeSubs', 'halftimeTactics']) S.AI[k] = true;
 const st = E.newGame({ seed: 919, managers: ['Probe'], gameId: 'late' }); st.managers[0].userClub = -1;
 const byDiv = [1, 2, 3, 4].map(d => st.clubs.filter(c => c.div === d));
 function xPoints(r, s, m){ const k = s? 'A' : 'H'; let d = 0; for (const g of r.scorers) if (g.min <= m && !g.late) d += g.side === k? 1 : -1;
@@ -30,7 +28,6 @@ function play(h, a, i, ht, planned){
   const r = E.subsFinish(mp); S.AI.passive = null; return r; }
 const out = {};
 for (const v of VARIANTS){
-  S.MECH.late = v === 'fixed'? true : v === 'strength'? 'strength' : false; S.MECH.chase = v === 'gamestate'? 'both' : v === 'chase'? true : false;
   const R = { ht: { n: 0, win: [0, 0], conceded: [0, 0], xp: [0, 0], pts: [0, 0] }, m75: { n: 0, win: [0, 0], conceded: [0, 0], xp: [0, 0], pts: [0, 0] } };
   const t0 = Date.now();
   for (let i = 0; i < N; i++){ const div = byDiv[i % 4], h = div[(i*7) % div.length], a = div[(i*13 + 5) % div.length]; if (h === a) continue;

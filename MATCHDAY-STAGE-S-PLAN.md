@@ -119,6 +119,15 @@ As proposed, and as John named them: **S-a** match engine, bench, fatigue, injur
 
 His message is at the end of `MATCHDAY-STAGE-S-A.md`, and S-b answers it point by point in `MATCHDAY-STAGE-S-B.md`: the save categories after the correction, the late equaliser measured with and without, extra-time goals counting (approved), the fatigue study and the trade-off between a tired better man and a fresher weaker one, the playing-time accounting at the exact minute, strengths every five minutes, red cards by when they come and what reorganising wins back, the computer managers (approved to decide from the score, fitness, fatigue, injuries, knocks, bookings, positions, ability and the bench, not the ratings), the full balance with each mechanism apart, sensible decisions against none, the forwards' share and performance.
 
+
+### 0.9 S-b closed (John, 8 December 2026, 13:44)
+
+* **The late equaliser is removed from the rules-on engine, with no replacement.** Every goal comes from the minute-by-minute play, and protecting a lead is the manager's decision. The rules-off engine keeps its late equaliser and its identical fingerprints. (This supersedes the plan's earlier assumption that the rules-on engine keeps today's late equaliser.)
+* **Match fatigue 0.15,** kept separate from weekly fitness, with training, recovery and injuries unchanged.
+* **The bands proposed in 0.6 are superseded for the rules-on engine** by John's approved provisional baseline: about 2.67 goals a match, home/draw/away about 49 / 22.5 / 28.5%, injuries at their existing level, and sensible decisions worth about 1.8 points over a 46-match season. No compensatory adjustments. The baseline can be revisited if playtesting finds a genuine concern. It is recorded in `BALANCE-BACKLOG.md`, section 0.
+* The closed build is `1.8.0-matchday3o`. The original S-b checkpoint, `39c103a` / `1.8.0-matchday3n`, is preserved. Report: `MATCHDAY-STAGE-S-B-CLOSEOUT.md`, section 9.
+* **S-c is not authorised** and starts only with John's approval. No Stage D or Stage Q work.
+
 ---
 
 ## 1. Scope

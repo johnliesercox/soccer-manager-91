@@ -263,12 +263,13 @@ const CFG = {
   SUBS: { on: false,
     BENCH: 2, CHANGES: 2,
     // each mechanism on its own, for the measurements of S-b; all false is the neutral engine (minute by minute, nothing else)
-    MECH: { fatigue: true, injuries: true, reds: true, subs: true, halftime: true, late: true, chase: false },   // chase: an S-b experiment only (see subsRecompute)   // late: today's late equaliser (S-b measures the new engine with and without it)
+    MECH: { fatigue: true, injuries: true, reds: true, subs: true, halftime: true },
     // match fatigue (section 0.2): builds from nothing at kick-off, by the minute; a man's worth is multiplied by 1 - EFFECT x
     // fatigue. Per minute by position, more under a high press (PRESS for each step of the pressing control), more for a man who
-    // started below 90 fitness (FIT for each 30 points below). A midfielder at 90 under a balanced plan reaches 1 at 90 minutes,
-    // so about nine-tenths of himself over the last quarter of an hour. COND: how far the shown condition falls at fatigue 1.
-    FATIGUE: { GK: 0.35/90, DEF: 0.85/90, MID: 1/90, FWD: 0.92/90, PRESS: 0.15, FIT: 0.3, EFFECT: 0.11, FLOOR: 0.6, COND: 30, EVERY: 5 },
+    // started below 90 fitness (FIT for each 30 points below). A midfielder at 90 under a balanced plan reaches 1 at 90 minutes.
+    // EFFECT 0.15 (John, 8 December 2026, 13:44; 0.11 until then): a midfielder at 90 under a balanced plan is about 85% of himself at
+    // full time. COND: how far the shown condition falls at fatigue 1.
+    FATIGUE: { GK: 0.35/90, DEF: 0.85/90, MID: 1/90, FWD: 0.92/90, PRESS: 0.15, FIT: 0.3, EFFECT: 0.15, FLOOR: 0.6, COND: 30, EVERY: 5 },
     // injuries in the match: today's chance for a whole match (INJURY_BASE, doubled for a man who ends it under 70 fitness, by
     // the physio) spread over the minutes he plays. With the injuries mechanism on, a knock (KNOCK a match) raises his chance
     // KNOCK_MULT times for the rest of it, and fatigue raises it by FATIGUE at fatigue 1; SCALE keeps the injuries of a match
@@ -277,7 +278,6 @@ const CFG = {
     RATING_MIN: 20,          // minutes for a rating (John, decision 5); every other statistic counts for any time on the pitch
     CS_MIN: 60,              // minutes, with nothing conceded while he was on, for an individual clean sheet (goalkeepers and defenders)
     CONDITIONAL_FROM: 46,    // a planned change with a condition and no minute is looked at from this minute
-    LATE_REF: 2.77/180,      // the average side's chance of a goal in a minute in today's engine (for MECH.late 'strength', an S-b closeout alternative)
     // Computer managers (checkpoint S-b; John, 7 December 2026, 20:40, section 6). They decide with the same tools a human has (a
     // bench, up to two planned changes set before kick-off, and the half-time review), from the same information: the score, each
     // man's condition, knocks, injuries and bookings, positions and ability, the bench; never the match ratings, never anything
@@ -728,13 +728,14 @@ function reconcileRecord(scorers, cards){
 //
 // Within a minute, in this order (section 0.3): 1 goals (both sides' in the order of their time within the minute), 2 cards
 // (a dismissal takes the man off), 3 knocks and injuries (an injured man leaves), 4 substitutions (injury and keeper cover first,
-// then planned changes, judged on the state after 1 to 3; a man brought on in minute m plays from minute m+1), 5 fatigue. The
-// late equaliser of today's engine is looked at once, after everything in the 90th minute.
+// then planned changes, judged on the state after 1 to 3; a man brought on in minute m plays from minute m+1), 5 fatigue. Today's
+// late equaliser is not part of a match with the rules on (John, 8 December 2026, 13:44): every goal, late ones included, comes
+// from the minutes themselves. With the rules off it stays, in playMatch, as it always was.
 function subsOn(state){ return !!(CFG.SUBS.on && state && state.subs && state.season >= state.subs.from); }
 // switch the rules on for a game from a season (a new game from its first; an existing one from its next, at S-c). The salt
 // keeps a game's matches from being worked out in advance; it is drawn once and kept in the game.
 function enableSubs(state, fromSeason){ if (state.subs) return state.subs; state.subs = { from: fromSeason || state.season, salt: Math.floor(rand()*4294967296)>>>0 }; return state.subs; }
-const SU = { LUCK: 1, GOAL: 2, TIME: 3, SCORER: 4, YEL: 5, RED: 6, YEL2: 7, KNOCK: 8, INJ: 9, INJLEN: 10, BAN: 11, LATE: 12, LATESC: 13, PENS: 14, HALF: 15 };
+const SU = { LUCK: 1, GOAL: 2, TIME: 3, SCORER: 4, YEL: 5, RED: 6, YEL2: 7, KNOCK: 8, INJ: 9, INJLEN: 10, BAN: 11, PENS: 14, HALF: 15 };
 function subsMix(h, v){ h = Math.imul(h ^ (v|0), 0x9E3779B1); h ^= h>>>15; h = Math.imul(h, 0x85EBCA77); h ^= h>>>13; return h; }
 function subsU(seed, a, b, c, d){ let h = seed|0; h = subsMix(h, a); h = subsMix(h, b); h = subsMix(h, c||0); h = subsMix(h, d||0); h = Math.imul(h ^ (h>>>16), 0x7FEB352D); h ^= h>>>15; h = Math.imul(h, 0x846CA68B); h ^= h>>>16; return (h>>>0)/4294967296; }
 function subsStr(s){ let h = 0x811C9DC5; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h>>>0; }
@@ -777,12 +778,7 @@ function subsStart(state, home, away, opts={}){
 // each side's strength from the men on the pitch now, as tired as they are; the goals a minute follow from it
 function subsRecompute(mp){
   const S = CFG.SUBS, E = S.FATIGUE, list = sd => sd.men.filter(x => x.off===null || (!mp.MECH.reds && x.why==='sent off') || (!mp.MECH.injuries && x.why==='injured')).map(x => ({ p: x.p, slot: x.slot, mf: mp.MECH.fatigue? Math.max(E.FLOOR, 1 - E.EFFECT*x.f) : 1 }));
-  const [H, A] = mp.sides; let tH = H.plan, tA = A.plan;
-  // an experiment for S-b only, off unless asked for (MECH.chase): instead of today's late equaliser, a side one goal behind in the last
-  // ten minutes throws men forward (its mentality at attacking), through the same match plan rules as any other change
-  // ('both': and the side one goal ahead sits on its lead (its mentality at defending), the late game played out in the ordinary minutes)
-  if (mp.MECH.chase && mp.minute >= 81 && mp.minute <= 90){ const d = mp.g[0] - mp.g[1]; if (d === -1){ tH = Object.assign({}, tH, { m: 1 }); if (mp.MECH.chase==='both') tA = Object.assign({}, tA, { m: -1 }); } if (d === 1){ tA = Object.assign({}, tA, { m: 1 }); if (mp.MECH.chase==='both') tH = Object.assign({}, tH, { m: -1 }); } }
-  const m = matchModel(mp.state, mp.home, mp.away, list(H), list(A), Object.assign({}, mp.opts, { tH, tA }));
+  const [H, A] = mp.sides; const m = matchModel(mp.state, mp.home, mp.away, list(H), list(A), Object.assign({}, mp.opts, { tH: H.plan, tA: A.plan }));
   mp.mu = [m.muH, m.muA]; }
 function subsCond(x){ return Math.round(x.fit0 - CFG.SUBS.FATIGUE.COND*x.f); }   // his condition as the manager sees it
 function subsPickScorer(men, plan, u){
@@ -795,7 +791,7 @@ function subsPlay(mp, a, b){
   const hz = p => -Math.log(1 - Math.min(0.999, p));
   for (let m = a; m <= b; m++){
     mp.minute = m;
-    if ((mp.MECH.fatigue && m > 1 && (m - 1) % E.EVERY === 0) || (mp.MECH.chase && m >= 81 && m <= 91)) subsRecompute(mp);
+    if (mp.MECH.fatigue && m > 1 && (m - 1) % E.EVERY === 0) subsRecompute(mp);
     const per = m > 90? 0.3/30 : 1/90, rate = [0, 1].map(s => mp.mu[s]*Math.exp(mp.ln[s])*per);
     mp.rates[0][m] = rate[0]; mp.rates[1][m] = rate[1];
     let changed = false;
@@ -825,15 +821,6 @@ function subsPlay(mp, a, b){
     // (every man on the pitch during this minute tires by it, the man who went off at its end included; the man who came on at its end not)
     for (const sd of mp.sides){ for (const x of sd.men){ if (!subsDuring(x, m)) continue; x.f += (E[x.slot]||E.MID)*(1 + E.PRESS*sd.plan.r)*(1 + E.FIT*Math.max(0, 90 - x.fit0)/30); } }
     if (changed) subsRecompute(mp);
-    // the late equaliser (today's rule), once, after everything in the 90th minute: a side one behind scores in stoppage time,
-    // by a man on the pitch then (not one sent off, injured or brought on in that minute)
-    // (S-b closeout, an alternative measured for John, off unless asked for: MECH.late 'strength' makes its chance rise and fall with
-    // the side behind's own chance in the 90th minute, as its strength, fatigue, men, changes and the leader's defending then make it,
-    // against the average side's (CFG.SUBS.LATE_REF))
-    const lateP = mp.MECH.late==='strength'? CFG.LATE_EQUALISER*Math.min(3, (mp.rates[mp.g[0] < mp.g[1]? 0 : 1][90]||0)/CFG.SUBS.LATE_REF) : CFG.LATE_EQUALISER;
-    if (m===90 && mp.MECH.late && Math.abs(mp.g[0] - mp.g[1])===1 && subsU(key, SU.LATE, 90, 0, 0) < lateP){ mp.lateFired = true; const s = mp.g[0] < mp.g[1]? 0 : 1, sd = mp.sides[s];
-      const men = sd.men.filter(x => x.on < 90 && (x.off===null || (x.off===90 && x.why==='substituted')) && !(x.injured && mp.MECH.injuries));
-      if (men.length){ const x = subsPickScorer(men, sd.plan, subsU(key, SU.LATESC, 90, s, 0)); mp.g[s]++; mp.scorers.push({ side: sd.k, p: x.p, min: 90, late: true }); } }
   } }
 // a change: the bench man on for the man off, in the slot given (or the one he leaves)
 function subsChange(mp, sd, m, onP, offX, why, slot){
@@ -954,7 +941,7 @@ function subsFinish(mp){
   if (CFG.TACTICS.on){ rec.tH = H.plan0; rec.tA = A.plan0; rec.poss = mp.M.pH; }
   rec.S = { spans, total, first: mp.first, rates: mp.rates, injuries: mp.injuries.map(i => ({ side: i.side, id: i.p.id, min: i.min, weeks: i.weeks })), knocks: mp.knocks.map(k => ({ side: k.side, id: k.p.id, min: k.min })),
     changes: mp.sides.map(sd => sd.changes.map(c => ({ min: c.min, on: c.on.id, off: c.off.id, why: c.why }))), lapsed: mp.sides.map(sd => sd.lapsed.slice()), end: mp.sides.map(sd => subsOnPitch(sd).map(x => ({ p: x.p, slot: x.slot }))),
-    fatigue: mp.sides.map(sd => sd.men.map(x => ({ id: x.p.id, f: Math.round(1000*x.f)/1000, cond: subsCond(x) }))), halfTime: mp.ht || [null, null], late: !!mp.lateFired, planned0: mp.planned0 || null, mech: Object.assign({}, mp.MECH), mu0: [mp.M.muH, mp.M.muA], plans: mp.sides.map(sd => sd.plan0), press: mp.sides.map(sd => sd.plan0.r) };
+    fatigue: mp.sides.map(sd => sd.men.map(x => ({ id: x.p.id, f: Math.round(1000*x.f)/1000, cond: subsCond(x) }))), halfTime: mp.ht || [null, null], planned0: mp.planned0 || null, mech: Object.assign({}, mp.MECH), mu0: [mp.M.muH, mp.M.muA], plans: mp.sides.map(sd => sd.plan0), press: mp.sides.map(sd => sd.plan0.r) };
   if (mp.pre) Object.defineProperty(rec, '_pre', { value: mp.pre, enumerable: false, configurable: true, writable: true });
   Object.defineProperty(rec, '_mp', { value: mp, enumerable: false, configurable: true, writable: true });
   mp.rec = rec; return rec; }

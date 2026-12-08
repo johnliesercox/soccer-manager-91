@@ -36,6 +36,7 @@ A rule for this list: an entry says what was seen, on which build, how often, wh
 | What happens | It fails when the machine is doing other work at the same moment, and passes run alone (257 ms on average, 287 at the slowest, on the 1.8.0 candidate). Known since 1.7.0. |
 | Status | Handled by rerunning it on a quiet machine and reporting both. The code it times has not changed since the tactics milestone. |
 | A better measure | Count the work done instead of the time taken, or take the best of several timings. |
+| Since Stage S | On a slower test machine it has also failed run alone: 431 to 457 ms at the S-b closeout, while the C2 checkpoint `b53c081` read 426 and 474 ms on the same machine. **John (8 December 2026, 13:44): an outstanding performance exception.** The 400 ms limit is not relaxed and the test is not altered to pass (`STAGE-Q-BACKLOG.md`, Q5). |
 
 ## 4. Two colour-counting rules of thumb in the suites
 
@@ -55,3 +56,14 @@ Recorded in `MATCHDAY-BACKLOG.md`, section 3, and noted here only so that this l
 ## 6. The save-variety measure: adopted (7 December 2026)
 
 John approved `tools/save-variety.js` and its thresholds (every save appropriate to its circumstances; at least 7 kinds; the commonest at most 45%; an effective number of kinds of at least 4.5) to replace only the general count of full-length dives in `test-shootout.js`, once checked on a second independent sample. The second sample (seed 2027) found one full-length dive for a ball straight at the keeper; John chose to correct the dive rule (option A, commit `d33e8c0`), after which both samples met every threshold. `test-save-variety.js` is now the regression check (seed 1991, 400 matches), and every penalty and shoot-out check in `test-shootout.js` is unchanged. The figures are regression safeguards, not targets.
+
+## 7. One existing check changed at the S-b closeout (8 December 2026)
+
+| | |
+|---|---|
+| The check | Section 1 of `test-subs-engine.js` (S-a) checked that, with the substitution rules on, the late equaliser came at 90 minutes by a man then on the pitch, and that at least one was seen. |
+| Why it changed | John removed the late equaliser from the rules-on engine (8 December 2026, 13:44). Keeping the old check would have required a goal the engine no longer awards. |
+| What it checks now | That no goal is awarded by the late equaliser with the rules on (none seen in its sample), so every goal comes from the minutes. The goal-integrity checks around it (each scorer on the pitch at the minute of his goal) are unchanged. |
+| What still covers the old rule | The rules-off engine keeps its late equaliser; `test-subs-off.js` holds that engine's whole-season fingerprints, unchanged. |
+| Recorded in | The test itself, and `MATCHDAY-STAGE-S-B-CLOSEOUT.md`, section 9.2. |
+

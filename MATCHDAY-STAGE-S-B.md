@@ -1,5 +1,7 @@
 # Milestone 4, Stage S, checkpoint S-b: the computer managers and the balance
 
+**S-b was closed on 8 December 2026 at 13:44** (`MATCHDAY-STAGE-S-B-CLOSEOUT.md`, section 9). John removed the late equaliser from the rules-on engine and set match fatigue to 0.15, so the figures in this report that include the late equaliser or use 0.11 are superseded by the closeout's. The closed build is `1.8.0-matchday3o`. This report and its checkpoint, `39c103a` / `1.8.0-matchday3n`, are kept as they were.
+
 **John reviewed S-b on 8 December 2026 at 09:34:** the computer managers, red cards, the five-minute strength step and yellow cards approved; goalkeeping closed. **Commit `39c103a` and build `1.8.0-matchday3n` are kept as the S-b checkpoint.** He asked for a focused closeout on the late equaliser and match fatigue before S-c: `MATCHDAY-STAGE-S-B-CLOSEOUT.md`, with his message in his words. S-c is not authorised yet.
 
 Prepared 7 December 2026 for John's review, answering his message of 20:40 (recorded in his words at the end of `MATCHDAY-STAGE-S-A.md`). **S-b is built and stops here: S-c (the half-time screen, the week in two steps, the saved game and hot-seat) is not started and needs his approval.** The substitution rules stay switched off in the game. Nothing is merged, deployed or tagged. Everything is on `milestone-4-matchday`.

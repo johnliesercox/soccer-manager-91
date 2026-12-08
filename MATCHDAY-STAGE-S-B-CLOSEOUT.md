@@ -4,7 +4,7 @@ Prepared 8 December 2026 for John's review, answering his message of 09:34 (reco
 
 **The S-b checkpoint stays commit `39c103a`, build `1.8.0-matchday3n`.** S-c is not started. The substitution rules stay off in the game. Nothing is merged, deployed or tagged.
 
-**Nothing has been switched yet.** The rules-on defaults are still today's late equaliser and a fatigue effect of 0.11. The alternatives were added as measurement switches, all off. Once John agrees the configuration, setting it is a two-line change, followed by the closing build and regression (section 6).
+**S-b is closed (section 9).** John approved both recommendations on 8 December 2026 at 13:44 (his message is at the end). The rules-on engine now has no late equaliser and a match fatigue effect of 0.15, the alternatives that were measured but not chosen have been taken out, and the closing build is `1.8.0-matchday3o`. Its results match the approved findings number for number. The original S-b checkpoint, commit `39c103a` and build `1.8.0-matchday3n`, is preserved. Sections 1 to 8 are the closeout report as John reviewed it.
 
 ## 1. In short
 
@@ -166,6 +166,100 @@ No existing test was changed. The page committed is still the S-b build, `1.8.0-
 ## 8. Tools
 
 `tools/subs-balance.js` gains the late-game variants (`all-latestr`, `all-chase`, `all-gamestate`), `--effect` and `--nolate`, and counts late equalisers, late winning goals and leads held. `tools/subs-late.js` (new) measures protecting a lead, two ways, under each variant. `tools/subs-fatigue.js` takes `--effect`. The engine gains two measurement switches inside the Stage S block, both off: `MECH.late = 'strength'` and `MECH.chase = 'both'`. The list of Stage S engine changes outside its blocks is unchanged, and the rules-off fingerprints are identical.
+
+## 9. S-b closed (John, 8 December 2026, 13:44)
+
+### 9.1 What John decided
+
+* **The late equaliser is removed from the rules-on engine, with no replacement.** Every goal, late equalisers and late winners included, comes from the minute-by-minute play. Protecting a lead stays a manager's decision. The rules-off engine keeps today's late equaliser, so its results stay identical.
+* **Match fatigue 0.15.** Match fatigue stays separate from weekly fitness. Training, recovery and injuries are unchanged, and nothing pushes substitutions up artificially.
+* **The approved provisional balance baseline for the rules-on engine:**
+  * about 2.67 goals a match;
+  * home wins 49%, draws 22.5%, away wins 28.5%;
+  * injuries at their existing level;
+  * sensible decisions worth about 1.8 points over a 46-match season.
+  * No compensatory changes to attacking or defensive strength, home advantage, scoring chances or anything else. Balance can be revisited if playtesting finds a genuine concern.
+* **Performance:** today's times are acceptable for now. The existing thresholds stay, and the monitoring list is in the Stage Q backlog (Q6).
+* **Outstanding exceptions:** the desktop camera exception (Stage D), and the `test-phase25.js` stopwatch, which is kept as an outstanding performance exception with its threshold and test unchanged.
+
+### 9.2 What was changed
+
+**Engine (`engine.js`, inside the Stage S block only):**
+
+* `CFG.SUBS.FATIGUE.EFFECT` is now 0.15 (it was 0.11).
+* With the rules on, the late equaliser is gone:
+  * the `MECH.late` switch, its 90th-minute draw and the scorer it made;
+  * the `late` flag in the match's Stage S record;
+  * the two codes it used in the luck hashing.
+* The alternatives measured in the closeout and not chosen are gone:
+  * the strength-dependent equaliser (`MECH.late = 'strength'`, `LATE_REF`);
+  * the late-push experiments (`MECH.chase`).
+  * The findings stay in sections 2 to 4 of this report.
+* `MECH` now holds only what plays: fatigue, injuries, red cards, substitutions and half-time.
+* The rules-off `playMatch` is not touched. It still has its own late equaliser (`LATE_EQUALISER` 0.10).
+* The list of Stage S engine changes outside its two blocks is unchanged (19 pairs, `tools/stage-s-edits.py`).
+
+**Tools:**
+
+* `tools/subs-balance.js` loses the late-game variants and `--nolate`. It keeps `--effect` for measurement, and it still counts late equalisers, late winners and leads held. The "late eq" column now reads 0.0% with the rules on, as a check that none comes back.
+* `tools/subs-late.js` now studies protecting a lead under the approved engine only.
+
+**One existing test changed, with the reason recorded in the test and here:**
+
+* Section 1 of `test-subs-engine.js` used to check that the rules-on late equaliser came at 90 by a man then on the pitch.
+* With the equaliser removed by John's decision, it now checks the opposite: no goal is awarded by it with the rules on (none seen in the sample).
+* The rules-off engine's equaliser is still covered by `test-subs-off.js`, whose fingerprints are unchanged.
+* Nothing else in any test was changed, and no threshold was touched.
+
+**Build:** `1.8.0-matchday3o` (`ui.html` and `sw.js`). Nothing else in the page changed. The substitution rules stay off in the game (`CFG.SUBS.on = false`).
+
+### 9.3 Verification: the final configuration reproduces the approved findings
+
+The closing engine was run with its own defaults on the same samples as the closeout. Nothing else changed: the luck is hashed from the match, so taking out code that was switched off cannot move a result.
+
+| | approved (closeout) | final engine |
+|---|---|---|
+| Main sample, seeds 7000 to 7099, 100 games × 2 seasons: matches | 220,134 | 220,134 |
+| goals a match | 2.667 | 2.667 |
+| home / draw / away | 49.0 / 22.5 / 28.5% | 49.0 / 22.5 / 28.5% |
+| injuries a match | 0.569 | 0.569 |
+| changes a side (none) | 0.98 (23.8%) | 0.98 (23.8%) |
+| late equalisers / late winners a match | 0.077 / 0.098 | 0.077 / 0.098 |
+| one-goal lead at 75 held to a win | 85.9% | 85.9% |
+| Independent sample (`--first 1000`): goals | 2.662 | 2.662 |
+| home / draw / away | 49.0 / 22.7 / 28.3% | 49.0 / 22.7 / 28.3% |
+| injuries a match | 0.570 | 0.570 |
+| rules off on the same sample: goals, home / draw / away | 2.758, 47.1 / 26.2 / 26.6% | identical |
+
+Number for number, the two result files agree on all of their roughly 7,800 measurements (main sample 7,795; independent sample 7,775). The only differences are the timings. The rules-off results on the independent sample are identical in every measurement.
+
+Protecting a lead, rerun on the final engine (`tools/subs-late.js`, 3,000 matches): a defender for a forward at 75 minutes is still worth about +0.028 expected points, and sitting deeper at half-time about +0.033.
+
+Engine time a season with the rules on: 2.55 and 2.58 seconds in these runs (2.42 and 2.63 in the closeout); rules off 0.25.
+
+### 9.4 Regression
+
+All 54 suites, run on the closing build in a clean copy installed with `npm ci`, with the substitution rules off in the game:
+
+* **52 pass.** These include:
+  * `test-subs-off.js`: the rules-off whole-season fingerprints are identical;
+  * `test-subs-engine.js` (26 checks, one changed as recorded in 9.2) and `test-subs-ai.js` (13 checks);
+  * `test-presentation-only.js` and `test-match-records.js`: the safeguards, unchanged;
+  * `test-save-variety.js` and every other suite.
+* **`test-camera.js`:** the known 1920 desktop exception, scheduled for Stage D. Unchanged.
+* **`test-phase25.js`, the outstanding performance exception:**
+  * In the run it read 595 ms a match against its 400 ms limit.
+  * Run alone, alternating with the C2 checkpoint `b53c081` on the same machine, the closing build read 563 and 587 ms; `b53c081` read 599 and 639 ms.
+  * The test machine was slower this afternoon than in the morning (426 to 474 ms for `b53c081` then). The closing build is no slower than the checkpoint before any Stage S work.
+  * As John decided, the threshold stays at 400 ms, the test is unchanged, and the exception stays open (Stage Q, Q5; `TESTING-BACKLOG.md`, section 3).
+
+### 9.5 The closed S-b checkpoint
+
+* **Closed S-b checkpoint:** build `1.8.0-matchday3o`, on the `milestone-4-matchday` branch, in the commit that adds this section.
+* **Original S-b checkpoint, preserved:** commit `39c103a`, build `1.8.0-matchday3n`.
+* Earlier preserved checkpoints: S-a `d1ad24f`; the C2 visual checkpoint `b53c081` (`1.8.0-matchday3l`).
+* S-c is not started and not authorised. No Stage D or Stage Q work has started.
+* The substitution rules stay off in the game. Nothing is merged, deployed or tagged.
 
 ---
 
@@ -360,3 +454,102 @@ Everything remains on `milestone-4-matchday`, with production and all previous m
 Nothing is to be merged into main, deployed or tagged without my explicit approval.
 
 Please proceed with the focused S-b balance closeout.
+
+---
+
+## John's message of 8 December 2026, 13:44 (S-b closed: the late equaliser removed with the rules on, match fatigue 0.15, the provisional balance baseline), in his words
+
+Thanks for completing the focused S-b closeout. I've reviewed the comparative measurements, independent verification, regression results and updated Stage Q backlog.
+
+I'm happy with both recommendations and would like to proceed with the following.
+
+### 1. Late equaliser – Approved for removal
+
+Please remove the fixed late equaliser completely from the rules-on engine, with no replacement.
+
+The findings confirm that we don't need an artificial mechanism to maintain the previous draw rate.
+
+My preference remains for all goals, including late equalisers and winning goals, to arise naturally from the minute-by-minute simulation, influenced by team strengths, fatigue, substitutions, tactical decisions and the match situation.
+
+I'm also happy that protecting a lead remains a managerial decision rather than an automatic engine behaviour.
+
+Please retain the existing late equaliser in the rules-off engine to preserve backward compatibility and identical fingerprints.
+
+### 2. Match fatigue – 0.15 approved
+
+I agree that 0.15 represents the best compromise between player ability and the importance of fresh substitutes.
+
+I want fatigue, squad depth, starting fitness, pressing intensity and substitution timing to create meaningful managerial decisions without making substitutions excessively powerful.
+
+Please retain the separation between match fatigue and weekly fitness, with no changes to the established training, recovery or injury mechanics.
+
+There is no need to artificially increase substitution frequency.
+
+### 3. Gameplay balance – Approved
+
+I accept the combined balance implications of both changes, including:
+
+- Approximately 2.67 goals per match.
+- Approximately 49% home wins.
+- Approximately 22.5% draws.
+- Approximately 28.5% away wins.
+- Injuries remaining at their existing levels.
+- Sensible managerial decisions being worth approximately 1.8 additional points over a 46-match season.
+
+Although some of these figures fall outside our previous acceptance bands, the reasons are understood and the independent sample supports the findings.
+
+Please record this as our approved provisional gameplay baseline for the rules-on engine.
+
+I don't want any compensatory adjustments to attacking strength, defensive strength, home advantage, scoring probabilities or other areas of the match engine purely to reproduce the previous statistics.
+
+We can revisit gameplay balance later if actual playtesting identifies a genuine concern.
+
+### 4. Performance and regression
+
+I'm comfortable with the current processing times for the time being, although the increase compared with the original engine should continue to be monitored.
+
+Please retain the existing performance thresholds and keep the relevant investigations in the Stage Q backlog.
+
+In particular, please continue monitoring:
+
+- Mobile performance.
+- Week processing and progression.
+- Weeks involving multiple competitions.
+- Multiple human managers and hot-seat gameplay.
+- Half-time processing and transitions.
+- Saved-game size, loading and responsiveness.
+
+The existing desktop camera exception remains scheduled for Stage D.
+
+I accept the evidence that the current `test-phase25.js` failure appears to be related to the test environment rather than a demonstrated regression, but please retain it as an outstanding performance exception. Do not relax the threshold or alter the test to obtain a pass.
+
+### 5. Formally close S-b
+
+Please now:
+
+- Set match fatigue to 0.15.
+- Remove the fixed late equaliser from the rules-on engine.
+- Remove the unused experimental alternatives from the production engine, while retaining the documented findings.
+- Preserve commit `39c103a` and build `1.8.0-matchday3n` as the original S-b checkpoint.
+- Rebuild under a new version label.
+- Verify that the final implemented configuration reproduces the approved balance findings.
+- Rerun the rules-off fingerprints, Stage S tests and full regression suite.
+- Retain all established safeguards and existing tests.
+- Document the approved balance decisions and any outstanding exceptions.
+- Commit and push the completed S-b closeout.
+
+Please provide the final checkpoint, build, commit reference and regression results.
+
+### 6. Next stage – S-c
+
+I'm keen to move on to S-c, particularly the half-time management interface, saved-game migration, week progression and hot-seat functionality.
+
+We have spent considerable time ensuring that the underlying engine is correct, and I'm looking forward to experiencing these improvements through actual gameplay.
+
+However, please stop at the completed S-b checkpoint and provide the closeout confirmation before beginning S-c.
+
+S-c is not yet authorised, and no Stage D or Stage Q implementation is authorised.
+
+Please keep the substitution rules switched off in the game, with nothing merged, deployed or tagged at this stage.
+
+Excellent progress. I think we've made the right decisions regarding the underlying match engine, and I'm happy to draw a line under this area once the final S-b checks are complete.

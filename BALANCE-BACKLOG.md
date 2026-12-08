@@ -2,6 +2,22 @@
 
 Opened 27 November 2026 at John's request. Things known about the balance of the game that are **not being worked on**, kept here so that a later, deliberate piece of work can pick them up. Nothing here is authorised for work. The match pictures have their own list (`MATCHDAY-BACKLOG.md`) and so has the artwork (`ARTWORK-BACKLOG.md`).
 
+## 0. The approved provisional baseline for the rules-on engine (John, 8 December 2026, 13:44)
+
+Not a backlog item but a reference point. With the substitution rules on (they are still off in the game), John approved these as the provisional gameplay baseline:
+
+| Measure | Rules on (approved) | Rules off (today's engine) |
+|---|---|---|
+| Goals a match | about 2.67 (2.667 main sample, 2.662 independent) | 2.771 (2.758 independent) |
+| Home / draw / away | about 49 / 22.5 / 28.5% | 47.3 / 26.0 / 26.8% |
+| Injuries a match | 0.569, level with today's | 0.569 |
+| Sensible decisions against none | about +0.039 points a match, 1.8 points over a 46-match season | (no decisions) |
+
+* The configuration behind it: no late equaliser with the rules on, and match fatigue 0.15.
+* It sits outside the bands first proposed for goals and draws (`MATCHDAY-STAGE-S-PLAN.md`, section 0.6). The reasons are understood and an independent sample supports the findings (`MATCHDAY-STAGE-S-B-CLOSEOUT.md`, sections 2 to 4).
+* **No compensatory adjustments:** nothing in attacking or defensive strength, home advantage, scoring chances or elsewhere in the engine is changed to bring back the earlier statistics.
+* To be revisited only if actual playtesting identifies a genuine concern.
+
 ## 1. A manager's club develops its players faster than a computer club, and the gap grows every season
 
 **John's decision, 27 November 2026:** the computer clubs' training behaviour is not to change in the training milestone. This is recorded "as a specific item for investigation". For now the existing behaviour is preserved.
