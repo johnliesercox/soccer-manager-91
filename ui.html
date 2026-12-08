@@ -2577,9 +2577,9 @@ const SUBS_SCREENS = {
     const opp = v.theirs, oppBench = opp.bench.length? opp.bench.map(b=>`${esc(b.name)} <span class="dim">${b.pos}</span>`).join(', ') : 'none';
     const main = `<h1>Half-time</h1><p class="dim" style="text-align:center">${esc(label)}</p>
       <div class="score"><span class="${us==='H'?'hot':''}">${esc(H.short)}</span> ${us==='H'? gMine : gTheirs} - ${us==='H'? gTheirs : gMine} <span class="${us==='A'?'hot':''}">${esc(A.short)}</span></div>${agg}
-      <div class="events">${lines || '<div class="dim">Nothing to report from the first half.</div>'}</div>
       <h2>Your team</h2><table><tr><th></th><th>Player</th><th class="n">Cond</th><th class="n">1st half</th></tr>${rows}</table>
       <p class="dim note">Condition now, out of 100: it falls as a player tires, and a tired player is worth less. B booked (one more and he is off), K a knock (more likely to be injured), @ out of position. First-half ratings.</p>
+      <h2>First half</h2><div class="events">${lines || '<div class="dim">Nothing to report from the first half.</div>'}</div>
       <h2>Bench</h2>${x.bench.length? `<table><tr><th></th><th>Player</th><th class="n">Fit</th><th></th></tr>${bench}</table>` : '<p class="dim">Nobody left on the bench.</p>'}
       <p class="dim">${x.left} of ${E.CFG.SUBS.CHANGES} changes left.</p>
       <h2>Planned for the second half</h2>${planned}

@@ -1,6 +1,8 @@
 # Milestone 4, Stage S, checkpoint S-c: the week in two steps, the screens and the saved game
 
-Prepared 8 December 2026 for John's review, answering his message of 15:17 (recorded in his words at the end of this report). **S-c is built and stops here.** S-d, Stage D and Stage Q are not started. The substitution rules stay switched off in the game; they are on only in a separate preview file. Nothing is merged, deployed or tagged.
+**S-c was approved and closed by John on 8 December 2026 at 20:37** (his message is at the end): commit `3c8668e`, build `1.8.0-matchday3p`, on `milestone-4-matchday`, preserved as the approved S-c checkpoint. He asked for two small things, neither to delay S-d: the players above the first-half events on the half-time screen (done at the start of S-d), and the reload point of section 10 kept in the Stage Q backlog (Q7). S-d is authorised; Stage D and Stage Q are not.
+
+Prepared 8 December 2026 for John's review, answering his message of 15:17 (recorded in his words at the end of this report). **S-c was built and stopped here.** S-d, Stage D and Stage Q are not started. The substitution rules stay switched off in the game; they are on only in a separate preview file. Nothing is merged, deployed or tagged.
 
 * **Build:** `1.8.0-matchday3p`, on `milestone-4-matchday`, in the commit that adds this report.
 * **Preview:** `soccer-manager-91-subs-preview.html`, made by `PREVIEW=subs python3 build.py`. It is a file to open from disk, not deployed and not committed (section 8).
@@ -385,3 +387,115 @@ Please stop at the agreed S-c checkpoint for review.
 **S-c is authorised. S-d, Stage D and Stage Q are not yet authorised.**
 
 Excellent progress. I'm happy that we've now established a properly tested foundation for the new match engine, and I'm looking forward to experiencing the improvements through the game itself.
+
+---
+
+## John's message of 8 December 2026, 20:37 (S-c approved and closed; S-d authorised), in his words
+
+Thanks for the detailed update and checkpoint report.
+
+I've reviewed the report and had a look at the screens, which I think look good. I'm happy with the direction and the management experience we're creating.
+
+### 1. S-c – Approved and closed
+
+Please formally close S-c and preserve the following approved checkpoint:
+
+- **Commit:** `3c8668e`
+- **Build:** `1.8.0-matchday3p`
+- **Branch:** `milestone-4-matchday`
+
+Please retain all previous checkpoints.
+
+I'm particularly pleased with the saved-game safeguards, hot-seat privacy, half-time flexibility and the thorough regression testing.
+
+I'm happy with both defect corrections and the resulting gameplay balance. There is no need to reopen the balance work.
+
+The two previously accepted regression exceptions remain outstanding for Stage D and Stage Q respectively.
+
+### 2. Minor observations
+
+On the mobile half-time screen, I would prefer the players to appear above the first-half events. Assessing player condition, ratings, bookings and injuries is central to the decisions a manager makes at half-time, so I would prioritise that information.
+
+Please also add the existing behaviour concerning attendance, finances and subsequent weekly events potentially differing after a half-time reload to the Stage Q backlog for assessment. I don't want this to become a distraction at this stage, but equally I don't want us to forget about it before release.
+
+Neither point should delay S-d.
+
+### 3. S-d – Authorised
+
+Please proceed with S-d in accordance with the existing agreed development plan.
+
+I'm really looking forward to this stage because it brings together the match engine, graphics and management functionality that we've spent considerable time developing.
+
+The key objectives remain:
+
+- Watching the first half before making half-time decisions.
+- Watching the second half with those decisions correctly reflected in the match.
+- Visual and commentary integration of substitutions and injuries.
+- Accurate representation of the players on the pitch throughout the match.
+- Correct presentation of tactical and formation changes.
+- Shared match viewing and private managerial decisions in multiplayer games.
+- Match reports and season statistics reflecting substitute appearances and playing time.
+- Correct handling of extra time and penalties.
+
+### 4. Matchday experience
+
+I want the entire experience to feel natural and connected.
+
+A manager should be able to watch their team, identify where things are going wrong, make changes at half-time and then watch how the second half unfolds.
+
+Similarly, a planned substitution should happen naturally at the appropriate moment, provided its conditions are met.
+
+We should be able to follow a substitute coming onto the pitch and subsequently see that player involved in the action, whether that is scoring a goal, making a tackle, receiving a booking or simply participating in normal play.
+
+The presentation should accurately reflect what happened in the engine, rather than introducing additional events or influencing the result.
+
+Please retain our agreed shared viewing approach for multiplayer matches.
+
+### 5. Visual quality and integrity
+
+Please pay particular attention to:
+
+- Correct player identity, shirt numbers and appearance.
+- Players entering and leaving the pitch at appropriate moments.
+- No substituted or dismissed players appearing in subsequent action.
+- Accurate substitution timings and commentary.
+- Correct player positioning following tactical changes.
+- Consistency between the match record, highlights, commentary and final report.
+- No knowledge of second-half events before the relevant managerial decisions have been confirmed.
+- No replaying or resimulating completed portions of a match when saving, loading or changing viewing modes.
+
+Please retain all existing contact, animation, match-record and engine integrity safeguards.
+
+I don't want to reopen the wider graphics work during S-d. We have an established visual direction and should concentrate on integrating the new functionality into it.
+
+### 6. Testing and performance
+
+Please retain the existing regression tests, performance thresholds and both rules-on and rules-off fingerprints.
+
+Continue monitoring performance and add any relevant findings to the Stage Q backlog.
+
+There is no need for wider optimisation unless a genuine obstacle is identified.
+
+Please particularly test matches involving substitutions, injuries, dismissals, tactical changes, multiple human managers and saving or loading at half-time.
+
+### 7. Playable preview and checkpoint
+
+At the end of S-d, I would like a complete playable preview that allows me to experience the new matchday flow from pre-match preparation through to full time.
+
+I would prefer to assess this through actual gameplay rather than video recordings, so there is no need to produce recordings.
+
+Please provide the usual checkpoint report, regression results, performance measurements and outstanding issues.
+
+### 8. Production controls
+
+Everything should remain on `milestone-4-matchday`.
+
+The substitution rules must remain off in the normal game, and the preview should remain isolated.
+
+Nothing is to be merged into main, deployed or tagged without my explicit approval.
+
+Please stop at the S-d checkpoint for review.
+
+**S-c is approved and closed. S-d is authorised. Stage D and Stage Q are not yet authorised.**
+
+Excellent progress. I'm looking forward to finally experiencing all of these improvements together through the game itself.

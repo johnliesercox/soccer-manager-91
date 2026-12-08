@@ -64,7 +64,7 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
     await H.click('[data-a="sb-htfm"][data-f="4-3-3"]'); ok(/Confirm and play on/.test(H.act()), 'with a change made the button says so');
     await H.click('[data-a="sb-htseal"]', 300); const m2 = A.S.results.results.find(x => x.home.id===u().id || x.away.id===u().id), s2 = m2.home.id===u().id? 0 : 1;
     ok(m2.S.changes[s2].some(c => c.min===45 && c.on===+on && c.off===+off) && m2.S.halfTime[s2].formation==='4-3-3', 'the change and the new shape are what the second half played');
-    await H.click('[data-a="md-instant"]'); ok(/changes: half-time/.test(H.text()), 'and the result says so'); await H.click('[data-a="md-continue"]'); await next(H);
+    await H.click('[data-a="md-instant"]', 200); ok(/changes: half-time/.test(H.text()), 'and the result says so'); await H.click('[data-a="md-continue"]'); await next(H);
     ok(u().formation==='4-4-2', 'the club\'s own formation for later matches is as it was');
     // never
     await H.click('[data-nav="squad"]'); await H.click('[data-a="sb-htset"][data-v="never"]'); ok(A.S.state.managers[0].halfTime==='never', 'the half-time setting can be "never"');

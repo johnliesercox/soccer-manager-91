@@ -138,6 +138,13 @@ His message is at the end of `MATCHDAY-STAGE-S-A.md`, and S-b answers it point b
   * watching a match played with substitutions, and the first half before half-time, wait for S-d: until then matchday shows the full-time result.
 * The playable preview and the S-c report wait for John's review.
 
+
+### 0.11 S-c approved and closed; S-d authorised (John, 8 December 2026, 20:37)
+
+* S-c approved and closed at `3c8668e` / `1.8.0-matchday3p`; all earlier checkpoints kept. Both defect corrections and the resulting balance accepted; the balance work is not reopened.
+* Two small points, neither to delay S-d: the players above the first-half events on the half-time screen; the reload point (crowd, money and later weekly events can differ after a half-time reload) kept for Stage Q (Q7).
+* S-d authorised "in accordance with the existing agreed development plan" (section 9 and section 12, S-d). John's emphasis: the first half watched before the half-time decisions, the second half reflecting them, substitutes followed onto the pitch and into the play, no substituted or dismissed man in later action, formation changes shown, shared viewing and private decisions in multiplayer, reports and season statistics with substitute appearances and minutes, extra time and penalties; the presentation only reflects the engine. No video recordings; a complete playable preview at the end. Stage D and Stage Q not authorised.
+
 ---
 
 ## 1. Scope
