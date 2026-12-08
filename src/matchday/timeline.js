@@ -178,16 +178,25 @@
     const ri = (a,b) => Math.floor(r(a,b+1));
     const H = p.teams.home.id, A = p.teams.away.id;
     const other = t => t===H? A : H;
-    const anchors = MD.formationAnchors(p.players);
+    // ---- Stage S, S-d: a match with the substitution rules on is built a half at a time (p.subs.range; capture.js). Who is on
+    // the pitch follows the record: a substitute only from the moment he comes on, a man taken off or carried off never again.
+    // offNow holds those not on the pitch; roleNow a man's place when it is not the one he started in (an outfield man in goal).
+    const SUB = (p.subs && p.subs.range && STYLE.subs!==false)? p.subs : null, PART = SUB? SUB.part : 0, R0 = SUB? SUB.range[0] : 0;
+    const offNow = new Set(), roleNow = {};
+    if (SUB){ const m0 = R0/60; for (const pl of p.players){ const sp = SUB.spans[pl.id]; if (!sp || !(sp[0] <= m0 && sp[1] > m0)) offNow.add(pl.id); } }
+    const anchors = MD.formationAnchors(SUB? p.players.filter(x => !offNow.has(x.id)) : p.players);
+    if (SUB) for (const pl of p.players) if (!anchors[pl.id]) anchors[pl.id] = { x: 0.5, y: 0.5 };   // (a substitute's place is the man's he replaces, given when he comes on)
     const byTeam = { [H]: p.players.filter(x=>x.teamId===H), [A]: p.players.filter(x=>x.teamId===A) };
     const sentOff = new Set();
-    const onPitch = teamId => byTeam[teamId].filter(x=>!sentOff.has(x.id));
+    if (SUB && PART===2) for (const c of p.official.cards) if (c.card==='red' && c.minute <= 45 && c.playerId) sentOff.add(c.playerId);
+    const onPitch = teamId => byTeam[teamId].filter(x=>!sentOff.has(x.id) && !offNow.has(x.id));
     const byId = {}; for (const pl of p.players) byId[pl.id] = pl;
     const PX = 105, PY = 68;
     // the man in goal: the keeper, or, once he has been sent off, the defender who takes the gloves (the same man the
     // scene puts there), so a dismissed keeper is never asked to make a save
-    const gkOf = teamId => { const on = onPitch(teamId); return on.find(x=>x.role==='GK') || on.find(x=>x.role==='DEF') || on[0] || byTeam[teamId][0]; };
-    const roleOf = pl => (pl.role!=='GK' && gkOf(pl.teamId)===pl)? 'GK' : pl.role;
+    const roleIs = pl => roleNow[pl.id] || pl.role;
+    const gkOf = teamId => { const on = onPitch(teamId); return on.find(x=>roleIs(x)==='GK') || on.find(x=>roleIs(x)==='DEF') || on[0] || byTeam[teamId][0]; };
+    const roleOf = pl => (roleIs(pl)!=='GK' && gkOf(pl.teamId)===pl)? 'GK' : roleIs(pl);
     const clampAx = v => Math.max(0.03, Math.min(0.97, v));
     const clampY = v => Math.max(0.05, Math.min(0.95, v));
 
@@ -260,7 +269,7 @@
     // ---- official anchors ----
     const anchorsList = [];
     const minuteStart = (minute, period) => period==='extraTime'? P.regulation.end + (Math.max(91, minute)-91)*60 : (minute-1)*60;
-    const periodCap = period => (period==='extraTime'? P.extraTime.end : P.regulation.end) - 5;
+    const periodCap = period => (period==='extraTime'? P.extraTime.end : PART===1? P.regulation.half : P.regulation.end) - 5;
     // the earliest a goal may be placed: inside its minute, and never within a build-up of a restart
     const periodStart = sec => sec>=P.extraTime.half? P.extraTime.half : sec>=P.regulation.end? P.regulation.end : sec>=P.regulation.half? P.regulation.half : 0;
     const goalLo = (minute, period) => { const ms = minuteStart(minute, period); return Math.max(ms + 2, periodStart(ms) + 26); };
@@ -292,11 +301,19 @@
     // (a goal from the penalty spot needs its foul, its award and its wait after a kick-off: no earlier than 46 s into a half)
     for (const s of p.official.scorers){ const pen = penOfGoal[s.eventId] || null, ms = minuteStart(s.minute, s.period), lo = pen? Math.min(ms + 58, Math.max(goalLo(s.minute, s.period), periodStart(ms) + 46)) : goalLo(s.minute, s.period);
       anchorsList.push({ kind:'goal', second: Math.min(Math.max(ms + 30, lo), periodCap(s.period)), lo, cap: periodCap(s.period), s, fk: fkOfGoal[s.eventId] || null, pen }); }
-    for (const c of p.official.cards) anchorsList.push({ kind:'card', second: Math.min((c.minute-1)*60 + 15, P.regulation.end-5), lo: (c.minute-1)*60 + 2, cap: P.regulation.end-5, c });
+    for (const c of p.official.cards) anchorsList.push({ kind:'card', second: Math.min((c.minute-1)*60 + 15, periodCap('regulation')), lo: (c.minute-1)*60 + 2, cap: periodCap('regulation'), c });
     for (const e of FKS) if (e.outcome!=='goal'){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per); anchorsList.push({ kind:'fk', second: Math.min(ms + 42, periodCap(per)), lo: Math.max(ms + 26, periodStart(ms) + 36), cap: periodCap(per), fk: e }); }
     for (const e of PKS) if (e.outcome!=='goal'){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per); const lo = Math.min(ms + 58, Math.max(ms + 30, periodStart(ms) + 46)); anchorsList.push({ kind:'pen', second: Math.min(Math.max(ms + 44, lo), periodCap(per)), lo, cap: periodCap(per), pen: e }); }
+    // Stage S, S-d: play stops for a substitution or an injury: one stop for a minute's changes and injuries, after its goals and cards
+    if (SUB){ const inPart = mm => PART===1? mm <= 45 : mm > 45, stops = {};
+      for (const c of SUB.changes) if (c.why!=='half-time' && inPart(c.minute)) (stops[c.minute] = stops[c.minute] || { subs: [], inj: [] }).subs.push(c);
+      for (const x of SUB.injuries) if (inPart(x.minute)) (stops[x.minute] = stops[x.minute] || { subs: [], inj: [] }).inj.push(x);
+      for (const k of Object.keys(stops)){ const mm = +k, per = mm > 90? 'extraTime' : 'regulation', ms = minuteStart(mm, per); const st = stops[k], last = st.subs.length? (st.inj.length? 18 : 1) + 4*(st.subs.length - 1) : 0.5 + st.inj.length - 1, cap = Math.min(ms + 58 - last, periodCap(per));   // (the last change of the stop still inside its minute)
+        anchorsList.push({ kind:'stoppage', second: Math.min(ms + 52, cap), lo: ms + 4, cap, stop: Object.assign({ minute: mm }, st) }); }   // late in its minute, as the engine has it (a minute's goals, cards and injuries come before its changes), and never out of it
+      // a half built on its own has only its own moments (everything else is known to it only as where things stand)
+      for (let i = anchorsList.length - 1; i >= 0; i--){ const a = anchorsList[i]; if (PART===2? a.lo < R0 : a.lo >= P.regulation.half) anchorsList.splice(i, 1); } }
     const big = a => a.kind==='goal' || a.kind==='fk' || a.kind==='pen';       // a goal needs its build-up, a free kick its foul and its wall
-    const gapOf = (a, b) => (a.pen || b.pen)? 34 : (big(a) || big(b))? 28 : 12;   // stage B3: a penalty's foul, the referee's decision and the kick
+    const gapOf = (a, b) => (a.kind==='stoppage' || b.kind==='stoppage')? ((big(a) || big(b))? 44 : 36) : (a.pen || b.pen)? 34 : (big(a) || big(b))? 28 : 12;   // stage B3: a penalty's foul, the referee's decision and the kick
     anchorsList.sort((a,b)=>a.second-b.second || (a.kind==='goal'? -1 : 1));
     // two anchors in the same minute would collide (a goal needs its build-up): pull the earlier one
     // towards the start of its minute, and only if that is not enough push the later one on
@@ -324,15 +341,16 @@
       if (k.second - at > wantGap + 2) k.second = Math.max(k.lo, at + wantGap);   // the kick comes closer rather than the wait running on
       const gap = k.second - at; if (gap >= 15.5 && gap <= 30 && periodStart(at - 12)===periodStart(k.second)){ c.second = at; c.tiedPen = k.pen; k.penTiedTo = c; k.penWait = gap - penDurOf(k.pen) + 2.5; } }
 
-    const end = p.official.extra? P.extraTime.end : P.regulation.end;
+    const end = PART===1? P.regulation.half : p.official.extra? P.extraTime.end : P.regulation.end;
     const breaks = [{ second: P.regulation.half, type:'half' }, { second: P.regulation.end, type:'ft' }];
     if (p.official.extra){ breaks.push({ second: P.extraTime.half, type:'ethalf' }); breaks.push({ second: P.extraTime.end, type:'etend' }); }
+    if (SUB) for (let i = breaks.length - 1; i >= 0; i--) if (PART===1? breaks[i].second > P.regulation.half : breaks[i].second <= R0) breaks.splice(i, 1);
 
     // ---- the match's appetite for chances ----
     // Shots that are not goals: a quiet 0-0 gets a handful, a 4-3 a crowd of them. Drawn once from the official
     // record and the seed, then spent through the match so the spells between anchors know how often to go deep.
     const goalsTotal = p.official.scorers.length, cardsTotal = p.official.cards.length;
-    const shotsTarget = Math.round(Math.max(4, Math.min(18, 5 + 2.2*goalsTotal + 0.6*cardsTotal + r(-3, 4))) * (p.official.extra? 1.25 : 1));
+    const shotsTarget = Math.round(Math.max(4, Math.min(18, 5 + 2.2*goalsTotal + 0.6*cardsTotal + r(-3, 4))) * (p.official.extra? 1.25 : 1) * (PART===1? 0.5 : PART===2? (p.official.extra? 0.6 : 0.5) : 1));   // (Stage S, S-d: a half's share)
     let shotsSoFar = 0;
     // ---- stage B2: the shots the record has, by player ----
     // John, 5 December 2026: "Please also ensure that the remaining open-play highlights respect the recorded player and team
@@ -1121,12 +1139,41 @@
     }
 
     // ---- assemble ----
-    kickOff(0, H, EV.KICK_OFF);
+    if (PART===2){ t = R0; kickOff(R0, A, EV.SECOND_HALF);   // (the changes made at half-time: there when the teams come out)
+      for (const c of SUB.changes) if (c.why==='half-time') official(EV.SUBSTITUTION, R0, { teamId: c.teamId, playerId: c.offId, onId: c.onId, minute: 46, why: 'half-time', until: R0, text: 'A change at half-time for ' + teamName(p, c.teamId) + ': ' + (byId[c.onId]? byId[c.onId].name : '') + ' on for ' + (byId[c.offId]? byId[c.offId].name : '') + '.' }); }
+    else kickOff(0, H, EV.KICK_OFF);
     let ai = 0;
     const cardAt = (c, second) => {
       official(EV.CARD, second, { teamId: c.teamId, playerId: c.playerId, playerName: c.playerName, card: c.card, minute: c.minute, at: toAbs(attackDir(p, other(c.teamId), second), bAx, bY), text: c.playerName+' is '+(c.card==='red'? 'sent off!' : 'booked.') });
       if (c.card==='red'){ official(EV.SENT_OFF, second+1, { teamId: c.teamId, playerId: c.playerId, text: teamName(p, c.teamId)+' are down to ten men.' }); if (c.playerId){ sentOff.add(c.playerId); if (carrier && carrier.id===c.playerId) carrier = null; } }
     };
+    // Stage S, S-d: play stops for a minute's injuries and substitutions. The ball is held where it is (STOPPAGE); a man injured
+    // goes down where he stands and is seen to (INJURY), and is helped off if he cannot go on; each change follows (SUBSTITUTION): the
+    // man coming off walks to the bench, the substitute runs on to the place the record gives him. Play resumes with the side that
+    // had the ball. Nothing here changes who scores, who is booked or how the match ends: it is the record's, at the record's minute.
+    const stoppage = (stop, t0) => {
+      while (stop.second - t > 12) t = spell(t, stop.second - 6, null);
+      kickOffFirst();
+      const s0 = Math.round(Math.max(t + 1, Math.min(stop.second, stop.a.cap))*10)/10, st = stop.a.stop, mm = st.minute, name = id => byId[id]? byId[id].name : 'a player';
+      const gone = x => !x || offNow.has(x.id) || sentOff.has(x.id) || st.inj.some(i => i.playerId===x.id) || st.subs.some(c => c.offId===x.id);
+      if (gone(carrier)) carrier = nearest(poss, bAx, bY, bAx, bY, carrier, false);
+      const ball = toAbs(attackDir(p, poss, s0), bAx, bY), hurt = st.inj.length > 0, leaves = st.inj.filter(i => !st.subs.some(c => c.offId===i.playerId));
+      const dur = (hurt? 20 : 0) + (st.subs.length? 12 + 4*st.subs.length : 0) + (leaves.length? 8 : 0);
+      official(EV.STOPPAGE, s0, { teamId: poss, at: ball, until: s0 + dur, carrierId: carrier? carrier.id : null, minute: mm, text: null });
+      st.inj.forEach((x, i) => { const pl = byId[x.playerId]; let at = ball;
+        if (pl){ const li = lastAt[pl.id]; if (li && s0 - li.t < 10) at = { x: li.x, y: li.y }; else { const dir = attackDir(p, pl.teamId, s0), sp = standing(pl, pl.teamId===poss? bAx : 1 - bAx, bY); at = toAbs(dir, clampAx(sp.x), clampY(sp.y)); } }
+        const out = leaves.includes(x);
+        official(EV.INJURY, Math.round((s0 + 0.5 + i)*10)/10, { teamId: x.teamId, playerId: x.playerId, minute: mm, at, leaves: out, until: s0 + (out? 20 + 8 : 18),
+          text: name(x.playerId) + (out? ' is hurt and cannot go on. ' + teamName(p, x.teamId) + ' have no change left to make.' : ' is down injured.') }); });
+      st.subs.forEach((c, i) => { const s1 = Math.round((s0 + (hurt? 18 : 1) + 4*i)*10)/10;
+        official(EV.SUBSTITUTION, s1, { teamId: c.teamId, playerId: c.offId, onId: c.onId, minute: mm, why: c.why, until: s1 + 12,
+          text: 'Substitution for ' + teamName(p, c.teamId) + ': ' + name(c.onId) + ' comes on for ' + name(c.offId) + (c.why==='injury'? ', who is injured.' : '.') }); });
+      // who is on now, and where they stand: the record's places after the minute
+      for (const c of st.subs){ offNow.add(c.offId); offNow.delete(c.onId); anchors[c.onId] = anchors[c.offId]; }
+      for (const x of leaves) offNow.add(x.playerId);
+      for (const log of (SUB.slots || [])){ const e = log.filter(v => v[0] <= mm).pop(); if (e) for (const v of e[1]){ const pl = byId[String(v[0])]; if (pl && v[1]!==pl.role) roleNow[pl.id] = v[1]; else if (pl) delete roleNow[pl.id]; } }
+      if (gone(carrier) || (carrier && offNow.has(carrier.id))) carrier = nearest(poss, bAx, bY, bAx, bY, null, false);
+      return s0 + dur; };
     const nextStop = () => { const a = anchorsList[ai]; const b = breaks.find(x=>x.second>t); return (a && (!b || a.second<=b.second))? { kind:a.kind, second:a.second, a } : (b? { kind:b.type, second:b.second } : null); };
     // the other side wins the ball at `t0` for a scripted sequence: a tackle on the man in possession where he is, or,
     // when the ball is dead on a goal-kick spot in the keeper's hands, the goal kick is taken long and cut out in
@@ -1395,6 +1442,8 @@
         stopKind = 'card'; const g = (fkPending && fkPending.e===stop.a.fk)? fkPending : fkPlan(stop.a.fk, stop.second);
         if (fkPending!==g) stageFkFoul(g, stop.second - g.wait, stop.second - g.dur, null);
         ai++; const nx = nextStop(); t = takeFk(g, stop.second, (nx? nx.second : end) - 2);
+      } else if (stop.kind==='stoppage'){
+        t = stoppage(stop, t); ai++;
       } else if (stop.kind==='card' && stop.a.tied){
         // stage B2: this card is the card for a free kick's foul: the foul is the record's, where the record puts it
         stopKind = 'card'; const k = anchorsList[ai+1], g = fkPlan(stop.a.tied, k.second);
@@ -1462,7 +1511,7 @@
       } else {
         while (stop.second - t > 8) t = spell(t, stop.second - 2, null);
         t = stop.second;
-        if (stop.kind==='half'){ official(EV.HALF_TIME, t, { text: 'Half-time.' }); kickOff(t, A, EV.SECOND_HALF); }
+        if (stop.kind==='half'){ official(EV.HALF_TIME, t, { text: 'Half-time.' }); if (PART!==1) kickOff(t, A, EV.SECOND_HALF); }
         else if (stop.kind==='ft'){ official(EV.FULL_TIME, t, { text: fullTimeText(p) }); if (p.official.extra) kickOff(t, H, EV.ET_START); }
         else if (stop.kind==='ethalf'){ official(EV.ET_HALF, t, { text: 'Half-time in extra time.' }); kickOff(t, A, EV.ET_START); }
         else if (stop.kind==='etend'){ official(EV.ET_END, t, { text: p.official.extra==='pens'? 'Still level. Penalties.' : 'The final whistle in extra time.' }); }
@@ -1618,14 +1667,22 @@
   }
 
   // Returns a new frozen presentation with events attached (the input is not modified).
+  // Stage S, S-d: a match with the substitution rules on is its two halves, each built on its own (capture.js): the first from the
+  // first-half record alone, as it was watched at half-time; the second from the restart. Put end to end; the second half's event and
+  // chance names are kept apart from the first's.
+  function stitched(p){
+    const [h1, h2] = p.subs.halves, a = build(h1), b = build(h2);
+    const re = (v, k) => v===undefined || v===null? v : String(v).replace(/^(ev|ch)-/, '$12-');
+    const b2 = b.map(e => { const o = Object.assign({}, e, { id: re(e.id) }); if (e.chanceId!==undefined) o.chanceId = re(e.chanceId); return o; });
+    const out = a.concat(b2); out.overdrawn = (a.overdrawn||0) + (b.overdrawn||0); return out; }
   function withTimeline(p){
-    const events = build(p);   // one argument: the second is build's own, for its first pass
+    const events = (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p);   // one argument: the second is build's own, for its first pass
     const out = Object.assign({}, p, { events: Object.freeze(events) });
     const v = MD.validate(out);
     if (!v.ok) throw new Error('matchday timeline invalid: '+v.errors.join('; '));
     return Object.freeze(out);
   }
 
-  MD.buildTimeline = p => build(p); MD.STYLE = STYLE; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
+  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
   MD.TIMELINE_GEOMETRY = { POST_Y, BAR_Z, HEAD_Z, VOLLEY_Z };
 })(typeof window!=='undefined'? window : globalThis);

@@ -19,16 +19,20 @@
    "  const grp = s => xi.filter(x=>x.slot===s).map(x=>effSkill(x.p, s));"
   ],
   [
+   "  // (Stage S, S-d: with the rules on, the first half's shots, assists and set pieces were settled at half-time; the rest are made for the\n  // rest of the match, and the two put together. See subsSplitStats.)\n  const split = (m.S && m.S.first && m.S.first.st && m._mp)? subsSplitStats(state, m, pre) : null;\n  if (split){ Object.assign(shots, split.sh); Object.assign(target, split.so); team.sh = split.team.sh; team.so = split.team.so; as.push(...split.as); }\n  else {",
+   ""
+  ],
+  [
    "    const share = x => m.S? (m.S.spans[x.p.id][1] - m.S.spans[x.p.id][0])/m.S.total : redMin[x.p.id]!==undefined? redMin[x.p.id]/90 : 1;   // (Stage S: each man for his own minutes on the pitch)\n    const wt = xi.map(x => Math.max(0, pre.e[x.p.id]*w[x.slot]*share(x))), all = wt.reduce((a, b) => a + b, 0);   // who shoots: a player sent off only for the minutes he was on",
    "    const wt = xi.map(x => Math.max(0, pre.e[x.p.id]*w[x.slot]*(redMin[x.p.id]!==undefined? redMin[x.p.id]/90 : 1))), all = wt.reduce((a, b) => a + b, 0);   // who shoots: a player sent off only for the minutes he was on"
   ],
   [
-   "    const mates = xi.filter(x => x.p!==k.p && (m.S? m.S.spans[x.p.id][0] < k.min && m.S.spans[x.p.id][1] >= k.min : !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min)));   // on the pitch when it was scored, and not the scorer\n    const none = rnd()<A.NONE; if (none || !mates.length){ as.push(0); continue; }\n    as.push(pick(mates, x => Math.pow(pre.e[x.p.id], A.POWER)*A.W[x.slot]*(x.slot==='DEF'? 1+A.DIRECT_DEF*plan.p : x.slot==='GK'? 1+A.DIRECT_GK*plan.p : 1)).p.id); }\n  const rating = m.S && m._mp? subsRate(m._mp, m.S.total, [m.gH, m.gA], as) : rateMatch(m, pre, as), rows = [];   // (Stage S: each man over his own minutes; none under CFG.SUBS.RATING_MIN)",
+   "    const mates = xi.filter(x => x.p!==k.p && (m.S? m.S.spans[x.p.id][0] < k.min && m.S.spans[x.p.id][1] >= k.min : !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min)));   // on the pitch when it was scored, and not the scorer\n    const none = rnd()<A.NONE; if (none || !mates.length){ as.push(0); continue; }\n    as.push(pick(mates, x => Math.pow(pre.e[x.p.id], A.POWER)*A.W[x.slot]*(x.slot==='DEF'? 1+A.DIRECT_DEF*plan.p : x.slot==='GK'? 1+A.DIRECT_GK*plan.p : 1)).p.id); }\n  }\n  const rating = m.S && m._mp? subsRate(m._mp, m.S.total, [m.gH, m.gA], as) : rateMatch(m, pre, as), rows = [];   // (Stage S: each man over his own minutes; none under CFG.SUBS.RATING_MIN)",
    "    const mates = xi.filter(x => x.p!==k.p && !(redMin[x.p.id]!==undefined && redMin[x.p.id]<k.min));   // on the pitch when it was scored, and not the scorer\n    const none = rnd()<A.NONE; if (none || !mates.length){ as.push(0); continue; }\n    as.push(pick(mates, x => Math.pow(pre.e[x.p.id], A.POWER)*A.W[x.slot]*(x.slot==='DEF'? 1+A.DIRECT_DEF*plan.p : x.slot==='GK'? 1+A.DIRECT_GK*plan.p : 1)).p.id); }\n  const rating = rateMatch(m, pre, as), rows = [];"
   ],
   [
-   "  for (let i=0;i<rows.length;i++) if (rows[i][2]!==null && (bi<0 || better(i, bi)>0)) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side\n  const r2 = v => Math.round(100*v)/100;\n  m.stats = { mu: [r2(pre.muH), r2(pre.muA)], sh: team.sh, so: team.so, as, nh, r: rows, motm: best? best[0] : 0 };\n  if (m.S){ m.stats.on = rows.map(r => m.S.spans[r[0]].slice()); m.stats.tcs = [m.gA===0? 1 : 0, m.gH===0? 1 : 0]; }   // (Stage S: each man's minutes on and off; the team clean sheets, apart from the individual ones)",
-   "  for (let i=0;i<rows.length;i++) if (bi<0 || better(i, bi)>0) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side\n  const r2 = v => Math.round(100*v)/100;\n  m.stats = { mu: [r2(pre.muH), r2(pre.muA)], sh: team.sh, so: team.so, as, nh, r: rows, motm: best? best[0] : 0 };"
+   "  for (let i=0;i<rows.length;i++) if (rows[i][2]!==null && (bi<0 || better(i, bi)>0)) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side\n  const r2 = v => Math.round(100*v)/100;\n  m.stats = { mu: [r2(pre.muH), r2(pre.muA)], sh: team.sh, so: team.so, as, nh, r: rows, motm: best? best[0] : 0 };\n  if (m.S){ m.stats.on = rows.map(r => m.S.spans[r[0]].slice()); m.stats.tcs = [m.gA===0? 1 : 0, m.gH===0? 1 : 0]; }   // (Stage S: each man's minutes on and off; the team clean sheets, apart from the individual ones)\n  // penalties, direct free kicks and the shoot-out: noted last, from a source of their own, after everything above is settled (see CFG.RECORDS.SETPIECE)\n  if (C.SETPIECE && C.SETPIECE.on){ const rsp = mulberry32((matchSeed(state, m) ^ 0x5E7B1ECE)>>>0); m.stats.sp = split? split.sp : setPieces(m, pre, shots, target, as, team, rsp); const pk = shootOut(m, pre, rsp); if (pk) m.stats.pk = pk; }",
+   "  for (let i=0;i<rows.length;i++) if (bi<0 || better(i, bi)>0) bi = i; const best = bi<0? null : rows[bi];   // the best rating; if two round to the same tenth, the better before rounding, then the winning side\n  const r2 = v => Math.round(100*v)/100;\n  m.stats = { mu: [r2(pre.muH), r2(pre.muA)], sh: team.sh, so: team.so, as, nh, r: rows, motm: best? best[0] : 0 };\n  // penalties, direct free kicks and the shoot-out: noted last, from a source of their own, after everything above is settled (see CFG.RECORDS.SETPIECE)\n  if (C.SETPIECE && C.SETPIECE.on){ const rsp = mulberry32((matchSeed(state, m) ^ 0x5E7B1ECE)>>>0); m.stats.sp = setPieces(m, pre, shots, target, as, team, rsp); const pk = shootOut(m, pre, rsp); if (pk) m.stats.pk = pk; }"
   ],
   [
    "    if (row[2]!==null){ P[PF.N]++; P[PF.T] += row[2]; if (row[2]>P[PF.BEST]) P[PF.BEST] = row[2]; P[PF.FORM].push(row[2]); while (P[PF.FORM].length>C.FORM) P[PF.FORM].shift(); }   // (Stage S: a man too short a time on to rate keeps everything else)\n    P[PF.G] += goalsOf(p.id); P[PF.A] += madeOf(p.id); P[PF.SH] += row[3]; P[PF.SO] += row[4]; if (m.stats.motm===p.id) P[PF.MOTM]++;\n    if (m.S){ const sp = m.S.spans[p.id], side = i<nh? 'H' : 'A'; if (row[1]<=1 && sp[1] - sp[0] >= Math.min(CFG.SUBS.CS_MIN, m.S.total) && !m.scorers.some(k => k.side!==side && k.min > sp[0] && k.min <= sp[1])) P[PF.CS]++; }   // an individual clean sheet: 60 minutes, nothing conceded while on\n    else if (gA===0 && row[1]<=1) P[PF.CS]++; });",
@@ -39,8 +43,24 @@
    "  const on = (x, min) => redMin[x.p.id]===undefined || redMin[x.p.id] > min;                 // on the pitch for the whole of that minute"
   ],
   [
+   "  const span = m.extra? 120 : 90, spLo = m.spLo || 1, spHi = m.spHi || span;   // (Stage S, S-d: a part of a match, its own minutes)",
+   "  const span = m.extra? 120 : 90;"
+  ],
+  [
+   "      if (card<0){ min = spLo + Math.floor(rnd()*(spHi - spLo + 1)); if (cardAt[min] || !free(min, false)) continue; }",
+   "      if (card<0){ min = 1 + Math.floor(rnd()*span); if (cardAt[min] || !free(min, false)) continue; }"
+  ],
+  [
    "  const order = s => (m.S? m.S.end[s] : s? m.xiA : m.xiH).filter(x => !off.has(x.p.id)).map(x => ({ x, v: (pre.e[x.p.id]||1)*(C.SO_ORDER[x.slot]||0.5)*(0.85+0.3*rnd()) })).sort((a, b) => b.v-a.v || a.x.p.id-b.x.p.id).map(o => o.x);",
    "  const order = s => (s? m.xiA : m.xiH).filter(x => !off.has(x.p.id)).map(x => ({ x, v: (pre.e[x.p.id]||1)*(C.SO_ORDER[x.slot]||0.5)*(0.85+0.3*rnd()) })).sort((a, b) => b.v-a.v || a.x.p.id-b.x.p.id).map(o => o.x);"
+  ],
+  [
+   "function statRows(stats){ return stats? stats.r.map((r, i) => { const o = { id: r[0], side: i<stats.nh? 'H' : 'A', slot: LINES[r[1]], rating: r[2], shots: r[3], onTarget: r[4] }; if (stats.on) o.on = stats.on[i]; return o; }) : []; }",
+   "function statRows(stats){ return stats? stats.r.map((r, i) => ({ id: r[0], side: i<stats.nh? 'H' : 'A', slot: LINES[r[1]], rating: r[2], shots: r[3], onTarget: r[4] })) : []; }"
+  ],
+  [
+   "  if (m.poss!==undefined) out.ps = Math.round(100*m.poss);\n  if (m.S){ out.tot = m.S.total; out.ch = []; m.S.changes.forEach((list, s) => { for (const c of list) out.ch.push([s, c.min, c.on, c.off, c.why]); });   // (Stage S, S-d: the changes, the injuries and the benches, for the report)\n    out.inj = m.S.injuries.map(i => [i.side==='H'? 0 : 1, i.id, i.min]); if (m.S.bench) out.bn = m.S.bench.map(b => b.slice()); }\n  return out; }",
+   "  if (m.poss!==undefined) out.ps = Math.round(100*m.poss); return out; }"
   ],
   [
    "// the week's European matches, in the order they are played, each with what playMatch is given (Stage S, checkpoint S-c: made\n// a list of its own so that with the substitution rules on their first halves can be played before any second half; with the\n// rules off each is played and applied in turn, exactly as before)\nfunction euroFixtures(state){\n  const es = euroSlot(state.week), out = []; if (!es || !state.euro) return out;",

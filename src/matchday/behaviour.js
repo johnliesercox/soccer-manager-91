@@ -84,7 +84,7 @@
     // Nobody presses a dead ball lying in the net: the beaten keeper fetches it (set-piece window).
     let press = -1, cover = -1, best = 1e9, second = 1e9;
     const distBall = i => dm(pos[i].x, pos[i].y, ball.x, ball.y);
-    const inNet = ball.state==='dead' && (ball.x < 0.005 || ball.x > 0.995 || (ball.from && ball.from.out));   // or dead beyond a line after a miss
+    const inNet = (ball.state==='dead' && (ball.x < 0.005 || ball.x > 0.995 || (ball.from && ball.from.out))) || !!(ctx.haltAt && ctx.haltAt(t));   // or dead beyond a line after a miss (Stage S, S-d: or play stopped for a change or an injury: nobody presses)
     for (let i=0;i<n;i++){ const pl = players[i]; if (inNet || pl.teamId!==D || roleOf(i)==='GK' || ctx.offAtIdx(i, t)) continue; const d = distBall(i); if (d < best){ second = best; cover = press; best = d; press = i; } else if (d < second){ second = d; cover = i; } }
     if (!inNet && mem.press!==undefined && mem.press>=0 && mem.press!==press && players[mem.press].teamId===D && !ctx.offAtIdx(mem.press, t) && distBall(mem.press) < best + 3){ if (cover===mem.press) cover = press; press = mem.press; }
     if (!inNet && mem.cover!==undefined && mem.cover>=0 && mem.cover!==cover && mem.cover!==press && players[mem.cover].teamId===D && !ctx.offAtIdx(mem.cover, t) && distBall(mem.cover) < second + 3) cover = mem.cover;
@@ -121,7 +121,7 @@
       const pl = players[i]; const o = out[i];
       let tx, ty, band = BAND.JOG, role = 'shape'; o.tight = false;
       if (ctx.downAt && ctx.downAt(pl.id, t) && !ctx.offAtIdx(i, t)){ tx = pos[i].x; ty = pos[i].y; band = BAND.STILL; role = 'set'; }   // stage B2: a goalkeeper down after a dive gets up where he is
-      else if (ctx.offAtIdx(i, t)){ const spot = ctx.offSpot(pl.id); tx = spot.x; ty = spot.y; band = BAND.JOG; role = 'off'; }
+      else if (ctx.offAtIdx(i, t)){ const spot = ctx.offSpot(pl.id); tx = spot.x; ty = spot.y; band = (ctx.walkOff && ctx.walkOff(pl.id) && dm(pos[i].x, pos[i].y, tx, ty) < 20)? BAND.WALK : BAND.JOG; role = 'off'; }   // (Stage S, S-d: a man taken off walks the last of the way)
       else if (win && win.targets[pl.id]){ const tg = win.targets[pl.id]; tx = tg.x; ty = tg.y; band = win.band && win.band[pl.id]? win.band[pl.id] : BAND.RUN; role = 'setPiece'; o.tight = !!(win.tight && win.tight[pl.id]); }   // tight: a man in a wall, who stands shoulder to shoulder with the next (stage B2)
       else if (ball.placed && ball.carrier!==pl.id && ball.from && (ball.from.cut || ball.from.t===0) && !(ball.to && ctx.keys[ball.to.idx+1] && ctx.keys[ball.to.idx+1].carrier===pl.id)){ tx = pos[i].x; ty = pos[i].y; band = BAND.STILL; role = 'set'; }   // a kick-off being placed: nobody but the taker and the man he plays it to moves until it is taken
       else if (ball.carrier===pl.id){

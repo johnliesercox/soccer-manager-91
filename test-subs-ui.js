@@ -11,6 +11,9 @@
 //   5. an earlier saved game: a copy is kept as a named save before it is upgraded, checked against the original; a browser that
 //      refuses the copy leaves the old save exactly as it was, and every screen says the game is not being saved
 //   6. the taps a week adds, for one, two and four managers
+// Revised at S-d (MATCHDAY-STAGE-S-D.md, "Changes to existing tests"): half-time now opens on the first half, to watch, to skip to
+// the team talk, or to keep the team in one tap (S-d's first objective); the checks go through that screen, and matchday now offers
+// watching a match played with substitutions, which S-c said would come with S-d. Nothing else in the checks is changed.
 const { boot } = require('./harness.js');
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('  FAIL ' + m); } else console.log('  ok   ' + m); };
 const PREVIEW = 'soccer-manager-91-subs-preview.html';
@@ -20,7 +23,7 @@ const q = (H, s) => Array.from(H.d.querySelectorAll(s));
 // drives the week to its end, counting taps; decide(H) handles each half-time screen
 async function week(H, decide){ let taps = 0; const tap = async (s, ms) => { taps++; await H.click(s, ms); };
   for (let i = 0; i < 60; i++){
-    if (H.app().S.screen==='halftime'){ taps += await decide(H); await H.sleep(120); continue; }
+    if (H.app().S.screen==='halftime' || H.app().S.screen==='htfirst'){ taps += await decide(H); await H.sleep(120); continue; }
     if (H.has('[data-a="taketurn"]')){ await tap('[data-a="taketurn"]', 60); continue; }
     if (H.has('[data-a="md-instant"]')){ await tap('[data-a="md-instant"]', 60); continue; }
     if (H.has('[data-a="md-continue"]')){ await tap('[data-a="md-continue"]', 60); continue; }
@@ -28,7 +31,8 @@ async function week(H, decide){ let taps = 0; const tap = async (s, ms) => { tap
   return taps; }
 // after the week's results: back to the turn (one manager: Continue; several: Next week and the first pass screen)
 async function next(H){ let t = 0; for (let i = 0; i < 4; i++){ if (H.has('[data-a="continue-week"]')){ t++; await H.click('[data-a="continue-week"]', 100); continue; } if (H.has('[data-a="nextround"]')){ t++; await H.click('[data-a="nextround"]', 100); continue; } if (H.has('[data-a="taketurn"]')){ t++; await H.click('[data-a="taketurn"]', 60); continue; } break; } return t; }
-const keep = async H => { await H.click('[data-a="sb-htseal"]', 120); return 1; };
+const keep = async H => { await H.click(H.app().S.screen==='htfirst'? '[data-a="sb-htkeep"]' : '[data-a="sb-htseal"]', 120); return 1; };   // (S-d: from the first-half screen or the team talk, one tap either way)
+const toTalk = async H => { if (H.app().S.screen==='htfirst') await H.click('[data-a="sb-htskip"]', 120); };   // (S-d: past the first half to the team talk)
 async function endTurns(H){ let taps = 0; for (let i = 0; i < 12; i++){ if (H.app().S.state && H.app().S.state.weekStep) break; if (H.has('[data-a="preseason"]') && /Pre-season/.test(H.act())){ await H.preseason(); continue; } if (H.has('[data-a="ready"]')){ taps++; await H.click('[data-a="ready"]', 150); continue; } if (H.has('[data-a="play"]')){ taps++; await H.click('[data-a="play"]', 300); break; } if (H.has('[data-a="taketurn"]')){ taps++; await H.click('[data-a="taketurn"]', 80); continue; } break; } return taps; }
 const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = true; const g = A.E.newGame(game); for (let w = 0; w < weeks; w++) A.E.advanceWeek(g); A.S.state = g; A.S.hasSave = true; await A.save(); A.go('home'); await H.sleep(80); return g; };
 
@@ -49,17 +53,19 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
     const pc = u().subsPlan.planned[0]; ok(pc && pc.minute===70 && pc.cond==='losing' && /70'.*if we are losing\. If not, the change is not made\./.test(H.text()), 'a planned change reads as a sentence, saying that it will not happen if its condition is not met');
     await H.click('[data-a="sb-cover"][data-v="none"]'); ok(u().subsPlan.cover && u().subsPlan.cover.DEF==='none', 'injury cover can be turned to "play on a man short"'); await H.click('[data-a="sb-cover"][data-v="best"]');
     await H.click('[data-nav="home"]'); await H.click('[data-a="play"]', 300);
+    ok(A.S.screen==='htfirst' && H.has('[data-a="sb-htwatch"]') && H.has('[data-a="sb-htskip"]') && H.has('[data-a="sb-htkeep"]'), 'half-time opens on the first half: watch it, go to the team talk, or keep the team in one tap (S-d)');
+    await toTalk(H);
     ok(A.S.screen==='halftime' && /Half-time/.test(H.text()) && H.has('[data-a="sb-htseal"]') && /Keep the team/.test(H.act()), 'the week stops at half-time, with Keep the team');
     const v = A.S.ht.v; ok(v.mine.players.length >= 10 && v.mine.players.every(p => H.text().includes(p.name)) && /Cond/.test(H.text()) && /1st half/.test(H.text()), 'the half-time screen shows each man\'s condition and first-half rating');
     ok(/70'/.test(H.text()) && /Their substitutes:/.test(H.text()) && !/fitness \d/.test(H.text()), 'and the planned change, and of the other side only what the crowd can see');
     const first = JSON.stringify(st().weekStep.matches.map(m => m.mp));
-    await H.click('[data-a="sb-htseal"]', 300); ok(A.S.screen==='matchpick' && !H.has('[data-a="md-watch"]') && H.has('[data-a="md-instant"]'), 'Keep the team is one tap; matchday then offers the full-time result (watching with substitutions comes with S-d)');
+    await H.click('[data-a="sb-htseal"]', 300); ok(A.S.screen==='matchpick' && (H.has('[data-a="md-watch"]') || H.has('[data-a="md-watch2"]')) && H.has('[data-a="md-instant"]'), 'Keep the team is one tap; matchday then offers watching the match (S-d) or the full-time result');
     const m = A.S.results.results.find(x => x.home.id===u().id || x.away.id===u().id); const s = m.home.id===u().id? 0 : 1;
     ok(m.S && JSON.stringify(m.S.first)===JSON.stringify(v.first) && first.length > 1000, 'the first half in the result is the first half the manager saw');
     await H.click('[data-a="md-instant"]'); ok(!m.S.changes[s].length || /changes:/.test(H.text()), 'the full-time result lists the changes made');
     await H.click('[data-a="md-continue"]'); await next(H);
     // a change at half-time
-    await endTurns(H); ok(A.S.screen==='halftime', 'the next week stops at half-time too');
+    await endTurns(H); ok(A.S.screen==='htfirst', 'the next week stops at half-time too'); await toTalk(H);
     await H.click('[data-a="sb-htopen"]'); const off = q(H, '[data-a="sb-htoff"]')[3].dataset.id; await H.click(`[data-a="sb-htoff"][data-id="${off}"]`); const on = q(H, '[data-a="sb-hton"]')[0].dataset.id; await H.click(`[data-a="sb-hton"][data-id="${on}"]`);
     await H.click('[data-a="sb-htfm"][data-f="4-3-3"]'); ok(/Confirm and play on/.test(H.act()), 'with a change made the button says so');
     await H.click('[data-a="sb-htseal"]', 300); const m2 = A.S.results.results.find(x => x.home.id===u().id || x.away.id===u().id), s2 = m2.home.id===u().id? 0 : 1;
@@ -76,9 +82,9 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
     const text = H.text(), ws = JSON.stringify(A.S.state.weekStep.matches); const store = {}; for (let i = 0; i < H.w.localStorage.length; i++){ const k = H.w.localStorage.key(i); store[k] = H.w.localStorage.getItem(k); }
     const H2 = boot({ file: PREVIEW, pre: w => { for (const k in store) w.localStorage.setItem(k, store[k]); } }); await H2.sleep(200); const B = H2.app();
     ok(!!B.S.state && !!B.S.state.weekStep && B.S.hasSave, 'the reopened page finds the game saved at half-time');
-    await H2.click('[data-a="continue"]', 200); ok(B.S.screen==='halftime' && H2.text()===text, 'Continue goes back to the same half-time screen, word for word');
+    await H2.click('[data-a="continue"]', 200); ok(B.S.screen==='htfirst' && H2.text()===text, 'Continue goes back to the same half-time screen, word for word');
     ok(JSON.stringify(B.S.state.weekStep.matches)===ws, 'nothing of the first halves was played again');
-    await H2.click('[data-a="sb-htseal"]', 300); ok(B.S.screen==='matchpick' && !B.S.state.weekStep, 'and the week finishes from there'); }
+    await H2.click('[data-a="sb-htkeep"]', 300); ok(B.S.screen==='matchpick' && !B.S.state.weekStep, 'and the week finishes from there'); }
 
   console.log('4. hot-seat: two managers in the same match');
   { // the same game twice: in the first the home manager keeps his team, in the second he makes changes and plans one
@@ -89,8 +95,9 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
       g.clubs[g.managers[0].userClub].subsPlan = { bench: [], planned: [], cover: null }; await A.save(); A.go('home'); await H.sleep(60);
       // Ann (manager 0) names her bench and plans a change only in the run with changes
       if (change){ const c = g.clubs[g.managers[0].userClub], xi = E.buildXI(g, c, [], c.formation), b = E.autoBench(g, c, xi); c.subsPlan = { bench: b.map(p => p.id).reverse(), planned: [{ on: b[0].id, off: xi[9].p.id, minute: 65, cond: 'drawing' }], cover: null }; }
-      await endTurns(H); const seen = { pass: [], screens: [] };
-      for (let i = 0; i < 6 && A.S.state.weekStep; i++){
+      await endTurns(H); const seen = { pass: [], screens: [], first: [] };
+      for (let i = 0; i < 8 && A.S.state.weekStep; i++){
+        if (A.S.screen==='htfirst'){ seen.first.push(A.S.ht.mgr); await H.click('[data-a="sb-htskip"]', 80); continue; }   // (S-d: the first half, once for the two of them)
         if (A.S.screen==='pass' && H.has('[data-a="taketurn"]')){ seen.pass.push(H.text()); await H.click('[data-a="taketurn"]', 80); continue; }
         if (A.S.screen==='halftime'){ const who = A.S.ht.mgr; seen.screens.push({ who, html: H.d.querySelector('#main').innerHTML });
           if (change && who===0){ await H.click('[data-a="sb-htopen"]'); const off = q(H, '[data-a="sb-htoff"]')[2].dataset.id; await H.click(`[data-a="sb-htoff"][data-id="${off}"]`); await H.click('[data-a="sb-hton"]'); await H.click('[data-a="sb-httac"][data-k="m"][data-v="1"]'); }
@@ -100,6 +107,7 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
     const a = await run(false), b = await run(true);
     ok(a.seen.screens.length===2 && a.seen.screens[0].who!==a.seen.screens[1].who, 'both managers have their own half-time screen, one after the other');
     ok(a.seen.pass.length===2 && a.seen.pass.every(t => /Pass the phone over for the half-time team talk/.test(t)), 'each behind his own pass screen');
+    ok(a.seen.first.length===1 && b.seen.first.length===1, 'the first half is offered once for the two of them, before either team talk (S-d)');
     const bobA = a.seen.screens.find(x => x.who===1), bobB = b.seen.screens.find(x => x.who===1), annB = b.seen.screens.find(x => x.who===0);
     ok(!!bobA && !!bobB && bobA.html===bobB.html, 'the second manager\'s half-time screen is exactly the same whether the first kept his team or changed it');
     const pcText = /65'/; ok(pcText.test(annB.html) && !pcText.test(bobB.html), 'the first manager\'s planned change is on his screen and never on the other\'s');

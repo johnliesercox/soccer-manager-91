@@ -5,7 +5,10 @@
 // whole seasons from fixed seeds, engine only, with the rules on from the first season, and prints a hash of the saved game after
 // every week (the game as ui.html saves it). References are in tools/reference/.
 //
-//   node tools/subs-on-fingerprint.js [root] [--seasons N] [--out file]
+// --no-records leaves out the match records (the managers' stored reports and each player's season record, p.perf): S-d changes
+// what the records hold (the substitutes in the report; shots, assists and set pieces settled a half at a time) and nothing else.
+//
+//   node tools/subs-on-fingerprint.js [root] [--seasons N] [--out file] [--no-records]
 const path = require('path'), fs = require('fs');
 const args = process.argv.slice(2); const flag = (k, d) => { const i = args.indexOf(k); return i>=0? args[i+1] : d; };
 const ROOT = path.resolve(args[0] && !args[0].startsWith('--')? args[0] : path.join(__dirname, '..'));
@@ -13,7 +16,8 @@ const SEASONS = +flag('--seasons', 2), OUT = flag('--out', null);
 const E = require(path.join(ROOT, 'engine.js'));
 E.CFG.SUBS.on = true;
 const h = s => { let a = 2166136261; for (let i = 0; i < s.length; i++){ a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(16).padStart(8, '0'); };
-const snapshot = st => JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null }));
+const NOREC = args.includes('--no-records');
+const snapshot = st => JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null }, NOREC? { reports: null, players: Object.fromEntries(Object.entries(st.players).map(([k, p]) => [k, Object.assign({}, p, { perf: null })])) } : {}));
 const GAMES = [
   { name: 'one manager', seed: 1991, managers: ['John'] },
   { name: 'two managers', seed: 2027, managers: ['Ann', 'Bob'] },

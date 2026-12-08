@@ -98,11 +98,11 @@
     // it is played whole at the plain highlights pace, whatever the match's own highlights needed, and its length is not taken out of
     // the match's. The match's time map is built to the final whistle as before; the shoot-out is one more segment after it.
     const soEnd = soRes? soRes.matchSecond + 0.5 : 0;
-    const end = p.official.extra? P.extraTime.end : P.regulation.end;
+    const end = (p.subs && p.subs.range && p.subs.range[1])? p.subs.range[1] : p.official.extra? P.extraTime.end : P.regulation.end;   // (Stage S, S-d: a half watched on its own)
     const must = [];
     must.push({ a:0, b:10 });
-    must.push({ a:P.regulation.half-4, b:P.regulation.half+8 });
-    must.push({ a:P.regulation.end-5, b:P.regulation.end + (p.official.extra? 8 : 0) });
+    must.push({ a:P.regulation.half-4, b:Math.min(end, P.regulation.half+8) });
+    if (end > P.regulation.half + 60) must.push({ a:P.regulation.end-5, b:P.regulation.end + (p.official.extra? 8 : 0) });
     if (p.official.extra){ must.push({ a:P.extraTime.half-4, b:P.extraTime.half+6 }); must.push({ a:P.extraTime.end-5, b:P.extraTime.end }); }
     // stage B4: a shoot-out is shown whole, from the final whistle to the winners round their hero
     let counted = 0;
@@ -112,6 +112,8 @@
         const a0 = (e.setPiece==='pen' && e.chanceId)? Math.min(...p.events.filter(x => x.chanceId===e.chanceId).map(x => x.matchSecond - (x.duration||0))) - 4 : Infinity;
         must.push({ a: Math.min(e.matchSecond-24, a0), b:Math.min(end, e.matchSecond+11) }); counted++; }
       else if (e.type===EV.CARD){ must.push({ a:e.matchSecond-7, b:e.matchSecond+4 }); counted += 0.5; }
+      else if (e.type===EV.SUBSTITUTION && e.why!=='half-time'){ must.push({ a:e.matchSecond-1, b:Math.min(end, e.matchSecond+11) }); counted += 0.4; }   // (Stage S, S-d: the man going off and the substitute running on)
+      else if (e.type===EV.INJURY){ must.push({ a:e.matchSecond-4, b:Math.min(end, e.matchSecond+5) }); counted += 0.3; }
     }
     const all = chancesOf(p);
     // Stage B2, direct free kicks (John, 5 December 2026). One that ends in a goal, a save, the post or the bar is always

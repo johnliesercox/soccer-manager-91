@@ -57,13 +57,25 @@
     const toAbs = (teamId, t, ax, y) => ({ x: dirAt(teamId, t)===1? ax : 1-ax, y });
     // the end of the players' movement: the final whistle, or after a shoot-out (stage B4) the end of the shoot-out
     const soLast = p.events.some(e => e.type===EV.SHOOTOUT_KICK)? p.events[p.events.length-1].matchSecond + 2 : 0;
-    const end = Math.max(p.official.extra? P.extraTime.end : P.regulation.end, soLast);
+    const end = (p.subs && p.subs.range && !(MD.STYLE && MD.STYLE.subs===false))? p.subs.range[1] : Math.max(p.official.extra? P.extraTime.end : P.regulation.end, soLast);   // (Stage S, S-d: the first half watched at half-time ends there)
 
     // ---- dismissals: who is off from when, and the formation of the ten that remain ----
     const offs = p.events.filter(e=>e.type===EV.SENT_OFF && e.playerId);
     const offTime = {}; for (const o of offs) offTime[o.playerId] = o.matchSecond;
-    const offAt = (id, t) => offTime[id]!==undefined && t >= offTime[id];
-    const offSpot = id => ({ x: byId[id].teamId===H? 0.3 : 0.7, y: 1.04 });
+    // ---- Stage S, S-d: a match with the substitution rules on: men coming on and going off ----
+    // A substitute waits by his side's bench (by the halfway line, in front of the main stand) until he comes on; a man taken off,
+    // or helped off injured, walks to it. A change at half-time is simply there when the teams come out, as on television.
+    const SUBS = (p.subs && !(MD.STYLE && MD.STYLE.subs===false))? p.subs : null;
+    const onTime = {}, outTime = {}, injuries = [];
+    if (SUBS){
+      if (!SUBS.range) for (const c of SUBS.changes) if (c.why==='half-time'){ outTime[c.offId] = P.regulation.half; onTime[c.onId] = P.regulation.half; }
+      for (const e of p.events){ if (e.type===EV.SUBSTITUTION && e.why!=='half-time'){ outTime[e.playerId] = e.matchSecond; onTime[e.onId] = e.matchSecond + 2; }
+        else if (e.type===EV.INJURY){ injuries.push(e); if (e.leaves) outTime[e.playerId] = e.until - 8; } }
+      for (const pl of players){ const sp = SUBS.spans[pl.id]; if (sp && sp[0] > 0 && onTime[pl.id]===undefined) onTime[pl.id] = Infinity; } }   // (one who never came on in this picture)
+    const subOff = (id, t) => (outTime[id]!==undefined && t >= outTime[id]) || (onTime[id]!==undefined && t < onTime[id]);
+    const offAt = (id, t) => (offTime[id]!==undefined && t >= offTime[id]) || (SUBS!==null && subOff(id, t));
+    const benchOrder = {}; if (SUBS) for (const tid of [H, A]){ let k = 0; for (const pl of players) if (pl.teamId===tid && (onTime[pl.id]!==undefined || outTime[pl.id]!==undefined)) benchOrder[pl.id] = k++; }
+    const offSpot = id => (SUBS && benchOrder[id]!==undefined && offTime[id]===undefined)? { x: (byId[id].teamId===H? 0.445 : 0.555) + (byId[id].teamId===H? -1 : 1)*0.012*benchOrder[id], y: 1.045 } : ({ x: byId[id].teamId===H? 0.3 : 0.7, y: 1.04 });
     // a dismissed keeper is replaced in goal by a defender (the XI has no substitute to bring on)
     const anchorSets = [{ t: 0, anchors: MD.formationAnchors(players), roles: {} }];
     for (const o of offs){
@@ -74,6 +86,20 @@
       for (const pl of players) if (!a[pl.id]) a[pl.id] = anchorSets[0].anchors[pl.id];
       anchorSets.push({ t: o.matchSecond, anchors: a, roles });
     }
+    if (SUBS){
+      // the shape at each change of the men on the pitch, with the places the record gives them then (Stage S, S-d)
+      anchorSets.length = 0;
+      const slotsAt = (s, mm) => { const log = (SUBS.slots||[])[s] || []; let e = log[0]; for (const x of log) if (x[0] <= mm) e = x; return e? Object.fromEntries(e[1].map(v => [String(v[0]), v[1]])) : {}; };
+      const times = new Set([0, P.regulation.half]); for (const id in onTime) if (isFinite(onTime[id])) times.add(onTime[id]); for (const id in outTime) times.add(outTime[id]); for (const o of offs) times.add(o.matchSecond);
+      for (const T of Array.from(times).sort((a, b) => a - b)){
+        const mm = T >= P.regulation.half && T < P.regulation.half + 1? 45 : Math.min(120, Math.floor(T/60) + 1), sl = [slotsAt(0, mm), slotsAt(1, mm)];
+        const remaining = players.filter(x => !offAt(x.id, T + 0.01)), roles = {};
+        for (const x of remaining){ const r = sl[x.teamId===H? 0 : 1][x.id]; if (r && r!==x.role) roles[x.id] = r; }
+        for (const teamId of [H, A]){ if (!remaining.some(x => x.teamId===teamId && (roles[x.id]||x.role)==='GK')){ const d = remaining.find(x => x.teamId===teamId && (roles[x.id]||x.role)==='DEF') || remaining.find(x => x.teamId===teamId); if (d) roles[d.id] = 'GK'; } }
+        const a = MD.formationAnchors(remaining.map(x => roles[x.id]? Object.assign({}, x, { role: roles[x.id] }) : x));
+        const prev = anchorSets.length? anchorSets[anchorSets.length - 1].anchors : a; for (const pl of players) if (!a[pl.id]) a[pl.id] = prev[pl.id] || { x: 0.5, y: 0.5 };
+        a.formations = anchorSets.length? MD.formationAnchors(remaining.map(x => roles[x.id]? Object.assign({}, x, { role: roles[x.id] }) : x)).formations : MD.formationAnchors(remaining).formations;   // (the shape as it is then: a change at half-time shows)
+        anchorSets.push({ t: T, anchors: a, roles }); } }
     const setAt = t => anchorSets[Math.max(0, lastIndex(anchorSets, t, s=>s.t))];
     const anchorsAt = t => setAt(t).anchors;
     const roleAt = (i, t) => setAt(t).roles[players[i].id] || players[i].role;
@@ -148,6 +174,8 @@
     for (const e of p.events){
       switch (e.type){
         case EV.SENT_OFF: offSoFar.add(e.playerId); break;
+        case EV.STOPPAGE: if (e.at){ key(e.matchSecond, e.at, e.carrierId, e.teamId, 'hold', { eventId: e.id }); key(e.until, e.at, e.carrierId, e.teamId, 'hold', { eventId: e.id }); } break;   // (Stage S, S-d: the ball held while play is stopped)
+        case EV.SUBSTITUTION: case EV.INJURY: break;
         case EV.KICK_OFF: case EV.SECOND_HALF: case EV.ET_START: key(e.matchSecond, centre, e.playerId||kicker(e.teamId), e.teamId, 'restart', Object.assign({ eventId: e.id }, (e.type!==EV.KICK_OFF || e.matchSecond > 0)? { cut:true } : {})); break;   // every restart from the centre but the first is a cut: everyone is placed for it
         case EV.PASS: case EV.RUN: if (e.out){ flight(e, { arc: 1 }, { out: true, touch: true }, null, e.teamId); break; }   // stage C2b: over the touchline
           flight(e, { arc: 1 }, {}, e.type===EV.RUN? e.playerId : e.toPlayerId, e.teamId); break;
@@ -724,7 +752,7 @@
     // ---- the context the planner, trajectories and interactions share ----
     const offTimeOf = id => offTime[id]===undefined? null : offTime[id];
     const offTimeIdx = players.map(pl=>offTimeOf(pl.id));
-    const offAtIdx = (i, t) => offTimeIdx[i]!==null && t >= offTimeIdx[i];
+    const offAtIdx = SUBS? ((i, t) => offAt(players[i].id, t)) : ((i, t) => offTimeIdx[i]!==null && t >= offTimeIdx[i]);
     // Stage B2 (John: a save with "an appropriate dive, hand contact and subsequent recovery"): a goalkeeper who has dived for a
     // parry, or been beaten by a shot, stays down where he landed and gets up there, before he moves again (he used to be drawn
     // running from the moment the getting-up began). From the moment of the save (or of being beaten) to the end of getting up.
@@ -732,8 +760,13 @@
     if (!(MD.STYLE && MD.STYLE.b2===false)) for (let i=0;i<keys.length;i++){ const k = keys[i], pk = keys[i-1];
       if (k.kind==='arrive' && k.save && !k.catch && k.carrier) (downs[k.carrier] = downs[k.carrier] || []).push([k.t, k.t + 1.9]);
       else if (pk && pk.kind==='launch' && pk.shot && (k.kind==='goal' || k.post || k.line)){ const gk = k.keeper || gkOf[other(pk.team)]; if (gk) (downs[gk] = downs[gk] || []).push([k.t, k.t + 1.9]); } }
+    for (const e of injuries) (downs[e.playerId] = downs[e.playerId] || []).push([e.matchSecond, e.until - (e.leaves? 8 : 2)]);   // (Stage S, S-d: a man injured stays down where he fell, then gets up)
     const downAt = (id, t) => { const l = downs[id]; if (!l) return false; for (const d of l) if (t >= d[0] && t <= d[1]) return true; return false; };
-    const ctx = { p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot, dirAt, attackAt, lastIndex };
+    const halts = SUBS? p.events.filter(e => e.type===EV.STOPPAGE).map(e => [e.matchSecond, e.until]) : [];
+    const subMoments = SUBS? p.events.filter(e => (e.type===EV.SUBSTITUTION && e.why!=='half-time') || e.type===EV.INJURY).map(e => e.type===EV.INJURY? { from: e.matchSecond, to: e.until - 3, who: [[e.playerId, 'hard']] } : { from: e.matchSecond - 0.5, to: e.matchSecond + 9, who: [[e.onId, 'hard'], [e.playerId, 'must']] }) : [];
+    const ctx = { p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot,
+      haltAt: SUBS? (t => halts.some(h => t >= h[0] && t <= h[1])) : null, isOnIdx: SUBS? ((i, t) => !offAt(players[i].id, t)) : null, walkOff: SUBS? (id => outTime[id]!==undefined || onTime[id]!==undefined) : null,
+      extraCues: SUBS? injuries.flatMap(e => { const up = e.until - (e.leaves? 8 : 2); return [{ id: e.playerId, from: e.matchSecond, to: up - 1.2, action: 'dismay', extra: { variant: 1 } }, { id: e.playerId, from: up - 1.2, to: up, action: 'getup', extra: {} }]; }) : null, dirAt, attackAt, lastIndex };
     ctx.ballAt = t => MD.interactions.ballAt(ctx, t);
     ctx.roleSetAt = setAt;   // stage C2c: the planner looks the roles of a step up once (roleAt(i, t) is setAt(t).roles[id] || the man's own role)
     ctx.lineFree = throwSpans.length? ((id, t) => { for (const x of throwSpans) if (x.id===id && t >= x.from && t <= x.to) return true; return false; }) : null;   // stage C2b: the thrower, off the pitch over the touchline
@@ -928,7 +961,7 @@
       const ref = { x: r.x, y: r.y, vx: r.vx, vy: r.vy, speedMs: Math.hypot(r.vx*B.PX, r.vy*B.PY), movement: movementOf(Math.hypot(r.vx*B.PX, r.vy*B.PY)), facingAngle: r.facing, signal: sig };
       return {
         t, phase, phaseLabel: PHASE_LABEL[phase]||phase, clock: clockAt(t), score: scoreAt(t),
-        possession: ball.team, attackDir: { [H]: dirAt(H, t), [A]: dirAt(A, t) }, attack: { [H]: attackAt(H, t), [A]: attackAt(A, t) }, formations,
+        possession: ball.team, attackDir: { [H]: dirAt(H, t), [A]: dirAt(A, t) }, attack: { [H]: attackAt(H, t), [A]: attackAt(A, t) }, formations: SUBS? (setAt(t).anchors.formations || formations) : formations,
         ball: { x: ball.x, y: ball.y, z: ball.z, carried: !!ball.carried, feet: ball.feet || null, inFlight: ball.inFlight, carrierId: outHeld? null : ball.carrier, state: outHeld? 'dead' : ball.state, actionId: ball.from? (ball.from.eventId||null) : null },   // (stage C2b: a ball in the thrower's hands is out of play until it is thrown: dead, and nobody's at his feet)
         players: out, ref, setPiece: win? win.kind : null, crowd, contact,
         celebration: celebrationCutAt(t), cameraInterest: interestAt(ball, t, win, flash), frame: frameAt(t), frameAt, lastCut: lastCutAt(t),   // frameAt: so the camera can look ahead when it chooses its scale
@@ -1016,6 +1049,8 @@
       const foul = foulAt(t); const card = cardAt(t);
       if (foul){ add(posAt(foul.playerId, t), 'offender'); if (foul.victimId) add(posAt(foul.victimId, t), 'victim'); }
       if (card){ add(posAt(card.playerId, t), 'offender'); const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee' }); }
+      // Stage S, S-d: play stopped for an injury or a change: the man down; the substitute coming on and the man going off
+      for (const mo of subMoments) if (t >= mo.from && t <= mo.to){ for (const q of pts) q.weight = 'nice'; for (const [id, w] of mo.who){ const q = posAt(id, t); if (q) pts.push({ x: q.x, y: q.y, z: 1.8, what: 'change', weight: w }); } }
       // a celebration: the scorer above all (never out of the inner view once the camera has left the net), where he
       // is running to (so a run to the supporters or a knee slide has room in front of it), and the two teammates
       // nearest him when they fit

@@ -31,7 +31,7 @@ p{margin:0 0 10px}
 .b.on .dim{color:#5a3200}
 .b:focus-visible{outline:3px solid var(--orange);outline-offset:-5px}
 .b.small{padding:8px 10px;margin:0}
-.rt{font-weight:700;font-variant-numeric:tabular-nums}.rt.hi{color:var(--orange)}.rt.lo{opacity:.75}
+.rt{font-weight:700;font-variant-numeric:tabular-nums}.rt.hi{color:var(--orange)}.rt.lo{opacity:.75}.rt.na{font-weight:400;font-size:11px;white-space:nowrap}
 .formline{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.fchip{display:inline-block;min-width:2.1em;text-align:center;padding:1px 3px;background:var(--deep);font-variant-numeric:tabular-nums;font-size:12px}.fchip.hi{color:var(--orange)}
 td .formline{justify-content:flex-start;margin-top:3px}
 .rscore{font-size:17px;margin:4px 0 8px}.rscore b{padding:0 6px;white-space:nowrap}.potmline{margin:0 0 8px}
@@ -96,6 +96,7 @@ table.figs3{table-layout:fixed}table.figs3 td.n,table.figs3 th.n{text-align:cent
 .sct-b{display:inline-block;width:auto;margin:2px 0 6px}
 .ratedin{font-size:12px}
 .xig-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:12px;color:var(--orange);margin:0 0 6px}
+.subsrep .grid2{align-items:start}.subsrep h3{font-size:13px;margin:0 0 4px}.subl{list-style:none;margin:0 0 6px;padding:0;font-size:13px}.subl li{margin:0 0 5px}.subsrep p.dim{font-size:12px;margin:2px 0}
 .xig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
 .xi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;min-height:44px;padding:5px 6px;margin:0;background:var(--deep);color:inherit;border:0;font:inherit;font-size:13px;text-align:left;line-height:1.2;cursor:pointer}
 div.xi{cursor:default}.xi.none{background:none}
@@ -535,7 +536,7 @@ body.pd .md-tie .dim{color:var(--mut);font-weight:600}
 .md-meter.card{left:8px;right:8px;top:8px;max-height:calc(100% - 16px);overflow:auto;pointer-events:auto;white-space:pre-line;line-height:1.5;padding:10px 12px;background:rgba(0,0,0,.9);box-shadow:inset 1px 1px 0 var(--white),1px 1px 0 var(--black)}
 .md-meter.card .b{display:block;width:100%;margin-top:10px}
 .md-meter.card .dim{font-size:10px;word-break:break-all}
-.md-badge{position:absolute;left:8px;top:8px;z-index:2;pointer-events:none;background:rgba(0,0,0,.78);color:var(--white);font-size:13px;line-height:1;padding:7px 10px;white-space:pre;box-shadow:inset 1px 1px 0 var(--white),1px 1px 0 var(--black)}
+.md-badge{position:absolute;left:8px;top:8px;z-index:2;pointer-events:none;background:rgba(0,0,0,.78);color:var(--white);font-size:13px;line-height:1.25;padding:7px 10px;white-space:pre;max-width:calc(100% - 16px);overflow:hidden;box-shadow:inset 1px 1px 0 var(--white),1px 1px 0 var(--black)}
 .md-badge .sw{display:inline-block;width:9px;height:13px;vertical-align:-2px;margin-right:7px;border:1px solid var(--black)}
 .md-badge .sw.yel{background:#f5d327}.md-badge .sw.red{background:#e0261c}
 @media (orientation:landscape) and (max-height:500px){.md-stage{height:min(52vh,300px)}}
@@ -615,7 +616,7 @@ const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs'
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday3p';   // a development build: milestone 4 (the matchday experience), Stage S checkpoint S-c (the week in two steps, the bench, planned changes and the half-time review, saved games in format 5; the substitution rules switched off in the game, on only in the preview file); before it, the S-b closing build 1.8.0-matchday3o
+const APP_VERSION = '1.8.0-matchday3q';   // a development build: milestone 4 (the matchday experience), Stage S checkpoint S-d (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -956,7 +957,7 @@ function render(){
   const pd = pdOn(); document.body.classList.toggle('pd', pd);
   main.dataset.s = S.screen; main.dataset.w = PD_NARROW.has(S.screen)? 'n' : '';
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = pd? '#07131E' : '#0055AA';
-  if (!st || S.screen==='title' || S.screen==='setup' || S.screen==='pass' || S.screen==='halftime' || S.screen==='matchview' || S.screen==='matchpick' || ((S.screen==='saves'||S.screen==='help'||S.screen==='hof'||S.screen==='whatsnew') && !st)){
+  if (!st || S.screen==='title' || S.screen==='setup' || S.screen==='pass' || S.screen==='halftime' || S.screen==='htfirst' || S.screen==='matchview' || S.screen==='matchpick' || ((S.screen==='saves'||S.screen==='help'||S.screen==='hof'||S.screen==='whatsnew') && !st)){
     hdr.innerHTML = ''; hdr.style.display='none'; nav.style.display='none';
   } else {
     hdr.style.display=''; nav.style.display='';
@@ -977,7 +978,7 @@ function render(){
 const SCREENS = {
   title(){
     return { main: `<div class="title"><div class="logo">Soccer<br>Manager <span>'91</span></div><div class="sub">Four divisions. Sixteen players. One overdraft.</div>
-      ${PREVIEW_SUBS? `<p class="savewarn" role="note"><b>Preview: substitutions and half-time (Stage S, S-c).</b> Not the real game. Its saved games are kept apart from the game's, and it sends nothing anywhere. To try an existing career, export it to a file from the real game's Saved games and load it here from a file: it keeps a copy of the game as it was, and the substitution rules start from its next season.</p>` : ''}
+      ${PREVIEW_SUBS? `<p class="savewarn" role="note"><b>Preview: substitutions and half-time (Stage S, S-d).</b> Not the real game. Its saved games are kept apart from the game's, and it sends nothing anywhere. To try an existing career, export it to a file from the real game's Saved games and load it here from a file: it keeps a copy of the game as it was, and the substitution rules start from its next season.</p>` : ''}
       ${S.hasSave? `<button class="b" data-a="continue">Continue current game</button>`:''}
       ${S.slotCount? `<button class="b" data-a="saves">Load a saved game</button>` : `<button class="b" data-a="saves">Load a game from a file</button>`}
       ${S.storageOff? `<p class="savewarn" role="alert"><b>This browser is not keeping saved games.</b> It may be a private window, or storage may be switched off. You can still play; export your game to a file from Saved games to keep it.</p>` : ''}
@@ -1433,10 +1434,11 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     const lineOrder = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
     // the two elevens side by side, home on the left, each in order of goalkeeper, defence, midfield, attack. A row is a pair: the home
     // side's player and the away side's, so the two columns stay level whatever is written under a name
-    const eleven = side => V.rows.filter(x=>x.side===side).map((x,i)=>[x,i]).sort((a,b)=>lineOrder[a[0].slot]-lineOrder[b[0].slot] || a[1]-b[1]).map(([x])=>x);
+    const subsR = !!(R.on && R.tot), injOf = id => subsR && R.inj? R.inj.find(k=>k[1]===id) : null;   // (Stage S, S-d: a match played with substitutions)
+    const eleven = side => V.rows.filter(x=>x.side===side && (!subsR || !x.on || x.on[0]===0)).map((x,i)=>[x,i]).sort((a,b)=>lineOrder[a[0].slot]-lineOrder[b[0].slot] || a[1]-b[1]).map(([x])=>x);
     const cell = x => { if (!x) return '<div class="xi none"></div>'; const p = st.players[x.id], g = goalsOf(x.id), a = madeOf(x.id), cs = cardsOf(x.id), star = x.id===R.motm;
-      const tags = [star? 'player of the match' : '', g? (g>1? g+' goals' : 'goal') : '', a? (a>1? a+' assists' : 'assist') : '', cs.some(c=>c[3])? 'sent off' : cs.length? 'booked' : '', p && p.pos!==x.slot? (p.pos2===x.slot? 'second position' : 'out of position') : ''].filter(Boolean).join(', ');
-      const inner = `<span class="ps">${x.slot}</span><span class="nm">${repShort(x.id)}${tags? `<small>${tags}</small>` : ''}<small class="wide">${x.shots} ${x.shots===1? 'shot' : 'shots'}, ${x.onTarget} on target</small></span>${rtSpan(x.rating)}`;
+      const tags = [star? 'player of the match' : '', g? (g>1? g+' goals' : 'goal') : '', a? (a>1? a+' assists' : 'assist') : '', cs.some(c=>c[3])? 'sent off' : cs.length? 'booked' : '', subsR && x.on && x.on[1] < R.tot && !cs.some(c=>c[3])? (injOf(x.id)? `injured, off ${x.on[1]}'` : `off ${x.on[1]===45? 'at half-time' : x.on[1]+"'"}`) : '', subsR && x.rating===null? `not rated (under ${E.CFG.SUBS.RATING_MIN} minutes)` : '', p && p.pos!==x.slot? (p.pos2===x.slot? 'second position' : 'out of position') : ''].filter(Boolean).join(', ');
+      const inner = `<span class="ps">${x.slot}</span><span class="nm">${repShort(x.id)}${tags? `<small>${tags}</small>` : ''}<small class="wide">${x.shots} ${x.shots===1? 'shot' : 'shots'}, ${x.onTarget} on target</small></span>${x.rating===null && subsR? '<span class="rt na dim" aria-label="not rated">-</span>' : rtSpan(x.rating)}`;
       const data = `data-id="${x.id}" data-s="${x.side}" data-slot="${x.slot}" data-rt="${x.rating}" data-sh="${x.shots}" data-so="${x.onTarget}"`, cls = `xi${star? ' potm' : ''}`;
       return p && p.club>=0? `<button class="${cls}" data-a="player" ${data} aria-label="${x.slot} ${esc(p.name)}, rating ${rt1(x.rating)}${tags? ', '+tags : ''}">${inner}</button>` : `<div class="${cls}" ${data}>${inner}</div>`; };
     const eh = eleven('H'), ea = eleven('A'); let grid = ''; for (let k = 0; k < Math.max(eh.length, ea.length); k++) grid += cell(eh[k]) + cell(ea[k]);
@@ -1444,7 +1446,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       <section class="card"><h2>The match in figures</h2>${statBars(V, ['sh', 'so', 'xg', 'mu'])}${V.extra? `
         <p class="dim note">Possession, xG and the projection are for the ninety minutes.</p>` : ''}</section>
       ${spCard(R, club)}
-      <section class="card"><h2>Player ratings</h2><div class="xig-h"><span>${esc(H.name)}</span><span>${esc(A.name)}</span></div><div class="xig">${grid}</div></section>`,
+      <section class="card"><h2>Player ratings</h2><div class="xig-h"><span>${esc(H.name)}</span><span>${esc(A.name)}</span></div><div class="xig">${grid}</div></section>${subsR? subsReportCard(V) : ''}`,
       action: back };
   },
   // The scout's report on the next opponent (milestone 3, stage 4). Everything on it is Engine.scoutReport's, read as the page is
@@ -1508,11 +1510,11 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     const st = S.state, u = user(); if (!recordsOn()) return SCREENS.squad();
     const which = S.tab.statsSeason==='last'? 'last' : 'now', sort = S.tab.statsSort || 'avg';
     const sq = E.squadOf(st, u).map(p=>{ const R = E.playerRecord(st, p), now = R.now, last = R.last;
-      return which==='now'? { p, apps: p.apps, goals: p.goals, assists: now? now.assists : null, avg: now? now.average : null, n: now? now.matches : 0, form: now? now.form : [], part: p.apps>0 && (!now || now.matches!==p.apps) }
+      return which==='now'? { p, apps: p.apps, appsTxt: appsText(p), goals: p.goals, assists: now? now.assists : null, avg: now? now.average : null, n: now? now.matches : 0, form: now? now.form : [], part: p.apps>0 && (!now || now.matches!==p.apps) }
         : last? { p, apps: last.matches, goals: last.goals, assists: last.assists, avg: last.average, n: last.matches, form: [], part: false } : null; }).filter(Boolean);
     const key = { avg: x => x.avg===null? -1 : x.avg, goals: x => x.goals, assists: x => x.assists===null? -1 : x.assists, apps: x => x.apps }[sort];
     sq.sort((a,b)=>key(b)-key(a) || b.apps-a.apps || posOrder(a.p.pos)-posOrder(b.p.pos) || a.p.name.localeCompare(b.p.name));
-    const rows = sq.map(x=>`<tr class="tap" data-a="player" data-id="${x.p.id}"><td class="ps">${x.p.pos}</td><td class="wrap">${esc(x.p.name)}${x.form.length? `<br>${formChips(x.form)}` : ''}${x.part? `<br><span class="dim ratedin">Rated in ${x.n} of ${x.apps}</span>` : ''}</td><td class="n">${x.apps}</td><td class="n">${x.goals}</td><td class="n">${x.assists===null? '<span class="dim">-</span>' : x.assists}</td><td class="n">${x.avg===null? '<span class="dim">-</span>' : rtSpan(Math.round(x.avg*10))}</td></tr>`).join('');
+    const rows = sq.map(x=>`<tr class="tap" data-a="player" data-id="${x.p.id}"><td class="ps">${x.p.pos}</td><td class="wrap">${esc(x.p.name)}${x.form.length? `<br>${formChips(x.form)}` : ''}${x.part? `<br><span class="dim ratedin">Rated in ${x.n} of ${x.apps}</span>` : ''}</td><td class="n">${x.appsTxt || x.apps}</td><td class="n">${x.goals}</td><td class="n">${x.assists===null? '<span class="dim">-</span>' : x.assists}</td><td class="n">${x.avg===null? '<span class="dim">-</span>' : rtSpan(Math.round(x.avg*10))}</td></tr>`).join('');
     const tabs = `<div class="grid2 tabs"><button class="b ${which==='now'?'on':''}" data-a="statsseason" data-s="now">This season</button><button class="b ${which==='last'?'on':''}" data-a="statsseason" data-s="last">Last season</button></div>
       <p class="dim ttl" style="margin:10px 0 6px">Order by</p><div class="grid2 tabs" style="grid-template-columns:repeat(4,1fr)">${[['avg','Rating'],['goals','Goals'],['assists','Assists'],['apps','Apps']].map(([k,l])=>`<button class="b ${sort===k?'on':''}" data-a="statssort" data-s="${k}">${l}</button>`).join('')}</div>`;
     const table = rows? `<section class="card tb"><table class="rtab"><tr><th>Pos</th><th>Player</th><th class="n" title="Appearances">Ap</th><th class="n" title="Goals">G</th><th class="n" title="Assists">A</th><th class="n">Rating</th></tr>${rows}</table></section>` : `<section class="card"><p class="dim">${which==='last'? 'No records were kept last season for the players now at the club.' : 'Nobody in the squad yet.'}</p></section>`;
@@ -1741,7 +1743,7 @@ function scorersTable(div){
   const list = E.topScorers(st, div, 10);
   if (!list.length) return `<h2>Top scorers, Division ${div}</h2><p class="dim">No goals yet.</p>`;
   return `<h2>Top scorers, Division ${div}</h2><table class="tight"><tr><th class="n">#</th><th>Player</th><th>Club</th><th class="n">Gls</th><th class="n">Apps</th></tr>` +
-    list.map((p,i)=>`<tr class="${p.club===u.id?'me':''}"><td class="n">${i+1}</td><td class="wrap">${esc(p.name)}</td><td class="wrap">${esc(st.clubs[p.club].short)}</td><td class="n">${p.goals}</td><td class="n">${p.apps}</td></tr>`).join('') +
+    list.map((p,i)=>`<tr class="${p.club===u.id?'me':''}"><td class="n">${i+1}</td><td class="wrap">${esc(p.name)}</td><td class="wrap">${esc(st.clubs[p.club].short)}</td><td class="n">${p.goals}</td><td class="n">${appsText(p)}</td></tr>`).join('') +
     `</table><p class="dim" style="margin-top:6px">League and cup goals this season.</p>`;
 }
 function euroStatusText(u){
@@ -2053,6 +2055,19 @@ function statBars(V, which){
 }
 // the full-time screen's header, for the matchday flow: the match as it was just settled. Nothing unless the record is on
 // Stage S: the changes each side made, from the record (with the rules off there are none)
+// Stage S, S-d: the report's substitutes, from the stored report: each side's changes (the minute, who came on for whom, and why),
+// the substitute's rating (none under CFG.SUBS.RATING_MIN minutes), the bench men not used, and whether the side kept a clean sheet
+function subsReportCard(V){
+  const R = V.R, row = id => V.rows.find(x=>x.id===id), side = s => s===0? V.H : V.A;
+  const col = s => { const ch = (R.ch||[]).filter(c=>c[0]===s), used = new Set(ch.map(c=>c[2])), unused = ((R.bn||[])[s]||[]).filter(id=>!used.has(id));
+    const lines = ch.map(c=>{ const x = row(c[2]), why = c[4]==='injury'? ' (injury)' : c[4]==='keeper'? ' (in goal)' : '';
+      return `<li data-on="${c[2]}" data-off="${c[3]}" data-min="${c[1]}"><span class="dim">${c[1]===45? 'HT' : c[1]+"'"}</span> <b>${repShort(c[2])}</b> for ${repShort(c[3])}${why} ${x && x.rating!==null? rtSpan(x.rating) : `<span class="dim">not rated (under ${E.CFG.SUBS.RATING_MIN} minutes)</span>`}</li>`; });
+    const inj = (R.inj||[]).filter(k=>k[0]===s && !ch.some(c=>c[3]===k[1] && c[4]==='injury')).map(k=>`<li class="dim">${k[2]}' ${repShort(k[1])} injured</li>`);
+    return `<div><h3>${esc(side(s).short)}</h3><ul class="subl">${lines.join('') || '<li class="dim">No changes</li>'}${inj.join('')}</ul>${unused.length? `<p class="dim">Not used: ${unused.map(repShort).join(', ')}</p>` : ''}${R.tcs && R.tcs[s]? '<p class="dim">Team clean sheet</p>' : ''}</div>`; };
+  return `<section class="card subsrep"><h2>Substitutes</h2><div class="grid2">${col(0)}${col(1)}</div></section>`;
+}
+// a player's appearances: "23 (4)" where he has come on as a substitute (starts, then substitute appearances in brackets)
+function appsText(p, words){ const s = p.subApps||0; if (!s) return words? `${p.apps} apps` : String(p.apps); return words? `${p.apps} apps (${s} as substitute${p.mins? ', '+E.fmt(p.mins)+' minutes' : ''})` : `${p.apps - s} (${s})`; }
 function subsFoot(m){
   if (!m || !m.S) return [];
   const out = [], side = s => s===0? m.home : m.away;
@@ -2075,19 +2090,19 @@ function weekStats(w, euro){
 }
 // a player's season, for his own page: the game's own count of appearances and goals, and beside it what the record holds
 function playerSeasonRows(p){
-  const st = S.state; const plain = `<div class="kv"><span>This season</span><span>${p.apps} apps, ${p.goals} goals</span></div>`;
+  const st = S.state; const plain = `<div class="kv"><span>This season</span><span class="wrap">${appsText(p, true)}, ${p.goals} goals</span></div>`;
   if (!recordsOn()) return plain;
   const R = E.playerRecord(st, p), now = R.now, last = R.last, keeper = p.pos==='GK' || p.pos==='DEF';
-  let out = `<div class="kv"><span>This season</span><span>${p.apps} apps, ${p.goals} goals${now? `, ${now.assists} assist${now.assists===1?'':'s'}` : ''}</span></div>`;
+  let out = `<div class="kv"><span>This season</span><span class="wrap">${appsText(p, true)}, ${p.goals} goals${now? `, ${now.assists} assist${now.assists===1?'':'s'}` : ''}</span></div>`;
   if (now){
     out += `<div class="kv"><span>Average rating</span><span class="wrap">${rtSpan(Math.round(now.average*10))} <span class="dim">from ${now.matches} match${now.matches===1?'':'es'}, best ${now.best.toFixed(1)}</span></span></div>`;
     out += `<div class="kv"><span>Last ${now.form.length===1? 'match' : now.form.length}</span><span>${formChips(now.form)}</span></div>`;
     out += `<div class="kv"><span>Shots</span><span>${now.shots}, ${now.onTarget} on target</span></div>`;
     if (now.awards) out += `<div class="kv"><span>Player of the match</span><span>${now.awards} time${now.awards===1?'':'s'}</span></div>`;
-    if (keeper) out += `<div class="kv"><span>Clean sheets</span><span>${now.cleanSheets}</span></div>`;
+    if (keeper) out += `<div class="kv"><span>Clean sheets</span><span class="wrap">${now.cleanSheets}${p.subApps!==undefined? ` <span class="dim">his own: ${E.CFG.SUBS.CS_MIN} minutes or more with nothing conceded while he was on</span>` : ''}</span></div>`;
   }
   if (last) out += `<div class="kv"><span>Last season</span><span class="wrap">${last.matches} match${last.matches===1?'':'es'}, ${last.goals} goal${last.goals===1?'':'s'}, ${last.assists} assist${last.assists===1?'':'s'}, average ${last.average.toFixed(1)}</span></div>`;
-  if (p.apps>0 && (!now || now.matches!==p.apps)) out += `<p class="dim note recnote">Rated in ${now? now.matches : 0} of ${p.apps} ${p.apps===1? 'appearance' : 'appearances'}</p>`;   // only where the record is incomplete (a game begun before ratings were kept)
+  if (p.apps>0 && (!now || now.matches!==p.apps)) out += `<p class="dim note recnote">Rated in ${now? now.matches : 0} of ${p.apps} ${p.apps===1? 'appearance' : 'appearances'}${p.subApps? ` (an appearance under ${E.CFG.SUBS.RATING_MIN} minutes is not rated)` : ''}</p>`;   // only where the record is incomplete (a game begun before ratings were kept)
   return out;
 }
 
@@ -2403,7 +2418,7 @@ async function act(a, d){
   }
 }
 
-function inMatchday(){ return !!(S.md && (S.screen==='matchpick' || S.screen==='matchview' || S.screen==='matchresult')); }
+function inMatchday(){ return !!(S.md && (S.screen==='matchpick' || S.screen==='matchview' || S.screen==='matchresult')) || S.screen==='htfirst'; }
 function firstActive(){ const st = S.state; const i = st.managers.findIndex(m=>!m.retired); return i<0? 0 : i; }
 function startTurn(idx){
   const st = S.state; E.saveCurrent(st); E.setCurrent(st, idx); clearManagerUI();
@@ -2429,7 +2444,7 @@ async function playWeek(){
   const week = st.week; const wk = st.schedule[week-1];
   if (!multi() && E.buildXI(st, u, sel(), u.formation).length<11) toast('Fewer than 11 fit players. Playing short.');
   if (before===1 && week===1) Track.once(st, 'kick', 'first_match_kicked_off', { number_of_managers: st.managers.length, set_preseason: !(st.preseason && st.preseason.pending) });
-  if (E.subsOn(st)){ E.subsWeekStart(st); await save(); return htNext(); }   // Stage S, S-c: the first halves, then half-time (htNext)
+  if (E.subsOn(st)){ S.htSeen = {}; E.subsWeekStart(st); await save(); return htNext(); }   // Stage S, S-c: the first halves, then half-time (htNext)
   const results = E.advanceWeek(st);
   S.pendingReview = st.season>before;
   if (st.season>before){ Ladder.record(st); let skipped = false; try{ skipped = !!localStorage.getItem('sm91-nick-skipped'); }catch(e){} if (Ladder.on()){ if (Ladder.nick()) Ladder.submit(st); else if (!skipped) S.nickPrompt = true; } }
@@ -2533,7 +2548,11 @@ function htOpen(){
   const st = S.state, items = E.subsWeekPending(st, S.ht.mgr); if (!items.length) return htNext();
   const it = items[0], v = E.subsWeekView(st, it.i, it.s);
   S.ht = { mgr: S.ht.mgr, i: it.i, s: it.s, v, open: false, draft: { changes: [], formation: null, plan: null, planned: null }, pickOff: null };
-  S.pcEdit = null; go('halftime');
+  S.pcEdit = null;
+  // (S-d) the first half, to watch before the team talk; two human managers in the same match watch it once, together
+  const key = v.home + '-' + v.away; S.htSeen = S.htSeen || {};
+  if (!S.htSeen[key]){ go('htfirst'); return; }
+  go('halftime');
 }
 // the draft as the screen shows it: who is on, who is left on the bench, the shape and plan
 function htState(){
@@ -2548,6 +2567,16 @@ function htDecision(){
   return changed? { changes: d.changes.map(c=>({ on: c.on, off: c.off })), formation: d.formation, plan, planned: d.planned || undefined } : null;
 }
 const SUBS_SCREENS = {
+  // Stage S, S-d: before the half-time team talk, the first half (built from the first-half record alone: nothing of the second half is in it)
+  htfirst(){
+    const st = S.state, v = S.ht.v, H = st.clubs[v.home], A = st.clubs[v.away];
+    const both = st.managers.filter(m => !m.retired && (m.userClub===H.id || m.userClub===A.id));
+    return { main: `<h1>The first half</h1><div class="md-tie"><span class="${v.side==='H'?'hot':''}">${esc(H.name)}</span><br><span class="dim" style="font-size:14px">v</span><br><span class="${v.side==='A'?'hot':''}">${esc(A.name)}</span></div>
+      ${both.length > 1? `<p class="dim">${both.map(m => esc(m.managerName)).join(' and ')}: this is both your matches. Watch the first half together; each of you then has the team talk alone.</p>` : ''}
+      <button class="b" data-a="sb-htwatch">Watch the first half<br><span class="dim">About forty seconds. Skip to half-time at any time.</span></button>
+      <button class="b quiet" data-a="sb-htskip">Straight to the team talk</button>
+      <button class="b quiet" data-a="sb-htkeep">Keep the team<br><span class="dim">No changes. The match plays on, to watch or not on matchday.</span></button>` };   // (Keep the team stays one tap: John, 8 December 2026, 15:17)
+  },
   halftime(){
     const st = S.state, h = S.ht, v = h.v, x = htState(), us = v.side, H = st.clubs[v.home], A = st.clubs[v.away];
     const myClub = us==='H'? H : A, oppClub = us==='H'? A : H, gMine = v.score[0], gTheirs = v.score[1];
@@ -2611,6 +2640,12 @@ async function subsAct(a, d){
     case 'sb-pcrm': sp.planned = (sp.planned||[]).filter((_, i)=>i!==+d.n); render(); break;
     case 'sb-cover': sp.cover = d.v==='none'? { GK: 'best', DEF: 'none', MID: 'none', FWD: 'none' } : null; render(); break;
     case 'sb-htset': mgr().halfTime = d.v==='every'? undefined : d.v; render(); break;
+    case 'sb-htwatch': case 'sb-htskip': { const v = S.ht.v; S.htSeen = S.htSeen || {}; S.htSeen[v.home + '-' + v.away] = a==='sb-htwatch'? 'watched' : 'skipped';
+      if (a==='sb-htskip'){ go('halftime'); break; }
+      const ws = st.weekStep, comp = String(v.comp||'league').replace(/-final$/, ''), label = comp==='league'? `League, week ${ws.week}. First half.` : E.CFG.CUPS[comp]? `${E.CFG.CUPS[comp].name}. First half.` : euroComp(comp)? `${euroComp(comp).name}. First half.` : 'First half.';
+      let pres = null; try { pres = Matchday.withTimeline(Matchday.captureFirstHalf(st, v, { season: ws.season, week: ws.week })); } catch(err){ console.error('first half could not be built', err); }
+      if (!pres){ toast('The first half could not be shown. On to the team talk.'); go('halftime'); break; }
+      Matchday.ui.watchHalf(pres, label, () => go('halftime')); break; }
     case 'sb-htopen': S.ht.open = !S.ht.open; S.ht.pickOff = null; S.pcEdit = null; render(); break;
     case 'sb-htoff': S.ht.pickOff = +d.id; render(); break;
     case 'sb-hton': { const h = S.ht; if (h.pickOff===null) break; h.draft.changes.push({ on: +d.id, off: h.pickOff }); h.pickOff = null;
@@ -2620,7 +2655,7 @@ async function subsAct(a, d){
     case 'sb-htfm': S.ht.draft.formation = d.f===S.ht.v.mine.formation? null : d.f; render(); break;
     case 'sb-httac': { const dr = S.ht.draft; dr.plan = Object.assign({}, dr.plan||{}, { [d.k]: +d.v }); if (Object.keys(dr.plan).every(k=>dr.plan[k]===(S.ht.v.mine.plan||{})[k])) dr.plan = null; render(); break; }
     case 'sb-htpcx': { const x = htState(); S.ht.draft.planned = x.planned.filter((_, i)=>i!==+d.n); render(); break; }
-    case 'sb-htseal': { const h = S.ht, dec = htDecision(); const r = E.subsWeekDecide(st, h.mgr, [{ i: h.i, s: h.s, d: dec }]);
+    case 'sb-htkeep': case 'sb-htseal': { const h = S.ht, dec = a==='sb-htkeep'? null : htDecision(); const r = E.subsWeekDecide(st, h.mgr, [{ i: h.i, s: h.s, d: dec }]);
       if (!r.ok){ toast(r.why==='a change is not allowed'? 'One of those changes is not allowed. Check the team and try again.' : 'That cannot be done now.'); break; }
       S.pcEdit = null; await save(); await htNext(); break; }
   }

@@ -40,7 +40,7 @@
     const mem = {};
     let maxSpeed = 0, maxAccel = 0;
     const offTime = players.map(pl => ctx.offTimeOf(pl.id));
-    const onAt = (i, t) => offTime[i]===null || t < offTime[i];
+    const onAt = ctx.isOnIdx? ctx.isOnIdx : ((i, t) => offTime[i]===null || t < offTime[i]);   // (Stage S, S-d: a substitute is on from when he comes on)
     const pos = players.map(()=>({ x:0, y:0 }));
     let out = null;
 
@@ -184,7 +184,7 @@
         if (tg.role==='off'){
           const s = ctx.offSpot(players[i].id);
           if (Math.hypot((px[i]-s.x)*PX, (py[i]-s.y)*PY) < 0.5){ px[i] = s.x; py[i] = s.y; vx[i] = vy[i] = 0; }
-          else { steer(px[i], py[i], vx[i], vy[i], tg.x, tg.y, B.BAND.JOG); vx[i] = nvx; vy[i] = nvy; px[i] += nvx*DT/PX; py[i] += nvy*DT/PY; }
+          else { steer(px[i], py[i], vx[i], vy[i], tg.x, tg.y, tg.band || B.BAND.JOG); vx[i] = nvx; vy[i] = nvy; px[i] += nvx*DT/PX; py[i] += nvy*DT/PY; }
         } else {
           let band = tg.band;
           if (!PRECISE[tg.role]){

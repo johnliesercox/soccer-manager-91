@@ -93,14 +93,15 @@
   function nextMatch(){ const S = C.S; if (!S.md.queue.length) nextManager(); else C.go('matchpick'); }
 
   // ---------- viewer ----------
-  function openViewer(m, stateOf, review){
+  function openViewer(m, stateOf, review, opts){
     const S = C.S, st = stateOf || S.state;   // stateOf: the copy of the game a preview friendly was played in (previewMatch below)
+    opts = opts || {};
     let pres;
-    try { pres = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); }
+    try { pres = opts.pres || MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); }   // (Stage S, S-d: opts.pres, a half already built; opts.from, the second to start from)
     catch(err){ console.error('matchday capture failed', err); return null; }
     // the football is planned once, up front (a few hundred milliseconds); the screen opens first so
     // the tap feels immediate, then the plan is built and playback starts
-    const v = { pres, scene: null, renderer: null, playback: null, lastDraw: 0, reduced: reducedMotion(), done: false, stat: {}, building: true, review: reviewWindow(pres, review) };
+    const v = { pres, scene: null, renderer: null, playback: null, lastDraw: 0, reduced: reducedMotion(), done: false, stat: {}, building: true, review: reviewWindow(pres, review), startAt: opts.from || 0 };
     S.md.viewer = v;
     C.go('matchview');
     const commEl = C.$('#md-comm'); if (commEl) commEl.textContent = 'Preparing the match...';
@@ -145,6 +146,10 @@
         case EV.GOAL: return { cls: ours? 'us':'', html: `${min}' GOAL ${C.esc(e.playerName||'')} (${C.esc(team.short)}) ${score.home}-${score.away}` };
         case EV.CARD: return { cls: ours? 'us':'', html: `<span class="dim">${min}'</span> ${e.card==='red'? '<span class="mark">RED CARD</span>' : 'Booked'} ${C.esc(e.playerName||'')} (${C.esc(team.short)})` };
         case EV.HALF_TIME: return { cls:'dim', html: `Half-time ${score.home}-${score.away}` };
+        // Stage S, S-d: a change and an injury, as the crowd sees them
+        case EV.SUBSTITUTION: { const on = pres.players.find(x => x.id===e.onId) || {}, off = pres.players.find(x => x.id===e.playerId) || {};
+          return { cls: ours? 'us' : '', html: `<span class="dim">${e.why==='half-time'? 'HT' : min+"'"}</span> Substitution (${C.esc(team? team.short : '')}): ${C.esc(on.name||'')} on for ${C.esc(off.name||'')}${e.why==='injury'? ', injured' : ''}` }; }
+        case EV.INJURY: { const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls: ours? 'us' : '', html: `<span class="dim">${min}'</span> <span class="mark">Injured</span> ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')})${e.leaves? ', off with no change left' : ''}` }; }
         case EV.FULL_TIME: return { cls:'dim', html: C.esc(e.text) };
         case EV.ET_START: return e.matchSecond===5400? { cls:'dim', html:'Extra time' } : null;
         case EV.ET_END: return { cls:'dim', html: `End of extra time ${score.home}-${score.away}` };
@@ -206,6 +211,8 @@
         const line = lineFor(e, s.score);
         if (line && log){ log.insertAdjacentHTML('beforeend', `<div class="${line.cls}">${line.html}</div>`); log.scrollTop = log.scrollHeight; }
         // a badge over the picture for the moments that must not be missed: a card (with its colour) and a goal
+        if (e.type===EV.SUBSTITUTION && !v.skipping){ const on = pres.players.find(x => x.id===e.onId) || {}, off = pres.players.find(x => x.id===e.playerId) || {}; const sn = n => { const w = String(n||'').trim().split(/\s+/); return w.length<2? (w[0]||'') : w[0].charAt(0)+'. '+w.slice(1).join(' '); };   // (two lines, the names short: it fits a phone held upright)
+          badge(`SUBSTITUTION${e.why==='half-time'? ' AT HALF-TIME' : ''}\n${C.esc(on.shirtNo||'')} ${C.esc(sn(on.name))} on, ${C.esc(off.shirtNo||'')} ${C.esc(sn(off.name))} off`, 4200); }   // (Stage S, S-d)
         if ((e.type===EV.CARD || e.type===EV.GOAL) && !v.skipping){   // not for what Skip jumps past: the log has it, and the picture is already at full time
           const team = e.teamId===pres.teams.home.id? pres.teams.home : pres.teams.away;
           const html = e.type===EV.CARD? `<span class="sw ${e.card==='red'? 'red' : 'yel'}"></span>${e.card==='red'? 'RED CARD' : 'BOOKED'}  ${C.esc(e.playerName||'')}` : `GOAL!  ${C.esc(e.playerName||team.short)}  ${s.score.home} - ${s.score.away}`;
@@ -229,7 +236,7 @@
         else if (e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===EV.SHOT_BLOCKED) MD.audio.chance();
       },
       onState: (state) => { const b = C.$('#md-play'); if (b) b.textContent = state.playing? 'Pause' : (state.ended? 'Ended' : 'Play'); for (const x of [1,2,4]){ const sb = C.$('#md-speed-'+x); if (sb) sb.classList.toggle('on', state.speed===x); } },
-      onEnd: () => { v.done = true; if (v.meter && !v.meter.done) meterFinish(v); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-fulltime">Full time</button>`; },
+      onEnd: () => { v.done = true; if (v.meter && !v.meter.done) meterFinish(v); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-fulltime">${S.md && S.md.half? 'Half-time team talk' : 'Full time'}</button>`; },
     });
     // Turning the phone (or resizing the window) while nothing is playing: every view sizes its canvas again, which clears
     // it, and a paused or finished match sends no frames. The picture is put back here for all four views, a moment after
@@ -251,6 +258,7 @@
       // review aid: ?t=1640 opens the first match watched at that match second (once), so an incident can be found again
       try { const q = new URLSearchParams(root.location.search||''); const tq = q.get('t'); if (tq!==null && isFinite(+tq) && !MD.ui._seeked){ MD.ui._seeked = true; v.playback.seek(Math.max(0, +tq)); } } catch(e){}
       if (v.review) v.playback.seek(v.review.a);
+      else if (v.startAt) v.playback.seek(v.startAt - 0.1);   // (Stage S, S-d: the second half, from the restart: just before it, so that the restart and the changes made at half-time are announced)
       // the pictures of the first strides are made before the clock starts, not on the frames that first show them
       try { if (v.renderer && v.renderer.warm){ const p0 = v.playback.state(); v.renderer.warm(tt => scene.getSceneAt(tt), p0.sceneSecond===undefined? (p0.matchSecond||0) : p0.sceneSecond, 3, (p0.segA!==undefined && !p0.segFF)? { a: p0.segA, b: p0.segB } : null); } } catch(e){}
       v.playback.play();
@@ -366,8 +374,8 @@
         const reduced = reducedMotion();
         return { main: `<h1>Matchday</h1><p class="dim">${compLabel(m, S.results.week)}. ${where}.</p>
           <div class="md-tie"><span class="${us?'hot':''}">${esc(m.home.name)}</span><br><span class="dim" style="font-size:14px">v</span><br><span class="${!us?'hot':''}">${esc(m.away.name)}</span></div>
-          ${m.S? `<p class="dim">Watching a match played with substitutions comes with the next stage of Stage S (S-d): until then the result is shown, with every change, injury and card the match had.</p>` : `<button class="b" data-a="md-watch">Watch the match<br><span class="dim">About a minute and a half${reduced? ', with reduced motion' : ''}. Skip to the result at any time.</span></button>`}
-          <button class="b" data-a="md-instant">${m.S? 'Full-time result' : 'Instant result'}</button>
+          ${m.S && S.htSeen && S.htSeen[MD.ui.halfKey(m)]? `<button class="b" data-a="md-watch2">Watch the second half<br><span class="dim">From the restart, with the changes made at half-time.</span></button><button class="b quiet" data-a="md-watch">Watch the whole match</button>` : `<button class="b" data-a="md-watch">Watch the match<br><span class="dim">About a minute and a half${reduced? ', with reduced motion' : ''}. Skip to the result at any time.</span></button>`}
+          <button class="b" data-a="md-instant">Instant result</button>
           ${C.multi()? `<p class="dim">${esc(C.mgr().managerName)}'s game. Nobody else's result is shown until everyone has had their turn.</p>` : ''}` };
       },
       matchview(){
@@ -378,7 +386,7 @@
           <div class="md-clock" id="md-clock">00:00  Kick-off</div><div class="md-so" id="md-so" hidden aria-live="polite"></div>
           <div class="md-stage" id="md-stage"><div class="md-badge" id="md-badge" hidden aria-live="polite"></div></div>
           <div class="md-controls2"><button class="b quiet" data-a="md-camera" id="md-camera">Camera</button><button class="b quiet" data-a="md-view" id="md-view">View</button><button class="b quiet" data-a="md-sound" id="md-sound" aria-pressed="${sound}">Sound: ${sound? 'on' : 'off'}</button><button class="b quiet" data-a="md-names" id="md-names" aria-pressed="${namesOn()}">Names: ${namesOn()? 'on' : 'off'}</button></div>
-          <div class="md-comm" id="md-comm" aria-live="polite" role="status">${S.md.preview? 'A friendly for the style preview. It does not count.' : esc(compLabel(S.md.queue[0].m, S.results.week))}${p.official.attendance? ' Attendance '+E.fmt(p.official.attendance)+'.' : ''}</div>
+          <div class="md-comm" id="md-comm" aria-live="polite" role="status">${S.md.preview? 'A friendly for the style preview. It does not count.' : S.md.label? esc(S.md.label) : esc(compLabel(S.md.queue[0].m, S.results.week))}${p.official.attendance? ' Attendance '+E.fmt(p.official.attendance)+'.' : ''}</div>
           <div class="md-log" id="md-log" aria-label="Match events"></div></div>`,
           action: `<div class="md-controls"><button class="b" data-a="md-play" id="md-play" aria-label="Play or pause">Pause</button><button class="b quiet on" data-a="md-speed" data-s="1" id="md-speed-1" aria-label="Normal speed">1x</button><button class="b quiet" data-a="md-speed" data-s="2" id="md-speed-2" aria-label="Double speed">2x</button><button class="b quiet" data-a="md-speed" data-s="4" id="md-speed-4" aria-label="Four times speed">4x</button><button class="b quiet" data-a="md-skip">Skip</button></div>` };
       },
@@ -414,6 +422,7 @@
     const S = C.S;
     const v = S.md && S.md.viewer;
     switch (a){
+      case 'md-watch2': { const q = S.md.queue[0]; const ok = openViewer(q.m, null, null, { from: MD.PERIODS.regulation.half }); if (!ok){ C.toast('Could not build the match view. Showing the result.'); S.md.current = S.md.queue.shift().m; C.go('matchresult'); } break; }   // (Stage S, S-d)
       case 'md-watch': { const q = S.md.queue[0]; const ok = openViewer(q.m); if (!ok){ C.toast('Could not build the match view. Showing the result.'); S.md.current = S.md.queue.shift().m; C.go('matchresult'); } break; }
       case 'md-instant': { S.md.current = S.md.queue.shift().m; if (C.Track) C.Track.send('match_instant', {}); C.go('matchresult'); break; }
       case 'md-measure': { MD.ui.measuring = true; C.toast('Measuring is on. Watch any match for a minute.'); break; }
@@ -421,7 +430,8 @@
       case 'md-fkzoom': if (v && v.review && v.playback){ MD.iso.fkZoom = MD.iso.fkZoom===false? true : false; C.toast(MD.iso.fkZoom? 'Wider phone camera for long free kicks' : 'Normal phone camera'); }   // stage B2: the same kick again with the other phone camera (then as Watch it again)
       // falls through
       case 'md-review-again': if (v && v.review && v.playback){ v.done = false; const el = C.$('#act'); if (el) el.innerHTML = `<button class="b quiet" data-a="md-fulltime">Back to the list</button>`; v.playback.seek(v.review.a); MD.audio.start(); v.playback.play(); } break;
-      case 'md-fulltime': { if (S.md.preview){ closeViewer(); const pm = S.md.queue.shift().m, back = S.md.back || 'stylepreview'; S.md = null; if (back==='stylepreview') S.spLast = pm; C.go(back); break; }   // a preview friendly: back to its screen, nothing kept
+      case 'md-fulltime': { if (S.md && S.md.half){ closeViewer(); const back = S.md.half.onDone; S.md = null; back(); break; }   // (Stage S, S-d: the first half, watched at half-time: on to the team talk)
+        if (S.md.preview){ closeViewer(); const pm = S.md.queue.shift().m, back = S.md.back || 'stylepreview'; S.md = null; if (back==='stylepreview') S.spLast = pm; C.go(back); break; }   // a preview friendly: back to its screen, nothing kept
         closeViewer(); S.md.current = S.md.queue.shift().m; C.go('matchresult'); break; }
       case 'md-continue': nextMatch(); break;
       case 'md-play': if (v && v.playback && !v.done) v.playback.toggle(); break;
@@ -455,5 +465,9 @@
   // A friendly for the style preview of development builds: one match, played in a copy of the game (stateOf), watched and then
   // forgotten. It is not part of any week: no result, table, injury, card or fitness reaches the game being played.
   function previewMatch(stateOf, m, review){ const S = C.S; if (S.md && S.md.viewer) closeViewer(); S.md = { round: [], ri: 0, queue: [{ m }], passing: false, viewer: null, current: null, preview: true, back: review? review.back : null }; const v = openViewer(m, stateOf, review); if (v && review && !v.review){ closeViewer(); S.md = null; return null; } return v; }
-  MD.ui = { install, startWeek, afterPass, act, closeViewer, mountRenderer, getView, compLabel, matchesFor, previewMatch };
+  // Stage S, S-d: a half of a match under way, watched before the half-time team talk; onDone goes on from it
+  function watchHalf(pres, label, onDone){ const S = C.S; S.md = { round: [], ri: 0, queue: [], passing: false, viewer: null, current: null, half: { onDone }, label };
+    const v = openViewer(null, null, null, { pres }); if (!v){ S.md = null; C.toast('Could not build the match view.'); onDone(); } }
+  const halfKey = m => m.home.id + '-' + m.away.id;
+  MD.ui = { install, startWeek, afterPass, act, closeViewer, mountRenderer, getView, compLabel, matchesFor, previewMatch, watchHalf, halfKey };
 })(typeof window!=='undefined'? window : globalThis);

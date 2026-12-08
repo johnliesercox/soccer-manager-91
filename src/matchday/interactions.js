@@ -140,6 +140,7 @@
       if (!f.handball) add(f.playerId, f.t-0.45, f.t+0.6, 'tackle', { aimX: f.x, aimY: f.y, contact: f.t, slide: true });
       if (f.victimId!==null && f.victimId!==undefined) add(f.victimId, f.t+0.05, f.t+2.4, 'dismay', { variant: 1 });
     }
+    for (const c of (ctx.extraCues||[])) add(c.id, c.from, c.to, c.action, c.extra);   // (Stage S, S-d: a man injured, down and getting up)
     // set-piece and celebration windows: a plain action name spans the window; a list gives timed segments with extras
     for (const w of ctx.windows) for (const id in w.anim){
       const an = w.anim[id];

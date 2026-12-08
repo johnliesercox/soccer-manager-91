@@ -77,3 +77,13 @@ John approved `tools/save-variety.js` and its thresholds (every save appropriate
 | The list of Stage S engine changes | `tools/stage-s-edits.py` now lists nearby changes together, each with enough unchanged lines around it to be found in one place only, and checks that taking them out in order gives back the engine before Stage S. The S-c reorganisation of the week made the old one-line pairs ambiguous. `test-presentation-only.js` itself is unchanged. |
 | No existing test changed | |
 
+## 9. Stage S, S-d: a new suite, three changed checks, and one intermittent result (8 December 2026)
+
+| | |
+|---|---|
+| New suite | `test-subs-viewer.js` (25 checks): the first half from the first-half record alone, changes and injuries at their minute, nobody acting off the pitch, shirt numbers, shape changes, extra time and shoot-outs, the rules-off pictures exactly as at S-c, and the preview in a real browser (needs playwright and the preview file). |
+| Changed: `test-subs-ui.js` | Half-time now opens on the first-half screen (watch it, go to the team talk, or Keep the team in one tap), so the checks go through it; matchday now offers watching a match with substitutions (the S-c check said that would come with S-d); the reopened half-time is that screen; one check added (the first half offered once to two managers who meet). Nothing else changed. |
+| Changed: `test-subs-on.js` | The rules-on reference written again because S-d changes the match records (the report keeps the substitutes; shots, assists and set pieces settled a half at a time). S-c's reference kept as `subs-on-fingerprint-3p.json`; a new check shows that, records left out, every week is exactly S-c's. |
+| Changed: the Stage S engine edits list | Written again by `tools/stage-s-edits.py` for `test-presentation-only.js`: 30 listed changes (25 at S-c). |
+| Intermittent | `test-subs-ui.js`, section 2, "and the result says so" (the full-time screen names the half-time change): failed once in four runs on the S-d working build, passed on the three reruns. When it failed, the page showed the right screen on a later look. Likeliest cause, not confirmed: the check reads the screen 200 ms after Instant result, before it is drawn. First step: have the check wait for the full-time screen itself rather than a fixed time, and log the screen when it fails. Passed on a rerun; not fixed. |
+| A stale preview file | `test-subs-ui.js` and `test-subs-viewer.js` use whatever `soccer-manager-91-subs-preview.html` is present (it is not committed). In the S-d regression the clean copy still held the S-c preview and both failed until it was replaced. First step: have both suites build the preview themselves, or check its version against `ui.html`, before they start. |

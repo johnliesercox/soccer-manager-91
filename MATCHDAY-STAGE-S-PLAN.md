@@ -145,6 +145,13 @@ His message is at the end of `MATCHDAY-STAGE-S-A.md`, and S-b answers it point b
 * Two small points, neither to delay S-d: the players above the first-half events on the half-time screen; the reload point (crowd, money and later weekly events can differ after a half-time reload) kept for Stage Q (Q7).
 * S-d authorised "in accordance with the existing agreed development plan" (section 9 and section 12, S-d). John's emphasis: the first half watched before the half-time decisions, the second half reflecting them, substitutes followed onto the pitch and into the play, no substituted or dismissed man in later action, formation changes shown, shared viewing and private decisions in multiplayer, reports and season statistics with substitute appearances and minutes, extra time and penalties; the presentation only reflects the engine. No video recordings; a complete playable preview at the end. Stage D and Stage Q not authorised.
 
+### 0.12 S-d built (8 December 2026)
+
+* S-d built and stopped for review: `MATCHDAY-STAGE-S-D.md`, build `1.8.0-matchday3q`; the final Stage S report, `MATCHDAY-STAGE-S-FINAL-REPORT.md`.
+* As section 9, with these choices recorded in the report for John: half-time opens on the first half (watch it, go to the team talk, or Keep the team in one tap); "Watch the second half" builds the whole match; a stoppage comes late in its minute, after that minute's goals and cards; the camera puts the substitute first.
+* The first half's shots, assists and set pieces are settled at half-time, so the first half watched never changes. The game is otherwise exactly S-c's (checked every week, records left out); the records move a little (section 5 of the report).
+* Stage D and Stage Q not started; the rules stay off in the game; nothing merged, deployed or tagged.
+
 ---
 
 ## 1. Scope

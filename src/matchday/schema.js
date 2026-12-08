@@ -29,6 +29,7 @@
     PENALTY:'PENALTY',         // stage B3: a penalty is given (the referee points to the spot); the kick itself is a GOAL or a SHOT_ event with setPiece 'pen'
     THROW_IN:'THROW_IN',       // stage C2b: a throw-in (illustrative): { at (where it went out, on the line), ballAt, collect, release, long, outcome }; the throw itself is a PASS (routine) or a CROSS (long) with technique 'throw'
     TAKE_ON:'TAKE_ON',         // stage C1: the man on the ball runs at a defender, who backs off and jockeys; outcome 'beat' (he cuts past and goes on), 'held' (he turns back and plays it backwards or square) or 'tackled' (with the TACKLE that follows). Presentation only: never in the record
+    STOPPAGE:'STOPPAGE', SUBSTITUTION:'SUBSTITUTION', INJURY:'INJURY',   // Stage S, S-d (a match with the substitution rules on): play stops { at (the ball), until, carrierId }; a change { playerId (off), onId, minute, why, offAt, onAt }; a man injured { playerId, minute, at, leaves, until }
     SHOOTOUT_KICK:'SHOOTOUT_KICK', SHOOTOUT_SHOT:'SHOOTOUT_SHOT', SHOOTOUT_BALL:'SHOOTOUT_BALL',   // stage B4: a shoot-out's taker walks forward, his kick, the ball brought back (never a goal or a shot of the match)
   };
   // Illustrative detail carried on events (all optional, all presentation only; none of it changes a result):
@@ -46,7 +47,7 @@
   //   PENALTY { at (the spot), foulAt, playerId (the taker), kickAt, shown, pen { style 'placed' | 'driven' | 'dink', col, high, dive,
   //   outcome, run, tense, why, foulAt, foulT, wait } }; the kick: technique 'penalty', setPiece 'pen', and the same detail as fk.
   const TECHNIQUES = ['kick', 'first-time', 'volley', 'header', 'freekick', 'penalty', 'throw', 'punch'];   // 'punch' (stage C2d): a keeper's punched clearance, both fists   // 'throw' (stage C2b): a throw-in, from above the head   // 'freekick' (stage B2): struck from a placed ball after a run-up; 'penalty' (stage B3): from the spot
-  const OFFICIAL_TYPES = new Set([EVENT.KICK_OFF, EVENT.HALF_TIME, EVENT.SECOND_HALF, EVENT.FULL_TIME, EVENT.ET_START, EVENT.ET_HALF, EVENT.ET_END, EVENT.PENALTIES, EVENT.SHOOTOUT_RESULT, EVENT.GOAL, EVENT.CARD, EVENT.SENT_OFF]);
+  const OFFICIAL_TYPES = new Set([EVENT.KICK_OFF, EVENT.HALF_TIME, EVENT.SECOND_HALF, EVENT.FULL_TIME, EVENT.ET_START, EVENT.ET_HALF, EVENT.ET_END, EVENT.PENALTIES, EVENT.SHOOTOUT_RESULT, EVENT.GOAL, EVENT.CARD, EVENT.SENT_OFF, EVENT.STOPPAGE, EVENT.SUBSTITUTION, EVENT.INJURY]);
 
   // Periods in match seconds. Extra time is 2 x 15 minutes.
   const PERIODS = {
@@ -103,13 +104,16 @@
         if (!OFFICIAL_TYPES.has(e.type) && e.provenance!=='illustrative') err('event '+e.id+' type '+e.type+' must be illustrative');
         if (e.teamId!==undefined && e.teamId!==null && !teamIds.has(e.teamId)) err('event '+e.id+' unknown team');
         if (e.playerId!==undefined && e.playerId!==null && !playerIds.has(e.playerId)) err('event '+e.id+' unknown player');
+        if (e.onId!==undefined && e.onId!==null && !playerIds.has(e.onId)) err('event '+e.id+' unknown substitute');
         for (const k of ['from','to','at']) if (e[k] && !(inUnit(e[k].x) && inUnit(e[k].y) && (e[k].z===undefined || inUnit(e[k].z)))) err('event '+e.id+' '+k+' not in 0..1');
         if (e.technique!==undefined && !TECHNIQUES.includes(e.technique)) err('event '+e.id+' bad technique '+e.technique);
-        const maxSec = (p.official && p.official.extra)? PERIODS.extraTime.end : PERIODS.regulation.end;
+        const maxSec = (p.subs && p.subs.range)? p.subs.range[1] : (p.official && p.official.extra)? PERIODS.extraTime.end : PERIODS.regulation.end;   // (Stage S, S-d: a half built on its own ends with it)
         if (e.type!==EVENT.SHOOTOUT_RESULT && e.type!==EVENT.PENALTIES && !/^SHOOTOUT_/.test(e.type) && e.matchSecond > maxSec) err('event '+e.id+' beyond the final whistle');   // (stage B4: the shoot-out comes after it)
       }
       const goals = p.events.filter(e=>e.type===EVENT.GOAL);
-      if (p.official && goals.length !== p.official.homeGoals + p.official.awayGoals) err('GOAL events ('+goals.length+') must equal official goals');
+      const half = p.subs && p.subs.range? (s => s.minute*60 > p.subs.range[0] && (s.minute - 1)*60 < p.subs.range[1]) : null;   // (Stage S, S-d: a half built on its own has that half's goals)
+      const want = half? (p.official.scorers||[]).filter(half).length : p.official? p.official.homeGoals + p.official.awayGoals : 0;
+      if (p.official && goals.length !== want) err('GOAL events ('+goals.length+') must equal official goals');
     }
     return { ok: errors.length===0, errors };
   }

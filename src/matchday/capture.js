@@ -14,7 +14,8 @@
   // the game's engine: a property of the global object under Node (the tests), a top-level constant of the page in the built
   // game (which is not a property of window, so it is asked for by name)
   const ENG = root.Engine || (typeof Engine!=='undefined'? Engine : null);
-  const B2ON = () => !(MD.STYLE && MD.STYLE.b2===false);   // Milestone 4 Stage B2 switched off (the tests): the presentation is as before B2
+  const B2ON = () => !(MD.STYLE && MD.STYLE.b2===false);
+  const STAGE_S_ON = () => !(MD.STYLE && MD.STYLE.subs===false);   // Stage S, S-d switched off (the tests): a match with the rules on is presented as at S-c   // Milestone 4 Stage B2 switched off (the tests): the presentation is as before B2
 
   // Kit colours are presentation data, not game data. Approximate 1990-91
   // colours; anything not listed gets a deterministic colour from its id.
@@ -114,6 +115,7 @@
       const hk = p.teams.home.kit, own = p.teams.away.kit;
       if (kitsClash(hk, own) || pitchGreen(own)) p.teams.away.kit = [swapped(own)].concat(spare).find(k => !kitsClash(hk, k) && !pitchGreen(k)) || swapped(own);
     }
+    if (m.S && m.S.first && m.S.slots && STAGE_S_ON()) return Object.freeze(captureSubs(state, m, info, p));   // (Stage S, S-d: a match with the substitution rules on)
     return Object.freeze(p);
   }
   function rgb(c){ if (c[0]==='#'){ return [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)]; } const m = /hsl\((\d+),(\d+)%,(\d+)%\)/.exec(c); if (!m) return [128,128,128]; const h=+m[1]/360, s=+m[2]/100, l=+m[3]/100; const f=(n)=>{ const k=(n+h*12)%12; const a=s*Math.min(l,1-l); return Math.round(255*(l - a*Math.max(-1, Math.min(k-3, 9-k, 1)))); }; return [f(0),f(8),f(4)]; }
@@ -123,5 +125,105 @@
   const SPARE_KITS = [['#FFD200','#202020'], ['#FFFFFF','#202020'], ['#6CB4EE','#1F2A44'], ['#E03A3E','#FFFFFF'], ['#1F2A44','#FFFFFF'], ['#F28C28','#202020']];   // yellow, white, sky, red, navy, orange
   function similar(a,b){ const x = rgb(a), y = rgb(b); const d = Math.sqrt((x[0]-y[0])**2 + (x[1]-y[1])**2 + (x[2]-y[2])**2); return d < 110; }
 
-  MD.capture = capture; MD.kitFor = kitFor; MD.KITS = KITS; MD.shirtColours = shirtColours; MD.kitsClash = kitsClash; MD.coloursAlike = similar; MD.rgbOf = rgb;
+
+  // ---- Stage S, S-d: a match played with the substitution rules on ----
+  // The match is shown a half at a time. The first half is built from the first-half record alone (record.S.first, settled at
+  // half-time, with the first half's own statistics), so that it can be watched before the managers decide anything at half-time,
+  // shows nothing of what follows, and is the same picture afterwards whatever they decided. The second half is built from the
+  // finished record, starting from the half-time line-ups. The match as a whole is the two put together (timeline.js, withTimeline).
+  // Starters are numbered by their places as before; the two named substitutes wear 12 and 14, as in 1990-91.
+  const SUBS_NO = [12, 14];
+  const slotsAt = (log, minute) => { let e = log[0]; for (const x of log) if (x[0] <= minute) e = x; return e? Object.fromEntries(e[1].map(v => [String(v[0]), v[1]])) : {}; };
+  // the players of both sides: every man who played, starters first (numbered as before), then the substitutes who came on
+  function subsPlayers(state, ids, first, log, bench, entry){
+    const out = [];
+    [['home', 0], ['away', 1]].forEach(([k, s]) => {
+      const teamId = ids[k], start = log[s][0][1].map(v => ({ p: state.players[v[0]], slot: v[1] }));
+      const xi = numberXI(start, teamId); out.push(...xi);
+      for (const id of entry[s]){ const p = state.players[id]; const n = SUBS_NO[bench[s].indexOf(id)] || (12 + 2*out.filter(x => x.teamId===teamId && x.sub).length);
+        out.push({ id: String(id), teamId, name: p.name, role: entry.role[id], naturalRole: p.pos, shirtNo: n, skill: p.skill, sub: true }); } });
+    return out; }
+  // when each substitute came on (minute order), and the place he took
+  function entries(log, within){ const out = [[], []]; out.role = {}; log.forEach((l, s) => { const seen = new Set(l[0][1].map(v => v[0])); for (const e of l){ if (!within(e[0])) continue; for (const v of e[1]) if (!seen.has(v[0])){ seen.add(v[0]); out[s].push(v[0]); out.role[v[0]] = v[1]; } } }); return out; }
+  // the presentation's common part: the match, its sides and kits (the same as a match without the rules)
+  function subsBase(state, home, away, matchId, competition){
+    const homeId = 'club-'+home.id, awayId = 'club-'+away.id;
+    return { schemaVersion: MD.SCHEMA_VERSION, matchId, seed: MD.hashString(matchId), competition,
+      teams: { home: { id: homeId, clubId: home.id, name: home.name, short: home.short, kit: kitFor(home) }, away: { id: awayId, clubId: away.id, name: away.name, short: away.short, kit: kitFor(away) } } }; }
+  function kitsOf(p){ const spare = SPARE_KITS.map(k => ({ primary: k[0], secondary: k[1], pattern:'plain', changed: true })), swapped = k => ({ primary: k.secondary, secondary: k.primary, pattern:'plain', changed: true });
+    if (pitchGreen(p.teams.home.kit)){ const own = p.teams.home.kit; p.teams.home.kit = [swapped(own)].concat(spare).find(k => !pitchGreen(k)) || own; }
+    const hk = p.teams.home.kit, own = p.teams.away.kit; if (kitsClash(hk, own) || pitchGreen(own)) p.teams.away.kit = [swapped(own)].concat(spare).find(k => !kitsClash(hk, k) && !pitchGreen(k)) || swapped(own); }
+  const planOf = t => t? Object.freeze({ m: t.m|0, p: t.p|0, r: t.r|0, s: t.s|0 }) : null;
+  const sideId = (ids, side) => side==='H'? ids.home : ids.away;
+  // The first half, from the first-half record `f` (record.S.first) and the match's sides. ids: the two team ids.
+  function firstHalf(state, home, away, f, matchId, competition){
+    const p = subsBase(state, home, away, matchId, competition), ids = { home: p.teams.home.id, away: p.teams.away.id };
+    // the men who came on in the first half (the record was taken at half-time, before any half-time change), in the order they came on
+    const log = f.slots, ent = entries(log, mm => mm > 0 && mm <= 45);
+    p.players = subsPlayers(state, ids, f, log, f.bench, ent);
+    const has = new Set(p.players.map(x => x.id)), pid = id => has.has(String(id))? String(id) : null, nm = id => state.players[id]? state.players[id].name : '';
+    const scorers = f.scorers.map((s, i) => ({ eventId: 'goal-'+(i+1), teamId: sideId(ids, s[0]), playerId: pid(s[1]), playerName: nm(s[1]), minute: s[2], period: 'regulation' }));
+    const cards = f.cards.map((c, i) => ({ eventId: 'card-'+(i+1), teamId: sideId(ids, c[0]), playerId: pid(c[1]), playerName: nm(c[1]), minute: c[2], card: c[3]==='R'? 'red' : 'yellow' }));
+    const rows = (f.st && f.st.sp && ENG && ENG.setPieceRows)? ENG.setPieceRows({ sp: f.st.sp }) : null;
+    p.period = { regulationMinutes: 90, hasExtraTime: false, hasPenalties: false };
+    p.official = { homeGoals: f.g[0], awayGoals: f.g[1], scorers, extra: null, penaltiesWinnerTeamId: null, cards,
+      injuries: f.injuries.map(x => ({ playerId: String(x[1]), name: nm(x[1]), teamId: sideId(ids, x[0]), weeks: x[3] })), attendance: null, aggregate: null, winnerTeamId: null,
+      ...(B2ON()? { setPieces: rows? rows.map(e => Object.assign({}, e, { teamId: e.side==='H'? ids.home : ids.away, minute: e.min, takerId: String(e.taker), fouledId: e.fouled? String(e.fouled) : null, foulerId: String(e.fouler) })) : null,
+        shots: f.st? Object.fromEntries(Object.keys(f.st.sh).map(id => [String(id), [f.st.sh[id], f.st.so[id]]])) : null, shootOut: null } : {}) };
+    p.tactics = Object.freeze({ home: planOf(f.plans[0]), away: planOf(f.plans[1]), possession: (typeof f.poss==='number' && f.poss > 0 && f.poss < 1)? f.poss : 0.5 });
+    const changes = [], inj = [];
+    f.sides.forEach((sd, s) => { for (const c of sd.changes) if (c[3]!=='half-time') changes.push({ minute: c[0], teamId: s? ids.away : ids.home, onId: String(c[1]), offId: String(c[2]), why: c[3] }); });
+    for (const x of f.injuries) inj.push({ minute: x[2], teamId: sideId(ids, x[0]), playerId: String(x[1]) });
+    const spans = {}; f.sides.forEach(sd => { for (const x of sd.men) spans[String(x[0])] = [x[2], x[3]===null || x[3]===undefined? 45 : Math.min(45, x[3])]; });
+    p.subs = { range: [0, 45*60], changes, injuries: inj, spans, slots: log, part: 1 };
+    kitsOf(p); p.events = null;
+    return p; }
+  // The second half (with extra time and the shoot-out), from the finished record: everything up to half-time is known to it and
+  // used only for where things stand at the restart (the score, the men on the pitch, who has been sent off).
+  function secondHalf(state, m, matchId, competition, whole){
+    const p = subsBase(state, m.home, m.away, matchId, competition), ids = { home: p.teams.home.id, away: p.teams.away.id };
+    p.seed = MD.hashString(matchId + ':second-half');
+    const log = m.S.slots, ent = entries(log, mm => mm > 0);
+    p.players = subsPlayers(state, ids, m.S.first, log, m.S.bench, ent);
+    // each man's place at the restart: the half-time line-ups (after the managers' decisions)
+    const at45 = [slotsAt(log[0], 45), slotsAt(log[1], 45)]; for (const pl of p.players){ const s = pl.teamId===ids.home? 0 : 1, r = at45[s][pl.id]; if (r) pl.role = r; }
+    p.period = whole.period; p.official = Object.assign({}, whole.official);
+    if (p.official.setPieces) p.official.setPieces = p.official.setPieces.filter(e => e.minute > 45);
+    if (p.official.shots && m.S.first.st){ const f = m.S.first.st, sh = {}; for (const id in p.official.shots){ const r = p.official.shots[id]; sh[id] = [Math.max(0, r[0] - (f.sh[id]||0)), Math.max(0, r[1] - (f.so[id]||0))]; } p.official.shots = sh; }
+    const ht = m.S.halfTime || [null, null], plan0 = m.S.plans || [m.tH, m.tA];
+    p.tactics = Object.freeze({ home: planOf((ht[0] && ht[0].plan) || plan0[0]), away: planOf((ht[1] && ht[1].plan) || plan0[1]), possession: (typeof m.poss==='number' && m.poss > 0 && m.poss < 1)? m.poss : 0.5 });
+    const changes = [], inj = [];
+    m.S.changes.forEach((list, s) => { for (const c of list) if (c.why==='half-time' || c.min > 45) changes.push({ minute: c.min, teamId: s? ids.away : ids.home, onId: String(c.on), offId: String(c.off), why: c.why }); });
+    for (const x of m.S.injuries) if (x.min > 45) inj.push({ minute: x.min, teamId: sideId(ids, x.side), playerId: String(x.id) });
+    const spans = {}; for (const id in m.S.spans) spans[String(id)] = m.S.spans[id].slice();
+    p.subs = { range: [45*60, null], changes, injuries: inj, spans, slots: log, part: 2 };
+    p.teams = whole.teams; p.events = null;
+    return p; }
+  // the match id and competition of a match under way (from what it was played to) or finished (from its record)
+  function subsIdOf(state, home, away, comp, info){ const key = String(comp||'league').replace(/-final$/, ''), cups = ENG && ENG.CFG.CUPS, euro = ENG && ENG.CFG.EURO.comps;
+    const tag = key==='league'? 'league' : (cups && cups[key])? 'cup-'+key : (euro && euro[key])? 'euro-'+key : 'league';
+    return ['s'+(info.season||state.season), 'w'+(info.week||state.week), home.id, away.id, tag].join('-'); }
+  // A finished match with the rules on: the presentation of the whole match, with its two halves for the timeline to build.
+  function captureSubs(state, m, info, whole){
+    const comp = m._mp && m._mp.opts? m._mp.opts.comp : (m.euro? m.euro.comp : m.cupKey || 'league');
+    const matchId = subsIdOf(state, m.home, m.away, comp, info||{});
+    const p1 = firstHalf(state, m.home, m.away, m.S.first, matchId, whole.competition), p2 = secondHalf(state, m, matchId, whole.competition, whole);
+    const ids = { home: whole.teams.home.id, away: whole.teams.away.id };
+    // the whole match: every man who played; the record's own figures; the two halves
+    const p = Object.assign({}, whole, { matchId, seed: MD.hashString(matchId), players: p2.players.map(x => Object.assign({}, x)) });
+    // each man's place at kick-off for the whole match's list (the scene moves them through the match by the record's log)
+    const at0 = [slotsAt(m.S.slots[0], 0), slotsAt(m.S.slots[1], 0)]; for (const pl of p.players){ const r = at0[pl.teamId===ids.home? 0 : 1][pl.id]; if (r) pl.role = r; }
+    const changes = [], inj = [];
+    m.S.changes.forEach((list, s) => { for (const c of list) changes.push({ minute: c.min, teamId: s? ids.away : ids.home, onId: String(c.on), offId: String(c.off), why: c.why }); });
+    for (const x of m.S.injuries) inj.push({ minute: x.min, teamId: sideId(ids, x.side), playerId: String(x.id) });
+    const spans = {}; for (const id in m.S.spans) spans[String(id)] = m.S.spans[id].slice();
+    p.subs = { range: null, changes, injuries: inj, spans, slots: m.S.slots, halfTime: m.S.halfTime || [null, null], halves: [p1, p2] };
+    return p; }
+  // The first half of a match under way at half-time (step 1 of the week): `v` is what Engine.subsWeekView gives for it.
+  function captureFirstHalf(state, v, info){
+    const home = state.clubs[v.home], away = state.clubs[v.away], matchId = subsIdOf(state, home, away, v.comp, info||{});
+    const competition = (info && info.competition) || { kind: 'league', key: 'league', name: 'League', division: home.div };
+    return Object.freeze(firstHalf(state, home, away, v.first, matchId, competition)); }
+
+  MD.capture = capture; MD.kitFor = kitFor; MD.captureSubs = captureSubs; MD.captureFirstHalf = captureFirstHalf; MD.KITS = KITS; MD.shirtColours = shirtColours; MD.kitsClash = kitsClash; MD.coloursAlike = similar; MD.rgbOf = rgb;
 })(typeof window!=='undefined'? window : globalThis);
