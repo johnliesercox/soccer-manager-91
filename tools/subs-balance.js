@@ -13,6 +13,10 @@
 //   httactics     + the computer managers' half-time changes of formation and plan
 //   all           every mechanism and every kind of decision
 //   all-nolate, neutral-nolate   the same without the late equaliser
+//   all-latestr   the late equaliser's chance tied to the side behind's own chance in the 90th minute (S-b closeout)
+//   all-gamestate the late game in the ordinary minutes: a side one behind attacks and a side one ahead defends in the last ten (S-b closeout)
+//   --nolate      every rules-on setting without the late equaliser (S-b closeout)
+//   --effect X    the match-fatigue effect (CFG.SUBS.FATIGUE.EFFECT) for the whole run
 //   all-chase, neutral-chase   an S-b experiment: no late equaliser; instead a side one goal behind in the last ten minutes attacks
 //   all-every1    everything, with strengths worked out every minute rather than every five
 //   passive-odd, passive-even    everything, with the managers of odd (even) numbered clubs taking no action at all; paired, the two
@@ -23,12 +27,13 @@
 const path = require('path'), fs = require('fs');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf('--' + k); return i >= 0? args[i + 1] : d; };
 const E = require(path.join(__dirname, '..', 'engine.js'));
+const EFFECT = arg('effect', null); if (EFFECT !== null) E.CFG.SUBS.FATIGUE.EFFECT = +EFFECT;
 const SEASONS = +arg('seasons', 2), GAMES = +arg('games', 10), FIRST = +arg('first', 0), SETTINGS = arg('settings', 'off,neutral,all').split(','), JSON_OUT = arg('json', null);
 const MECHS = ['fatigue', 'injuries', 'reds', 'subs', 'halftime', 'late', 'chase'], AIS = ['planned', 'halftimeSubs', 'halftimeTactics'];
 const KEEP = { MECH: Object.assign({}, E.CFG.SUBS.MECH), AI: Object.assign({}, E.CFG.SUBS.AI), EVERY: E.CFG.SUBS.FATIGUE.EVERY };
 function configure(setting){
   const S = E.CFG.SUBS; S.on = setting !== 'off'; S.FATIGUE.EVERY = /every1$/.test(setting)? 1 : 5; S.AI.passive = null; S.AI.on = true;
-  const base = setting.replace(/-(odd|even|nolate|every1|chase)$/, ''), mech = {}, ai = {};
+  const base = setting.replace(/-(odd|even|nolate|every1|chase|latestr|gamestate)$/, ''), mech = {}, ai = {};
   for (const k of MECHS) mech[k] = false; for (const k of AIS) ai[k] = false; mech.late = true;
   const allMech = () => { for (const k of MECHS) mech[k] = k !== 'chase'; };
   if (base === 'fatigue') mech.fatigue = true;
@@ -40,8 +45,10 @@ function configure(setting){
   else if (base === 'all' || base === 'passive'){ allMech(); for (const k of AIS) ai[k] = true; }
   else if (base === 'planned'){ allMech(); ai.planned = true; }
   else if (base === 'ht'){ allMech(); ai.halftimeSubs = true; ai.halftimeTactics = true; }
-  if (/nolate$/.test(setting)) mech.late = false;
-  if (/chase$/.test(setting)){ mech.late = false; mech.chase = true; }   // the S-b experiment: a late push by a side one behind, instead of the late equaliser
+  if (/nolate$/.test(setting) || args.includes('--nolate')) mech.late = false;   // (--nolate: every rules-on setting without the late equaliser)
+  if (/chase$/.test(setting)){ mech.late = false; mech.chase = true; }
+  if (/latestr$/.test(setting)) mech.late = 'strength';                 // S-b closeout: the late equaliser tied to the side behind's chance
+  if (/gamestate$/.test(setting)){ mech.late = false; mech.chase = 'both'; }   // S-b closeout: the late game in the ordinary minutes, both sides
   Object.assign(S.MECH, mech); Object.assign(S.AI, ai);
   return /-(odd|even)$/.test(setting)? (setting.endsWith('odd')? 1 : 0) : null; }
 function restore(){ const S = E.CFG.SUBS; Object.assign(S.MECH, KEEP.MECH); Object.assign(S.AI, KEEP.AI); S.FATIGUE.EVERY = KEEP.EVERY; S.on = false; S.AI.passive = null; }
@@ -49,7 +56,7 @@ function run(setting){
   const parity = configure(setting);
   const A = { matches: 0, goals: [], home: 0, draw: 0, away: 0, byPos: { GK: 0, DEF: 0, MID: 0, FWD: 0 }, byPosRegular: { GK: 0, DEF: 0, MID: 0, FWD: 0 }, byMinute: new Array(122).fill(0), yellows: [], reds: [], injuries: [], weeks: 0,
     injByHalf: [0, 0, 0], subs: [], subMin: { first: 0, ht: 0, '46-60': 0, '61-75': 0, '76-90': 0, et: 0 }, subWhy: {}, sidesNone: 0, sides: 0, et: 0, pens: 0, late: 0, lateDraws: 0, oneGoalAt90: 0,
-    lateByLeaderDefended: [0, 0], lateByLeaderNot: [0, 0], lateTrailerStronger: [0, 0], lateTrailerWeaker: [0, 0], strength: {}, clubPts: {}, clubN: {}, knocks: 0, fitness: [], skill: [], ms: 0 };
+    lateByLeaderDefended: [0, 0], lateByLeaderNot: [0, 0], lateTrailerStronger: [0, 0], lateTrailerWeaker: [0, 0], strength: {}, clubPts: {}, clubN: {}, knocks: 0, lateEq: 0, lateGoAhead: 0, lateWinner: 0, lateEq81: 0, lateWinner81: 0, held75: [0, 0], held75Stronger: [0, 0], held75Weaker: [0, 0], held75Red: [0, 0], held75Defended: [0, 0], held75Not: [0, 0], fitness: [], skill: [], ms: 0 };
   for (let g = 0; g < GAMES; g++){
     const st = E.newGame({ seed: 7000 + FIRST + g, managers: ['Probe'], gameId: 'bal-' + (FIRST + g) });
     if (parity !== null) E.CFG.SUBS.AI.passive = new Set(st.clubs.filter(c => c.id % 2 === parity).map(c => c.id));
@@ -62,6 +69,16 @@ function run(setting){
         const inj = m.S? m.S.injuries : m.injuries.map(p => ({ id: p.id, weeks: p.injury })); A.injuries.push(inj.length);
         for (const i of inj){ A.weeks += i.weeks; if (i.min) A.injByHalf[i.min <= 45? 0 : i.min <= 90? 1 : 2]++; }
         if (m.extra) A.et++; if (m.extra && m.extra.startsWith('pens')) A.pens++;
+        // late equalisers and late winning goals (after the 75th minute), and leads of one goal at 75 minutes held to the end
+        { let h = 0, a = 0, lead75 = null; const sc = m.scorers.slice().sort((x, y) => x.min - y.min);
+          for (const g of sc){ if (g.min > 75 && lead75 === null){ lead75 = h - a; }
+            const before = h - a; if (g.side === 'H') h++; else a++; const after = h - a;
+            if (g.min > 75 && g.min <= 90){ if (after === 0) { A.lateEq++; if (g.min > 80) A.lateEq81++; } if (before === 0){ A.lateGoAhead++; const fin = m.gH - m.gA; if ((after > 0 && fin > 0 && !m.extra) || (after < 0 && fin < 0 && !m.extra)){ const later = sc.filter(z => z.min > g.min && z.min <= 90); let hh = h, aa = a, levelled = false; for (const z of later){ if (z.side === 'H') hh++; else aa++; if (hh === aa) levelled = true; } if (!levelled){ A.lateWinner++; if (g.min > 80) A.lateWinner81++; } } } } }
+          if (lead75 === null) lead75 = h - a;
+          if (Math.abs(lead75) === 1){ const ld = lead75 > 0? 0 : 1, fin = m.gH - m.gA, held = ld === 0? fin > 0 : fin < 0; A.held75[0]++; if (held) A.held75[1]++;
+            if (m.S){ const stronger = m.S.mu0[1 - ld] > m.S.mu0[ld], red = m.cards.some(c => c.type === 'R' && c.side === (ld? 'A' : 'H') && c.min <= 75);
+              const defended = m.S.changes[ld].some(c => c.min > 75 && (m.S.planned0[ld] || []).some(p => p.on === c.on && p.cond === 'winning')) || (((m.S.halfTime[ld] || {}).plan || {}).m < 0);
+              for (const [cond, arr] of [[stronger, A.held75Stronger], [!stronger, A.held75Weaker], [red, A.held75Red], [defended, A.held75Defended], [!defended, A.held75Not]]) if (cond){ arr[0]++; if (held) arr[1]++; } } } }
         const mu = m.S? m.S.mu0 : (m._pre? [m._pre.muH, m._pre.muA] : null);
         if (mu){ const b = Math.max(-3, Math.min(3, Math.round(Math.log(mu[0]/mu[1])/0.25))), e = A.strength[b] || (A.strength[b] = { n: 0, ptsH: 0 }); e.n++; e.ptsH += m.gH > m.gA? 3 : m.gH === m.gA? 1 : 0; }
         for (const [c, pts] of [[m.home, m.gH > m.gA? 3 : m.gH === m.gA? 1 : 0], [m.away, m.gA > m.gH? 3 : m.gH === m.gA? 1 : 0]]){ const k = c.id + ':' + (FIRST + g); A.clubPts[k] = (A.clubPts[k] || 0) + pts; A.clubN[k] = (A.clubN[k] || 0) + 1; }
@@ -89,6 +106,7 @@ function summary(A){ const n = A.matches, gs = Object.values(A.byPos).reduce((a,
     weeksPerInjury: A.weeks/Math.max(1, A.injuries.reduce((x, y) => x + y, 0)),
     subsPerSide: A.sides? subsN/A.sides : 0, sidesNone: A.sides? A.sidesNone/A.sides : 0, subMin: A.subMin, subWhy: A.subWhy, extraTime: A.et/n, pens: A.pens/n,
     late: { perMatch: A.late/n, oneGoalAt90: A.oneGoalAt90/n, fireRate: A.late/Math.max(1, A.oneGoalAt90), draws: A.lateDraws/n, leaderDefended: A.lateByLeaderDefended, leaderNot: A.lateByLeaderNot, trailerStronger: A.lateTrailerStronger, trailerWeaker: A.lateTrailerWeaker },
+    lateGoals: { equalisers: A.lateEq/n, equalisers81: A.lateEq81/n, goAhead: A.lateGoAhead/n, winners: A.lateWinner/n, winners81: A.lateWinner81/n }, held75: { all: A.held75, trailerStronger: A.held75Stronger, trailerWeaker: A.held75Weaker, leaderDownToTen: A.held75Red, leaderDefended: A.held75Defended, leaderNot: A.held75Not },
     strength: A.strength, clubPts: Object.fromEntries(Object.keys(A.clubPts).map(k => [k, A.clubPts[k]/A.clubN[k]])), fitness: A.fitness, skill: mean(A.skill), msPerSeason: A.ms/(GAMES*SEASONS) }; }
 const out = {}; for (const s of SETTINGS){ const t0 = Date.now(); out[s] = summary(run(s)); out[s].seconds = Math.round((Date.now() - t0)/1000); console.error(`${s}: ${out[s].matches} matches, ${out[s].seconds} s`); }
 if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(out));
@@ -96,6 +114,9 @@ const pct = v => (100*v).toFixed(1) + '%', f3 = v => v.toFixed(3);
 console.log(`${GAMES} games x ${SEASONS} seasons each, the same seeds for every setting`);
 console.log('setting          matches  goals   home   draw   away   yellow  red    injuries  wks/inj  changes/side  none   90th min  late eq  s/season');
 for (const s of SETTINGS){ const r = out[s]; console.log(`${s.padEnd(16)} ${String(r.matches).padStart(7)}  ${f3(r.goals)}  ${pct(r.home)}  ${pct(r.draw)}  ${pct(r.away)}  ${f3(r.yellows)}  ${f3(r.reds)}  ${f3(r.injuries)}     ${r.weeksPerInjury.toFixed(2)}    ${r.subsPerSide.toFixed(2)}          ${pct(r.sidesNone)}  ${pct(r.minute90)}    ${pct(r.late.perMatch)}   ${(r.msPerSeason/1000).toFixed(2)}`); }
+console.log('\nlate goals a match (after 75 min: equalisers, of them after 80; go-ahead goals; winning goals, of them after 80) and leads of one at 75 held to a win: all | trailer stronger | trailer weaker | leader down to ten | leader defended | not');
+const hr = x => x[0]? (100*x[1]/x[0]).toFixed(1) + '%' : '-';
+for (const s of SETTINGS){ const L = out[s].lateGoals, H = out[s].held75; console.log(`${s.padEnd(16)} eq ${L.equalisers.toFixed(3)} (${L.equalisers81.toFixed(3)})  ahead ${L.goAhead.toFixed(3)}  winners ${L.winners.toFixed(3)} (${L.winners81.toFixed(3)})   held ${hr(H.all)} | ${hr(H.trailerStronger)} | ${hr(H.trailerWeaker)} | ${hr(H.leaderDownToTen)} | ${hr(H.leaderDefended)} | ${hr(H.leaderNot)}`); }
 console.log('\ngoals by quarter of an hour (1-15 ... 76-90, extra time)');
 for (const s of SETTINGS) console.log(`${s.padEnd(16)} ${out[s].byQuarter.map(pct).join('  ')}`);
 console.log('\ngoals by the scorer\'s position (GK, DEF, MID, FWD): all goals | regular time without late equalisers or extra time');

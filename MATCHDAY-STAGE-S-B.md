@@ -1,5 +1,7 @@
 # Milestone 4, Stage S, checkpoint S-b: the computer managers and the balance
 
+**John reviewed S-b on 8 December 2026 at 09:34:** the computer managers, red cards, the five-minute strength step and yellow cards approved; goalkeeping closed. **Commit `39c103a` and build `1.8.0-matchday3n` are kept as the S-b checkpoint.** He asked for a focused closeout on the late equaliser and match fatigue before S-c: `MATCHDAY-STAGE-S-B-CLOSEOUT.md`, with his message in his words. S-c is not authorised yet.
+
 Prepared 7 December 2026 for John's review, answering his message of 20:40 (recorded in his words at the end of `MATCHDAY-STAGE-S-A.md`). **S-b is built and stops here: S-c (the half-time screen, the week in two steps, the saved game and hot-seat) is not started and needs his approval.** The substitution rules stay switched off in the game. Nothing is merged, deployed or tagged. Everything is on `milestone-4-matchday`.
 
 **The completed S-a checkpoint, as John asked to have it recorded:** commit `d1ad24f` (the fingerprints first at `a15c4fe`). The page committed there is still build `1.8.0-matchday3m`, from `d33e8c0`, because S-a changed `engine.js` behind a switch that is off and did not rebuild the page. The S-b build, `1.8.0-matchday3n`, is the first page with the Stage S engine inlined; with the rules off it plays exactly as before (`test-subs-off.js`).

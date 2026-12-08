@@ -277,6 +277,7 @@ const CFG = {
     RATING_MIN: 20,          // minutes for a rating (John, decision 5); every other statistic counts for any time on the pitch
     CS_MIN: 60,              // minutes, with nothing conceded while he was on, for an individual clean sheet (goalkeepers and defenders)
     CONDITIONAL_FROM: 46,    // a planned change with a condition and no minute is looked at from this minute
+    LATE_REF: 2.77/180,      // the average side's chance of a goal in a minute in today's engine (for MECH.late 'strength', an S-b closeout alternative)
     // Computer managers (checkpoint S-b; John, 7 December 2026, 20:40, section 6). They decide with the same tools a human has (a
     // bench, up to two planned changes set before kick-off, and the half-time review), from the same information: the score, each
     // man's condition, knocks, injuries and bookings, positions and ability, the bench; never the match ratings, never anything
@@ -779,7 +780,8 @@ function subsRecompute(mp){
   const [H, A] = mp.sides; let tH = H.plan, tA = A.plan;
   // an experiment for S-b only, off unless asked for (MECH.chase): instead of today's late equaliser, a side one goal behind in the last
   // ten minutes throws men forward (its mentality at attacking), through the same match plan rules as any other change
-  if (mp.MECH.chase && mp.minute >= 81 && mp.minute <= 90){ const d = mp.g[0] - mp.g[1]; if (d === -1) tH = Object.assign({}, tH, { m: 1 }); if (d === 1) tA = Object.assign({}, tA, { m: 1 }); }
+  // ('both': and the side one goal ahead sits on its lead (its mentality at defending), the late game played out in the ordinary minutes)
+  if (mp.MECH.chase && mp.minute >= 81 && mp.minute <= 90){ const d = mp.g[0] - mp.g[1]; if (d === -1){ tH = Object.assign({}, tH, { m: 1 }); if (mp.MECH.chase==='both') tA = Object.assign({}, tA, { m: -1 }); } if (d === 1){ tA = Object.assign({}, tA, { m: 1 }); if (mp.MECH.chase==='both') tH = Object.assign({}, tH, { m: -1 }); } }
   const m = matchModel(mp.state, mp.home, mp.away, list(H), list(A), Object.assign({}, mp.opts, { tH, tA }));
   mp.mu = [m.muH, m.muA]; }
 function subsCond(x){ return Math.round(x.fit0 - CFG.SUBS.FATIGUE.COND*x.f); }   // his condition as the manager sees it
@@ -825,7 +827,11 @@ function subsPlay(mp, a, b){
     if (changed) subsRecompute(mp);
     // the late equaliser (today's rule), once, after everything in the 90th minute: a side one behind scores in stoppage time,
     // by a man on the pitch then (not one sent off, injured or brought on in that minute)
-    if (m===90 && mp.MECH.late && Math.abs(mp.g[0] - mp.g[1])===1 && subsU(key, SU.LATE, 90, 0, 0) < CFG.LATE_EQUALISER){ mp.lateFired = true; const s = mp.g[0] < mp.g[1]? 0 : 1, sd = mp.sides[s];
+    // (S-b closeout, an alternative measured for John, off unless asked for: MECH.late 'strength' makes its chance rise and fall with
+    // the side behind's own chance in the 90th minute, as its strength, fatigue, men, changes and the leader's defending then make it,
+    // against the average side's (CFG.SUBS.LATE_REF))
+    const lateP = mp.MECH.late==='strength'? CFG.LATE_EQUALISER*Math.min(3, (mp.rates[mp.g[0] < mp.g[1]? 0 : 1][90]||0)/CFG.SUBS.LATE_REF) : CFG.LATE_EQUALISER;
+    if (m===90 && mp.MECH.late && Math.abs(mp.g[0] - mp.g[1])===1 && subsU(key, SU.LATE, 90, 0, 0) < lateP){ mp.lateFired = true; const s = mp.g[0] < mp.g[1]? 0 : 1, sd = mp.sides[s];
       const men = sd.men.filter(x => x.on < 90 && (x.off===null || (x.off===90 && x.why==='substituted')) && !(x.injured && mp.MECH.injuries));
       if (men.length){ const x = subsPickScorer(men, sd.plan, subsU(key, SU.LATESC, 90, s, 0)); mp.g[s]++; mp.scorers.push({ side: sd.k, p: x.p, min: 90, late: true }); } }
   } }

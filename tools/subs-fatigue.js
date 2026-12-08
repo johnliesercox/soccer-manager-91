@@ -7,16 +7,17 @@
 //      numbers, once with a like-for-like change at the 60th (or 75th) minute and once without, with the substitute drawn at random
 //      from the squad so that his quality varies; the gain in points is grouped by how good he is against the man he replaces.
 //      With match fatigue on, and again with it off (what is left is the difference in ability alone).
-//   node tools/subs-fatigue.js [--matches 40000] [--json out.json]
+//   node tools/subs-fatigue.js [--matches 40000] [--effect 0.11] [--json out.json]
 const path = require('path'), fs = require('fs');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf('--' + k); return i >= 0? args[i + 1] : d; };
 const E = require(path.join(__dirname, '..', 'engine.js')); const S = E.CFG.SUBS, F = S.FATIGUE;
 const N = +arg('matches', 40000), JSON_OUT = arg('json', null), res = {};
+if (arg('effect', null) !== null) F.EFFECT = +arg('effect');   // (S-b closeout: the match-fatigue effect compared at 0.11, 0.15 and 0.20)
 S.on = true; for (const k of Object.keys(S.MECH)) S.MECH[k] = true; for (const k of ['planned', 'halftimeSubs', 'halftimeTactics']) S.AI[k] = true;
 const pct = v => (100*v).toFixed(1) + '%';
 
 // A. the rules
-console.log('A. match fatigue by the rules: fatigue (0 at kick-off), what the man is then worth (his share of himself) and his shown condition');
+console.log(`(match-fatigue effect ${F.EFFECT})`); console.log('A. match fatigue by the rules: fatigue (0 at kick-off), what the man is then worth (his share of himself) and his shown condition');
 res.A = [];
 for (const slot of ['GK', 'DEF', 'MID', 'FWD']) for (const r of [1, 0, -1]) for (const fit of [100, 90, 80, 70]){
   const rate = E.CFG.SUBS.FATIGUE[slot]*(1 + F.PRESS*r)*(1 + F.FIT*Math.max(0, 90 - fit)/30), at = m => rate*m, mf = f => Math.max(F.FLOOR, 1 - F.EFFECT*f), cond = f => Math.round(fit - F.COND*f);
