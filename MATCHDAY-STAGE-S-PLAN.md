@@ -159,6 +159,10 @@ His message is at the end of `MATCHDAY-STAGE-S-A.md`, and S-b answers it point b
 * Deferred to Stage Q: the hold at the start of each half and the setup times (including not rebuilding the first half for the second, and preparing or caching finished work); the interface proposals; the intermittent UI check. The two preview suites now build the preview themselves.
 * The detailed Stage D plan requested: `MATCHDAY-STAGE-D-PLAN.md`.
 
+### 0.14 Stage S formally closed (John, 9 December 2026, 14:43)
+
+* The reload correction approved. **Stage S is formally approved and complete at commit `20a40d6`, build `1.8.0-matchday3r`;** `cc32e91` kept as the original S-d checkpoint; Q7 resolved. No further Stage S development. The intermittent UI check and the performance investigations stay in their backlogs.
+
 ---
 
 ## 1. Scope

@@ -2,7 +2,7 @@
 
 Prepared 8 December 2026 at the end of checkpoint S-d, for John's review. It brings together the four checkpoints of Stage S, authorised by John on 7 December 2026 (the plan, `MATCHDAY-STAGE-S-PLAN.md`) and reviewed one by one. Each checkpoint's own report has the detail.
 
-**Where it stands (9 December 2026):** John approved the Stage S functionality and S-d at 09:06; `cc32e91` is the preserved S-d checkpoint. Stage S closes on his word once he has seen the reload correction. Before that: S-a, S-b and S-c approved and closed; S-d built for review (`MATCHDAY-STAGE-S-D.md`, build `1.8.0-matchday3q`). The substitution rules are switched off in the game and on only in the separate preview file. Nothing is merged, deployed or tagged. Stage D and Stage Q are not started.
+**Stage S is formally approved and complete (John, 9 December 2026, 14:43): closed at commit `20a40d6`, build `1.8.0-matchday3r`.** `cc32e91` / `1.8.0-matchday3q` is kept as the original S-d checkpoint. John approved the functionality and S-d at 09:06 and the reload correction at 14:43. Before that: S-a, S-b and S-c approved and closed; S-d built for review (`MATCHDAY-STAGE-S-D.md`, build `1.8.0-matchday3q`). The substitution rules are switched off in the game and on only in the separate preview file. Nothing is merged, deployed or tagged. Stage D and Stage Q are not started.
 
 ## 1. What Stage S adds
 
@@ -33,6 +33,7 @@ Stage S added `test-subs-off`, `test-subs-engine`, `test-subs-ai`, `test-subs-on
 
 ## 5. Performance
 
+* **Tests added after S-d:** `test-subs-reload.js` (the reload correction); the two preview suites build the preview themselves. The regression references: the rules-off engine fingerprints, the rules-on S-c and S-d references (`tools/reference/subs-on-fingerprint-3p.json` and `subs-on-fingerprint.json`, with `subs-on-fingerprint-3p-norecords.json`), and the rules-off scene reference from S-c (`scene-subs-off-3p.json`).
 * **Engine:** a week with the rules on takes about 95 to 115 ms on the test machine (rules off 8 to 14 ms); a week with a European round about 160 to 180 ms.
 * **Saved game:** about 150 KB packed at half-time.
 * **Viewer:** the first half sets up in about 0.24 s on the test machine, the whole match for the second half in about 0.5 s (rules off, the same run: 0.42 s).
@@ -41,5 +42,5 @@ Stage S added `test-subs-off`, `test-subs-engine`, `test-subs-ai`, `test-subs-on
 ## 6. Outstanding, and what switching the rules on would need
 
 * **Open:** the hold at the start of a half (deferred to Stage Q by John on 9 December); the desktop camera exception (Stage D); the `test-phase25.js` stopwatch (Stage Q, Q5); one intermittent UI check to watch (testing backlog).
-* **The reload point (Q7):** explained and corrected after S-d (`MATCHDAY-STAGE-S-D-RELOAD.md`, build `1.8.0-matchday3r`), for John's review.
+* **The reload point (Q7): resolved.** Explained and corrected after S-d (`MATCHDAY-STAGE-S-D-RELOAD.md`, build `1.8.0-matchday3r`), approved by John on 9 December at 14:43. A game with the rules on keeps its own random numbers, so saving and reloading changes no crowd, money, cup draw or later weekly event when the decisions are the same (`test-subs-reload.js`). The accepted limitation: a different action moves the later luck on.
 * **Switching the rules on in the game** is not authorised and is not done. It would need John's approval, then: `CFG.SUBS.on` set in the game, the preview's own save keys and switches retired, a release build and its notes, and the usual merge, deploy and tag steps, each with his approval.

@@ -1,5 +1,7 @@
 # Stage S: the half-time reload point (Q7), explained and corrected
 
+**Approved by John on 9 December 2026 at 14:43** (his message at the end of `MATCHDAY-STAGE-D-PLAN.md`): Stage S is formally closed at commit `20a40d6`, build `1.8.0-matchday3r`, with `cc32e91` kept as the original S-d checkpoint; Q7 is resolved. He accepts the remaining limitation (a different action can move the later luck on) and wants no separate streams for each kind of event.
+
 Prepared 9 December 2026 for John, answering section 3 of his message of 09:06 (in his words at the end). **It turned out to be a contained correction, so I have made it** as a separate commit on top of the S-d checkpoint, which stays preserved at `cc32e91` / `1.8.0-matchday3q`. The new build is `1.8.0-matchday3r`. It affects only games with the substitution rules on; the game as it stands today (rules off) is untouched. Stage S is not closed: that is for John.
 
 ## 1. In short
@@ -42,10 +44,9 @@ Measured on the S-d build, saving at half-time and finishing the week in a new p
 * **Changed, `test-subs-ui.js` and `test-subs-viewer.js`:** they now build the preview afresh before they start (under a second), so an old preview left in a copy of the repository can no longer give misleading failures, as John asked (section 5 of his message). My regression run does the same before every run.
 * **Full regression** (60 suites, from a clean copy with the game and the preview built first): 58 pass. The two failures are the known exceptions: `test-camera.js` (the desktop camera, Stage D) and the `test-phase25.js` stopwatch (463 ms against 400 in that run; run alternately on the same machine, this build 405 ms and the C2 checkpoint `b53c081` 418 to 434 ms, so it is the machine, not this change; Stage Q, Q5). One suite, `test-subs-migrate.js`, failed in that run and showed a real mistake in my first version: an upgraded game switched to its own numbers part way through its last week before the rules start. Corrected (the choice is now settled when a game is handed to the engine, never part way through a week), and every Stage S suite and safeguard rerun in the clean copy afterwards: all pass.
 
-## 4. For John
+## 4. Decided
 
-* If this is acceptable, Stage S can close at `1.8.0-matchday3r` (with `cc32e91` kept as the S-d checkpoint), and Q7 is resolved.
-* If you would rather not take the correction now, it is a separate commit and can be set aside; Q7 would then stay in Stage Q as before.
+John approved the correction (9 December 2026, 14:43). Stage S closed at `20a40d6` / `1.8.0-matchday3r`; `cc32e91` kept as the S-d checkpoint; Q7 resolved.
 
 ---
 
