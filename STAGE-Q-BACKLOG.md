@@ -43,6 +43,6 @@ Stage Q is a functional feature freeze: no new features, only fixes, optimisatio
 * `TESTING-BACKLOG.md`: the suites' own known issues.
 * `BALANCE-BACKLOG.md`: the balance items.
 
-The camera exception on a 1920 desktop (`test-camera.js`, 99.3% of frames against its limit; 99.2% at D-a, with Stage D's matches) is already accepted by John for Stage D (D-c), not Stage Q.
+The camera exception on a 1920 desktop (`test-camera.js`, 99.3% of frames against its limit; the same at D-a) is already accepted by John for Stage D (D-c), not Stage Q.
 
 **Interface and visual proposals (John, 9 December 2026, 09:06):** John has screen changes in mind from playing the game; kept for Stage Q, with the current interface and visuals retained until then. Stage Q will review the management screens, the half-time interface, the matchday flow, visual inconsistencies and the overall experience together.

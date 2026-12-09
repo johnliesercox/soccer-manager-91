@@ -145,7 +145,7 @@ The difference is inside the machine's run-to-run noise: Stage D adds no measura
 
 ## 10. Outstanding and found
 
-* **Known exceptions, unchanged:** the desktop camera at 1920 by 1080 keeps the ball in view in 99.2% of frames against 99.5% (cured at D-c, as planned); the `test-phase25.js` stopwatch (Stage Q).
+* **Known exceptions, unchanged:** the desktop camera at 1920 by 1080 keeps the ball in view in 99.3% of frames against 99.5% (cured at D-c, as planned); the `test-phase25.js` stopwatch (Stage Q).
 * **Found, not changed (it was there before Stage D):** in open play about one pass in 1,500 reaches a man drawn beyond the second-last defender with nothing given (about half a match in the sample; the same with Stage D off). Stage D does not touch open play's positions; it could be looked at in Stage Q.
 * **Found, not changed (it was there at the Stage S close):** with the substitution rules on, the viewer could not build one match in about 1,200 (the first match of the second season in one sample: a man missing from the side in the first half's picture). In the preview the viewer falls back to the result, as it does for any match it cannot build; the game, with the rules off, is not affected. For the Stage Q backlog.
 * **D-b and D-c** are not started.
