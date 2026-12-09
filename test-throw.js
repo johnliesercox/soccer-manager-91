@@ -23,7 +23,8 @@ const PX = 105, PY = 68, dm = (a, b) => Math.hypot((a.x - b.x)*PX, (a.y - b.y)*P
 
 console.log('1. presentation only');
 { const st = E.newGame({ seed: 1991, userClub: 3 }); const res = E.advanceWeek(st); let same = 0, n = 0, goals = 0, within = 0;
-  const off = e => e.provenance==='official'? [e.type, e.matchSecond, e.playerId||null].join('|') : null;
+  // (Stage D, D-a, a justified change: with stage C2 off, Stage D, built on it, is off too, so its offsides and goals disallowed are left out of the comparison)
+  const off = e => (e.provenance==='official' && e.type!==EV.OFFSIDE && e.type!==EV.NO_GOAL)? [e.type, e.matchSecond, e.playerId||null].join('|') : null;
   const inRecord = p => { const rec = p.official.shots; if (!rec) return true; const k = {}; for (const e of p.events){ if (!(/^SHOT_|^GOAL$/.test(e.type)) || !e.playerId || (e.provenance==='official' && e.type!=='GOAL')) continue; k[e.playerId] = (k[e.playerId] || 0) + 1; } return Object.keys(k).every(id => rec[id] && k[id] <= rec[id][0]); };
   for (const m of res.slice(0, 10)){ n++; const on = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.c2 = false; const was = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.c2 = true;
     if (JSON.stringify(on.events.map(off).filter(Boolean))===JSON.stringify(was.events.map(off).filter(Boolean))) same++;

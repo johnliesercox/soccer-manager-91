@@ -188,6 +188,17 @@
       a.facing = facing;
       items.push({ kind:'ref', pos, sprite: SP.get(SP.REF_KIT, { skin:1, hair:0 }, facing, pose, frame), y: pos.Y });
     }
+    // Stage D, D-a: the linesmen, drawn as the referee is (the raised flag as his card, held out as his pointing arm)
+    if (scene.lines) for (const l of scene.lines){
+      const pos = cam.toScreen(l.x, l.y), k = 'line' + l.id; const a = st.anim[k] || (st.anim[k] = { facing:'down', dist:0, lx:l.x, ly:l.y });
+      const movedM = Math.hypot((l.x-a.lx)*105, (l.y-a.ly)*68); a.lx = l.x; a.ly = l.y; if (movedM<12) a.dist += movedM; else a.dist = 0;
+      let pose = 'idle', frame = 0, facing = a.facing;
+      if (l.facingAngle!==null && l.facingAngle!==undefined){ const d = screenDir(lay, l.x, l.y, l.facingAngle); facing = facingFrom(d.dX, d.dY, a.facing, 0.3); }
+      if ((l.movement||'idle')!=='idle'){ pose = 'run'; frame = Math.floor(a.dist/STRIDE_M)%4; }
+      if (l.flag==='up'){ pose = 'card'; frame = 0; } else if (l.flag==='point'){ pose = 'point'; frame = 0; }
+      a.facing = facing;
+      items.push({ kind:'ref', pos, sprite: SP.get(SP.REF_KIT, { skin: l.side? 2 : 0, hair:0 }, facing, pose, frame), y: pos.Y });
+    }
     items.sort((p,q)=>p.y-q.y);
     const SW = SP.W*s, SH = SP.H*s, FX = 12*s, FY = SP.FEET*s;
     const b = scene.ball; const controlled = b.state? b.state==='controlled' : !!b.carrierId;

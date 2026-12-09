@@ -83,7 +83,7 @@
         if (k.shot && nk){
           const gk = nk.keeper || (nk.save? nk.carrier : null) || ctx.gkOf[ctx.other(k.team)];
           // the keeper facing a shot sets himself as it is struck, then saves, is beaten or dives in vain
-          if (gk && (nk.save || nk.kind==='goal' || nk.post || nk.line || nk.wall)) add(gk, k.t-1.0, nk.wall? nk.t+0.4 : nk.t-0.45, 'set', { aimX: k.x, aimY: k.y });
+          if (gk && (nk.save || nk.kind==='goal' || nk.post || nk.line || nk.wall) && nk.nogoal!=='foul') add(gk, k.t-1.0, nk.wall? nk.t+0.4 : nk.t-0.45, 'set', { aimX: k.x, aimY: k.y });
           // stage B2, a direct free kick: which way the goalkeeper went is the record's (as the taker sees it: 0 left, 1 he
           // stayed where he was, 2 right). Beaten, or watching it go wide or onto the woodwork, he goes that way or stands.
           if (gk && nk.fk && (nk.kind==='goal' || nk.post || nk.out)){
@@ -93,7 +93,7 @@
             else add(gk, nk.t-0.45, nk.t+0.9, 'set', { aimX: k.x, aimY: k.y });
           }
           else if (gk && k.fin==='chip' && (nk.kind==='goal' || nk.post)){ add(gk, k.t, nk.t+0.8, 'dismay', { variant: 0 }); }   // stage C2c: chipped: it goes over him, and he knows it
-          else if (gk && (nk.kind==='goal' || nk.post || nk.line)){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: nk.y, beaten: true, full: fullDive(nk, k, gk), cph: 0.36, z: nk.z1||0 }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }
+          else if (gk && (nk.kind==='goal' || nk.post || nk.line) && nk.nogoal!=='foul'){ add(gk, nk.t-0.45, nk.t+0.8, 'dive', { aimX: nk.x, aimY: nk.y, beaten: true, full: fullDive(nk, k, gk), cph: 0.36, z: nk.z1||0 }); add(gk, nk.t+0.8, nk.t+2.0, 'getup', {}); }
           // a miss, the woodwork or a last-gasp clearance: the shooter shows it, one of three ways
           if (nk.out || nk.post || nk.line){ const h = MD.hashString((k.eventId||'')+':'+k.carrier); const variant = nk.post? (h%2? 2 : 0) : (h%3); const up = act==='divehead'? k.t + 1.5 : act==='bicycle'? k.t + 2.1 : 0; add(k.carrier, Math.max(nk.t+0.6, up), Math.max(nk.t+3.2, up + 2.6), 'dismay', { kind: nk.post? 'woodwork' : nk.line? 'line' : (nk.miss||'wide'), variant }); }
         }

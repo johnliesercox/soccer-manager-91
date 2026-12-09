@@ -1,0 +1,64 @@
+{
+ "what": "Stage D, D-a (9 December 2026): the match officials, rendered by render-officials.sh (the locked model D2 and its settings, with the flag of officials_figure.py) and added to the sheets by add_sheets.py. The referee and the linesmen are the outfield figure in the referee's colours, with the referee's hairstyle (0).",
+ "groups": [
+  {
+   "stem": "off-armup",
+   "frames": [
+    "armup:0"
+   ],
+   "hair": 0
+  },
+  {
+   "stem": "off-flagidle",
+   "frames": [
+    "flagidle:0"
+   ],
+   "hair": 0
+  },
+  {
+   "stem": "off-flagup",
+   "frames": [
+    "flagup:0"
+   ],
+   "hair": 0
+  },
+  {
+   "stem": "off-flagpoint",
+   "frames": [
+    "flagpoint:0",
+    "flagpoint:1",
+    "flagpoint:2"
+   ],
+   "hair": 0,
+   "wide": true
+  },
+  {
+   "stem": "off-flagside",
+   "frames": [
+    "flagside:0",
+    "flagside:1",
+    "flagside:2",
+    "flagside:3"
+   ],
+   "hair": 0
+  },
+  {
+   "stem": "off-flagrun",
+   "frames": [
+    "flagrun:0",
+    "flagrun:1",
+    "flagrun:2",
+    "flagrun:3",
+    "flagrun:4",
+    "flagrun:5",
+    "flagrun:6",
+    "flagrun:7",
+    "flagrun:8",
+    "flagrun:9",
+    "flagrun:10",
+    "flagrun:11"
+   ],
+   "hair": 0
+  }
+ ]
+}

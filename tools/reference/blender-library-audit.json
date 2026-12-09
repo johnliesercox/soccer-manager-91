@@ -1,9 +1,9 @@
 {
 "what": "The Blender player library, audit baseline (tools/blender-library/audit.py). Separate from the painted library's audits.",
-"pictures": 24768,
+"pictures": 25296,
 "counts": {
 "patterns": 27,
-"whole": 538,
+"whole": 1080,
 "kit": 912,
 "face": 311,
 "head": 210,
@@ -15,23 +15,22 @@
 0.699,
 1.409
 ],
-"pictures": 8256
+"pictures": 8432
 },
 "16": {
 "headAreaAgainstStanding": [
 0.614,
 1.462
 ],
-"pictures": 8256
+"pictures": 8432
 },
 "12": {
 "headAreaAgainstStanding": [
 0.625,
 1.6
 ],
-"pictures": 8256
-},
-"rendersChecked": 8256
+"pictures": 8432
+}
 },
 "findings": [
 {
@@ -1734,6 +1733,1231 @@
 "picture": "gk|divehead|2|2",
 "heading": "W",
 "said": "87 socks pixels against 29 standing"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagidle|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagidle|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagidle|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagidle|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagidle|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagidle|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagidle|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagidle|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|0|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|0|0",
+"heading": "W",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "W",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "NE",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|2|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|2|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|2|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|2|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|2|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|2|0",
+"heading": "W",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|2|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|2|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagpoint|2|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|1|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|1|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|2|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|2|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|2|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|2|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|2|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|2|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|2|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|2|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|3|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|3|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|3|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|3|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|3|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|3|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|3|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|3|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|4|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|4|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|4|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|4|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|4|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|4|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|4|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|4|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|5|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|5|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|5|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|5|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|5|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|5|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|5|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|5|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|6|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|6|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|6|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|6|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|6|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|6|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|6|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|6|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|7|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|7|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|7|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|7|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|7|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|7|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|7|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|7|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|8|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|8|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|8|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|8|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|8|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|8|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|8|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|8|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|9|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|9|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|9|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|9|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|9|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|9|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|9|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|9|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|10|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|10|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|10|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|10|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|10|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|10|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|10|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|10|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|11|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|11|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|11|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|11|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|11|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|11|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|11|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagrun|11|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|1|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|1|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|2|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|2|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|2|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|2|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|2|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|2|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|2|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|2|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|3|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|3|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|3|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|3|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|3|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|3|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|3|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagside|3|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagup|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagup|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagup|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagup|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagup|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagup|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagup|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagup|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
 },
 {
 "check": "kit",
@@ -5465,6 +6689,1301 @@
 "picture": "gk|divehead|2|2",
 "heading": "SW",
 "said": "the lowest pixel is 14 below the standing picture's, more than his stance explains (11): he sinks"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagidle|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagidle|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagidle|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagidle|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagidle|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagidle|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagidle|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagidle|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|0|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|0|0",
+"heading": "W",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|0|0",
+"heading": "NW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|1|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|1|0",
+"heading": "W",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|1|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|2|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|2|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|2|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|2|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|2|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|2|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|2|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|2|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagpoint|2|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|0|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|1|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|1|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|1|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|2|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|2|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|2|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|2|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|2|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|2|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|2|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|2|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|2|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|3|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|3|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|3|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|3|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|3|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|3|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|3|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|3|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|3|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|4|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|4|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|4|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|4|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|4|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|4|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|4|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|4|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|4|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|5|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|5|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|5|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|5|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|5|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|5|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|5|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|5|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|5|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|6|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|6|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|6|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|6|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|6|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|6|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|6|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|6|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|6|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|7|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|7|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|7|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|7|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|7|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|7|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|7|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|7|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|7|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|8|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|8|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|8|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|8|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|8|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|8|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|8|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|8|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|8|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|9|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|9|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|9|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|9|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|9|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|9|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|9|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|9|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|9|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|10|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|10|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|10|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|10|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|10|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|10|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|10|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|10|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|10|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|11|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|11|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|11|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|11|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|11|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|11|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|11|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|11|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagrun|11|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|1|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|1|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|2|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|2|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|2|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|2|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|2|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|2|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|2|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|2|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|3|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|3|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|3|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|3|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|3|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|3|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|3|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagside|3|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagup|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagup|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagup|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagup|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagup|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagup|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagup|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagup|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
 },
 {
 "check": "kit",
@@ -11135,6 +13654,1280 @@
 "picture": "gk|divehead|2|2",
 "heading": "SW",
 "said": "the lowest pixel is 11 below the standing picture's, more than his stance explains (9): he sinks"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagidle|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagidle|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagidle|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagidle|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagidle|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagidle|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagidle|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|0|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|0|0",
+"heading": "S",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|0|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|0|0",
+"heading": "W",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|0|0",
+"heading": "NE",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|1|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|1|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|1|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|1|0",
+"heading": "W",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|1|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|2|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|2|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|2|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|2|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|2|0",
+"heading": "W",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|2|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagpoint|2|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|0|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|1|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|1|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|2|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|2|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|2|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|2|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|2|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|2|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|2|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|2|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|2|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|2|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|3|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|3|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|3|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|3|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|3|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|3|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|3|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|3|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|3|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|4|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|4|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|4|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|4|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|4|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|4|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|4|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|4|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|4|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|5|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|5|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|5|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|5|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|5|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|5|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|5|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|5|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|5|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|6|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|6|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|6|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|6|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|6|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|6|0",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|6|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|6|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|6|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|7|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|7|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|7|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|7|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|7|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|7|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|7|0",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|7|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|7|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|7|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|8|0",
+"heading": "E",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|8|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|8|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|8|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|8|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|8|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|8|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|8|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|8|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|8|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|9|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|9|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|9|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|9|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|9|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|9|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|9|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|9|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|10|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|10|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|10|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|10|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|10|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|10|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|10|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|10|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|10|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|11|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|11|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|11|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|11|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|11|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|11|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|11|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|11|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagrun|11|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|1|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|1|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|2|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|2|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|2|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|2|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|2|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|2|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|2|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|2|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|3|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|3|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|3|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|3|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|3|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|3|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|3|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagside|3|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagup|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagup|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagup|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagup|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagup|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagup|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
 },
 {
 "check": "whole",

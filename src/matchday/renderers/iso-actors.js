@@ -153,7 +153,24 @@
     if (r.signal==='yellow' || r.signal==='red') pose = 'card';
     else if (r.signal==='whistle') pose = 'whistle';
     else if (r.signal==='goal' || r.signal==='penalty') pose = 'point';   // (stage B3: pointing to the spot)
+    else if (r.signal==='indirect') pose = (MD.isoMoves && MD.isoMoves.count('armup'))? 'armup' : 'appeal';   // (Stage D: an indirect free kick, his arm straight up)
     return { pose, frame };
+  }
+  // Stage D, D-a: a linesman. His flag held down as he moves along the touchline (side-stepping while he faces the pitch,
+  // running when he goes faster), up as the offence is seen, then held out across the pitch to show where. In a style
+  // without the linesmen's own pictures he is drawn as the referee is, his raised flag as the referee's card.
+  function linePose(l, a){
+    const lib = MD.isoMoves? MD.isoMoves.active() : null, own = !!(MD.isoMoves && MD.isoMoves.count('flagup'));
+    const mv = l.movement || 'idle'; if (lib && lib.moves.walk) MD.isoMoves.settle(a, mv);
+    if (l.flag==='up') return own? { pose: 'flagup', frame: 0 } : { pose: 'card', frame: 0 };
+    if (l.flag==='point') return own? { pose: 'flagpoint', frame: l.point||0 } : { pose: 'point', frame: 0 };
+    if (mv==='walk' || ((mv==='jog' || mv==='run') && l.speedMs <= 3.5)){
+      if (own) return { pose: 'flagside', frame: Math.floor(((a.dist||0)/1.1) % 4) };
+      if (lib && lib.moves.walk) return MD.isoMoves.walk(lib, a); return { pose: 'walk', frame: GAIT.frame(a, SP.POSES.walk, true) }; }
+    if (mv==='jog' || mv==='run' || mv==='sprint'){
+      if (own){ const n = MD.isoMoves.count('flagrun'); return { pose: 'flagrun', frame: lib && lib.moves.run? MD.isoMoves.run(lib, null, a).frame % n : GAIT.frame(a, n) }; }
+      if (lib && lib.moves.run) return MD.isoMoves.run(lib, null, a); return { pose: 'run', frame: GAIT.frame(a, SP.POSES.run) }; }
+    return { pose: own? 'flagidle' : 'idle', frame: 0 };
   }
 
   // Draw-order depth for something on the ground at (X, Y) metres. Normally X + Y, but anyone in the
@@ -183,12 +200,12 @@
     const dv = (pl.actionDetail && pl.actionDetail.variant)||0;
     if (act==='booked' || act==='dismay' || (act==='celebrate' && (dv===0 || dv===3))) a.dir = 'S';
     else if (act==='celebrate' && dv===2 && (pl.actionPhase||0) >= 0.45 && pl.aim){ a.dir = PR.dir8(angleTo(pl, pl.aim), a.dir, 0.05); }   // the knee slide faces the crowd
-    const pf = kind==='ref'? refPose(pl, a) : poseFor(pl, a, t); const pose = pf.pose, lift = pf.lift;
+    const pf = kind==='ref'? refPose(pl, a) : kind==='line'? linePose(pl, a) : poseFor(pl, a, t); const pose = pf.pose, lift = pf.lift;
     // a pose is asked for by a frame it has: an action taken while walking or running came with the stride's frame, which a
     // one-frame pose (set, poke, block, booked, kneel, the referee's card) does not have, so the painted picture was not
     // found and the generated figure was drawn for those moments (found by tools/hair-audit.js, fixed in 1.7.1)
     const frame = (pf.frame||0) % ((MD.isoMoves && MD.isoMoves.count(pose)) || SP.POSES[pose] || 1);   // by the drawn style's own count where it has the pose (its walk has eight frames)
-    const k = kind==='ref' && pose==='card'? Object.assign({}, kit, { card: pl.signal }) : kit;
+    const k = kind==='ref' && pose==='card'? Object.assign({}, kit, { card: pl.signal }) : kind==='line'? Object.assign({}, kit, { card: 'flag' }) : kit;
     const m = PR.toMetres(pl.x, pl.y); const g = PR.project(m.X, m.Y, 0, cam); const p = lift? PR.project(m.X, m.Y, lift, cam) : g;
     // (a man in an action, a pass or a save or a celebration, always has his picture made now: only walking, running and
     // standing pictures wait a frame under the allowance, so the picture showing as the ball is played is never late)
@@ -244,6 +261,7 @@
       if (pl.hasBall) carrier = it;
     }
     if (scene.ref){ const it = actorItem('ref', scene.ref, kits.ref, { skin:1, hair:0, style:1 }, st, t, cam, spr); items.push(it); shadows.push({ sx: it.gsx, sy: it.gsy, w: 0.9 }); }
+    if (scene.lines) for (const l of scene.lines){ const it = actorItem('line', l, kits.ref, { skin: l.side? 2 : 0, hair: 0, style:1 }, st, t, cam, spr); items.push(it); shadows.push({ sx: it.gsx, sy: it.gsy, w: 0.9 }); }   // (Stage D: the linesmen)
     // the ball: shadow at its ground point, the ball itself lifted by its height (the scene already puts a controlled
     // ball a touch ahead of its owner's feet, and blends it onto the spot it is struck from or lost at)
     // (the close of stage B3: a ball carried in the hands is drawn there by a style that has pictures of a man carrying it;

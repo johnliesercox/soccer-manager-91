@@ -241,6 +241,19 @@
         out.ref.x = clamp(bp.x + 0.6/PX, 0.02, 0.98); out.ref.y = clamp(bp.y + side*1.4/PY, 0.02, 0.98); out.ref.band = (pos.ref && dm(pos.ref.x, pos.ref.y, bp.x, bp.y) > 6)? BAND.SPRINT : BAND.RUN;
       }
     }
+    // Stage D, D-a (an offside, scene.js): the defending side's line as the ball is played. Its back men stand on it; nobody
+    // else of theirs but the goalkeeper is deeper than it; and, once it is to catch him, it is never deeper than the man caught
+    // offside less a margin, so that he is beyond it as the ball is played however his run has gone (the line steps up to him)
+    if (win && win.off){ const O = win.off, ai = ctx.index[O.att], ap = ai!==undefined? pos[ai] : null;
+      if (ap){ const ax = x => O.dir===1? x : 1 - x, ab = a => O.dir===1? a : 1 - a;
+        const line = O.follow? Math.max(O.floor || 0, Math.min(ax(O.line), ax(ap.x) - O.margin/PX)) : ax(O.line);
+        let deepest = -1;
+        for (let i=0;i<n;i++){ const pl = players[i]; if (pl.teamId!==O.def || roleOf(i)==='GK' || ctx.offAtIdx(i, t) || (ctx.downAt && ctx.downAt(pl.id, t))) continue; const o = out[i];
+          if (ax(pos[i].x) > deepest) deepest = ax(pos[i].x);
+          if (O.backs[pl.id]){ o.x = ab(line); o.band = O.backs[pl.id]; o.role = 'setPiece'; }
+          else if (ax(o.x) > line - 2.5/PX){ o.x = ab(line - 2.5/PX); if (o.band < BAND.RUN) o.band = BAND.RUN; } }
+        // and he keeps beyond the deepest of them as they are now (a back man still on his way up to the line is not left level with him)
+        if (O.follow && deepest >= 0){ const o = out[ai], want = deepest + (O.margin + 0.6)/PX; if (ax(o.x) < want){ o.x = ab(Math.min(0.97, want)); o.band = BAND.SPRINT; } } } }
     out.press = press; out.cover = cover; out.possession = P; out.ball = ball;
     return out;
   }

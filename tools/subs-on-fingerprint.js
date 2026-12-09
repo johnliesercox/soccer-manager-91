@@ -15,11 +15,16 @@ const ROOT = path.resolve(args[0] && !args[0].startsWith('--')? args[0] : path.j
 const SEASONS = +flag('--seasons', 2), OUT = flag('--out', null);
 const E = require(path.join(ROOT, 'engine.js'));
 E.CFG.SUBS.on = true;
+// Stage D, D-a: --no-incidents turns the officials' record off (CFG.INCIDENTS, the Stage D development switch), so the engine
+// is the one the references were written from; --strip-incidents keeps it on and leaves the record out of the hash (the
+// reports' os and the first half's inc), which shows that keeping it changes nothing else in the game
+if (args.includes('--no-incidents') && E.CFG.INCIDENTS) E.CFG.INCIDENTS.on = false;
+const STRIP = args.includes('--strip-incidents'), stripper = (k, v) => (STRIP && (k==='os' || k==='inc') && Array.isArray(v))? undefined : v;
 const h = s => { let a = 2166136261; for (let i = 0; i < s.length; i++){ a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(16).padStart(8, '0'); };
 const NOREC = args.includes('--no-records');
 // (the place of the game's own random numbers, state.subs.rng, kept in the game since the S-d reload correction, is left out: it is
 // how the numbers are kept, not what they produce, and everything they produce is in the hash; so the S-d references still apply)
-const snapshot = st => JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null }, st.subs && st.subs.rng!==undefined? { subs: Object.assign({}, st.subs, { rng: undefined }) } : {}, NOREC? { reports: null, players: Object.fromEntries(Object.entries(st.players).map(([k, p]) => [k, Object.assign({}, p, { perf: null })])) } : {}));
+const snapshot = st => JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null }, st.subs && st.subs.rng!==undefined? { subs: Object.assign({}, st.subs, { rng: undefined }) } : {}, NOREC? { reports: null, players: Object.fromEntries(Object.entries(st.players).map(([k, p]) => [k, Object.assign({}, p, { perf: null })])) } : {}), stripper);
 const GAMES = [
   { name: 'one manager', seed: 1991, managers: ['John'] },
   { name: 'two managers', seed: 2027, managers: ['Ann', 'Bob'] },

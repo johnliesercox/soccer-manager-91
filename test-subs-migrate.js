@@ -14,7 +14,9 @@ let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; co
 const canon = v => Array.isArray(v)? '[' + v.map(canon).join(',') + ']' : v && typeof v==='object'? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v===undefined? null : v);
 const savedBy = (L, g) => JSON.stringify(Object.assign({}, g, { lastResults: null, lastWeek: null, v: L.SAVE_VERSION, clubs: g.clubs.map(c => Object.assign({}, c, { xi: null })) }));
 const NEWS = 'From this season two substitutes may be named';
-const strip = st => { const o = JSON.parse(JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null, clubs: st.clubs.map(c => Object.assign({}, c, { xi: null })) })));
+// (Stage D, D-a, a justified change, MATCHDAY-STAGE-D-A.md: the officials' record, os and the first half's inc, is left out too; the older builds
+// compared here have none, and test-incidents.js and test-subs-on.js show it changes nothing else)
+const strip = st => { const o = JSON.parse(JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null, clubs: st.clubs.map(c => Object.assign({}, c, { xi: null })) }), (k, v) => ((k === 'os' || k === 'inc') && Array.isArray(v))? undefined : v));
   // (the rules' own fields; a game's name, which loading gives a game saved before games had one from the clock; and the news
   // line announcing the rules, with the oldest line it pushes off the end of a full list of 40)
   delete o.subs; delete o.v; delete o.gameId; const clean = a => Array.isArray(a)? a.filter(n => !(n && typeof n.text==='string' && n.text.startsWith(NEWS))).slice(0, 39) : a; o.news = clean(o.news); for (const m of o.managers||[]) m.news = clean(m.news); return canon(o); };

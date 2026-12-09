@@ -29,8 +29,14 @@ const lock = J(LIB + '/model-d2.lock.json');
 // ---- the library ----
 const metas = {}; for (const spr of [24, 16, 12]) metas[spr] = J(`${D}/blender-${spr}.json`);
 { const m = metas[24]; const HAIRS = [0, 1, 2]; let missing = [], cells = 0;
+  // Stage D, D-a (a justified change, MATCHDAY-STAGE-D-A.md): the match officials' poses (the referee's raised arm, the linesmen
+  // with their flags) are drawn for the referee's figure only, the outfield figure in hairstyle 0, so the index names them as
+  // officials' poses and they are whole for that figure; every player's pose is still whole for three hairstyles and both figures
+  const OFFICIAL = new Set(m.officials || []);
+  ok([24, 16, 12].every(spr => JSON.stringify(metas[spr].officials || []) === JSON.stringify(m.officials || [])) && ['armup', 'flagidle', 'flagpoint', 'flagrun', 'flagside', 'flagup'].every(p => OFFICIAL.has(p)) && [...OFFICIAL].every(p => !/^(idle|walk|stride|accel)$/.test(p)),
+    `the officials' poses are named as such at the three sizes: ${[...OFFICIAL].join(', ')} (Stage D, D-a: for the referee's figure only)`);
   for (const spr of [24, 16, 12]){ const keys = new Set(metas[spr].rows.map(r => r[0]));
-    for (const [pose, n] of Object.entries(metas[spr].poses)) for (let f = 0; f < n; f++) for (const h of HAIRS) for (const pre of ['', 'gk|']){ const k = `${pre}${pose}|${f}|${h}`; cells += 8; if (!keys.has(k)) missing.push(spr + ':' + k); }
+    for (const [pose, n] of Object.entries(metas[spr].poses)) for (let f = 0; f < n; f++) for (const h of OFFICIAL.has(pose)? [0] : HAIRS) for (const pre of OFFICIAL.has(pose)? [''] : ['', 'gk|']){ const k = `${pre}${pose}|${f}|${h}`; cells += 8; if (!keys.has(k)) missing.push(spr + ':' + k); }
     ok(metas[spr].lock === lock.id && metas[spr].model === 'd2', `the size ${spr} sheet was made under the lock ${lock.id}`);
     ok(JSON.stringify(metas[spr].poses) === JSON.stringify(m.poses) && JSON.stringify(metas[spr].moves) === JSON.stringify(m.moves) && metas[spr].rows.length === m.rows.length && metas[spr].dirs.join() === 'E,SE,S,SW,W,NW,N,NE', `the size ${spr} index names the same poses, movement and eight headings as the others`);
     const png = fs.readFileSync(R(`${D}/blender-${spr}.png`)); const w = png.readUInt32BE(16), h = png.readUInt32BE(20); const fit = metas[spr].rows.every(([k, y, cw, ch, feet, x]) => y >= 0 && y + ch <= h && x >= 0 && x + cw*8 <= w && feet > 0 && feet <= ch); const stacked = metas[spr].rows.every((r, i, a) => a.every((q, j) => j <= i || q[1] >= r[1] + r[3] || r[1] >= q[1] + q[3] || q[5] >= r[5] + r[2]*8 || r[5] >= q[5] + q[2]*8));

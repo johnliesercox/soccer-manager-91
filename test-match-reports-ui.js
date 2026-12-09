@@ -57,7 +57,8 @@ const readBars = root => { const o = { key: [T(root.querySelector('.sb-key .h'))
   for (const e of root.querySelectorAll('.sb')){ const b = e.querySelectorAll('.sb-n b'), u = e.querySelectorAll('.sb-t u'); o[e.dataset.k] = { label: T(e.querySelector('.sb-n span')), v: [T(b[0]), T(b[1])], top: [b[0].classList.contains('top'), b[1].classList.contains('top')], w: [parseFloat(u[0].style.width), parseFloat(u[1].style.width)] }; } return o; };
 const checkBars = (F, m, which) => { const bad = [], S = m.stats; if (F.key[0] !== m.home.short || F.key[1] !== m.away.short) bad.push('the key: ' + F.key.join(' / '));
   if (m.poss !== undefined){ const ph = Math.round(100*m.poss); if (!F.ps || F.ps.v[0] !== ph + '%' || F.ps.v[1] !== (100 - ph) + '%') bad.push('possession'); else { const C = 2*Math.PI*38, arc = parseFloat(F.ps.arc); if (Math.abs(arc - C*(100 - ph)/100) > 0.01) bad.push('the ring is not drawn to the figure'); if (F.ps.said !== `Possession: ${m.home.short} ${ph}%, ${m.away.short} ${100 - ph}%`) bad.push('the ring is not named: ' + F.ps.said); } } else if (F.ps) bad.push('possession shown without one');
-  const want = { sh: ['Shots', S.sh[0], S.sh[1], String], so: ['On target', S.so[0], S.so[1], String], xg: ['Expected goals (xG)', Math.round(100*m.xgH)/100, Math.round(100*m.xgA)/100, f1], mu: ['Pre-match projection', S.mu[0], S.mu[1], f1] };   // the names of Milestone 4, stage A1 (John, 30 November 2026): the figures are the same figures
+  const want = { sh: ['Shots', S.sh[0], S.sh[1], String], so: ['On target', S.so[0], S.so[1], String], xg: ['Expected goals (xG)', Math.round(100*m.xgH)/100, Math.round(100*m.xgA)/100, f1], mu: ['Pre-match projection', S.mu[0], S.mu[1], f1] };
+  if (S.os){ const n = [0, 1].map(sd => S.os.filter(e => e[1]===sd && (e[0]===0 || e[6]===0)).length); want.os = ['Offsides', n[0], n[1], String]; }   // (Stage D, D-a, a justified addition: the officials' record's offsides, a goal disallowed for offside counted among them)   // the names of Milestone 4, stage A1 (John, 30 November 2026): the figures are the same figures
   for (const k of Object.keys(want)){ const [label, a, b, fmt] = want[k], got = F[k]; if (which.indexOf(k) < 0){ if (got) bad.push(label + ' shown where it should not be'); continue; } if (!got){ bad.push(label + ' missing'); continue; }
     if (got.label !== label || got.v[0] !== fmt(a) || got.v[1] !== fmt(b)) bad.push(label + ': ' + got.v.join(' / ') + ' record ' + a + ' / ' + b);
     const t = a + b; if (Math.abs(got.w[0] - (t > 0? 100*a/t : 0)) > 0.06 || Math.abs(got.w[1] - (t > 0? 100*b/t : 0)) > 0.06) bad.push(label + ' bars are not each side\'s share: ' + got.w.join(' / '));
@@ -74,7 +75,7 @@ const readReport = H => { const main = H.d.querySelector('#main'); const cells =
 const check = (H, E, st, m, seen, mine) => { const S = m.stats, R = E.statRows(S); let bad = [];
   const name = id => st.players[id]? st.players[id].name : null;
   bad = bad.concat(checkHead(seen.head, st, m)); if (seen.head && seen.head.us !== (m.home.id === mine? 0 : m.away.id === mine? 1 : -1)) bad.push('the manager\'s own club is not the one picked out');
-  bad = bad.concat(checkBars(seen.figs, m, ['sh', 'so', 'xg', 'mu']));
+  bad = bad.concat(checkBars(seen.figs, m, m.stats && m.stats.os? ['sh', 'so', 'os', 'xg', 'mu'] : ['sh', 'so', 'xg', 'mu']));   // (Stage D: offsides after shots on target)
   // the two elevens side by side, home on the left; every player as recorded
   if (seen.heads[0] !== m.home.name || seen.heads[1] !== m.away.name) bad.push('the elevens\' heads: ' + seen.heads.join(' / '));
   const order = { GK: 0, DEF: 1, MID: 2, FWD: 3 };

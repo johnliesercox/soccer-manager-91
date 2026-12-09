@@ -78,6 +78,9 @@
   // the default plan on both sides (or no plans on the record) none of it is used: the timeline is then built exactly
   // as before, number for number. Every figure is one step of the setting (-1, 0, +1) from the middle.
   const cure = k => STYLE.cures===true || STYLE.cures===k;
+  // Stage D (D-a: offsides, the trap, the linesmen, goals disallowed): on unless its switch is off, or a stage it is built on is off
+  // (with an earlier stage switched off the viewer is that stage's, as the suites of each stage hold it)
+  const stageDOn = () => STYLE.d!==false && STYLE.c1!==false && STYLE.b2!==false && STYLE.c2!==false && STYLE.c2c!==false && STYLE.c2d!==false;
   const STYLE = {
     on: true,
     PASS_BASE: [3.3, 2.15, 1.3],       // passes a spell wants start from this (Short, Mixed, Direct) plus 0 to 3 (never more than PASS_MAX, and never more
@@ -304,6 +307,14 @@
     for (const c of p.official.cards) anchorsList.push({ kind:'card', second: Math.min((c.minute-1)*60 + 15, periodCap('regulation')), lo: (c.minute-1)*60 + 2, cap: periodCap('regulation'), c });
     for (const e of FKS) if (e.outcome!=='goal'){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per); anchorsList.push({ kind:'fk', second: Math.min(ms + 42, periodCap(per)), lo: Math.max(ms + 26, periodStart(ms) + 36), cap: periodCap(per), fk: e }); }
     for (const e of PKS) if (e.outcome!=='goal'){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per); const lo = Math.min(ms + 58, Math.max(ms + 30, periodStart(ms) + 46)); anchorsList.push({ kind:'pen', second: Math.min(Math.max(ms + 44, lo), periodCap(per)), lo, cap: periodCap(per), pen: e }); }
+    // ---- Stage D, D-a: the record's offsides and goals disallowed (official.incidents), each in its own minute ----
+    // An offside needs its pass and the free kick after it; a goal disallowed its build-up, the ball in the net and the decision,
+    // as a goal does. Only those of the man the record names, on the pitch then; with Stage D off there are none.
+    const DON = stageDOn() && Array.isArray(p.official.incidents);
+    const INCS = DON? p.official.incidents.filter(e => byId[e.playerId] && (!SUB || (PART===1? e.minute <= 45 : e.minute > 45))) : [];
+    for (const e of INCS){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per);
+      if (e.kind==='offside') anchorsList.push({ kind:'offside', second: Math.min(ms + 26, periodCap(per)), lo: Math.max(ms + 4, periodStart(ms) + 22), cap: Math.min(ms + 56, periodCap(per)), inc: e });
+      else anchorsList.push({ kind:'nogoal', second: Math.min(ms + 32, periodCap(per)), lo: Math.max(ms + 6, periodStart(ms) + 28), cap: Math.min(ms + 54, periodCap(per)), inc: e }); }
     // Stage S, S-d: play stops for a substitution or an injury: one stop for a minute's changes and injuries, after its goals and cards
     if (SUB){ const inPart = mm => PART===1? mm <= 45 : mm > 45, stops = {};
       for (const c of SUB.changes) if (c.why!=='half-time' && inPart(c.minute)) (stops[c.minute] = stops[c.minute] || { subs: [], inj: [] }).subs.push(c);
@@ -312,8 +323,9 @@
         anchorsList.push({ kind:'stoppage', second: Math.min(ms + 52, cap), lo: ms + 4, cap, stop: Object.assign({ minute: mm }, st) }); }   // late in its minute, as the engine has it (a minute's goals, cards and injuries come before its changes), and never out of it
       // a half built on its own has only its own moments (everything else is known to it only as where things stand)
       for (let i = anchorsList.length - 1; i >= 0; i--){ const a = anchorsList[i]; if (PART===2? a.lo < R0 : a.lo >= P.regulation.half) anchorsList.splice(i, 1); } }
-    const big = a => a.kind==='goal' || a.kind==='fk' || a.kind==='pen';       // a goal needs its build-up, a free kick its foul and its wall
-    const gapOf = (a, b) => (a.kind==='stoppage' || b.kind==='stoppage')? ((big(a) || big(b))? 44 : 36) : (a.pen || b.pen)? 34 : (big(a) || big(b))? 28 : 12;   // stage B3: a penalty's foul, the referee's decision and the kick
+    const big = a => a.kind==='goal' || a.kind==='fk' || a.kind==='pen' || a.kind==='nogoal';       // a goal needs its build-up, a free kick its foul and its wall (Stage D: and a goal disallowed its build-up and the decision)
+    const gapOf = (a, b) => (DON && (a.kind==='offside' || b.kind==='offside') && !(a.kind==='stoppage' || b.kind==='stoppage'))? Math.max(22, gapOf0(a, b)) : gapOf0(a, b);   // (Stage D: an offside needs its pass, the flag and the free kick)
+    const gapOf0 = (a, b) => (a.kind==='stoppage' || b.kind==='stoppage')? ((big(a) || big(b))? 44 : 36) : (a.pen || b.pen)? 34 : (big(a) || big(b))? 28 : 12;   // stage B3: a penalty's foul, the referee's decision and the kick
     anchorsList.sort((a,b)=>a.second-b.second || (a.kind==='goal'? -1 : 1));
     // two anchors in the same minute would collide (a goal needs its build-up): pull the earlier one
     // towards the start of its minute, and only if that is not enough push the later one on
@@ -759,7 +771,9 @@
         turnoverTo(away.ax, away.y, col); return clearAt + CONTROL_BEAT;
       }
       // blocked: a defender throws himself in the way (sliding) or stands in it
-      const bx = Math.min(0.97, bAx + 0.05);
+      // (Stage D, D-a: a shot from within three and a half metres of the goal line was blocked closer than half a metre, which the
+      // rules of test-highlights.js do not allow; it is found in Stage D's matches, so under Stage D's switch the block is at least 0.6 m out)
+      const bx = stageDOn()? Math.max(Math.min(0.97, bAx + 0.05), Math.min(0.995, bAx + 0.6/PX)) : Math.min(0.97, bAx + 0.05);
       const blocker = defenderNear(other(team), bx, bY, null);
       const slide = rnd() < 0.55;
       illus(EV.SHOT_BLOCKED, sec, Object.assign({}, base, { blockerId: blocker? blocker.id : null, to: toAbs(dir, bx, bY, slide? 0.05 : 0.2), duration: 0.5, slide, say: strike, text: blocker? (slide? blocker.name+' slides in to block!' : 'Blocked by '+blocker.name+'.') : 'Blocked.' }));
@@ -1151,6 +1165,106 @@
     // goes down where he stands and is seen to (INJURY), and is helped off if he cannot go on; each change follows (SUBSTITUTION): the
     // man coming off walks to the bench, the substitute runs on to the place the record gives him. Play resumes with the side that
     // had the ball. Nothing here changes who scores, who is booked or how the match ends: it is the record's, at the record's minute.
+    // ---- Stage D, D-a: an offside, or a goal disallowed, from the record ----
+    // The law of 1990/91 (Law XI): a man is in an offside position when he is in his opponents' half, nearer their goal line than
+    // the ball and the second-last of them (level is onside since 1990); he is penalised only when, at the moment the ball is played
+    // by a team-mate, he is in that position and then takes part in play (here: he receives it, or goes on to put it in the net). So:
+    // the ball is played (playedAt) with him beyond the line and beyond the ball; the linesman's flag goes up as he is involved
+    // (flagAt); the referee's whistle (whistleAt); an indirect free kick to the other side from where he stood when the ball was
+    // played (spot, restartAt). A goal disallowed for a foul on the goalkeeper: the referee's whistle as the ball goes in, and a free
+    // kick to the goalkeeper. Neither is ever a GOAL or a shot: the score and the record's shots are not touched.
+    const incident = (inc, from, at, ng) => {
+      const team = poss, dir = attackDir(p, team, from), def = other(team), att = byId[inc.playerId], foul = ng && inc.reason==='foul';
+      let s = from; const how = inc.how; const ID = inc.eventId; beginChance();
+      const wide = how==='cross' || how==='corner', side = bY < 0.5? -1 : 1, gk = gkOf(def);
+      // where the ball is played from (the attacking side's frame), and by whom
+      const fromAx = how==='cross'? r(0.74, 0.82) : how==='long'? r(0.26, 0.38) : how==='freekick'? r(0.3, 0.42) : how==='flick'? r(0.26, 0.36) : clampAx(Math.max(0.46, Math.min(0.6, bAx + r(0.02, 0.1))));
+      const fromY = how==='cross'? 0.5 + side*r(0.32, 0.4) : clampY(0.5 + r(-0.24, 0.24));
+      let playedAt, fkr = null;
+      if (how==='corner'){
+        // a cross headed behind by a defender, and the corner swung in from the flag
+        const tAx = r(0.88, 0.93), tY = clampY(0.5 + side*r(0.05, 0.16)), d1 = nearest(def, 1 - tAx, tY, 1 - tAx, tY, null, false), hz = headZ();
+        if (!carrier || carrier.id===att.id) carrier = nearest(team, 0.76, 0.5 + side*0.36, 0.76, 0.5 + side*0.36, att, false);
+        if (bAx < 0.7){ passFrom(team, dir, { pl: carrier.id===att.id? nearest(team, 0.76, 0.5 + side*0.36, 0.76, 0.5 + side*0.36, att, false) : nearest(team, 0.76, 0.5 + side*0.36, 0.76, 0.5 + side*0.36, null, false), ax: r(0.72, 0.8), y: clampY(0.5 + side*r(0.32, 0.4)) }, Math.round(s*10)/10, 1.6); s = lastArrival + 1.1; }
+        const arr = crossTo(team, dir, { pl: d1, ax: tAx, y: tY }, Math.round(s*10)/10, 1.4, hz, { toTeamId: def, text: (carrier? carrier.name : teamName(p, team)) + ' crosses...' });
+        const cy = cornerY(tY), cornerAt = Math.ceil(arr + 5.5);
+        illus(EV.CLEARANCE, Math.round((arr + 1.1)*10)/10, { teamId: def, playerId: d1? d1.id : null, from: toAbs(dir, tAx, tY, hz), to: toAbs(dir, CORNER_AX, cy), duration: 1.0, technique: 'header', say: (d1? d1.name : 'A defender') + ' heads it behind.' });
+        bAx = CORNER_AX; bY = cy; carrier = cornerTaker(team, cy, toAbs(dir, CORNER_AX, cy), arr + 1.1, cornerAt, att).pl || carrier;
+        illus(EV.CORNER, cornerAt, { teamId: team, playerId: carrier? carrier.id : null, at: toAbs(dir, CORNER_AX, cy), text: 'Corner to ' + teamName(p, team) + '.' });
+        playedAt = cornerAt + 1.6;
+      } else if (how==='freekick'){
+        // a free kick in their own half (a foul in open play, nobody booked), knocked long
+        const taker0 = nearest(team, fromAx, fromY, fromAx, fromY, att, false);
+        if (!carrier || carrier.id!==taker0.id){ passFrom(team, dir, { pl: taker0, ax: fromAx, y: clampY(fromY) }, Math.round(s*10)/10, Math.min(2.0, Math.max(1.0, Math.hypot((fromAx - bAx)*PX, (fromY - bY)*PY)/14))); s = lastArrival + 0.8; }
+        else s = Math.max(s, carryTo(fromAx, clampY(fromY), s, s + 4)) + 0.3;   // (he has it already: he runs on with it to where he is fouled)
+        const fouler = defenderNear(def, bAx, bY, gk), F = Math.round(s*10)/10;
+        illus(EV.FOUL, F, { teamId: def, playerId: fouler? fouler.id : null, victimId: taker0.id, at: toAbs(dir, bAx, bY), text: 'A free kick to ' + teamName(p, team) + '.' });
+        fkr = { at: Math.round((F + 3.2)*10)/10, spot: toAbs(dir, bAx, bY), takerId: taker0.id };
+        carrier = taker0; playedAt = Math.round((F + 5.0)*10)/10;
+      } else {
+        const passer = how==='long'? onPitch(team).filter(x => x.id!==att.id && roleOf(x)!=='GK').sort((a, b) => { const sa = standing(a, fromAx, fromY), sb = standing(b, fromAx, fromY); return Math.hypot(sa.x - fromAx, sa.y - fromY) - Math.hypot(sb.x - fromAx, sb.y - fromY); })[0] : nearest(team, fromAx, fromY, fromAx, fromY, att, false);
+        // (a through ball or a long ball is usually played by a man who has just run on with it: he takes it a few metres short and carries it)
+        const runIn = (how==='through' || how==='long')? r(0.05, 0.09) : 0;
+        if (passer && (!carrier || carrier.id!==passer.id)){ passFrom(team, dir, { pl: passer, ax: clampAx(fromAx - runIn), y: clampY(fromY) }, Math.round(s*10)/10, Math.min(2.2, Math.max(1.0, Math.hypot((fromAx - runIn - bAx)*PX, (fromY - bY)*PY)/14))); s = lastArrival + 0.6; if (runIn) s = Math.max(s, carryTo(fromAx, clampY(fromY), s, s + 2.5)) + 0.5; else s += 0.5; }
+        else if (passer){ s = Math.max(s, carryTo(fromAx, clampY(fromY), s, s + 3)); }
+        playedAt = Math.round(Math.max(s + 0.4, Math.min(at, s + 2.4))*10)/10;
+      }
+      // the line: the second-last defender's depth (the attacking side's frame) as the ball is played; he is clearly beyond it
+      const L = foul? r(0.9, 0.93) : how==='cross'? r(0.84, 0.88) : how==='flick'? r(0.66, 0.74) : (how==='long' || how==='freekick')? r(0.64, 0.74) : clampAx(Math.max(0.62, Math.min(0.8, fromAx + r(0.14, 0.2))));
+      const beyond = r(1.4, 3.2)/PX, st0 = standing(att, bAx, bY);
+      // he is caught in his own channel (a cross is met nearer the middle), and the ball is played once he has had time to get there
+      const aAx = foul? r(0.935, 0.955) : Math.min(0.95, L + beyond), aY = foul? clampY(0.5 + side*r(0.0, 0.06)) : wide? Math.max(0.32, Math.min(0.68, st0.y + r(-0.06, 0.06))) : Math.max(0.12, Math.min(0.88, st0.y + r(-0.08, 0.08)));
+      const need = Math.hypot((aAx - st0.x)*PX, (aY - st0.y)*PY)/5.5;
+      let runFrom = Math.round((playedAt - Math.max(6.5, need + 0.8))*10)/10;
+      if (how!=='corner' && how!=='freekick' && playedAt - from < need + 0.8){ playedAt = Math.round((from + need + 0.8)*10)/10; runFrom = from; }
+      const offence = foul? null : { line: toAbs(dir, L, 0.5).x, at: toAbs(dir, aAx, aY), trap: !!inc.trap };
+      let recvAx, recvY, arrive, fin, passerId = carrier? carrier.id : null;
+      if (how==='cross' || how==='corner'){
+        recvAx = Math.min(0.955, aAx + (foul? 0 : r(0.0, 0.015))); recvY = aY; const dur = how==='corner'? 1.9 : 1.6, z = headZ();
+        crossTo(team, dir, { pl: att, ax: recvAx, y: recvY }, playedAt, dur, z, { offside: offence? ID : undefined, text: (carrier? carrier.name : 'The cross') + (how==='corner'? ' swings the corner in.' : ' crosses.') });
+        arrive = lastArrival; carrier = att; fin = { technique: 'header', z, dur: 0.6 };
+        playedAt = Math.round((arrive - dur)*10)/10;     // (crossTo lands on the whole second: the ball was played dur before it)
+      } else if (how==='flick'){
+        // a long ball flicked on by a team-mate's head: the flick is the moment the ball is played to him
+        const mate = onPitch(team).filter(x => x.id!==att.id && (!carrier || x.id!==carrier.id) && roleOf(x)!=='GK').sort((a, b) => { const sa = standing(a, L - 0.02, aY), sb = standing(b, L - 0.02, aY); return Math.hypot(sa.x - L, sa.y - aY) - Math.hypot(sb.x - L, sb.y - aY); })[0] || nearest(team, L - 0.02, aY, L - 0.02, aY, att, false), hz = headZ();   // (a team-mate: not the man who hits it long)
+        const fl = crossTo(team, dir, { pl: mate, ax: clampAx(L - r(0.01, 0.03)), y: clampY(aY + r(-0.06, 0.06)) }, Math.round((playedAt - 2.0)*10)/10, 2.0, hz, { text: (carrier? carrier.name : 'A long ball') + ' knocks it long.' });
+        carrier = mate; passerId = mate.id; playedAt = fl; recvAx = Math.min(0.95, aAx + r(0.04, 0.08)); recvY = clampY(aY + r(-0.05, 0.05));
+        passFrom(team, dir, { pl: att, ax: recvAx, y: recvY }, fl, 0.9, { technique: 'header', from: toAbs(dir, bAx, bY, hz), offside: offence? ID : undefined, text: mate.name + ' flicks it on for ' + att.name + '...' }, true);
+        arrive = lastArrival; fin = { technique: 'first-time', z: 0, dur: 0.9 };
+      } else {
+        recvAx = Math.min(0.95, aAx + (how==='through'? r(0.06, 0.11) : r(0.04, 0.08))); recvY = clampY(aY + r(-0.05, 0.05));
+        const dur = how==='through'? r(1.2, 1.6) : r(1.8, 2.2);
+        passFrom(team, dir, { pl: att, ax: recvAx, y: recvY }, playedAt, dur, { offside: offence? ID : undefined, text: (carrier? carrier.name : 'A pass') + (how==='through'? ' plays it through for ' : ' hits it long for ') + att.name + '...' }, true);
+        arrive = lastArrival; fin = { technique: 'first-time', z: 0, dur: 0.9 };
+      }
+      const recv = toAbs(dir, recvAx, recvY);
+      const flagAt = Math.round((arrive + (ng? 0.2 : 0.35))*10)/10;           // as he takes part in play: the offence
+      let whistleAt, spot, taker, restartAt;
+      if (ng){
+        // the ball into the net (never a GOAL: the score is not touched)
+        const strike = foul? arrive : Math.round((arrive + 0.5)*10)/10, intoNet = Math.round((strike + fin.dur)*10)/10;
+        const to = toAbs(dir, 1, 0.5 + r(-0.05, 0.05), r(0.08, 0.45));
+        whistleAt = Math.round((intoNet + (foul? 0.3 : 0.6))*10)/10;
+        spot = foul? toAbs(dir, 1 - 5.5/PX, 0.5 + side*r(0.04, 0.1)) : offence.at; taker = gk;
+        restartAt = Math.round((whistleAt + 13 + r(0, 2))*10)/10;
+        official(EV.NO_GOAL, whistleAt, { intoNet, teamId: team, playerId: att.id, minute: inc.minute, reason: inc.reason, how, trap: !!inc.trap, keeperId: inc.keeperId || (gk? gk.id : null), recordId: ID,
+          from: toAbs(dir, recvAx, recvY, fin.z || undefined), to, duration: fin.dur, technique: fin.technique, strikeAt: strike, playedAt, runFrom, arriveAt: arrive, recv, flagAt: foul? null : flagAt, whistleAt, restartAt, spot, takerId: taker? taker.id : null,
+          line: offence? offence.line : null, stood: offence? offence.at : null, passerId,
+          text: foul? att.name + ' puts it in... but the referee has blown for a foul on the goalkeeper. No goal.' : att.name + ' puts it in the net... but the linesman\'s flag is up! No goal: offside.' });
+        bAx = 1; bY = 0.5;
+      } else {
+        whistleAt = Math.round((flagAt + 0.8)*10)/10; spot = offence.at; taker = (gk && aAx > 0.84)? gk : (defenderNear(def, aAx, aY, gk) || gk);
+        restartAt = Math.round((whistleAt + 6 + r(0, 1.5))*10)/10;
+        official(EV.OFFSIDE, whistleAt, { teamId: team, playerId: att.id, minute: inc.minute, how, trap: !!inc.trap, recordId: ID, passerId, playedAt, runFrom, arriveAt: arrive, recv, flagAt, whistleAt, restartAt, line: offence.line, stood: offence.at, spot, takerId: taker? taker.id : null, fk: fkr,
+          text: (inc.trap? 'The line steps up! ' : '') + 'The flag is up: ' + att.name + ' is offside. Free kick to ' + teamName(p, def) + '.' });
+      }
+      endChance();
+      // the free kick: the other side, from where he stood when the ball was played (an indirect free kick)
+      poss = def; const sp = dir===1? 1 - spot.x : spot.x; bAx = clampAx(sp); bY = spot.y; carrier = taker; restartHeld = null; lastArrival = restartAt;
+      // taken from the spot: a pass to a team-mate a little way off (an indirect free kick)
+      if (taker){ const want = { ax: clampAx(bAx + r(0.06, 0.16)), y: clampY(bY + r(-0.2, 0.2)) }, rc = receiverFor(def, want.ax, want.y, null);
+        passFrom(def, attackDir(p, def, restartAt), rc, Math.round((restartAt + 0.3)*10)/10, Math.max(1.0, Math.min(2.0, Math.hypot((rc.ax - bAx)*PX, (rc.y - bY)*PY)/12)), { text: null }, true); return lastArrival + 0.4; }
+      return restartAt + 0.2; };
     const stoppage = (stop, t0) => {
       while (stop.second - t > 12) t = spell(t, stop.second - 6, null);
       kickOffFirst();
@@ -1442,6 +1556,17 @@
         stopKind = 'card'; const g = (fkPending && fkPending.e===stop.a.fk)? fkPending : fkPlan(stop.a.fk, stop.second);
         if (fkPending!==g) stageFkFoul(g, stop.second - g.wait, stop.second - g.dur, null);
         ai++; const nx = nextStop(); t = takeFk(g, stop.second, (nx? nx.second : end) - 2);
+      } else if (stop.kind==='offside' || stop.kind==='nogoal'){
+        // Stage D, D-a: the side caught offside has the ball in the seconds before; the incident from the record
+        const ng = stop.kind==='nogoal', inc = stop.a.inc, team = inc.teamId, att = byId[inc.playerId], buildUp = ng? 16 : 11;
+        if (!att || sentOff.has(att.id) || offNow.has(att.id)){ ai++; continue; }
+        while (stop.second - t > buildUp + 8) t = spell(t, stop.second - buildUp, null);
+        kickOffFirst();
+        if (cornerPending && carrier){ const d0 = attackDir(p, poss, t); chanceId = cornerChance; passFrom(poss, d0, receiverFor(poss, 0.86, 0.5, null), t, 2); endChance(); t += 3; cornerPending = false; }
+        if (poss!==team) t = winBack(team, t);
+        if (!carrier || carrier.teamId!==poss) carrier = nearest(poss, bAx, bY, bAx, bY, null, false);
+        if (carrier && carrier.id===att.id){ const d0 = attackDir(p, poss, t), mate = nearest(poss, bAx, clampY(bY + (bY < 0.5? 0.15 : -0.15)), bAx, bY, att, false); passFrom(poss, d0, { pl: mate, ax: clampAx(bAx - 0.02), y: clampY(bY + (bY < 0.5? 0.15 : -0.15)) }, Math.round(t*10)/10, 1.2); t = lastArrival + 1.0; }
+        t = incident(inc, Math.max(t, stop.second - buildUp), stop.second, ng); ai++;
       } else if (stop.kind==='stoppage'){
         t = stoppage(stop, t); ai++;
       } else if (stop.kind==='card' && stop.a.tied){
@@ -1683,6 +1808,6 @@
     return Object.freeze(out);
   }
 
-  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
+  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.stageDOn = stageDOn; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
   MD.TIMELINE_GEOMETRY = { POST_Y, BAR_Z, HEAD_Z, VOLLEY_Z };
 })(typeof window!=='undefined'? window : globalThis);

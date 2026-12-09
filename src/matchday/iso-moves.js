@@ -317,6 +317,29 @@
   for (const k of Object.keys(C2D)) C2C[k] = C2D[k];
   for (const k of Object.keys(C2C)) C2[k] = C2C[k];
   for (const k of Object.keys(C2)) SOURCE[k] = C2[k];
+  // ---- Stage D, D-a (John, 9 December 2026: "two assistant referees with positioning and flag animations"): the officials ----
+  // On the locked figure (D2), in the referee's own colours. The flag is not part of the skeleton: it is put on by
+  // tools/blender-library/officials_figure.py (a pole from the right hand, the cloth at its end), and coloured by the card's
+  // material, which the game paints the flag's yellow.
+  //   armup      the referee's arm raised straight up: an indirect free kick (after an offside, or a foul on the goalkeeper)
+  //   flagidle   a linesman standing, the flag held down at his side
+  //   flagup     the flag raised straight up: an offence seen
+  //   flagpoint  the flag held out across the pitch to show where: 0 high (the far third), 1 level (the middle), 2 low (the near)
+  //   flagside   side-stepping along the touchline, facing the pitch: feet apart, together, apart, together (the flag down)
+  //   flagrun    running along the touchline: the library's own stride, the flag arm held down and a little forward
+  const FLAG_DOWN = j => reach(j, 'arm', 'R', [0.22, 0.12, -1], [0.3, 0.2, 0]);
+  const D = {
+    armup: [1, () => { const j = skeleton(); reach(j, 'arm', 'R', [0.02, 0.05, 1], [0, 0.3, 0]); return j; }],
+    flagidle: [1, () => { const j = skeleton(); FLAG_DOWN(j); return j; }],
+    flagup: [1, () => { const j = skeleton(); reach(j, 'arm', 'R', [0.03, 0.05, 1], [0, 0.3, 0]); return j; }],
+    flagpoint: [3, f => { const j = skeleton(); reach(j, 'arm', 'R', [1, 0.1, [0.62, 0, -0.55][f]], [0, 0, -0.2]); return j; }],
+    flagside: [4, f => { const j = skeleton(); const w = [0.25, 0.13, 0.25, 0.13][f]; drop(j, -0.03);
+      leg(j, 'L', 0.02, 0.05 + (f===3? 0.07 : 0), 0.05); leg(j, 'R', 0.02, 0.05 + (f===1? 0.07 : 0), 0.05);
+      j.footL[1] = -w; j.footR[1] = w; j.kneeL[1] = -(0.11 + w)/2 - 0.02; j.kneeR[1] = (0.11 + w)/2 + 0.02;
+      FLAG_DOWN(j); reach(j, 'arm', 'L', [0.1, -0.25, -1], [0.3, 0, 0]); return j; }],
+    flagrun: [12, f => { const j = stride(f, 12, 0.36, 0.12, 0.3); reach(j, 'arm', 'R', [0.4, 0.15, -1], [0.3, 0.2, 0]); return j; }],
+  };
+  for (const k of Object.keys(D)) SOURCE[k] = D[k];
   const C1_ACTION = { feint: 'feint', turn: 'turn', lunge: 'lunge', touch: 'touch', chest: 'chest', thigh: 'thigh', throw: 'throw', throwrun: 'throwrun', chip: 'chip', glance: 'glance', divehead: 'divehead', bicycle: 'bicycle', punch: 'punch', tip: 'tip', smother: 'smother', scramble: 'scramble', highfive: 'highfive' };   // (stage C2c: the chip, the glancing header, the diving header and the overhead kick)   // (with stage C2a's chest and thigh, and C2b's throw-in)   // (with stage C2a's chest and thigh)
   const SPRINT_V = 6.6;   // m/s from which a man flat out is drawn in the sprint (where the style has it)
   // The goalkeeper's parry by the height the ball arrives at, where the style has the pictures: below LOW along the ground
@@ -402,7 +425,8 @@
     B2: Object.fromEntries(Object.entries(B2).map(([k, v]) => [k, v[0]])),      // the poses of stage B2, with their frame counts
     B3: Object.fromEntries(Object.entries(B3).map(([k, v]) => [k, v[0]])),      // and of the close of stage B3: the full-length dive and carrying the ball
     C1: Object.fromEntries(Object.entries(C1).map(([k, v]) => [k, v[0]])),      // and of stage C1: the sprint, the dribbling touch, the feint, the turn, the jockey and the lunge
-    C2: Object.fromEntries(Object.entries(C2).map(([k, v]) => [k, v[0]])),      // and of stage C2: the chest and the thigh (C2a), the throw-in and a long throw's run-up (C2b)
+    C2: Object.fromEntries(Object.entries(C2).map(([k, v]) => [k, v[0]])),
+    D: Object.fromEntries(Object.entries(D).map(([k, v]) => [k, v[0]])),        // and of Stage D (D-a): the referee's raised arm and the linesman with his flag      // and of stage C2: the chest and the thigh (C2a), the throw-in and a long throw's run-up (C2b)
     refine,
     // null unless the style being drawn brings its own movement
     active(){ const lib = library(); return lib && lib.moves && (lib.moves.run || lib.moves.walk)? lib : null; },

@@ -32,7 +32,8 @@ const isShot = e => /^SHOT_(SAVED|WIDE|BLOCKED|POST)$|^GOAL$/.test(e.type);
 console.log('1. presentation only');
 { const st = E.newGame({ seed: 1991, userClub: 3 }); const res = E.advanceWeek(st); let same = 0, n = 0, goals = 0, onlyHow = 0;
   const sig = e => [e.type, e.matchSecond, e.provenance, e.playerId||null, e.toPlayerId||null, e.technique||null, e.save||e.miss||e.woodwork||null, e.from? +e.from.x.toFixed(5) : null, e.from? +e.from.y.toFixed(5) : null, e.to? +e.to.x.toFixed(5) : null, e.to? +e.to.y.toFixed(5) : null].join('|');
-  for (const m of res.slice(0, 12)){ n++; const on = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.c2c = false; const was = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.c2c = true;
+  // (Stage D, D-a, a justified change: C2c's own changes are compared, so Stage D, built on C2c, is off in both)
+  for (const m of res.slice(0, 12)){ n++; MD.STYLE.d = false; const on = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.c2c = false; const was = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.c2c = true; MD.STYLE.d = true;
     if (on.events.length===was.events.length && on.events.every((e, i) => sig(e)===sig(was.events[i]))) same++;
     if (JSON.stringify(on.events.filter(e => e.type==='GOAL').map(e => [e.matchSecond, e.playerId, e.technique]))===JSON.stringify(was.events.filter(e => e.type==='GOAL').map(e => [e.matchSecond, e.playerId, e.technique]))) goals++;
     // what C2c adds: the finish on a shot; and for a diving header or an overhead kick, the height (the shot's from.z and its delivery's to.z) and a cross driven low

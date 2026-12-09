@@ -267,6 +267,24 @@ const CFG = {
   CONF_REVERT: 0.03,
   SACK_CONF: 5,
   OVERDRAFT_SACK_WEEKS: 8,
+  // ---- Stage D (milestone 4): the officials' record. John's plan of 9 December 2026 (MATCHDAY-STAGE-D-PLAN.md), approved at 14:43.
+  // Offsides and disallowed goals are noted in the match record by a record-only pass of their own (incidentsOf), from each match's
+  // own numbers: never the game's random numbers, never a result, a scorer, a card, an injury, a shot or a statistic of the game.
+  // The rates are John's provisional starting figures, not quotas: about 4 to 6 offsides a match (more against a side that plays a
+  // High line, and for a side that plays it long and attacks), a disallowed goal about one match in twelve, a quarter of those for
+  // a foul on the goalkeeper. on: false gives the record exactly as at the close of Stage S.
+  INCIDENTS: { on: true,
+    OFFSIDE: 2.45,                    // offsides a side a match, before the weights below (both sides: about 4.9)
+    HIGH: 0.38, LOW: -0.22,           // the other side's line: so much more for each step of its pressing up (High), less down (Low)
+    DIRECT: 0.18, ATTACK: 0.12,       // this side's passing (direct) and mentality (attacking)
+    TRAP: 0.12, TRAP_HIGH: 0.50,      // the share caught by a line stepping up together: a little anyway, much more against a High line
+    KINDS: { through: 0.36, long: 0.20, cross: 0.20, flick: 0.14, freekick: 0.10 },   // how the ball was played to him
+    LONG_DIRECT: 0.12,                // a long ball that much likelier for each step of direct passing
+    BY: { FWD: 6, MID: 1.6, DEF: 0.25, GK: 0 },   // who is caught
+    DISALLOWED: 0.0435,               // disallowed goals a side a match, at a side's average chances (both sides: about one in twelve)
+    DG_BY: { FWD: 6, MID: 2.2, DEF: 1.2, GK: 0 }, // who has a goal disallowed
+    FOUL_GK: 0.25,                    // the share of disallowed goals given for a foul on the goalkeeper (the rest offside)
+    CLEAR: 1 },                       // minutes kept clear either side of the record's own events (goals, cards, set pieces, changes)
   // ---- Stage S (milestone 4): planned and half-time substitutions, with fatigue and injuries during the match. John's plan of
   // 7 December 2026 (MATCHDAY-STAGE-S-PLAN.md, with his decisions of 17:22 in its section 0). OFF: every match is today's
   // playMatch, line for line (test-subs-off.js holds the whole-season fingerprints). ON, for a game whose state.subs says so
@@ -965,7 +983,12 @@ function subsSnapshot(mp){
   // here once so that nothing of the second half can change them
   ev.poss = mp.M.pH; ev.plans = mp.sides.map(sd => Object.assign({}, sd.plan0)); ev.bench = mp.sides.map(sd => sd.bench.map(p => p.id)); ev.slots = mp.sides.map(sd => (sd.slotLog || []).map(e => [e[0], e[1].map(x => x.slice())]));
   ev.st = subsPartStats(mp.state, subsPart(mp, 1), mp.pre, mulberry32(subsMix(mp.key, 0x5D1F57A7)>>>0));
+  if (CFG.INCIDENTS.on) ev.inc = subsPartIncidents(mp, 1, null, ev.st && ev.st.sp);   // (Stage D: the first half's offsides and disallowed goals, settled here with the rest of it)
   return JSON.parse(JSON.stringify(ev)); }
+// Stage D: one part's offsides and disallowed goals, with the rules on: from that part's own record and its own numbers
+function subsPartIncidents(mp, part, rec, sp){ const P = subsPart(mp, part, rec), lo = P.spLo, hi = P.spHi, within = v => v >= lo && v <= hi;
+  const extra = []; for (const sd of mp.sides) for (const c of sd.changes) if (within(c.min)) extra.push(c.min); for (const i of mp.injuries) if (within(i.min)) extra.push(i.min);
+  return incidentsOf(P, incidentBusy(P, (sp||[]).filter(e => within(e[2])), extra), mulberry32(subsMix(mp.key, part===1? 0x0FF51DE5 : 0x0FF52DE5)>>>0)); }
 // First-half ratings for the half-time screen: the milestone 3 method on the first half's own record
 function subsHalfRatings(mp){ const out = {}; const r = subsRate(mp, 45, mp.g.slice()); for (const id in r) out[id] = r[id]; return out; }
 // What a manager may see at half-time (section 6.1 and decision 6): his own side in full; of the other side, only what is public
@@ -1311,6 +1334,53 @@ function subsSeasonNews(state){
   newsAll(state, 'From this season two substitutes may be named for every match, with up to two changes, and changes can be made at half-time.', 'info'); state.subs.told = true; }
 function subsAdvanceWeek(state){ subsWeekStart(state); return subsWeekContinue(state, true); }
 
+// ---------- Stage D: the officials' record (milestone 4). See CFG.INCIDENTS. ----------
+// One event is a short list (incidentRows() reads it back with names on):
+//   [ kind      0 an offside, 1 a goal disallowed
+//     side      0 the home side was caught or had the goal, 1 the away side
+//     minute    1 to 90, or 91 to 120 in extra time
+//     player    the id of the man caught offside, or who put the ball in the net
+//     how       how the ball was played to him: 0 a through ball, 1 a long ball, 2 a cross, 3 a flick-on, 4 a free kick into the
+//               box (a disallowed goal for a foul on the goalkeeper: 2 a cross, 5 a corner)
+//     trap      1 when the other side's line stepped up together as the ball was played, else 0
+//     reason    a goal disallowed: 0 offside, 1 a foul on the goalkeeper (an offside: 0)
+//     keeper    a foul on the goalkeeper: the id of the man in goal fouled, else 0 ]
+// The events are in the order of their minutes. A disallowed goal for offside is one of the side's offsides as well. None is a goal,
+// a shot, a card, an injury or a statistic: the score, the scorers, the shots and every record of the game are left exactly as they
+// were. part: the match (or, with the substitution rules, one part of it) in the shape matchStats and setPieces read; busy: the
+// minutes of the record's own events; rnd: the numbers of this match's own.
+function incidentsOf(part, busy, rnd){
+  const C = CFG.INCIDENTS, out = [], lo = part.spLo || 1, hi = part.spHi || (part.extra? 120 : 90), len = hi - lo + 1;
+  const redMin = {}; for (const c of part.cards) if (c.type==='R') redMin[c.p.id] = c.min;
+  const onAt = (x, mm) => part.S? (part.S.spans[x.p.id] && part.S.spans[x.p.id][0] < mm && part.S.spans[x.p.id][1] >= mm) : !(redMin[x.p.id]!==undefined && redMin[x.p.id] <= mm);
+  const taken = new Set(); for (const mm of busy) for (let d = -C.CLEAR; d <= C.CLEAR; d++) taken.add(mm + d);
+  for (const mm of [1, 45, 46, 90, 91, hi]) taken.add(mm);
+  const freeMinute = () => { for (let k = 0; k < 12; k++){ const mm = lo + Math.floor(rnd()*len); if (!taken.has(mm)){ for (let d = -C.CLEAR; d <= C.CLEAR; d++) taken.add(mm + d); return mm; } } return 0; };
+  const pickBy = (men, W) => { const w = men.map(x => W[x.slot]||0), t0 = w.reduce((a, b) => a + b, 0); if (!(t0 > 0)) return null; let t = rnd()*t0; for (let i = 0; i < men.length; i++){ t -= w[i]; if (t <= 0) return men[i]; } return men[men.length-1]; };
+  const kindOf = plan => { const K = C.KINDS, w = { through: K.through, long: K.long + C.LONG_DIRECT*(plan.p||0), cross: K.cross, flick: K.flick, freekick: K.freekick }, keys = ['through', 'long', 'cross', 'flick', 'freekick'];
+    const t0 = keys.reduce((a, k) => a + Math.max(0, w[k]), 0); let t = rnd()*t0; for (let i = 0; i < keys.length; i++){ t -= Math.max(0, w[keys[i]]); if (t <= 0) return i; } return 0; };
+  [0, 1].forEach(s => { const xi = s? part.xiA : part.xiH, them = s? part.xiH : part.xiA, own = (s? part.tA : part.tH) || BALANCED, opp = (s? part.tH : part.tA) || BALANCED, xg = s? part.xgA : part.xgH;
+    // the goals disallowed: at the side's chances on the day, a goal's share of them
+    const dg = poissonFrom(rnd, C.DISALLOWED*Math.sqrt(Math.max(0.05, (xg||0)*90/len)/1.25)*len/90);
+    for (let n = 0; n < dg; n++){ const mm = freeMinute(); if (!mm) continue; const men = xi.filter(x => onAt(x, mm) && x.slot!=='GK'), who = pickBy(men, C.DG_BY); if (!who) continue;
+      const keeperOf = them.filter(x => onAt(x, mm)).find(x => x.slot==='GK'); let reason = rnd() < C.FOUL_GK && keeperOf? 1 : 0;
+      const how = reason? (rnd() < 0.6? 5 : 2) : kindOf(own), trap = !reason && rnd() < C.TRAP + C.TRAP_HIGH*Math.max(0, opp.r||0)? 1 : 0;
+      out.push([1, s, mm, who.p.id, how, trap, reason, reason? keeperOf.p.id : 0]); }
+    // the offsides: so many a match, leaning on the other side's line and this side's own play
+    const lam = C.OFFSIDE*Math.max(0.2, 1 + (opp.r > 0? C.HIGH*opp.r : C.LOW*(-(opp.r||0))) + C.DIRECT*(own.p||0) + C.ATTACK*(own.m||0))*len/90;
+    const n0 = poissonFrom(rnd, lam) - out.filter(e => e[1]===s && e[0]===1 && e[6]===0).length;   // (a goal disallowed for offside is one of them)
+    for (let n = 0; n < n0; n++){ const mm = freeMinute(); if (!mm) continue; const who = pickBy(xi.filter(x => onAt(x, mm)), C.BY); if (!who) continue;
+      out.push([0, s, mm, who.p.id, kindOf(own), rnd() < C.TRAP + C.TRAP_HIGH*Math.max(0, opp.r||0)? 1 : 0, 0, 0]); } });
+  return out.sort((a, b) => a[2]-b[2] || a[1]-b[1]); }
+// the minutes of a match's own events, for incidentsOf: its goals, cards and set pieces, and with the substitution rules its changes
+function incidentBusy(part, sp, extra){ const out = part.scorers.map(k => k.min).concat(part.cards.map(c => c.min), (sp||[]).map(e => e[2]), extra || []); return out; }
+// the record's incidents read back for the screens: names, sides and words
+function incidentRows(state, m, rec){
+  const os = (rec && rec.os) || (m && m.stats && m.stats.os) || [], name = id => (state.players[id] || {}).name || '';
+  const HOW = ['a through ball', 'a long ball', 'a cross', 'a flick-on', 'a free kick', 'a corner'];
+  return os.map(e => ({ kind: e[0]? 'disallowed' : 'offside', side: e[1]? 'A' : 'H', minute: e[2], playerId: e[3], player: name(e[3]), how: HOW[e[4]] || '', trap: !!e[5], reason: e[0]? (e[6]? 'foul' : 'offside') : null, keeperId: e[7]||0, keeper: e[7]? name(e[7]) : '' })); }
+// offsides a side, from the record (a disallowed goal for offside counted, as it was given offside)
+function offsidesOf(os){ const n = [0, 0]; for (const e of os || []) if (e[0]===0 || e[6]===0) n[e[1]]++; return n; }
 // ---------- Match statistics, ratings and records (milestone 3, stage 1). See CFG.RECORDS. ----------
 // what the record needs from before the match: what each side's play was worth before luck, and each starter's effective skill
 // and condition (the share of his own skill he brought: fitness, morale and whether he knew the position)
@@ -1396,6 +1466,9 @@ function matchStats(state, m){
   if (m.S){ m.stats.on = rows.map(r => m.S.spans[r[0]].slice()); m.stats.tcs = [m.gA===0? 1 : 0, m.gH===0? 1 : 0]; }   // (Stage S: each man's minutes on and off; the team clean sheets, apart from the individual ones)
   // penalties, direct free kicks and the shoot-out: noted last, from a source of their own, after everything above is settled (see CFG.RECORDS.SETPIECE)
   if (C.SETPIECE && C.SETPIECE.on){ const rsp = mulberry32((matchSeed(state, m) ^ 0x5E7B1ECE)>>>0); m.stats.sp = split? split.sp : setPieces(m, pre, shots, target, as, team, rsp); const pk = shootOut(m, pre, rsp); if (pk) m.stats.pk = pk; }
+  // Stage D: the offsides and disallowed goals, from numbers of their own, after everything above is settled (see CFG.INCIDENTS)
+  if (CFG.INCIDENTS.on) m.stats.os = (m.S && m._mp)? ((m.S.first && m.S.first.inc) || subsPartIncidents(m._mp, 1, null, m.stats.sp)).concat(subsPartIncidents(m._mp, 2, m, m.stats.sp))
+    : incidentsOf(m, incidentBusy(m, m.stats.sp), mulberry32((matchSeed(state, m) ^ 0x0FF51DE5)>>>0));
   // each first-team player's season (clubs of the four divisions only)
   rows.forEach((row, i) => { const p = state.players[row[0]], club = p && state.clubs[p.club]; if (!p || !club || !(club.div>=1)) return;
     const P = perfOf(state, p), gA = i<nh? m.gA : m.gH;
@@ -1546,6 +1619,7 @@ function matchReport(state, week, euro){ const R = CFG.RECORDS.on && state.repor
 function reportOf(m){ if (!m.stats) return null; const r2 = v => Math.round(100*v)/100;
   const out = Object.assign({}, m.stats, { sc: m.scorers.map(k => [k.side==='H'? 0 : 1, k.p.id, k.min]), cd: m.cards.map(c => [c.side==='H'? 0 : 1, c.p.id, c.min, c.type==='R'? 1 : 0]), hc: m.home.id, ac: m.away.id, xg: [r2(m.xgH), r2(m.xgA)] });   // side: 0 home, 1 away; a card: 1 a dismissal
   if (m.poss!==undefined) out.ps = Math.round(100*m.poss);
+  if (m.stats.os) out.os = m.stats.os.map(e => e.slice());   // (Stage D: the offsides and disallowed goals)
   if (m.S){ out.tot = m.S.total; out.ch = []; m.S.changes.forEach((list, s) => { for (const c of list) out.ch.push([s, c.min, c.on, c.off, c.why]); });   // (Stage S, S-d: the changes, the injuries and the benches, for the report)
     out.inj = m.S.injuries.map(i => [i.side==='H'? 0 : 1, i.id, i.min]); if (m.S.bench) out.bn = m.S.bench.map(b => b.slice()); }
   return out; }
@@ -3118,6 +3192,7 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   buyFromList, bidForPlayer, acceptOffer, acceptJob, teamStrength, effSkill, fmt, seedRng, CUP_ROUND_NAMES, refreshValues, wageFor, valueFor,
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
   setPieceRows, shootOutRows,
+  incidentRows, offsidesOf,
   setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, matchStats, statRows, rateMatch, matchSeed, expectedPoints, playerRecord, matchReport, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages,
   chooseSponsor, setSeasonTickets, seasonTicketForecast, takeLoan, repayLoan, loanMax, sponsorBase,
   takeSackOffer, resign, bottomClub, updatePositions,

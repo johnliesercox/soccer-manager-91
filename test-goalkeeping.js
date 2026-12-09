@@ -33,7 +33,7 @@ const ok = (c, m) => { if (c){ passes++; console.log('  ok   ' + m); } else { fa
 const PX = 105, PY = 68;
 const timelines = (n, seed, opts) => { const st = E.newGame({ seed, userClub: 3 }); const out = []; while (out.length < n){ const res = E.advanceWeek(st);
   if (st.gameOver){ st.gameOver = null; st.sackOffer = null; st.clubs[st.userClub].confidence = E.CFG.CONF_START; st.clubs[st.userClub].overdraftWeeks = 0; }
-  for (const m of res){ if (out.length >= n) break; const cap = MD.capture(st, m, st.lastWeekInfo); out.push(opts && opts.both? { on: MD.withTimeline(cap), off: (MD.STYLE.c2d = false, MD.withTimeline(cap)) } : MD.withTimeline(cap)); if (opts && opts.both) MD.STYLE.c2d = true; } }
+  for (const m of res){ if (out.length >= n) break; const cap = MD.capture(st, m, st.lastWeekInfo); out.push(opts && opts.both? { on: (MD.STYLE.d = false, MD.withTimeline(cap)), off: (MD.STYLE.c2d = false, MD.withTimeline(cap)) } : MD.withTimeline(cap)); if (opts && opts.both){ MD.STYLE.c2d = true; MD.STYLE.d = true; } } }   // (Stage D, D-a, a justified change: C2d's own changes are compared, so Stage D, built on C2d, is off in both)
   return out; };
 
 console.log('1. presentation only');

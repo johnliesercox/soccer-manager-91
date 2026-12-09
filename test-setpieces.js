@@ -28,7 +28,9 @@ const E = fresh('./engine.js'), M3 = fresh('./legacy/engine.milestone3.js'), { c
 const REF = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/milestone-3-fingerprints.json'), 'utf8'));
 const md5 = f => crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, f))).digest('hex');
 const unsack = st => { if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } };
-const without = v => JSON.stringify(v, (k, x) => (k === 'sp' || k === 'pk')? undefined : x);     // everything but the two new fields
+// (Stage D, D-a, a justified change, MATCHDAY-STAGE-D-A.md: the officials' record of Stage D, os and the first half's inc, is
+// left out too. It is made after everything here, from numbers of its own; test-incidents.js and test-subs-off.js hold that)
+const without = v => JSON.stringify(v, (k, x) => (k === 'sp' || k === 'pk' || k === 'os' || k === 'inc')? undefined : x);     // everything but the new fields
 const C = E.CFG.RECORDS.SETPIECE;
 
 // ---- 1. everything that was there is exactly what it was ----
@@ -48,12 +50,12 @@ ok(md5('legacy/engine.milestone3.js') === REF.engine && REF.commit === '747543d'
   ok(as[0] === as[1] && shots[0] === shots[1] && rating[0] === rating[1] && motm === 0, `MEASURED CHANGE to assists ${as[0] - as[1]} (of ${as[1]}), to shots and shots on target ${shots[0] - shots[1]} (of ${shots[1]}), to the sum of all ratings ${rating[0] - rating[1]} tenths (of ${rating[1]}), to the player of the match ${motm} matches: none`);
   console.log(`1. nothing that was there changes: ${matches} matches over ${weeks} weeks; assists, shots, ratings and players of the match unchanged`); }
 // the game's own run of luck: a game played on with the record, and one played on without, draw the same numbers ever after
-{ const EA = fresh('./engine.js'), EB = fresh('./engine.js'), M = fresh('./legacy/engine.milestone3.js'); EB.CFG.RECORDS.SETPIECE.on = false;      // three engines, each with its own run of luck
+{ const EA = fresh('./engine.js'), EB = fresh('./engine.js'), M = fresh('./legacy/engine.milestone3.js'); EB.CFG.RECORDS.SETPIECE.on = false; EB.CFG.INCIDENTS.on = false;      // three engines, each with its own run of luck (Stage D: B with the officials' record off too)
   const a = EA.newGame({ seed: 707, userClub: 3 }), b = EB.newGame({ seed: 707, userClub: 3 }), c = M.newGame({ seed: 707, userClub: 3 }); b.gameId = c.gameId = a.gameId;
   for (let w = 0; w < 30; w++){ EA.advanceWeek(a); EB.advanceWeek(b); M.advanceWeek(c); unsack(a); unsack(b); unsack(c); }
   ok(JSON.stringify(b) === JSON.stringify(c) && without(a) === JSON.stringify(b) && JSON.stringify(a) !== JSON.stringify(b), 'switched off, the saved game is the Milestone 3 saved game to the letter; switched on, it differs by the new record alone');
   const ra = EA.advanceWeek(a), rb = EB.advanceWeek(b); unsack(a); unsack(b); ok(without(ra) === JSON.stringify(rb), 'and the weeks that follow are drawn alike: the record takes nothing from the game\'s own run of luck');
-  EB.CFG.RECORDS.SETPIECE.on = true; const rc = EB.advanceWeek(b), rd = EA.advanceWeek(a); ok(without(rc) === without(rd) && JSON.stringify(rc) === JSON.stringify(rd) && rc.every(m => !m.stats || Array.isArray(m.stats.sp)), 'switched on part way through a game, it writes from that week on, the same record a game that always had it writes'); }
+  EB.CFG.RECORDS.SETPIECE.on = true; EB.CFG.INCIDENTS.on = true; const rc = EB.advanceWeek(b), rd = EA.advanceWeek(a); ok(without(rc) === without(rd) && JSON.stringify(rc) === JSON.stringify(rd) && rc.every(m => !m.stats || Array.isArray(m.stats.sp)), 'switched on part way through a game, it writes from that week on, the same record a game that always had it writes'); }
 
 // ---- 2. what must never be true of the record, over whole seasons ----
 { const bad = {}; let n = 0, events = 0, pens = 0, penGoals = 0, fk = 0, fkGoals = 0, goals = 0, so = 0, tied = 0, sent = 0, same = 0, et = 0, perPlayer = 0;

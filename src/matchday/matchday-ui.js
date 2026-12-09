@@ -150,6 +150,9 @@
         case EV.SUBSTITUTION: { const on = pres.players.find(x => x.id===e.onId) || {}, off = pres.players.find(x => x.id===e.playerId) || {};
           return { cls: ours? 'us' : '', html: `<span class="dim">${e.why==='half-time'? 'HT' : min+"'"}</span> Substitution (${C.esc(team? team.short : '')}): ${C.esc(on.name||'')} on for ${C.esc(off.name||'')}${e.why==='injury'? ', injured' : ''}` }; }
         case EV.INJURY: { const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls: ours? 'us' : '', html: `<span class="dim">${min}'</span> <span class="mark">Injured</span> ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')})${e.leaves? ', off with no change left' : ''}` }; }
+        // Stage D, D-a: a man caught offside, and a goal disallowed, as the referee gives them
+        case EV.OFFSIDE: { const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls:'dim', html: `${min}' Offside: ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')})` }; }
+        case EV.NO_GOAL: { const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls: ours? 'us' : '', html: `<span class="dim">${min}'</span> <span class="mark">NO GOAL</span> ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')}): ${e.reason==='foul'? 'a foul on the goalkeeper' : 'offside'}` }; }
         case EV.FULL_TIME: return { cls:'dim', html: C.esc(e.text) };
         case EV.ET_START: return e.matchSecond===5400? { cls:'dim', html:'Extra time' } : null;
         case EV.ET_END: return { cls:'dim', html: `End of extra time ${score.home}-${score.away}` };
@@ -218,6 +221,13 @@
           const html = e.type===EV.CARD? `<span class="sw ${e.card==='red'? 'red' : 'yel'}"></span>${e.card==='red'? 'RED CARD' : 'BOOKED'}  ${C.esc(e.playerName||'')}` : `GOAL!  ${C.esc(e.playerName||team.short)}  ${s.score.home} - ${s.score.away}`;
           badge(html, e.type===EV.CARD? 4200 : 3600);
         }
+        // Stage D, D-a: a man caught offside: a short note over the picture as the referee blows (the linesman's flag may be on the far
+        // touchline, out of a phone's close picture)
+        if (e.type===EV.OFFSIDE && !v.skipping){ const pl = pres.players.find(x => x.id===e.playerId) || {}; const w = String(pl.name||'').trim().split(/\s+/), sn = w.length<2? (w[0]||'') : w[0].charAt(0)+'. '+w.slice(1).join(' ');
+          badge(`<span class="sw flag"></span>OFFSIDE  ${C.esc(sn)}`, 2800); }
+        // Stage D, D-a: a goal disallowed: the decision over the picture, as prominent as a goal's (the scoreboard does not change)
+        if (e.type===EV.NO_GOAL && !v.skipping){ const pl = pres.players.find(x => x.id===e.playerId) || {}; const w = String(pl.name||'').trim().split(/\s+/), sn = w.length<2? (w[0]||'') : w[0].charAt(0)+'. '+w.slice(1).join(' ');
+          badge(`<span class="sw no"></span>NO GOAL\n${e.reason==='foul'? 'FOUL ON THE GOALKEEPER' : 'OFFSIDE'}  ${C.esc(sn)}`, 4800); }
         // stage B2: a direct free kick is given (the whistle for the foul, the hush, the noise building to the kick)
         if (e.type===EV.FOUL && e.setPiece==='fk' && !v.skipping){ const g = pres.events.find(x => x.type===EV.FREE_KICK && x.matchSecond > e.matchSecond && x.matchSecond < e.matchSecond + 5);
           if (g && g.kickAt){ const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); const w = v.scene.windows.find(x => x.kind==='freekick' && x.phase==='run' && x.fk.eventId===g.id); MD.audio.freeKick(((w? w.from : g.kickAt - 1) - e.matchSecond)/rate, (g.kickAt - e.matchSecond)/rate); } }
@@ -232,6 +242,8 @@
         else if (e.type===EV.KICK_OFF || e.type===EV.SECOND_HALF || e.type===EV.ET_START) MD.audio.whistle('start');
         else if (e.type===EV.HALF_TIME || e.type===EV.ET_HALF || e.type===EV.ET_END) MD.audio.whistle('half');
         else if (e.type===EV.FULL_TIME) MD.audio.whistle('end');
+        else if (e.type===EV.OFFSIDE) MD.audio.whistle('foul');
+        else if (e.type===EV.NO_GOAL){ MD.audio.whistle('foul'); MD.audio.chance(); }
         else if (e.type===EV.SHOT_POST) MD.audio.woodwork();
         else if (e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===EV.SHOT_BLOCKED) MD.audio.chance();
       },

@@ -113,7 +113,9 @@ console.log('6. extra time and shoot-outs');
   ok(et >= 6 && pens >= 3 && !bad.length, `${et} matches to extra time, ${pens} to penalties: drawn to the end, every kick taken by a man on the pitch at the end` + (bad.length? ' ' + JSON.stringify(bad.slice(0, 3)) : '')); }
 
 console.log('7. with the rules off: drawn exactly as at S-c');
-{ const r = spawnSync(process.execPath, [path.join(__dirname, 'tools/scene-fingerprint.js'), __dirname, '--compare', path.join(__dirname, 'tools/reference/scene-subs-off-3p.json')], { encoding: 'utf8', timeout: 600000 });
+// (Stage D, D-a, a justified change, MATCHDAY-STAGE-D-A.md: with Stage D's development switch off, MD.STYLE.d. Stage D adds the record's
+// offsides and goals disallowed to the picture; test-incidents.js holds what it draws)
+{ const r = spawnSync(process.execPath, [path.join(__dirname, 'tools/scene-fingerprint.js'), __dirname, '--no-d', '--compare', path.join(__dirname, 'tools/reference/scene-subs-off-3p.json')], { encoding: 'utf8', timeout: 600000 });
   const line = (r.stdout || '').split('\n')[0]; ok(/^the same: 16 scenes/.test(line), line || (r.stderr || '').slice(-300)); }
 
 console.log('8. in the browser');

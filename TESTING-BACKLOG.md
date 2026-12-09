@@ -97,3 +97,12 @@ John approved `tools/save-variety.js` and its thresholds (every save appropriate
 | Kept | The intermittent "and the result says so" check of section 9, unchanged and watched. |
 | New suite | `test-subs-reload.js` (the reload correction): a rules-on game saved and loaded in a new page goes on exactly as without saving. |
 
+## 11. Stage D, D-a: a new suite, changed checks and a new tool (9 December 2026)
+
+| | |
+|---|---|
+| New suite | `test-incidents.js`: the officials' record (frequencies, shape, its own numbers, the first half, watched or not) and its pictures (every incident drawn and nothing else, the score, the offside line as the ball is played, the trap, the linesmen, the free kick, goals disallowed). |
+| New tools | `tools/incident-frequency.js` (the natural frequencies, recorded and shown); `tools/incident-score-check.js` (2,000 matches each way: the goals drawn are the record's); `tools/stage-d-edits.py` (Stage D's list of engine changes for `test-presentation-only.js`); `--no-incidents` and `--strip-incidents` for the engine fingerprint tools, `--no-d` for `tools/scene-fingerprint.js` and `tools/subs-viewer-perf.js`. |
+| Changed checks | Nineteen suites, each change justified in its file and listed in `MATCHDAY-STAGE-D-A.md`, section 6. One is a judgement put to John: `test-movement.js` counts C1's runs with the ball with Stage D off, and requires the same matches with Stage D on still to beat Stage B. |
+| The library's lock check | Rendering the five reference rows again in this environment: four identical, the standing row one pixel different in eight pictures (the renderer's sampling noise at six samples; two renders of it differ from each other too). Worth knowing before reading a `lock.py --check --refs` failure as a change of model. |
+

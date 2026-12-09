@@ -30,6 +30,7 @@
     THROW_IN:'THROW_IN',       // stage C2b: a throw-in (illustrative): { at (where it went out, on the line), ballAt, collect, release, long, outcome }; the throw itself is a PASS (routine) or a CROSS (long) with technique 'throw'
     TAKE_ON:'TAKE_ON',         // stage C1: the man on the ball runs at a defender, who backs off and jockeys; outcome 'beat' (he cuts past and goes on), 'held' (he turns back and plays it backwards or square) or 'tackled' (with the TACKLE that follows). Presentation only: never in the record
     STOPPAGE:'STOPPAGE', SUBSTITUTION:'SUBSTITUTION', INJURY:'INJURY',   // Stage S, S-d (a match with the substitution rules on): play stops { at (the ball), until, carrierId }; a change { playerId (off), onId, minute, why, offAt, onAt }; a man injured { playerId, minute, at, leaves, until }
+    OFFSIDE:'OFFSIDE', NO_GOAL:'NO_GOAL',   // Stage D, D-a (official.incidents), both at the referee's whistle (whistleAt): a man caught offside { playerId, passerId, teamId (his side), minute, how, trap, recordId, stood (where he stood as the ball was played), line (the second-last defender's line, pitch x), recv (where the ball reached him), playedAt, runFrom, arriveAt, flagAt, whistleAt, restartAt, spot (the indirect free kick), takerId, fk (a free kick it came from) }; a goal disallowed { the same, and reason 'offside' | 'foul' (on the goalkeeper, keeperId; then no flag), from, to, duration, technique, strikeAt, intoNet (the ball in the net: never a GOAL or a shot) }
     SHOOTOUT_KICK:'SHOOTOUT_KICK', SHOOTOUT_SHOT:'SHOOTOUT_SHOT', SHOOTOUT_BALL:'SHOOTOUT_BALL',   // stage B4: a shoot-out's taker walks forward, his kick, the ball brought back (never a goal or a shot of the match)
   };
   // Illustrative detail carried on events (all optional, all presentation only; none of it changes a result):
@@ -47,7 +48,7 @@
   //   PENALTY { at (the spot), foulAt, playerId (the taker), kickAt, shown, pen { style 'placed' | 'driven' | 'dink', col, high, dive,
   //   outcome, run, tense, why, foulAt, foulT, wait } }; the kick: technique 'penalty', setPiece 'pen', and the same detail as fk.
   const TECHNIQUES = ['kick', 'first-time', 'volley', 'header', 'freekick', 'penalty', 'throw', 'punch'];   // 'punch' (stage C2d): a keeper's punched clearance, both fists   // 'throw' (stage C2b): a throw-in, from above the head   // 'freekick' (stage B2): struck from a placed ball after a run-up; 'penalty' (stage B3): from the spot
-  const OFFICIAL_TYPES = new Set([EVENT.KICK_OFF, EVENT.HALF_TIME, EVENT.SECOND_HALF, EVENT.FULL_TIME, EVENT.ET_START, EVENT.ET_HALF, EVENT.ET_END, EVENT.PENALTIES, EVENT.SHOOTOUT_RESULT, EVENT.GOAL, EVENT.CARD, EVENT.SENT_OFF, EVENT.STOPPAGE, EVENT.SUBSTITUTION, EVENT.INJURY]);
+  const OFFICIAL_TYPES = new Set([EVENT.KICK_OFF, EVENT.HALF_TIME, EVENT.SECOND_HALF, EVENT.FULL_TIME, EVENT.ET_START, EVENT.ET_HALF, EVENT.ET_END, EVENT.PENALTIES, EVENT.SHOOTOUT_RESULT, EVENT.GOAL, EVENT.CARD, EVENT.SENT_OFF, EVENT.STOPPAGE, EVENT.SUBSTITUTION, EVENT.INJURY, EVENT.OFFSIDE, EVENT.NO_GOAL]);
 
   // Periods in match seconds. Extra time is 2 x 15 minutes.
   const PERIODS = {

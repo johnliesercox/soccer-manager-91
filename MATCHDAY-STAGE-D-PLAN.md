@@ -2,6 +2,8 @@
 
 **Approved by John on 9 December 2026 at 14:43** (his message is at the end, in his words): the three checkpoints and their order, the record-only incident records, both reasons for a disallowed goal (about a quarter for a foul on the goalkeeper), the provisional frequencies (not quotas), offsides in the report and The match in figures (no season totals), replays on by default and skippable. **D-a is authorised; D-b and D-c wait for their own approval.** Each checkpoint stops for his review with a playable offline preview.
 
+**D-a is built and waits for John's review (9 December 2026): `MATCHDAY-STAGE-D-A.md`, build `1.8.0-matchday4a`.** It answers section 3.1 point by point; two departures, each set out there for his decision: the linesman's throw-in signal is in D-a, and the flag waved for a foul the referee did not see is left for D-b with the consultations.
+
 Prepared 9 December 2026 for John's review, answering his message of 09:06 (section 6). It follows the scope agreed in the Milestone 4 proposal (section 8) and John's decisions of 30 November 2026 (decision 7: VAR deferred; the referee consults his linesman instead), and it keeps the traditional 1991 game: no VAR, no monitor, no modern signals.
 
 ## 0. The short version

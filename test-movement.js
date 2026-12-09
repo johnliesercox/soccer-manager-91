@@ -26,7 +26,8 @@ const PX = 105, PY = 68, dm = (a, b) => Math.hypot((a.x - b.x)*PX, (a.y - b.y)*P
 
 console.log('1. presentation only');
 { const st = E.newGame({ seed: 1991, userClub: 3 }); const res = E.advanceWeek(st); let same = 0, n = 0, shots = 0;
-  const off = e => e.provenance==='official'? [e.type, e.matchSecond, e.playerId||null].join('|') : null;
+  // (Stage D, D-a, a justified change: with stage C1 off, Stage D, built on it, is off too, so its offsides and goals disallowed are left out of the comparison)
+  const off = e => (e.provenance==='official' && e.type!==EV.OFFSIDE && e.type!==EV.NO_GOAL)? [e.type, e.matchSecond, e.playerId||null].join('|') : null;
   // the same scorers, and no man shown with more shots, or more on target, than the record gives him (which shots are shown
   // and how they end are the script's, from where the ball is: the record's limits are what stage B2 made binding)
   const within = p => { const rec = p.official.shots; if (!rec) return true; const n = {}, on = {}; for (const e of p.events){ if (!(/^SHOT_|^GOAL$/.test(e.type)) || !e.playerId || e.provenance==='official' && e.type!=='GOAL') continue; n[e.playerId] = (n[e.playerId] || 0) + 1; if (e.type==='GOAL' || e.type==='SHOT_SAVED') on[e.playerId] = (on[e.playerId] || 0) + 1; }
@@ -63,7 +64,14 @@ const pres = matches(1991, 10);
 
 console.log('3. running with the ball');
 { let runs = 0, fast = 0, worst = 0, varies = 0, near = 0, far = 0, n = 0;
-  for (const p of pres.slice(0, 5)){ const ps = p.events.filter(e => e.type===EV.PASS && e.from && e.to);
+  // (Stage D, D-a, a justified change, MATCHDAY-STAGE-D-A.md: C1's comparison with Stage B is of C1's own play, so these five matches are
+  // drawn with Stage D's switch off; Stage D puts about five of its own scripted moves into each match, offsides and their free kicks,
+  // which take the place of some open play. The same matches with Stage D on are counted after, and must still beat Stage B)
+  const runsOf = list => { let r = 0, f = 0; for (const p of list){ const ps = p.events.filter(e => e.type===EV.PASS && e.from && e.to);
+    for (let i = 1; i < ps.length; i++){ const a = ps[i-1], b = ps[i]; if (a.toPlayerId!==b.playerId) continue; const d = Math.hypot((b.from.x - a.to.x)*PX, (b.from.y - a.to.y)*PY), dt = (b.matchSecond - (b.duration||0)) - a.matchSecond; if (dt <= 0) continue; if (d > 5){ r++; if (d/Math.max(0.5, dt - 1.6) > 3.5) f++; } } } return [r, f]; };
+  const withD = runsOf(pres.slice(0, 5));
+  MD.STYLE.d = false; const presC1 = matches(1991, 5);
+  for (const p of presC1){ const ps = p.events.filter(e => e.type===EV.PASS && e.from && e.to);
     for (let i = 1; i < ps.length; i++){ const a = ps[i-1], b = ps[i]; if (a.toPlayerId!==b.playerId) continue; const d = Math.hypot((b.from.x - a.to.x)*PX, (b.from.y - a.to.y)*PY), dt = (b.matchSecond - (b.duration||0)) - a.matchSecond; if (dt <= 0) continue; if (d > 5){ runs++; worst = Math.max(worst, (d - 2.5)/dt); if (d/Math.max(0.5, dt - 1.6) > 3.5) fast++; } }
     const sc = MD.createScene(p);
     for (let t = 120; t < 5300; t += 0.2){ const s = sc.getSceneAt(t); if (!s.ball.carrierId || s.ball.inFlight || s.setPiece) continue; const c = s.players.find(q => q.id===s.ball.carrierId); if (!c || c.speedMs < 3) continue; n++;
@@ -71,8 +79,10 @@ console.log('3. running with the ball');
   // the speed of a run is taken once he has the ball under control and before he sets himself for the pass (1.6 s between them)
   const B = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/movement-audit-c1.json'), 'utf8')).before.withBall;   // Stage B, measured the same way
   ok(runs > 1.3*B.runs && fast > 1.2*B.fastOnceUnderControl, `men run with the ball more than at Stage B: ${runs} runs of more than 5 m in 5 matches (${B.runs}), ${fast} of them at over 3.5 m/s once under control (${B.fastOnceUnderControl})`);
+  ok(withD[0] > 1.3*B.runs && withD[1] > B.fastOnceUnderControl, `and with Stage D on, still more than at Stage B: ${withD[0]} runs of more than 5 m in the same 5 matches, ${withD[1]} of them at over 3.5 m/s (Stage D's own scripted moves take the place of some open play)`);
   ok(worst <= 6.6, `never faster than a footballer can run with it (${worst.toFixed(1)} m/s at most, allowing a stride at each end)`);
   ok(n > 200 && near/n > 0.1 && far/n > 0.1 && far/n < 0.3 && varies/n < 0.01, `at 3 m/s or more the ball is touched ahead and caught up with: at his foot ${(100*near/n).toFixed(0)}% of the time, over 0.8 m ahead ${(100*far/n).toFixed(0)}%, never far from him (${varies} of ${n} moments over 2.2 m)`);
+  MD.STYLE.d = true;
 }
 
 console.log('4. movement');

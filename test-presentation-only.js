@@ -48,6 +48,7 @@ const VIEWER_CHANGED = [        // paths under src/matchday/ that a stage has de
   'src/matchday/interactions.js',             // B2: a free kick's flight (its height and bend), the keeper's dive from the record, the wall struck where it stands, the camera's interest while the ball is placed; B3: the camera's interest while a penalty waits
   'src/matchday/playback.js',                 // B2: free kicks in the highlights (goal, save, post or bar always; wide, over and the wall never picked) and a window a caller asks to see; B3: every penalty in the highlights
   'src/matchday/audio.js',                    // B2: the referee's whistles and the crowd's hush and rise for a free kick; B3: a penalty's roar, hush and rise
+  'src/matchday/renderers/pixelart.js',       // Stage D, D-a (9 Dec): the two linesmen drawn as the referee is (their raised flag as his card)
   'src/matchday/renderers/iso-camera.js',     // B2: a free kick's men and goal may stand nearer the edge of the picture; the B2 closeout: the scale a long free kick needs on a phone, and the zoom to it
 ];
 const ART_CHANGED = [           // the painted art a stage has deliberately changed or added (everything else is held file by file)
@@ -76,10 +77,24 @@ ok(md5('legacy/engine.milestone3.js') === REF.engine, 'the Milestone 3 engine is
 // letter, and that file must be the B1 engine checked below. A Stage S change not listed there fails this check.
 const SE = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/stage-s-engine-edits.json'), 'utf8'));
 ok(md5(SE.before) === SE.beforeMd5, 'the engine before Stage S is kept byte for byte (legacy/engine.pre-stage-s.js, from be9d9eb)');
-{ let t = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8'); const pre = fs.readFileSync(path.join(__dirname, SE.before), 'utf8'); let found = true;
+// STAGE D (John, 9 December 2026, 14:43: D-a, the officials' record in the engine). The same three ways: test-subs-off.js and
+// test-subs-on.js hold every week of the saved game to the references with the record switched off, and with it on and left out;
+// the engine as Stage S closed it (20a40d6) is kept byte for byte as legacy/engine.pre-stage-d.js; and here every change Stage D
+// has made (tools/reference/stage-d-engine-edits.json) taken out again must leave that file to the letter. (A justified change,
+// MATCHDAY-STAGE-D-A.md: the Stage S check below now starts from what is left once Stage D's changes are taken out, which is that
+// file, rather than from engine.js itself.)
+const SD = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/stage-d-engine-edits.json'), 'utf8'));
+ok(md5(SD.before) === SD.beforeMd5, 'the engine as Stage S closed it is kept byte for byte (legacy/engine.pre-stage-d.js, from 20a40d6)');
+let ENGINE_BEFORE_D = null;
+{ let t = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8'); const pre = fs.readFileSync(path.join(__dirname, SD.before), 'utf8'); let found = true;
+  for (const [from, to] of SD.blocks){ const i = t.indexOf(from), j = t.indexOf(to, i); if (i < 0 || j < 0){ found = false; break; } t = t.slice(0, i) + t.slice(j); }
+  for (const [now, before] of SD.pairs){ const k = before===''? now + '\n' : now; if (t.indexOf(k) < 0){ found = false; break; } t = t.replace(k, before); }
+  ok(found && t === pre, 'engine.js is the engine as Stage S closed it with Stage D\'s listed changes and nothing else: its settings, its functions and its ' + SD.pairs.length + ' listed lines taken out again leave that file to the letter');
+  ENGINE_BEFORE_D = t; }
+{ let t = ENGINE_BEFORE_D; const pre = fs.readFileSync(path.join(__dirname, SE.before), 'utf8'); let found = true;
   for (const [from, to] of SE.blocks){ const i = t.indexOf(from), j = t.indexOf(to, i); if (i < 0 || j < 0){ found = false; break; } t = t.slice(0, i) + t.slice(j); }
   for (const [now, before] of SE.pairs){ const k = before===''? now + '\n' : now; if (t.indexOf(k) < 0){ found = false; break; } t = t.replace(k, before); }
-  ok(found && t === pre, 'engine.js is the engine before Stage S with Stage S\'s listed changes and nothing else: its settings, its functions and its ' + SE.pairs.length + ' listed lines taken out again leave that file to the letter'); }
+  ok(found && t === pre, 'the engine as Stage S closed it is the engine before Stage S with Stage S\'s listed changes and nothing else: its settings, its functions and its ' + SE.pairs.length + ' listed lines taken out again leave that file to the letter'); }
 { const src = fs.readFileSync(path.join(__dirname, SE.before), 'utf8'), old = fs.readFileSync(path.join(__dirname, 'legacy/engine.milestone3.js'), 'utf8');
   // what B1 added, taken out again, leaves the Milestone 3 engine: so nothing else in the file was touched
   const cut = (t, from, to) => { const i = t.indexOf(from), j = t.indexOf(to, i); return i < 0 || j < 0? null : t.slice(0, i) + t.slice(j); };

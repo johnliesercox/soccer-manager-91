@@ -5,12 +5,13 @@
 //   - with the rules on, the first half at half-time (from the first-half record alone)
 //   - with the rules on, the whole match for the second half (both halves' timelines, stitched, and the scene of the match)
 // Medians and the slowest tenth, in ms, over N matches of a fixed seed; each build timed alone after a warm-up.
-//   node tools/subs-viewer-perf.js [N=24]
+//   node tools/subs-viewer-perf.js [N=24] [--no-d]
 'use strict';
 const path = require('path'); const R = path.join(__dirname, '..');
 const E = require(R + '/engine.js'); globalThis.Engine = E;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene']) require(R + '/src/matchday/' + f + '.js');
 const MD = globalThis.Matchday, N = +(process.argv[2] || 24);
+if (process.argv.includes('--no-d')) MD.STYLE.d = false;   // (Stage D, D-a: the same matches with Stage D's switch off, for the comparison)
 const now = () => Number(process.hrtime.bigint())/1e6, q = (a, f) => { const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length*f))]; };
 function games(on){ E.CFG.SUBS.on = on; const st = E.newGame({ seed: 5, managers: ['A'], gameId: 'perf' }); const out = [];
   for (let w = 0; out.length < N && w < 8; w++){

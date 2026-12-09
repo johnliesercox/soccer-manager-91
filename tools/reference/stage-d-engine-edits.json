@@ -1,0 +1,34 @@
+{
+ "about": "Stage D (John, 9 December 2026, 14:43; checkpoint D-a): every change Stage D makes to engine.js, so that test-presentation-only.js can take them out again and find the engine as Stage S closed it, to the letter. Two blocks (the settings CFG.INCIDENTS and the Stage D functions) are cut between their markers; each pair is [the line(s) now, the line(s) before] (an empty 'before' is a line Stage D added). Each later checkpoint of Stage D adds its own changes here, in its own commit, for John's review.",
+ "before": "legacy/engine.pre-stage-d.js",
+ "beforeMd5": "59f6d46eda6ac640f7b18ec45d85f1e1",
+ "beforeCommit": "20a40d6",
+ "blocks": [
+  [
+   "  // ---- Stage D (milestone 4): the officials' record.",
+   "  // ---- Stage S (milestone 4): planned"
+  ],
+  [
+   "// ---------- Stage D: the officials' record (milestone 4).",
+   "// ---------- Match statistics, ratings and records"
+  ]
+ ],
+ "pairs": [
+  [
+   "  if (CFG.INCIDENTS.on) ev.inc = subsPartIncidents(mp, 1, null, ev.st && ev.st.sp);   // (Stage D: the first half's offsides and disallowed goals, settled here with the rest of it)\n  return JSON.parse(JSON.stringify(ev)); }\n// Stage D: one part's offsides and disallowed goals, with the rules on: from that part's own record and its own numbers\nfunction subsPartIncidents(mp, part, rec, sp){ const P = subsPart(mp, part, rec), lo = P.spLo, hi = P.spHi, within = v => v >= lo && v <= hi;\n  const extra = []; for (const sd of mp.sides) for (const c of sd.changes) if (within(c.min)) extra.push(c.min); for (const i of mp.injuries) if (within(i.min)) extra.push(i.min);\n  return incidentsOf(P, incidentBusy(P, (sp||[]).filter(e => within(e[2])), extra), mulberry32(subsMix(mp.key, part===1? 0x0FF51DE5 : 0x0FF52DE5)>>>0)); }",
+   "  return JSON.parse(JSON.stringify(ev)); }"
+  ],
+  [
+   "  // Stage D: the offsides and disallowed goals, from numbers of their own, after everything above is settled (see CFG.INCIDENTS)\n  if (CFG.INCIDENTS.on) m.stats.os = (m.S && m._mp)? ((m.S.first && m.S.first.inc) || subsPartIncidents(m._mp, 1, null, m.stats.sp)).concat(subsPartIncidents(m._mp, 2, m, m.stats.sp))\n    : incidentsOf(m, incidentBusy(m, m.stats.sp), mulberry32((matchSeed(state, m) ^ 0x0FF51DE5)>>>0));",
+   ""
+  ],
+  [
+   "  if (m.stats.os) out.os = m.stats.os.map(e => e.slice());   // (Stage D: the offsides and disallowed goals)",
+   ""
+  ],
+  [
+   "  incidentRows, offsidesOf,",
+   ""
+  ]
+ ]
+}

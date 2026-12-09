@@ -12,6 +12,9 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0?
 const E = require(path.join(ROOT, 'engine.js')); globalThis.Engine = E;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene', 'playback']) require(path.join(ROOT, 'src', 'matchday', f + '.js'));
 const MD = globalThis.Matchday;
+// Stage D, D-a: --no-d draws the matches with Stage D off (MD.STYLE.d, its development switch): no offside or goal disallowed
+// staged, no linesmen, so the scenes are those of the viewer before Stage D
+if (process.argv.includes('--no-d')) MD.STYLE.d = false;
 const h = s => { let a = 2166136261; for (let i = 0; i < s.length; i++){ a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(16); };
 const N = +arg('matches', 8), seed = +arg('seed', 77);
 const caps = []; const st = E.newGame({ seed, userClub: 3 });

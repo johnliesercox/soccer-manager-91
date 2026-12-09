@@ -32,7 +32,7 @@
     endHold: 2.5,            // real seconds to sit on the final whistle before onEnd
   };
   // how much an incident deserves a highlight, by what happened (the picker also wants variety and spread)
-  const DRAMA = { post: 10, bar: 10, line: 9, parry: 8, header: 7, volley: 6, catch: 5, slide: 5, interception: 3, tackle: 3, over: 3, wide: 3, longthrow: 3, blocked: 2 };   // (longthrow, stage C2b: one dealt with by the defence, no shot)
+  const DRAMA = { post: 10, bar: 10, line: 9, parry: 8, header: 7, volley: 6, catch: 5, slide: 5, interception: 3, tackle: 3, over: 3, wide: 3, longthrow: 3, blocked: 2, trap: 3.5, offside: 2 };   // (trap, offside: Stage D, D-a: a man caught offside, now and then shown; a trap more often)   // (longthrow, stage C2b: one dealt with by the defence, no shot)
 
   function mergeWindows(w, end){
     w.sort((x,y)=>x.a-y.a);
@@ -67,7 +67,8 @@
     for (const c of merged){
       const shots = c.events.filter(e=>isShot(e.type));
       const longThrow = c.events.some(e=>e.type===EV.THROW_IN && e.long);   // stage C2b: a long throw into the box, shown now and then
-      if (!shots.length && !longThrow && !c.events.some(e=>e.type===EV.INTERCEPTION || (e.type===EV.TACKLE && e.slide))) continue;
+      const offside = c.events.find(e => e.type===EV.OFFSIDE);   // Stage D, D-a
+      if (!shots.length && !longThrow && !offside && !c.events.some(e=>e.type===EV.INTERCEPTION || (e.type===EV.TACKLE && e.slide))) continue;
       let score = 0; const tags = new Set();
       for (const e of c.events){
         const tag = e.type===EV.SHOT_POST? e.woodwork : e.type===EV.SHOT_SAVED? e.save : e.type===EV.SHOT_WIDE? e.miss : e.type===EV.SHOT_BLOCKED? (e.line? 'line' : e.slide? 'slide' : 'blocked') : e.type===EV.INTERCEPTION? 'interception' : e.type===EV.TACKLE? 'tackle' : null;
@@ -78,10 +79,11 @@
         if (e.type===EV.CROSS) tags.add('cross');
       }
       score += 0.6*(shots.length - 1) + (tags.has('corner')? 1 : 0) + (tags.has('cross')? 0.5 : 0);
+      if (offside && !shots.length){ const tg = offside.trap? 'trap' : 'offside'; score = Math.max(score, DRAMA[tg]); tags.add(tg); tags.delete('cross'); }
       if (longThrow){ tags.add('longthrow'); if (!shots.length){ score = DRAMA.longthrow; tags.delete('header'); } }   // (no shot: a long throw headed clear or claimed is a modest moment, level with a shot wide or over)
       const first = c.events[0], last = c.events[c.events.length-1];
       const start = Math.min(...c.events.map(e=>e.matchSecond - (e.duration||0)));
-      out.push({ id: c.id, a: start - 6, b: last.matchSecond + 3.5, at: shots.length? shots[0].matchSecond : first.matchSecond, score, tags: Array.from(tags), shots: shots.length, events: c.events });
+      out.push({ id: c.id, a: start - 6, b: (offside && !shots.length)? offside.matchSecond + 3.5 : last.matchSecond + 3.5, at: shots.length? shots[0].matchSecond : first.matchSecond, score, tags: Array.from(tags), shots: shots.length, events: c.events });
     }
     out.sort((x,y)=>x.at-y.at);
     return out;
@@ -114,6 +116,8 @@
       else if (e.type===EV.CARD){ must.push({ a:e.matchSecond-7, b:e.matchSecond+4 }); counted += 0.5; }
       else if (e.type===EV.SUBSTITUTION && e.why!=='half-time'){ must.push({ a:e.matchSecond-1, b:Math.min(end, e.matchSecond+11) }); counted += 0.4; }   // (Stage S, S-d: the man going off and the substitute running on)
       else if (e.type===EV.INJURY){ must.push({ a:e.matchSecond-4, b:Math.min(end, e.matchSecond+5) }); counted += 0.3; }
+      // Stage D, D-a: a goal disallowed is shown as a goal is, from its build-up to the free kick being taken
+      else if (e.type===EV.NO_GOAL && e.intoNet){ must.push({ a: e.intoNet - 22, b: Math.min(end, e.whistleAt + 8) }); counted += 0.8; }
     }
     const all = chancesOf(p);
     // Stage B2, direct free kicks (John, 5 December 2026). One that ends in a goal, a save, the post or the bar is always

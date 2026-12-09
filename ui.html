@@ -96,6 +96,7 @@ table.figs3{table-layout:fixed}table.figs3 td.n,table.figs3 th.n{text-align:cent
 .sct-b{display:inline-block;width:auto;margin:2px 0 6px}
 .ratedin{font-size:12px}
 .xig-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:12px;color:var(--orange);margin:0 0 6px}
+.nogoal ul{list-style:none;margin:2px 0 0;padding:0;font-size:13px}.nogoal li{margin:0 0 4px}
 .subsrep .grid2{align-items:start}.subsrep h3{font-size:13px;margin:0 0 4px}.subl{list-style:none;margin:0 0 6px;padding:0;font-size:13px}.subl li{margin:0 0 5px}.subsrep p.dim{font-size:12px;margin:2px 0}
 .xig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
 .xi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;min-height:44px;padding:5px 6px;margin:0;background:var(--deep);color:inherit;border:0;font:inherit;font-size:13px;text-align:left;line-height:1.2;cursor:pointer}
@@ -538,7 +539,7 @@ body.pd .md-tie .dim{color:var(--mut);font-weight:600}
 .md-meter.card .dim{font-size:10px;word-break:break-all}
 .md-badge{position:absolute;left:8px;top:8px;z-index:2;pointer-events:none;background:rgba(0,0,0,.78);color:var(--white);font-size:13px;line-height:1.25;padding:7px 10px;white-space:pre;max-width:calc(100% - 16px);overflow:hidden;box-shadow:inset 1px 1px 0 var(--white),1px 1px 0 var(--black)}
 .md-badge .sw{display:inline-block;width:9px;height:13px;vertical-align:-2px;margin-right:7px;border:1px solid var(--black)}
-.md-badge .sw.yel{background:#f5d327}.md-badge .sw.red{background:#e0261c}
+.md-badge .sw.yel{background:#f5d327}.md-badge .sw.red{background:#e0261c}.md-badge .sw.no{background:#fff;box-shadow:inset 0 0 0 2px #e0261c}.md-badge .sw.flag{background:#f2b705;width:11px;height:8px;vertical-align:1px}
 @media (orientation:landscape) and (max-height:500px){.md-stage{height:min(52vh,300px)}}
 @media (min-width:600px) and (min-height:501px){.md-stage{height:min(64vh,400px)}}
 @media (min-width:900px) and (min-height:600px){body.md-wide #app{max-width:1240px} body.md-wide main{padding-bottom:12px} body.md-wide .md-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto auto minmax(0,1fr) auto;column-gap:12px;height:100%;max-height:820px} body.md-wide .md-board,body.md-wide .md-clock{grid-column:1/3} body.md-wide .md-board{font-size:20px} body.md-wide .md-stage{grid-column:1;grid-row:3/6;height:auto;min-height:420px;margin-bottom:0} body.md-wide .md-comm{grid-column:2;grid-row:3;margin-bottom:0} body.md-wide .md-log{grid-column:2;grid-row:4;max-height:none;min-height:0;overflow-y:auto} body.md-wide .md-controls2{grid-column:2;grid-row:5;grid-template-columns:1fr;margin-top:0;align-self:end}}
@@ -616,7 +617,7 @@ const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs'
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday3r';   // a development build: milestone 4 (the matchday experience), Stage S after S-d: the reload correction (a game with the substitution rules on keeps its own random numbers; MATCHDAY-STAGE-S-D-RELOAD.md). Before it, the S-d checkpoint 1.8.0-matchday3q (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
+const APP_VERSION = '1.8.0-matchday4a';   // a development build: milestone 4 (the matchday experience), Stage D checkpoint D-a: offsides, the offside trap, the linesmen and goals disallowed (MATCHDAY-STAGE-D-A.md). Before it, Stage S closed at 1.8.0-matchday3r: the reload correction (a game with the substitution rules on keeps its own random numbers; MATCHDAY-STAGE-S-D-RELOAD.md). Before it, the S-d checkpoint 1.8.0-matchday3q (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -1061,7 +1062,7 @@ const SCREENS = {
   },
   mvreview(){
     const R = S.mvr || (S.mvr = { want: 'any', out: 'any', trigger: true, n: 0, tried: 0, note: '', last: '', busy: false });
-    return { main: `<section class="card"><h1>Review actions</h1><p class="dim">In this development build only (stages C1 and C2). Choose a kind of moment. Friendlies are then played, in a copy of your game, until one has it, and you watch the few seconds around it. Nothing counts and nothing is saved.</p></section>
+    return { main: `<section class="card"><h1>Review actions</h1><p class="dim">In this development build only (stages C1, C2 and D: offsides and goals disallowed are at the end of the list). Choose a kind of moment. Friendlies are then played, in a copy of your game, until one has it, and you watch the few seconds around it. Nothing counts and nothing is saved.</p></section>
       <section class="card plan"><p class="plab" id="mvr-w">What to watch</p><div class="grid3" role="group" aria-labelledby="mvr-w">${MV_WANT.map(([k, name]) => `<button class="b ${R.want===k? 'on' : ''}" data-a="mv-want" data-v="${k}">${name}</button>`).join('')}</div></section>
       ${(MV_FIN[R.want] || MV_GK[R.want])? `<section class="card plan">${MV_FIN[R.want]? `<p class="plab" id="mvr-o">What came of it</p><div class="grid3" role="group" aria-labelledby="mvr-o">${MV_OUT.map(([k, name]) => `<button class="b ${(R.out||'any')===k? 'on' : ''}" data-a="mv-out" data-v="${k}">${name}</button>`).join('')}</div>` : ''}${MV_RARE[R.want]? `<p class="plab" id="mvr-t">Rare-incident trigger (development only)</p><div class="grid3" role="group" aria-labelledby="mvr-t"><button class="b ${R.trigger!==false? 'on' : ''}" data-a="mv-trig" data-v="1">On: wherever it could happen</button><button class="b ${R.trigger===false? 'on' : ''}" data-a="mv-trig" data-v="0">Off: left to chance</button></div><p class="dim">With the trigger on, every ${MV_GK[R.want]? 'save or claim' : 'shot'} whose circumstances allow it is made this way in the friendlies played here; how often it happens in real matches is measured without it.</p>` : ''}</section>` : ''}
       <section class="card spgo"><button class="b" data-a="mv-find" ${R.busy? 'disabled' : ''}>${ic('ball')}${R.n? 'Show another' : 'Show one'}</button><p class="dim" id="mvr-note" aria-live="polite">${esc(R.note||'')}</p>${R.last? `<p class="dim">The last one shown: ${esc(R.last)}.</p>` : ''}</section>`,
@@ -1443,8 +1444,8 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       return p && p.club>=0? `<button class="${cls}" data-a="player" ${data} aria-label="${x.slot} ${esc(p.name)}, rating ${rt1(x.rating)}${tags? ', '+tags : ''}">${inner}</button>` : `<div class="${cls}" ${data}>${inner}</div>`; };
     const eh = eleven('H'), ea = eleven('A'); let grid = ''; for (let k = 0; k < Math.max(eh.length, ea.length); k++) grid += cell(eh[k]) + cell(ea[k]);
     return { main: `<h1 class="pg">Match report</h1>${head}
-      <section class="card"><h2>The match in figures</h2>${statBars(V, ['sh', 'so', 'xg', 'mu'])}${V.extra? `
-        <p class="dim note">Possession, xG and the projection are for the ninety minutes.</p>` : ''}</section>
+      <section class="card"><h2>The match in figures</h2>${statBars(V, R.os? ['sh', 'so', 'os', 'xg', 'mu'] : ['sh', 'so', 'xg', 'mu'])}${V.extra? `
+        <p class="dim note">Possession, xG and the projection are for the ninety minutes.</p>` : ''}${noGoalLines(V)}</section>
       ${spCard(R, club)}
       <section class="card"><h2>Player ratings</h2><div class="xig-h"><span>${esc(H.name)}</span><span>${esc(A.name)}</span></div><div class="xig">${grid}</div></section>${subsR? subsReportCard(V) : ''}`,
       action: back };
@@ -2046,7 +2047,7 @@ function spCard(R, club){
 // outward from the middle and each is as long as its side's share of the two; the larger figure is in bold. Stored figures only.
 function statBars(V, which){
   const R = V.R, f1 = x => (Math.round(10*x)/10).toFixed(1), id = x => String(x);
-  const all = { sh: ['Shots', R.sh[0], R.sh[1], id], so: ['On target', R.so[0], R.so[1], id], xg: V.xg? ['Expected goals (xG)', V.xg[0], V.xg[1], f1] : null, mu: ['Pre-match projection', R.mu[0], R.mu[1], f1] };
+  const all = { sh: ['Shots', R.sh[0], R.sh[1], id], so: ['On target', R.so[0], R.so[1], id], xg: V.xg? ['Expected goals (xG)', V.xg[0], V.xg[1], f1] : null, mu: ['Pre-match projection', R.mu[0], R.mu[1], f1], os: R.os? ['Offsides', E.offsidesOf(R.os)[0], E.offsidesOf(R.os)[1], id] : null };   // (Stage D: the offsides, from the record)
   const bar = k => { const d = all[k]; if (!d) return ''; const [label, a, b, fmt] = d, t = a+b, pa = t>0? 100*a/t : 0, pb = t>0? 100*b/t : 0, sa = fmt(a), sb = fmt(b);
     return `<div class="sb" data-k="${k}" data-hv="${sa}" data-av="${sb}"><div class="sb-n"><b class="${+sa>+sb? 'top' : ''}">${sa}</b><span>${label}</span><b class="${+sb>+sa? 'top' : ''}">${sb}</b></div><div class="sb-t" aria-hidden="true"><i class="h"><u style="width:${pa.toFixed(1)}%"></u></i><i class="a"><u style="width:${pb.toFixed(1)}%"></u></i></div></div>`; };
   const C = 2*Math.PI*38;
@@ -2057,6 +2058,9 @@ function statBars(V, which){
 // Stage S: the changes each side made, from the record (with the rules off there are none)
 // Stage S, S-d: the report's substitutes, from the stored report: each side's changes (the minute, who came on for whom, and why),
 // the substitute's rating (none under CFG.SUBS.RATING_MIN minutes), the bench men not used, and whether the side kept a clean sheet
+// Stage D: the goals disallowed, from the stored report: the minute, who, his side and why. Never counted as goals anywhere.
+function noGoalLines(V){ const R = V.R; if (!R.os) return ''; const rows = R.os.filter(e => e[0]===1); if (!rows.length) return '';
+  return `<div class="nogoal"><p class="sb-l">Goals disallowed</p><ul>${rows.map(e => `<li data-min="${e[2]}" data-id="${e[3]}"><span class="dim">${e[2]}'</span> ${repShort(e[3])} (${esc((e[1]? V.A : V.H).short)}): ${e[6]? 'a foul on the goalkeeper' : 'offside'}</li>`).join('')}</ul></div>`; }
 function subsReportCard(V){
   const R = V.R, row = id => V.rows.find(x=>x.id===id), side = s => s===0? V.H : V.A;
   const col = s => { const ch = (R.ch||[]).filter(c=>c[0]===s), used = new Set(ch.map(c=>c[2])), unused = ((R.bn||[])[s]||[]).filter(id=>!used.has(id));
@@ -2158,7 +2162,10 @@ const MV_WANT = [['any', 'Any take-on or run'], ['beat', 'Beating his man'], ['t
   ['glance', 'A glancing header'], ['flick', 'A flicked header'], ['diving', 'A diving header'], ['bicycle', 'An overhead or bicycle kick'],
   ['punch', 'Keeper: a cross punched clear'], ['tipover', 'Keeper: fingertips over the bar'], ['tippost', 'Keeper: round the post'], ['smother', 'Keeper: a smother at a forward\'s feet'],
   ['fist', 'Keeper: a shot punched away'], ['scramble', 'Keeper: a double save, scrambling across'], ['spectsave', 'Keeper: any spectacular save'],
-  ['kneeslide', 'Celebration: the knee slide to the crowd'], ['highfive', 'Celebration: high fives']];
+  ['kneeslide', 'Celebration: the knee slide to the crowd'], ['highfive', 'Celebration: high fives'],
+  ['offside', 'Offside: an ordinary offside'], ['trap', 'Offside: the offside trap'], ['ngoff', 'No goal: offside'], ['ngfoul', 'No goal: a foul on the goalkeeper']];
+// Stage D, D-a: the officials' record, checked before a friendly's pictures are made (so a rare one is found quickly): [kind, side, minute, player, how, trap, reason]
+const INC_WANT = { offside: os => os.some(e => e[0]===0 && !e[5]), trap: os => os.some(e => e[0]===0 && e[5]), ngoff: os => os.some(e => e[0]===1 && !e[6]), ngfoul: os => os.some(e => e[0]===1 && e[6]) };
 // stage C2d (John, 7 December 2026, 10:08): the goalkeeper's new saves and claims, and the two new celebrations. The spectacular saves
 // have the development trigger (every save whose circumstances allow it is made that way, in these friendlies only)
 const MV_GK = { tipover: k => k.save && k.gk==='tipover', tippost: k => k.save && k.gk==='tippost', smother: k => k.save && k.gk==='smother', fist: k => k.save && k.gk==='fist',
@@ -2191,13 +2198,19 @@ const mvMoments = (pres, want, sc, outWant) => { const EVT = Matchday.EVENT, out
     if (want==='highfive' && w.hf && w.hf.at && w.hf.at.length) out.push({ t: Math.max(w.from + 3, w.hf.at[0].t + 1), what: w.hf.subdued? 'scores a consolation: a quick high five on the way back' : 'scores, and the high fives', who: w.focusId }); }
   if (sc && /^(throw|long)/.test(want)) for (const x of (sc.throwIns || [])){ const ok = want==='throw'? !x.long : want==='longthrow'? x.long : want==='longclear'? x.long && x.outcome!=='chance' : x.long && x.outcome==='chance';
     if (ok && x.t!==undefined) out.push({ t: x.t - (x.long? 2 : 1), what: x.long? (x.outcome==='chance'? 'takes a long throw that makes a chance' : 'takes a long throw') : 'takes a throw-in', who: x.playerId }); }
+  if (INC_WANT[want]) for (const e of pres.events){   // Stage D, D-a
+    if (e.type===EVT.OFFSIDE && (want==='trap')===!!e.trap && (want==='offside' || want==='trap')) out.push({ t: e.playedAt + 1, what: e.trap? 'is caught by the offside trap' : 'is caught offside', who: e.playerId });
+    if (e.type===EVT.NO_GOAL && ((want==='ngoff' && e.reason==='offside') || (want==='ngfoul' && e.reason==='foul'))) out.push({ t: e.intoNet, what: e.reason==='foul'? 'puts it in, but it is disallowed for a foul on the goalkeeper' : 'puts it in, but it is disallowed for offside', who: e.playerId }); }
   return out.filter(x => x.t > 60); };
 function findMovement(){ const R = S.mvr; if (!R || R.busy) return; R.busy = true; R.note = 'Looking for one...'; R.tried = 0; render();
   const st = S.state, u = user(); const opps = st.clubs.filter(c => c.div===u.div && c.id!==u.id);
   const slice = () => { if (S.screen!=='mvreview' || S.mvr!==R){ R.busy = false; return; }
-    const copy = E.restore(JSON.parse(JSON.stringify(st))); const opp = opps[(R.n + R.tried) % opps.length]; const atHome = (R.n + R.tried) % 2===0;
+    // (Stage D: a goal disallowed for a foul on the goalkeeper is in about one friendly in forty, so for the officials' moments one copy of
+    // the game serves thirty friendlies in turn rather than a fresh copy each; the friendlies are still never counted or saved)
+    const copy = (INC_WANT[R.want] && R.copy && R.tried % 30)? R.copy : (R.copy = E.restore(JSON.parse(JSON.stringify(st)))); const opp = opps[(R.n + R.tried) % opps.length]; const atHome = (R.n + R.tried) % 2===0;
     const h = atHome? copy.clubs[u.id] : copy.clubs[opp.id], a = atHome? copy.clubs[opp.id] : copy.clubs[u.id];
     const m = E.playMatch(copy, h, a, { xiH: E.autoSelect(copy, h, h.formation||'4-4-2'), xiA: E.autoSelect(copy, a, a.formation||'4-4-2') }); R.tried++; E.matchStats(copy, m);
+    if (INC_WANT[R.want] && !INC_WANT[R.want]((m.stats && m.stats.os) || [])){ if (R.tried < 400){ setTimeout(slice, 0); return; } R.busy = false; R.note = `None in ${R.tried} friendlies. Try again.`; render(); return; }
     const rare = (R.trigger!==false && MV_RARE[R.want]) || null; Matchday.DEV_BUILD = reviewBuild();   // (the trigger: in this friendly only, by its id; never in a release build)
     R.n++; copy.lastWeekInfo = { season: copy.season, week: copy.week, competition: 'review-mv-'+R.n + (rare? '-rare-'+rare : '') };
     let pres = null; try { pres = Matchday.withTimeline(Matchday.capture(copy, m, copy.lastWeekInfo)); } catch(err){ pres = null; }
