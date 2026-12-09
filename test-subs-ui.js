@@ -18,7 +18,9 @@ const { boot } = require('./harness.js');
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('  FAIL ' + m); } else console.log('  ok   ' + m); };
 const PREVIEW = 'soccer-manager-91-subs-preview.html';
 // the preview file is not kept in the repository: made here if it is missing (the same build, with the preview switch)
-{ const fs = require('fs'); if (!fs.existsSync(PREVIEW)) require('child_process').execSync('python3 build.py', { env: Object.assign({}, process.env, { PREVIEW: 'subs' }), stdio: 'ignore' }); }
+// The preview is built afresh every time (it is not committed, so an old one left in a copy of the repository could otherwise be
+// tested by mistake: John, 9 December 2026, section 5; TESTING-BACKLOG.md, section 9). Building takes under a second.
+require('child_process').execSync('python3 build.py', { cwd: __dirname, env: Object.assign({}, process.env, { PREVIEW: 'subs' }), stdio: 'ignore' });
 const q = (H, s) => Array.from(H.d.querySelectorAll(s));
 // drives the week to its end, counting taps; decide(H) handles each half-time screen
 async function week(H, decide){ let taps = 0; const tap = async (s, ms) => { taps++; await H.click(s, ms); };

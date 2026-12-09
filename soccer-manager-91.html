@@ -605,8 +605,21 @@ body.pd.md-wide .action .b.quiet.on,body.pd.md-wide .action .b.quiet.on:hover{ba
 
 // ---------- RNG ----------
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-let rand = Math.random;
-function seedRng(s){ rand = mulberry32(s); }
+// The game's random numbers. With the substitution rules off, as always: one stream for the page, Math.random until a seed is
+// given (the same numbers as mulberry32(seed)), and not kept in a saved game. Stage S, the S-d reload correction (MATCHDAY-STAGE-S-D-
+// RELOAD.md): with the rules on, a game has its own stream, kept in the game (state.subs.rng, the generator's whole state), so that
+// a game saved at any point and loaded again, in this page or another, goes on with exactly the numbers it would have had: the same
+// crowds, money, draws and weekly events. It carries on the same sequence the shared stream would have given, so a game played
+// straight through is unchanged. rngGame is the game being played (set by every engine function given a game).
+let rngA = null, rngGame = null, rngOwn = false;   // rngOwn: whether the game being played uses its own numbers, settled when it is handed to the engine (so never part way through a week: an upgraded game's season end is played as before)
+function rngNext(a){ let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }
+function rand(){
+  const S = rngOwn && rngGame.subs;   // (only once the rules are in force: an upgraded game plays the rest of its season exactly as before)
+  if (S && S.rng!==undefined){ S.rng = (S.rng + 0x6D2B79F5)|0; return rngNext(S.rng); }
+  if (rngA===null) return Math.random();
+  rngA = (rngA + 0x6D2B79F5)|0; return rngNext(rngA); }
+function seedRng(s){ rngA = s|0; }
+function rngUse(state){ if (state && state.players && state.clubs){ rngGame = state; rngOwn = subsOn(state); } }
 function rInt(a,b){ return a + Math.floor(rand()*(b-a+1)); }
 function rNorm(m,sd){ const u=1-rand(), v=rand(); return m + sd*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
 function pick(arr){ return arr[Math.floor(rand()*arr.length)]; }
@@ -1335,7 +1348,9 @@ function reconcileRecord(scorers, cards){
 function subsOn(state){ return !!(CFG.SUBS.on && state && state.subs && state.season >= state.subs.from); }
 // switch the rules on for a game from a season (a new game from its first; an existing one from its next, at S-c). The salt
 // keeps a game's matches from being worked out in advance; it is drawn once and kept in the game.
-function enableSubs(state, fromSeason){ if (state.subs) return state.subs; state.subs = { from: fromSeason || state.season, salt: Math.floor(rand()*4294967296)>>>0, told: true }; return state.subs; }
+function enableSubs(state, fromSeason){ if (state.subs) return state.subs; rngUse(state); const salt = Math.floor(rand()*4294967296)>>>0;
+  state.subs = { from: fromSeason || state.season, salt, told: true, rng: rngA!==null? rngA : (Math.floor(Math.random()*4294967296)|0) };   // (the game's own random numbers from here: section on rngA above)
+  rngOwn = subsOn(state); return state.subs; }
 const SU = { LUCK: 1, GOAL: 2, TIME: 3, SCORER: 4, YEL: 5, RED: 6, YEL2: 7, KNOCK: 8, INJ: 9, INJLEN: 10, BAN: 11, PENS: 14, HALF: 15 };
 function subsMix(h, v){ h = Math.imul(h ^ (v|0), 0x9E3779B1); h ^= h>>>15; h = Math.imul(h, 0x85EBCA77); h ^= h>>>13; return h; }
 function subsU(seed, a, b, c, d){ let h = seed|0; h = subsMix(h, a); h = subsMix(h, b); h = subsMix(h, c||0); h = subsMix(h, d||0); h = Math.imul(h ^ (h>>>16), 0x7FEB352D); h ^= h>>>15; h = Math.imul(h, 0x846CA68B); h ^= h>>>16; return (h>>>0)/4294967296; }
@@ -1885,7 +1900,11 @@ function saveVersion(){ return CFG.SUBS.on? SAVE_VERSION_SUBS : SAVE_VERSION; }
 // is drawn (the salt comes from the game's own name and season).
 function subsMigrate(state, from){
   if (!CFG.SUBS.on || state.subs) return;
-  state.subs = { from: state.season + 1, salt: subsMix(subsStr(String(state.gameId)), state.season)>>>0, told: false, upgraded: { format: from, season: state.season, week: state.week } }; }
+  state.subs = { from: state.season + 1, salt: subsMix(subsStr(String(state.gameId)), state.season)>>>0, told: false, upgraded: { format: from, season: state.season, week: state.week } };
+  state.subs.rng = subsRngSeed(state); }
+// the starting place of a game's own random numbers, where it has none (an upgraded game, or a preview game saved before the S-d
+// reload correction): from the game's own name and where it stands, so no number of the game's luck is drawn for it
+function subsRngSeed(state){ return subsMix(subsMix(subsStr(String(state.gameId)), state.season), 0x52A1D000 + (state.week|0)) | 0; }
 // the season the rules start in an upgraded game: one line of news for every manager
 function subsSeasonNews(state){
   if (state.subs.told || state.season < state.subs.from) return;
@@ -3507,6 +3526,7 @@ function acceptJob(state){
 
 // ---------- New game ----------
 function newGame(opts={}){
+  rngGame = null; rngOwn = false;   // (a new game draws from the shared stream until it has its own: enableSubs)
   if (opts.seed!==undefined) seedRng(opts.seed);
   nextPlayerId = 1;
   const state = { season: 1, week: 1, players: {}, clubs: [], managers: [], cur: 0, cupWinners: {}, lastSlim: [], lastWeekInfo: null };
@@ -3689,7 +3709,7 @@ function migrate(state){
   state.v = saveVersion();
   return from;
 }
-function restore(state){ let m=0; for (const id in state.players) m=Math.max(m, +id); nextPlayerId = m+1; migrate(state); if (state.managers) setCurrent(state, state.cur||0); return state; }
+function restore(state){ let m=0; for (const id in state.players) m=Math.max(m, +id); nextPlayerId = m+1; migrate(state); if (state.subs && state.subs.rng===undefined) state.subs.rng = subsRngSeed(state); rngUse(state); if (state.managers) setCurrent(state, state.cur||0); return state; }
 
 // ---------- Exports ----------
 const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, autoSelect, tableFor, squadOf, divClubs, expectedPos,
@@ -3707,6 +3727,7 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   contractAsk, offerContract, releasePlayer, freeAgentsList, signFreeAgent, playerStatus, moraleWord, moraleFactor, available, wantsYears, letGo,
   reservesOf, upgradeAcademy, promoteReserve, releaseReserve,
   clubRecords, topClubScorers, careerOf, careerScore, careerSummary, SCORE, MODES };
+for (const k of Object.keys(Engine)){ const f = Engine[k]; if (typeof f==='function' && k!=='seedRng' && k!=='restore') Engine[k] = function(state){ rngUse(state); return f.apply(this, arguments); }; }   // (Stage S, S-d reload correction: see rngGame)
 if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // a test switch for the comparison tools: the rules of 1.7.1
 if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
 if (typeof module!=='undefined') module.exports = Engine;
@@ -12280,7 +12301,7 @@ const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs'
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday3q';   // a development build: milestone 4 (the matchday experience), Stage S checkpoint S-d (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
+const APP_VERSION = '1.8.0-matchday3r';   // a development build: milestone 4 (the matchday experience), Stage S after S-d: the reload correction (a game with the substitution rules on keeps its own random numbers; MATCHDAY-STAGE-S-D-RELOAD.md). Before it, the S-d checkpoint 1.8.0-matchday3q (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',

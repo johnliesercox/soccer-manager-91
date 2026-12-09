@@ -12,8 +12,9 @@
 //   7. with the rules off, every match is drawn exactly as at S-c (3c8668e), every quarter second (tools/scene-fingerprint.js)
 //   8. in the browser (the preview): the first half before the team talk, a change at half-time, the second half with the change
 //      announced, full time; changing the view changes nothing in the match; reloading at half-time plays nothing again
-//   node test-subs-viewer.js        (after python3 build.py and PREVIEW=subs python3 build.py; part 8 needs playwright)
+//   node test-subs-viewer.js        (part 8 needs playwright; the preview is built afresh first, as in test-subs-ui.js)
 const path = require('path'), fs = require('fs'), { spawnSync } = require('child_process');
+require('child_process').execSync('python3 build.py', { cwd: __dirname, env: Object.assign({}, process.env, { PREVIEW: 'subs' }), stdio: 'ignore' });
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; console.log((c? '  ok   ' : '  FAIL ') + m); if (!c) fails++; };
 const E = require('./engine.js'); E.CFG.SUBS.on = true; globalThis.Engine = E;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene']) require('./src/matchday/' + f + '.js');

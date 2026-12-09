@@ -17,7 +17,9 @@ const E = require(path.join(ROOT, 'engine.js'));
 E.CFG.SUBS.on = true;
 const h = s => { let a = 2166136261; for (let i = 0; i < s.length; i++){ a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(16).padStart(8, '0'); };
 const NOREC = args.includes('--no-records');
-const snapshot = st => JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null }, NOREC? { reports: null, players: Object.fromEntries(Object.entries(st.players).map(([k, p]) => [k, Object.assign({}, p, { perf: null })])) } : {}));
+// (the place of the game's own random numbers, state.subs.rng, kept in the game since the S-d reload correction, is left out: it is
+// how the numbers are kept, not what they produce, and everything they produce is in the hash; so the S-d references still apply)
+const snapshot = st => JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null }, st.subs && st.subs.rng!==undefined? { subs: Object.assign({}, st.subs, { rng: undefined }) } : {}, NOREC? { reports: null, players: Object.fromEntries(Object.entries(st.players).map(([k, p]) => [k, Object.assign({}, p, { perf: null })])) } : {}));
 const GAMES = [
   { name: 'one manager', seed: 1991, managers: ['John'] },
   { name: 'two managers', seed: 2027, managers: ['Ann', 'Bob'] },

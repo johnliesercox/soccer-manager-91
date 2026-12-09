@@ -616,7 +616,7 @@ const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs'
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday3q';   // a development build: milestone 4 (the matchday experience), Stage S checkpoint S-d (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
+const APP_VERSION = '1.8.0-matchday3r';   // a development build: milestone 4 (the matchday experience), Stage S after S-d: the reload correction (a game with the substitution rules on keeps its own random numbers; MATCHDAY-STAGE-S-D-RELOAD.md). Before it, the S-d checkpoint 1.8.0-matchday3q (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',

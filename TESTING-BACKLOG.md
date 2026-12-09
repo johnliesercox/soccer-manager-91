@@ -87,3 +87,13 @@ John approved `tools/save-variety.js` and its thresholds (every save appropriate
 | Changed: the Stage S engine edits list | Written again by `tools/stage-s-edits.py` for `test-presentation-only.js`: 30 listed changes (25 at S-c). |
 | Intermittent | `test-subs-ui.js`, section 2, "and the result says so" (the full-time screen names the half-time change): failed once in four runs on the S-d working build, passed on the three reruns. When it failed, the page showed the right screen on a later look. Likeliest cause, not confirmed: the check reads the screen 200 ms after Instant result, before it is drawn. First step: have the check wait for the full-time screen itself rather than a fixed time, and log the screen when it fails. Passed on a rerun; not fixed. |
 | A stale preview file | `test-subs-ui.js` and `test-subs-viewer.js` use whatever `soccer-manager-91-subs-preview.html` is present (it is not committed). In the S-d regression the clean copy still held the S-c preview and both failed until it was replaced. First step: have both suites build the preview themselves, or check its version against `ui.html`, before they start. |
+
+## 10. After S-d: the preview built by the suites, and the intermittent check kept (9 December 2026)
+
+| | |
+|---|---|
+| John's request | "Please also retain the intermittent UI test issue in the testing backlog. Where practical, ensure the regression process builds the correct preview automatically so that an older preview file cannot produce misleading test failures." |
+| Done | `test-subs-ui.js` and `test-subs-viewer.js` now build the preview afresh before they start (under a second); the regression run builds the game and the preview from its copy first. |
+| Kept | The intermittent "and the result says so" check of section 9, unchanged and watched. |
+| New suite | `test-subs-reload.js` (the reload correction): a rules-on game saved and loaded in a new page goes on exactly as without saving. |
+

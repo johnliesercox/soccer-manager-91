@@ -2,7 +2,7 @@
 
 Prepared 8 December 2026 at the end of checkpoint S-d, for John's review. It brings together the four checkpoints of Stage S, authorised by John on 7 December 2026 (the plan, `MATCHDAY-STAGE-S-PLAN.md`) and reviewed one by one. Each checkpoint's own report has the detail.
 
-**Where it stands:** S-a, S-b and S-c are approved and closed. S-d is built and waits for review (`MATCHDAY-STAGE-S-D.md`, build `1.8.0-matchday3q`). The substitution rules are switched off in the game and on only in the separate preview file. Nothing is merged, deployed or tagged. Stage D and Stage Q are not started.
+**Where it stands (9 December 2026):** John approved the Stage S functionality and S-d at 09:06; `cc32e91` is the preserved S-d checkpoint. Stage S closes on his word once he has seen the reload correction. Before that: S-a, S-b and S-c approved and closed; S-d built for review (`MATCHDAY-STAGE-S-D.md`, build `1.8.0-matchday3q`). The substitution rules are switched off in the game and on only in the separate preview file. Nothing is merged, deployed or tagged. Stage D and Stage Q are not started.
 
 ## 1. What Stage S adds
 
@@ -40,5 +40,6 @@ Stage S added `test-subs-off`, `test-subs-engine`, `test-subs-ai`, `test-subs-on
 
 ## 6. Outstanding, and what switching the rules on would need
 
-* **Open:** the hold at the start of a half (S-d, section 9.3); the desktop camera exception (Stage D); the `test-phase25.js` stopwatch (Stage Q, Q5); the reload point (Stage Q, Q7); one intermittent UI check to watch (testing backlog).
+* **Open:** the hold at the start of a half (deferred to Stage Q by John on 9 December); the desktop camera exception (Stage D); the `test-phase25.js` stopwatch (Stage Q, Q5); one intermittent UI check to watch (testing backlog).
+* **The reload point (Q7):** explained and corrected after S-d (`MATCHDAY-STAGE-S-D-RELOAD.md`, build `1.8.0-matchday3r`), for John's review.
 * **Switching the rules on in the game** is not authorised and is not done. It would need John's approval, then: `CFG.SUBS.on` set in the game, the preview's own save keys and switches retired, a release build and its notes, and the usual merge, deploy and tag steps, each with his approval.

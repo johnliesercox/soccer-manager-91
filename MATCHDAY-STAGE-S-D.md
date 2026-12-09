@@ -1,5 +1,7 @@
 # Milestone 4, Stage S, checkpoint S-d: the match viewer, the reports and the final regression
 
+**John approved the Stage S functionality and S-d on 9 December 2026 at 09:06** (his message is at the end): commit `cc32e91` and build `1.8.0-matchday3q` are preserved as the S-d checkpoint, with the S-c references kept alongside the S-d ones. Before closing Stage S he asked about the half-time reload point; the answer and a contained correction (build `1.8.0-matchday3r`) are in `MATCHDAY-STAGE-S-D-RELOAD.md`. The hold at the start of each half is deferred to Stage Q, as are his interface proposals.
+
 Prepared 8 December 2026 for John's review, answering his message of 20:37 (recorded in his words at the end of `MATCHDAY-STAGE-S-C.md`). **S-d is built and stops here.** Stage D and Stage Q are not started. The substitution rules stay switched off in the game; they are on only in the separate preview file. Nothing is merged, deployed or tagged.
 
 * **Build:** `1.8.0-matchday3q`, on `milestone-4-matchday`, in the commit that adds this report.
@@ -196,3 +198,150 @@ The extra time is step 1 settling the first half's statistics and keeping each m
 * **Not in S-d:** the stop before extra time (S3) was outside the plan, as agreed at S-a.
 
 **Stage D and Stage Q are not started.** I have stopped at the S-d checkpoint for your review.
+
+---
+
+## John's message of 9 December 2026, 09:06 (Stage S approved; S-d preserved; the reload point; Stage D plan requested), in his words
+
+> Thanks for completing S-d and providing the final Stage S report.
+>
+> I've played several games now, and the substitutions and half-time tactical changes work nicely.
+>
+> It genuinely feels like I can influence the outcome of the game, which was exactly what I wanted to achieve from Stage S.
+>
+> There are some screen changes and interface improvements I would propose, but I'm deliberately leaving those until our final visual and quality assurance sweep in Stage Q.
+>
+> I'm happy with the underlying match engine, the substitution rules and the gameplay functionality.
+>
+> ### 1. Stage S functionality: Approved
+>
+> I'm happy to approve the functionality delivered during Stage S, including:
+>
+> - Planned substitutions.
+> - Half-time substitutions and tactical changes.
+> - Match fatigue, injuries and knocks.
+> - The consequences of red cards.
+> - Computer managers' decisions.
+> - The first-half and second-half viewing options.
+> - Substitution and injury presentation.
+> - Match reports and player statistics.
+> - The agreed rules across domestic and European competitions.
+>
+> I'm also happy with the current gameplay balance, including the removal of the artificial late equaliser and the match fatigue setting of 0.15.
+>
+> There is no need for further gameplay balancing or expansion of the substitution functionality at this stage.
+>
+> Please preserve commit `cc32e91` and build `1.8.0-matchday3q` as our S-d checkpoint.
+>
+> ### 2. First-half records and statistics: Approved
+>
+> I'm comfortable with the deliberate changes to the generation of shots, assists and set pieces.
+>
+> I agree that the first-half record must be complete and immutable before the manager makes any half-time decisions.
+>
+> The relatively small changes in season shot and assist totals are acceptable, provided the statistics remain internally consistent and are correctly attributed to the players involved.
+>
+> Please retain the original S-c references alongside the new S-d references.
+>
+> ### 3. Saved-game reload issue
+>
+> There is one outstanding point I'd like to clarify before formally closing Stage S.
+>
+> The final report mentions that crowd, money and later weekly events can differ following a half-time reload.
+>
+> I appreciate that we previously agreed to record this in Stage Q, but I'd like to establish the precise nature of the issue.
+>
+> Please clarify:
+>
+> - Which events and financial figures can change.
+> - Whether these events were already determined before the game was saved.
+> - Whether reloading changes subsequent random numbers used by the game.
+> - Whether identical managerial decisions can produce different results, finances, transfers or other weekly events simply because the game was saved and reloaded.
+> - Whether any financial or statistical processing could be duplicated or omitted.
+>
+> If this is a relatively contained correction, I'd prefer to resolve it before formally closing Stage S.
+>
+> If it requires a more substantial change, please explain the implications so we can make an informed decision about whether to retain it as a release-blocking item in Stage Q.
+>
+> I don't want to reopen the wider Stage S scope.
+>
+> ### 4. Performance and the delay when watching each half
+>
+> I'm comfortable deferring the short hold at the start of each half until Stage Q.
+>
+> Please retain this in the optimisation backlog, together with the increased animation setup times.
+>
+> I'd particularly like us to investigate whether we can avoid unnecessarily rebuilding the first half when the manager chooses to watch only the second half.
+>
+> Preparing or caching completed work may also offer opportunities to improve responsiveness.
+>
+> We can determine the most appropriate approach during Stage Q.
+>
+> Please retain all existing performance thresholds.
+>
+> There is no dedicated optimisation work authorised at this stage.
+>
+> ### 5. Interface and visual improvements
+>
+> I have identified some potential screen changes whilst playing the game.
+>
+> However, I don't want to interrupt our remaining functional development to address these.
+>
+> Please retain the current interface and visual implementation.
+>
+> We will review the management screens, half-time interface, matchday flow, visual inconsistencies and overall user experience together during Stage Q.
+>
+> Please also retain the intermittent UI test issue in the testing backlog.
+>
+> Where practical, ensure the regression process builds the correct preview automatically so that an older preview file cannot produce misleading test failures.
+>
+> ### 6. Stage D: Detailed implementation plan
+>
+> Once we've clarified the saved-game reload issue, I'm keen to formally close Stage S and move on to Stage D.
+>
+> Please prepare the detailed Stage D implementation plan for my review, following our previously agreed scope.
+>
+> This should include:
+>
+> - Offside decisions and offside traps.
+> - Assistant referees and flag animations.
+> - Disallowed goals.
+> - Traditional referee and assistant referee consultations.
+> - Appropriate player reactions and confrontations.
+> - Goal replays.
+> - Camera improvements, including the outstanding desktop camera exception.
+> - Improvements to matchday drama and the presentation of significant incidents.
+>
+> Please retain the traditional 1991 football experience. There is no requirement for modern VAR functionality.
+>
+> I'd like these incidents to arise naturally and at appropriate frequencies, rather than introducing unnecessary interruptions or controversy into every match.
+>
+> Please distinguish between functionality that needs to be completed during Stage D and visual defects or refinements that belong in Stage Q.
+>
+> As with our previous stages, please propose manageable checkpoints, clear acceptance criteria and developer-only review options where appropriate.
+>
+> There is no need to produce video recordings.
+>
+> ### 7. Remaining roadmap and production controls
+>
+> Our agreed remaining development order is:
+>
+> 1. Formally close Stage S.
+> 2. Stage D: Matchday drama and camera improvements.
+> 3. Stage Q: Quality assurance, optimisation and final polish.
+> 4. Milestone 5: Commercial release preparation.
+> 5. Milestone 6: Marketing and commercial launch.
+>
+> Stage Q remains a functional feature freeze. Its purpose is to improve, optimise and correct the completed game rather than introduce new functionality.
+>
+> S3 remains deferred.
+>
+> The substitution rules should remain switched off in the standard game and available only in the separate development preview.
+>
+> Everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> Please clarify the saved-game reload issue and prepare the Stage D implementation plan.
+>
+> I'm very happy with how the substitutions and half-time tactical changes are working in practice. It feels like we're getting close to completing the intended functionality of the game.

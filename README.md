@@ -4,7 +4,9 @@ A phone-first football management game in the spirit of the 1991 Amiga originals
 
 Live at https://johnliesercox.github.io/soccer-manager-91/
 
-**Stage S: checkpoint S-d is BUILT and waits for John's review (8 December 2026): `MATCHDAY-STAGE-S-D.md`, build `1.8.0-matchday3q`, with the final Stage S report `MATCHDAY-STAGE-S-FINAL-REPORT.md`. The match viewer a half at a time (the first half watched before the half-time team talk), substitutions and injuries in the pictures and commentary, and the match report and season statistics with substitutes. Stage D and Stage Q are not started; the substitution rules stay off in the game; the preview stays a separate file; nothing is merged, deployed or tagged.**
+**Stage S functionality approved by John (9 December 2026); S-d preserved at `cc32e91`. The half-time reload point is corrected (`MATCHDAY-STAGE-S-D-RELOAD.md`, build `1.8.0-matchday3r`), and the detailed Stage D plan (`MATCHDAY-STAGE-D-PLAN.md`) waits for his review. Nothing is merged, deployed or tagged.**
+
+**Before that:** **Stage S: checkpoint S-d is BUILT and waits for John's review (8 December 2026): `MATCHDAY-STAGE-S-D.md`, build `1.8.0-matchday3q`, with the final Stage S report `MATCHDAY-STAGE-S-FINAL-REPORT.md`. The match viewer a half at a time (the first half watched before the half-time team talk), substitutions and injuries in the pictures and commentary, and the match report and season statistics with substitutes. Stage D and Stage Q are not started; the substitution rules stay off in the game; the preview stays a separate file; nothing is merged, deployed or tagged.**
 
 **Before that:** **Stage S: S-c APPROVED AND CLOSED by John (8 December 2026, 20:37) at `3c8668e`, build `1.8.0-matchday3p`. S-d (the match viewer, the reports and the final Stage S report) is AUTHORISED and in hand. Stage D and Stage Q are not authorised; the substitution rules stay off in the game; the preview stays a separate file; nothing is merged, deployed or tagged.**
 

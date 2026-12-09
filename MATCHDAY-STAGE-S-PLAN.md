@@ -152,6 +152,13 @@ His message is at the end of `MATCHDAY-STAGE-S-A.md`, and S-b answers it point b
 * The first half's shots, assists and set pieces are settled at half-time, so the first half watched never changes. The game is otherwise exactly S-c's (checked every week, records left out); the records move a little (section 5 of the report).
 * Stage D and Stage Q not started; the rules stay off in the game; nothing merged, deployed or tagged.
 
+### 0.13 Stage S functionality approved; the reload point (John, 9 December 2026, 09:06)
+
+* The Stage S functionality approved, with the balance (no late equaliser, match fatigue 0.15); no further balancing or expansion of substitutions now. `cc32e91` / `1.8.0-matchday3q` preserved as the S-d checkpoint; the S-c references kept alongside the S-d ones. The first-half statistics change approved.
+* The reload point clarified, and corrected as a contained change (`MATCHDAY-STAGE-S-D-RELOAD.md`, build `1.8.0-matchday3r`): with the rules on, a game keeps its own random numbers, so a reload changes nothing. Stage S closes on John's word.
+* Deferred to Stage Q: the hold at the start of each half and the setup times (including not rebuilding the first half for the second, and preparing or caching finished work); the interface proposals; the intermittent UI check. The two preview suites now build the preview themselves.
+* The detailed Stage D plan requested: `MATCHDAY-STAGE-D-PLAN.md`.
+
 ---
 
 ## 1. Scope

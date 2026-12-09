@@ -15,6 +15,10 @@
  ],
  "pairs": [
   [
+   "// The game's random numbers. With the substitution rules off, as always: one stream for the page, Math.random until a seed is\n// given (the same numbers as mulberry32(seed)), and not kept in a saved game. Stage S, the S-d reload correction (MATCHDAY-STAGE-S-D-\n// RELOAD.md): with the rules on, a game has its own stream, kept in the game (state.subs.rng, the generator's whole state), so that\n// a game saved at any point and loaded again, in this page or another, goes on with exactly the numbers it would have had: the same\n// crowds, money, draws and weekly events. It carries on the same sequence the shared stream would have given, so a game played\n// straight through is unchanged. rngGame is the game being played (set by every engine function given a game).\nlet rngA = null, rngGame = null, rngOwn = false;   // rngOwn: whether the game being played uses its own numbers, settled when it is handed to the engine (so never part way through a week: an upgraded game's season end is played as before)\nfunction rngNext(a){ let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }\nfunction rand(){\n  const S = rngOwn && rngGame.subs;   // (only once the rules are in force: an upgraded game plays the rest of its season exactly as before)\n  if (S && S.rng!==undefined){ S.rng = (S.rng + 0x6D2B79F5)|0; return rngNext(S.rng); }\n  if (rngA===null) return Math.random();\n  rngA = (rngA + 0x6D2B79F5)|0; return rngNext(rngA); }\nfunction seedRng(s){ rngA = s|0; }\nfunction rngUse(state){ if (state && state.players && state.clubs){ rngGame = state; rngOwn = subsOn(state); } }",
+   "let rand = Math.random;\nfunction seedRng(s){ rand = mulberry32(s); }"
+  ],
+  [
    "  const grp = s => xi.filter(x=>x.slot===s).map(x=>effSkill(x.p, s)*(x.mf||1));   // (x.mf: a man's match fatigue, Stage S; never set with the rules off)",
    "  const grp = s => xi.filter(x=>x.slot===s).map(x=>effSkill(x.p, s));"
   ],
@@ -119,12 +123,16 @@
    "  if (CFG.FIXES.FREE_AGENT_COUNTERS) for (const id of state.freeAgents||[]){ const p = state.players[id]; if (p && p.club===-2){ p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; } }   // the season's counters start from nought for a player without a club too: see CFG.FIXES"
   ],
   [
+   "  rngGame = null; rngOwn = false;   // (a new game draws from the shared stream until it has its own: enableSubs)",
+   ""
+  ],
+  [
    "  if (CFG.SUBS.on) enableSubs(st, 1);   // (Stage S: a new game has the substitution rules from the outset, when they are switched on)",
    ""
   ],
   [
-   "  subsMigrate(state, from);\n  state.v = saveVersion();",
-   "  state.v = SAVE_VERSION;"
+   "  subsMigrate(state, from);\n  state.v = saveVersion();\n  return from;\n}\nfunction restore(state){ let m=0; for (const id in state.players) m=Math.max(m, +id); nextPlayerId = m+1; migrate(state); if (state.subs && state.subs.rng===undefined) state.subs.rng = subsRngSeed(state); rngUse(state); if (state.managers) setCurrent(state, state.cur||0); return state; }",
+   "  state.v = SAVE_VERSION;\n  return from;\n}\nfunction restore(state){ let m=0; for (const id in state.players) m=Math.max(m, +id); nextPlayerId = m+1; migrate(state); if (state.managers) setCurrent(state, state.cur||0); return state; }"
   ],
   [
    "  subsWeekStart, subsWeekPending, subsWeekView, subsWeekDecide, subsWeekContinue, subsAdvanceWeek, subsFreeze, subsThaw, subsHalfTimeSetting, subsNeedsAttention, weekFixtures, euroFixtures,\n  subsOn, enableSubs, subsStart, subsHalfTime, subsHalfTimeView, subsFinish, subsCommit, playMatchSubs, playMatchAny, autoBench, subsReslot, subsRate, subsCond, subsAIPlan, subsAIHalfTime, subsAIFor, subsAILean, subsPickScorer, pickScorer,",
@@ -133,6 +141,10 @@
   [
    "  euroSlot, euroTieFor, euroStatus, euroRoundName, EURO_POOL, SAVE_VERSION, SAVE_VERSION_SUBS, saveVersion, subsMigrate, migrate,",
    "  euroSlot, euroTieFor, euroStatus, euroRoundName, EURO_POOL, SAVE_VERSION, migrate,"
+  ],
+  [
+   "for (const k of Object.keys(Engine)){ const f = Engine[k]; if (typeof f==='function' && k!=='seedRng' && k!=='restore') Engine[k] = function(state){ rngUse(state); return f.apply(this, arguments); }; }   // (Stage S, S-d reload correction: see rngGame)",
+   ""
   ]
  ]
 }
