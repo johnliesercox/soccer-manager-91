@@ -29,7 +29,7 @@ See `MATCHDAY-STAGE-D-C.md` for the detail. In short:
 * **D-b closeout:** the movement safeguards adopted in `test-movement.js` (integrated 20.0% above Stage B, 5.4% below C1; both pass); a second yellow shown as the yellow card and then the red, with fouls that fit the card; no whistle and the keeper holding legally during an appeal consultation; a goal that stands after a consultation kept off the scoreboard, out of the celebration and the commentary until the decision, and counted once.
 * **Camera:** the large desktop's ball-in-view from 99.3% to 100% with the 99.5% threshold unchanged; two approaches compared at every size; the referee and linesman framed as they talk.
 * **Goal replays:** on by default, short (5.8 s on average), clearly marked, skippable at once and switchable off; the clock, score, statistics, first half and record untouched; 17.0 s more viewing a match on average.
-* **Significant moments:** crowd and commentary scaled to how big a chance was; a dip at each cut; a jog back to places after stoppages (sprints back after a confrontation from 88 of 144 men to 1).
+* **Significant moments:** crowd and commentary scaled to how big a chance was; the cut into and out of a replay faded like any other (an extra dip D-c also added is recommended for removal, as it doubles the existing fade); a jog back to places after stoppages (sprints back after a confrontation from 88 of 144 men to 1).
 
 ## 4. Frequencies (approved, not tuned further)
 

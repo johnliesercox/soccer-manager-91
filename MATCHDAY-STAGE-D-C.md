@@ -38,7 +38,7 @@ Result on the final build: **0.1078 fast runs per opportunity, 20.0% above Stage
 
 * **Camera.** The desktop exception is cured without touching the 99.5% threshold: the large desktop now keeps the ball in view in 100% of frames (it was 99.3%). Two approaches were compared at all five stage sizes; the one adopted keeps the closer scale for a highlight when the wider one could not hold the ball in the near corner. It never shows anything past the painted ground. During a consultation's talk the camera now frames the referee and his linesman.
 * **Goal replays.** On by default; a short replay of the decisive moment of each goal (at most 4.2 seconds before the ball goes in, slightly slowed), marked REPLAY, with Skip replay and Replays off on it; a Replays switch on the match screen (wider screens) and under Watch before every match. The clock stands still, nothing is counted, and nothing later is shown.
-* **Significant moments.** The crowd's noise now follows how big a chance was; the commentator reacts to the big ones (about 1.7 lines a match); a quick dip of the picture marks each cut between highlights and into and out of a replay; and the men in a consultation or confrontation jog back to their places afterwards instead of sprinting.
+* **Significant moments.** The crowd's noise now follows how big a chance was; the commentator reacts to the big ones (about 1.7 lines a match); each cut into and out of a replay is marked by the fade every view already makes at a cut between highlights (and D-c lays a light dip over it, which I now recommend removing: section 6, item 6); and the men in a consultation or confrontation jog back to their places afterwards instead of sprinting.
 
 ## 3. The camera
 
@@ -104,7 +104,7 @@ The one change made: while the referee and his linesman talk, play is held, so t
 
 * **Genuine big chances.** How big a chance was is judged from what the picture shows (never the record's figures): a shot from close in, off the woodwork or cleared off the line, or a save that had to be made, is big; a shot from range that goes wide is small. Of about 11 missed or saved shots a match, about 2.7 are big. The crowd's swell follows it (a long rising roar for a big chance, a murmur for a speculative one, a little more late on in a close game), and the commentator reacts to the big ones with a line of their own ("What a save!", "How has that not gone in?", "Off the woodwork! So close!"), about 1.7 heard a match. Which line, and whether a borderline chance gets one, is drawn from the match and the moment, so the same chance always gets the same reaction and no two follow a fixed pattern.
 * **Camera framing** during the important moments: section 3.2.
-* **Transitions between highlights.** Each cut from a fast-forward to the next highlight, and into and out of a replay, is marked by a quick dip of the picture (a third of a second); none with reduced motion.
+* **Transitions between highlights.** Every view already fades in from black over 0.3 s after a cut between highlights (since Milestone 3; I had not credited it when I built this). The playback now marks the start and end of each replay as cuts, so the same fade marks them too. D-c also lays a light dip of its own over the stage at each of these cuts (a third of a second, none with reduced motion). Checking the renderers after the regression, I found it doubles the existing fade rather than adding anything: I recommend taking it out (a few lines of the match screen and its style), which I have not done, so that the build you review is the build the full regression tested (section 6, item 6). The other parts of a transition are as before: the commentator's lead-in naming the side coming forward.
 * **Returning to places after a stoppage.** When a consultation or confrontation is over, the men who were in it jog back towards their places, arriving by the restart where there is time. The restart is never moved; the man who takes it, anyone in the first moves after it, and anyone being substituted, injured, booked or sent off are left alone. Measured by the new `tools/walk-back.js` on seed 1995: after a confrontation, **1 of 144 men sprints back (88 at D-b)** and 47 are still running at the restart (120); after a consultation, 16 of 55 sprint (38) and 36 are still moving (40).
 
 ## 6. Decisions I took that you may want to change
@@ -114,6 +114,7 @@ The one change made: while the referee and his linesman talk, play is held, so t
 3. On a phone the Replays switch is on the replay itself and under Watch rather than in the row of switches.
 4. The consultation about a penalty appeal stays without a whistle (no stoppage, so no restart owed; the keeper keeps the ball).
 5. About one big chance in two that reaches the highlights gets a commentary line of its own.
+6. **Recommended change:** remove D-c's extra dip at cuts (`.md-stage.cutin` and the few lines that set it in `matchday-ui.js`), since every view already fades at a cut; to do at your word, with the suites that touch the match screen run again.
 
 ## 7. Tests
 

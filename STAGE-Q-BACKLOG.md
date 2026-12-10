@@ -2,7 +2,7 @@
 
 Opened 7 December 2026, at John's instruction of 16:00 that day (his message is recorded in his words at the end of `MATCHDAY-STAGE-C2D.md`).
 
-**No Stage Q work is authorised at present** (Stage D: D-a approved and closed on 10 December 2026, D-b in hand; John keeps the optimisation and performance investigations here for Stage Q, and Q1 and Q2 stay here) (John, 7 December 2026, 17:22: "No S3, Stage D or Stage Q implementation is authorised at this stage"). This list collects what Stage Q will look at, so that Stages S and D are not interrupted for minor visual issues. Defects that affect results, statistics, saved games or progression are not held here: they are investigated when found.
+**No Stage Q work is authorised at present** (Stage D: D-a and D-b approved on 10 December 2026, D-c built and waiting for John's review; Stage Q to be planned and approved separately; John keeps the optimisation and performance investigations here for Stage Q, and Q1 and Q2 stay here) (John, 7 December 2026, 17:22: "No S3, Stage D or Stage Q implementation is authorised at this stage"). This list collects what Stage Q will look at, so that Stages S and D are not interrupted for minor visual issues. Defects that affect results, statistics, saved games or progression are not held here: they are investigated when found.
 
 ## Where Stage Q sits
 
@@ -46,6 +46,6 @@ Stage Q is a functional feature freeze: no new features, only fixes, optimisatio
 * `TESTING-BACKLOG.md`: the suites' own known issues.
 * `BALANCE-BACKLOG.md`: the balance items.
 
-The camera exception on a 1920 desktop (`test-camera.js`, 99.3% of frames against its limit; the same at D-a) is already accepted by John for Stage D (D-c), not Stage Q.
+The camera exception on a 1920 desktop (`test-camera.js`, 99.3% of frames against its limit at D-a and D-b) was cured at D-c (100%, the 99.5% threshold unchanged; `MATCHDAY-STAGE-D-C.md`, section 3). The mobile frame-pacing exception and the 400 ms setup exception stay open here (Q5, Q6).
 
 **Interface and visual proposals (John, 9 December 2026, 09:06):** John has screen changes in mind from playing the game; kept for Stage Q, with the current interface and visuals retained until then. Stage Q will review the management screens, the half-time interface, the matchday flow, visual inconsistencies and the overall experience together.
