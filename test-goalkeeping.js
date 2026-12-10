@@ -104,7 +104,9 @@ console.log('4. into the save and out of it, and 5. contacts (with the trigger)'
   MD.DEV_BUILD = true;
   for (const rare of ['tipover', 'smother', 'punch', 'scramble']){
     MD.DEV_RARE = rare;
-    for (const p of A.matches(1991, rare==='scramble'? 30 : 14)){ const sc = MD.createScene(p);
+    // (Stage D, D-b, a justified change: D-b's moments change which shots these fourteen matches hold, and none of them is a held shot struck
+    // by a man through on goal, the one a smother can be; the smother is looked for over sixty, as the scramble is over thirty)
+    for (const p of A.matches(1991, rare==='smother'? 60 : rare==='scramble'? 30 : 14)){ const sc = MD.createScene(p);
       for (let i = 0; i < sc.keyframes.length; i++){ const k = sc.keyframes[i];
         const kind = (k.kind==='arrive' && k.save && k.gk) || (k.kind==='launch' && k.technique==='punch' && 'punch') || (k.kind==='arrive' && k.save && k.scramble && 'scramble'); if (!kind || !k.carrier) continue;
         const s = sc.getSceneAt(k.t), pl = s.players.find(q => q.id===k.carrier); if (!pl) continue; const pf = A.poseFor(pl);

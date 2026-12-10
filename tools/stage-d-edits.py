@@ -34,7 +34,7 @@ for i1, i2, j1, j2 in merged:
         c += 1
     pairs.append([nw, bf])
 assert apply(t, pairs) == before, 'the listed changes, taken out in order, do not give back the engine before Stage D'
-out = { 'about': "Stage D (John, 9 December 2026, 14:43; checkpoint D-a): every change Stage D makes to engine.js, so that test-presentation-only.js can take them out again and find the engine as Stage S closed it, to the letter. Two blocks (the settings CFG.INCIDENTS and the Stage D functions) are cut between their markers; each pair is [the line(s) now, the line(s) before] (an empty 'before' is a line Stage D added). Each later checkpoint of Stage D adds its own changes here, in its own commit, for John's review.",
+out = { 'about': "Stage D (John, 9 December 2026, 14:43; checkpoint D-a): every change Stage D makes to engine.js, so that test-presentation-only.js can take them out again and find the engine as Stage S closed it, to the letter. Two blocks (the settings CFG.INCIDENTS and the Stage D functions) are cut between their markers; each pair is [the line(s) now, the line(s) before] (an empty 'before' is a line Stage D added). Each later checkpoint of Stage D adds its own changes here, in its own commit, for John's review. D-b (10 December 2026): its settings CFG.DRAMA are inside the first block and its functions (dramaOf, dramaBusy, subsPartDrama, dramaRows) inside the second; its calls are among the pairs.",
         'before': 'legacy/engine.pre-stage-d.js', 'beforeMd5': hashlib.md5(before.encode()).hexdigest(), 'beforeCommit': '20a40d6', 'blocks': blocks, 'pairs': pairs }
 json.dump(out, open('tools/reference/stage-d-engine-edits.json', 'w'), indent=1)
 print(len(pairs), 'listed changes outside the two blocks')

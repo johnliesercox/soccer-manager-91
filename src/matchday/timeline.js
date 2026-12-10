@@ -81,6 +81,8 @@
   // Stage D (D-a: offsides, the trap, the linesmen, goals disallowed): on unless its switch is off, or a stage it is built on is off
   // (with an earlier stage switched off the viewer is that stage's, as the suites of each stage hold it)
   const stageDOn = () => STYLE.d!==false && STYLE.c1!==false && STYLE.b2!==false && STYLE.c2!==false && STYLE.c2c!==false && STYLE.c2d!==false;
+  // Stage D, D-b (the referee consulting his linesman, appeals, contentious dismissals, confrontations): on with D-a, unless its own switch is off
+  const stageDbOn = () => stageDOn() && STYLE.db!==false;
   const STYLE = {
     on: true,
     PASS_BASE: [3.3, 2.15, 1.3],       // passes a spell wants start from this (Short, Mixed, Direct) plus 0 to 3 (never more than PASS_MAX, and never more
@@ -315,6 +317,27 @@
     for (const e of INCS){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per);
       if (e.kind==='offside') anchorsList.push({ kind:'offside', second: Math.min(ms + 26, periodCap(per)), lo: Math.max(ms + 4, periodStart(ms) + 22), cap: Math.min(ms + 56, periodCap(per)), inc: e });
       else anchorsList.push({ kind:'nogoal', second: Math.min(ms + 32, periodCap(per)), lo: Math.max(ms + 6, periodStart(ms) + 28), cap: Math.min(ms + 54, periodCap(per)), inc: e }); }
+    // ---- Stage D, D-b: the record's appeals, consultations and confrontations (official.drama) ----
+    // A penalty appeal turned down has a minute of its own and its build-up, the challenge in the area and the appeal (and, asked
+    // about, the referee going to his linesman while the goalkeeper holds the ball). A consultation or a confrontation belongs to an
+    // official decision of the record: the penalty, the red card, the goal that stands, the goal disallowed, each still at the
+    // record's own minute and second; the consultation or confrontation comes before it (a goal's after it, before the kick-off).
+    const DBON = DON && stageDbOn() && Array.isArray(p.official.drama);
+    const DRS = DBON? p.official.drama.filter(e => byId[e.playerId] && (!SUB || (PART===1? e.minute <= 45 : e.minute > 45))) : [];
+    const consultPen = new Map(), dramaCard = {}, consultGoal = {}, consultInc = {};
+    const CONS = 14;                     // what a consultation adds: the referee to his linesman, a word, the decision
+    for (const d of DRS){ const per = d.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(d.minute, per);
+      if (d.kind==='appeal') anchorsList.push({ kind:'appeal', second: Math.min(ms + 28, periodCap(per)), lo: Math.max(ms + 8, periodStart(ms) + 24), cap: Math.min(ms + (d.consulted? 40 : 54), periodCap(per)), dr: d, post: d.consulted? 18 : 4 });
+      else if (d.kind==='penalty'){ const e = PKS.find(x => x.minute===d.minute && x.takerId===d.playerId && !(x.card >= 0)); if (e) consultPen.set(e, d); }
+      else if (d.kind==='red' || d.kind==='confrontation'){ const c = p.official.cards.find(x => x.card==='red' && x.minute===d.minute && x.playerId===d.playerId); if (c) dramaCard[c.eventId] = d; }
+      else if (d.kind==='goal' && d.stood){ const g = p.official.scorers.find(x => x.minute===d.minute && x.playerId===d.playerId); if (g) consultGoal[g.eventId] = d; }
+      else if (d.kind==='goal'){ const e = INCS.find(x => x.kind==='disallowed' && x.reason==='offside' && x.minute===d.minute && x.playerId===d.playerId); if (e) consultInc[e.eventId] = d; } }
+    if (DBON) for (const a of anchorsList){
+      if (a.kind==='card' && dramaCard[a.c.eventId] && !fkOfCard[a.c.eventId] && !penOfCard[a.c.eventId]){ const d = dramaCard[a.c.eventId], ms = (a.c.minute - 1)*60, red = d.kind==='red';
+        a.dr = d; a.pre = red? 28 : 10; a.second = Math.min(ms + (red? 53 : 38), a.cap); a.lo = ms + (red? 38 : 22); }   // (the card still in its own minute, with room before it for what comes first)
+      else if ((a.kind==='pen' || (a.kind==='goal' && a.pen)) && consultPen.has(a.pen)){ const per = a.pen.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(a.pen.minute, per); a.consult = consultPen.get(a.pen); a.pre = CONS; a.lo = Math.max(a.lo, Math.min(a.cap, ms + 52)); a.second = Math.max(a.second, a.lo); }
+      else if (a.kind==='goal' && !a.pen && !a.fk && consultGoal[a.s.eventId]){ a.consult = consultGoal[a.s.eventId]; a.post = CONS + 2; }
+      else if (a.kind==='nogoal' && consultInc[a.inc.eventId]){ a.consult = consultInc[a.inc.eventId]; a.post = CONS; } }
     // Stage S, S-d: play stops for a substitution or an injury: one stop for a minute's changes and injuries, after its goals and cards
     if (SUB){ const inPart = mm => PART===1? mm <= 45 : mm > 45, stops = {};
       for (const c of SUB.changes) if (c.why!=='half-time' && inPart(c.minute)) (stops[c.minute] = stops[c.minute] || { subs: [], inj: [] }).subs.push(c);
@@ -323,8 +346,9 @@
         anchorsList.push({ kind:'stoppage', second: Math.min(ms + 52, cap), lo: ms + 4, cap, stop: Object.assign({ minute: mm }, st) }); }   // late in its minute, as the engine has it (a minute's goals, cards and injuries come before its changes), and never out of it
       // a half built on its own has only its own moments (everything else is known to it only as where things stand)
       for (let i = anchorsList.length - 1; i >= 0; i--){ const a = anchorsList[i]; if (PART===2? a.lo < R0 : a.lo >= P.regulation.half) anchorsList.splice(i, 1); } }
-    const big = a => a.kind==='goal' || a.kind==='fk' || a.kind==='pen' || a.kind==='nogoal';       // a goal needs its build-up, a free kick its foul and its wall (Stage D: and a goal disallowed its build-up and the decision)
-    const gapOf = (a, b) => (DON && (a.kind==='offside' || b.kind==='offside') && !(a.kind==='stoppage' || b.kind==='stoppage'))? Math.max(22, gapOf0(a, b)) : gapOf0(a, b);   // (Stage D: an offside needs its pass, the flag and the free kick)
+    const big = a => a.kind==='goal' || a.kind==='fk' || a.kind==='pen' || a.kind==='nogoal' || a.kind==='appeal';       // a goal needs its build-up, a free kick its foul and its wall (Stage D: and a goal disallowed its build-up and the decision)
+    const gapOf = (a, b) => gapOfD(a, b) + (DBON? (a.post||0) + (b.pre||0) : 0);   // (Stage D, D-b: room for a consultation after a goal or a goal disallowed, and for what comes before a card or a penalty)
+    const gapOfD = (a, b) => (DON && (a.kind==='offside' || b.kind==='offside') && !(a.kind==='stoppage' || b.kind==='stoppage'))? Math.max(22, gapOf0(a, b)) : gapOf0(a, b);   // (Stage D: an offside needs its pass, the flag and the free kick)
     const gapOf0 = (a, b) => (a.kind==='stoppage' || b.kind==='stoppage')? ((big(a) || big(b))? 44 : 36) : (a.pen || b.pen)? 34 : (big(a) || big(b))? 28 : 12;   // stage B3: a penalty's foul, the referee's decision and the kick
     anchorsList.sort((a,b)=>a.second-b.second || (a.kind==='goal'? -1 : 1));
     // two anchors in the same minute would collide (a goal needs its build-up): pull the earlier one
@@ -510,7 +534,8 @@
         const d = (li && outT - li.t < 10)? Math.hypot((li.x - absAt.x)*PX, (li.y - absAt.y)*PY) : (() => { const st = standing(pl, ax, lineY); return Math.hypot((st.x - ax)*PX, (st.y - lineY)*PY); })(); if (d < bd){ bd = d; thrower = pl; } }
       const fetch = Math.max(1.4, 1.0 + bd/5.5);
       const collect = Math.round((outT + 0.9 + fetch)*10)/10, ready = Math.round((collect + 1.0)*10)/10;
-      const release = Math.round((ready + (long? 6.0 + rc() : 1.0 + 0.6*rc()))*10)/10;   // a long throw: he steps back, the box fills, the run-up
+      let release = Math.round((ready + (long? 6.0 + rc() : 1.0 + 0.6*rc()))*10)/10;   // a long throw: he steps back, the box fills, the run-up
+      if (long && DBON) release = Math.max(release, Math.round((outT + 13.5)*10)/10);   // (a cure under D-b's switch: a long throw waits till the centre-backs coming up from deep can be in the box: some 75 m at a run)
       poss = taker; bAx = clampAx(ax); bY = y < 0.5? 0 : 1; carrier = thrower; restartHeld = null;
       const ev = illus(EV.THROW_IN, ready, { teamId: taker, playerId: thrower? thrower.id : null, at: { x: outAt.x, y: y < 0.5? 0 : 1 }, ballAt: { x: outAt.x, y: y < 0.5? -0.009 : 1.009 }, collect, release, long: !!long, text: long? (thrower? thrower.name : teamName(p, taker)) + ' to take a long throw.' : 'Throw-in to ' + teamName(p, taker) + '.' });   // (said only where a highlight shows it: the line under the throw names the side throwing, not the side that put it out)
       return { release, ev, dir: dT };
@@ -1237,7 +1262,7 @@
         passFrom(team, dir, { pl: att, ax: recvAx, y: recvY }, playedAt, dur, { offside: offence? ID : undefined, text: (carrier? carrier.name : 'A pass') + (how==='through'? ' plays it through for ' : ' hits it long for ') + att.name + '...' }, true);
         arrive = lastArrival; fin = { technique: 'first-time', z: 0, dur: 0.9 };
       }
-      const recv = toAbs(dir, recvAx, recvY);
+      const recv = toAbs(dir, recvAx, recvY), recv0 = () => recv;
       const flagAt = Math.round((arrive + (ng? 0.2 : 0.35))*10)/10;           // as he takes part in play: the offence
       let whistleAt, spot, taker, restartAt;
       if (ng){
@@ -1247,7 +1272,14 @@
         whistleAt = Math.round((intoNet + (foul? 0.3 : 0.6))*10)/10;
         spot = foul? toAbs(dir, 1 - 5.5/PX, 0.5 + side*r(0.04, 0.1)) : offence.at; taker = gk;
         restartAt = Math.round((whistleAt + 13 + r(0, 2))*10)/10;
-        official(EV.NO_GOAL, whistleAt, { intoNet, teamId: team, playerId: att.id, minute: inc.minute, reason: inc.reason, how, trap: !!inc.trap, keeperId: inc.keeperId || (gk? gk.id : null), recordId: ID,
+        // (a cure under D-b's switch: the goalkeeper carries the ball out at a jog, from some 4.6 s after the whistle; a free kick far out,
+        // for a man caught offside from a flick-on, gives him the time to get there before he puts it down)
+        if (DBON && taker){ const far = Math.hypot((spot.x - to.x)*PX, (spot.y - to.y)*PY); restartAt = Math.max(restartAt, Math.round((whistleAt + 4.6 + far/3.0 + 2.4)*10)/10); }
+        // Stage D, D-b: the record's goal disallowed for offside, given after the referee asks his linesman (whose flag is up): the
+        // decision, and everything after it, the time of the consultation later
+        const cons = (DBON && !foul)? consultInc[inc.eventId] : null; let decideAt = null;
+        if (cons){ decideAt = consultAt('nogoal', whistleAt + 0.9, recv0(), cons, 'The linesman\'s flag is up, and the referee goes over to him...', team); restartAt = Math.round((restartAt + decideAt - whistleAt)*10)/10; }
+        official(EV.NO_GOAL, decideAt || whistleAt, { decideAt, intoNet, teamId: team, playerId: att.id, minute: inc.minute, reason: inc.reason, how, trap: !!inc.trap, keeperId: inc.keeperId || (gk? gk.id : null), recordId: ID,
           from: toAbs(dir, recvAx, recvY, fin.z || undefined), to, duration: fin.dur, technique: fin.technique, strikeAt: strike, playedAt, runFrom, arriveAt: arrive, recv, flagAt: foul? null : flagAt, whistleAt, restartAt, spot, takerId: taker? taker.id : null,
           line: offence? offence.line : null, stood: offence? offence.at : null, passerId,
           text: foul? att.name + ' puts it in... but the referee has blown for a foul on the goalkeeper. No goal.' : att.name + ' puts it in the net... but the linesman\'s flag is up! No goal: offside.' });
@@ -1265,6 +1297,88 @@
       if (taker){ const want = { ax: clampAx(bAx + r(0.06, 0.16)), y: clampY(bY + r(-0.2, 0.2)) }, rc = receiverFor(def, want.ax, want.y, null);
         passFrom(def, attackDir(p, def, restartAt), rc, Math.round((restartAt + 0.3)*10)/10, Math.max(1.0, Math.min(2.0, Math.hypot((rc.ax - bAx)*PX, (rc.y - bY)*PY)/12)), { text: null }, true); return lastArrival + 0.4; }
       return restartAt + 0.2; };
+    // ---- Stage D, D-b: the referee asks his linesman ----
+    // From `from` the referee goes at a run to the linesman of the half where it happened (the diagonal system: x > 0.5 the linesman
+    // on the touchline y = 0, x < 0.5 the one on y = 1); they meet level with the place (the linesman a step outside his line, the
+    // referee a step inside it), a word of some three seconds, and the decision at decideAt. A consultation only ever ends at the
+    // record's own decision. teamId: the side whose players go after the referee (the side that wants the decision).
+    let lastConsult = null;
+    const consultAt = (subject, from, place, d, text, teamId, refFrom, by) => {   // (refFrom: where the referee is likely to be, when far from the place: he follows the ball; by: the decision wanted no sooner than this, the referee first dealing with the players round him)
+      const j = place.x > 0.5? 0 : 1, ly = j===0? 0 : 1, mx = j===0? Math.max(0.53, Math.min(0.97, place.x)) : Math.max(0.03, Math.min(0.47, place.x));
+      const toMeet = q => Math.hypot((q.x - mx)*PX, (q.y - (ly? 0.975 : 0.025))*PY), far = Math.max(toMeet(place), refFrom? toMeet(refFrom) : 0), travel = refFrom? Math.max(2.4, Math.min(9.6, far/6.8 + 1.0)) : Math.max(2.4, Math.min(7.6, far/5.2 + 0.8));
+      if (by) from = Math.max(from, by - 3.2 - travel);
+      const f0 = Math.round(from*10)/10, talkAt = Math.round((f0 + travel)*10)/10, decideAt = Math.round((talkAt + 3.2)*10)/10;
+      lastConsult = official(EV.CONSULT, f0, { subject, teamId, playerId: d.playerId, otherId: d.otherId || null, minute: d.minute, recordId: d.eventId, startAt: f0, talkAt, decideAt, meet: { x: mx, y: ly }, line: j, where: place, text });
+      return decideAt; };
+    // A penalty appeal turned down (the record's): the side has the ball and plays it into the area for the man who goes down under
+    // the challenge of the man the record names; he and his team-mates appeal. Not asked about: the referee waves play on and the
+    // defender clears. Asked about: the defender plays it back to his goalkeeper, who holds it while the referee goes to his
+    // linesman; no penalty, and the goalkeeper sends it long. Never a penalty, a card or a shot.
+    const stageAppeal = stop => {
+      const d = stop.a.dr, team = d.teamId, def = other(team), att = byId[d.playerId], tk = byId[d.otherId];
+      if (!att || !tk || sentOff.has(att.id) || offNow.has(att.id) || sentOff.has(tk.id) || offNow.has(tk.id)) return null;
+      while (stop.second - t > 20) t = spell(t, stop.second - 12, null);
+      kickOffFirst();
+      if (cornerPending && carrier){ const d0 = attackDir(p, poss, t); chanceId = cornerChance; passFrom(poss, d0, receiverFor(poss, 0.86, 0.5, null), t, 2); endChance(); t += 3; cornerPending = false; }
+      if (poss!==team) t = winBack(team, t);
+      if (!carrier || carrier.teamId!==poss || sentOff.has(carrier.id) || offNow.has(carrier.id)) carrier = nearest(poss, bAx, bY, bAx, bY, null, false);
+      if (carrier && carrier.id===att.id){ const d0 = attackDir(p, poss, t), mate = nearest(poss, bAx, clampY(bY + (bY < 0.5? 0.15 : -0.15)), bAx, bY, att, false); passFrom(poss, d0, { pl: mate, ax: clampAx(bAx - 0.02), y: clampY(bY + (bY < 0.5? 0.15 : -0.15)) }, Math.round(t*10)/10, 1.2); t = lastArrival + 1.0; }
+      const dir = attackDir(p, team, t), side = bY < 0.5? -1 : 1, ax = r(0.865, 0.915), y = clampY(0.5 + side*r(0.02, 0.15));
+      beginChance();
+      const far = () => Math.hypot((ax - bAx)*PX, (y - bY)*PY);
+      if (far() > 32 && stop.second - t > 6){ const mid = receiverFor(team, clampAx(Math.min(0.78, (bAx + ax)/2)), clampY((bY + y)/2), null);
+        if (mid.pl.id!==att.id && (!carrier || mid.pl.id!==carrier.id)) t = passFrom(team, dir, mid, Math.round(t*10)/10, Math.max(1.0, Math.min(2.2, Math.hypot((mid.ax - bAx)*PX, (mid.y - bY)*PY)/15))) + 0.9; }
+      const dur = Math.max(0.9, Math.min(2.2, far()/15));
+      passFrom(team, dir, { pl: att, ax, y }, Math.round(Math.max(t, stop.second - 1.4 - dur)*10)/10, dur, { text: (carrier? carrier.name : 'The ball') + ' plays it into the area for ' + att.name + '...' }, true);
+      const fallAt = Math.round((lastArrival + 0.5)*10)/10, at = toAbs(dir, ax, y);
+      official(EV.APPEAL, fallAt, { teamId: team, playerId: att.id, defenderId: tk.id, minute: d.minute, recordId: d.eventId, at, consulted: !!d.consulted, fallAt,
+        text: att.name + ' goes down under ' + tk.name + '\'s challenge! ' + teamName(p, team) + ' want a penalty' + (d.consulted? '...' : ', but the referee waves play on.') });
+      illus(EV.TACKLE, fallAt, { teamId: def, playerId: tk.id, at, appeal: true, text: null });   // (the defender comes away with it)
+      poss = def; bAx = 1 - ax; bY = y; carrier = tk; restartHeld = null; cornerPending = false; t = fallAt + 0.8;
+      const dd = attackDir(p, def, t);
+      if (!d.consulted){
+        official(EV.DECISION, Math.round((fallAt + 0.7)*10)/10, { subject: 'appeal', decision: 'playon', teamId: team, playerId: att.id, recordId: d.eventId, consulted: false, text: null });
+        const rc = receiverFor(def, clampAx(r(0.3, 0.45)), clampY(0.5 + r(-0.3, 0.3)), null);
+        t = passFrom(def, dd, rc, Math.round((fallAt + 1.5)*10)/10, Math.max(1.4, Math.min(2.4, Math.hypot((rc.ax - bAx)*PX, (rc.y - bY)*PY)/16)), { technique: 'kick', text: tk.name + ' clears it.' }) + 0.6;
+        endChance(); return t; }
+      const gk = gkOf(def);
+      passFrom(def, dd, { pl: gk, ax: 0.045, y: clampY(0.5 + r(-0.04, 0.04)) }, Math.round((fallAt + 1.0)*10)/10, 1.0, { text: null }, true);
+      const decideAt = consultAt('appeal', fallAt + 2.6, at, d, 'The players surround the referee, and he goes over to ask his linesman...', team);
+      official(EV.DECISION, decideAt, { subject: 'appeal', decision: 'playon', teamId: team, playerId: att.id, recordId: d.eventId, consulted: true, text: 'The linesman saw nothing wrong. No penalty: play on.' });
+      endChance();
+      const rc = receiverFor(def, clampAx(r(0.38, 0.52)), clampY(0.5 + r(-0.3, 0.3)), null);
+      return passFrom(def, dd, rc, Math.round((decideAt + 2.4)*10)/10, 2.2, { technique: 'kick', text: gk.name + ' sends it long.' }) + 0.6; };
+    // A red card after the linesman saw what the referee did not (the record's): play goes on while the man sent off strikes the man
+    // the record names, away from the ball; the linesman waves his flag; the referee stops play and goes to him; a word; the referee
+    // goes to the offender and shows the record's red card at the card's own second; a direct free kick to the other side from where
+    // it happened.
+    const stageRedConsult = (stop, d) => {
+      const S = stop.second, off = byId[d.playerId], vic = byId[d.otherId], c = stop.a.c;
+      if (!off || !vic || sentOff.has(off.id) || offNow.has(off.id) || sentOff.has(vic.id) || offNow.has(vic.id)) return null;
+      const Ti = Math.round((S - 25)*10)/10, whistleAt = Math.round((Ti + 2.6)*10)/10;
+      while (Ti - t > 12) t = spell(t, Ti - 4, null);
+      kickOffFirst();
+      t = spell(t, whistleAt, null);
+      if (!carrier || sentOff.has(carrier.id) || offNow.has(carrier.id)) carrier = nearest(poss, bAx, bY, bAx, bY, null, false);
+      // where it happened: between where the two of them stand at the moment (they come together there), in the struck man's frame
+      const vt = vic.teamId, vax = vt===poss? bAx : 1 - bAx, sv = standing(vic, vax, bY), so = standing(off, 1 - vax, bY), mx = clampAx((sv.x + 1 - so.x)/2), my = clampY((sv.y + so.y)/2);
+      const place = toAbs(attackDir(p, vt, Ti), mx, my); sv.x = mx; sv.y = my;
+      const ballAt = toAbs(attackDir(p, poss, whistleAt), bAx, bY), holder = carrier;
+      const taker = nearest(vt, clampAx(sv.x), clampY(sv.y), clampAx(sv.x), clampY(sv.y), vic, false) || vic;
+      const fkAt = Math.round((S + 5.6)*10)/10;
+      official(EV.OFF_BALL, Ti, { teamId: off.teamId, playerId: off.id, victimId: vic.id, minute: d.minute, recordId: d.eventId, where: place, flagFrom: Math.round((Ti + 0.5)*10)/10, whistleAt, ballAt, holderId: holder? holder.id : null, holderTeamId: poss, fk: { spot: place, takerId: taker.id, at: fkAt }, second: !!d.second, text: null });
+      const decideAt = consultAt('red', whistleAt + 0.8, place, d, 'The linesman is waving his flag: something has happened behind the referee\'s back. He stops play and goes over to him...', vt, ballAt, S - 6);
+      void decideAt;
+      if (poss!==vt){ poss = vt; bAx = 1 - bAx; }   // (the card is shown where the ball lies, read in the other side's frame, as cardAt reads it)
+      cardAt(c, S);
+      // the ball knocked to where it happened, for the free kick there (unless the half or the match ends first: the whistle does instead)
+      if (S + 9.5 >= end || breaks.some(b => b.second >= S && b.second < S + 9.5)) return S + 4;
+      { const dist = Math.hypot((place.x - ballAt.x)*PX, (place.y - ballAt.y)*PY), dur = Math.max(0.9, Math.min(2.2, dist/9)), arr = Math.round((S + 1.4 + dur)*10)/10;
+        if (dist > 1.0) illus(EV.PASS, arr, { teamId: holder? holder.teamId : poss, playerId: holder? holder.id : null, toPlayerId: taker.id, from: ballAt, to: place, duration: dur, restart: true, say: null }); }
+      // the free kick: the other side, from where it happened
+      poss = vt; const sp = attackDir(p, vt, fkAt)===1? place.x : 1 - place.x; bAx = clampAx(sp); bY = place.y; carrier = taker; restartHeld = null; cornerPending = false; lastArrival = fkAt;
+      const want = { ax: clampAx(bAx + r(0.06, 0.16)), y: clampY(bY + r(-0.2, 0.2)) }, rc = receiverFor(vt, want.ax, want.y, null);
+      return passFrom(vt, attackDir(p, vt, fkAt), rc, fkAt, Math.max(1.0, Math.min(2.0, Math.hypot((rc.ax - bAx)*PX, (rc.y - bY)*PY)/12)), { text: null }, true) + 0.4; };
     const stoppage = (stop, t0) => {
       while (stop.second - t > 12) t = spell(t, stop.second - 6, null);
       kickOffFirst();
@@ -1424,8 +1538,9 @@
         tz = held? (high? 0.56 : 0.4) : high? 0.49 : ((h>>>5) % 5 < 3? 0.14 : 0.317); }
       else if (e.outcome==='woodwork'){ const bar = e.aim===1; outcome = bar? 'bar' : 'post'; ty = bar? 0.5 + jit*0.06 : 0.5 + sg*(e.aim - 1)*POST_Y; tz = bar? BAR_Z : 0.08 + 0.55*((h>>>3) % 100)/100; }
       else { const over = e.aim===1; outcome = over? 'over' : 'wide'; ty = over? 0.5 + jit*0.08 : 0.5 + sg*(e.aim - 1)*(POST_Y + (0.3 + 1.6*((h>>>3) % 100)/100)/PY); tz = over? 0.95 : 0.05 + 0.4*((h>>>7) % 100)/100; }
-      const wait = waitOverride || penWaitOf(e);
-      return { e, team, dir, sg, ax: PEN_SPOT, y: 0.5, fax, fy, col, high, outcome, ty, tz, dur, h, style, wait, tense: penTense(e) };
+      const consult = (DBON && consultPen.has(e))? consultPen.get(e) : null;   // (Stage D, D-b: given after the referee asked his linesman: the wait is the longer for it)
+      const wait = (waitOverride || penWaitOf(e)) + (consult? CONS : 0);
+      return { e, team, dir, sg, ax: PEN_SPOT, y: 0.5, fax, fy, col, high, outcome, ty, tz, dur, h, style, wait, tense: penTense(e), consult };
     };
     // Play runs to the foul in the area: the side given the penalty has the ball and works it to the man who is fouled, where
     // the record puts it, and he is brought down there at second F (by the goalkeeper, coming off his line, when the record
@@ -1460,6 +1575,9 @@
       const lines = byKeeper? [' comes out and brings down ', ' takes the legs of ', ' clatters into '] : [' brings down ', ' trips ', ' pulls back ', ' catches '];
       illus(EV.FOUL, F, { teamId: other(team), playerId: e.foulerId, victimId: handball? null : (victim? victim.id : null), handball, keeper: byKeeper, at: foulAt, setPiece: 'pen', text: handball? 'Handball by '+fouler.name+' in the area!' : fouler.name + lines[ri(0, lines.length-1)] + (victim? victim.name : 'his man') + ' in the area!' });
       if (card) cardAt(card, F + 2.5);
+      // Stage D, D-b: the record's penalty, given after the referee asked his linesman: the linesman's flag waved, the whistle, the
+      // referee to his linesman and a word; then he points to the spot (the penalty is the record's, the decision only ever that)
+      if (g.consult){ const fl = byId[e.foulerId]; F = consultAt('penalty', F + 1.4, foulAt, g.consult, (fl? fl.name : 'The defender') + '\'s challenge... the linesman is waving his flag, and the referee goes over to him...', team, null, F + CONS); lastConsult.calledAt = Math.round((F + 0.3)*10)/10; }   // (the decision CONS after the foul: the wait for the kick after it is as long as ever; the linesman calls him from the foul)
       const taker = byId[e.takerId];
       g.detail = { pen: true, style: g.style, col: g.col, high: g.high, dive: e.dive, outcome: e.outcome, run: (g.h >>> 11) % 100, tense: g.tense, why: handball? 'handball' : byKeeper? 'keeper' : 'foul', foulAt, foulT: F, wait: g.wait };
       const spot = toAbs(g.dir, g.ax, g.y);
@@ -1567,6 +1685,9 @@
         if (!carrier || carrier.teamId!==poss) carrier = nearest(poss, bAx, bY, bAx, bY, null, false);
         if (carrier && carrier.id===att.id){ const d0 = attackDir(p, poss, t), mate = nearest(poss, bAx, clampY(bY + (bY < 0.5? 0.15 : -0.15)), bAx, bY, att, false); passFrom(poss, d0, { pl: mate, ax: clampAx(bAx - 0.02), y: clampY(bY + (bY < 0.5? 0.15 : -0.15)) }, Math.round(t*10)/10, 1.2); t = lastArrival + 1.0; }
         t = incident(inc, Math.max(t, stop.second - buildUp), stop.second, ng); ai++;
+      } else if (stop.kind==='appeal'){
+        // Stage D, D-b: a penalty appeal turned down, from the record
+        const back = stageAppeal(stop); if (back!==null) t = back; ai++;
       } else if (stop.kind==='stoppage'){
         t = stoppage(stop, t); ai++;
       } else if (stop.kind==='card' && stop.a.tied){
@@ -1590,10 +1711,23 @@
         if (pp && !cornerPending) while (pp.from - t > STYLE.KEEP){ const d0 = attackDir(p, poss, t); passFrom(poss, d0, receiverFor(poss, clampAx(bAx + r(-0.05, 0.04)), clampY(bY + r(-0.22, 0.22)), null), Math.round(t*10)/10, 1.8); t = lastArrival + CONTROL_BEAT; }
         t = spell(pp? Math.max(t, pp.from) : Math.max(t, stop.second - buildUp), stop.second, stop.a);
         ai++;
-        if (t + 12 < end && !breaks.some(b=>b.second>=t && b.second<t+12)){ t += 11; kickOff(t, poss, EV.KICK_OFF); }   // time to celebrate
+        const ge = (DBON && stop.a.consult)? events.filter(e => e.type===EV.GOAL).pop() : null;
+        if (ge && t + 12 + CONS + 2 < end && !breaks.some(b=>b.second>=t && b.second<t+12+CONS+2)){
+          // Stage D, D-b: the record's goal, confirmed after the defenders protest and the referee asks his linesman (it was a goal
+          // from the moment it went in: the score is never touched); then the kick-off
+          const d = stop.a.consult, cfrom = Math.round((ge.matchSecond + 5.2)*10)/10, place = { x: ge.to? ge.to.x : (attackDir(p, ge.teamId, ge.matchSecond)===1? 1 : 0), y: 0.5 };
+          const decideAt = consultAt('goal', cfrom, place, d, 'The defenders are claiming offside, and the referee goes over to his linesman...', other(ge.teamId));
+          official(EV.DECISION, decideAt, { subject: 'goal', decision: 'stands', teamId: ge.teamId, playerId: d.playerId, recordId: d.eventId, consulted: true, text: 'The flag stays down: the goal stands!' });
+          ge.consult = { from: cfrom, decideAt }; t = Math.round((decideAt + 5)*10)/10; kickOff(t, poss, EV.KICK_OFF); }
+        else if (t + 12 < end && !breaks.some(b=>b.second>=t && b.second<t+12)){ t += 11; kickOff(t, poss, EV.KICK_OFF); }   // time to celebrate
+      } else if (stop.kind==='card' && DBON && stop.a.dr && stop.a.dr.kind==='red' && stageRedConsult(stop, stop.a.dr)!==null){
+        // Stage D, D-b: (staged above) the red card after the linesman saw it behind the referee's back
+        stopKind = 'card'; t = Math.max(t, stop.second + 6); ai++;
       } else if (stop.kind==='card'){
         // the foul happens where the offender is, so play stops early enough for the ball to get to his part of the
         // pitch (and for the referee to get there too: he covers about five metres a second)
+        // (Stage D, D-b: before a red card the record has a confrontation for, the foul comes some eight seconds sooner, for it)
+        const cf = (DBON && stop.a.dr && stop.a.dr.kind==='confrontation' && byId[stop.a.dr.otherId] && !sentOff.has(stop.a.dr.otherId) && !offNow.has(stop.a.dr.otherId))? stop.a.dr : null, S2 = stop.second - (cf? 8 : 0);
         const offender = stop.a.c.playerId? byId[stop.a.c.playerId] : null;
         const offTeamPoss = poss===stop.a.c.teamId;
         // Stage B2 (John's observation of 5 December 2026: a goalkeeper booked for a foul in his own area, and a free kick
@@ -1604,10 +1738,10 @@
         const zone = offender? (() => { const os = standing(offender, offTeamPoss? bAx : 1-bAx, bY); return outOfArea(clampAx(1 - os.x), clampY(os.y)); })() : null;   // in the victim side's frame
         const farNow = zone? Math.hypot((zone.ax - (offTeamPoss? 1-bAx : bAx))*PX, (zone.y - bY)*PY) : 0;
         const reserve = Math.max(6, Math.min(16, 5 + farNow/5)) + (offTeamPoss? 3.5 : 0);
-        while (stop.second - t > reserve + 4) t = spell(t, stop.second - reserve, null);
+        while (S2 - t > reserve + 4) t = spell(t, S2 - reserve, null);
         kickOffFirst();
         // a corner just awarded is taken short first: play cannot resume with a tackle at the flag
-        if (cornerPending && carrier && stop.second - t > 6){ const d0 = attackDir(p, poss, t); chanceId = cornerChance; passFrom(poss, d0, receiverFor(poss, 0.86, 0.5, null), t, 2); endChance(); t += 3; cornerPending = false; }
+        if (cornerPending && carrier && S2 - t > 6){ const d0 = attackDir(p, poss, t); chanceId = cornerChance; passFrom(poss, d0, receiverFor(poss, 0.86, 0.5, null), t, 2); endChance(); t += 3; cornerPending = false; }
         // the offender fouls the player on the ball: when his own side has it, the other side wins it first (a tackle
         // where the ball is, so the man who takes over is seen to take it rather than kicking it from twelve metres away)
         if (poss===stop.a.c.teamId){
@@ -1619,19 +1753,24 @@
             t = Math.round(t)+3.5; poss = other(poss); bAx = 1-bAx; carrier = opp;
           }
         }
-        if (offender && !sentOff.has(offender.id) && stop.second - t >= 5){
+        if (offender && !sentOff.has(offender.id) && S2 - t >= 5){
           const os = standing(offender, 1-bAx, bY);                                    // where he stands, in his own team's frame
           const want0 = outOfArea(clampAx(1 - os.x + r(-0.02, 0.02)), clampY(os.y + r(-0.04, 0.04))); const wantAx = want0.ax, wantY = want0.y;
           const far = Math.hypot((wantAx - bAx)*PX, (wantY - bY)*PY);
           if (far > 3){
             const d0 = attackDir(p, poss, t); const rcv = receiverFor(poss, wantAx, wantY, null);
             // played at once; the man who gets it then runs at the offender until he is brought down
-            if (rcv.pl.id!==(carrier? carrier.id : null)){ const dur = Math.max(1.0, Math.min(2.6, far/14)); if (t + dur <= stop.second - 4){ t = passFrom(poss, d0, rcv, t, dur) + 0.6; const towards = { ax: clampAx(bAx + (wantAx - bAx)*0.5), y: clampY(bY + (wantY - bY)*0.5) }; t = Math.max(t, carryTo(towards.ax, towards.y, Math.max(t, stop.second - 2 - 4), stop.second - 2.2)); } }
+            if (rcv.pl.id!==(carrier? carrier.id : null)){ const dur = Math.max(1.0, Math.min(2.6, far/14)); if (t + dur <= S2 - 4){ t = passFrom(poss, d0, rcv, t, dur) + 0.6; const towards = { ax: clampAx(bAx + (wantAx - bAx)*0.5), y: clampY(bY + (wantY - bY)*0.5) }; t = Math.max(t, carryTo(towards.ax, towards.y, Math.max(t, S2 - 2 - 4), S2 - 2.2)); } }
           }
         }
-        { const out = outOfArea(bAx, bY); if (out.ax!==bAx){ const back = carryTo(out.ax, out.y, t, stop.second - 2.2); bAx = out.ax; bY = out.y; t = Math.max(t, Math.min(back, stop.second - 2.2)); } }   // the man with the ball had run on into the area: he is caught before it
+        { const out = outOfArea(bAx, bY); if (out.ax!==bAx){ const back = carryTo(out.ax, out.y, t, S2 - 2.2); bAx = out.ax; bY = out.y; t = Math.max(t, Math.min(back, S2 - 2.2)); } }   // the man with the ball had run on into the area: he is caught before it
         const victim = carrier; const foulLines = [' brings down ', ' goes through the back of ', ' catches ', ' clatters into '];
-        illus(EV.FOUL, Math.max(t, stop.second-2), { teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, at: toAbs(attackDir(p, poss, stop.second), bAx, bY), text: stop.a.c.playerName + foulLines[ri(0, foulLines.length-1)] + (victim? victim.name : 'his man') + '.' });
+        const foulEv = illus(EV.FOUL, Math.max(t, S2-2), { teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, at: toAbs(attackDir(p, poss, S2), bAx, bY), text: stop.a.c.playerName + foulLines[ri(0, foulLines.length-1)] + (victim? victim.name : 'his man') + '.' });
+        // Stage D, D-b: the record's confrontation before the red card: the man it names squares up to the offender, team-mates of both
+        // sides arrive, the referee steps between them; then the record's card, at its own second
+        if (cf){ const b = byId[cf.otherId], f0 = foulEv.matchSecond;
+          official(EV.CONFRONTATION, Math.round((f0 + 0.9)*10)/10, { teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, otherId: b.id, victimId: victim? victim.id : null, minute: cf.minute, recordId: cf.eventId, second: !!cf.second, at: foulEv.at, startAt: Math.round((f0 + 0.9)*10)/10, until: Math.round((stop.second - 0.6)*10)/10,
+            text: b.name + ' squares up to ' + stop.a.c.playerName + ', and players from both sides pile in. The referee steps between them.' }); }
         cardAt(stop.a.c, stop.second); t = stop.second + 4; ai++;
       } else {
         while (stop.second - t > 8) t = spell(t, stop.second - 2, null);
@@ -1808,6 +1947,6 @@
     return Object.freeze(out);
   }
 
-  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.stageDOn = stageDOn; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
+  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.stageDOn = stageDOn; MD.stageDbOn = stageDbOn; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
   MD.TIMELINE_GEOMETRY = { POST_Y, BAR_Z, HEAD_Z, VOLLEY_Z };
 })(typeof window!=='undefined'? window : globalThis);

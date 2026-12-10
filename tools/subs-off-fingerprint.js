@@ -17,7 +17,8 @@ if (E.CFG.SUBS) E.CFG.SUBS.on = false;
 // is the one the references were written from; --strip-incidents keeps it on and leaves the record out of the hash (the
 // reports' os and the first half's inc), which shows that keeping it changes nothing else in the game
 if (args.includes('--no-incidents') && E.CFG.INCIDENTS) E.CFG.INCIDENTS.on = false;
-const STRIP = args.includes('--strip-incidents'), stripper = (k, v) => (STRIP && (k==='os' || k==='inc') && Array.isArray(v))? undefined : v;   // (from Stage S: the rules off; before it there is no such switch)
+// (Stage D, D-b, a justified change: D-b's record of appeals, consultations and confrontations, `dr`, is left out wherever D-a's `os` is: the older references have neither)
+const STRIP = args.includes('--strip-incidents'), stripper = (k, v) => (STRIP && (k==='os' || k==='inc' || k==='dr') && Array.isArray(v))? undefined : v;   // (from Stage S: the rules off; before it there is no such switch)
 const h = s => { let a = 2166136261; for (let i = 0; i < s.length; i++){ a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(16).padStart(8, '0'); };
 const snapshot = st => JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null }), stripper);
 const GAMES = [

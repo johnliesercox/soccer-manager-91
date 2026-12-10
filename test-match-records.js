@@ -131,9 +131,16 @@ const tallyOf = (E, weeks) => { const t = {}; for (const { season, rs } of weeks
   const dReader = /^const os = \(rec && rec\.os\) \|\| \(m && m\.stats && m\.stats\.os\) \|\| \[\], name = id =>/;
   const dLines = lines.map((l, i) => [l.trim(), i]).filter(([l]) => dReader.test(l));
   ok(dLines.length === 1 && dLines[0][1] > dFrom && dLines[0][1] < dTo && lines.filter(l => !l.trim().startsWith('//') && /incidentRows\(/.test(l)).length === 1, 'Stage D: the officials\' record is read back in one line only, inside incidentRows, for the screens; nothing in the engine calls it');
-  const stray = outside.filter(l => !allowed.some(r => r.test(l)) && !reader.test(l) && !dReader.test(l));
+  // Stage D, D-b (John, 10 December 2026; a justified change, MATCHDAY-STAGE-D-B.md): the record of appeals, consultations and
+  // confrontations is written in matchStats after the offsides and read back by one function for the screens, dramaRows; allowed by
+  // name and by place (inside dramaRows), and nothing in the engine calls it
+  const bFrom = lines.findIndex(l => l.startsWith('function dramaRows(')), bTo = lines.findIndex(l => l.startsWith('// ---------- Match statistics, ratings and records'));
+  const bReader = /^const dr = \(rec && rec\.dr\) \|\| \(m && m\.stats && m\.stats\.dr\) \|\| \[\], name = id =>/;
+  const bLines = lines.map((l, i) => [l.trim(), i]).filter(([l]) => bReader.test(l));
+  ok(bLines.length === 1 && bLines[0][1] > bFrom && bLines[0][1] < bTo && lines.filter(l => !l.trim().startsWith('//') && /dramaRows\(/.test(l)).length === 1, 'Stage D, D-b: its record of appeals, consultations and confrontations is read back in one line only, inside dramaRows, for the screens; nothing in the engine calls it');
+  const stray = outside.filter(l => !allowed.some(r => r.test(l)) && !reader.test(l) && !dReader.test(l) && !bReader.test(l));
   ok(stray.length === 0, 'outside its own functions the engine touches the record in five places only, each of them writing it: ' + (stray.length? stray.map(l => l.slice(0, 90)).join(' || ') : 'none other'));
-  ok(outside.length === 8 + dLines.length && readers.length === 1 && sFrom > 0 && readers[0][1] > sFrom && readers[0][1] < sTo, `those lines (five, and Stage S's two), and the one line of a scout's report that reads a player's form, are all there is (${outside.length})`);
+  ok(outside.length === 8 + dLines.length + bLines.length && readers.length === 1 && sFrom > 0 && readers[0][1] > sFrom && readers[0][1] < sTo, `those lines (five, and Stage S's two), and the one line of a scout's report that reads a player's form, are all there is (${outside.length})`);
   const calls = lines.filter(l => !l.trim().startsWith('//') && /scoutReport\(/.test(l)).map(l => l.trim());
   ok(calls.length === 1 && calls[0].startsWith('function scoutReport('), `and nothing in the engine reads a scout's report: it is asked for only from outside (${calls.length} line)`);
   console.log('the record has its own source of luck, seeded from the match; the game\'s own random numbers are never drawn on; nothing in the engine reads the record back to decide anything');
@@ -314,7 +321,7 @@ const tallyOf = (E, weeks) => { const t = {}; for (const { season, rs } of weeks
   const pack = s => zlib.gzipSync(Buffer.from(s)).length, text = st => JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null }));
   const a = E.newGame({ seed: 9, userClub: 20 }), b = EB.newGame({ seed: 9, userClub: 20 }); for (let w = 0; w < 44; w++){ E.advanceWeek(a); EB.advanceWeek(b); unsack(a); unsack(b); }
   const sa = pack(text(a)), sb = pack(text(b)); ok(sa - sb < 40000 && (sa - sb)/sb < 0.40, `late in a first season a saved game is ${Math.round(sa/1024)} K packed with the record and ${Math.round(sb/1024)} K without: ${Math.round((sa - sb)/1024)} K more (${(100*(sa - sb)/sb).toFixed(0)}%)`);
-  const one = JSON.stringify(Object.values(a.reports[0].l)[0], (k, v) => k === 'os'? undefined : v).length, oneOs = JSON.stringify(Object.values(a.reports[0].l)[0].os || []).length, per = JSON.stringify(Object.values(a.players).find(p => p.perf && p.perf[1] > 20).perf).length; ok(one < 960 && oneOs < 240 && per < 90, `one stored match report is ${one} characters (and ${oneOs} more for Stage D's offsides and goals disallowed: a justified addition) and one player's record ${per}`);
+  const one = JSON.stringify(Object.values(a.reports[0].l)[0], (k, v) => (k === 'os' || k === 'dr')? undefined : v).length, oneOs = JSON.stringify(Object.values(a.reports[0].l)[0].os || []).length + JSON.stringify(Object.values(a.reports[0].l)[0].dr || []).length, per = JSON.stringify(Object.values(a.players).find(p => p.perf && p.perf[1] > 20).perf).length; ok(one < 960 && oneOs < 240 && per < 90, `one stored match report is ${one} characters (and ${oneOs} more for Stage D's offsides and goals disallowed and D-b's appeals, consultations and confrontations: justified additions) and one player's record ${per}`);
   console.log(`cost: a week ${ta.toFixed(1)} ms against ${tb.toFixed(1)} ms; a saved game ${Math.round((sa - sb)/1024)} K larger packed`);
 }
 

@@ -30,7 +30,7 @@ def add(a, b, k=1.0): return [a[i] + k*b[i] for i in range(3)]
 def flag_geometry(pose, j):
     """The pole (from the hand to its tip) and the cloth's four corners, in the figure's own frame (forward, side, up)."""
     hand, el = j['handR'], j['elR']
-    if pose in ('flagup', 'flagpoint'): d = unit([hand[i] - el[i] for i in range(3)])           # along the forearm: raised, or held out
+    if pose in ('flagup', 'flagpoint', 'flagwave'): d = unit([hand[i] - el[i] for i in range(3)])   # along the forearm: raised, held out, or waved (Stage D, D-b)
     else: d = unit([0.32, 0.06, -0.95])                                                          # held down, a little forward
     tip = add(hand, d, POLE)
     # the cloth flies from the pole's end out to his right, square to the way he faces (a linesman faces the pitch, so the

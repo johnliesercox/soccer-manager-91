@@ -133,6 +133,14 @@
     const DON = MD.stageDOn? MD.stageDOn() : !(MD.STYLE && MD.STYLE.d===false);
     const incCarries = [];   // (a goal disallowed: the goalkeeper's ball in his hands, from the net to the free kick)
     const incEvents = DON? p.events.filter(e => (e.type===EV.OFFSIDE || e.type===EV.NO_GOAL) && e.recv && e.spot) : [];
+    // Stage D, D-b: the appeals, consultations and confrontations (the timeline's, from the record)
+    const DBON = DON && (MD.stageDbOn? MD.stageDbOn() : !(MD.STYLE && MD.STYLE.db===false));
+    const consultsDb = DBON? p.events.filter(e => e.type===EV.CONSULT) : [];
+    const dbEvents = DBON? p.events.filter(e => e.type===EV.CONSULT || e.type===EV.CONFRONTATION || e.type===EV.OFF_BALL || e.type===EV.APPEAL || e.type===EV.DECISION) : [];
+    // an offence behind the referee's back: play stops at his whistle with the ball where it is (the timeline then knocks it to where
+    // it happened, once the card is shown, for the free kick there)
+    const offBallKeys = e => { const vt = other(e.teamId), kb = Math.round((e.fk.at - 4.2)*10)/10, back = Math.max(0.9, Math.min(2.2, Math.hypot((e.fk.spot.x - e.ballAt.x)*B.PX, (e.fk.spot.y - e.ballAt.y)*B.PY)/9));
+      key(e.whistleAt + 0.3, e.ballAt, e.holderId, e.holderTeamId, 'hold', { eventId: e.id }); void vt; void kb; void back; };   // (the ball is then knocked to the spot by the timeline's own pass)
     const offsideKeys = e => {
       const def = other(e.teamId), back = Math.max(0.9, Math.min(2.0, Math.hypot((e.spot.x - e.recv.x)*B.PX, (e.spot.y - e.recv.y)*B.PY)/9)), kb = Math.round((e.whistleAt + 1.4)*10)/10;
       if (e.fk) key(e.fk.at, e.fk.spot, e.fk.takerId, e.teamId, 'restart', { eventId: e.id + ':fk' });   // (the free kick it came from: placed where the foul was)
@@ -145,7 +153,7 @@
       flight(Object.assign({}, e, { matchSecond: e.intoNet }), { arc: foul? 0.2 : 0.35, shot: true }, { nogoal: e.reason, keeper: e.keeperId || null }, null, e.teamId, 'goal');
       // (the ball stays in the net, dead, through the protests; the goalkeeper takes it out in his hands, carries it to where the free
       // kick is taken and puts it down there: a ball in his hands is out of play, as a thrower's is)
-      if (e.takerId){ const pick = e.whistleAt + 4.6, down = e.restartAt - 1.4, inNet = { x: e.to.x + (e.to.x > 0.5? 0.012 : -0.012), y: e.to.y };
+      if (e.takerId){ const pick = (e.decideAt || e.whistleAt) + 4.6, down = e.restartAt - 1.4, inNet = { x: e.to.x + (e.to.x > 0.5? 0.012 : -0.012), y: e.to.y };
         incCarries.push({ id: e.takerId, from: pick - 0.5, held: pick, until: down - 0.5, down, spot: e.spot, throwin: true, inNet });
         key(down + 0.1, e.spot, e.takerId, def, 'restart', { eventId: e.id }); }
     };
@@ -246,6 +254,7 @@
         case EV.FOUL: key(e.matchSecond, e.at, null, e.teamId, 'hold', { eventId: e.id }); break;
         case EV.OFFSIDE: if (DON && e.recv && e.spot) offsideKeys(e); break;
         case EV.NO_GOAL: if (DON && e.from && e.to) noGoalKeys(e); break;
+        case EV.OFF_BALL: if (DBON && e.ballAt && e.fk) offBallKeys(e); break;   // (Stage D, D-b)
         default: break;
       }
     }
@@ -684,7 +693,8 @@
     const goalEvents = p.events.filter(e=>e.type===EV.GOAL);
     for (const gk of goalKeys){
       const restart = keys.slice(gk.idx+1).find(k=>k.kind==='restart');
-      const to = restart? restart.t - 0.5 : gk.t + 4.5;
+      let to = restart? restart.t - 0.5 : gk.t + 4.5;
+      { const ge0 = DBON? p.events.find(e => e.type===EV.GOAL && e.id===gk.eventId) : null; if (ge0 && ge0.consult) to = Math.min(to, ge0.consult.from + 0.3); }   // (Stage D, D-b: a goal the defenders protest: the celebration ends as the referee goes to his linesman)
       if (to - gk.t < 4) continue;   // a goal right before a whistle: no time to celebrate
       const team = gk.team, sk0 = keys[gk.idx - 1], t = (sk0 && sk0.carrier===gk.scorer && downOf(sk0))? Math.max(gk.t, downOf(sk0)) : gk.t;   // (stage C2c: a scorer down after a diving header or an overhead kick celebrates once he is up)
       if (to - t < 2.5) continue;
@@ -779,6 +789,7 @@
     // deeper in the second before. After the whistle the side penalised protests, and after a goal disallowed the defenders
     // are relieved. The record's line (e.line) and his position (e.stood) are the timeline's: the scene stands the men there.
     const incCues = [];
+    const downs0 = {};   // (Stage D, D-b: men down after an appeal, an offence behind the referee's back, a confrontation's foul)
     for (const e of incEvents){
       const team = e.teamId, def = other(team), dD = dirAt(def, e.playedAt), att = e.playerId, foul = e.reason==='foul';
       const backs = teamOf(def).filter(x => !offAt(x.id, e.playedAt) && x.id!==gkOf[def] && roleAt(index[x.id], e.playedAt)==='DEF');
@@ -804,15 +815,62 @@
         incCues.push({ id: e.keeperId, from: e.strikeAt - 0.55, to: e.strikeAt + 0.1, action: 'catch', extra: { aimX: e.recv.x, aimY: e.recv.y, contact: e.strikeAt, z: (e.from && e.from.z) || 0.6 } }, { id: e.keeperId, from: e.strikeAt + 0.1, to: e.strikeAt + 2.4, action: 'getup', extra: {} });
       }
       // the protests: the man penalised and the nearest of his team-mates; after a goal disallowed the defenders' relief
-      const seed = MD.hashString(p.matchId + ':inc:' + e.id), w0 = e.whistleAt + 0.15, span = e.type===EV.NO_GOAL? 5.2 : 2.4;
+      const seed = MD.hashString(p.matchId + ':inc:' + e.id), w0 = (e.decideAt || e.whistleAt) + 0.15, span = e.type===EV.NO_GOAL? 5.2 : 2.4;   // (Stage D, D-b: after a consultation, from its decision)
       const near = (tid, n, ex) => teamOf(tid).filter(x => !offAt(x.id, w0) && x.id!==ex && x.id!==gkOf[tid]).map(x => ({ x, d: Math.hypot(anchorsAt(w0)[x.id].x - anchorsAt(w0)[att].x, anchorsAt(w0)[x.id].y - anchorsAt(w0)[att].y) })).sort((a, b) => a.d - b.d).slice(0, n).map(o => o.x.id);
       const anim = { [att]: [{ from: 0.1, to: span, action: 'dismay', extra: { variant: e.type===EV.NO_GOAL? 2 : seed % 2? 2 : 0 } }] };
       if (e.type===EV.NO_GOAL){ near(team, 2, att).forEach((id, i) => { anim[id] = [{ from: 0.4 + 0.3*i, to: span, action: 'dismay', extra: { variant: 2 } }]; });
         near(def, 2, null).forEach((id, i) => { anim[id] = [{ from: 0.5 + 0.4*i, to: 2.6 + 0.4*i, action: 'celebrate', extra: { variant: 0 } }]; }); }
-      const cr = incCarries.find(c => c.id===e.takerId && Math.abs(c.held - (e.whistleAt + 4.6)) < 0.01), tg = {}, bd = {};
+      const cr = incCarries.find(c => c.id===e.takerId && Math.abs(c.held - ((e.decideAt || e.whistleAt) + 4.6)) < 0.01), tg = {}, bd = {};
       if (e.type===EV.NO_GOAL && cr){ tg[cr.id] = cr.inNet; bd[cr.id] = B.BAND.RUN; }
       windows.push({ from: w0, to: e.type===EV.NO_GOAL && cr? cr.held : w0 + span, targets: tg, band: bd, anim, kind: e.type===EV.NO_GOAL? 'nogoal' : 'offside', phase: 'protest', incId: e.id });
       if (e.type===EV.NO_GOAL && cr) windows.push({ from: cr.held, to: cr.down, targets: { [cr.id]: { x: cr.spot.x + (cr.spot.x > 0.5? 0.4 : -0.4)/B.PX, y: cr.spot.y } }, band: { [cr.id]: B.BAND.JOG }, anim: { [cr.id]: [{ from: 0, to: cr.down - cr.held, action: 'carry', extra: {} }] }, kind: 'nogoal', phase: 'carry', incId: e.id });
+    }
+    // ---- Stage D, D-b: the referee and his linesman, appeals, confrontations ----
+    // A consultation: the referee runs to his linesman (where the timeline has them meet), two or three of the side that wants the
+    // decision go after him and stop a few strides off, appealing; the rest hold their places. A confrontation: the man the record
+    // names squares up to the offender, two of each side come in round them, pushing, and the referee runs in and stands between
+    // them (then shows the record's card). An offence behind the referee's back: the offender goes to the man he strikes, away from
+    // the ball, who goes down; the linesman's flag. A penalty appeal: the man goes down under the challenge and appeals with his
+    // team-mates. Each from the record's incident, each on the pitch then.
+    const dbCues = [], dbSignals = [];
+    const nearPt = (tid, n, pt, t, ex) => teamOf(tid).filter(x => !offAt(x.id, t) && x.id!==gkOf[tid] && !(ex || []).includes(x.id) && anchorsAt(t)[x.id]).map(x => ({ id: x.id, d: Math.hypot((anchorsAt(t)[x.id].x - pt.x)*B.PX, (anchorsAt(t)[x.id].y - pt.y)*B.PY) })).sort((a, b) => a.d - b.d).slice(0, n).map(o => o.id);
+    for (const e of dbEvents){
+      if (e.type===EV.CONSULT){
+        const inner = e.meet.y? -1 : 1, rx = e.meet.x, ring = { x: rx + (rx > 0.5? -1 : 1)*1.0/B.PX, y: e.meet.y + inner*6.5/B.PY }, span = e.decideAt - e.startAt;
+        const prot = nearPt(e.teamId, (e.subject==='goal' || e.subject==='nogoal' || e.subject==='appeal')? 3 : 2, e.where, e.startAt, [e.subject==='red'? e.playerId : null]);
+        const targets = {}, band = {}, anim = {};
+        prot.forEach((id, i) => { targets[id] = { x: Math.max(0.02, Math.min(0.98, ring.x + (i - (prot.length - 1)/2)*1.6/B.PX)), y: ring.y + (i % 2)*0.9*inner/B.PY }; band[id] = B.BAND.RUN; anim[id] = [{ from: 0.8 + 0.3*i, to: span + 0.4, action: 'dismay', extra: { variant: 2 }, aim: { x: rx, y: e.meet.y } }]; });
+        windows.push({ from: e.startAt, to: e.decideAt + 0.5, targets, band, anim, kind: 'consult', phase: 'consult', incId: e.id, consult: e, ref: { x: rx, y: e.meet.y? 0.975 : 0.025, band: e.subject==='red'? B.BAND.SPRINT : B.BAND.RUN } });   // (to a linesman who saw what he did not, from wherever play had taken him: at a sprint)
+        if (e.subject==='penalty'){ const w0 = e.calledAt || e.startAt - 1.4; dbSignals.push({ from: w0 + 0.3, to: w0 + 1.1, signal: 'whistle' }); }
+      }
+      else if (e.type===EV.CONFRONTATION && index[e.playerId]!==undefined && index[e.otherId]!==undefined){
+        const a = e.playerId, b = e.otherId, at = e.at, t0 = e.startAt, span = e.until - t0, dy = at.y < 0.5? 1 : -1, sideB = byId[b].teamId, sideA = byId[a].teamId;
+        const targets = { [a]: { x: at.x, y: at.y }, [b]: { x: at.x, y: Math.max(0.02, Math.min(0.98, at.y + dy*0.85/B.PY)) } }, band = { [a]: B.BAND.WALK, [b]: B.BAND.SPRINT };
+        const anim = { [a]: [{ from: 0.4, to: 2.3, action: 'squareup', extra: {}, aim: targets[b] }, { from: 2.3, to: 2.9, action: 'push', extra: {}, aim: targets[b] }, { from: 2.9, to: span, action: 'squareup', extra: {}, aim: targets[b] }],
+          [b]: [{ from: 0.9, to: 1.5, action: 'squareup', extra: {}, aim: at }, { from: 1.5, to: 2.1, action: 'push', extra: {}, aim: at }, { from: 2.1, to: span, action: 'squareup', extra: {}, aim: at }] };
+        const mB = nearPt(sideB, 2, at, t0, [b, e.victimId]), mA = nearPt(sideA, 2, at, t0, [a]);
+        mB.concat(mA).forEach((id, i) => { const ang = (sideB===byId[id].teamId? 0.9 : -0.9)*dy + (i % 2? 0.6 : -0.6), rr = 1.9 + 0.3*(i % 2); targets[id] = { x: Math.max(0.02, Math.min(0.98, at.x + Math.sin(ang)*rr/B.PX)), y: Math.max(0.02, Math.min(0.98, at.y + dy*0.42/B.PY + Math.cos(ang)*rr*dy/B.PY)) }; band[id] = B.BAND.SPRINT;
+          anim[id] = [{ from: 1.6 + 0.35*i, to: span, action: i % 3===1? 'push' : 'dismay', extra: { variant: 2 }, aim: at }]; });
+        windows.push({ from: t0, to: e.until, targets, band, anim, kind: 'confront', phase: 'confront', incId: e.id, ref: { x: at.x, y: Math.max(0.02, Math.min(0.98, at.y + dy*0.42/B.PY)) - dy*0.5/B.PY, band: B.BAND.SPRINT }, tight: { [a]: true, [b]: true } });
+        if (e.victimId && index[e.victimId]!==undefined && e.victimId!==b){ (downs0[e.victimId] = downs0[e.victimId] || []).push([t0 - 0.8, t0 + 3.4]); dbCues.push({ id: e.victimId, from: t0 - 0.8, to: t0 + 3.4, action: 'dismay', extra: { variant: 1 } }, { id: e.victimId, from: t0 + 3.4, to: t0 + 4.3, action: 'getup', extra: {} }); }
+        dbSignals.push({ from: t0 + 2.0, to: Math.max(t0 + 2.6, e.until - 3.9), signal: 'separate' });
+      }
+      else if (e.type===EV.OFF_BALL && index[e.playerId]!==undefined && index[e.victimId]!==undefined){
+        const Ti = e.matchSecond, off = e.playerId, vic = e.victimId, at = e.where, side = at.y < 0.5? 1 : -1;
+        windows.push({ from: Ti - 8.5, to: Ti + 0.3, targets: { [off]: { x: at.x, y: Math.max(0.02, Math.min(0.98, at.y + side*0.7/B.PY)) }, [vic]: { x: at.x, y: at.y } }, band: { [off]: B.BAND.RUN, [vic]: B.BAND.RUN }, anim: {}, kind: 'offball', phase: 'strike', incId: e.id });   // (they come together away from the ball as play goes on)
+        dbCues.push({ id: off, from: Ti - 0.35, to: Ti + 0.25, action: 'push', extra: {}, aimX: at.x, aimY: at.y });
+        (downs0[vic] = downs0[vic] || []).push([Ti + 0.1, e.whistleAt + 5]); dbCues.push({ id: vic, from: Ti + 0.1, to: e.whistleAt + 5, action: 'dismay', extra: { variant: 1 } }, { id: vic, from: e.whistleAt + 5, to: e.whistleAt + 6, action: 'getup', extra: {} });
+        dbSignals.push({ from: e.whistleAt - 0.1, to: e.whistleAt + 0.9, signal: 'whistle' });
+      }
+      else if (e.type===EV.APPEAL && index[e.playerId]!==undefined){
+        const f = e.fallAt, att = e.playerId;
+        (downs0[att] = downs0[att] || []).push([f, f + 1.3]);
+        dbCues.push({ id: att, from: f, to: f + 1.3, action: 'dismay', extra: { variant: 1 } }, { id: att, from: f + 1.3, to: f + 2.1, action: 'getup', extra: {} });
+        if (!e.consulted) dbCues.push({ id: att, from: f + 2.1, to: f + 4.0, action: 'dismay', extra: { variant: 2 } });
+        if (e.defenderId && index[e.defenderId]!==undefined) dbCues.push({ id: e.defenderId, from: f - 0.4, to: f + 0.3, action: 'lunge', extra: {}, aimX: e.at.x, aimY: e.at.y });
+        nearPt(e.teamId, 2, e.at, f, [att]).forEach((id, i) => dbCues.push({ id, from: f + 0.5 + 0.3*i, to: f + 3.2, action: 'dismay', extra: { variant: 2 } }));
+      }
+      else if (e.type===EV.DECISION){ if (e.decision==='playon') dbSignals.push({ from: e.matchSecond, to: e.matchSecond + 2.2, signal: 'playon' }); else if (e.decision==='stands') dbSignals.push({ from: e.matchSecond, to: e.matchSecond + 2.4, signal: 'goal' }); }
     }
     windows.sort((a,b)=>a.from-b.from);
     const windowAt = t => { const i = lastIndex(windows, t, w=>w.from); const w = i>=0? windows[i] : null; return (w && t<=w.to)? w : null; };
@@ -830,12 +888,13 @@
       else if (pk && pk.kind==='launch' && pk.shot && (k.kind==='goal' || k.post || k.line)){ const gk = k.keeper || gkOf[other(pk.team)]; if (gk) (downs[gk] = downs[gk] || []).push([k.t, k.t + 1.9]); } }
     for (const e of incEvents) if (e.reason==='foul' && e.keeperId) (downs[e.keeperId] = downs[e.keeperId] || []).push([e.strikeAt + 0.1, e.strikeAt + 2.4]);   // (Stage D: a goalkeeper bundled over stays down, then gets up)
     for (const e of injuries) (downs[e.playerId] = downs[e.playerId] || []).push([e.matchSecond, e.until - (e.leaves? 8 : 2)]);   // (Stage S, S-d: a man injured stays down where he fell, then gets up)
+    for (const id of Object.keys(downs0)) (downs[id] = downs[id] || []).push(...downs0[id]);   // (Stage D, D-b)
     const downAt = (id, t) => { const l = downs[id]; if (!l) return false; for (const d of l) if (t >= d[0] && t <= d[1]) return true; return false; };
     const halts = SUBS? p.events.filter(e => e.type===EV.STOPPAGE).map(e => [e.matchSecond, e.until]) : [];
     const subMoments = SUBS? p.events.filter(e => (e.type===EV.SUBSTITUTION && e.why!=='half-time') || e.type===EV.INJURY).map(e => e.type===EV.INJURY? { from: e.matchSecond, to: e.until - 3, who: [[e.playerId, 'hard']] } : { from: e.matchSecond - 0.5, to: e.matchSecond + 9, who: [[e.onId, 'hard'], [e.playerId, 'must']] }) : [];
     const ctx = { p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot,
       haltAt: SUBS? (t => halts.some(h => t >= h[0] && t <= h[1])) : null, isOnIdx: SUBS? ((i, t) => !offAt(players[i].id, t)) : null, walkOff: SUBS? (id => outTime[id]!==undefined || onTime[id]!==undefined) : null,
-      extraCues: (SUBS || incCues.length)? incCues.concat(SUBS? injuries.flatMap(e => { const up = e.until - (e.leaves? 8 : 2); return [{ id: e.playerId, from: e.matchSecond, to: up - 1.2, action: 'dismay', extra: { variant: 1 } }, { id: e.playerId, from: up - 1.2, to: up, action: 'getup', extra: {} }]; }) : []) : null, dirAt, attackAt, lastIndex };
+      extraCues: (SUBS || incCues.length || dbCues.length)? incCues.concat(dbCues, SUBS? injuries.flatMap(e => { const up = e.until - (e.leaves? 8 : 2); return [{ id: e.playerId, from: e.matchSecond, to: up - 1.2, action: 'dismay', extra: { variant: 1 } }, { id: e.playerId, from: up - 1.2, to: up, action: 'getup', extra: {} }]; }) : []) : null, dirAt, attackAt, lastIndex };
     ctx.ballAt = t => MD.interactions.ballAt(ctx, t);
     ctx.roleSetAt = setAt;   // stage C2c: the planner looks the roles of a step up once (roleAt(i, t) is setAt(t).roles[id] || the man's own role)
     ctx.lineFree = throwSpans.length? ((id, t) => { for (const x of throwSpans) if (x.id===id && t >= x.from && t <= x.to) return true; return false; }) : null;   // stage C2b: the thrower, off the pitch over the touchline
@@ -913,7 +972,8 @@
       else if (e.type===EV.KICK_OFF || e.type===EV.SECOND_HALF || e.type===EV.ET_START) signals.push({ from: e.matchSecond-0.6, to: e.matchSecond+0.8, signal:'whistle' });
     }
     // Stage D, D-a: the referee's whistle for an offside or a goal disallowed, then his arm raised straight up (an indirect free kick)
-    for (const e of incEvents){ signals.push({ from: e.whistleAt - 0.1, to: e.whistleAt + 0.9, signal: 'whistle' }); signals.push({ from: e.whistleAt + 0.9, to: e.whistleAt + 3.6, signal: 'indirect' }); }
+    for (const e of incEvents){ signals.push({ from: e.whistleAt - 0.1, to: e.whistleAt + 0.9, signal: 'whistle' }); const w = e.decideAt? e.decideAt - 0.8 : e.whistleAt; signals.push({ from: w + 0.9, to: w + 3.6, signal: 'indirect' }); }   // (Stage D, D-b: after a consultation, at its decision)
+    for (const sg of dbSignals) signals.push(sg);
     signals.sort((a, b) => a.from - b.from);
     // phase boundaries
     const phases = [{ t:-1, phase:'pre' }];
@@ -1007,8 +1067,19 @@
     // The record's line is never moved by him: he is drawn only. Worked out a quarter-second at a time, as far as asked.
     const LINE = DON? (() => {
       const Y0 = [-1.5/B.PY, 1 + 1.5/B.PY], STEP = 0.25, VMAX = 9.0, tr = [[], []], flags = [[], []];
-      for (const e of incEvents){ if (e.flagAt===null || e.flagAt===undefined || !e.stood) continue; const j = e.stood.x > 0.5? 0 : 1, yy = j===0? e.stood.y : 1 - e.stood.y;
-        flags[j].push({ from: e.playedAt, to: e.flagAt, flag: 'down' }, { from: e.flagAt, to: e.whistleAt + 0.5, flag: 'up' }, { from: e.whistleAt + 0.5, to: e.whistleAt + 3.2, flag: 'point', point: yy > 2/3? 0 : yy > 1/3? 1 : 2 }); }
+      for (const e of incEvents){ if (e.flagAt===null || e.flagAt===undefined || !e.stood) continue; const j = e.stood.x > 0.5? 0 : 1, yy = j===0? e.stood.y : 1 - e.stood.y, pt = yy > 2/3? 0 : yy > 1/3? 1 : 2;
+        if (e.decideAt){ const c = consultsDb.find(x => x.subject==='nogoal' && x.recordId===e.recordId); const st = c? c.startAt : e.whistleAt + 0.9;   // (Stage D, D-b: asked by the referee: the flag up until he comes, lowered as they talk, then held out at the decision)
+          flags[j].push({ from: e.playedAt, to: e.flagAt, flag: 'down' }, { from: e.flagAt, to: st + 0.8, flag: 'up' }, { from: st + 0.8, to: e.decideAt, flag: 'down' }, { from: e.decideAt, to: e.decideAt + 2.7, flag: 'point', point: pt }); continue; }
+        flags[j].push({ from: e.playedAt, to: e.flagAt, flag: 'down' }, { from: e.flagAt, to: e.whistleAt + 0.5, flag: 'up' }, { from: e.whistleAt + 0.5, to: e.whistleAt + 3.2, flag: 'point', point: pt }); }
+      // Stage D, D-b: a consultation: he walks along his line to where the referee comes, flag down, until the decision; his flag waved
+      // to call the referee for a penalty he saw, or for an offence behind the referee's back
+      const meets = [[], []];
+      for (const c of consultsDb){ meets[c.line].push({ from: c.startAt, to: c.decideAt + 0.6, x: c.meet.x });
+        if (c.subject==='penalty'){ const w0 = c.calledAt || c.startAt - 1.1; flags[c.line].push({ from: w0, to: w0 + 2.0, flag: 'wave' }, { from: w0 + 2.0, to: c.decideAt, flag: 'down' }); }
+        else if (c.subject==='red'){ const ob = dbEvents.find(x => x.type===EV.OFF_BALL && x.recordId===c.recordId); if (ob) flags[c.line].push({ from: ob.flagFrom, to: ob.whistleAt + 0.4, flag: 'wave' }); flags[c.line].push({ from: c.startAt, to: c.decideAt, flag: 'down' }); }
+        else if (c.subject!=='nogoal') flags[c.line].push({ from: c.startAt, to: c.decideAt, flag: 'down' }); }
+      meets.forEach(l => l.sort((a, b) => a.from - b.from));
+      const meetAt = (j, t) => { for (const m of meets[j]) if (t >= m.from && t <= m.to) return m; return null; };
       // a throw-in on his own touchline, in his own half: from the ball going out until it is collected, his flag held up at an angle
       // along the line, the way the throw goes (towards the goal the side taking it attacks)
       for (const k of keys){ if (!k.touch || !k.out) continue; const thr = p.events.find(e => e.type===EV.THROW_IN && e.matchSecond > k.t && e.matchSecond < k.t + 14 && e.at); if (!thr) continue;
@@ -1025,11 +1096,11 @@
         const x = sg*Math.max(second, sg*b.x); return j===0? Math.max(0.5, Math.min(0.995, x)) : Math.max(0.005, Math.min(0.5, x)); };
       const step = VMAX*STEP/B.PX;
       const ensure = k => { for (let j = 0; j < 2; j++){ const a = tr[j]; while (a.length <= k){ const i = a.length, t = i*STEP, tg = target(j, t + STEP);
-        if (!i){ a.push(tg); continue; } const prev = a[i - 1], f = flagAt(j, t); a.push(f? prev : prev + Math.max(-step, Math.min(step, tg - prev))); } } };
+        if (!i){ a.push(tg); continue; } const prev = a[i - 1], f = flagAt(j, t), mt = meetAt(j, t); a.push(mt? prev + Math.max(-0.7*step, Math.min(0.7*step, mt.x - prev)) : f? prev : prev + Math.max(-step, Math.min(step, tg - prev))); } } };
       return t => { const tt = Math.max(0, t), k = Math.floor(tt/STEP), u = tt/STEP - k; ensure(k + 1);
         return [0, 1].map(j => { const x0 = tr[j][k], x1 = tr[j][k + 1], x = x0 + (x1 - x0)*u, vx = (x1 - x0)/STEP, sp = Math.abs(vx)*B.PX, f = flagAt(j, t);
           const toPitch = j===0? Math.PI/2 : -Math.PI/2, facing = (f && f.face!==undefined)? f.face : (sp > 3.5 && !f)? (vx > 0? 0 : Math.PI) : toPitch;
-          return { id: 'L' + (j + 1), x, y: Y0[j], vx, vy: 0, speedMs: sp, movement: movementOf(sp), facingAngle: facing, flag: f? f.flag : 'down', point: f && f.point!==undefined? f.point : null, side: j }; }); };
+          return { id: 'L' + (j + 1), x, y: Y0[j], vx, vy: 0, speedMs: sp, movement: movementOf(sp), facingAngle: facing, flag: f? f.flag : 'down', point: f && f.point!==undefined? f.point : null, wave: (f && f.flag==='wave')? Math.floor(t*4.5) % 2 : null, side: j }; }); };
     })() : null;
     function getSceneAt(t){
       t = Math.max(0, t);
@@ -1166,6 +1237,13 @@
         if (aq && t <= e.playedAt + 0.6){ const w = windows.find(x => x.incId===e.id && x.off); if (w){ let best = null, bd = 1e9; for (const id in w.off.backs){ const q = posAt(id, t); if (q){ const d = Math.abs(q.y - aq.y); if (d < bd){ bd = d; best = q; } } } add(best, 'line', 'nice'); } }
         if (LINE && e.flagAt!==null && e.flagAt!==undefined && t >= e.flagAt - 0.3){ const L = LINE(t)[e.stood.x > 0.5? 0 : 1]; pts.push({ x: L.x, y: Math.max(-0.02, Math.min(1.02, L.y)), z: 1.8, what: 'linesman', weight: 'must' }); }
         if (e.reason==='foul' && t >= e.whistleAt - 0.3){ const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee', weight: 'must' }); } }
+      // Stage D, D-b: while the referee asks his linesman, the two of them; a confrontation, the two men and the referee; an offence
+      // behind the referee's back, the offender and the man he struck, and the linesman once his flag goes; an appeal, the man down
+      for (const e of dbEvents){
+        if (e.type===EV.CONSULT && t >= e.startAt - 0.5 && t <= e.decideAt + 1.0){ for (const q of pts) if (q.weight!=='must') q.weight = 'nice'; const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee', weight: 'must' }); if (LINE){ const L = LINE(t)[e.line]; pts.push({ x: L.x, y: Math.max(-0.02, Math.min(1.02, L.y)), z: 1.8, what: 'linesman', weight: 'must' }); } }
+        else if (e.type===EV.CONFRONTATION && t >= e.startAt - 0.5 && t <= e.until + 0.5){ add(posAt(e.playerId, t), 'offender', 'must'); add(posAt(e.otherId, t), 'confront', 'must'); const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee', weight: 'hard' }); }
+        else if (e.type===EV.OFF_BALL && t >= e.matchSecond - 1.2 && t <= e.whistleAt + 1.5){ add(posAt(e.playerId, t), 'offender', 'must'); add(posAt(e.victimId, t), 'victim', 'must'); if (LINE && t >= e.flagFrom - 0.2){ const L = LINE(t)[e.where.x > 0.5? 0 : 1]; pts.push({ x: L.x, y: Math.max(-0.02, Math.min(1.02, L.y)), z: 1.8, what: 'linesman', weight: 'hard' }); } }
+        else if (e.type===EV.APPEAL && t >= e.fallAt - 1.0 && t <= e.fallAt + 2.5){ add(posAt(e.playerId, t), 'appeal', 'must'); if (e.defenderId) add(posAt(e.defenderId, t), 'challenger', 'nice'); } }
       // a celebration: the scorer above all (never out of the inner view once the camera has left the net), where he
       // is running to (so a run to the supporters or a knee slide has room in front of it), and the two teammates
       // nearest him when they fit

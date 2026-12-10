@@ -2,45 +2,46 @@
  "lock": "58a929fcc820",
  "sizes": {
   "24": {
-   "rows": 1054,
-   "pictures": 8432,
-   "added": 176,
-   "kept": 8256,
+   "rows": 1075,
+   "pictures": 8600,
+   "added": 144,
+   "kept": 8456,
    "sheet": [
     768,
-    53255
+    54585
    ],
-   "pngBytes": 3548287,
-   "figurePixels": 6637999,
-   "sha256": "eb48c816fa674772cfa47027e707904357280cd2784bd04ac6a15bf30d7317fd"
+   "pngBytes": 3627120,
+   "figurePixels": 6778308,
+   "sha256": "8fb828baf0d5d7936996b611d957420b146eeeab2be8f87cd4c1ccd771db6f7e"
   },
   "16": {
-   "rows": 1054,
-   "pictures": 8432,
-   "added": 176,
-   "kept": 8256,
+   "rows": 1075,
+   "pictures": 8600,
+   "added": 144,
+   "kept": 8456,
    "sheet": [
     512,
-    35594
+    36477
    ],
-   "pngBytes": 1515920,
-   "figurePixels": 3248847,
-   "sha256": "6b2f9d71ebe1e46aec47d71ea056f696e809153a6c25a8e42c352f0782b60f52"
+   "pngBytes": 1549568,
+   "figurePixels": 3317441,
+   "sha256": "a4fe5f3c52900763e6a8fae452444b64b61bb0dc333c46c2d70c2401622545af"
   },
   "12": {
-   "rows": 1054,
-   "pictures": 8432,
-   "added": 176,
-   "kept": 8256,
+   "rows": 1075,
+   "pictures": 8600,
+   "added": 144,
+   "kept": 8456,
    "sheet": [
     384,
-    26659
+    27324
    ],
-   "pngBytes": 815591,
-   "figurePixels": 1973256,
-   "sha256": "0fb6126b8cfd5eeabe51c6dd4a5548dfa6daff27a0a9f95838f217fc9cba079a"
+   "pngBytes": 828942,
+   "figurePixels": 2015383,
+   "sha256": "feb2a4a013666c906626f577556c93112a5eb1514b43b296594ecb45ffcbab44"
   }
  },
  "what": "The Blender player library's own reference: the finished sheets (tools/blender-library/build_sheets.py --reference). Separate from the painted library's references. test-blender-library.js fails if a sheet differs.",
- "officials": "Stage D, D-a: the match officials added by tools/blender-library/add_sheets.py (every earlier picture kept pixel for pixel)"
+ "officials": "Stage D, D-a: the match officials added by tools/blender-library/add_sheets.py (every earlier picture kept pixel for pixel)",
+ "stageDb": "Stage D, D-b: squaring up and the push (every figure), the flag waved and play on (the officials), added by tools/blender-library/add_sheets.py (every earlier picture kept pixel for pixel)"
 }

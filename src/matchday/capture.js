@@ -19,6 +19,12 @@
   // Stage D switched off (MD.STYLE.d = false: the presentation before Stage D), or on a record without them
   const D_ON = () => MD.stageDOn? MD.stageDOn() : !(MD.STYLE && MD.STYLE.d===false);   // (Stage D on, and every stage it is built on: with an earlier stage off the presentation is that stage's)
   const incidentsOf = (os, ids, keep) => (D_ON() && Array.isArray(os))? os.map((e, i) => ({ eventId: 'inc-'+(i+1), kind: e[0]? 'disallowed' : 'offside', teamId: e[1]? ids.away : ids.home, playerId: String(e[3]), minute: e[2], how: ['through', 'long', 'cross', 'flick', 'freekick', 'corner'][e[4]] || 'through', trap: !!e[5], reason: e[0]? (e[6]? 'foul' : 'offside') : null, keeperId: e[7]? String(e[7]) : null })).filter(x => !keep || keep(x)) : null;
+  // Stage D, D-b: the record's appeals, consultations and confrontations (Engine.dramaRows' list), for the view to draw; nothing with
+  // D-b switched off (MD.STYLE.db = false) or Stage D off, or on a record without them
+  const DB_ON = () => D_ON() && (MD.stageDbOn? MD.stageDbOn() : !(MD.STYLE && MD.STYLE.db===false));
+  const KINDS_DB = ['appeal', 'penalty', 'red', 'goal', 'confrontation'];
+  const dramaOf = (dr, ids) => (DB_ON() && Array.isArray(dr))? dr.map((e, i) => ({ eventId: 'dr-'+(i+1), kind: KINDS_DB[e[0]], teamId: e[1]? ids.away : ids.home, minute: e[2], playerId: String(e[3]), otherId: (e[0]===3 || !e[4])? null : String(e[4]),
+    consulted: e[0]===0? !!e[5] : e[0]!==4, stood: e[0]===3? !e[4] : null, second: (e[0]===2 || e[0]===4)? !!e[5] : null })) : null;
   const STAGE_S_ON = () => !(MD.STYLE && MD.STYLE.subs===false);   // Stage S, S-d switched off (the tests): a match with the rules on is presented as at S-c   // Milestone 4 Stage B2 switched off (the tests): the presentation is as before B2
 
   // Kit colours are presentation data, not game data. Approximate 1990-91
@@ -104,6 +110,7 @@
       events: null,   // filled by the timeline builder
     };
     { const inc = incidentsOf(m.stats && m.stats.os, { home: homeId, away: awayId }); if (inc) p.official.incidents = inc; }
+    { const dr = dramaOf(m.stats && m.stats.dr, { home: homeId, away: awayId }); if (dr) p.official.drama = dr; }   // (Stage D, D-b)
     // The plans the match was played to and the home side's possession, from the engine's match record (the tactics
     // milestone). The timeline leans its illustrative play on them and on nothing else; they decide no result.
     // Absent on a record without plans (an older build, or the 1.7.1 rules), and then nothing leans.
@@ -176,6 +183,7 @@
       ...(B2ON()? { setPieces: rows? rows.map(e => Object.assign({}, e, { teamId: e.side==='H'? ids.home : ids.away, minute: e.min, takerId: String(e.taker), fouledId: e.fouled? String(e.fouled) : null, foulerId: String(e.fouler) })) : null,
         shots: f.st? Object.fromEntries(Object.keys(f.st.sh).map(id => [String(id), [f.st.sh[id], f.st.so[id]]])) : null, shootOut: null } : {}) };
     { const inc = incidentsOf(f.inc, ids); if (inc) p.official.incidents = inc; }   // (Stage D: the first half's, settled at half-time)
+    { const dr = dramaOf(f.dr, ids); if (dr) p.official.drama = dr; }   // (Stage D, D-b: the first half's, settled at half-time)
     p.tactics = Object.freeze({ home: planOf(f.plans[0]), away: planOf(f.plans[1]), possession: (typeof f.poss==='number' && f.poss > 0 && f.poss < 1)? f.poss : 0.5 });
     const changes = [], inj = [];
     f.sides.forEach((sd, s) => { for (const c of sd.changes) if (c[3]!=='half-time') changes.push({ minute: c[0], teamId: s? ids.away : ids.home, onId: String(c[1]), offId: String(c[2]), why: c[3] }); });
@@ -196,6 +204,7 @@
     p.period = whole.period; p.official = Object.assign({}, whole.official);
     if (p.official.setPieces) p.official.setPieces = p.official.setPieces.filter(e => e.minute > 45);
     if (p.official.incidents) p.official.incidents = p.official.incidents.filter(e => e.minute > 45);
+    if (p.official.drama) p.official.drama = p.official.drama.filter(e => e.minute > 45);
     if (p.official.shots && m.S.first.st){ const f = m.S.first.st, sh = {}; for (const id in p.official.shots){ const r = p.official.shots[id]; sh[id] = [Math.max(0, r[0] - (f.sh[id]||0)), Math.max(0, r[1] - (f.so[id]||0))]; } p.official.shots = sh; }
     const ht = m.S.halfTime || [null, null], plan0 = m.S.plans || [m.tH, m.tA];
     p.tactics = Object.freeze({ home: planOf((ht[0] && ht[0].plan) || plan0[0]), away: planOf((ht[1] && ht[1].plan) || plan0[1]), possession: (typeof m.poss==='number' && m.poss > 0 && m.poss < 1)? m.poss : 0.5 });

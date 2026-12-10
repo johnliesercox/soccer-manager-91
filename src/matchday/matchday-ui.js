@@ -153,6 +153,12 @@
         // Stage D, D-a: a man caught offside, and a goal disallowed, as the referee gives them
         case EV.OFFSIDE: { const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls:'dim', html: `${min}' Offside: ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')})` }; }
         case EV.NO_GOAL: { const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls: ours? 'us' : '', html: `<span class="dim">${min}'</span> <span class="mark">NO GOAL</span> ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')}): ${e.reason==='foul'? 'a foul on the goalkeeper' : 'offside'}` }; }
+        // Stage D, D-b: the referee asks his linesman, the decision after it, a penalty appeal, a confrontation
+        case EV.CONSULT: return { cls:'dim', html: `${min}' The referee consults his linesman` };
+        case EV.DECISION: { if (e.decision==='stands') return { cls: ours? 'us' : '', html: `<span class="dim">${min}'</span> <span class="mark">GOAL STANDS</span> after the referee consulted his linesman` };
+          return e.consulted? { cls:'dim', html: `${min}' No penalty: play on` } : null; }
+        case EV.APPEAL: { const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls:'dim', html: `${min}' Penalty appeal turned down: ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')})` }; }
+        case EV.CONFRONTATION: { const a = pres.players.find(x => x.id===e.playerId) || {}, b = pres.players.find(x => x.id===e.otherId) || {}; return { cls:'dim', html: `${min}' ${C.esc(b.name||'')} and ${C.esc(a.name||'')} square up` }; }
         case EV.FULL_TIME: return { cls:'dim', html: C.esc(e.text) };
         case EV.ET_START: return e.matchSecond===5400? { cls:'dim', html:'Extra time' } : null;
         case EV.ET_END: return { cls:'dim', html: `End of extra time ${score.home}-${score.away}` };
@@ -228,6 +234,11 @@
         // Stage D, D-a: a goal disallowed: the decision over the picture, as prominent as a goal's (the scoreboard does not change)
         if (e.type===EV.NO_GOAL && !v.skipping){ const pl = pres.players.find(x => x.id===e.playerId) || {}; const w = String(pl.name||'').trim().split(/\s+/), sn = w.length<2? (w[0]||'') : w[0].charAt(0)+'. '+w.slice(1).join(' ');
           badge(`<span class="sw no"></span>NO GOAL\n${e.reason==='foul'? 'FOUL ON THE GOALKEEPER' : 'OFFSIDE'}  ${C.esc(sn)}`, 4800); }
+        // Stage D, D-b: the referee goes to his linesman (a note over the picture while they talk; the crowd murmurs), and the decision
+        // after it where no other note gives it (the penalty, the red card and a goal disallowed have their own)
+        if (e.type===EV.CONSULT && !v.skipping){ badge(`<span class="sw flag"></span>THE REFEREE CONSULTS\nHIS LINESMAN`, 3000); const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); MD.audio.murmur((e.decideAt - e.matchSecond)/rate); }
+        if (e.type===EV.DECISION && e.decision==='stands' && !v.skipping){ const pl = pres.players.find(x => x.id===e.playerId) || {}; badge(`GOAL STANDS  ${C.esc(pl.name||'')}  ${s.score.home} - ${s.score.away}`, 3600); }
+        if (e.type===EV.DECISION && e.decision==='playon' && e.consulted && !v.skipping) badge(`NO PENALTY\nPLAY ON`, 2800);
         // stage B2: a direct free kick is given (the whistle for the foul, the hush, the noise building to the kick)
         if (e.type===EV.FOUL && e.setPiece==='fk' && !v.skipping){ const g = pres.events.find(x => x.type===EV.FREE_KICK && x.matchSecond > e.matchSecond && x.matchSecond < e.matchSecond + 5);
           if (g && g.kickAt){ const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); const w = v.scene.windows.find(x => x.kind==='freekick' && x.phase==='run' && x.fk.eventId===g.id); MD.audio.freeKick(((w? w.from : g.kickAt - 1) - e.matchSecond)/rate, (g.kickAt - e.matchSecond)/rate); } }
@@ -244,6 +255,8 @@
         else if (e.type===EV.FULL_TIME) MD.audio.whistle('end');
         else if (e.type===EV.OFFSIDE) MD.audio.whistle('foul');
         else if (e.type===EV.NO_GOAL){ MD.audio.whistle('foul'); MD.audio.chance(); }
+        else if (e.type===EV.APPEAL || e.type===EV.CONFRONTATION) MD.audio.chance();   // (Stage D, D-b)
+        else if (e.type===EV.CONSULT && (e.subject==='red' || e.subject==='penalty')) MD.audio.whistle('foul');   // (Stage D, D-b: play stopped for the linesman's flag)
         else if (e.type===EV.SHOT_POST) MD.audio.woodwork();
         else if (e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===EV.SHOT_BLOCKED) MD.audio.chance();
       },

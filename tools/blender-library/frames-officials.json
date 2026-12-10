@@ -1,5 +1,5 @@
 {
- "what": "Stage D, D-a (9 December 2026): the match officials, rendered by render-officials.sh (the locked model D2 and its settings, with the flag of officials_figure.py) and added to the sheets by add_sheets.py. The referee and the linesmen are the outfield figure in the referee's colours, with the referee's hairstyle (0).",
+ "what": "Stage D, D-a (9 December 2026): the match officials, rendered by render-officials.sh (the locked model D2 and its settings, with the flag of officials_figure.py) and added to the sheets by add_sheets.py. The referee and the linesmen are the outfield figure in the referee's colours, with the referee's hairstyle (0). Stage D, D-b (10 December 2026) added the flag waved to call the referee (flagwave) and the referee waving play on (playon).",
  "groups": [
   {
    "stem": "off-armup",
@@ -59,6 +59,23 @@
     "flagrun:11"
    ],
    "hair": 0
+  },
+  {
+   "stem": "off-flagwave",
+   "frames": [
+    "flagwave:0",
+    "flagwave:1"
+   ],
+   "hair": 0,
+   "wide": true
+  },
+  {
+   "stem": "off-playon",
+   "frames": [
+    "playon:0"
+   ],
+   "hair": 0,
+   "wide": true
   }
  ]
 }

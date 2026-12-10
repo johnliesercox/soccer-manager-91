@@ -27,9 +27,11 @@ console.log('1. presentation only');
 { const st = E.newGame({ seed: 1991, userClub: 3 }); const res = E.advanceWeek(st); let same = 0, n = 0, goals = 0;
   // (Stage D, D-a, a justified change: with stage C2 off, Stage D, built on it, is off too, so its offsides and goals disallowed are left out of the comparison)
   const off = e => (e.provenance==='official' && e.type!==EV.OFFSIDE && e.type!==EV.NO_GOAL)? [e.type, e.matchSecond, e.playerId||null].join('|') : null;
+  MD.STYLE.db = false;   // (Stage D, D-b, a justified change: D-b moves a card within its own minute to make room for a consultation or a confrontation before it, and a kick-off after a goal the defenders protest; this compares the earlier stage's own changes, so D-b is off on both sides, as D-a is left out above)
   for (const m of res.slice(0, 8)){ n++; const on = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.c2 = false; const was = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.c2 = true;
     if (JSON.stringify(on.events.map(off).filter(Boolean))===JSON.stringify(was.events.map(off).filter(Boolean))) same++;
     if (JSON.stringify(on.events.filter(e => e.type==='GOAL').map(e => [e.matchSecond, e.playerId]))===JSON.stringify(was.events.filter(e => e.type==='GOAL').map(e => [e.matchSecond, e.playerId]))) goals++; }
+  MD.STYLE.db = true;
   ok(same===n, `every official moment is where it was (${same} of ${n} matches)`);
   ok(goals===n, `every goal at the same second by the same scorer (${goals} of ${n})`);
   const ref = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/c2-off-fingerprint.json'), 'utf8'));

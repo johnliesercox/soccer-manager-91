@@ -135,6 +135,8 @@
       // running through the feint, the turn and the touch, and shows the beaten lunge as a man stretching to block
       case 'feint': case 'turn': case 'touch': break;
       case 'lunge': if ((pl.speedMs || 0) <= 1.6) pose = 'block'; break;
+      case 'squareup': pose = 'appeal'; break;   // Stage D, D-b: the Blender library has its own squaring up and push (iso-moves.js); the painted library has the man appeal, and stretch to block for the push
+      case 'push': pose = 'block'; break;
       case 'chest': case 'thigh': if (ph < 0.45 || (pl.speedMs || 0) <= 1.2){ pose = 'receive'; frame = ph < 0.45? 0 : 1; } break;
       case 'throw': pose = 'celebrate'; frame = 0; break;   // stage C2b: the painted library throws in with its arms raised
       case 'throwrun': pose = 'runcheer'; break;            // and runs up with them raised   // stage C2a: the painted library brings a dropping ball down with its first touch   // a man still carried along by his pace keeps his legs going: only a man who has planted is drawn stretching
@@ -154,6 +156,8 @@
     else if (r.signal==='whistle') pose = 'whistle';
     else if (r.signal==='goal' || r.signal==='penalty') pose = 'point';   // (stage B3: pointing to the spot)
     else if (r.signal==='indirect') pose = (MD.isoMoves && MD.isoMoves.count('armup'))? 'armup' : 'appeal';   // (Stage D: an indirect free kick, his arm straight up)
+    else if (r.signal==='playon') pose = (MD.isoMoves && MD.isoMoves.count('playon'))? 'playon' : 'point';   // (Stage D, D-b: play on, both arms forward)
+    else if (r.signal==='separate') pose = 'appeal';   // (Stage D, D-b: between two men squaring up, his arms out)
     return { pose, frame };
   }
   // Stage D, D-a: a linesman. His flag held down as he moves along the touchline (side-stepping while he faces the pitch,
@@ -162,6 +166,7 @@
   function linePose(l, a){
     const lib = MD.isoMoves? MD.isoMoves.active() : null, own = !!(MD.isoMoves && MD.isoMoves.count('flagup'));
     const mv = l.movement || 'idle'; if (lib && lib.moves.walk) MD.isoMoves.settle(a, mv);
+    if (l.flag==='wave') return (MD.isoMoves && MD.isoMoves.count('flagwave'))? { pose: 'flagwave', frame: l.wave||0 } : own? { pose: 'flagup', frame: 0 } : { pose: 'card', frame: 0 };   // (Stage D, D-b: waved, to call the referee)
     if (l.flag==='up') return own? { pose: 'flagup', frame: 0 } : { pose: 'card', frame: 0 };
     if (l.flag==='point') return own? { pose: 'flagpoint', frame: l.point||0 } : { pose: 'point', frame: 0 };
     if (mv==='walk' || ((mv==='jog' || mv==='run') && l.speedMs <= 3.5)){

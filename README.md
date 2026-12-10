@@ -4,7 +4,9 @@ A phone-first football management game in the spirit of the 1991 Amiga originals
 
 Live at https://johnliesercox.github.io/soccer-manager-91/
 
-**Stage D, checkpoint D-a is built and waits for John's review (9 December 2026): `MATCHDAY-STAGE-D-A.md`, build `1.8.0-matchday4a`. Two linesmen with flags, offsides and the offside trap, goals disallowed (for offside, or a foul on the goalkeeper) that never move the score, offsides in the match report; all from the engine's own record of the officials' decisions, which changes nothing else in the game. Nothing is merged, deployed or tagged.**
+**Stage D, checkpoint D-b is built and waits for John's review (10 December 2026): `MATCHDAY-STAGE-D-B.md`, build `1.8.0-matchday4b`. The referee consulting his linesman (before a penalty, a red card for something behind his back, a goal that stands, a goal disallowed, an appeal turned down), penalty appeals waved away, and confrontations before official red cards and second yellows; every one from the engine's own record, every consultation ending at the record's decision. D-c is not started. Nothing is merged, deployed or tagged.**
+
+**Before that:** D-a was approved and closed (John, 10 December 2026) at `83ede8f` with the report correction `bfdd8cf`. **Stage D, checkpoint D-a (9 December 2026): `MATCHDAY-STAGE-D-A.md`, build `1.8.0-matchday4a`. Two linesmen with flags, offsides and the offside trap, goals disallowed (for offside, or a foul on the goalkeeper) that never move the score, offsides in the match report; all from the engine's own record of the officials' decisions, which changes nothing else in the game. Nothing is merged, deployed or tagged.**
 
 **Before that:** **Stage S is formally closed (John, 9 December 2026) at `20a40d6`, build `1.8.0-matchday3r`; S-d kept at `cc32e91`. Stage D's first checkpoint, D-a (assistant referees, offsides, the offside trap and disallowed goals), is in hand; `MATCHDAY-STAGE-D-PLAN.md`. Nothing is merged, deployed or tagged.**
 

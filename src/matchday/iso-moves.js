@@ -340,7 +340,24 @@
     flagrun: [12, f => { const j = stride(f, 12, 0.36, 0.12, 0.3); reach(j, 'arm', 'R', [0.4, 0.15, -1], [0.3, 0.2, 0]); return j; }],
   };
   for (const k of Object.keys(D)) SOURCE[k] = D[k];
-  const C1_ACTION = { feint: 'feint', turn: 'turn', lunge: 'lunge', touch: 'touch', chest: 'chest', thigh: 'thigh', throw: 'throw', throwrun: 'throwrun', chip: 'chip', glance: 'glance', divehead: 'divehead', bicycle: 'bicycle', punch: 'punch', tip: 'tip', smother: 'smother', scramble: 'scramble', highfive: 'highfive' };   // (stage C2c: the chip, the glancing header, the diving header and the overhead kick)   // (with stage C2a's chest and thigh, and C2b's throw-in)   // (with stage C2a's chest and thigh)
+  // ---- Stage D, D-b (John, 10 December 2026: confrontations, the referee intervening, the linesman calling the referee): ----
+  // only the pictures the agreed scope needs, on the locked figure (D2). Players (every figure):
+  //   squareup   squaring up to a man: chest out, leaning in, the arms held down and back, the feet apart
+  //   push       a push: 0 the hands brought up to the chest, 1 the arms thrust out in front at chest height, leaning in
+  // The officials (the referee's figure, the flag put on by tools/blender-library/officials_figure.py):
+  //   flagwave   the flag raised above his head and waved, to call the referee: 0 out to his right, 1 across over his head
+  //   playon     the referee waving play on: both arms out in front of him, a little apart and low, the palms up
+  const DB = {
+    squareup: [1, () => { const j = skeleton(); leanBody(j, 0.07); leg(j, 'L', 0.14, 0.05, 0.03); leg(j, 'R', -0.08, 0.05, 0.02); j.footL[1] -= 0.06; j.footR[1] += 0.06;
+      reach(j, 'arm', 'L', [-0.22, -0.32, -0.92], [0.2, 0, 0]); reach(j, 'arm', 'R', [-0.22, 0.32, -0.92], [0.2, 0, 0]); return j; }],
+    push: [2, f => { const j = skeleton(); leanBody(j, f? 0.16 : 0.05); leg(j, 'L', f? 0.2 : 0.1, 0.05, 0.03); leg(j, 'R', -0.12, 0.05, 0.02);
+      if (!f){ bendTo(j, 'arm', 'L', [0.3, -0.12, 1.28], [-0.4, -0.3, -0.2]); bendTo(j, 'arm', 'R', [0.3, 0.12, 1.28], [-0.4, 0.3, -0.2]); return j; }
+      reach(j, 'arm', 'L', [1, -0.12, 0.02], [0, -0.3, -0.1]); reach(j, 'arm', 'R', [1, 0.12, 0.02], [0, 0.3, -0.1]); return j; }],
+    flagwave: [2, f => { const j = skeleton(); reach(j, 'arm', 'R', f? [0.1, -0.35, 0.94] : [0.12, 0.42, 0.9], [0, 0.3, 0]); reach(j, 'arm', 'L', [0.1, -0.25, -1], [0.3, 0, 0]); return j; }],
+    playon: [1, () => { const j = skeleton(); reach(j, 'arm', 'L', [1, -0.3, -0.28], [0, -0.2, -0.3]); reach(j, 'arm', 'R', [1, 0.3, -0.28], [0, 0.2, -0.3]); return j; }],
+  };
+  for (const k of Object.keys(DB)) SOURCE[k] = DB[k];
+  const C1_ACTION = { squareup: 'squareup', push: 'push', feint: 'feint', turn: 'turn', lunge: 'lunge', touch: 'touch', chest: 'chest', thigh: 'thigh', throw: 'throw', throwrun: 'throwrun', chip: 'chip', glance: 'glance', divehead: 'divehead', bicycle: 'bicycle', punch: 'punch', tip: 'tip', smother: 'smother', scramble: 'scramble', highfive: 'highfive' };   // (stage C2c: the chip, the glancing header, the diving header and the overhead kick)   // (with stage C2a's chest and thigh, and C2b's throw-in)   // (with stage C2a's chest and thigh)
   const SPRINT_V = 6.6;   // m/s from which a man flat out is drawn in the sprint (where the style has it)
   // The goalkeeper's parry by the height the ball arrives at, where the style has the pictures: below LOW along the ground
   // (the hand 0.42 m up), from LOW to HIGH at the waist (0.95 m), above HIGH as it always was (1.47 m). The two heights are
@@ -426,7 +443,8 @@
     B3: Object.fromEntries(Object.entries(B3).map(([k, v]) => [k, v[0]])),      // and of the close of stage B3: the full-length dive and carrying the ball
     C1: Object.fromEntries(Object.entries(C1).map(([k, v]) => [k, v[0]])),      // and of stage C1: the sprint, the dribbling touch, the feint, the turn, the jockey and the lunge
     C2: Object.fromEntries(Object.entries(C2).map(([k, v]) => [k, v[0]])),
-    D: Object.fromEntries(Object.entries(D).map(([k, v]) => [k, v[0]])),        // and of Stage D (D-a): the referee's raised arm and the linesman with his flag      // and of stage C2: the chest and the thigh (C2a), the throw-in and a long throw's run-up (C2b)
+    D: Object.fromEntries(Object.entries(D).map(([k, v]) => [k, v[0]])),
+    DB: Object.fromEntries(Object.entries(DB).map(([k, v]) => [k, v[0]])),      // and of Stage D, D-b: squaring up and the push (players), the flag waved and play on (officials)        // and of Stage D (D-a): the referee's raised arm and the linesman with his flag      // and of stage C2: the chest and the thigh (C2a), the throw-in and a long throw's run-up (C2b)
     refine,
     // null unless the style being drawn brings its own movement
     active(){ const lib = library(); return lib && lib.moves && (lib.moves.run || lib.moves.walk)? lib : null; },

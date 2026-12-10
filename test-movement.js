@@ -28,6 +28,7 @@ console.log('1. presentation only');
 { const st = E.newGame({ seed: 1991, userClub: 3 }); const res = E.advanceWeek(st); let same = 0, n = 0, shots = 0;
   // (Stage D, D-a, a justified change: with stage C1 off, Stage D, built on it, is off too, so its offsides and goals disallowed are left out of the comparison)
   const off = e => (e.provenance==='official' && e.type!==EV.OFFSIDE && e.type!==EV.NO_GOAL)? [e.type, e.matchSecond, e.playerId||null].join('|') : null;
+  MD.STYLE.db = false;   // (Stage D, D-b, a justified change: D-b moves a card within its own minute to make room for a consultation or a confrontation before it, and a kick-off after a goal the defenders protest; this compares the earlier stage's own changes, so D-b is off on both sides, as D-a is left out above)
   // the same scorers, and no man shown with more shots, or more on target, than the record gives him (which shots are shown
   // and how they end are the script's, from where the ball is: the record's limits are what stage B2 made binding)
   const within = p => { const rec = p.official.shots; if (!rec) return true; const n = {}, on = {}; for (const e of p.events){ if (!(/^SHOT_|^GOAL$/.test(e.type)) || !e.playerId || e.provenance==='official' && e.type!=='GOAL') continue; n[e.playerId] = (n[e.playerId] || 0) + 1; if (e.type==='GOAL' || e.type==='SHOT_SAVED') on[e.playerId] = (on[e.playerId] || 0) + 1; }
@@ -35,6 +36,7 @@ console.log('1. presentation only');
   const shotsOf = p => p.events.filter(e => e.type==='GOAL').map(e => e.playerId).sort().join(',') + (within(p)? '' : ' beyond the record');
   for (const m of res.slice(0, 8)){ n++; const cap = MD.capture(st, m, st.lastWeekInfo); const on = MD.withTimeline(cap); MD.STYLE.c1 = false; const was = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.c1 = true;
     if (JSON.stringify(on.events.map(off).filter(Boolean))===JSON.stringify(was.events.map(off).filter(Boolean))) same++; if (shotsOf(on)===shotsOf(was)) shots++; }
+  MD.STYLE.db = true;
   ok(same===n, `every official moment is where it was without stage C1 (${same} of ${n} matches)`);
   ok(shots===n, `the same scorers, and no man shown with more shots or more on target than his record (${shots} of ${n})`);
   const ref = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/c1-off-fingerprint.json'), 'utf8'));

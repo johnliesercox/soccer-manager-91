@@ -6,6 +6,15 @@ Prepared 9 December 2026 for John's review, answering his message of 14:43 (reco
 * **Preview:** `soccer-manager-91-d-a-preview.html` (the game as it plays, rules off: `soccer-manager-91.html` as built) and `soccer-manager-91-d-a-subs-preview.html` (the rules on: `PREVIEW=subs python3 build.py`). Files to open from disk on the Galaxy, not deployed and not committed (section 8).
 * **Preserved checkpoints:** Stage S closed `20a40d6` (`1.8.0-matchday3r`); the original S-d `cc32e91` (`1.8.0-matchday3q`); S-c `3c8668e`; S-b `5517b6a` and `39c103a`; S-a `d1ad24f`; C2 `b53c081`. Frozen branches untouched.
 
+## 0. John's decision (10 December 2026)
+
+**D-a is approved as complete,** preserved at `83ede8f` (build `1.8.0-matchday4a`) with the report correction `bfdd8cf`. His message is recorded in his words at the end of `MATCHDAY-STAGE-D-PLAN.md`. In short:
+
+* **The movement test:** C1's own check keeps its threshold with Stage D off; for the game with everything on he asked for a stronger safeguard than "still beats Stage B", proposed from a larger sample, and for running with the ball to be measured against the open play there is. Done at the D-b checkpoint (`MATCHDAY-STAGE-D-B.md`, section 1): the larger sample finds no regression, and a minimum is proposed for his approval.
+* **Approved as built:** the short OFFSIDE note, the goalkeeper fetching the ball after a goal disallowed, the throw-in signal in D-a, the waved flag left for D-b, and the frequencies as measured (no further tuning). The camera may look at keeping the linesman in view at D-c.
+* **Kept for Stage Q:** Q8 (with its exact example, the game state confirmed correct, and release-blocking), Q9 (to tell an offside position as the ball is played from a man merely beyond the line when he receives it), Q1 and Q2, and the thin flag pole at the smaller sizes (Q10, the artwork review).
+* **Regression:** the full regression again on the final D-a build, with the final test revisions (the D-b report, section 7.1); the isolated tests of earlier stages and the integrated tests of the whole game both kept.
+
 ## 1. In short
 
 * **The engine now keeps the officials' record.** Every match has its offsides and its goals disallowed, each with its minute, the player, the kind of play and (for a goal disallowed) the reason. It is made after everything else in the match is settled, from numbers of its own, so it changes no result, scorer, goal, assist, shot, card, injury, substitution, finance or later week. Watched, skipped and unwatched matches have the same record (section 3).

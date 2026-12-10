@@ -32,7 +32,7 @@
     endHold: 2.5,            // real seconds to sit on the final whistle before onEnd
   };
   // how much an incident deserves a highlight, by what happened (the picker also wants variety and spread)
-  const DRAMA = { post: 10, bar: 10, line: 9, parry: 8, header: 7, volley: 6, catch: 5, slide: 5, interception: 3, tackle: 3, over: 3, wide: 3, longthrow: 3, blocked: 2, trap: 3.5, offside: 2 };   // (trap, offside: Stage D, D-a: a man caught offside, now and then shown; a trap more often)   // (longthrow, stage C2b: one dealt with by the defence, no shot)
+  const DRAMA = { post: 10, bar: 10, line: 9, parry: 8, header: 7, volley: 6, catch: 5, slide: 5, interception: 3, tackle: 3, over: 3, wide: 3, longthrow: 3, blocked: 2, trap: 3.5, offside: 2, appeal: 3.5 };   // (appeal: Stage D, D-b: a penalty appeal turned down, now and then shown, as a trap is)   // (trap, offside: Stage D, D-a: a man caught offside, now and then shown; a trap more often)   // (longthrow, stage C2b: one dealt with by the defence, no shot)
 
   function mergeWindows(w, end){
     w.sort((x,y)=>x.a-y.a);
@@ -68,7 +68,8 @@
       const shots = c.events.filter(e=>isShot(e.type));
       const longThrow = c.events.some(e=>e.type===EV.THROW_IN && e.long);   // stage C2b: a long throw into the box, shown now and then
       const offside = c.events.find(e => e.type===EV.OFFSIDE);   // Stage D, D-a
-      if (!shots.length && !longThrow && !offside && !c.events.some(e=>e.type===EV.INTERCEPTION || (e.type===EV.TACKLE && e.slide))) continue;
+      const appeal = c.events.find(e => e.type===EV.APPEAL && !e.consulted);   // Stage D, D-b (one asked about is always shown: its consultation's window)
+      if (!shots.length && !longThrow && !offside && !appeal && !c.events.some(e=>e.type===EV.INTERCEPTION || (e.type===EV.TACKLE && e.slide))) continue;
       let score = 0; const tags = new Set();
       for (const e of c.events){
         const tag = e.type===EV.SHOT_POST? e.woodwork : e.type===EV.SHOT_SAVED? e.save : e.type===EV.SHOT_WIDE? e.miss : e.type===EV.SHOT_BLOCKED? (e.line? 'line' : e.slide? 'slide' : 'blocked') : e.type===EV.INTERCEPTION? 'interception' : e.type===EV.TACKLE? 'tackle' : null;
@@ -80,6 +81,7 @@
       }
       score += 0.6*(shots.length - 1) + (tags.has('corner')? 1 : 0) + (tags.has('cross')? 0.5 : 0);
       if (offside && !shots.length){ const tg = offside.trap? 'trap' : 'offside'; score = Math.max(score, DRAMA[tg]); tags.add(tg); tags.delete('cross'); }
+      if (appeal && !shots.length){ score = Math.max(score, DRAMA.appeal); tags.add('appeal'); }
       if (longThrow){ tags.add('longthrow'); if (!shots.length){ score = DRAMA.longthrow; tags.delete('header'); } }   // (no shot: a long throw headed clear or claimed is a modest moment, level with a shot wide or over)
       const first = c.events[0], last = c.events[c.events.length-1];
       const start = Math.min(...c.events.map(e=>e.matchSecond - (e.duration||0)));
@@ -117,7 +119,12 @@
       else if (e.type===EV.SUBSTITUTION && e.why!=='half-time'){ must.push({ a:e.matchSecond-1, b:Math.min(end, e.matchSecond+11) }); counted += 0.4; }   // (Stage S, S-d: the man going off and the substitute running on)
       else if (e.type===EV.INJURY){ must.push({ a:e.matchSecond-4, b:Math.min(end, e.matchSecond+5) }); counted += 0.3; }
       // Stage D, D-a: a goal disallowed is shown as a goal is, from its build-up to the free kick being taken
-      else if (e.type===EV.NO_GOAL && e.intoNet){ must.push({ a: e.intoNet - 22, b: Math.min(end, e.whistleAt + 8) }); counted += 0.8; }
+      else if (e.type===EV.NO_GOAL && e.intoNet){ must.push({ a: e.intoNet - 22, b: Math.min(end, (e.decideAt || e.whistleAt) + 8) }); counted += 0.8; }   // (Stage D, D-b: after a consultation, to its decision and the free kick)
+      // Stage D, D-b: the referee asking his linesman is always shown, from what led to it to the decision; so is a confrontation, and
+      // an offence behind the referee's back from the moment it happens (the red card that follows has its own window)
+      else if (e.type===EV.CONSULT){ const lead = e.subject==='appeal'? 10 : e.subject==='penalty'? 8 : 4; must.push({ a: e.matchSecond - lead, b: Math.min(end, e.decideAt + 5) }); counted += 0.5; }
+      else if (e.type===EV.CONFRONTATION){ must.push({ a: e.matchSecond - 5, b: Math.min(end, e.until + 4) }); counted += 0.3; }
+      else if (e.type===EV.OFF_BALL){ must.push({ a: e.matchSecond - 4, b: Math.min(end, e.whistleAt + 3) }); counted += 0.2; }
     }
     const all = chancesOf(p);
     // Stage B2, direct free kicks (John, 5 December 2026). One that ends in a goal, a save, the post or the bar is always

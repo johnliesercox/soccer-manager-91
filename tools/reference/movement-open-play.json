@@ -1,0 +1,146 @@
+{
+ "what": "tools/movement-open-play.js, 30 matches each, after D-a (John, 10 December 2026): running with the ball at the close of Stage B (STYLE.c1 false), with C1 alone (STYLE.d false) and with everything approved; seed 1991 with --control (Stage D's code on, its record taken out). For the proposal in MATCHDAY-STAGE-D-B.md, section 1.1.",
+ "seed1991": {
+  "seed": 1991,
+  "matches": 30,
+  "configs": {
+   "stageB": {
+    "runs": 2995,
+    "fast": 1362,
+    "chances": 15168,
+    "openRuns": 2995,
+    "openFast": 1362,
+    "openChances": 15168,
+    "openMinutes": 2746.7,
+    "fastPerChance": 0.0898,
+    "openFastPerOpenChance": 0.0898,
+    "openFastPerOpenMinute": 0.496
+   },
+   "c1": {
+    "runs": 4644,
+    "fast": 1789,
+    "chances": 15696,
+    "openRuns": 4644,
+    "openFast": 1789,
+    "openChances": 15148,
+    "openMinutes": 2665.3,
+    "fastPerChance": 0.114,
+    "openFastPerOpenChance": 0.1181,
+    "openFastPerOpenMinute": 0.671
+   },
+   "integrated": {
+    "runs": 4733,
+    "fast": 1695,
+    "chances": 15522,
+    "openRuns": 4654,
+    "openFast": 1690,
+    "openChances": 14887,
+    "openMinutes": 2621.9,
+    "fastPerChance": 0.1092,
+    "openFastPerOpenChance": 0.1135,
+    "openFastPerOpenMinute": 0.645
+   },
+   "noIncidents": {
+    "runs": 4644,
+    "fast": 1789,
+    "chances": 15696,
+    "openRuns": 4644,
+    "openFast": 1789,
+    "openChances": 15148,
+    "openMinutes": 2665.3,
+    "fastPerChance": 0.114,
+    "openFastPerOpenChance": 0.1181,
+    "openFastPerOpenMinute": 0.671
+   }
+  },
+  "over": {
+   "c1": {
+    "fast": 31.4,
+    "perChance": 26.9,
+    "perOpenMinute": 35.3
+   },
+   "integrated": {
+    "fast": 24.4,
+    "perChance": 21.6,
+    "perOpenChance": 26.4,
+    "perOpenMinute": 30
+   },
+   "integratedOverC1": {
+    "fast": -5.3,
+    "perChance": -4.2,
+    "perOpenChance": -3.9,
+    "perOpenMinute": -3.9,
+    "openMinutes": -1.6,
+    "chances": -1.1
+   },
+   "noIncidentsOverC1": {
+    "fast": 0,
+    "perChance": 0,
+    "perOpenMinute": 0
+   }
+  }
+ },
+ "seed1992": {
+  "seed": 1992,
+  "matches": 30,
+  "configs": {
+   "stageB": {
+    "runs": 3035,
+    "fast": 1458,
+    "chances": 15810,
+    "openRuns": 3035,
+    "openFast": 1458,
+    "openChances": 15810,
+    "openMinutes": 2678.6,
+    "fastPerChance": 0.0922,
+    "openFastPerOpenChance": 0.0922,
+    "openFastPerOpenMinute": 0.544
+   },
+   "c1": {
+    "runs": 4706,
+    "fast": 1801,
+    "chances": 16327,
+    "openRuns": 4706,
+    "openFast": 1801,
+    "openChances": 15723,
+    "openMinutes": 2591.5,
+    "fastPerChance": 0.1103,
+    "openFastPerOpenChance": 0.1145,
+    "openFastPerOpenMinute": 0.695
+   },
+   "integrated": {
+    "runs": 4732,
+    "fast": 1832,
+    "chances": 16166,
+    "openRuns": 4686,
+    "openFast": 1831,
+    "openChances": 15528,
+    "openMinutes": 2563.7,
+    "fastPerChance": 0.1133,
+    "openFastPerOpenChance": 0.1179,
+    "openFastPerOpenMinute": 0.714
+   }
+  },
+  "over": {
+   "c1": {
+    "fast": 23.5,
+    "perChance": 19.6,
+    "perOpenMinute": 27.8
+   },
+   "integrated": {
+    "fast": 25.7,
+    "perChance": 22.9,
+    "perOpenChance": 27.9,
+    "perOpenMinute": 31.2
+   },
+   "integratedOverC1": {
+    "fast": 1.7,
+    "perChance": 2.7,
+    "perOpenChance": 3,
+    "perOpenMinute": 2.7,
+    "openMinutes": -1.1,
+    "chances": -1
+   }
+  }
+ }
+}

@@ -50,7 +50,8 @@ ok(kicks.some(k => k.card) && kicks.filter(k => k.card).every(k => k.cardGap > 0
       const gx = MD.attackDir(p, c.teamId, f.matchSecond) === 1? 0 : 1; const inside = Math.abs(f.at.x - gx)*PX < 16.5 && Math.abs(f.at.y - 0.5)*PY < 20.16;
       if (inside && f.setPiece !== 'pen') gkBad++; }
     for (const f of p.events.filter(e => e.type === EV.FOUL && e.at)){ const gx = MD.attackDir(p, f.teamId, f.matchSecond) === 1? 0 : 1; if (Math.abs(f.at.x - gx)*PX < 16.5 && Math.abs(f.at.y - 0.5)*PY < 20.16){ inArea++;
-      const pk = p.events.find(e => e.type === EV.PENALTY && e.matchSecond > f.matchSecond && e.matchSecond < f.matchSecond + 3); if (pk && f.setPiece === 'pen') inAreaPen++; } } }
+      const cons = p.events.find(e => e.type === EV.CONSULT && e.subject === 'penalty' && e.startAt > f.matchSecond && e.startAt < f.matchSecond + 12);   // (Stage D, D-b, a justified change: a penalty given after the referee consulted his linesman follows the consultation's decision)
+      const pk = p.events.find(e => e.type === EV.PENALTY && e.matchSecond > (cons? cons.decideAt : f.matchSecond) && e.matchSecond < (cons? cons.decideAt : f.matchSecond) + 3); if (pk && f.setPiece === 'pen') inAreaPen++; } } }
   ok(gkBad === 0 && inArea === inAreaPen && inArea > 40, `John's Galaxy observation is resolved: every foul inside a penalty area (${inArea}) is followed by the penalty, and no booked goalkeeper (${gkCards}) is shown fouling inside his area without one`);
   const after = []; for (const p of pres) for (const g of p.events.filter(e => e.type === EV.PENALTY)){ const nx = p.events.find(e => e.matchSecond > g.matchSecond && (e.type === EV.FREE_KICK || e.type === EV.PASS || e.type === EV.CROSS) && e.matchSecond < g.kickAt); if (nx) after.push(nx.type); }
   ok(after.length === 0, `no free kick or pass is played between a penalty being given and its kick (${after.length})`);
@@ -76,8 +77,9 @@ console.log('4. the laws of 1991');
 console.log('5. the highlights');
 { let n = 0, shown = 0;
   for (const p of pres.slice(0, 120)) for (const g of p.events.filter(e => e.type === EV.PENALTY)){ n++; const map = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS);
-    const f = p.events.find(e => e.type === EV.FOUL && e.setPiece === 'pen' && e.matchSecond < g.matchSecond && g.matchSecond - e.matchSecond < 3), k = p.events.find(e => e.setPiece === 'pen' && e.matchSecond > g.matchSecond && e.duration);
+    const f = p.events.filter(e => e.type === EV.FOUL && e.setPiece === 'pen' && e.matchSecond < g.matchSecond && g.matchSecond - e.matchSecond < 20).pop(), k = p.events.find(e => e.setPiece === 'pen' && e.matchSecond > g.matchSecond && e.duration);
     if (f && k && map.segs.some(s => !s.ff && s.a <= f.matchSecond - 1 && s.b >= k.matchSecond + 1)) shown++; }
+  // (Stage D, D-b, a justified change: a penalty given after the referee consulted his linesman is given some fourteen seconds after its foul, so the foul is the latest penalty foul before it, within twenty seconds, rather than within three)
   ok(n > 20 && shown === n, `every penalty is in the highlights, from before the foul to after the kick, whatever came of it (${shown} of ${n})`);
 }
 

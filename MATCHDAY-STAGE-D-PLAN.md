@@ -2,7 +2,7 @@
 
 **Approved by John on 9 December 2026 at 14:43** (his message is at the end, in his words): the three checkpoints and their order, the record-only incident records, both reasons for a disallowed goal (about a quarter for a foul on the goalkeeper), the provisional frequencies (not quotas), offsides in the report and The match in figures (no season totals), replays on by default and skippable. **D-a is authorised; D-b and D-c wait for their own approval.** Each checkpoint stops for his review with a playable offline preview.
 
-**D-a is built and waits for John's review (9 December 2026): `MATCHDAY-STAGE-D-A.md`, build `1.8.0-matchday4a`.** It answers section 3.1 point by point; two departures, each set out there for his decision: the linesman's throw-in signal is in D-a, and the flag waved for a foul the referee did not see is left for D-b with the consultations.
+**D-a is approved and complete (John, 10 December 2026): preserved at `83ede8f` (build `1.8.0-matchday4a`) with the report correction `bfdd8cf`** (`MATCHDAY-STAGE-D-A.md`, section 0). Both departures approved: the linesman's throw-in signal in D-a, and the flag waved for a foul the referee did not see in D-b with the consultations. **D-b is authorised** and built for his review: `MATCHDAY-STAGE-D-B.md`, build `1.8.0-matchday4b`. D-c waits for its own approval.
 
 Prepared 9 December 2026 for John's review, answering his message of 09:06 (section 6). It follows the scope agreed in the Milestone 4 proposal (section 8) and John's decisions of 30 November 2026 (decision 7: VAR deferred; the referee consults his linesman instead), and it keeps the traditional 1991 game: no VAR, no monitor, no modern signals.
 
@@ -161,7 +161,7 @@ Prepared 9 December 2026 for John's review, answering his message of 09:06 (sect
 * No video recordings: pictures and the playable preview at each checkpoint.
 * Stage Q stays a feature freeze after Stage D; S3 stays deferred.
 
-**D-a is authorised (9 December 2026, 14:43); stop at its checkpoint before D-b.**
+**D-a is authorised (9 December 2026, 14:43); stop at its checkpoint before D-b.** D-a approved and D-b authorised on 10 December 2026; stop at the D-b checkpoint before D-c.
 
 ---
 
@@ -371,3 +371,190 @@ Prepared 9 December 2026 for John's review, answering his message of 09:06 (sect
 > Nothing is to be merged into main, deployed or tagged without my explicit approval.
 >
 > Please formally close Stage S and proceed with D-a.
+
+
+---
+
+## John's message of 10 December 2026 (D-a approved; D-b authorised), in his words
+
+> Thanks for completing D-a and providing the detailed checkpoint report.
+>
+> I'm happy with the overall implementation, the incident frequencies and the reported match-record integrity checks.
+>
+> **I approve D-a as complete, subject to the following clarifications and safeguards.**
+>
+> Please preserve commit `83ede8f`, build `1.8.0-matchday4a`, and the subsequent report correction at `bfdd8cf` as our D-a checkpoint.
+>
+> ### 1. Movement regression test
+>
+> I understand why the introduction of scripted offside sequences has reduced the absolute number of fast runs with the ball.
+>
+> I don't want you to artificially introduce additional running into these sequences simply to satisfy a numerical test.
+>
+> I'm happy for the original C1 movement test to run with Stage D disabled, retaining its original threshold.
+>
+> However, I would prefer a stronger safeguard for the integrated game than simply requiring Stage D to outperform Stage B.
+>
+> The current five-match sample contains 293 fast runs compared with 252 at Stage B, representing a 16.3% improvement.
+>
+> Please propose a meaningful minimum improvement for the integrated game, supported by the larger sample, so that future development cannot gradually erode the movement improvements achieved during C1.
+>
+> I'd also like you to investigate measuring fast runs relative to the amount of open play available.
+>
+> This should help distinguish between a genuine deterioration in player movement and a reduction in opportunities caused by the new offside sequences.
+>
+> There is no need to reopen the player movement implementation unless the findings identify a genuine regression.
+>
+> ### 2. Offside presentation: Approved
+>
+> I'm happy to retain the short OFFSIDE message when the referee blows his whistle.
+>
+> This is particularly useful when the linesman is outside the visible area on a phone held upright.
+>
+> There is no need to introduce additional camera movement at this stage.
+>
+> During D-c, we can consider whether the camera can naturally include the linesman during significant offside decisions without losing sight of the important football action.
+>
+> I'm also happy with the goalkeeper retrieving the ball after a disallowed goal and carrying it out to take the free kick.
+>
+> This seems more natural than cutting away and returning everyone to their kick-off positions.
+>
+> ### 3. Departures from the plan: Approved
+>
+> I'm happy that linesmen now signal throw-ins as part of D-a.
+>
+> I'm also comfortable leaving the flag animation for a foul the referee hasn't seen until D-b, when it can be introduced alongside referee consultations.
+>
+> Please retain the traditional 1991 approach to officiating, signals and restarts.
+>
+> I noticed the documented limitation where the thin flagpole disappears in some of the smaller pictures. Unless this is particularly noticeable during normal play, please retain it for the Stage Q artwork review rather than reopening the graphics now.
+>
+> ### 4. Incident frequencies: Approved
+>
+> I'm happy with the current frequencies:
+>
+> - Approximately 5.1 offsides per match.
+> - A disallowed goal approximately once every twelve matches.
+> - The current proportion of disallowed goals resulting from fouls on the goalkeeper.
+> - Approximately 0.3 offsides shown in highlights per match.
+> - All disallowed goals shown in highlights.
+>
+> There is no need to increase the frequency of ordinary offsides or offside traps in the highlights.
+>
+> I'd rather retain the flow of the football and keep significant incidents relatively uncommon.
+>
+> Please retain the current settings without further tuning.
+>
+> ### 5. Newly identified Stage Q issues
+>
+> I'm happy to retain Q8 and Q9 for Stage Q, with the following clarifications.
+>
+> **Q8: Match viewer failing to build a match**
+>
+> Please retain the exact reproducible example, including the seed, season, fixture and relevant saved-game state.
+>
+> Please confirm that this is confined to the match viewer and does not indicate incorrect player availability, an incomplete match record or a saved-game integrity issue.
+>
+> If the underlying game state is correct, I'm happy to defer the correction to Stage Q.
+>
+> However, I consider a known reproducible failure to display a match a release-blocking issue that must be resolved before commercial release.
+>
+> **Q9: Potential unflagged offsides in open play**
+>
+> Please retain this for the Stage Q visual sweep.
+>
+> I'd like the investigation to distinguish between a player being offside when the ball is played and a player simply being beyond the defensive line when receiving the ball.
+>
+> Where genuine visual inconsistencies exist, I'd prefer to correct the player positioning or timing without changing the authoritative match record or inventing additional decisions.
+>
+> Please also retain Q1 and Q2 in the Stage Q backlog.
+>
+> ### 6. Regression and performance
+>
+> I'm comfortable with the reported performance figures at this stage.
+>
+> Please retain the existing desktop camera exception for D-c and the performance exception for Stage Q.
+>
+> I understand the reasons for updating earlier tests to accommodate the Stage D switch and the additional incident records.
+>
+> However, please continue to distinguish between isolated tests of earlier functionality and integrated tests of the game with all approved features enabled.
+>
+> Both are important.
+>
+> Please ensure the full regression results reflect the final test revisions, including the updated throw-in test, and retain the original references.
+>
+> All existing saved-game, match-record, substitution, player-eligibility and first-half integrity safeguards must remain in place.
+>
+> There is no dedicated optimisation work authorised at this stage.
+>
+> ### 7. D-b: Matchday drama: Approved to begin
+>
+> Please proceed with D-b, following our previously approved scope.
+>
+> I'd particularly like to see:
+>
+> - The referee consulting his linesman before making a difficult decision.
+> - Disputed penalty appeals being waved away.
+> - Official penalties awarded following a consultation.
+> - Contentious red cards and second yellow cards.
+> - Appropriate player protests and reactions.
+> - Brief confrontations following serious incidents.
+> - Teammates becoming involved and the referee intervening.
+>
+> Please keep the sequences believable and varied, with appropriate commentary, crowd reactions and camera positioning.
+>
+> I don't want every disputed decision to result in players surrounding the referee, or every dismissal to result in a confrontation.
+>
+> Confrontations should only occur in connection with an official red card or second yellow, as previously agreed.
+>
+> Please retain the provisional frequency of approximately one referee consultation every fifteen matches and the agreed starting frequency for confrontations.
+>
+> These remain starting estimates rather than quotas.
+>
+> A consultation must always arrive at the official decision in the match record.
+>
+> No goal, penalty, card, injury, substitution or other official outcome should be invented or changed simply to create additional drama.
+>
+> Please ensure that the timing of confrontations and consultations remains consistent with dismissals, injuries and substitutions, and that no player participates in an incident after leaving the pitch.
+>
+> As agreed, there is no VAR or modern officiating technology.
+>
+> Please reuse our existing Blender D2 animation library wherever possible and limit any new animations to those strictly necessary for the agreed D-b scope.
+>
+> ### 8. D-b checkpoint
+>
+> Please provide:
+>
+> - A playable offline preview for my Galaxy, with substitution rules enabled, alongside the standard preview.
+> - Developer-only review options for consultations, disputed penalties, contentious red cards and confrontations.
+> - Frequency measurements across independent samples.
+> - Match-record and player-eligibility audits.
+> - First-half integrity and saved-game regression results.
+> - Performance, memory and viewing-duration measurements.
+> - Full regression results.
+>
+> There is no need to produce video recordings.
+>
+> **Please stop at the D-b checkpoint for my review before beginning D-c.**
+>
+> ### 9. Remaining roadmap and production controls
+>
+> Our agreed remaining development order is:
+>
+> 1. D-b: Matchday drama.
+> 2. D-c: Camera, replays and significant moments.
+> 3. Stage Q: Quality assurance, optimisation and final polish.
+> 4. Milestone 5: Commercial release preparation.
+> 5. Milestone 6: Marketing and commercial launch.
+>
+> Stage Q remains a functional feature freeze.
+>
+> No wider visual sweep, optimisation exercise or additional functionality is authorised at this stage.
+>
+> The substitution rules should remain switched off in the standard game and available in the separate development preview.
+>
+> Everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> Please proceed with D-b.

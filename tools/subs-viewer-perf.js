@@ -12,6 +12,7 @@ const E = require(R + '/engine.js'); globalThis.Engine = E;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene']) require(R + '/src/matchday/' + f + '.js');
 const MD = globalThis.Matchday, N = +(process.argv[2] || 24);
 if (process.argv.includes('--no-d')) MD.STYLE.d = false;   // (Stage D, D-a: the same matches with Stage D's switch off, for the comparison)
+if (process.argv.includes('--no-db')) MD.STYLE.db = false;   // (Stage D, D-b: the same matches with D-b's switch off: D-a's viewer)
 const now = () => Number(process.hrtime.bigint())/1e6, q = (a, f) => { const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length*f))]; };
 function games(on){ E.CFG.SUBS.on = on; const st = E.newGame({ seed: 5, managers: ['A'], gameId: 'perf' }); const out = [];
   for (let w = 0; out.length < N && w < 8; w++){

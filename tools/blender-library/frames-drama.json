@@ -1,0 +1,125 @@
+{
+ "what": "Stage D, D-b (10 December 2026): squaring up and the push, for every figure (three hairstyles, outfield and goalkeeper), rendered by render.sh (the locked model D2 and its settings) and added to the sheets by add_sheets.py --players. The same groups are in frames-library.json (checkpoint D-b).",
+ "groups": [
+  {
+   "stem": "squareup-0",
+   "frames": [
+    "squareup:0"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "D-b"
+  },
+  {
+   "stem": "squareup-0-h1",
+   "frames": [
+    "squareup:0"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "D-b"
+  },
+  {
+   "stem": "squareup-0-h2",
+   "frames": [
+    "squareup:0"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "D-b"
+  },
+  {
+   "stem": "squareup-0-gk",
+   "frames": [
+    "squareup:0"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "D-b"
+  },
+  {
+   "stem": "squareup-0-gk-h1",
+   "frames": [
+    "squareup:0"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "D-b"
+  },
+  {
+   "stem": "squareup-0-gk-h2",
+   "frames": [
+    "squareup:0"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "D-b"
+  },
+  {
+   "stem": "push-0+push-1",
+   "frames": [
+    "push:0",
+    "push:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "D-b"
+  },
+  {
+   "stem": "push-0+push-1-h1",
+   "frames": [
+    "push:0",
+    "push:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "D-b"
+  },
+  {
+   "stem": "push-0+push-1-h2",
+   "frames": [
+    "push:0",
+    "push:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "D-b"
+  },
+  {
+   "stem": "push-0+push-1-gk",
+   "frames": [
+    "push:0",
+    "push:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "D-b"
+  },
+  {
+   "stem": "push-0+push-1-gk-h1",
+   "frames": [
+    "push:0",
+    "push:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "D-b"
+  },
+  {
+   "stem": "push-0+push-1-gk-h2",
+   "frames": [
+    "push:0",
+    "push:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "D-b"
+  }
+ ]
+}

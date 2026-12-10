@@ -75,7 +75,9 @@ function checkMatch(p){
     // the ball waits on the spot
     const live = ev.filter(x => BALL.has(x.type) && x.matchSecond > g.matchSecond && x.matchSecond < k.matchSecond - (k.duration||0) + 0.01);
     if (live.length) err(`${tag}: ${live.length} ball events (${live[0].type}) while the ball waits on the spot`);
-    const kickAt = k.matchSecond - (k.duration||0), wait = Math.round((kickAt - f.matchSecond)*10)/10;
+    // (Stage D, D-b: a penalty given after the referee consulted his linesman is awarded at the consultation's decision: the wait is from then)
+    const cons = ev.find(x => x.type===EV.CONSULT && x.subject==='penalty' && x.startAt > f.matchSecond && x.startAt < f.matchSecond + 12 && x.decideAt < k.matchSecond);
+    const kickAt = k.matchSecond - (k.duration||0), wait = Math.round((kickAt - (cons? cons.decideAt : f.matchSecond))*10)/10;
     if (wait < 15 || wait > 32) err(`${tag}: ${wait} s from the foul to the kick`);
     kicks.push({ matchId: p.matchId, minute: e.minute, outcome: e.outcome, why: e.why, aim: e.aim, dive: e.dive, x: e.x, y: e.y, style: (k.fk||{}).style, tense: !!(k.fk||{}).tense, card: e.card >= 0, cardGap, wait, flight: k.duration, second: k.matchSecond, foulSecond: f.matchSecond, kickAt });
   }

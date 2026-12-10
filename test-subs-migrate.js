@@ -16,7 +16,8 @@ const savedBy = (L, g) => JSON.stringify(Object.assign({}, g, { lastResults: nul
 const NEWS = 'From this season two substitutes may be named';
 // (Stage D, D-a, a justified change, MATCHDAY-STAGE-D-A.md: the officials' record, os and the first half's inc, is left out too; the older builds
 // compared here have none, and test-incidents.js and test-subs-on.js show it changes nothing else)
-const strip = st => { const o = JSON.parse(JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null, clubs: st.clubs.map(c => Object.assign({}, c, { xi: null })) }), (k, v) => ((k === 'os' || k === 'inc') && Array.isArray(v))? undefined : v));
+// (Stage D, D-b, a justified change: D-b's record of appeals, consultations and confrontations, `dr`, is left out wherever D-a's `os` is: the older references have neither)
+const strip = st => { const o = JSON.parse(JSON.stringify(Object.assign({}, st, { lastResults: null, lastWeek: null, clubs: st.clubs.map(c => Object.assign({}, c, { xi: null })) }), (k, v) => ((k === 'os' || k === 'inc' || k === 'dr') && Array.isArray(v))? undefined : v));
   // (the rules' own fields; a game's name, which loading gives a game saved before games had one from the clock; and the news
   // line announcing the rules, with the oldest line it pushes off the end of a full list of 40)
   delete o.subs; delete o.v; delete o.gameId; const clean = a => Array.isArray(a)? a.filter(n => !(n && typeof n.text==='string' && n.text.startsWith(NEWS))).slice(0, 39) : a; o.news = clean(o.news); for (const m of o.managers||[]) m.news = clean(m.news); return canon(o); };

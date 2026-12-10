@@ -285,6 +285,24 @@ const CFG = {
     DG_BY: { FWD: 6, MID: 2.2, DEF: 1.2, GK: 0 }, // who has a goal disallowed
     FOUL_GK: 0.25,                    // the share of disallowed goals given for a foul on the goalkeeper (the rest offside)
     CLEAR: 1 },                       // minutes kept clear either side of the record's own events (goals, cards, set pieces, changes)
+  // ---- Stage D, D-b (John, 10 December 2026): the referee consulting his linesman, penalty appeals, contentious dismissals and
+  // confrontations. Noted by a record-only pass of their own (dramaOf), after the offsides, from each match's own numbers: never the
+  // game's random numbers. A consultation only ever comes before an official decision of the record (a penalty given, a red card,
+  // a goal that stands, a goal disallowed) or before an appeal that the record never made a penalty; a confrontation only before an
+  // official red card or second yellow. Nothing official is made, moved or changed. John's provisional starting figures, not quotas:
+  // a consultation about one match in fifteen (all its kinds together), a confrontation in about half the matches with a dismissal.
+  // on: false (or CFG.INCIDENTS.on false) gives the record exactly as at D-a.
+  DRAMA: { on: true,
+    APPEAL: 0.17,                                   // penalty appeals turned down, a side a match (both sides: about one match in three)
+    APPEAL_BY: { FWD: 5, MID: 2, DEF: 0.5, GK: 0 }, // who goes down in the area
+    APPEAL_DEF: { DEF: 4, MID: 1.2, FWD: 0.2, GK: 0 },   // who challenged him
+    APPEAL_CONSULT: 0.06,                           // the share of appeals the referee asks his linesman about before turning down
+    PEN_CONSULT: 0.10,                              // the share of penalties given (with no card for the foul) after asking his linesman
+    RED_CONSULT: 0.15,                              // the share of red cards (not a set piece's) shown after the linesman saw it behind his back
+    CONFRONT: 0.7, CONFRONT_SECOND: 0.45,           // of the other red cards (not a set piece's): a confrontation before a straight red, a second yellow
+    SQUARE_BY: { DEF: { FWD: 4, MID: 1.5, DEF: 0.3, GK: 0 }, MID: { MID: 3, FWD: 1, DEF: 1, GK: 0 }, FWD: { DEF: 4, MID: 1, FWD: 0.2, GK: 0 }, GK: { FWD: 3, MID: 1, DEF: 0.2, GK: 0 } },   // who squares up to the man sent off (or was struck behind the referee's back), by where the man sent off plays: usually the man he was up against
+    GOAL_CONSULT: 0.0025,                           // the share of goals (not from a penalty or a free kick) confirmed after the defenders protest
+    DG_CONSULT: 0.10 },                             // the share of goals disallowed for offside given after the referee asks his linesman
   // ---- Stage S (milestone 4): planned and half-time substitutions, with fatigue and injuries during the match. John's plan of
   // 7 December 2026 (MATCHDAY-STAGE-S-PLAN.md, with his decisions of 17:22 in its section 0). OFF: every match is today's
   // playMatch, line for line (test-subs-off.js holds the whole-season fingerprints). ON, for a game whose state.subs says so
@@ -984,6 +1002,7 @@ function subsSnapshot(mp){
   ev.poss = mp.M.pH; ev.plans = mp.sides.map(sd => Object.assign({}, sd.plan0)); ev.bench = mp.sides.map(sd => sd.bench.map(p => p.id)); ev.slots = mp.sides.map(sd => (sd.slotLog || []).map(e => [e[0], e[1].map(x => x.slice())]));
   ev.st = subsPartStats(mp.state, subsPart(mp, 1), mp.pre, mulberry32(subsMix(mp.key, 0x5D1F57A7)>>>0));
   if (CFG.INCIDENTS.on) ev.inc = subsPartIncidents(mp, 1, null, ev.st && ev.st.sp);   // (Stage D: the first half's offsides and disallowed goals, settled here with the rest of it)
+  if (CFG.INCIDENTS.on && CFG.DRAMA.on) ev.dr = subsPartDrama(mp, 1, null, ev.st && ev.st.sp, ev.inc);   // (Stage D, D-b: the first half's appeals, consultations and confrontations, settled here too)
   return JSON.parse(JSON.stringify(ev)); }
 // Stage D: one part's offsides and disallowed goals, with the rules on: from that part's own record and its own numbers
 function subsPartIncidents(mp, part, rec, sp){ const P = subsPart(mp, part, rec), lo = P.spLo, hi = P.spHi, within = v => v >= lo && v <= hi;
@@ -1381,6 +1400,59 @@ function incidentRows(state, m, rec){
   return os.map(e => ({ kind: e[0]? 'disallowed' : 'offside', side: e[1]? 'A' : 'H', minute: e[2], playerId: e[3], player: name(e[3]), how: HOW[e[4]] || '', trap: !!e[5], reason: e[0]? (e[6]? 'foul' : 'offside') : null, keeperId: e[7]||0, keeper: e[7]? name(e[7]) : '' })); }
 // offsides a side, from the record (a disallowed goal for offside counted, as it was given offside)
 function offsidesOf(os){ const n = [0, 0]; for (const e of os || []) if (e[0]===0 || e[6]===0) n[e[1]]++; return n; }
+// ---------- Stage D, D-b: the referee, his linesmen, the appeals and the confrontations (milestone 4). See CFG.DRAMA. ----------
+// One event is a short list (dramaRows() reads it back with names on):
+//   [ kind      0 a penalty appeal turned down, 1 a penalty given after the referee asked his linesman, 2 a red card shown after the
+//               linesman saw the offence behind the referee's back, 3 a goal after the referee asked his linesman (it stood, or it was
+//               disallowed for offside), 4 a confrontation before a red card
+//     side      0 the home side, 1 the away side: the side that appealed (0), was given the penalty (1), had the man sent off (2, 4),
+//               or put the ball in the net (3)
+//     minute    the minute (for 1 to 4 the minute of the official decision it comes before)
+//     a         0: the man who went down; 1: the penalty's taker; 2, 4: the man sent off; 3: the man who put the ball in the net
+//     b         0: the man who challenged him; 1: the man fouled; 2: the man struck; 3: 0 the goal stood, 1 it was disallowed;
+//               4: the man who squared up to him
+//     c         0: 1 when the referee asked his linesman before turning it down; 2, 4: 1 for a second yellow card; else 0 ]
+// In the order of their minutes. None is a goal, a penalty, a card, a shot, an injury or a statistic: every record of the game is
+// left exactly as it was. A red card for a set piece's foul (shown with the penalty or free kick) has neither a consultation nor a
+// confrontation, and a penalty given with a card has no consultation: the pictures show those as they were.
+function dramaOf(part, sp, os, busy, rnd){
+  const C = CFG.DRAMA, out = [], lo = part.spLo || 1, hi = part.spHi || (part.extra? 120 : 90), len = hi - lo + 1, within = v => v >= lo && v <= hi;
+  const redMin = {}; for (const c of part.cards) if (c.type==='R') redMin[c.p.id] = c.min;
+  const onAt = (x, mm) => part.S? (part.S.spans[x.p.id] && part.S.spans[x.p.id][0] < mm && part.S.spans[x.p.id][1] >= mm) : !(redMin[x.p.id]!==undefined && redMin[x.p.id] <= mm);
+  const taken = new Set(); for (const mm of busy) for (let d = -CFG.INCIDENTS.CLEAR; d <= CFG.INCIDENTS.CLEAR; d++) taken.add(mm + d);
+  for (const mm of [1, 45, 46, 90, 91, hi]) taken.add(mm);
+  const freeMinute = () => { for (let k = 0; k < 12; k++){ const mm = lo + Math.floor(rnd()*len); if (!taken.has(mm)){ for (let d = -1; d <= 1; d++) taken.add(mm + d); return mm; } } return 0; };
+  const pickBy = (men, W) => { const w = men.map(x => W[x.slot]||0), t0 = w.reduce((a, b) => a + b, 0); if (!(t0 > 0)) return null; let t = rnd()*t0; for (let i = 0; i < men.length; i++){ t -= w[i]; if (t <= 0) return men[i]; } return men[men.length-1]; };
+  const xiOf = s => s? part.xiA : part.xiH, sideOf = k => k==='H'? 0 : 1;
+  const ownSp = (sp || []).filter(e => within(e[2])), tiedCard = new Set(ownSp.filter(e => e[9] >= 0).map(e => e[9])), spGoal = new Set(ownSp.filter(e => e[5] >= 0).map(e => e[5]));
+  // 1. penalty appeals turned down: in minutes of their own, by men on the pitch then (never a goalkeeper)
+  [0, 1].forEach(s => { const n = poissonFrom(rnd, C.APPEAL*len/90);
+    for (let i = 0; i < n; i++){ const mm = freeMinute(); if (!mm) continue; const who = pickBy(xiOf(s).filter(x => onAt(x, mm)), C.APPEAL_BY), def = pickBy(xiOf(1 - s).filter(x => onAt(x, mm)), C.APPEAL_DEF);
+      const asked = rnd() < C.APPEAL_CONSULT? 1 : 0; if (who && def) out.push([0, s, mm, who.p.id, def.p.id, asked]); } });
+  // 2. the record's penalties (no card for the foul): some given after the referee asked his linesman
+  for (const e of ownSp) if (e[0]===1 && !(e[9] >= 0) && rnd() < C.PEN_CONSULT) out.push([1, e[1], e[2], e[3], e[7]||0, 0]);
+  // 3. the record's red cards (not a set piece's): some seen by the linesman behind the referee's back; of the rest, a confrontation before many
+  part.cards.forEach((c, j) => { if (c.type!=='R' || tiedCard.has((part.cards0||0) + j)) return; const s = sideOf(c.side), u = rnd();
+    const second = (c.second || (part.allCards || part.cards).some(d => d.p===c.p && d.type==='Y' && d.min <= c.min))? 1 : 0, own = xiOf(s).find(x => x.p===c.p), other = pickBy(xiOf(1 - s).filter(x => onAt(x, c.min)), C.SQUARE_BY[(own && own.slot) || 'MID']);
+    if (!other) return; if (u < C.RED_CONSULT) out.push([2, s, c.min, c.p.id, other.p.id, second]);
+    else if (rnd() < (second? C.CONFRONT_SECOND : C.CONFRONT)) out.push([4, s, c.min, c.p.id, other.p.id, second]); });
+  // 4. the record's goals (not a penalty or a free kick): now and then confirmed after the defenders protest and he asks his linesman
+  part.scorers.forEach((k, j) => { if (spGoal.has((part.goals0||0) + j)) return; if (rnd() < C.GOAL_CONSULT && !(k.min >= hi - 1 || k.min===44 || k.min===45 || k.min===89 || k.min===90)) out.push([3, sideOf(k.side), k.min, k.p.id, 0, 0]); });
+  // 5. the record's goals disallowed for offside: some given after he asks his linesman
+  for (const e of os || []) if (e[0]===1 && e[6]===0 && within(e[2]) && rnd() < C.DG_CONSULT) out.push([3, e[1], e[2], e[3], 1, 0]);
+  return out.sort((a, b) => a[2]-b[2] || a[0]-b[0] || a[1]-b[1]); }
+// the minutes dramaOf keeps clear: those of the record's own events, and the offsides' and goals disallowed
+function dramaBusy(part, sp, os, extra){ return incidentBusy(part, sp, extra).concat((os || []).map(e => e[2])); }
+// Stage D, D-b: one part's appeals, consultations and confrontations, with the rules on: from that part's own record and its own numbers
+function subsPartDrama(mp, part, rec, sp, os){ const P = Object.assign(subsPart(mp, part, rec), { allCards: (rec || mp).cards }), lo = P.spLo, hi = P.spHi, within = v => v >= lo && v <= hi, own = (sp||[]).filter(e => within(e[2])), oos = (os||[]).filter(e => within(e[2]));
+  const extra = []; for (const sd of mp.sides) for (const c of sd.changes) if (within(c.min)) extra.push(c.min); for (const i of mp.injuries) if (within(i.min)) extra.push(i.min);
+  return dramaOf(P, own, oos, dramaBusy(P, own, oos, extra), mulberry32(subsMix(mp.key, part===1? 0x0D8A1B01 : 0x0D8A2B02)>>>0)); }
+// the record's appeals, consultations and confrontations read back for the screens
+function dramaRows(state, m, rec){
+  const dr = (rec && rec.dr) || (m && m.stats && m.stats.dr) || [], name = id => (state.players[id] || {}).name || '';
+  const KIND = ['appeal', 'penalty', 'red', 'goal', 'confrontation'];
+  return dr.map(e => ({ kind: KIND[e[0]], side: e[1]? 'A' : 'H', minute: e[2], playerId: e[3], player: name(e[3]), otherId: e[4], other: e[0]===3? '' : name(e[4]),
+    consulted: e[0]===0? !!e[5] : e[0]===1 || e[0]===2 || e[0]===3, stood: e[0]===3? !e[4] : null, second: (e[0]===2 || e[0]===4)? !!e[5] : null })); }
 // ---------- Match statistics, ratings and records (milestone 3, stage 1). See CFG.RECORDS. ----------
 // what the record needs from before the match: what each side's play was worth before luck, and each starter's effective skill
 // and condition (the share of his own skill he brought: fitness, morale and whether he knew the position)
@@ -1469,6 +1541,9 @@ function matchStats(state, m){
   // Stage D: the offsides and disallowed goals, from numbers of their own, after everything above is settled (see CFG.INCIDENTS)
   if (CFG.INCIDENTS.on) m.stats.os = (m.S && m._mp)? ((m.S.first && m.S.first.inc) || subsPartIncidents(m._mp, 1, null, m.stats.sp)).concat(subsPartIncidents(m._mp, 2, m, m.stats.sp))
     : incidentsOf(m, incidentBusy(m, m.stats.sp), mulberry32((matchSeed(state, m) ^ 0x0FF51DE5)>>>0));
+  // Stage D, D-b: the appeals, consultations and confrontations, from numbers of their own, after the offsides (see CFG.DRAMA)
+  if (CFG.INCIDENTS.on && CFG.DRAMA.on){ const os = m.stats.os || [], sp = m.stats.sp || []; m.stats.dr = (m.S && m._mp)? ((m.S.first && m.S.first.dr) || subsPartDrama(m._mp, 1, null, sp, os)).concat(subsPartDrama(m._mp, 2, m, sp, os))
+    : dramaOf(m, sp, os, dramaBusy(m, sp, os), mulberry32((matchSeed(state, m) ^ 0x0D8A1B01)>>>0)); }
   // each first-team player's season (clubs of the four divisions only)
   rows.forEach((row, i) => { const p = state.players[row[0]], club = p && state.clubs[p.club]; if (!p || !club || !(club.div>=1)) return;
     const P = perfOf(state, p), gA = i<nh? m.gA : m.gH;
@@ -3192,7 +3267,7 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   buyFromList, bidForPlayer, acceptOffer, acceptJob, teamStrength, effSkill, fmt, seedRng, CUP_ROUND_NAMES, refreshValues, wageFor, valueFor,
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
   setPieceRows, shootOutRows,
-  incidentRows, offsidesOf,
+  incidentRows, offsidesOf, dramaRows,
   setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, matchStats, statRows, rateMatch, matchSeed, expectedPoints, playerRecord, matchReport, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages,
   chooseSponsor, setSeasonTickets, seasonTicketForecast, takeLoan, repayLoan, loanMax, sponsorBase,
   takeSackOffer, resign, bottomClub, updatePositions,

@@ -30,7 +30,8 @@ const md5 = f => crypto.createHash('md5').update(fs.readFileSync(path.join(__dir
 const unsack = st => { if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } };
 // (Stage D, D-a, a justified change, MATCHDAY-STAGE-D-A.md: the officials' record of Stage D, os and the first half's inc, is
 // left out too. It is made after everything here, from numbers of its own; test-incidents.js and test-subs-off.js hold that)
-const without = v => JSON.stringify(v, (k, x) => (k === 'sp' || k === 'pk' || k === 'os' || k === 'inc')? undefined : x);     // everything but the new fields
+// (Stage D, D-b, a justified change: D-b's record of appeals, consultations and confrontations, `dr`, is left out wherever D-a's `os` is: the older references have neither)
+const without = v => JSON.stringify(v, (k, x) => (k === 'sp' || k === 'pk' || k === 'os' || k === 'inc' || k === 'dr')? undefined : x);     // everything but the new fields
 const C = E.CFG.RECORDS.SETPIECE;
 
 // ---- 1. everything that was there is exactly what it was ----

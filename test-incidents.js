@@ -23,7 +23,8 @@ const fresh = f => { const k = require.resolve(f); delete require.cache[k]; retu
 const E = require('./engine.js'); globalThis.Engine = E;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene', 'playback']) require('./src/matchday/' + f + '.js');
 const MD = globalThis.Matchday, EV = MD.EVENT, PX = 105, PY = 68;
-const strip = v => JSON.stringify(v, (k, x) => ((k === 'os' || k === 'inc') && Array.isArray(x))? undefined : x);
+// (Stage D, D-b, a justified change: D-b's record of appeals, consultations and confrontations, `dr`, is left out wherever D-a's `os` is: the older references have neither)
+const strip = v => JSON.stringify(v, (k, x) => ((k === 'os' || k === 'inc' || k === 'dr') && Array.isArray(x))? undefined : x);
 const unsack = st => { if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } };
 
 // ---------- 1. the record ----------
@@ -122,12 +123,12 @@ for (const [label, subs, seed, weeks] of [['off', false, 1993, 4], ['on', true, 
           if (!(mg > 0.3 && g.att > g.ball && g.att > 0.5)) R.line.push(`${p.matchId} ${e.minute}' ${e.how}: ${mg.toFixed(2)} m`);
           const j = e.stood.x > 0.5? 0 : 1, L = s.lines[j]; R.lineErr.push(Math.abs((g.ax(L.x) - Math.max(g.second, g.ball))*PX));
           const up = sc.getSceneAt((e.flagAt + e.whistleAt)/2); if (up.lines[j].flag!=='up' || up.lines[1 - j].flag!=='down') R.flagWrong++;
-          const pt = sc.getSceneAt(e.whistleAt + 1.5); if (pt.lines[j].flag!=='point') R.flagWrong++;
+          const pt = sc.getSceneAt((e.decideAt || e.whistleAt) + 1.5); if (pt.lines[j].flag!=='point') R.flagWrong++;   // (Stage D, D-b, a justified change: a goal disallowed after the referee consults his linesman is pointed to at the decision, decideAt; test-drama.js holds the consultation)
           if (e.trap){ R.traps++; const s0 = sc.getSceneAt(e.playedAt - 1.6), g0 = geom(s0, e.teamId, e.playerId); if (g0.second > g.second + 1.5/PX) R.trapStep++; } }
         // the free kick: to the other side, from where he stood when the ball was played (an offside) or by the goalkeeper
         if (e.type===EV.OFFSIDE){ const s = sc.getSceneAt(e.restartAt - 0.4); R.restart.push(Math.hypot((s.ball.x - e.spot.x)*PX, (s.ball.y - e.spot.y)*PY) < 1.0 && s.ball.carrierId===e.takerId && s.possession!==e.teamId); }
         else { R.ng++; const s = sc.getSceneAt(e.whistleAt + 0.5); const inNet = Math.abs(s.ball.x - 0.5) > 0.5 - 0.4/PX && Math.abs(s.ball.y - 0.5) < 3.8/PY; if (inNet) R.ngNet++;
-          if (sc.getSceneAt(e.whistleAt + 0.3).ref.signal==='whistle') R.ngWhistle++; if (sc.getSceneAt(e.whistleAt + 2).ref.signal==='indirect') R.ngSignal++;
+          if (sc.getSceneAt(e.whistleAt + 0.3).ref.signal==='whistle') R.ngWhistle++; if (sc.getSceneAt(e.decideAt? e.decideAt + 0.6 : e.whistleAt + 2).ref.signal==='indirect') R.ngSignal++;   // (D-b: after a consultation, the signal at its decision)
           if (e.reason==='foul'){ R.fouls++; const k = sc.getSceneAt(e.strikeAt + 0.9).players.find(q => q.id===e.keeperId); if (k && (k.action==='getup' || k.speedMs < 0.3)) R.foulDown++; } } }
       // a throw-in on a linesman's own touchline, in his own half: his flag up along the line the way the throw goes
       for (const e of p.events){ if (e.type!==EV.THROW_IN || !e.at) continue; const j = e.at.y < 0.5? 0 : 1; if (j===0? e.at.x < 0.5 : e.at.x > 0.5) continue; R.throws = (R.throws || 0) + 1;

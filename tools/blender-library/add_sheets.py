@@ -55,7 +55,7 @@ def pack(cells):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--refs', required=True); ap.add_argument('--frames', required=True); ap.add_argument('--out', default=os.path.join(ROOT, 'assets/matchday/isometric/D'))
-    ap.add_argument('--report', default=''); ap.add_argument('--reference', action='store_true', help='also write tools/reference/blender-library-sheets.json (the sheets as they now are)')
+    ap.add_argument('--report', default=''); ap.add_argument('--players', action='store_true', help='Stage D, D-b: the grids are players\' poses (every figure), not the officials\''); ap.add_argument('--reference', action='store_true', help='also write tools/reference/blender-library-sheets.json (the sheets as they now are)')
     a = ap.parse_args()
     doc = json.load(open(a.frames)); groups = doc['groups']; report = { 'lock': BUILD.lock_id(), 'added': [g['stem'] for g in groups], 'sizes': {} }
     for spr in (24, 16, 12):
@@ -67,7 +67,8 @@ def main():
             for (pose, frame, d), (tmat, ttone, tpat, feet) in got.items():
                 key = ('gk|' if gk else '') + f'{pose}|{frame}|{hair}'
                 if key in before: raise SystemExit(f'{key} is already in the sheet: this tool only adds pictures')
-                cells.setdefault(key, {})[d] = (BS.template(tmat, ttone, tpat), (int(round(feet[0])), int(round(feet[1])))); counts[pose] = max(counts.get(pose, 0), frame + 1); officials.add(pose); added += 1
+                cells.setdefault(key, {})[d] = (BS.template(tmat, ttone, tpat), (int(round(feet[0])), int(round(feet[1])))); counts[pose] = max(counts.get(pose, 0), frame + 1); added += 1
+                if not a.players: officials.add(pose)
         missing = [(k, d) for k in cells for d in BUILD.DIRS if d not in cells[k]]; assert not missing, missing[:6]
         sh, rows, width, height, px = pack(cells)
         # every picture that was there is there, the same to the pixel, standing on the same feet line
@@ -88,5 +89,5 @@ def main():
     if a.report: json.dump(report, open(a.report, 'w'), indent=1)
     if a.reference:
         ref = os.path.join(ROOT, 'tools/reference/blender-library-sheets.json'); old = json.load(open(ref))
-        json.dump(dict(old, lock=report['lock'], sizes={ k: dict(v) for k, v in report['sizes'].items() }, officials="Stage D, D-a: the match officials added by tools/blender-library/add_sheets.py (every earlier picture kept pixel for pixel)"), open(ref, 'w'), indent=1)
+        json.dump(dict(old, lock=report['lock'], sizes={ k: dict(v) for k, v in report['sizes'].items() }, officials=old.get('officials', "Stage D, D-a: the match officials added by tools/blender-library/add_sheets.py (every earlier picture kept pixel for pixel)"), stageDb="Stage D, D-b: squaring up and the push (every figure), the flag waved and play on (the officials), added by tools/blender-library/add_sheets.py (every earlier picture kept pixel for pixel)"), open(ref, 'w'), indent=1)
 if __name__ == '__main__': main()
