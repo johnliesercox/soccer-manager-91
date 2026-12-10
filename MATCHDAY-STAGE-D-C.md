@@ -157,9 +157,7 @@ Measured on this machine, D-b and D-c side by side in the same sitting (two runs
 
 ## 11. Regression
 
-The full regression on the final code and final test revisions, from a fresh copy that installs the pinned packages and builds both pages (63 suites): the same results as section 11 of `MATCHDAY-STAGE-D-REPORT.md`:
-
-From a fresh copy of the final code and final tests (the pinned packages installed, the game and the substitution preview built first), all 63 suites (`test-replays.js` new), in one run on 10 December 2026:
+The full regression on the final code and final test revisions, as in section 11 of `MATCHDAY-STAGE-D-REPORT.md`. From a fresh copy of the final code and final tests (the pinned packages installed, the game and the substitution preview built first), all 63 suites (`test-replays.js` new), in one run on 10 December 2026:
 
 * **61 pass.** Among them every suite changed or extended at D-c: `test-drama.js` 26 of 26 (part 9: 47 of 47 second bookings shown yellow then red, 707 of 707 fouls fitting their card, 4 of 4 goals held until the decision, 19 of 19 appeal consultations with no whistle and the keeper holding), `test-movement.js` 26 of 26 (the safeguards: 0.1078, 20.0% above Stage B and 5.4% below C1), `test-replays.js` 19 of 19, `test-camera.js` (every asserted check at every size, the large desktop's ball 100.0%), `test-names.js` 29 of 29, `test-playback.js`, `test-matchday.js`, `test-incidents.js`, `test-presentation-only.js`, `test-match-records.js`, the save suites and every substitution suite but one.
 * **`test-phase25.js`: the known stopwatch exception only** (484 ms against its 400 ms line; D-b measured 478 to 505 ms). Kept open for Stage Q, threshold unchanged.
