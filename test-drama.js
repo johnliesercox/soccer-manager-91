@@ -99,7 +99,7 @@ console.log('4. watched or not');
 
 // ---------- 5 to 7. the pictures ----------
 console.log('5 to 7. the pictures');
-const R = { matches: 0, rec: 0, drawn: 0, missing: [], extra: 0, ends: 0, endBad: [], score: 0, goals: 0, goalsBad: 0, cardsBad: 0, pensBad: 0, ref: [], line: [], lineOut: 0, sq: [], refPair: [], mates: [], strike: [], fall: [], offPitch: 0, later: 0, notShown: 0, consults: 0, confronts: 0, offball: 0, appeals: 0, kinds: {} };
+const R = { matches: 0, rec: 0, drawn: 0, missing: [], extra: 0, ends: 0, endBad: [], score: 0, goals: 0, goalsBad: 0, cardsBad: 0, pensBad: 0, ref: [], line: [], lineOut: 0, sq: [], refPair: [], mates: [], strike: [], fall: [], offPitch: 0, later: 0, notShown: 0, consults: 0, confronts: 0, offball: 0, appeals: 0, kinds: {}, sy: 0, syBad: 0, syShow: 0, fouls: 0, foulBad: 0, held: 0, heldBad: [], appealHold: 0, appealBad: [] };
 const pick = (seed, weeks, subs) => { E.CFG.SUBS.on = subs; const st = E.newGame({ seed, managers: ['Probe'], gameId: 'pic-' + seed }); const out = [];
   for (let w = 0; w < weeks; w++){ const ms = E.advanceWeek(st); unsack(st); for (const m of ms){ if (!m.stats || !m.stats.dr) continue; if (m.stats.dr.some(e => e[0]!==0 || e[5]) || out.length % 4===0) out.push({ st, m, info: Object.assign({}, st.lastWeekInfo) }); else out.push(null); } }
   E.CFG.SUBS.on = false; return out.filter(Boolean); };
@@ -112,12 +112,33 @@ for (const [subs, seed, weeks] of [[false, 1995, 14], [true, 1996, 10]]){
     for (const d of rec){ const e = drawnOf(d); if (e) R.drawn++; else R.missing.push(d.kind + ' ' + d.minute); R.kinds[d.kind + (d.kind==='goal'? (d.stood? ':stood' : ':disallowed') : d.kind==='appeal' && d.consulted? ':asked' : '')] = (R.kinds[d.kind + (d.kind==='goal'? (d.stood? ':stood' : ':disallowed') : d.kind==='appeal' && d.consulted? ':asked' : '')] || 0) + 1; }
     for (const e of ev) if ((e.type===EV.APPEAL || e.type===EV.CONSULT || e.type===EV.CONFRONTATION || e.type===EV.OFF_BALL) && !rec.some(d => d.eventId===e.recordId)) R.extra++;
     // the score and the official events: exactly the record's
+    // (the D-b closeout, after John's review of 10 December: part 9 below)
+    for (const e of ev.filter(x => x.type===EV.CARD)){ const two = e.card==='red' && p.official.cards.some(x => x.card==='yellow' && x.playerId===e.playerId && x.minute <= e.minute);
+      if (!!e.second!==two) R.syBad++;
+      if (e.second){ R.sy++; const a = sc.getSceneAt(e.matchSecond + 0.4).ref.signal, b = sc.getSceneAt(e.matchSecond + 2.2).ref.signal; if (a!=='yellow' || b!=='red') R.syShow++; }
+      else if (sc.getSceneAt(e.matchSecond + 0.4).ref.signal!==(e.card==='red'? 'red' : 'yellow')) R.syShow++;
+      const f = ev.filter(x => x.type===EV.FOUL && !x.setPiece && x.playerId===e.playerId && x.matchSecond <= e.matchSecond && e.matchSecond - x.matchSecond < 12 && (x.mild || x.serious)).pop();
+      if (f){ R.fouls++; if (!!f.mild!==(e.card==='yellow' || !!e.second) || !!f.serious!==(e.card==='red' && !e.second)) R.foulBad++;
+        const a0 = sc.getSceneAt(f.matchSecond - 0.1).players.find(x => x.id===e.playerId); if (a0 && a0.action==='tackle' && (a0.actionDetail && a0.actionDetail.slide)===!!f.mild) R.foulBad++; } }
+    for (const g of ev.filter(x => x.type===EV.GOAL && x.confirmAt)){ R.held++;
+      const side = g.teamId===p.teams.home.id? 'home' : 'away', s0 = sc.getSceneAt(g.matchSecond - 0.5).score[side], s1 = sc.getSceneAt(g.confirmAt - 0.3).score[side], s2 = sc.getSceneAt(g.confirmAt + 0.3).score[side];
+      const early = []; for (let t = g.matchSecond + 0.5; t < g.confirmAt - 0.2; t += 0.5){ const s = sc.getSceneAt(t); if ((s.flash && s.flash.type==='goal') || s.crowd || s.players.some(x => x.action==='celebrate')) early.push(t); }
+      const dec = ev.find(x => x.type===EV.DECISION && x.decision==='stands' && Math.abs(x.matchSecond - g.confirmAt) < 0.05), m0 = Math.floor(g.matchSecond/60), m1 = Math.floor(g.confirmAt/60);
+      if (s1!==s0 || s2!==s0 + 1 || early.length || !dec || /goal|scor/i.test(g.text || '') || m0!==m1) R.heldBad.push([g.minute, s0, s1, s2, early.length, !!dec, g.text, m0, m1]); }
+    for (const e of ev.filter(x => x.type===EV.CONSULT && x.subject==='appeal')){ R.appealHold++;
+      const s0 = sc.getSceneAt(e.startAt + 0.5), k = s0.ball.carrierId && s0.players.find(x => x.id===s0.ball.carrierId), s1 = sc.getSceneAt(e.decideAt), k1 = k && s1.players.find(x => x.id===k.id);
+      if (!k || k.role!=='GK' || !k1 || s1.ball.carrierId!==k.id || dm(k, k1) > 3.5 || ev.some(x => (x.type===EV.STOPPAGE || x.type===EV.FREE_KICK || x.type===EV.FOUL) && x.matchSecond > e.startAt - 3 && x.matchSecond < e.decideAt + 2)) R.appealBad.push([e.minute, k && k.role, k && k1 && dm(k, k1).toFixed(1)]); }
     const goals = ev.filter(e => e.type===EV.GOAL); R.goals += goals.length; if (goals.length !== p.official.scorers.length) R.goalsBad++;
     if (ev.filter(e => e.type===EV.CARD).length !== p.official.cards.length) R.cardsBad++;
     if (ev.filter(e => e.type===EV.PENALTY).length > (p.official.setPieces || []).filter(x => x.kind==='pen').length) R.pensBad++;
     const offAt = (id, t) => { const s = sc.getSceneAt(t), x = s.players.find(y => y.id===id); return !x || x.sentOff; };
     for (const e of ev){
-      if (e.type===EV.CONSULT){ R.consults++; const s0 = sc.getSceneAt(e.startAt - 0.3), s1 = sc.getSceneAt(e.decideAt + 0.5); if (s0.score.home!==s1.score.home || s0.score.away!==s1.score.away) R.score++;
+      if (e.type===EV.CONSULT){ R.consults++; const s0 = sc.getSceneAt(e.startAt - 0.3), sm = sc.getSceneAt(e.decideAt - 0.5), s1 = sc.getSceneAt(e.decideAt + 0.5);
+        // (changed at the D-b closeout, after John's review of 10 Dec: a goal the referee lets stand after consulting his linesman goes on
+        // the scoreboard at his decision, not before it, so for that one the score holds through the consultation and rises by exactly one,
+        // for the scorer's side, when he decides; for every other consultation the score does not move at all, as before)
+        const up = e.subject==='goal'? (e.teamId===p.teams.home.id? [0, 1] : [1, 0]) : [0, 0];   // (the consultation's side is the one protesting)
+        if (s0.score.home!==sm.score.home || s0.score.away!==sm.score.away || s1.score.home!==s0.score.home + up[0] || s1.score.away!==s0.score.away + up[1]) R.score++;
         const s = sc.getSceneAt(e.decideAt - 0.6), L = s.lines[e.line]; R.ref.push(dm(s.ref, { x: e.meet.x, y: e.meet.y? 0.98 : 0.02 })); R.line.push(Math.hypot((s.ref.x - L.x)*PX, (s.ref.y - L.y)*PY)); if (Math.abs(L.y - (e.meet.y? 1 : 0)) > 2.5/PY || Math.abs(L.y - (e.meet.y? 1 : 0)) < 0.5/PY) R.lineOut++;
         if (!shown(e.decideAt)) R.notShown++;
         // it ends at the record's decision, and only that
@@ -146,6 +167,17 @@ ok(R.offball > 3 && q(R.strike, 0.75) < 2.0, `an offence behind the referee's ba
 ok(R.appeals > 50 && q(R.fall, 0.9) < 1.5, `a penalty appeal: the man goes down where the record's ball reaches him (nine in ten within ${q(R.fall, 0.9).toFixed(2)} m of ${R.appeals})`);
 ok(!R.offPitch && !R.later, `nobody off the pitch takes part in any of it, and a man sent off takes part in nothing afterwards`);
 ok(!R.notShown, `every consultation and every confrontation is shown in the highlights`);
+
+// ---------- 9. the D-b closeout (John's review of 10 December 2026) ----------
+// A second yellow card is shown as the referee shows it: the yellow, then the red; the foul fits the card (a booking's is a trip, standing,
+// a straight red's a reckless lunge); a goal the defenders protest goes on the scoreboard at the referee's decision, and nothing (the
+// scoreboard, a flash, the crowd, a celebration, the commentary) gives it away before; during a consultation about a penalty appeal play
+// has not been stopped (no whistle, no free kick): the goalkeeper holds the ball where he is, within the four steps of the 1991 laws.
+console.log('9. the D-b closeout');
+ok(R.sy > 5 && !R.syBad && !R.syShow, `a second booking: the referee shows the yellow card and then the red, ${R.sy} of ${R.sy}; every other card as before, its own colour; no card marked a second booking that is not`);
+ok(R.fouls > 20 && !R.foulBad, `the foul fits the card: a trip, standing, before a booking or a second booking; a reckless lunge, sliding, before a straight red (${R.fouls} of ${R.fouls})`);
+ok(R.held >= 2 && !R.heldBad.length, `a goal that stands after a consultation: on the scoreboard once, at the decision, in the goal's own minute, and no flash, crowd, celebration or "goal" in the commentary before it (${R.held - R.heldBad.length} of ${R.held}${R.heldBad.length? ': ' + JSON.stringify(R.heldBad) : ''})`);
+ok(R.appealHold > 5 && !R.appealBad.length, `a penalty appeal the referee asks his linesman about: no whistle and no free kick, the goalkeeper holds the ball within 3.5 m of where he took it (${R.appealHold - R.appealBad.length} of ${R.appealHold}${R.appealBad.length? ': ' + JSON.stringify(R.appealBad) : ''})`);
 
 // ---------- 8. D-b's switch off ----------
 console.log('8. with D-b switched off');

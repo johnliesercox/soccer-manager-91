@@ -113,5 +113,22 @@ console.log('5. the pictures');
   ok(/data-a="mvreview"/.test(ui) && ['mvreview', 'mv-want', 'mv-find'].every(a => new RegExp(`case '${a}': if \\(reviewBuild\\(\\)`).test(ui)) && /function findMovement[\s\S]{0,1200}E\.restore\(JSON\.parse\(JSON\.stringify\(st\)\)\)/.test(ui), 'the movement review is in a development build only, and plays its friendlies in a copy of the game');
 }
 
+// Stage D, the movement safeguards John adopted when he approved D-b (10 December 2026). The measure: running with the ball per
+// opportunity, as tools/movement-open-play.js defines it (an opportunity is a man receiving a pass and playing the next one himself;
+// a fast run is one of more than 5 m at over 3.5 m/s once under control), in the same 30 matches of seed 1991, three ways: at the close
+// of Stage B (STYLE.c1 false), with C1 alone (STYLE.d false) and with everything enabled. C1's own check and threshold above are
+// unchanged, and run with Stage D disabled. Two independent references are kept in tools/reference/movement-open-play.json (seeds
+// 1991 and 1992, taken after D-a); the Stage B and C1 figures measured here must still be theirs exactly, so the safeguard is held to
+// a fixed base and not one that moves with the code.
+console.log('6. Stage D: the integrated game against Stage B and C1 (the safeguards adopted at D-b)');
+{
+  const REF = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/movement-open-play.json'), 'utf8')).seed1991.configs;
+  const now = JSON.parse(cp.execFileSync(process.execPath, [path.join(__dirname, 'tools/movement-open-play.js'), '--seed', '1991', '--matches', '30'], { encoding: 'utf8', maxBuffer: 1 << 26 })).configs;
+  const B = now.stageB, C = now.c1, I = now.integrated, pct = (a, b) => (100*(a/b - 1)).toFixed(1) + '%';
+  ok(B.fast===REF.stageB.fast && B.chances===REF.stageB.chances && C.fast===REF.c1.fast && C.chances===REF.c1.chances, `the Stage B and C1 samples are the references' exactly (Stage B ${B.fast} fast runs in ${B.chances} opportunities, C1 ${C.fast} in ${C.chances})`);
+  ok(I.fastPerChance >= 1.15*REF.stageB.fastPerChance, `with everything enabled, ${I.fastPerChance} fast runs with the ball per opportunity: ${pct(I.fastPerChance, REF.stageB.fastPerChance)} on Stage B's ${REF.stageB.fastPerChance} (at least 15% above, over 30 matches)`);
+  ok(Math.abs(I.fastPerChance/C.fastPerChance - 1) <= 0.10, `and within 10% of C1's ${C.fastPerChance} on the same measure (${pct(I.fastPerChance, C.fastPerChance)})`);
+}
+
 console.log(`\n${passes} passed, ${fails} failed`);
 process.exit(fails? 1 : 0);

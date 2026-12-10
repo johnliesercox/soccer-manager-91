@@ -53,7 +53,7 @@
     goal(){ load(); if (!enabled) return; const c = ac(); if (!c) return; if (crowdGain){ const t = c.currentTime; crowdGain.gain.cancelScheduledValues(t); crowdGain.gain.setTargetAtTime(0.5, t, 0.08); crowdGain.gain.setTargetAtTime(0.09, t+1.8, 0.9); } },
     // Stage D, D-b: while the referee asks his linesman, a murmur round the ground for so many real seconds, then back as it was
     murmur(seconds){ load(); if (!enabled || !crowdGain) return; const t = ctx.currentTime; crowdGain.gain.cancelScheduledValues(t); crowdGain.gain.setTargetAtTime(0.15, t, 0.4); crowdGain.gain.setTargetAtTime(0.09, t + Math.max(0.5, seconds||2), 0.6); },
-    chance(){ load(); if (!enabled || !crowdGain) return; const t = ctx.currentTime; crowdGain.gain.cancelScheduledValues(t); crowdGain.gain.setTargetAtTime(0.22, t, 0.1); crowdGain.gain.setTargetAtTime(0.09, t+0.6, 0.5); },
+    chance(k){ load(); if (!enabled || !crowdGain) return; const t = ctx.currentTime, x = (k===undefined || k===null)? 1 : Math.max(0.5, Math.min(1.7, k)); crowdGain.gain.cancelScheduledValues(t); crowdGain.gain.setTargetAtTime(0.09 + 0.13*x, t, 0.1); crowdGain.gain.setTargetAtTime(0.09, t + 0.45 + 0.35*x, 0.35 + 0.25*x); },   // (Stage D, D-c: k, how big the chance was: a speculative shot draws less, a big chance a long rising roar)
     // Stage B2, a direct free kick given: the referee's whistle for the foul; the crowd falls quiet while the wall is set and the
     // ball placed, and the noise builds through the last moments before the kick (the kick's own sound, a goal, a save or the
     // woodwork, takes over from there). inRunUp and toKick: real seconds from now to the run-up and to the kick.

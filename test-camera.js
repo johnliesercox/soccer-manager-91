@@ -13,6 +13,8 @@ const E = require('./engine.js'); globalThis.Engine = E;
 E.CFG.TACTICS.on = false;
 for (const f of ['schema','capture','timeline','behaviour','trajectories','interactions','scene','playback','sprites','renderers/iso-projection','iso-sprites','iso-assets','renderers/iso-pitch','renderers/iso-stadium','renderers/iso-camera']) require('./src/matchday/'+f+'.js');
 const MD = globalThis.Matchday; const PR = MD.iso.projection; const CAM = MD.iso.camera;
+// (Stage D, D-c: CAM_VARIANT=close|ground|off picks the camera approach measured; tools/camera-compare.js runs all three. Unset: the game's)
+if (process.env.CAM_VARIANT) MD.STYLE.dcCam = process.env.CAM_VARIANT==='off'? false : process.env.CAM_VARIANT;
 let fails = 0, checks = 0; const check = (c, msg) => { checks++; if (!c){ fails++; console.log('FAIL', msg); } };
 
 // the stage as it really is at the five viewport presets of the brief (tools/viewport-audit.js measures them): a stage
@@ -47,7 +49,8 @@ for (const v of VIEWS){
         lastP = P;
         const cam = CAM.update(state, s, v.w, v.h, 'follow', 1/60, first, P);
         if (!first && !state.snapped){ const step = Math.hypot(cam.ox - lastOx, cam.oy - lastOy); T.maxStep = Math.max(T.maxStep, step); if (step > CAM.PAN_MAX*CAM.SHOT_PAN*v.w/60 + 1.5) T.overCap++; } else T.cuts++;
-        { const c = CAM.clampToGround(v.w/2 - cam.ox, v.h/2 - cam.oy, v.w, v.h, P); if (Math.hypot(c.cx - (v.w/2 - cam.ox), c.cy - (v.h/2 - cam.oy)) > 1.5) T.offGround = (T.offGround||0) + 1; }   // the view never leaves the painted ground
+        { const c = CAM.clampToGround(v.w/2 - cam.ox, v.h/2 - cam.oy, v.w, v.h, P); if (Math.hypot(c.cx - (v.w/2 - cam.ox), c.cy - (v.h/2 - cam.oy)) > 1.5) T.offGround = (T.offGround||0) + 1; }
+        { const c = CAM.clampToGround(v.w/2 - cam.ox, v.h/2 - cam.oy, v.w, v.h, P, CAM.EDGE), d = Math.hypot(c.cx - (v.w/2 - cam.ox), c.cy - (v.h/2 - cam.oy)); if (d > 1.5){ T.past = (T.past||0) + 1; T.pastMax = Math.max(T.pastMax||0, d); } }   // (Stage D, D-c: frames that look past the edges the ground was drawn for at D-b, and by how many pixels at most)   // the view never leaves the painted ground
         lastOx = cam.ox; lastOy = cam.oy; first = false;
         T.frames++; T.all = (T.all||0) + 1;
         const pts = s.frame || [];
@@ -71,6 +74,7 @@ for (const v of VIEWS){
   }
   const pct = (a, b) => b? (100*a/b).toFixed(1)+'%' : 'n/a';
   console.log(`${v.name} ${v.w}x${v.h}: ${T.windows} highlights (${T.wide} at the wider scale), ${T.frames} frames: ball in view ${pct(T.ballIn, T.frames)}, shots: striker and ball at the strike ${pct(T.strikesIn, T.strikes)} of ${T.strikes}, both posts at the arrival ${pct(T.arrivalsIn, T.arrivals)} of ${T.arrivals}, striker and both posts throughout ${pct(T.shotIn, T.shotFrames)} of ${T.shotFrames} frames, bookings (offender and referee) ${pct(T.cardIn, T.cardFrames)} of ${T.cardFrames}, celebrations (scorer) ${pct(T.celebIn, T.celebFrames)} of ${T.celebFrames}, challenges (both men) ${pct(T.tackleIn, T.tackleFrames)} of ${T.tackleFrames}; max pan ${T.maxStep.toFixed(1)} px per frame, over the cap ${T.overCap} frames; scale cuts ${T.pCuts} (${T.pCutsOdd} away from a goal), celebration frames at the close scale ${pct(T.celebClose, T.celebFrames)}; frames with no player in view ${T.empty}, man on the ball in view ${pct(T.carrierIn, T.carrierFrames)}`);
+  console.log(`   ${v.name}: frames looking past the D-b edge of the ground ${T.past||0} of ${T.all} (at most ${Math.round(T.pastMax||0)} px)`);
   console.log(`   ${v.name}: frames with no player in view ${T.empty} of ${T.all} (${(1000*T.empty/T.all).toFixed(2)} in a thousand); both posts at the arrival ${T.arrivalsIn} of ${T.arrivals}`);   // the two figures the phone camera sits near its limit on, printed always (the tactics lean is judged by them, style by style)
   ok(T.ballIn >= T.frames*0.995, `${v.name}: the ball is in view in at least 99.5% of frames`);
   ok(T.strikesIn >= T.strikes*0.95, `${v.name}: the striker and the ball in view at the strike (${T.strikesIn} of ${T.strikes})`);

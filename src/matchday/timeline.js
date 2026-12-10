@@ -336,7 +336,7 @@
       if (a.kind==='card' && dramaCard[a.c.eventId] && !fkOfCard[a.c.eventId] && !penOfCard[a.c.eventId]){ const d = dramaCard[a.c.eventId], ms = (a.c.minute - 1)*60, red = d.kind==='red';
         a.dr = d; a.pre = red? 28 : 10; a.second = Math.min(ms + (red? 53 : 38), a.cap); a.lo = ms + (red? 38 : 22); }   // (the card still in its own minute, with room before it for what comes first)
       else if ((a.kind==='pen' || (a.kind==='goal' && a.pen)) && consultPen.has(a.pen)){ const per = a.pen.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(a.pen.minute, per); a.consult = consultPen.get(a.pen); a.pre = CONS; a.lo = Math.max(a.lo, Math.min(a.cap, ms + 52)); a.second = Math.max(a.second, a.lo); }
-      else if (a.kind==='goal' && !a.pen && !a.fk && consultGoal[a.s.eventId]){ a.consult = consultGoal[a.s.eventId]; a.post = CONS + 2; }
+      else if (a.kind==='goal' && !a.pen && !a.fk && consultGoal[a.s.eventId]){ a.consult = consultGoal[a.s.eventId]; a.post = CONS + 3; const ms = minuteStart(a.s.minute, a.s.minute > 90? 'extraTime' : 'regulation'); a.cap = Math.min(a.cap, ms + 40); a.lo = Math.min(a.lo, a.cap); a.second = Math.min(a.second, a.cap); }   // (its decision, and so the goal on the scoreboard, still in the goal's own minute)
       else if (a.kind==='nogoal' && consultInc[a.inc.eventId]){ a.consult = consultInc[a.inc.eventId]; a.post = CONS; } }
     // Stage S, S-d: play stops for a substitution or an injury: one stop for a minute's changes and injuries, after its goals and cards
     if (SUB){ const inPart = mm => PART===1? mm <= 45 : mm > 45, stops = {};
@@ -1182,8 +1182,12 @@
       for (const c of SUB.changes) if (c.why==='half-time') official(EV.SUBSTITUTION, R0, { teamId: c.teamId, playerId: c.offId, onId: c.onId, minute: 46, why: 'half-time', until: R0, text: 'A change at half-time for ' + teamName(p, c.teamId) + ': ' + (byId[c.onId]? byId[c.onId].name : '') + ' on for ' + (byId[c.offId]? byId[c.offId].name : '') + '.' }); }
     else kickOff(0, H, EV.KICK_OFF);
     let ai = 0;
+    // (Stage D, D-b, after John's review: a red card for a second booking is the second yellow card, then the red, so the card says so;
+    // the record's card is unchanged, its second from the record's own list of cards)
+    const secondYellow = c => !!(c && c.card==='red' && c.playerId && p.official.cards.some(x => x.card==='yellow' && x.playerId===c.playerId && x.minute <= c.minute && x.eventId!==c.eventId));
     const cardAt = (c, second) => {
-      official(EV.CARD, second, { teamId: c.teamId, playerId: c.playerId, playerName: c.playerName, card: c.card, minute: c.minute, at: toAbs(attackDir(p, other(c.teamId), second), bAx, bY), text: c.playerName+' is '+(c.card==='red'? 'sent off!' : 'booked.') });
+      const sy = DBON && secondYellow(c);
+      official(EV.CARD, second, Object.assign({ teamId: c.teamId, playerId: c.playerId, playerName: c.playerName, card: c.card, minute: c.minute, at: toAbs(attackDir(p, other(c.teamId), second), bAx, bY), text: c.playerName+' is '+(c.card==='red'? (sy? 'shown a second yellow card, and he\'s off!' : 'sent off!') : 'booked.') }, sy? { second: true } : {}));
       if (c.card==='red'){ official(EV.SENT_OFF, second+1, { teamId: c.teamId, playerId: c.playerId, text: teamName(p, c.teamId)+' are down to ten men.' }); if (c.playerId){ sentOff.add(c.playerId); if (carrier && carrier.id===c.playerId) carrier = null; } }
     };
     // Stage S, S-d: play stops for a minute's injuries and substitutions. The ball is held where it is (STOPPAGE); a man injured
@@ -1712,13 +1716,17 @@
         t = spell(pp? Math.max(t, pp.from) : Math.max(t, stop.second - buildUp), stop.second, stop.a);
         ai++;
         const ge = (DBON && stop.a.consult)? events.filter(e => e.type===EV.GOAL).pop() : null;
-        if (ge && t + 12 + CONS + 2 < end && !breaks.some(b=>b.second>=t && b.second<t+12+CONS+2)){
-          // Stage D, D-b: the record's goal, confirmed after the defenders protest and the referee asks his linesman (it was a goal
-          // from the moment it went in: the score is never touched); then the kick-off
+        if (ge && t + 13 + CONS + 2 < end && !breaks.some(b=>b.second>=t && b.second<t+13+CONS+2)){
+          // Stage D, D-b: the record's goal, confirmed after the defenders protest and the referee asks his linesman; then the kick-off.
+          // (D-b closeout, after John's review: it goes on the scoreboard at the decision, once, and nothing gives it away before)
           const d = stop.a.consult, cfrom = Math.round((ge.matchSecond + 5.2)*10)/10, place = { x: ge.to? ge.to.x : (attackDir(p, ge.teamId, ge.matchSecond)===1? 1 : 0), y: 0.5 };
           const decideAt = consultAt('goal', cfrom, place, d, 'The defenders are claiming offside, and the referee goes over to his linesman...', other(ge.teamId));
-          official(EV.DECISION, decideAt, { subject: 'goal', decision: 'stands', teamId: ge.teamId, playerId: d.playerId, recordId: d.eventId, consulted: true, text: 'The flag stays down: the goal stands!' });
-          ge.consult = { from: cfrom, decideAt }; t = Math.round((decideAt + 5)*10)/10; kickOff(t, poss, EV.KICK_OFF); }
+          const sc0 = byId[d.playerId];
+          official(EV.DECISION, decideAt, { subject: 'goal', decision: 'stands', teamId: ge.teamId, playerId: d.playerId, recordId: d.eventId, consulted: true, text: 'The flag stays down: the goal stands! ' + (sc0? sc0.name + ' has scored.' : '') });
+          // (after John's review: nothing gives the goal away before the decision: the scoreboard, the goal note, the celebration and the
+          // commentary all wait for it, and it counts once, from then)
+          ge.consult = { from: cfrom, decideAt }; ge.confirmAt = decideAt; ge.text = 'It\'s in the net... but the defenders are appealing!';
+          t = Math.round((decideAt + 6)*10)/10; kickOff(t, poss, EV.KICK_OFF); }
         else if (t + 12 < end && !breaks.some(b=>b.second>=t && b.second<t+12)){ t += 11; kickOff(t, poss, EV.KICK_OFF); }   // time to celebrate
       } else if (stop.kind==='card' && DBON && stop.a.dr && stop.a.dr.kind==='red' && stageRedConsult(stop, stop.a.dr)!==null){
         // Stage D, D-b: (staged above) the red card after the linesman saw it behind the referee's back
@@ -1764,8 +1772,12 @@
           }
         }
         { const out = outOfArea(bAx, bY); if (out.ax!==bAx){ const back = carryTo(out.ax, out.y, t, S2 - 2.2); bAx = out.ax; bY = out.y; t = Math.max(t, Math.min(back, S2 - 2.2)); } }   // the man with the ball had run on into the area: he is caught before it
-        const victim = carrier; const foulLines = [' brings down ', ' goes through the back of ', ' catches ', ' clatters into '];
-        const foulEv = illus(EV.FOUL, Math.max(t, S2-2), { teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, at: toAbs(attackDir(p, poss, S2), bAx, bY), text: stop.a.c.playerName + foulLines[ri(0, foulLines.length-1)] + (victim? victim.name : 'his man') + '.' });
+        const victim = carrier;
+        // (Stage D, D-b, after John's review: the foul fits the card: a reckless lunge for a straight red, a trip or a pull for a booking or
+        // a second booking. As many lines each, so the draws are as before)
+        const bookable = DBON && (stop.a.c.card==='yellow' || secondYellow(stop.a.c)), serious = DBON && stop.a.c.card==='red' && !bookable;
+        const foulLines = bookable? [' trips ', ' clips the heels of ', ' pulls back ', ' catches '] : serious? [' lunges in two-footed on ', ' goes right through the back of ', ' scythes down ', ' clatters into '] : [' brings down ', ' goes through the back of ', ' catches ', ' clatters into '];
+        const foulEv = illus(EV.FOUL, Math.max(t, S2-2), Object.assign({ teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, at: toAbs(attackDir(p, poss, S2), bAx, bY), text: stop.a.c.playerName + foulLines[ri(0, foulLines.length-1)] + (victim? victim.name : 'his man') + '.' }, bookable? { mild: true } : serious? { serious: true } : {}));
         // Stage D, D-b: the record's confrontation before the red card: the man it names squares up to the offender, team-mates of both
         // sides arrive, the referee steps between them; then the record's card, at its own second
         if (cf){ const b = byId[cf.otherId], f0 = foulEv.matchSecond;

@@ -6,6 +6,16 @@ Prepared 10 December 2026 for John's review, answering his message of 10 Decembe
 * **Preview:** `soccer-manager-91-d-b-preview.html` (the game as it plays, rules off) and `soccer-manager-91-d-b-subs-preview.html` (the rules on). Files to open from disk on the Galaxy, not deployed and not committed (section 9).
 * **Preserved checkpoints:** D-a `83ede8f` (`1.8.0-matchday4a`) with its report correction `bfdd8cf`; Stage S closed `20a40d6`; the earlier ones as before. Frozen branches untouched.
 
+## 0. John's decision (10 December 2026, 16:22)
+
+**D-b is approved and preserved at `4d5ae58` (build `1.8.0-matchday4b`).** His message is recorded in his words at the end of `MATCHDAY-STAGE-D-PLAN.md`. Approved without change: the movement investigation (no need to reopen the movement code), the consultation and confrontation frequencies and their distribution (kept without further tuning), set-piece red cards keeping their presentation. His closeout points, done at D-c (`MATCHDAY-STAGE-D-C.md`, section 1):
+
+* the movement safeguards adopted in `test-movement.js`: C1's check unchanged with Stage D off; with everything on, fast runs with the ball per opportunity at least 15% above Stage B over the 30 matches and within 10% of C1; both references and the definition kept;
+* a second yellow shown as the yellow card and then the red, with the foul fitting the decision (a booking's a trip, a straight red's a reckless lunge); no official card, dismissal or result changed;
+* the goalkeeper holding the ball during an appeal consultation, consistent with the 1991 laws (no whistle, so no restart owed); a goal that stands after a consultation kept off the scoreboard, out of the commentary and the celebrations until the decision, and counted once;
+* Q8 release-blocking with its script; Q1, Q2, Q9, Q10 kept; no wider sweep;
+* the failed mobile measurements an explicit outstanding exception beside the 400 ms setup exception; monitoring through D-c; a full regression on the final code and final tests; the intermittent UI test kept in the testing backlog.
+
 ## 1. D-a closed: what John asked for with his approval
 
 ### 1.1 The movement test (his section 1)

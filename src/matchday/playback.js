@@ -30,7 +30,31 @@
     highlightShare: 0.85,    // at most this share of the real time goes to highlights
     maxChances: 5,           // non-goal chances shown as highlights in a goalless match (fewer as goals mount up)
     endHold: 2.5,            // real seconds to sit on the final whistle before onEnd
+    replays: false,          // Stage D, D-c: a short replay of each goal (true, or a function asked at each goal so it can be turned off mid-match)
   };
+  // Stage D, D-c (John, 10 December 2026): goal replays. Short, on by default with a setting to turn them off, skipped at once; the decisive
+  // part of the goal (the last pass or cross and the finish, at most REPLAY.lead seconds before the ball goes in), at REPLAY.rate, after the
+  // scorer's celebration has begun and before the next official moment. The clock stands still through it, so the score, the statistics
+  // and the commentary do not move: no event is sent while it plays, and the match second the scoreboard is read at is the one it stopped
+  // at. It shows only what has already happened. A goal confirmed after the referee consulted his linesman is replayed after his decision;
+  // a goal disallowed, a shoot-out's kicks and a goal with no room before the next whistle get none.
+  const REPLAY = { lead: 4.2, after: 0.8, rate: 0.8, at: 9, minAfter: 3.5 };   // (at 1x a replay lasts 6.25 s at most)
+  function replaysOf(p, segs, end){
+    const out = [], official = p.events.filter(e => e.provenance==='official');
+    for (const g of p.events){
+      if (g.type!==EV.GOAL || g.matchSecond >= end || g.so) continue;
+      const seg = segs.find(x => !x.ff && !x.so && g.matchSecond >= x.a && g.matchSecond < x.b); if (!seg) continue;
+      const shown = g.confirmAt || g.matchSecond, next = official.find(e => e.matchSecond > shown + 0.05 && e.type!==EV.CARD && e.type!==EV.SUBSTITUTION);
+      let at = Math.min(seg.b - 0.1, Math.max(g.matchSecond + REPLAY.at, shown + 4), next? next.matchSecond - 0.3 : Infinity);
+      if (at < shown + REPLAY.minAfter || at < g.matchSecond + REPLAY.minAfter) continue;
+      // the decisive part: from just before the pass or cross that made it (if any, and not long before), to the ball in the net
+      const chain = g.chanceId? p.events.filter(e => e.chanceId===g.chanceId && e.matchSecond < g.matchSecond && (e.type===EV.PASS || e.type===EV.CROSS) && e.from) : [];
+      const last = chain.length? chain[chain.length - 1] : null, start = last? last.matchSecond - (last.duration || 0) - 0.6 : g.matchSecond - (g.duration || 0) - 1.6;
+      const a = Math.max(g.matchSecond - REPLAY.lead, Math.min(start, g.matchSecond - (g.duration || 0) - 1.2)), b = g.matchSecond + REPLAY.after;
+      out.push({ goalId: g.id, at: Math.round(at*100)/100, a: Math.round(a*100)/100, b: Math.round(b*100)/100, rate: REPLAY.rate, real: (b - a)/REPLAY.rate });
+    }
+    return out;
+  }
   // how much an incident deserves a highlight, by what happened (the picker also wants variety and spread)
   const DRAMA = { post: 10, bar: 10, line: 9, parry: 8, header: 7, volley: 6, catch: 5, slide: 5, interception: 3, tackle: 3, over: 3, wide: 3, longthrow: 3, blocked: 2, trap: 3.5, offside: 2, appeal: 3.5 };   // (appeal: Stage D, D-b: a penalty appeal turned down, now and then shown, as a trap is)   // (trap, offside: Stage D, D-a: a man caught offside, now and then shown; a trap more often)   // (longthrow, stage C2b: one dealt with by the defence, no shot)
 
@@ -210,8 +234,42 @@
       segs.push({ a: t0, b: soEnd, rate: opts.highlightRate, ff: false, so: true });
     }
     const realDuration = segs.reduce((s,x)=>s+(x.b-x.a)/x.rate, 0);
-    return { segs, end: soRes? Math.max(end, soEnd) : end, realDuration, ffRate, highlightRate: rate, highlightSeconds: hlReal, target, highlights: windows.length, weight: counted, chances: picked.map(c=>({ id: c.id, at: c.at, score: c.score, tags: c.tags })) };
+    const replays = (MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false)? replaysOf(p, segs, end) : [];
+    return { replays, replaySeconds: replays.reduce((s, r) => s + r.real, 0), segs, end: soRes? Math.max(end, soEnd) : end, realDuration, ffRate, highlightRate: rate, highlightSeconds: hlReal, target, highlights: windows.length, weight: counted, chances: picked.map(c=>({ id: c.id, at: c.at, score: c.score, tags: c.tags })) };
   }
+
+  // Stage D, D-c (John, 10 December 2026): significant moments. How big a chance was, from what the picture shows (never the record's
+  // figures): a shot from close in, off the woodwork, cleared off the line, or a save that had to be made is a big chance; a shot from
+  // range that goes wide or over is a small one. 0 for anything that is not a shot that missed. The crowd's noise and the commentator's
+  // reaction follow it, varied by the match (late on, the score close) and drawn by a hash of the match and the moment, so the same chance
+  // is always met the same way and no two are met in a fixed order.
+  const DC = () => !!(MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false);
+  const SHOTS = new Set([EV.SHOT_SAVED, EV.SHOT_WIDE, EV.SHOT_POST, EV.SHOT_BLOCKED]);
+  function chanceSize(e){
+    if (!SHOTS.has(e.type) || e.so || e.setPiece==='pen') return 0;
+    const f = e.from || null, gx = f? (f.x > 0.5? 1 : 0) : null, d = f? Math.hypot((f.x - gx)*105, (f.y - 0.5)*68) : 20;
+    let k = d < 9? 1.45 : d < 13? 1.2 : d < 18? 0.95 : d < 25? 0.75 : 0.55;
+    if (e.type===EV.SHOT_POST) k = Math.max(k, 1.4) + 0.15; else if (e.offLine || e.line) k = Math.max(k, 1.45);
+    else if (e.type===EV.SHOT_SAVED){ k += e.save==='parry'? 0.15 : 0; if (e.full || e.tip) k += 0.15; }
+    else if (e.type===EV.SHOT_BLOCKED) k -= 0.15;
+    else if (e.type===EV.SHOT_WIDE && d > 18) k -= 0.1;
+    if (e.technique==='header' && d < 11) k += 0.1;
+    return Math.max(0.4, Math.min(1.7, Math.round(k*100)/100));
+  }
+  const BIG = 1.15;
+  const REACT = {
+    wide: ['What a chance that was!', 'How has that not gone in?', 'He really should have scored there.', 'Inches wide! The crowd can hardly believe it.', 'So close!', 'That was the moment, and it has gone begging.'],
+    saved: ['What a save!', 'Brilliant from the goalkeeper!', 'A wonderful stop to keep that out.', 'The keeper denies him!', 'Somehow kept out!', 'Superb goalkeeping.'],
+    post: ['Off the woodwork! So close!', 'It came back off the frame of the goal!', 'Unlucky! The woodwork saves them.', 'Agonisingly close!'],
+    blocked: ['A vital block!', 'Thrown bodies in the way, and it is cleared!', 'Brave defending to stop that one.'],
+  };
+  function reactionOf(p, e, size){
+    const pool = e.type===EV.SHOT_POST? REACT.post : e.type===EV.SHOT_SAVED? REACT.saved : e.type===EV.SHOT_BLOCKED? REACT.blocked : REACT.wide;
+    const h = MD.hashString? MD.hashString(p.matchId + ':' + e.id) : Math.round(e.matchSecond*7);
+    if (size < BIG + (h % 5)*0.06) return null;   // not every big chance gets a line: a bigger one more often
+    return pool[h % pool.length];
+  }
+  MD.chanceSize = chanceSize;
 
   // ---- commentary lines ----
   // A line is spoken either as an action starts (`say`, at the launch of a flight) or as it resolves (`text`, at the
@@ -224,6 +282,7 @@
     for (const e of p.events){
       if (e.say) lines.push({ t: Math.round((e.matchSecond - (e.duration||0))*100)/100, text: e.say, eventId: e.id, official: e.provenance==='official' && e.type!==EV.GOAL, say: true });
       if (e.text) lines.push({ t: e.matchSecond, text: e.text, eventId: e.id, official: e.provenance==='official' });
+      if (DC() && SHOTS.has(e.type)){ const k = chanceSize(e), r = k? reactionOf(p, e, k) : null; if (r) lines.push({ t: Math.round((e.matchSecond + 1.3)*100)/100, text: r, eventId: e.id, official: false, react: true }); }   // (Stage D, D-c)
     }
     const OPENERS = [EV.KICK_OFF, EV.SECOND_HALF, EV.ET_START, EV.HALF_TIME, EV.FULL_TIME, EV.ET_HALF, EV.ET_END, EV.CORNER, EV.GOAL_KICK, EV.PENALTIES, EV.SHOOTOUT_RESULT];
     const WITH_BALL = [EV.PASS, EV.CROSS, EV.SHOT_SAVED, EV.SHOT_WIDE, EV.SHOT_BLOCKED, EV.SHOT_POST, EV.GOAL, EV.INTERCEPTION, EV.CLEARANCE];
@@ -267,9 +326,14 @@
     // matchSecond is the official clock. sceneSecond is what the renderer should draw: the same
     // during highlights, but during fast-forward the picture keeps playing at normal pace from
     // where the gap started while the clock races ahead, then cuts to the next highlight.
-    const st = { playing:false, speed:1, matchSecond:0, sceneSecond:0, ended:false, fastForward:false, realDuration: map.realDuration, endHold: 0, sinceCut: 99 };
+    const st = { playing:false, speed:1, matchSecond:0, sceneSecond:0, ended:false, fastForward:false, realDuration: map.realDuration, endHold: 0, sinceCut: 99, replay: null };
     let curSeg = null, segVisual = 0;   // the segment being played and the visual seconds elapsed in it
-    let raf = 0, lastTs = 0, nextEvent = 0, nextLine = 0, disposed = false;
+    let raf = 0, lastTs = 0, nextEvent = 0, nextLine = 0, disposed = false, nextReplay = 0;
+    const replaysOn = () => typeof opts.replays==='function'? !!opts.replays() : !!opts.replays;
+    const syncReplay = s => { nextReplay = 0; while (nextReplay < map.replays.length && map.replays[nextReplay].at <= s) nextReplay++; };
+    // (Stage D, D-c) a replay: the clock (matchSecond) stands at its point while the picture (sceneSecond) plays the goal again
+    function startReplay(r){ st.replay = { goalId: r.goalId, a: r.a, b: r.b, at: r.at, t: r.a, rate: r.rate }; st.sceneSecond = r.a; st.sinceCut = 0; st.replayA = st.segA; st.replayB = st.segB; st.segA = r.a; st.segB = r.b; st.segFF = false; emit('onReplay', st.replay, st); }
+    function endReplay(skipped){ if (!st.replay) return; const r = st.replay; st.replay = null; st.sceneSecond = st.matchSecond; st.sinceCut = 0; st.segA = st.replayA; st.segB = st.replayB; st.replaysShown = (st.replaysShown||0) + 1; if (skipped) st.replaysSkipped = (st.replaysSkipped||0) + 1; emit('onReplay', null, st, r); }
     const emit = (name, ...args) => { const f = opts[name]; if (typeof f==='function') f(...args); };
     const segAt = s => { for (const x of map.segs) if (s>=x.a && s<x.b) return x; return map.segs[map.segs.length-1]; };
 
@@ -295,6 +359,12 @@
       if (disposed || !st.playing) return;
       const dt = lastTs? Math.min(0.1, (ts-lastTs)/1000) : 0; lastTs = ts;
       st.sinceCut += dt;
+      if (st.replay){
+        const r = st.replay; r.t = Math.min(r.b, r.t + r.rate*st.speed*dt); st.sceneSecond = r.t; st.replayReal = (st.replayReal||0) + dt;
+        emit('onFrame', st.matchSecond, st);
+        if (r.t >= r.b) endReplay(false);
+        raf = root.requestAnimationFrame(frame); return;
+      }
       if (st.matchSecond >= map.end){
         st.fastForward = false;
         // hold on the whistle (and the shoot-out line) before handing back
@@ -310,6 +380,9 @@
         let adv = seg.rate * st.speed * dt;
         // do not let one real frame leap over a segment boundary at the wrong rate
         if (st.matchSecond + adv > seg.b) adv = Math.max(seg.b - st.matchSecond, 0.001);
+        const rp = map.replays[nextReplay];
+        if (rp && st.matchSecond + adv >= rp.at){ nextReplay++;
+          if (replaysOn() && !seg.ff){ st.matchSecond = rp.at; st.sceneSecond = rp.at; fireEventsUpTo(rp.at); fireLinesUpTo(rp.at); emit('onFrame', st.matchSecond, st); startReplay(rp); raf = root.requestAnimationFrame(frame); return; } }
         st.matchSecond = Math.min(map.end, st.matchSecond + adv);
         if (seg.ff){ segVisual += map.highlightRate * st.speed * dt; st.sceneSecond = Math.min(seg.b - 0.001, seg.a + segVisual); }
         else st.sceneSecond = st.matchSecond;
@@ -318,16 +391,18 @@
       }
       raf = root.requestAnimationFrame(frame);
     }
-    function finish(){ if (st.ended) return; st.ended = true; st.playing = false; st.matchSecond = finalSecond; st.sceneSecond = finalSecond; fireEventsUpTo(finalSecond, true); fireLinesUpTo(finalSecond, true); emit('onFrame', st.matchSecond, st); emit('onState', st); emit('onEnd', st); }
+    function finish(){ if (st.ended) return; if (st.replay) endReplay(true); st.ended = true; st.playing = false; st.matchSecond = finalSecond; st.sceneSecond = finalSecond; fireEventsUpTo(finalSecond, true); fireLinesUpTo(finalSecond, true); emit('onFrame', st.matchSecond, st); emit('onState', st); emit('onEnd', st); }
 
     const pb = {
       play(){ if (disposed || st.ended) return; if (!st.playing){ st.playing = true; lastTs = 0; emit('onState', st); raf = root.requestAnimationFrame(frame); } },
       pause(){ if (!st.playing) return; st.playing = false; if (raf){ root.cancelAnimationFrame(raf); raf = 0; } emit('onState', st); },
       toggle(){ if (st.playing) pb.pause(); else pb.play(); },
       setSpeed(x){ st.speed = [1,2,4].includes(x)? x : 1; emit('onState', st); },
-      seek(s){ s = Math.max(0, Math.min(finalSecond, s)); st.matchSecond = s; st.sceneSecond = s; curSeg = null; st.sinceCut = 0 /* a seek is a cut */; st.endHold = 0; { const sg = segAt(s); if (sg){ st.segA = sg.a; st.segB = sg.b; st.segFF = !!sg.ff; } } syncEventIndex(s); syncLineIndex(s); if (s>=finalSecond && !st.ended){ st.ended = true; st.playing = false; emit('onEnd', st); } else if (st.ended && s<finalSecond){ st.ended = false; } emit('onFrame', st.matchSecond, st); emit('onState', st); },
+      seek(s){ s = Math.max(0, Math.min(finalSecond, s)); if (st.replay){ st.replay = null; emit('onReplay', null, st); } syncReplay(s); st.matchSecond = s; st.sceneSecond = s; curSeg = null; st.sinceCut = 0 /* a seek is a cut */; st.endHold = 0; { const sg = segAt(s); if (sg){ st.segA = sg.a; st.segB = sg.b; st.segFF = !!sg.ff; } } syncEventIndex(s); syncLineIndex(s); if (s>=finalSecond && !st.ended){ st.ended = true; st.playing = false; emit('onEnd', st); } else if (st.ended && s<finalSecond){ st.ended = false; } emit('onFrame', st.matchSecond, st); emit('onState', st); },
       skip(){ pb.pause(); st.matchSecond = finalSecond; finish(); },   // the official events still to come are emitted so the log is complete
-      replay(){ st.ended = false; st.endHold = 0; st.matchSecond = 0; st.sceneSecond = 0; curSeg = null; syncEventIndex(0); nextLine = 0; emit('onState', st); emit('onFrame', 0, st); pb.play(); },
+      skipReplay(){ if (st.replay) endReplay(true); },   // (Stage D, D-c: at once; the clock, the score and the commentary are where they stood)
+      replays(){ return map.replays; },
+      replay(){ st.ended = false; st.endHold = 0; st.matchSecond = 0; st.sceneSecond = 0; curSeg = null; syncEventIndex(0); nextLine = 0; nextReplay = 0; emit('onState', st); emit('onFrame', 0, st); pb.play(); },
       state(){ return Object.assign({}, st); },
       timeMap(){ return map; },
       lines(){ return lines; },

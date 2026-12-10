@@ -2,7 +2,9 @@
 
 **Approved by John on 9 December 2026 at 14:43** (his message is at the end, in his words): the three checkpoints and their order, the record-only incident records, both reasons for a disallowed goal (about a quarter for a foul on the goalkeeper), the provisional frequencies (not quotas), offsides in the report and The match in figures (no season totals), replays on by default and skippable. **D-a is authorised; D-b and D-c wait for their own approval.** Each checkpoint stops for his review with a playable offline preview.
 
-**D-a is approved and complete (John, 10 December 2026): preserved at `83ede8f` (build `1.8.0-matchday4a`) with the report correction `bfdd8cf`** (`MATCHDAY-STAGE-D-A.md`, section 0). Both departures approved: the linesman's throw-in signal in D-a, and the flag waved for a foul the referee did not see in D-b with the consultations. **D-b is authorised** and built for his review: `MATCHDAY-STAGE-D-B.md`, build `1.8.0-matchday4b`. D-c waits for its own approval.
+**D-a is approved and complete (John, 10 December 2026): preserved at `83ede8f` (build `1.8.0-matchday4a`) with the report correction `bfdd8cf`** (`MATCHDAY-STAGE-D-A.md`, section 0). Both departures approved: the linesman's throw-in signal in D-a, and the flag waved for a foul the referee did not see in D-b with the consultations. **D-b was authorised and built** (`MATCHDAY-STAGE-D-B.md`, build `1.8.0-matchday4b`).
+
+**D-b is approved (John, 10 December 2026, 16:22): preserved at `4d5ae58` (build `1.8.0-matchday4b`)**, with his closeout points (the movement safeguards, the second yellow shown yellow then red, the goal that stands kept off the scoreboard until the decision, the keeper during an appeal consultation; `MATCHDAY-STAGE-D-B.md`, section 0). **D-c is authorised and built for his review:** `MATCHDAY-STAGE-D-C.md`, build `1.8.0-matchday4c`, with the final Stage D report `MATCHDAY-STAGE-D-REPORT.md`. Stage D closes, and Stage Q is planned, only on his approval.
 
 Prepared 9 December 2026 for John's review, answering his message of 09:06 (section 6). It follows the scope agreed in the Milestone 4 proposal (section 8) and John's decisions of 30 November 2026 (decision 7: VAR deferred; the referee consults his linesman instead), and it keeps the traditional 1991 game: no VAR, no monitor, no modern signals.
 
@@ -558,3 +560,207 @@ Prepared 9 December 2026 for John's review, answering his message of 09:06 (sect
 > Nothing is to be merged into main, deployed or tagged without my explicit approval.
 >
 > Please proceed with D-b.
+
+## John's message of 10 December 2026, 16:22 (D-b approved; D-c authorised), in his words
+
+Thanks for completing D-b and providing the detailed checkpoint report and updated documentation.
+
+I'm happy with the overall implementation, the incident frequencies and the additional depth being introduced into the matchday experience.
+
+**I approve D-b, subject to the following points, and am happy to proceed to D-c.**
+
+Please preserve commit `4d5ae58` and build `1.8.0-matchday4b` as our D-b checkpoint.
+
+### 1. Movement regression test: Approved
+
+Thank you for completing the larger movement investigation.
+
+I'm satisfied that the introduction of the additional Stage D incidents has not materially compromised the movement improvements achieved during C1.
+
+Please adopt your proposed safeguards:
+
+- C1's original regression check and threshold remain unchanged, with Stage D disabled.
+- With all approved functionality enabled, fast runs with the ball per opportunity must remain at least 15% above Stage B over the agreed 30-match sample.
+- The integrated game must remain within 10% of C1's performance for the same measurement.
+
+Please retain both independent sample references and the definition of a movement opportunity.
+
+There is no need to reopen the player movement implementation.
+
+### 2. Referee consultations and incident frequencies: Approved
+
+I'm happy with the current frequency and distribution of referee consultations.
+
+The measured frequency of approximately one consultation every 13.6 matches is sufficiently close to our original starting estimate.
+
+I'm also happy with:
+
+- Confrontations occurring in approximately half of matches containing a red card.
+- The current distribution between the different types of referee consultation.
+- All consultations and confrontations appearing in the highlights.
+- Approximately 0.08 waved-away penalty appeals appearing in highlights per match.
+
+Please retain the current settings without further tuning.
+
+I want these incidents to remain relatively uncommon so that they continue to add something memorable to the viewing experience.
+
+### 3. Red cards and set pieces
+
+I'm comfortable with red cards associated with penalties or free kicks retaining their existing presentation, without an additional consultation or confrontation.
+
+I don't see sufficient benefit in developing more complicated sequences for these at this stage.
+
+However, I noticed that a second yellow card is currently presented visually as a red card, with the commentary explaining that it was a second booking.
+
+I'd prefer the referee to actually show the second yellow card followed by the red card.
+
+We already have the relevant animations, so please investigate this as a small presentation correction rather than introducing new artwork.
+
+Please also ensure that the nature of the incident is appropriate to the disciplinary decision, particularly distinguishing a straight red for serious misconduct from a second bookable offence.
+
+No changes to official cards, dismissals or match outcomes are authorised.
+
+### 4. Goalkeeper holding the ball during consultations
+
+I'm happy to retain the goalkeeper holding the ball whilst the referee consults his linesman over a penalty appeal, provided the sequence and subsequent continuation of play are consistent with the relevant 1991 rules.
+
+If the referee has formally stopped play with his whistle, the appropriate restart must be used.
+
+I don't want to introduce unnecessary stoppages, but equally I want the football to remain believable.
+
+For consultations where a goal subsequently stands, please ensure that the scoreboard, commentary and celebrations don't prematurely reveal the referee's decision or count the goal twice.
+
+### 5. Stage Q backlog
+
+Thank you for investigating Q8 and confirming that the underlying game state, player availability and match record are correct.
+
+I'm happy to defer the viewer correction to Stage Q.
+
+Please retain its release-blocking status and exact reproduction script.
+
+I agree that the viewer should ultimately be capable of reconstructing a match from its own historical player information rather than depending on those players still being present in the current game database.
+
+Please retain Q1, Q2, Q9 and Q10 alongside the other outstanding visual and artwork issues.
+
+There is no wider visual sweep authorised at this stage.
+
+### 6. Performance and regression
+
+I'm comfortable deferring dedicated optimisation until Stage Q, but the latest performance measurements reinforce the importance of that stage.
+
+Please retain the failed mobile performance measurements as an explicit outstanding exception, alongside the existing 400 ms setup-time exception.
+
+Although the side-by-side D-a measurements suggest the test environment is contributing to the problem, I don't want us to assume that mobile performance is satisfactory without demonstrating it.
+
+During D-c, please continue monitoring:
+
+- Match setup times.
+- First-half and second-half loading times.
+- Mobile frame pacing.
+- Memory consumption.
+- Overall match viewing duration.
+- The performance cost of goal replays and additional camera behaviour.
+
+Please retain the existing performance thresholds.
+
+During Stage Q, I want us to undertake proper testing on actual devices as well as the simulated phone environment.
+
+Please also complete a full regression run against the final code and final test revisions, rather than relying solely on the individual suites that passed following their corrections.
+
+Retain the intermittent UI test in the testing backlog.
+
+### 7. D-c: Approved to begin
+
+Please proceed with D-c, following our previously approved scope.
+
+This is our final planned functional development checkpoint before Stage Q.
+
+**Camera improvements**
+
+Please resolve the existing desktop camera exception without relaxing the 99.5% threshold.
+
+As previously agreed, compare the proposed approaches across desktop, portrait mobile and landscape mobile.
+
+I don't want improved ball visibility to come at the expense of losing sight of the striker, goalkeeper or goal during significant football actions.
+
+Where practical, I'd also like the camera to frame the important participants during offside decisions, referee consultations, confrontations and substitutions.
+
+However, I don't want unnecessary zooming, panning or camera movement.
+
+Please retain all existing camera options.
+
+**Goal replays**
+
+Please introduce the agreed short goal replays, enabled by default, with a setting to disable them and the ability to skip each replay immediately.
+
+I'd like the replay to concentrate on the decisive part of the goal, rather than repeating the entire attacking sequence.
+
+Please ensure that:
+
+- The replay is clearly identified.
+- The match clock does not advance.
+- The score and statistics cannot be changed or duplicated.
+- A replay cannot reveal subsequent events.
+- The first-half presentation remains immutable.
+- Skipping or disabling replays has no impact on the match record or subsequent game events.
+
+There is no need for a sophisticated replay system with multiple angles or manual controls.
+
+Please measure the additional viewing duration with replays enabled and disabled.
+
+**Significant moments**
+
+I'm happy to proceed with the agreed improvements to:
+
+- The presentation of genuine big chances.
+- Crowd reactions and commentary.
+- Camera framing during important moments.
+- Transitions between highlights.
+- Players naturally returning to their positions following stoppages.
+
+Please ensure that players returning to their positions do not unnecessarily delay restarts or create inconsistencies with substitutions, dismissals, injuries or the official match clock.
+
+I'd like these improvements to enhance the flow and atmosphere of the match rather than make it feel excessively scripted.
+
+### 8. D-c checkpoint and final Stage D report
+
+Please provide:
+
+- Playable offline previews with substitution rules on and off.
+- Developer-only review options for the new functionality.
+- Camera comparison measurements across all supported screen sizes.
+- Replay integrity and skipping tests.
+- Integrated movement regression results using the approved thresholds.
+- Match-record, first-half and saved-game integrity tests.
+- Performance, memory and viewing-duration measurements.
+- Full regression results.
+- The final Stage D report.
+
+There is no need to produce video recordings.
+
+**Please stop at the D-c checkpoint for my review before formally closing Stage D or beginning Stage Q.**
+
+### 9. Remaining roadmap and production controls
+
+Once Stage D is complete and approved, I intend to introduce our functional feature freeze.
+
+Our remaining development order is:
+
+1. D-c: Camera, replays and significant moments.
+2. Stage Q: Quality assurance, optimisation and final polish.
+3. Milestone 5: Commercial release preparation.
+4. Milestone 6: Marketing and commercial launch.
+
+I have several interface changes and visual improvements in mind, but I deliberately want to leave these until Stage Q.
+
+Stage Q should be planned and approved separately. No wider optimisation, artwork refinement or visual sweep is authorised at present.
+
+S3 remains deferred.
+
+The substitution rules should remain switched off in the standard game and available in the separate development preview.
+
+Everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+
+Nothing is to be merged into main, deployed or tagged without my explicit approval.
+
+Please proceed with D-c.

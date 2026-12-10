@@ -24,16 +24,20 @@
   const OMEGA = 4.2;                // the spring: critically damped, settles in about a second
   const LEAD = 0.45;                // how far towards the 0.8 s lead the camera aims
   const MARGIN = { ball: [0.17, 0.21], post: [0.06, 0.12], soft: [0.12, 0.16], tight: [0.035, 0.07] };   // fractions of the view a point stays inside
+  const GROUND_B = { right: 7, near: 3 };   // metres more (Stage D, D-c, approach B)
   const BOUNDS = { x0: -26, y0: -36, x1: DIM.L + 26, y1: DIM.W + 14 };   // the painted ground, metres (stands included, their height folded into Y/X)
   // How far the view may look past each edge of the ground, as a fraction of the view: the near
   // side and the right-hand end have only boards and a low rail, so the view stops short there.
-  const EDGE = { far: { Y: BOUNDS.y0, over: 0.12 }, left: { X: BOUNDS.x0, over: 0.12 }, near: { Y: DIM.W + DIM.runoff + 1.2 + 10*0.8, over: 0.12 }, right: { X: DIM.L + DIM.runoff + 9, over: 0.22 } };
+  const EDGE0 = { far: { Y: BOUNDS.y0, over: 0.12 }, left: { X: BOUNDS.x0, over: 0.12 }, near: { Y: DIM.W + DIM.runoff + 1.2 + 10*0.8, over: 0.12 }, right: { X: DIM.L + DIM.runoff + 9, over: 0.22 } };
+  // (Stage D, D-c, approach B: the view may go on over the right-hand end's low terrace and the near terrace to the painted ground behind)
+  const EDGE_B = { far: EDGE0.far, left: EDGE0.left, near: { Y: DIM.W + DIM.runoff + 1.2 + 10*0.8 + GROUND_B.near, over: 0.12 }, right: { X: DIM.L + DIM.runoff + 9 + GROUND_B.right, over: 0.22 } };
 
   // Keep a view of w x h centred at (cx, cy) (origin-at-zero screen space, scale P) over the ground.
   // The ground is a diamond, so each edge is a screen line of slope +1/2 or -1/2; the view's
   // corners are held inside them with the allowed overshoot. When the view is bigger than the
   // ground in a direction, it is centred instead.
-  function clampToGround(cx, cy, w, h, P){
+  function clampToGround(cx, cy, w, h, P, edge){
+    const EDGE = edge || (dcCam()==='ground'? EDGE_B : EDGE0);
     const o = { P, ox:0, oy:0 };
     const lineY = (Y, sx) => { const a = PR.project(0, Y, 0, o); return a.sy + (sx - a.sx)*0.5; };     // a touchline-parallel edge, slope +1/2
     const lineX = (X, sx) => { const a = PR.project(X, 0, 0, o); return a.sy - (sx - a.sx)*0.5; };     // a goal-line-parallel edge, slope -1/2
@@ -120,6 +124,23 @@
     return times;
   }
   const rememberable = (scene, segment) => !!(segment || scene.celebration);   // with neither, the answer depends on the instant asked
+  // Stage D, D-c (John, 10 December 2026: cure the desktop exception without relaxing 99.5%; the two approaches compared). Can the
+  // ball be kept in a w x h view at scale P at an instant, where the painted ground lets the view go? At the wider scale on a large
+  // screen the view cannot go far enough into the near corner behind the right-hand goal line to hold a ball there; the closer scale
+  // can. Approach A ('close', the C2b option): then the highlight keeps the closer scale. Approach B ('ground'): the view may look
+  // further past the right-hand end and the near side instead (more of the painted ground behind them). MD.STYLE.dcCam picks one
+  // (false: the camera as it was at D-b, exactly); tools/camera-compare.js measures both at every stage size.
+  const DC_CAM = 'close';   // John's choice is recorded in MATCHDAY-STAGE-D-C.md, section 2
+  const dcCam = () => { if (!(MD.stageDOn && MD.stageDOn() && MD.STYLE && MD.STYLE.dc!==false)) return false; const v = MD.STYLE.dcCam; return v===undefined? DC_CAM : (v || false); };
+  const c2Cam = () => dcCam()==='close';   // (not on a wide, short stage, h < 0.4 w: phone landscape is left as it was, John's decision of 16 Nov 2026)
+  function ballKept(scene, t, w, h, P){
+    const f = scene.frameAt? scene.frameAt(t) : []; if (f.some(q => q.what==='scorer')) return true;   // (through a celebration the scorer is what is framed)
+    const b = f.find(q => q.what==='ball'); if (!b) return true;
+    const s = screenOf(b, P); let c = { cx: s.sx, cy: s.sy };
+    for (let k = 0; k < 4; k++){ c = clampToGround(c.cx, c.cy, w, h, P); if (Math.abs(s.sx - c.cx) <= w/2 && Math.abs(s.sy - c.cy) <= h/2) return true; c = keepIn(c.cx, c.cy, s, w, h, 1, 1); }
+    return false;
+  }
+  const wideLosesBall = (scene, times, w, h, closeP, wideP) => h >= 0.4*w && times.some(t => !ballKept(scene, t, w, h, wideP) && ballKept(scene, t, w, h, closeP));
   function chooseP(state, scene, segment, w, h, closeP, wideP, snap){
     const key = planKey(scene, segment, w, h, closeP);
     if (!snap && state.pKey===key && state.P) return state.P;
@@ -127,7 +148,7 @@
     const memo = rememberable(scene, segment)? planOf(scene) : null; let P = memo? memo.get(key+':'+wideP) : undefined;
     if (P===undefined){
       P = closeP;
-      if (closeP !== wideP && scene.frameAt && !fits(scene, planTimes(scene, segment), w, h, closeP)) P = wideP;
+      if (closeP !== wideP && scene.frameAt){ const times = planTimes(scene, segment); if (!fits(scene, times, w, h, closeP)) P = (c2Cam() && wideLosesBall(scene, times, w, h, closeP, wideP))? closeP : wideP; }
       if (memo) memo.set(key+':'+wideP, P);
     }
     state.P = P; state.pKey = key; return P;
@@ -136,11 +157,13 @@
   function planJob(scene, segment, w, h, closeP, wideP){
     const memo = rememberable(scene, segment)? planOf(scene) : null; const key = planKey(scene, segment, w, h, closeP)+':'+wideP;
     if (!memo || memo.has(key) || closeP===wideP || !scene.frameAt) return { step: () => true, done: true };
-    const times = planTimes(scene, segment); let i = 0; const clock = () => (root.performance && root.performance.now)? root.performance.now() : Date.now();
+    const times = planTimes(scene, segment); let i = 0, j = 0; const clock = () => (root.performance && root.performance.now)? root.performance.now() : Date.now();
     const job = { done: false, step(ms){
       if (job.done) return true; if (memo.has(key)){ job.done = true; return true; }
       const until = clock() + (ms||3);
-      do { if (i >= times.length){ memo.set(key, closeP); job.done = true; return true; } if (!fits(scene, [times[i++]], w, h, closeP)){ memo.set(key, wideP); job.done = true; return true; } } while (clock() < until);
+      do {
+        if (job.wide){ if (j >= times.length){ memo.set(key, wideP); job.done = true; return true; } const t = times[j++]; if (!ballKept(scene, t, w, h, wideP) && ballKept(scene, t, w, h, closeP)){ memo.set(key, closeP); job.done = true; return true; } continue; }
+        if (i >= times.length){ memo.set(key, closeP); job.done = true; return true; } if (!fits(scene, [times[i++]], w, h, closeP)){ if (!c2Cam()){ memo.set(key, wideP); job.done = true; return true; } job.wide = true; } } while (clock() < until);
       return false; } };
     return job;
   }
@@ -216,5 +239,5 @@
     return { P, ox: Math.round(w/2 - state.cx), oy: Math.round(h/2 - state.cy), mode: 'follow' };
   }
 
-  MD.iso.camera = { update, chooseP, planJob, fits, needP, fkZoom, ZOOM, clampToGround, FOLLOW_P, BOUNDS, EDGE, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
+  MD.iso.camera = { update, chooseP, planJob, fits, needP, fkZoom, ZOOM, clampToGround, FOLLOW_P, BOUNDS, EDGE: EDGE0, EDGE_B, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
 })(typeof window!=='undefined'? window : globalThis);

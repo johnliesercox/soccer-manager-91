@@ -134,7 +134,9 @@ const windows = []; for (const [i, sc] of scenes.entries()) for (const a of [120
       ok(H.w.localStorage.getItem('sm91.matchday.names')==='off', '7 and it is remembered with the browser');
       await H.click('#md-names', 60);
       ok(/Names: on/.test(b().textContent) && H.w.Matchday.names.on===true && H.w.localStorage.getItem('sm91.matchday.names')==='on', '7 a second tap turns it back on');
-      const row = [...H.d.querySelectorAll('.md-controls2 .b')].map(x => x.textContent.split(':')[0].trim()); ok(row.length===4 && row[3]==='Names', '7 the row reads Camera, View, Sound, Names ('+row.join(', ')+')');
+      const row = [...H.d.querySelectorAll('.md-controls2 .b')].map(x => x.textContent.split(':')[0].trim()); // (changed at Stage D, D-c, John's brief of 10 December 2026: goal replays have their switch at the end of the row on a wider screen,
+      // so the row reads Camera, View, Sound, Names, Replays; Names is still fourth, and on a phone the row keeps its four, see test-replays.js)
+      ok(row.length===5 && row[3]==='Names' && row[4]==='Replays', '7 the row reads Camera, View, Sound, Names, Replays ('+row.join(', ')+')');
     }
     ok(!/sm91\.matchday\.names/.test(JSON.stringify(H.app().S.state||{})), '7 the setting is not part of a saved game');
     ok(H.errors.length===0, '7 no errors on the page ('+H.errors.slice(0, 2).join(' | ')+')');

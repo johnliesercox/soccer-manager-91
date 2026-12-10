@@ -137,7 +137,7 @@
     }
     // a foul: a clumsy slide from the offender at the man on the ball, who goes down on his knees for a moment
     for (const f of (ctx.fouls||[])){
-      if (!f.handball) add(f.playerId, f.t-0.45, f.t+0.6, 'tackle', { aimX: f.x, aimY: f.y, contact: f.t, slide: true });
+      if (!f.handball) add(f.playerId, f.t-0.45, f.t+0.6, 'tackle', { aimX: f.x, aimY: f.y, contact: f.t, slide: !f.mild });   // (Stage D, D-b: a bookable foul is a trip, standing)
       if (f.victimId!==null && f.victimId!==undefined) add(f.victimId, f.t+0.05, f.t+2.4, 'dismay', { variant: 1 });
     }
     for (const c of (ctx.extraCues||[])) add(c.id, c.from, c.to, c.action, c.extra);   // (Stage S, S-d: a man injured, down and getting up)

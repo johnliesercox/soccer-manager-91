@@ -42,6 +42,13 @@
   const namesOn = () => { if (asM3) return false; try { return root.localStorage.getItem(NAMES_KEY)!=='off'; } catch(e){ return true; } };
   const setNames = on => { try { root.localStorage.setItem(NAMES_KEY, on? 'on' : 'off'); } catch(e){} };
   MD.names = { get on(){ return namesOn(); }, set: setNames };
+  // Stage D, D-c (John, 10 December 2026): goal replays, on unless turned off, remembered with the browser like Names (never in a saved game).
+  // The switch is on the match screen beside Names on a wider screen, under the Watch button before a match, and on every replay itself.
+  const REPLAYS_KEY = 'sm91.matchday.replays';
+  const replaysOn = () => { if (asM3) return false; try { return root.localStorage.getItem(REPLAYS_KEY)!=='off'; } catch(e){ return true; } };
+  const setReplays = on => { try { root.localStorage.setItem(REPLAYS_KEY, on? 'on' : 'off'); } catch(e){} };
+  MD.replays = { get on(){ return replaysOn(); }, set: setReplays };
+  const replaysLabel = () => 'Replays: ' + (replaysOn()? 'on' : 'off');
   // the Camera and View buttons share a row of three: on a phone their labels are cut short so that none is clipped
   // ("Camera: follow" does not fit a third of a 390 px screen), and the full wording stays as the accessible label
   const narrow = () => (root.innerWidth||1000) < 480;
@@ -118,7 +125,7 @@
   function reviewWindow(pres, review){
     if (!review) return null;
     // stage C1: a moment of movement (the movement review): seven seconds before it to five after
-    if (review.kind==='move') return { a: Math.max(0, review.at - 7), b: review.at + 5, kick: null, move: true };
+    if (review.kind==='move') return { a: Math.max(0, review.at - 7), b: review.at + (review.span || 5), kick: null, move: true, replays: !!review.replays };   // (span, replays: Stage D, D-c, a goal with its replay)
     // stage B4: a shoot-out, from the end of extra time to the winners round their hero
     if (review.kind==='so'){ const a = pres.events.find(e => e.type===EV.PENALTIES), b = pres.events.find(e => e.type===EV.SHOOTOUT_RESULT); return (a && b && pres.events.some(e => e.type===EV.SHOOTOUT_KICK))? { a: Math.max(0, a.matchSecond - 4), b: b.matchSecond + 0.5, kick: null, so: true } : null; }
     const type = review.kind==='pen'? EV.PENALTY : EV.FREE_KICK, sp = review.kind==='pen'? 'pen' : 'fk';   // (stage B3: a penalty, from the penalty review)
@@ -143,8 +150,9 @@
       const ours = team && team.clubId===us.id;
       const min = e.minute || Math.min(120, Math.floor(e.matchSecond/60)+1);
       switch (e.type){
-        case EV.GOAL: return { cls: ours? 'us':'', html: `${min}' GOAL ${C.esc(e.playerName||'')} (${C.esc(team.short)}) ${score.home}-${score.away}` };
-        case EV.CARD: return { cls: ours? 'us':'', html: `<span class="dim">${min}'</span> ${e.card==='red'? '<span class="mark">RED CARD</span>' : 'Booked'} ${C.esc(e.playerName||'')} (${C.esc(team.short)})` };
+        case EV.GOAL: if (e.confirmAt) return { cls:'dim', html: `${min}' In the net: the defenders appeal` };   // (Stage D, D-b: the goal itself is logged at the referee's decision)
+          return { cls: ours? 'us':'', html: `${min}' GOAL ${C.esc(e.playerName||'')} (${C.esc(team.short)}) ${score.home}-${score.away}` };
+        case EV.CARD: return { cls: ours? 'us':'', html: `<span class="dim">${min}'</span> ${e.card==='red'? (e.second? '<span class="mark">SECOND YELLOW, SENT OFF</span>' : '<span class="mark">RED CARD</span>') : 'Booked'} ${C.esc(e.playerName||'')} (${C.esc(team.short)})` };
         case EV.HALF_TIME: return { cls:'dim', html: `Half-time ${score.home}-${score.away}` };
         // Stage S, S-d: a change and an injury, as the crowd sees them
         case EV.SUBSTITUTION: { const on = pres.players.find(x => x.id===e.onId) || {}, off = pres.players.find(x => x.id===e.playerId) || {};
@@ -155,7 +163,7 @@
         case EV.NO_GOAL: { const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls: ours? 'us' : '', html: `<span class="dim">${min}'</span> <span class="mark">NO GOAL</span> ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')}): ${e.reason==='foul'? 'a foul on the goalkeeper' : 'offside'}` }; }
         // Stage D, D-b: the referee asks his linesman, the decision after it, a penalty appeal, a confrontation
         case EV.CONSULT: return { cls:'dim', html: `${min}' The referee consults his linesman` };
-        case EV.DECISION: { if (e.decision==='stands') return { cls: ours? 'us' : '', html: `<span class="dim">${min}'</span> <span class="mark">GOAL STANDS</span> after the referee consulted his linesman` };
+        case EV.DECISION: { if (e.decision==='stands'){ const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls: ours? 'us' : '', html: `${min}' GOAL ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')}) ${score.home}-${score.away} <span class="dim">(it stood after the referee consulted his linesman)</span>` }; }
           return e.consulted? { cls:'dim', html: `${min}' No penalty: play on` } : null; }
         case EV.APPEAL: { const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls:'dim', html: `${min}' Penalty appeal turned down: ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')})` }; }
         case EV.CONFRONTATION: { const a = pres.players.find(x => x.id===e.playerId) || {}, b = pres.players.find(x => x.id===e.otherId) || {}; return { cls:'dim', html: `${min}' ${C.esc(b.name||'')} and ${C.esc(a.name||'')} square up` }; }
@@ -192,10 +200,14 @@
     const look = MD.lookAhead(scene, goalTimes, () => v.playback.timeMap().segs);
     v.playback = MD.createPlayback(pres, {
       include: v.review? [{ a: v.review.a, b: v.review.b }] : null,
+      replays: () => (!v.review || v.review.replays) && replaysOn() && !v.skipping,   // (Stage D, D-c: a review shows them only when it is a replay's own review)
+      onReplay: (r, state) => { const el = C.$('#md-replay'); if (el) el.hidden = !r; const st = C.$('#md-stage'); if (st) st.classList.toggle('replaying', !!r); if (r){ const b = C.$('#md-badge'); if (b) b.hidden = true; } },
       onFrame: (sec, state) => {
         // the review stops where its free kick ends: watch it again, or go back to the list
         if (v.review && !v.done && sec >= v.review.b){ v.done = true; v.playback.pause(); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-review-again">Watch it again</button>${zoomAgain()}<button class="b" data-a="md-fulltime">Back to the list</button>`; }
         const now = (root.performance && root.performance.now)? root.performance.now() : Date.now();
+        // (Stage D, D-c: from one highlight to the next, and into and out of a replay, a quick dip of the picture marks the cut)
+        { if (v.wasFF!==undefined && ((v.wasFF && !state.fastForward) || (!!state.replay!==!!v.wasReplay)) && !v.reduced && !v.skipping && MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false){ const stg = C.$('#md-stage'); if (stg){ stg.classList.remove('cutin'); void stg.offsetWidth; stg.classList.add('cutin'); } } v.wasFF = !!state.fastForward; v.wasReplay = !!state.replay; }
         if (v.reduced && now - v.lastDraw < 200 && !state.ended) return;
         v.lastDraw = now;
         const s = scene.getSceneAt(state.sceneSecond===undefined? sec : state.sceneSecond);   // the picture
@@ -222,9 +234,9 @@
         // a badge over the picture for the moments that must not be missed: a card (with its colour) and a goal
         if (e.type===EV.SUBSTITUTION && !v.skipping){ const on = pres.players.find(x => x.id===e.onId) || {}, off = pres.players.find(x => x.id===e.playerId) || {}; const sn = n => { const w = String(n||'').trim().split(/\s+/); return w.length<2? (w[0]||'') : w[0].charAt(0)+'. '+w.slice(1).join(' '); };   // (two lines, the names short: it fits a phone held upright)
           badge(`SUBSTITUTION${e.why==='half-time'? ' AT HALF-TIME' : ''}\n${C.esc(on.shirtNo||'')} ${C.esc(sn(on.name))} on, ${C.esc(off.shirtNo||'')} ${C.esc(sn(off.name))} off`, 4200); }   // (Stage S, S-d)
-        if ((e.type===EV.CARD || e.type===EV.GOAL) && !v.skipping){   // not for what Skip jumps past: the log has it, and the picture is already at full time
+        if ((e.type===EV.CARD || (e.type===EV.GOAL && !e.confirmAt)) && !v.skipping){   // not for what Skip jumps past: the log has it, and the picture is already at full time
           const team = e.teamId===pres.teams.home.id? pres.teams.home : pres.teams.away;
-          const html = e.type===EV.CARD? `<span class="sw ${e.card==='red'? 'red' : 'yel'}"></span>${e.card==='red'? 'RED CARD' : 'BOOKED'}  ${C.esc(e.playerName||'')}` : `GOAL!  ${C.esc(e.playerName||team.short)}  ${s.score.home} - ${s.score.away}`;
+          const html = e.type===EV.CARD? `<span class="sw ${e.card==='red'? 'red' : 'yel'}"></span>${e.card==='red'? (e.second? 'SECOND YELLOW: SENT OFF' : 'RED CARD') : 'BOOKED'}  ${C.esc(e.playerName||'')}` : `GOAL!  ${C.esc(e.playerName||team.short)}  ${s.score.home} - ${s.score.away}`;
           badge(html, e.type===EV.CARD? 4200 : 3600);
         }
         // Stage D, D-a: a man caught offside: a short note over the picture as the referee blows (the linesman's flag may be on the far
@@ -237,7 +249,7 @@
         // Stage D, D-b: the referee goes to his linesman (a note over the picture while they talk; the crowd murmurs), and the decision
         // after it where no other note gives it (the penalty, the red card and a goal disallowed have their own)
         if (e.type===EV.CONSULT && !v.skipping){ badge(`<span class="sw flag"></span>THE REFEREE CONSULTS\nHIS LINESMAN`, 3000); const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); MD.audio.murmur((e.decideAt - e.matchSecond)/rate); }
-        if (e.type===EV.DECISION && e.decision==='stands' && !v.skipping){ const pl = pres.players.find(x => x.id===e.playerId) || {}; badge(`GOAL STANDS  ${C.esc(pl.name||'')}  ${s.score.home} - ${s.score.away}`, 3600); }
+        if (e.type===EV.DECISION && e.decision==='stands' && !v.skipping){ const pl = pres.players.find(x => x.id===e.playerId) || {}; badge(`GOAL!  ${C.esc(pl.name||'')}  ${s.score.home} - ${s.score.away}<br>THE GOAL STANDS`, 3800); MD.audio.goal(); }
         if (e.type===EV.DECISION && e.decision==='playon' && e.consulted && !v.skipping) badge(`NO PENALTY\nPLAY ON`, 2800);
         // stage B2: a direct free kick is given (the whistle for the foul, the hush, the noise building to the kick)
         if (e.type===EV.FOUL && e.setPiece==='fk' && !v.skipping){ const g = pres.events.find(x => x.type===EV.FREE_KICK && x.matchSecond > e.matchSecond && x.matchSecond < e.matchSecond + 5);
@@ -249,7 +261,7 @@
         if (e.type===EV.SHOOTOUT_KICK && !v.skipping && e.kickAt){ const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); const w = v.scene.windows.find(x => x.kind==='shootout' && x.phase==='run' && x.fk.eventId===e.id); MD.audio.shootOutKick(((w? w.from : e.kickAt - 1.5) - e.matchSecond)/rate, (e.kickAt - e.matchSecond)/rate, Math.min(1, ((e.so && e.so.n) || 1)/10 + (e.so && e.so.can? 0.3 : 0))); }
         if (e.type===EV.SHOOTOUT_SHOT && !v.skipping){ if (e.outcome==='goal') MD.audio.goal(); else if (e.outcome==='woodwork') MD.audio.woodwork(); else MD.audio.chance(); }
         if (e.type===EV.SHOOTOUT_RESULT && !v.skipping) MD.audio.goal();
-        if (e.type===EV.GOAL) MD.audio.goal();
+        if (e.type===EV.GOAL && !e.confirmAt) MD.audio.goal(); else if (e.type===EV.GOAL) MD.audio.chance();
         else if (e.type===EV.KICK_OFF || e.type===EV.SECOND_HALF || e.type===EV.ET_START) MD.audio.whistle('start');
         else if (e.type===EV.HALF_TIME || e.type===EV.ET_HALF || e.type===EV.ET_END) MD.audio.whistle('half');
         else if (e.type===EV.FULL_TIME) MD.audio.whistle('end');
@@ -258,7 +270,9 @@
         else if (e.type===EV.APPEAL || e.type===EV.CONFRONTATION) MD.audio.chance();   // (Stage D, D-b)
         else if (e.type===EV.CONSULT && (e.subject==='red' || e.subject==='penalty')) MD.audio.whistle('foul');   // (Stage D, D-b: play stopped for the linesman's flag)
         else if (e.type===EV.SHOT_POST) MD.audio.woodwork();
-        else if (e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===EV.SHOT_BLOCKED) MD.audio.chance();
+        else if (e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===EV.SHOT_BLOCKED){   // (Stage D, D-c: the crowd as big as the chance, a little more late on in a close game)
+          if (MD.chanceSize && MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false){ const sc = scene.getSceneAt(e.matchSecond).score, close = Math.abs(sc.home - sc.away) <= 1, late = e.matchSecond > MD.PERIODS.regulation.end - 15*60; MD.audio.chance(MD.chanceSize(e)*(close && late? 1.15 : 1)); }
+          else MD.audio.chance(); }
       },
       onState: (state) => { const b = C.$('#md-play'); if (b) b.textContent = state.playing? 'Pause' : (state.ended? 'Ended' : 'Play'); for (const x of [1,2,4]){ const sb = C.$('#md-speed-'+x); if (sb) sb.classList.toggle('on', state.speed===x); } },
       onEnd: () => { v.done = true; if (v.meter && !v.meter.done) meterFinish(v); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-fulltime">${S.md && S.md.half? 'Half-time team talk' : 'Full time'}</button>`; },
@@ -401,6 +415,7 @@
           <div class="md-tie"><span class="${us?'hot':''}">${esc(m.home.name)}</span><br><span class="dim" style="font-size:14px">v</span><br><span class="${!us?'hot':''}">${esc(m.away.name)}</span></div>
           ${m.S && S.htSeen && S.htSeen[MD.ui.halfKey(m)]? `<button class="b" data-a="md-watch2">Watch the second half<br><span class="dim">From the restart, with the changes made at half-time.</span></button><button class="b quiet" data-a="md-watch">Watch the whole match</button>` : `<button class="b" data-a="md-watch">Watch the match<br><span class="dim">About a minute and a half${reduced? ', with reduced motion' : ''}. Skip to the result at any time.</span></button>`}
           <button class="b" data-a="md-instant">Instant result</button>
+          ${MD.stageDOn && MD.stageDOn()? `<button class="b quiet" data-a="md-replays" id="md-replays-pre" aria-pressed="${replaysOn()}">Goal replays: ${replaysOn()? 'on' : 'off'}</button>` : ''}
           ${C.multi()? `<p class="dim">${esc(C.mgr().managerName)}'s game. Nobody else's result is shown until everyone has had their turn.</p>` : ''}` };
       },
       matchview(){
@@ -409,8 +424,8 @@
         const sound = MD.audio.enabled;
         return { main: `<div class="md-wrap"><div class="md-board"><span class="t ${usH?'hot':''}">${esc(p.teams.home.short)}</span><span class="s" id="md-score" aria-live="polite">0 - 0</span><span class="t a ${!usH?'hot':''}">${esc(p.teams.away.short)}</span></div>
           <div class="md-clock" id="md-clock">00:00  Kick-off</div><div class="md-so" id="md-so" hidden aria-live="polite"></div>
-          <div class="md-stage" id="md-stage"><div class="md-badge" id="md-badge" hidden aria-live="polite"></div></div>
-          <div class="md-controls2"><button class="b quiet" data-a="md-camera" id="md-camera">Camera</button><button class="b quiet" data-a="md-view" id="md-view">View</button><button class="b quiet" data-a="md-sound" id="md-sound" aria-pressed="${sound}">Sound: ${sound? 'on' : 'off'}</button><button class="b quiet" data-a="md-names" id="md-names" aria-pressed="${namesOn()}">Names: ${namesOn()? 'on' : 'off'}</button></div>
+          <div class="md-stage" id="md-stage"><div class="md-badge" id="md-badge" hidden aria-live="polite"></div><div class="md-replay" id="md-replay" hidden><span class="lab" aria-live="polite">REPLAY</span><button class="b" data-a="md-skip-replay">Skip replay</button><button class="b quiet" data-a="md-replays-off">Replays off</button></div></div>
+          <div class="md-controls2"><button class="b quiet" data-a="md-camera" id="md-camera">Camera</button><button class="b quiet" data-a="md-view" id="md-view">View</button><button class="b quiet" data-a="md-sound" id="md-sound" aria-pressed="${sound}">Sound: ${sound? 'on' : 'off'}</button><button class="b quiet" data-a="md-names" id="md-names" aria-pressed="${namesOn()}">Names: ${namesOn()? 'on' : 'off'}</button>${MD.stageDOn && MD.stageDOn()? `<button class="b quiet md-wideonly" data-a="md-replays" id="md-replays" aria-pressed="${replaysOn()}">${replaysLabel()}</button>` : ''}</div>
           <div class="md-comm" id="md-comm" aria-live="polite" role="status">${S.md.preview? 'A friendly for the style preview. It does not count.' : S.md.label? esc(S.md.label) : esc(compLabel(S.md.queue[0].m, S.results.week))}${p.official.attendance? ' Attendance '+E.fmt(p.official.attendance)+'.' : ''}</div>
           <div class="md-log" id="md-log" aria-label="Match events"></div></div>`,
           action: `<div class="md-controls"><button class="b" data-a="md-play" id="md-play" aria-label="Play or pause">Pause</button><button class="b quiet on" data-a="md-speed" data-s="1" id="md-speed-1" aria-label="Normal speed">1x</button><button class="b quiet" data-a="md-speed" data-s="2" id="md-speed-2" aria-label="Double speed">2x</button><button class="b quiet" data-a="md-speed" data-s="4" id="md-speed-4" aria-label="Four times speed">4x</button><button class="b quiet" data-a="md-skip">Skip</button></div>` };
@@ -464,6 +479,10 @@
       case 'md-skip': if (v && v.playback && !v.done){ v.skipping = true; try { v.playback.skip(); } catch(err){ console.error('matchday skip failed', err); C.toast('The match could not be shown. Showing the result.'); v.skipping = false; act('md-fulltime', {}); break; } finally { v.skipping = false; } const b = C.$('#md-badge'); if (b) b.hidden = true; } break;
       case 'md-sound': { MD.audio.setEnabled(!MD.audio.enabled); const b = C.$('#md-sound'); if (b){ b.textContent = 'Sound: '+(MD.audio.enabled? 'on' : 'off'); b.setAttribute('aria-pressed', String(MD.audio.enabled)); } if (MD.audio.enabled && v && !v.done) MD.audio.start(); break; }
       case 'md-view': { const ids = VIEW_ORDER.filter(k=>MD.renderers[k] && shipped(k)).concat(Object.keys(MD.renderers).filter(k=>k!=='common' && !VIEW_ORDER.includes(k))); const cur = getView(); const next = ids[(ids.indexOf(cur)+1)%ids.length]; setView(next); mountRenderer(next); break; }
+      case 'md-replays': case 'md-replays-off': { const on = a==='md-replays-off'? false : !replaysOn(); setReplays(on);
+        for (const id of ['md-replays', 'md-replays-pre']){ const b = C.$('#' + id); if (b){ b.textContent = (id==='md-replays-pre'? 'Goal replays: ' : 'Replays: ') + (on? 'on' : 'off'); b.setAttribute('aria-pressed', String(on)); } }
+        if (!on && v && v.playback && v.playback.skipReplay) v.playback.skipReplay(); break; }   // (Stage D, D-c)
+      case 'md-skip-replay': if (v && v.playback && v.playback.skipReplay) v.playback.skipReplay(); break;
       case 'md-names': { const on = !namesOn(); setNames(on); const b = C.$('#md-names'); if (b){ b.textContent = 'Names: '+(on? 'on' : 'off'); b.setAttribute('aria-pressed', String(on)); } if (v && v.renderer && v.renderer.redraw){ if (v.renderer.lastHud) v.renderer.lastHud.names = on; v.renderer.redraw(); } break; }
       case 'md-camera': { if (v && v.renderer && v.renderer.setCamera){ const modes = v.renderer.cameraModes || ['follow', 'whole']; const cur = v.renderer.getCamera(); const mode = v.renderer.setCamera(modes[(modes.indexOf(cur)+1) % modes.length]); const cb = C.$('#md-camera'); if (cb) labelCamera(cb, mode); } break; }
     }
@@ -473,6 +492,7 @@
     if (e.target && /input|textarea/i.test(e.target.tagName)) return;
     if (e.key===' '){ e.preventDefault(); act('md-play', {}); }
     else if (e.key==='s' || e.key==='S') act('md-skip', {});
+    else if ((e.key==='Escape' || e.key==='r' || e.key==='R') && S.md.viewer.playback && S.md.viewer.playback.state().replay) act('md-skip-replay', {});   // (Stage D, D-c)
     else if (e.key==='1' || e.key==='2' || e.key==='4') act('md-speed', { s: e.key });
     // review keys (keyboards only): , and . step 15 s; g, c, k, h, w jump to a few seconds before the next goal, card, save, header or volley, woodwork
     else if (e.key===',' || e.key==='.'){ const v = S.md.viewer; const st = v.playback.state(); v.playback.seek(Math.max(0, st.matchSecond + (e.key===','? -15 : 15))); }

@@ -553,6 +553,17 @@ body.pd .md-tie .dim{color:var(--mut);font-weight:600}
 .md-controls .b{margin:0;padding:11px 4px;font-size:14px;text-align:center}
 .md-controls2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 6px}   /* on a phone this row sits straight under the stage, above the commentary and the log, so it never scrolls out of reach */
 .md-controls2 .b{margin:0;font-size:13px;padding:9px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Stage D, D-c: the Replays switch joins the row on a wider screen; on a phone the row keeps its four (the switch is on every replay, and under Watch before a match) */
+.md-controls2:has(.md-wideonly){grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:479px){.md-controls2 .md-wideonly{display:none}.md-controls2:has(.md-wideonly){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.md-replay{position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.78);padding:5px 6px 5px 10px;box-shadow:inset 1px 1px 0 var(--white),1px 1px 0 var(--black)}
+.md-replay[hidden]{display:none}
+.md-replay .lab{color:#f5d327;font-weight:700;font-size:13px;letter-spacing:.12em;margin-right:4px}
+.md-replay .b{margin:0;font-size:12px;padding:6px 8px;min-height:0}
+.md-stage.replaying canvas{filter:saturate(.82)}
+.md-stage.cutin::after{content:'';position:absolute;inset:0;background:#0b0d10;pointer-events:none;z-index:1;animation:mdcut .34s ease-out forwards}
+@keyframes mdcut{from{opacity:.6}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.md-stage.cutin::after{animation:none;opacity:0}}
 @media (max-width:380px){.md-controls2 .b{font-size:12px;padding:9px 4px}}
 /* a phone held upright: every match button is a full fingertip tall (44 px), and the stage gives up the 14 px that costs */
 @media (max-width:899px) and (orientation:portrait){.md-controls .b,.md-controls2 .b,.action .b[data-a="md-fulltime"]{min-height:44px}}
@@ -4664,7 +4675,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       if (a.kind==='card' && dramaCard[a.c.eventId] && !fkOfCard[a.c.eventId] && !penOfCard[a.c.eventId]){ const d = dramaCard[a.c.eventId], ms = (a.c.minute - 1)*60, red = d.kind==='red';
         a.dr = d; a.pre = red? 28 : 10; a.second = Math.min(ms + (red? 53 : 38), a.cap); a.lo = ms + (red? 38 : 22); }   // (the card still in its own minute, with room before it for what comes first)
       else if ((a.kind==='pen' || (a.kind==='goal' && a.pen)) && consultPen.has(a.pen)){ const per = a.pen.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(a.pen.minute, per); a.consult = consultPen.get(a.pen); a.pre = CONS; a.lo = Math.max(a.lo, Math.min(a.cap, ms + 52)); a.second = Math.max(a.second, a.lo); }
-      else if (a.kind==='goal' && !a.pen && !a.fk && consultGoal[a.s.eventId]){ a.consult = consultGoal[a.s.eventId]; a.post = CONS + 2; }
+      else if (a.kind==='goal' && !a.pen && !a.fk && consultGoal[a.s.eventId]){ a.consult = consultGoal[a.s.eventId]; a.post = CONS + 3; const ms = minuteStart(a.s.minute, a.s.minute > 90? 'extraTime' : 'regulation'); a.cap = Math.min(a.cap, ms + 40); a.lo = Math.min(a.lo, a.cap); a.second = Math.min(a.second, a.cap); }   // (its decision, and so the goal on the scoreboard, still in the goal's own minute)
       else if (a.kind==='nogoal' && consultInc[a.inc.eventId]){ a.consult = consultInc[a.inc.eventId]; a.post = CONS; } }
     // Stage S, S-d: play stops for a substitution or an injury: one stop for a minute's changes and injuries, after its goals and cards
     if (SUB){ const inPart = mm => PART===1? mm <= 45 : mm > 45, stops = {};
@@ -5510,8 +5521,12 @@ if (typeof module!=='undefined') module.exports = Engine;
       for (const c of SUB.changes) if (c.why==='half-time') official(EV.SUBSTITUTION, R0, { teamId: c.teamId, playerId: c.offId, onId: c.onId, minute: 46, why: 'half-time', until: R0, text: 'A change at half-time for ' + teamName(p, c.teamId) + ': ' + (byId[c.onId]? byId[c.onId].name : '') + ' on for ' + (byId[c.offId]? byId[c.offId].name : '') + '.' }); }
     else kickOff(0, H, EV.KICK_OFF);
     let ai = 0;
+    // (Stage D, D-b, after John's review: a red card for a second booking is the second yellow card, then the red, so the card says so;
+    // the record's card is unchanged, its second from the record's own list of cards)
+    const secondYellow = c => !!(c && c.card==='red' && c.playerId && p.official.cards.some(x => x.card==='yellow' && x.playerId===c.playerId && x.minute <= c.minute && x.eventId!==c.eventId));
     const cardAt = (c, second) => {
-      official(EV.CARD, second, { teamId: c.teamId, playerId: c.playerId, playerName: c.playerName, card: c.card, minute: c.minute, at: toAbs(attackDir(p, other(c.teamId), second), bAx, bY), text: c.playerName+' is '+(c.card==='red'? 'sent off!' : 'booked.') });
+      const sy = DBON && secondYellow(c);
+      official(EV.CARD, second, Object.assign({ teamId: c.teamId, playerId: c.playerId, playerName: c.playerName, card: c.card, minute: c.minute, at: toAbs(attackDir(p, other(c.teamId), second), bAx, bY), text: c.playerName+' is '+(c.card==='red'? (sy? 'shown a second yellow card, and he\'s off!' : 'sent off!') : 'booked.') }, sy? { second: true } : {}));
       if (c.card==='red'){ official(EV.SENT_OFF, second+1, { teamId: c.teamId, playerId: c.playerId, text: teamName(p, c.teamId)+' are down to ten men.' }); if (c.playerId){ sentOff.add(c.playerId); if (carrier && carrier.id===c.playerId) carrier = null; } }
     };
     // Stage S, S-d: play stops for a minute's injuries and substitutions. The ball is held where it is (STOPPAGE); a man injured
@@ -6040,13 +6055,17 @@ if (typeof module!=='undefined') module.exports = Engine;
         t = spell(pp? Math.max(t, pp.from) : Math.max(t, stop.second - buildUp), stop.second, stop.a);
         ai++;
         const ge = (DBON && stop.a.consult)? events.filter(e => e.type===EV.GOAL).pop() : null;
-        if (ge && t + 12 + CONS + 2 < end && !breaks.some(b=>b.second>=t && b.second<t+12+CONS+2)){
-          // Stage D, D-b: the record's goal, confirmed after the defenders protest and the referee asks his linesman (it was a goal
-          // from the moment it went in: the score is never touched); then the kick-off
+        if (ge && t + 13 + CONS + 2 < end && !breaks.some(b=>b.second>=t && b.second<t+13+CONS+2)){
+          // Stage D, D-b: the record's goal, confirmed after the defenders protest and the referee asks his linesman; then the kick-off.
+          // (D-b closeout, after John's review: it goes on the scoreboard at the decision, once, and nothing gives it away before)
           const d = stop.a.consult, cfrom = Math.round((ge.matchSecond + 5.2)*10)/10, place = { x: ge.to? ge.to.x : (attackDir(p, ge.teamId, ge.matchSecond)===1? 1 : 0), y: 0.5 };
           const decideAt = consultAt('goal', cfrom, place, d, 'The defenders are claiming offside, and the referee goes over to his linesman...', other(ge.teamId));
-          official(EV.DECISION, decideAt, { subject: 'goal', decision: 'stands', teamId: ge.teamId, playerId: d.playerId, recordId: d.eventId, consulted: true, text: 'The flag stays down: the goal stands!' });
-          ge.consult = { from: cfrom, decideAt }; t = Math.round((decideAt + 5)*10)/10; kickOff(t, poss, EV.KICK_OFF); }
+          const sc0 = byId[d.playerId];
+          official(EV.DECISION, decideAt, { subject: 'goal', decision: 'stands', teamId: ge.teamId, playerId: d.playerId, recordId: d.eventId, consulted: true, text: 'The flag stays down: the goal stands! ' + (sc0? sc0.name + ' has scored.' : '') });
+          // (after John's review: nothing gives the goal away before the decision: the scoreboard, the goal note, the celebration and the
+          // commentary all wait for it, and it counts once, from then)
+          ge.consult = { from: cfrom, decideAt }; ge.confirmAt = decideAt; ge.text = 'It\'s in the net... but the defenders are appealing!';
+          t = Math.round((decideAt + 6)*10)/10; kickOff(t, poss, EV.KICK_OFF); }
         else if (t + 12 < end && !breaks.some(b=>b.second>=t && b.second<t+12)){ t += 11; kickOff(t, poss, EV.KICK_OFF); }   // time to celebrate
       } else if (stop.kind==='card' && DBON && stop.a.dr && stop.a.dr.kind==='red' && stageRedConsult(stop, stop.a.dr)!==null){
         // Stage D, D-b: (staged above) the red card after the linesman saw it behind the referee's back
@@ -6092,8 +6111,12 @@ if (typeof module!=='undefined') module.exports = Engine;
           }
         }
         { const out = outOfArea(bAx, bY); if (out.ax!==bAx){ const back = carryTo(out.ax, out.y, t, S2 - 2.2); bAx = out.ax; bY = out.y; t = Math.max(t, Math.min(back, S2 - 2.2)); } }   // the man with the ball had run on into the area: he is caught before it
-        const victim = carrier; const foulLines = [' brings down ', ' goes through the back of ', ' catches ', ' clatters into '];
-        const foulEv = illus(EV.FOUL, Math.max(t, S2-2), { teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, at: toAbs(attackDir(p, poss, S2), bAx, bY), text: stop.a.c.playerName + foulLines[ri(0, foulLines.length-1)] + (victim? victim.name : 'his man') + '.' });
+        const victim = carrier;
+        // (Stage D, D-b, after John's review: the foul fits the card: a reckless lunge for a straight red, a trip or a pull for a booking or
+        // a second booking. As many lines each, so the draws are as before)
+        const bookable = DBON && (stop.a.c.card==='yellow' || secondYellow(stop.a.c)), serious = DBON && stop.a.c.card==='red' && !bookable;
+        const foulLines = bookable? [' trips ', ' clips the heels of ', ' pulls back ', ' catches '] : serious? [' lunges in two-footed on ', ' goes right through the back of ', ' scythes down ', ' clatters into '] : [' brings down ', ' goes through the back of ', ' catches ', ' clatters into '];
+        const foulEv = illus(EV.FOUL, Math.max(t, S2-2), Object.assign({ teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, at: toAbs(attackDir(p, poss, S2), bAx, bY), text: stop.a.c.playerName + foulLines[ri(0, foulLines.length-1)] + (victim? victim.name : 'his man') + '.' }, bookable? { mild: true } : serious? { serious: true } : {}));
         // Stage D, D-b: the record's confrontation before the red card: the man it names squares up to the offender, team-mates of both
         // sides arrive, the referee steps between them; then the record's card, at its own second
         if (cf){ const b = byId[cf.otherId], f0 = foulEv.matchSecond;
@@ -6934,7 +6957,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     }
     // a foul: a clumsy slide from the offender at the man on the ball, who goes down on his knees for a moment
     for (const f of (ctx.fouls||[])){
-      if (!f.handball) add(f.playerId, f.t-0.45, f.t+0.6, 'tackle', { aimX: f.x, aimY: f.y, contact: f.t, slide: true });
+      if (!f.handball) add(f.playerId, f.t-0.45, f.t+0.6, 'tackle', { aimX: f.x, aimY: f.y, contact: f.t, slide: !f.mild });   // (Stage D, D-b: a bookable foul is a trip, standing)
       if (f.victimId!==null && f.victimId!==undefined) add(f.victimId, f.t+0.05, f.t+2.4, 'dismay', { variant: 1 });
     }
     for (const c of (ctx.extraCues||[])) add(c.id, c.from, c.to, c.action, c.extra);   // (Stage S, S-d: a man injured, down and getting up)
@@ -7303,6 +7326,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const incEvents = DON? p.events.filter(e => (e.type===EV.OFFSIDE || e.type===EV.NO_GOAL) && e.recv && e.spot) : [];
     // Stage D, D-b: the appeals, consultations and confrontations (the timeline's, from the record)
     const DBON = DON && (MD.stageDbOn? MD.stageDbOn() : !(MD.STYLE && MD.STYLE.db===false));
+    const DCON = DBON && MD.STYLE.dc!==false;   // Stage D, D-c (John, 10 December 2026): the camera's framing of the significant moments
     const consultsDb = DBON? p.events.filter(e => e.type===EV.CONSULT) : [];
     const dbEvents = DBON? p.events.filter(e => e.type===EV.CONSULT || e.type===EV.CONFRONTATION || e.type===EV.OFF_BALL || e.type===EV.APPEAL || e.type===EV.DECISION) : [];
     // an offence behind the referee's back: play stops at his whistle with the ball where it is (the timeline then knocks it to where
@@ -7862,14 +7886,14 @@ if (typeof module!=='undefined') module.exports = Engine;
     for (const gk of goalKeys){
       const restart = keys.slice(gk.idx+1).find(k=>k.kind==='restart');
       let to = restart? restart.t - 0.5 : gk.t + 4.5;
-      { const ge0 = DBON? p.events.find(e => e.type===EV.GOAL && e.id===gk.eventId) : null; if (ge0 && ge0.consult) to = Math.min(to, ge0.consult.from + 0.3); }   // (Stage D, D-b: a goal the defenders protest: the celebration ends as the referee goes to his linesman)
-      if (to - gk.t < 4) continue;   // a goal right before a whistle: no time to celebrate
-      const team = gk.team, sk0 = keys[gk.idx - 1], t = (sk0 && sk0.carrier===gk.scorer && downOf(sk0))? Math.max(gk.t, downOf(sk0)) : gk.t;   // (stage C2c: a scorer down after a diving header or an overhead kick celebrates once he is up)
+      const ge0 = DBON? p.events.find(e => e.type===EV.GOAL && e.id===gk.eventId) : null, held = !!(ge0 && ge0.confirmAt);   // (Stage D, D-b: a goal the defenders protest is celebrated only once the referee has let it stand)
+      if (!held && to - gk.t < 4) continue;   // a goal right before a whistle: no time to celebrate
+      const team = gk.team, sk0 = keys[gk.idx - 1], t = held? ge0.confirmAt : (sk0 && sk0.carrier===gk.scorer && downOf(sk0))? Math.max(gk.t, downOf(sk0)) : gk.t;   // (stage C2c: a scorer down after a diving header or an overhead kick celebrates once he is up)
       if (to - t < 2.5) continue;
       const scorer = gk.scorer && byId[gk.scorer]? byId[gk.scorer] : null;
       const targets = {}, band = {}, anim = {}; let hf = null;
       // how much it matters: an equaliser or a lead taken, late in the game, by a side that was behind
-      const tally = tt => { let h=0, a=0; for (const g of goalEvents){ if (g.matchSecond<=tt){ if (g.teamId===H) h++; else a++; } } return { home:h, away:a }; };
+      const tally = tt => { let h=0, a=0; for (const g of goalEvents){ if ((g.confirmAt || g.matchSecond)<=tt){ if (g.teamId===H) h++; else a++; } } return { home:h, away:a }; };
       const before = tally(t - 0.5), after = tally(t + 0.5);
       const forH = team===H; const lead = (after.home - after.away)*(forH? 1 : -1), leadBefore = (before.home - before.away)*(forH? 1 : -1);
       const swing = (leadBefore < 0 && lead >= 0) || (leadBefore===0 && lead > 0);
@@ -8040,6 +8064,24 @@ if (typeof module!=='undefined') module.exports = Engine;
       }
       else if (e.type===EV.DECISION){ if (e.decision==='playon') dbSignals.push({ from: e.matchSecond, to: e.matchSecond + 2.2, signal: 'playon' }); else if (e.decision==='stands') dbSignals.push({ from: e.matchSecond, to: e.matchSecond + 2.4, signal: 'goal' }); }
     }
+    // Stage D, D-c (John, 10 December 2026): players returning to their places after a stoppage. When a consultation or a confrontation
+    // is over, the men who were in it go back towards their places at a jog (they had sprinted back, and most were still running when play
+    // restarted), arriving by the restart where there is time and never holding it up: the return ends just before the restart, the men
+    // who take it or are in the first moves of play after it are left to it, and nobody being substituted, injured or sent off is moved. The restart itself is where it always was.
+    if (DCON){
+      const RESTART = [EV.FREE_KICK, EV.PENALTY, EV.KICK_OFF, EV.GOAL_KICK, EV.THROW_IN, EV.CORNER, EV.PASS], back = [];
+      for (const w of windows){ if ((w.kind!=='consult' && w.kind!=='confront') || !w.targets) continue;
+        const restart = p.events.find(x => x.matchSecond > w.to + 0.1 && RESTART.includes(x.type)); if (!restart) continue;
+        const nextW = windows.reduce((m, x) => (x!==w && x.from > w.to - 0.01)? Math.min(m, x.from) : m, Infinity), until = Math.min(restart.matchSecond - 0.2, nextW - 0.05);
+        if (until - w.to < 1.2) continue;
+        const busy = new Set(p.events.filter(x => ((x.type===EV.SUBSTITUTION || x.type===EV.INJURY || x.type===EV.SENT_OFF || x.type===EV.CARD) && x.matchSecond >= w.to - 1 && x.matchSecond <= until + 6)
+          || (x.matchSecond > w.to && x.matchSecond <= until + 8)).flatMap(x => [x.playerId, x.onId, x.toPlayerId]).filter(Boolean));   // (and anyone on the ball, or passed to, from the restart on: the play needs him where it puts him)
+        const A = anchorsAt(until), targets = {}, band = {};
+        for (const id of Object.keys(w.targets)){ if (offAt(id, until) || id===restart.playerId || busy.has(id) || !A[id]) continue; targets[id] = { x: A[id].x, y: A[id].y }; band[id] = B.BAND.JOG; }
+        if (Object.keys(targets).length) back.push({ from: w.to + 0.01, to: until, targets, band, anim: {}, kind: 'return', phase: 'return', incId: w.incId });
+      }
+      windows.push(...back);
+    }
     windows.sort((a,b)=>a.from-b.from);
     const windowAt = t => { const i = lastIndex(windows, t, w=>w.from); const w = i>=0? windows[i] : null; return (w && t<=w.to)? w : null; };
 
@@ -8069,9 +8111,9 @@ if (typeof module!=='undefined') module.exports = Engine;
     ctx.throwAt = throwCarries.length? (t => { for (const c of throwCarries) if (t >= c.from - 1.0 && t <= c.until + 0.2) return c; return null; }) : null;   // stage C2b: a throw-in being taken (opponents stand off it)
     // bookings: the referee walks to the offender and shows the card beside him; the offender stands and takes it
     // fouls: the offender runs at the man on the ball and brings him down where the ball is; the victim goes down
-    const fouls = p.events.filter(e=>e.type===EV.FOUL && e.playerId!==null && e.playerId!==undefined && index[e.playerId]!==undefined && e.at).map(e=>{ const b = ctx.ballAt(e.matchSecond - 0.05); return { t: e.matchSecond, from: e.matchSecond - (e.handball? 0 : (byId[e.playerId].role==='GK' && !(MD.STYLE && MD.STYLE.b2===false))? 4.4 : 3.2),   /* stage B2: a goalkeeper comes out of his area for it, so he sets off sooner */ to: e.matchSecond + 0.3, x: e.at.x, y: e.at.y, playerId: e.playerId, victimId: e.setPiece? (e.handball? null : (e.victimId!==undefined && e.victimId!==null && index[e.victimId]!==undefined? e.victimId : null)) : ((b.carrier && b.carrier!==e.playerId)? b.carrier : null), handball: !!e.handball }; });
+    const fouls = p.events.filter(e=>e.type===EV.FOUL && e.playerId!==null && e.playerId!==undefined && index[e.playerId]!==undefined && e.at).map(e=>{ const b = ctx.ballAt(e.matchSecond - 0.05); return { t: e.matchSecond, from: e.matchSecond - (e.handball? 0 : (byId[e.playerId].role==='GK' && !(MD.STYLE && MD.STYLE.b2===false))? 4.4 : 3.2),   /* stage B2: a goalkeeper comes out of his area for it, so he sets off sooner */ to: e.matchSecond + 0.3, x: e.at.x, y: e.at.y, playerId: e.playerId, victimId: e.setPiece? (e.handball? null : (e.victimId!==undefined && e.victimId!==null && index[e.victimId]!==undefined? e.victimId : null)) : ((b.carrier && b.carrier!==e.playerId)? b.carrier : null), handball: !!e.handball, mild: !!e.mild }; });   /* (mild: Stage D, D-b, a bookable foul: a trip, not a slide) */
     const foulAt = t => { const i = lastIndex(fouls, t, f=>f.from); const f = i>=0? fouls[i] : null; return (f && t<=f.to)? f : null; };
-    const cards = p.events.filter(e=>e.type===EV.CARD && e.playerId!==null && e.playerId!==undefined && index[e.playerId]!==undefined).map(e=>{ const f = fouls.filter(x=>x.playerId===e.playerId && x.t <= e.matchSecond && e.matchSecond - x.t < 8).pop(); return { from: Math.max(e.matchSecond - 4.5, f? f.t + 0.7 : -1), to: e.matchSecond + 2.7, playerId: e.playerId }; });
+    const cards = p.events.filter(e=>e.type===EV.CARD && e.playerId!==null && e.playerId!==undefined && index[e.playerId]!==undefined).map(e=>{ const f = fouls.filter(x=>x.playerId===e.playerId && x.t <= e.matchSecond && e.matchSecond - x.t < 8).pop(); return { from: Math.max(e.matchSecond - 4.5, f? f.t + 0.7 : -1), to: e.matchSecond + (e.second? 3.4 : 2.7), playerId: e.playerId }; });
     const cardAt = t => { const i = lastIndex(cards, t, c=>c.from); const c = i>=0? cards[i] : null; return (c && t<=c.to)? c : null; };
     ctx.fouls = fouls; ctx.foulAt = foulAt; ctx.cardAt = cardAt;
     ctx.c1 = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false));   
@@ -8135,6 +8177,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const signals = fkSignals.slice();
     for (const e of p.events){
       if (e.type===EV.GOAL) signals.push({ from: e.matchSecond, to: e.matchSecond+2.5, signal:'goal' });
+      else if (e.type===EV.CARD && e.second){ signals.push({ from: e.matchSecond-0.3, to: e.matchSecond+1.1, signal: 'yellow' }); signals.push({ from: e.matchSecond+1.2, to: e.matchSecond+3.4, signal: 'red' }); }   // (Stage D, D-b: a second booking: the yellow card, then the red)
       else if (e.type===EV.CARD) signals.push({ from: e.matchSecond-0.3, to: e.matchSecond+2.7, signal: e.card==='red'? 'red' : 'yellow' });
       else if (e.type===EV.HALF_TIME || e.type===EV.FULL_TIME || e.type===EV.ET_HALF || e.type===EV.ET_END) signals.push({ from: e.matchSecond-0.8, to: e.matchSecond+1.2, signal:'whistle' });
       else if (e.type===EV.KICK_OFF || e.type===EV.SECOND_HALF || e.type===EV.ET_START) signals.push({ from: e.matchSecond-0.6, to: e.matchSecond+0.8, signal:'whistle' });
@@ -8160,7 +8203,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const goals = p.events.filter(e=>e.type===EV.GOAL);
     const duration = p.events.length? p.events[p.events.length-1].matchSecond : P.regulation.end;
     const phaseAt = t => { let ph = phases[0]; for (const x of phases){ if (x.t<=t) ph = x; else break; } return ph.phase; };
-    const scoreAt = t => { let h=0, a=0; for (const g of goals){ if (g.matchSecond<=t){ if (g.teamId===H) h++; else a++; } } return { home:h, away:a }; };
+    const scoreAt = t => { let h=0, a=0; for (const g of goals){ if ((g.confirmAt || g.matchSecond)<=t){ if (g.teamId===H) h++; else a++; } } return { home:h, away:a }; };   // (Stage D, D-b: a goal the referee confirms after consulting his linesman counts from his decision)
     const clockAt = t => { const et = t>=P.regulation.end && p.official.extra; const base = et? Math.min(t, P.extraTime.end) : Math.min(t, P.regulation.end); const m = Math.floor(base/60), s = Math.floor(base%60); return { minute: m, second: s, label: (m<10?'0':'')+m+':'+(s<10?'0':'')+s, extraTime: !!et }; };
 
     // The displayed ball: a controlled ball sits at its carrier's feet (the planned trajectory is
@@ -8174,8 +8217,8 @@ if (typeof module!=='undefined') module.exports = Engine;
     }
     // who a picture may name at t (the renderer decides whether and how): the scorer for five seconds from his goal, else
     // the man with the ball at his feet or standing over it at a restart. Nobody while the ball is in flight, loose or dead.
-    const namedAt = (ball, t) => { const g = goals.filter(g=>g.matchSecond<=t).pop(); if (g && g.playerId && t - g.matchSecond < 5) return { id: g.playerId, kind: 'scorer' }; return (ball.state==='controlled' && ball.carrier && !ball.inFlight)? { id: ball.carrier, kind: 'carrier' } : null; };
-    const flashAt = t => { const g = goals.filter(g=>g.matchSecond<=t).pop(); return (g && t - g.matchSecond < 2.5)? { type:'goal', teamId: g.teamId, age: t - g.matchSecond } : null; };
+    const namedAt = (ball, t) => { const g = goals.filter(g=>(g.confirmAt || g.matchSecond)<=t).pop(); if (g && g.playerId && t - (g.confirmAt || g.matchSecond) < 5) return { id: g.playerId, kind: 'scorer' }; return (ball.state==='controlled' && ball.carrier && !ball.inFlight)? { id: ball.carrier, kind: 'carrier' } : null; };
+    const flashAt = t => { const g = goals.filter(g=>(g.confirmAt || g.matchSecond)<=t).pop(), g0 = g? (g.confirmAt || g.matchSecond) : 0; return (g && t - g0 < 2.5)? { type:'goal', teamId: g.teamId, age: t - g0 } : null; };   // (Stage D, D-b: a goal confirmed after a consultation flashes at the decision)
     // the camera's interest now, with where it will be 0.8 s on (the scene is known, so a camera can lead the play)
     function interestAt(ball, t, win, flash, noLead){
       const focusOf = w => (w && w.focusId && w.targets[w.focusId])? Object.assign({ id: w.focusId }, w.targets[w.focusId]) : null;
@@ -8407,8 +8450,9 @@ if (typeof module!=='undefined') module.exports = Engine;
         if (e.reason==='foul' && t >= e.whistleAt - 0.3){ const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee', weight: 'must' }); } }
       // Stage D, D-b: while the referee asks his linesman, the two of them; a confrontation, the two men and the referee; an offence
       // behind the referee's back, the offender and the man he struck, and the linesman once his flag goes; an appeal, the man down
+      // (Stage D, D-c: while they talk play is held, so the two officials are what is framed, the ball only if it fits)
       for (const e of dbEvents){
-        if (e.type===EV.CONSULT && t >= e.startAt - 0.5 && t <= e.decideAt + 1.0){ for (const q of pts) if (q.weight!=='must') q.weight = 'nice'; const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee', weight: 'must' }); if (LINE){ const L = LINE(t)[e.line]; pts.push({ x: L.x, y: Math.max(-0.02, Math.min(1.02, L.y)), z: 1.8, what: 'linesman', weight: 'must' }); } }
+        if (e.type===EV.CONSULT && t >= e.startAt - 0.5 && t <= e.decideAt + 1.0){ const talk = DCON && t >= e.talkAt - 1.5 && t <= e.decideAt + 0.3; for (const q of pts) if (q.weight!=='must' || (talk && q.what==='ball')) q.weight = 'nice'; const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee', weight: 'must' }); if (LINE){ const L = LINE(t)[e.line]; pts.push({ x: L.x, y: Math.max(-0.02, Math.min(1.02, L.y)), z: 1.8, what: 'linesman', weight: 'must' }); } }
         else if (e.type===EV.CONFRONTATION && t >= e.startAt - 0.5 && t <= e.until + 0.5){ add(posAt(e.playerId, t), 'offender', 'must'); add(posAt(e.otherId, t), 'confront', 'must'); const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee', weight: 'hard' }); }
         else if (e.type===EV.OFF_BALL && t >= e.matchSecond - 1.2 && t <= e.whistleAt + 1.5){ add(posAt(e.playerId, t), 'offender', 'must'); add(posAt(e.victimId, t), 'victim', 'must'); if (LINE && t >= e.flagFrom - 0.2){ const L = LINE(t)[e.where.x > 0.5? 0 : 1]; pts.push({ x: L.x, y: Math.max(-0.02, Math.min(1.02, L.y)), z: 1.8, what: 'linesman', weight: 'hard' }); } }
         else if (e.type===EV.APPEAL && t >= e.fallAt - 1.0 && t <= e.fallAt + 2.5){ add(posAt(e.playerId, t), 'appeal', 'must'); if (e.defenderId) add(posAt(e.defenderId, t), 'challenger', 'nice'); } }
@@ -8468,7 +8512,31 @@ if (typeof module!=='undefined') module.exports = Engine;
     highlightShare: 0.85,    // at most this share of the real time goes to highlights
     maxChances: 5,           // non-goal chances shown as highlights in a goalless match (fewer as goals mount up)
     endHold: 2.5,            // real seconds to sit on the final whistle before onEnd
+    replays: false,          // Stage D, D-c: a short replay of each goal (true, or a function asked at each goal so it can be turned off mid-match)
   };
+  // Stage D, D-c (John, 10 December 2026): goal replays. Short, on by default with a setting to turn them off, skipped at once; the decisive
+  // part of the goal (the last pass or cross and the finish, at most REPLAY.lead seconds before the ball goes in), at REPLAY.rate, after the
+  // scorer's celebration has begun and before the next official moment. The clock stands still through it, so the score, the statistics
+  // and the commentary do not move: no event is sent while it plays, and the match second the scoreboard is read at is the one it stopped
+  // at. It shows only what has already happened. A goal confirmed after the referee consulted his linesman is replayed after his decision;
+  // a goal disallowed, a shoot-out's kicks and a goal with no room before the next whistle get none.
+  const REPLAY = { lead: 4.2, after: 0.8, rate: 0.8, at: 9, minAfter: 3.5 };   // (at 1x a replay lasts 6.25 s at most)
+  function replaysOf(p, segs, end){
+    const out = [], official = p.events.filter(e => e.provenance==='official');
+    for (const g of p.events){
+      if (g.type!==EV.GOAL || g.matchSecond >= end || g.so) continue;
+      const seg = segs.find(x => !x.ff && !x.so && g.matchSecond >= x.a && g.matchSecond < x.b); if (!seg) continue;
+      const shown = g.confirmAt || g.matchSecond, next = official.find(e => e.matchSecond > shown + 0.05 && e.type!==EV.CARD && e.type!==EV.SUBSTITUTION);
+      let at = Math.min(seg.b - 0.1, Math.max(g.matchSecond + REPLAY.at, shown + 4), next? next.matchSecond - 0.3 : Infinity);
+      if (at < shown + REPLAY.minAfter || at < g.matchSecond + REPLAY.minAfter) continue;
+      // the decisive part: from just before the pass or cross that made it (if any, and not long before), to the ball in the net
+      const chain = g.chanceId? p.events.filter(e => e.chanceId===g.chanceId && e.matchSecond < g.matchSecond && (e.type===EV.PASS || e.type===EV.CROSS) && e.from) : [];
+      const last = chain.length? chain[chain.length - 1] : null, start = last? last.matchSecond - (last.duration || 0) - 0.6 : g.matchSecond - (g.duration || 0) - 1.6;
+      const a = Math.max(g.matchSecond - REPLAY.lead, Math.min(start, g.matchSecond - (g.duration || 0) - 1.2)), b = g.matchSecond + REPLAY.after;
+      out.push({ goalId: g.id, at: Math.round(at*100)/100, a: Math.round(a*100)/100, b: Math.round(b*100)/100, rate: REPLAY.rate, real: (b - a)/REPLAY.rate });
+    }
+    return out;
+  }
   // how much an incident deserves a highlight, by what happened (the picker also wants variety and spread)
   const DRAMA = { post: 10, bar: 10, line: 9, parry: 8, header: 7, volley: 6, catch: 5, slide: 5, interception: 3, tackle: 3, over: 3, wide: 3, longthrow: 3, blocked: 2, trap: 3.5, offside: 2, appeal: 3.5 };   // (appeal: Stage D, D-b: a penalty appeal turned down, now and then shown, as a trap is)   // (trap, offside: Stage D, D-a: a man caught offside, now and then shown; a trap more often)   // (longthrow, stage C2b: one dealt with by the defence, no shot)
 
@@ -8648,8 +8716,42 @@ if (typeof module!=='undefined') module.exports = Engine;
       segs.push({ a: t0, b: soEnd, rate: opts.highlightRate, ff: false, so: true });
     }
     const realDuration = segs.reduce((s,x)=>s+(x.b-x.a)/x.rate, 0);
-    return { segs, end: soRes? Math.max(end, soEnd) : end, realDuration, ffRate, highlightRate: rate, highlightSeconds: hlReal, target, highlights: windows.length, weight: counted, chances: picked.map(c=>({ id: c.id, at: c.at, score: c.score, tags: c.tags })) };
+    const replays = (MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false)? replaysOf(p, segs, end) : [];
+    return { replays, replaySeconds: replays.reduce((s, r) => s + r.real, 0), segs, end: soRes? Math.max(end, soEnd) : end, realDuration, ffRate, highlightRate: rate, highlightSeconds: hlReal, target, highlights: windows.length, weight: counted, chances: picked.map(c=>({ id: c.id, at: c.at, score: c.score, tags: c.tags })) };
   }
+
+  // Stage D, D-c (John, 10 December 2026): significant moments. How big a chance was, from what the picture shows (never the record's
+  // figures): a shot from close in, off the woodwork, cleared off the line, or a save that had to be made is a big chance; a shot from
+  // range that goes wide or over is a small one. 0 for anything that is not a shot that missed. The crowd's noise and the commentator's
+  // reaction follow it, varied by the match (late on, the score close) and drawn by a hash of the match and the moment, so the same chance
+  // is always met the same way and no two are met in a fixed order.
+  const DC = () => !!(MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false);
+  const SHOTS = new Set([EV.SHOT_SAVED, EV.SHOT_WIDE, EV.SHOT_POST, EV.SHOT_BLOCKED]);
+  function chanceSize(e){
+    if (!SHOTS.has(e.type) || e.so || e.setPiece==='pen') return 0;
+    const f = e.from || null, gx = f? (f.x > 0.5? 1 : 0) : null, d = f? Math.hypot((f.x - gx)*105, (f.y - 0.5)*68) : 20;
+    let k = d < 9? 1.45 : d < 13? 1.2 : d < 18? 0.95 : d < 25? 0.75 : 0.55;
+    if (e.type===EV.SHOT_POST) k = Math.max(k, 1.4) + 0.15; else if (e.offLine || e.line) k = Math.max(k, 1.45);
+    else if (e.type===EV.SHOT_SAVED){ k += e.save==='parry'? 0.15 : 0; if (e.full || e.tip) k += 0.15; }
+    else if (e.type===EV.SHOT_BLOCKED) k -= 0.15;
+    else if (e.type===EV.SHOT_WIDE && d > 18) k -= 0.1;
+    if (e.technique==='header' && d < 11) k += 0.1;
+    return Math.max(0.4, Math.min(1.7, Math.round(k*100)/100));
+  }
+  const BIG = 1.15;
+  const REACT = {
+    wide: ['What a chance that was!', 'How has that not gone in?', 'He really should have scored there.', 'Inches wide! The crowd can hardly believe it.', 'So close!', 'That was the moment, and it has gone begging.'],
+    saved: ['What a save!', 'Brilliant from the goalkeeper!', 'A wonderful stop to keep that out.', 'The keeper denies him!', 'Somehow kept out!', 'Superb goalkeeping.'],
+    post: ['Off the woodwork! So close!', 'It came back off the frame of the goal!', 'Unlucky! The woodwork saves them.', 'Agonisingly close!'],
+    blocked: ['A vital block!', 'Thrown bodies in the way, and it is cleared!', 'Brave defending to stop that one.'],
+  };
+  function reactionOf(p, e, size){
+    const pool = e.type===EV.SHOT_POST? REACT.post : e.type===EV.SHOT_SAVED? REACT.saved : e.type===EV.SHOT_BLOCKED? REACT.blocked : REACT.wide;
+    const h = MD.hashString? MD.hashString(p.matchId + ':' + e.id) : Math.round(e.matchSecond*7);
+    if (size < BIG + (h % 5)*0.06) return null;   // not every big chance gets a line: a bigger one more often
+    return pool[h % pool.length];
+  }
+  MD.chanceSize = chanceSize;
 
   // ---- commentary lines ----
   // A line is spoken either as an action starts (`say`, at the launch of a flight) or as it resolves (`text`, at the
@@ -8662,6 +8764,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     for (const e of p.events){
       if (e.say) lines.push({ t: Math.round((e.matchSecond - (e.duration||0))*100)/100, text: e.say, eventId: e.id, official: e.provenance==='official' && e.type!==EV.GOAL, say: true });
       if (e.text) lines.push({ t: e.matchSecond, text: e.text, eventId: e.id, official: e.provenance==='official' });
+      if (DC() && SHOTS.has(e.type)){ const k = chanceSize(e), r = k? reactionOf(p, e, k) : null; if (r) lines.push({ t: Math.round((e.matchSecond + 1.3)*100)/100, text: r, eventId: e.id, official: false, react: true }); }   // (Stage D, D-c)
     }
     const OPENERS = [EV.KICK_OFF, EV.SECOND_HALF, EV.ET_START, EV.HALF_TIME, EV.FULL_TIME, EV.ET_HALF, EV.ET_END, EV.CORNER, EV.GOAL_KICK, EV.PENALTIES, EV.SHOOTOUT_RESULT];
     const WITH_BALL = [EV.PASS, EV.CROSS, EV.SHOT_SAVED, EV.SHOT_WIDE, EV.SHOT_BLOCKED, EV.SHOT_POST, EV.GOAL, EV.INTERCEPTION, EV.CLEARANCE];
@@ -8705,9 +8808,14 @@ if (typeof module!=='undefined') module.exports = Engine;
     // matchSecond is the official clock. sceneSecond is what the renderer should draw: the same
     // during highlights, but during fast-forward the picture keeps playing at normal pace from
     // where the gap started while the clock races ahead, then cuts to the next highlight.
-    const st = { playing:false, speed:1, matchSecond:0, sceneSecond:0, ended:false, fastForward:false, realDuration: map.realDuration, endHold: 0, sinceCut: 99 };
+    const st = { playing:false, speed:1, matchSecond:0, sceneSecond:0, ended:false, fastForward:false, realDuration: map.realDuration, endHold: 0, sinceCut: 99, replay: null };
     let curSeg = null, segVisual = 0;   // the segment being played and the visual seconds elapsed in it
-    let raf = 0, lastTs = 0, nextEvent = 0, nextLine = 0, disposed = false;
+    let raf = 0, lastTs = 0, nextEvent = 0, nextLine = 0, disposed = false, nextReplay = 0;
+    const replaysOn = () => typeof opts.replays==='function'? !!opts.replays() : !!opts.replays;
+    const syncReplay = s => { nextReplay = 0; while (nextReplay < map.replays.length && map.replays[nextReplay].at <= s) nextReplay++; };
+    // (Stage D, D-c) a replay: the clock (matchSecond) stands at its point while the picture (sceneSecond) plays the goal again
+    function startReplay(r){ st.replay = { goalId: r.goalId, a: r.a, b: r.b, at: r.at, t: r.a, rate: r.rate }; st.sceneSecond = r.a; st.sinceCut = 0; st.replayA = st.segA; st.replayB = st.segB; st.segA = r.a; st.segB = r.b; st.segFF = false; emit('onReplay', st.replay, st); }
+    function endReplay(skipped){ if (!st.replay) return; const r = st.replay; st.replay = null; st.sceneSecond = st.matchSecond; st.sinceCut = 0; st.segA = st.replayA; st.segB = st.replayB; st.replaysShown = (st.replaysShown||0) + 1; if (skipped) st.replaysSkipped = (st.replaysSkipped||0) + 1; emit('onReplay', null, st, r); }
     const emit = (name, ...args) => { const f = opts[name]; if (typeof f==='function') f(...args); };
     const segAt = s => { for (const x of map.segs) if (s>=x.a && s<x.b) return x; return map.segs[map.segs.length-1]; };
 
@@ -8733,6 +8841,12 @@ if (typeof module!=='undefined') module.exports = Engine;
       if (disposed || !st.playing) return;
       const dt = lastTs? Math.min(0.1, (ts-lastTs)/1000) : 0; lastTs = ts;
       st.sinceCut += dt;
+      if (st.replay){
+        const r = st.replay; r.t = Math.min(r.b, r.t + r.rate*st.speed*dt); st.sceneSecond = r.t; st.replayReal = (st.replayReal||0) + dt;
+        emit('onFrame', st.matchSecond, st);
+        if (r.t >= r.b) endReplay(false);
+        raf = root.requestAnimationFrame(frame); return;
+      }
       if (st.matchSecond >= map.end){
         st.fastForward = false;
         // hold on the whistle (and the shoot-out line) before handing back
@@ -8748,6 +8862,9 @@ if (typeof module!=='undefined') module.exports = Engine;
         let adv = seg.rate * st.speed * dt;
         // do not let one real frame leap over a segment boundary at the wrong rate
         if (st.matchSecond + adv > seg.b) adv = Math.max(seg.b - st.matchSecond, 0.001);
+        const rp = map.replays[nextReplay];
+        if (rp && st.matchSecond + adv >= rp.at){ nextReplay++;
+          if (replaysOn() && !seg.ff){ st.matchSecond = rp.at; st.sceneSecond = rp.at; fireEventsUpTo(rp.at); fireLinesUpTo(rp.at); emit('onFrame', st.matchSecond, st); startReplay(rp); raf = root.requestAnimationFrame(frame); return; } }
         st.matchSecond = Math.min(map.end, st.matchSecond + adv);
         if (seg.ff){ segVisual += map.highlightRate * st.speed * dt; st.sceneSecond = Math.min(seg.b - 0.001, seg.a + segVisual); }
         else st.sceneSecond = st.matchSecond;
@@ -8756,16 +8873,18 @@ if (typeof module!=='undefined') module.exports = Engine;
       }
       raf = root.requestAnimationFrame(frame);
     }
-    function finish(){ if (st.ended) return; st.ended = true; st.playing = false; st.matchSecond = finalSecond; st.sceneSecond = finalSecond; fireEventsUpTo(finalSecond, true); fireLinesUpTo(finalSecond, true); emit('onFrame', st.matchSecond, st); emit('onState', st); emit('onEnd', st); }
+    function finish(){ if (st.ended) return; if (st.replay) endReplay(true); st.ended = true; st.playing = false; st.matchSecond = finalSecond; st.sceneSecond = finalSecond; fireEventsUpTo(finalSecond, true); fireLinesUpTo(finalSecond, true); emit('onFrame', st.matchSecond, st); emit('onState', st); emit('onEnd', st); }
 
     const pb = {
       play(){ if (disposed || st.ended) return; if (!st.playing){ st.playing = true; lastTs = 0; emit('onState', st); raf = root.requestAnimationFrame(frame); } },
       pause(){ if (!st.playing) return; st.playing = false; if (raf){ root.cancelAnimationFrame(raf); raf = 0; } emit('onState', st); },
       toggle(){ if (st.playing) pb.pause(); else pb.play(); },
       setSpeed(x){ st.speed = [1,2,4].includes(x)? x : 1; emit('onState', st); },
-      seek(s){ s = Math.max(0, Math.min(finalSecond, s)); st.matchSecond = s; st.sceneSecond = s; curSeg = null; st.sinceCut = 0 /* a seek is a cut */; st.endHold = 0; { const sg = segAt(s); if (sg){ st.segA = sg.a; st.segB = sg.b; st.segFF = !!sg.ff; } } syncEventIndex(s); syncLineIndex(s); if (s>=finalSecond && !st.ended){ st.ended = true; st.playing = false; emit('onEnd', st); } else if (st.ended && s<finalSecond){ st.ended = false; } emit('onFrame', st.matchSecond, st); emit('onState', st); },
+      seek(s){ s = Math.max(0, Math.min(finalSecond, s)); if (st.replay){ st.replay = null; emit('onReplay', null, st); } syncReplay(s); st.matchSecond = s; st.sceneSecond = s; curSeg = null; st.sinceCut = 0 /* a seek is a cut */; st.endHold = 0; { const sg = segAt(s); if (sg){ st.segA = sg.a; st.segB = sg.b; st.segFF = !!sg.ff; } } syncEventIndex(s); syncLineIndex(s); if (s>=finalSecond && !st.ended){ st.ended = true; st.playing = false; emit('onEnd', st); } else if (st.ended && s<finalSecond){ st.ended = false; } emit('onFrame', st.matchSecond, st); emit('onState', st); },
       skip(){ pb.pause(); st.matchSecond = finalSecond; finish(); },   // the official events still to come are emitted so the log is complete
-      replay(){ st.ended = false; st.endHold = 0; st.matchSecond = 0; st.sceneSecond = 0; curSeg = null; syncEventIndex(0); nextLine = 0; emit('onState', st); emit('onFrame', 0, st); pb.play(); },
+      skipReplay(){ if (st.replay) endReplay(true); },   // (Stage D, D-c: at once; the clock, the score and the commentary are where they stood)
+      replays(){ return map.replays; },
+      replay(){ st.ended = false; st.endHold = 0; st.matchSecond = 0; st.sceneSecond = 0; curSeg = null; syncEventIndex(0); nextLine = 0; nextReplay = 0; emit('onState', st); emit('onFrame', 0, st); pb.play(); },
       state(){ return Object.assign({}, st); },
       timeMap(){ return map; },
       lines(){ return lines; },
@@ -11501,16 +11620,20 @@ if (typeof module!=='undefined') module.exports = Engine;
   const OMEGA = 4.2;                // the spring: critically damped, settles in about a second
   const LEAD = 0.45;                // how far towards the 0.8 s lead the camera aims
   const MARGIN = { ball: [0.17, 0.21], post: [0.06, 0.12], soft: [0.12, 0.16], tight: [0.035, 0.07] };   // fractions of the view a point stays inside
+  const GROUND_B = { right: 7, near: 3 };   // metres more (Stage D, D-c, approach B)
   const BOUNDS = { x0: -26, y0: -36, x1: DIM.L + 26, y1: DIM.W + 14 };   // the painted ground, metres (stands included, their height folded into Y/X)
   // How far the view may look past each edge of the ground, as a fraction of the view: the near
   // side and the right-hand end have only boards and a low rail, so the view stops short there.
-  const EDGE = { far: { Y: BOUNDS.y0, over: 0.12 }, left: { X: BOUNDS.x0, over: 0.12 }, near: { Y: DIM.W + DIM.runoff + 1.2 + 10*0.8, over: 0.12 }, right: { X: DIM.L + DIM.runoff + 9, over: 0.22 } };
+  const EDGE0 = { far: { Y: BOUNDS.y0, over: 0.12 }, left: { X: BOUNDS.x0, over: 0.12 }, near: { Y: DIM.W + DIM.runoff + 1.2 + 10*0.8, over: 0.12 }, right: { X: DIM.L + DIM.runoff + 9, over: 0.22 } };
+  // (Stage D, D-c, approach B: the view may go on over the right-hand end's low terrace and the near terrace to the painted ground behind)
+  const EDGE_B = { far: EDGE0.far, left: EDGE0.left, near: { Y: DIM.W + DIM.runoff + 1.2 + 10*0.8 + GROUND_B.near, over: 0.12 }, right: { X: DIM.L + DIM.runoff + 9 + GROUND_B.right, over: 0.22 } };
 
   // Keep a view of w x h centred at (cx, cy) (origin-at-zero screen space, scale P) over the ground.
   // The ground is a diamond, so each edge is a screen line of slope +1/2 or -1/2; the view's
   // corners are held inside them with the allowed overshoot. When the view is bigger than the
   // ground in a direction, it is centred instead.
-  function clampToGround(cx, cy, w, h, P){
+  function clampToGround(cx, cy, w, h, P, edge){
+    const EDGE = edge || (dcCam()==='ground'? EDGE_B : EDGE0);
     const o = { P, ox:0, oy:0 };
     const lineY = (Y, sx) => { const a = PR.project(0, Y, 0, o); return a.sy + (sx - a.sx)*0.5; };     // a touchline-parallel edge, slope +1/2
     const lineX = (X, sx) => { const a = PR.project(X, 0, 0, o); return a.sy - (sx - a.sx)*0.5; };     // a goal-line-parallel edge, slope -1/2
@@ -11597,6 +11720,23 @@ if (typeof module!=='undefined') module.exports = Engine;
     return times;
   }
   const rememberable = (scene, segment) => !!(segment || scene.celebration);   // with neither, the answer depends on the instant asked
+  // Stage D, D-c (John, 10 December 2026: cure the desktop exception without relaxing 99.5%; the two approaches compared). Can the
+  // ball be kept in a w x h view at scale P at an instant, where the painted ground lets the view go? At the wider scale on a large
+  // screen the view cannot go far enough into the near corner behind the right-hand goal line to hold a ball there; the closer scale
+  // can. Approach A ('close', the C2b option): then the highlight keeps the closer scale. Approach B ('ground'): the view may look
+  // further past the right-hand end and the near side instead (more of the painted ground behind them). MD.STYLE.dcCam picks one
+  // (false: the camera as it was at D-b, exactly); tools/camera-compare.js measures both at every stage size.
+  const DC_CAM = 'close';   // John's choice is recorded in MATCHDAY-STAGE-D-C.md, section 2
+  const dcCam = () => { if (!(MD.stageDOn && MD.stageDOn() && MD.STYLE && MD.STYLE.dc!==false)) return false; const v = MD.STYLE.dcCam; return v===undefined? DC_CAM : (v || false); };
+  const c2Cam = () => dcCam()==='close';   // (not on a wide, short stage, h < 0.4 w: phone landscape is left as it was, John's decision of 16 Nov 2026)
+  function ballKept(scene, t, w, h, P){
+    const f = scene.frameAt? scene.frameAt(t) : []; if (f.some(q => q.what==='scorer')) return true;   // (through a celebration the scorer is what is framed)
+    const b = f.find(q => q.what==='ball'); if (!b) return true;
+    const s = screenOf(b, P); let c = { cx: s.sx, cy: s.sy };
+    for (let k = 0; k < 4; k++){ c = clampToGround(c.cx, c.cy, w, h, P); if (Math.abs(s.sx - c.cx) <= w/2 && Math.abs(s.sy - c.cy) <= h/2) return true; c = keepIn(c.cx, c.cy, s, w, h, 1, 1); }
+    return false;
+  }
+  const wideLosesBall = (scene, times, w, h, closeP, wideP) => h >= 0.4*w && times.some(t => !ballKept(scene, t, w, h, wideP) && ballKept(scene, t, w, h, closeP));
   function chooseP(state, scene, segment, w, h, closeP, wideP, snap){
     const key = planKey(scene, segment, w, h, closeP);
     if (!snap && state.pKey===key && state.P) return state.P;
@@ -11604,7 +11744,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const memo = rememberable(scene, segment)? planOf(scene) : null; let P = memo? memo.get(key+':'+wideP) : undefined;
     if (P===undefined){
       P = closeP;
-      if (closeP !== wideP && scene.frameAt && !fits(scene, planTimes(scene, segment), w, h, closeP)) P = wideP;
+      if (closeP !== wideP && scene.frameAt){ const times = planTimes(scene, segment); if (!fits(scene, times, w, h, closeP)) P = (c2Cam() && wideLosesBall(scene, times, w, h, closeP, wideP))? closeP : wideP; }
       if (memo) memo.set(key+':'+wideP, P);
     }
     state.P = P; state.pKey = key; return P;
@@ -11613,11 +11753,13 @@ if (typeof module!=='undefined') module.exports = Engine;
   function planJob(scene, segment, w, h, closeP, wideP){
     const memo = rememberable(scene, segment)? planOf(scene) : null; const key = planKey(scene, segment, w, h, closeP)+':'+wideP;
     if (!memo || memo.has(key) || closeP===wideP || !scene.frameAt) return { step: () => true, done: true };
-    const times = planTimes(scene, segment); let i = 0; const clock = () => (root.performance && root.performance.now)? root.performance.now() : Date.now();
+    const times = planTimes(scene, segment); let i = 0, j = 0; const clock = () => (root.performance && root.performance.now)? root.performance.now() : Date.now();
     const job = { done: false, step(ms){
       if (job.done) return true; if (memo.has(key)){ job.done = true; return true; }
       const until = clock() + (ms||3);
-      do { if (i >= times.length){ memo.set(key, closeP); job.done = true; return true; } if (!fits(scene, [times[i++]], w, h, closeP)){ memo.set(key, wideP); job.done = true; return true; } } while (clock() < until);
+      do {
+        if (job.wide){ if (j >= times.length){ memo.set(key, wideP); job.done = true; return true; } const t = times[j++]; if (!ballKept(scene, t, w, h, wideP) && ballKept(scene, t, w, h, closeP)){ memo.set(key, closeP); job.done = true; return true; } continue; }
+        if (i >= times.length){ memo.set(key, closeP); job.done = true; return true; } if (!fits(scene, [times[i++]], w, h, closeP)){ if (!c2Cam()){ memo.set(key, wideP); job.done = true; return true; } job.wide = true; } } while (clock() < until);
       return false; } };
     return job;
   }
@@ -11693,7 +11835,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     return { P, ox: Math.round(w/2 - state.cx), oy: Math.round(h/2 - state.cy), mode: 'follow' };
   }
 
-  MD.iso.camera = { update, chooseP, planJob, fits, needP, fkZoom, ZOOM, clampToGround, FOLLOW_P, BOUNDS, EDGE, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
+  MD.iso.camera = { update, chooseP, planJob, fits, needP, fkZoom, ZOOM, clampToGround, FOLLOW_P, BOUNDS, EDGE: EDGE0, EDGE_B, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
 })(typeof window!=='undefined'? window : globalThis);
 
 // ============================================================================
@@ -12508,7 +12650,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     goal(){ load(); if (!enabled) return; const c = ac(); if (!c) return; if (crowdGain){ const t = c.currentTime; crowdGain.gain.cancelScheduledValues(t); crowdGain.gain.setTargetAtTime(0.5, t, 0.08); crowdGain.gain.setTargetAtTime(0.09, t+1.8, 0.9); } },
     // Stage D, D-b: while the referee asks his linesman, a murmur round the ground for so many real seconds, then back as it was
     murmur(seconds){ load(); if (!enabled || !crowdGain) return; const t = ctx.currentTime; crowdGain.gain.cancelScheduledValues(t); crowdGain.gain.setTargetAtTime(0.15, t, 0.4); crowdGain.gain.setTargetAtTime(0.09, t + Math.max(0.5, seconds||2), 0.6); },
-    chance(){ load(); if (!enabled || !crowdGain) return; const t = ctx.currentTime; crowdGain.gain.cancelScheduledValues(t); crowdGain.gain.setTargetAtTime(0.22, t, 0.1); crowdGain.gain.setTargetAtTime(0.09, t+0.6, 0.5); },
+    chance(k){ load(); if (!enabled || !crowdGain) return; const t = ctx.currentTime, x = (k===undefined || k===null)? 1 : Math.max(0.5, Math.min(1.7, k)); crowdGain.gain.cancelScheduledValues(t); crowdGain.gain.setTargetAtTime(0.09 + 0.13*x, t, 0.1); crowdGain.gain.setTargetAtTime(0.09, t + 0.45 + 0.35*x, 0.35 + 0.25*x); },   // (Stage D, D-c: k, how big the chance was: a speculative shot draws less, a big chance a long rising roar)
     // Stage B2, a direct free kick given: the referee's whistle for the foul; the crowd falls quiet while the wall is set and the
     // ball placed, and the noise builds through the last moments before the kick (the kick's own sound, a goal, a save or the
     // woodwork, takes over from there). inRunUp and toKick: real seconds from now to the run-up and to the kick.
@@ -12582,6 +12724,13 @@ if (typeof module!=='undefined') module.exports = Engine;
   const namesOn = () => { if (asM3) return false; try { return root.localStorage.getItem(NAMES_KEY)!=='off'; } catch(e){ return true; } };
   const setNames = on => { try { root.localStorage.setItem(NAMES_KEY, on? 'on' : 'off'); } catch(e){} };
   MD.names = { get on(){ return namesOn(); }, set: setNames };
+  // Stage D, D-c (John, 10 December 2026): goal replays, on unless turned off, remembered with the browser like Names (never in a saved game).
+  // The switch is on the match screen beside Names on a wider screen, under the Watch button before a match, and on every replay itself.
+  const REPLAYS_KEY = 'sm91.matchday.replays';
+  const replaysOn = () => { if (asM3) return false; try { return root.localStorage.getItem(REPLAYS_KEY)!=='off'; } catch(e){ return true; } };
+  const setReplays = on => { try { root.localStorage.setItem(REPLAYS_KEY, on? 'on' : 'off'); } catch(e){} };
+  MD.replays = { get on(){ return replaysOn(); }, set: setReplays };
+  const replaysLabel = () => 'Replays: ' + (replaysOn()? 'on' : 'off');
   // the Camera and View buttons share a row of three: on a phone their labels are cut short so that none is clipped
   // ("Camera: follow" does not fit a third of a 390 px screen), and the full wording stays as the accessible label
   const narrow = () => (root.innerWidth||1000) < 480;
@@ -12658,7 +12807,7 @@ if (typeof module!=='undefined') module.exports = Engine;
   function reviewWindow(pres, review){
     if (!review) return null;
     // stage C1: a moment of movement (the movement review): seven seconds before it to five after
-    if (review.kind==='move') return { a: Math.max(0, review.at - 7), b: review.at + 5, kick: null, move: true };
+    if (review.kind==='move') return { a: Math.max(0, review.at - 7), b: review.at + (review.span || 5), kick: null, move: true, replays: !!review.replays };   // (span, replays: Stage D, D-c, a goal with its replay)
     // stage B4: a shoot-out, from the end of extra time to the winners round their hero
     if (review.kind==='so'){ const a = pres.events.find(e => e.type===EV.PENALTIES), b = pres.events.find(e => e.type===EV.SHOOTOUT_RESULT); return (a && b && pres.events.some(e => e.type===EV.SHOOTOUT_KICK))? { a: Math.max(0, a.matchSecond - 4), b: b.matchSecond + 0.5, kick: null, so: true } : null; }
     const type = review.kind==='pen'? EV.PENALTY : EV.FREE_KICK, sp = review.kind==='pen'? 'pen' : 'fk';   // (stage B3: a penalty, from the penalty review)
@@ -12683,8 +12832,9 @@ if (typeof module!=='undefined') module.exports = Engine;
       const ours = team && team.clubId===us.id;
       const min = e.minute || Math.min(120, Math.floor(e.matchSecond/60)+1);
       switch (e.type){
-        case EV.GOAL: return { cls: ours? 'us':'', html: `${min}' GOAL ${C.esc(e.playerName||'')} (${C.esc(team.short)}) ${score.home}-${score.away}` };
-        case EV.CARD: return { cls: ours? 'us':'', html: `<span class="dim">${min}'</span> ${e.card==='red'? '<span class="mark">RED CARD</span>' : 'Booked'} ${C.esc(e.playerName||'')} (${C.esc(team.short)})` };
+        case EV.GOAL: if (e.confirmAt) return { cls:'dim', html: `${min}' In the net: the defenders appeal` };   // (Stage D, D-b: the goal itself is logged at the referee's decision)
+          return { cls: ours? 'us':'', html: `${min}' GOAL ${C.esc(e.playerName||'')} (${C.esc(team.short)}) ${score.home}-${score.away}` };
+        case EV.CARD: return { cls: ours? 'us':'', html: `<span class="dim">${min}'</span> ${e.card==='red'? (e.second? '<span class="mark">SECOND YELLOW, SENT OFF</span>' : '<span class="mark">RED CARD</span>') : 'Booked'} ${C.esc(e.playerName||'')} (${C.esc(team.short)})` };
         case EV.HALF_TIME: return { cls:'dim', html: `Half-time ${score.home}-${score.away}` };
         // Stage S, S-d: a change and an injury, as the crowd sees them
         case EV.SUBSTITUTION: { const on = pres.players.find(x => x.id===e.onId) || {}, off = pres.players.find(x => x.id===e.playerId) || {};
@@ -12695,7 +12845,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         case EV.NO_GOAL: { const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls: ours? 'us' : '', html: `<span class="dim">${min}'</span> <span class="mark">NO GOAL</span> ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')}): ${e.reason==='foul'? 'a foul on the goalkeeper' : 'offside'}` }; }
         // Stage D, D-b: the referee asks his linesman, the decision after it, a penalty appeal, a confrontation
         case EV.CONSULT: return { cls:'dim', html: `${min}' The referee consults his linesman` };
-        case EV.DECISION: { if (e.decision==='stands') return { cls: ours? 'us' : '', html: `<span class="dim">${min}'</span> <span class="mark">GOAL STANDS</span> after the referee consulted his linesman` };
+        case EV.DECISION: { if (e.decision==='stands'){ const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls: ours? 'us' : '', html: `${min}' GOAL ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')}) ${score.home}-${score.away} <span class="dim">(it stood after the referee consulted his linesman)</span>` }; }
           return e.consulted? { cls:'dim', html: `${min}' No penalty: play on` } : null; }
         case EV.APPEAL: { const pl = pres.players.find(x => x.id===e.playerId) || {}; return { cls:'dim', html: `${min}' Penalty appeal turned down: ${C.esc(pl.name||'')} (${C.esc(team? team.short : '')})` }; }
         case EV.CONFRONTATION: { const a = pres.players.find(x => x.id===e.playerId) || {}, b = pres.players.find(x => x.id===e.otherId) || {}; return { cls:'dim', html: `${min}' ${C.esc(b.name||'')} and ${C.esc(a.name||'')} square up` }; }
@@ -12732,10 +12882,14 @@ if (typeof module!=='undefined') module.exports = Engine;
     const look = MD.lookAhead(scene, goalTimes, () => v.playback.timeMap().segs);
     v.playback = MD.createPlayback(pres, {
       include: v.review? [{ a: v.review.a, b: v.review.b }] : null,
+      replays: () => (!v.review || v.review.replays) && replaysOn() && !v.skipping,   // (Stage D, D-c: a review shows them only when it is a replay's own review)
+      onReplay: (r, state) => { const el = C.$('#md-replay'); if (el) el.hidden = !r; const st = C.$('#md-stage'); if (st) st.classList.toggle('replaying', !!r); if (r){ const b = C.$('#md-badge'); if (b) b.hidden = true; } },
       onFrame: (sec, state) => {
         // the review stops where its free kick ends: watch it again, or go back to the list
         if (v.review && !v.done && sec >= v.review.b){ v.done = true; v.playback.pause(); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-review-again">Watch it again</button>${zoomAgain()}<button class="b" data-a="md-fulltime">Back to the list</button>`; }
         const now = (root.performance && root.performance.now)? root.performance.now() : Date.now();
+        // (Stage D, D-c: from one highlight to the next, and into and out of a replay, a quick dip of the picture marks the cut)
+        { if (v.wasFF!==undefined && ((v.wasFF && !state.fastForward) || (!!state.replay!==!!v.wasReplay)) && !v.reduced && !v.skipping && MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false){ const stg = C.$('#md-stage'); if (stg){ stg.classList.remove('cutin'); void stg.offsetWidth; stg.classList.add('cutin'); } } v.wasFF = !!state.fastForward; v.wasReplay = !!state.replay; }
         if (v.reduced && now - v.lastDraw < 200 && !state.ended) return;
         v.lastDraw = now;
         const s = scene.getSceneAt(state.sceneSecond===undefined? sec : state.sceneSecond);   // the picture
@@ -12762,9 +12916,9 @@ if (typeof module!=='undefined') module.exports = Engine;
         // a badge over the picture for the moments that must not be missed: a card (with its colour) and a goal
         if (e.type===EV.SUBSTITUTION && !v.skipping){ const on = pres.players.find(x => x.id===e.onId) || {}, off = pres.players.find(x => x.id===e.playerId) || {}; const sn = n => { const w = String(n||'').trim().split(/\s+/); return w.length<2? (w[0]||'') : w[0].charAt(0)+'. '+w.slice(1).join(' '); };   // (two lines, the names short: it fits a phone held upright)
           badge(`SUBSTITUTION${e.why==='half-time'? ' AT HALF-TIME' : ''}\n${C.esc(on.shirtNo||'')} ${C.esc(sn(on.name))} on, ${C.esc(off.shirtNo||'')} ${C.esc(sn(off.name))} off`, 4200); }   // (Stage S, S-d)
-        if ((e.type===EV.CARD || e.type===EV.GOAL) && !v.skipping){   // not for what Skip jumps past: the log has it, and the picture is already at full time
+        if ((e.type===EV.CARD || (e.type===EV.GOAL && !e.confirmAt)) && !v.skipping){   // not for what Skip jumps past: the log has it, and the picture is already at full time
           const team = e.teamId===pres.teams.home.id? pres.teams.home : pres.teams.away;
-          const html = e.type===EV.CARD? `<span class="sw ${e.card==='red'? 'red' : 'yel'}"></span>${e.card==='red'? 'RED CARD' : 'BOOKED'}  ${C.esc(e.playerName||'')}` : `GOAL!  ${C.esc(e.playerName||team.short)}  ${s.score.home} - ${s.score.away}`;
+          const html = e.type===EV.CARD? `<span class="sw ${e.card==='red'? 'red' : 'yel'}"></span>${e.card==='red'? (e.second? 'SECOND YELLOW: SENT OFF' : 'RED CARD') : 'BOOKED'}  ${C.esc(e.playerName||'')}` : `GOAL!  ${C.esc(e.playerName||team.short)}  ${s.score.home} - ${s.score.away}`;
           badge(html, e.type===EV.CARD? 4200 : 3600);
         }
         // Stage D, D-a: a man caught offside: a short note over the picture as the referee blows (the linesman's flag may be on the far
@@ -12777,7 +12931,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         // Stage D, D-b: the referee goes to his linesman (a note over the picture while they talk; the crowd murmurs), and the decision
         // after it where no other note gives it (the penalty, the red card and a goal disallowed have their own)
         if (e.type===EV.CONSULT && !v.skipping){ badge(`<span class="sw flag"></span>THE REFEREE CONSULTS\nHIS LINESMAN`, 3000); const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); MD.audio.murmur((e.decideAt - e.matchSecond)/rate); }
-        if (e.type===EV.DECISION && e.decision==='stands' && !v.skipping){ const pl = pres.players.find(x => x.id===e.playerId) || {}; badge(`GOAL STANDS  ${C.esc(pl.name||'')}  ${s.score.home} - ${s.score.away}`, 3600); }
+        if (e.type===EV.DECISION && e.decision==='stands' && !v.skipping){ const pl = pres.players.find(x => x.id===e.playerId) || {}; badge(`GOAL!  ${C.esc(pl.name||'')}  ${s.score.home} - ${s.score.away}<br>THE GOAL STANDS`, 3800); MD.audio.goal(); }
         if (e.type===EV.DECISION && e.decision==='playon' && e.consulted && !v.skipping) badge(`NO PENALTY\nPLAY ON`, 2800);
         // stage B2: a direct free kick is given (the whistle for the foul, the hush, the noise building to the kick)
         if (e.type===EV.FOUL && e.setPiece==='fk' && !v.skipping){ const g = pres.events.find(x => x.type===EV.FREE_KICK && x.matchSecond > e.matchSecond && x.matchSecond < e.matchSecond + 5);
@@ -12789,7 +12943,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         if (e.type===EV.SHOOTOUT_KICK && !v.skipping && e.kickAt){ const st = v.playback.state(), rate = (v.playback.timeMap().highlightRate || 1.7)*(st.speed || 1); const w = v.scene.windows.find(x => x.kind==='shootout' && x.phase==='run' && x.fk.eventId===e.id); MD.audio.shootOutKick(((w? w.from : e.kickAt - 1.5) - e.matchSecond)/rate, (e.kickAt - e.matchSecond)/rate, Math.min(1, ((e.so && e.so.n) || 1)/10 + (e.so && e.so.can? 0.3 : 0))); }
         if (e.type===EV.SHOOTOUT_SHOT && !v.skipping){ if (e.outcome==='goal') MD.audio.goal(); else if (e.outcome==='woodwork') MD.audio.woodwork(); else MD.audio.chance(); }
         if (e.type===EV.SHOOTOUT_RESULT && !v.skipping) MD.audio.goal();
-        if (e.type===EV.GOAL) MD.audio.goal();
+        if (e.type===EV.GOAL && !e.confirmAt) MD.audio.goal(); else if (e.type===EV.GOAL) MD.audio.chance();
         else if (e.type===EV.KICK_OFF || e.type===EV.SECOND_HALF || e.type===EV.ET_START) MD.audio.whistle('start');
         else if (e.type===EV.HALF_TIME || e.type===EV.ET_HALF || e.type===EV.ET_END) MD.audio.whistle('half');
         else if (e.type===EV.FULL_TIME) MD.audio.whistle('end');
@@ -12798,7 +12952,9 @@ if (typeof module!=='undefined') module.exports = Engine;
         else if (e.type===EV.APPEAL || e.type===EV.CONFRONTATION) MD.audio.chance();   // (Stage D, D-b)
         else if (e.type===EV.CONSULT && (e.subject==='red' || e.subject==='penalty')) MD.audio.whistle('foul');   // (Stage D, D-b: play stopped for the linesman's flag)
         else if (e.type===EV.SHOT_POST) MD.audio.woodwork();
-        else if (e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===EV.SHOT_BLOCKED) MD.audio.chance();
+        else if (e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===EV.SHOT_BLOCKED){   // (Stage D, D-c: the crowd as big as the chance, a little more late on in a close game)
+          if (MD.chanceSize && MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false){ const sc = scene.getSceneAt(e.matchSecond).score, close = Math.abs(sc.home - sc.away) <= 1, late = e.matchSecond > MD.PERIODS.regulation.end - 15*60; MD.audio.chance(MD.chanceSize(e)*(close && late? 1.15 : 1)); }
+          else MD.audio.chance(); }
       },
       onState: (state) => { const b = C.$('#md-play'); if (b) b.textContent = state.playing? 'Pause' : (state.ended? 'Ended' : 'Play'); for (const x of [1,2,4]){ const sb = C.$('#md-speed-'+x); if (sb) sb.classList.toggle('on', state.speed===x); } },
       onEnd: () => { v.done = true; if (v.meter && !v.meter.done) meterFinish(v); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-fulltime">${S.md && S.md.half? 'Half-time team talk' : 'Full time'}</button>`; },
@@ -12941,6 +13097,7 @@ if (typeof module!=='undefined') module.exports = Engine;
           <div class="md-tie"><span class="${us?'hot':''}">${esc(m.home.name)}</span><br><span class="dim" style="font-size:14px">v</span><br><span class="${!us?'hot':''}">${esc(m.away.name)}</span></div>
           ${m.S && S.htSeen && S.htSeen[MD.ui.halfKey(m)]? `<button class="b" data-a="md-watch2">Watch the second half<br><span class="dim">From the restart, with the changes made at half-time.</span></button><button class="b quiet" data-a="md-watch">Watch the whole match</button>` : `<button class="b" data-a="md-watch">Watch the match<br><span class="dim">About a minute and a half${reduced? ', with reduced motion' : ''}. Skip to the result at any time.</span></button>`}
           <button class="b" data-a="md-instant">Instant result</button>
+          ${MD.stageDOn && MD.stageDOn()? `<button class="b quiet" data-a="md-replays" id="md-replays-pre" aria-pressed="${replaysOn()}">Goal replays: ${replaysOn()? 'on' : 'off'}</button>` : ''}
           ${C.multi()? `<p class="dim">${esc(C.mgr().managerName)}'s game. Nobody else's result is shown until everyone has had their turn.</p>` : ''}` };
       },
       matchview(){
@@ -12949,8 +13106,8 @@ if (typeof module!=='undefined') module.exports = Engine;
         const sound = MD.audio.enabled;
         return { main: `<div class="md-wrap"><div class="md-board"><span class="t ${usH?'hot':''}">${esc(p.teams.home.short)}</span><span class="s" id="md-score" aria-live="polite">0 - 0</span><span class="t a ${!usH?'hot':''}">${esc(p.teams.away.short)}</span></div>
           <div class="md-clock" id="md-clock">00:00  Kick-off</div><div class="md-so" id="md-so" hidden aria-live="polite"></div>
-          <div class="md-stage" id="md-stage"><div class="md-badge" id="md-badge" hidden aria-live="polite"></div></div>
-          <div class="md-controls2"><button class="b quiet" data-a="md-camera" id="md-camera">Camera</button><button class="b quiet" data-a="md-view" id="md-view">View</button><button class="b quiet" data-a="md-sound" id="md-sound" aria-pressed="${sound}">Sound: ${sound? 'on' : 'off'}</button><button class="b quiet" data-a="md-names" id="md-names" aria-pressed="${namesOn()}">Names: ${namesOn()? 'on' : 'off'}</button></div>
+          <div class="md-stage" id="md-stage"><div class="md-badge" id="md-badge" hidden aria-live="polite"></div><div class="md-replay" id="md-replay" hidden><span class="lab" aria-live="polite">REPLAY</span><button class="b" data-a="md-skip-replay">Skip replay</button><button class="b quiet" data-a="md-replays-off">Replays off</button></div></div>
+          <div class="md-controls2"><button class="b quiet" data-a="md-camera" id="md-camera">Camera</button><button class="b quiet" data-a="md-view" id="md-view">View</button><button class="b quiet" data-a="md-sound" id="md-sound" aria-pressed="${sound}">Sound: ${sound? 'on' : 'off'}</button><button class="b quiet" data-a="md-names" id="md-names" aria-pressed="${namesOn()}">Names: ${namesOn()? 'on' : 'off'}</button>${MD.stageDOn && MD.stageDOn()? `<button class="b quiet md-wideonly" data-a="md-replays" id="md-replays" aria-pressed="${replaysOn()}">${replaysLabel()}</button>` : ''}</div>
           <div class="md-comm" id="md-comm" aria-live="polite" role="status">${S.md.preview? 'A friendly for the style preview. It does not count.' : S.md.label? esc(S.md.label) : esc(compLabel(S.md.queue[0].m, S.results.week))}${p.official.attendance? ' Attendance '+E.fmt(p.official.attendance)+'.' : ''}</div>
           <div class="md-log" id="md-log" aria-label="Match events"></div></div>`,
           action: `<div class="md-controls"><button class="b" data-a="md-play" id="md-play" aria-label="Play or pause">Pause</button><button class="b quiet on" data-a="md-speed" data-s="1" id="md-speed-1" aria-label="Normal speed">1x</button><button class="b quiet" data-a="md-speed" data-s="2" id="md-speed-2" aria-label="Double speed">2x</button><button class="b quiet" data-a="md-speed" data-s="4" id="md-speed-4" aria-label="Four times speed">4x</button><button class="b quiet" data-a="md-skip">Skip</button></div>` };
@@ -13004,6 +13161,10 @@ if (typeof module!=='undefined') module.exports = Engine;
       case 'md-skip': if (v && v.playback && !v.done){ v.skipping = true; try { v.playback.skip(); } catch(err){ console.error('matchday skip failed', err); C.toast('The match could not be shown. Showing the result.'); v.skipping = false; act('md-fulltime', {}); break; } finally { v.skipping = false; } const b = C.$('#md-badge'); if (b) b.hidden = true; } break;
       case 'md-sound': { MD.audio.setEnabled(!MD.audio.enabled); const b = C.$('#md-sound'); if (b){ b.textContent = 'Sound: '+(MD.audio.enabled? 'on' : 'off'); b.setAttribute('aria-pressed', String(MD.audio.enabled)); } if (MD.audio.enabled && v && !v.done) MD.audio.start(); break; }
       case 'md-view': { const ids = VIEW_ORDER.filter(k=>MD.renderers[k] && shipped(k)).concat(Object.keys(MD.renderers).filter(k=>k!=='common' && !VIEW_ORDER.includes(k))); const cur = getView(); const next = ids[(ids.indexOf(cur)+1)%ids.length]; setView(next); mountRenderer(next); break; }
+      case 'md-replays': case 'md-replays-off': { const on = a==='md-replays-off'? false : !replaysOn(); setReplays(on);
+        for (const id of ['md-replays', 'md-replays-pre']){ const b = C.$('#' + id); if (b){ b.textContent = (id==='md-replays-pre'? 'Goal replays: ' : 'Replays: ') + (on? 'on' : 'off'); b.setAttribute('aria-pressed', String(on)); } }
+        if (!on && v && v.playback && v.playback.skipReplay) v.playback.skipReplay(); break; }   // (Stage D, D-c)
+      case 'md-skip-replay': if (v && v.playback && v.playback.skipReplay) v.playback.skipReplay(); break;
       case 'md-names': { const on = !namesOn(); setNames(on); const b = C.$('#md-names'); if (b){ b.textContent = 'Names: '+(on? 'on' : 'off'); b.setAttribute('aria-pressed', String(on)); } if (v && v.renderer && v.renderer.redraw){ if (v.renderer.lastHud) v.renderer.lastHud.names = on; v.renderer.redraw(); } break; }
       case 'md-camera': { if (v && v.renderer && v.renderer.setCamera){ const modes = v.renderer.cameraModes || ['follow', 'whole']; const cur = v.renderer.getCamera(); const mode = v.renderer.setCamera(modes[(modes.indexOf(cur)+1) % modes.length]); const cb = C.$('#md-camera'); if (cb) labelCamera(cb, mode); } break; }
     }
@@ -13013,6 +13174,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     if (e.target && /input|textarea/i.test(e.target.tagName)) return;
     if (e.key===' '){ e.preventDefault(); act('md-play', {}); }
     else if (e.key==='s' || e.key==='S') act('md-skip', {});
+    else if ((e.key==='Escape' || e.key==='r' || e.key==='R') && S.md.viewer.playback && S.md.viewer.playback.state().replay) act('md-skip-replay', {});   // (Stage D, D-c)
     else if (e.key==='1' || e.key==='2' || e.key==='4') act('md-speed', { s: e.key });
     // review keys (keyboards only): , and . step 15 s; g, c, k, h, w jump to a few seconds before the next goal, card, save, header or volley, woodwork
     else if (e.key===',' || e.key==='.'){ const v = S.md.viewer; const st = v.playback.state(); v.playback.seek(Math.max(0, st.matchSecond + (e.key===','? -15 : 15))); }
@@ -13054,7 +13216,7 @@ const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs'
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday4b';   // a development build: milestone 4 (the matchday experience), Stage D checkpoint D-b: the referee consulting his linesman, penalty appeals, contentious red cards and confrontations (MATCHDAY-STAGE-D-B.md). Before it, D-a closed at 1.8.0-matchday4a: offsides, the offside trap, the linesmen and goals disallowed (MATCHDAY-STAGE-D-A.md). Before it, Stage S closed at 1.8.0-matchday3r: the reload correction (a game with the substitution rules on keeps its own random numbers; MATCHDAY-STAGE-S-D-RELOAD.md). Before it, the S-d checkpoint 1.8.0-matchday3q (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
+const APP_VERSION = '1.8.0-matchday4c';   // a development build: milestone 4 (the matchday experience), Stage D checkpoint D-c: the camera's desktop cure, goal replays and the significant moments, with the D-b closeout (MATCHDAY-STAGE-D-C.md). Before it, D-b closed at 1.8.0-matchday4b: the referee consulting his linesman, penalty appeals, contentious red cards and confrontations (MATCHDAY-STAGE-D-B.md). Before it, D-a closed at 1.8.0-matchday4a: offsides, the offside trap, the linesmen and goals disallowed (MATCHDAY-STAGE-D-A.md). Before it, Stage S closed at 1.8.0-matchday3r: the reload correction (a game with the substitution rules on keeps its own random numbers; MATCHDAY-STAGE-S-D-RELOAD.md). Before it, the S-d checkpoint 1.8.0-matchday3q (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -14607,7 +14769,8 @@ const MV_WANT = [['any', 'Any take-on or run'], ['beat', 'Beating his man'], ['t
   ['kneeslide', 'Celebration: the knee slide to the crowd'], ['highfive', 'Celebration: high fives'],
   ['offside', 'Offside: an ordinary offside'], ['trap', 'Offside: the offside trap'], ['ngoff', 'No goal: offside'], ['ngfoul', 'No goal: a foul on the goalkeeper'],
   ['appeal', 'Appeal: a penalty appeal waved away'], ['appealc', 'Appeal: asked about, then turned down'], ['conspen', 'Referee consults: a penalty given'], ['consred', 'Referee consults: a red card behind his back'],
-  ['consgoal', 'Referee consults: the goal stands'], ['consng', 'Referee consults: a goal disallowed'], ['confront', 'Confrontation: before a straight red'], ['confront2', 'Confrontation: before a second yellow']];
+  ['consgoal', 'Referee consults: the goal stands'], ['consng', 'Referee consults: a goal disallowed'], ['confront', 'Confrontation: before a straight red'], ['confront2', 'Confrontation: before a second yellow'],
+  ['replay', 'Goal replay: a goal and its replay'], ['secondyellow', 'Second yellow: the yellow, then the red'], ['bigchance', 'A big chance missed or saved'], ['walkback', 'Walking back after a confrontation']];   // (Stage D, D-c)
 // Stage D, D-a: the officials' record, checked before a friendly's pictures are made (so a rare one is found quickly): [kind, side, minute, player, how, trap, reason]
 const INC_WANT = { offside: os => os.some(e => e[0]===0 && !e[5]), trap: os => os.some(e => e[0]===0 && e[5]), ngoff: os => os.some(e => e[0]===1 && !e[6]), ngfoul: os => os.some(e => e[0]===1 && e[6]),
   // Stage D, D-b: the appeals, consultations and confrontations, from the record's own list: [kind, side, minute, a, b, c] (E.dramaRows)
@@ -14653,6 +14816,11 @@ const mvMoments = (pres, want, sc, outWant) => { const EVT = Matchday.EVENT, out
     if (e.type===EVT.APPEAL && want==='appeal' && !e.consulted) out.push({ t: e.fallAt - 1.5, what: 'goes down in the area: the appeal is waved away', who: e.playerId });
     if (e.type===EVT.CONSULT && DB_SUBJECT[want]===e.subject) out.push({ t: e.matchSecond - (e.subject==='appeal'? 7 : e.subject==='penalty'? 5 : e.subject==='red'? 4 : 2), what: ({ penalty: 'wins a penalty after the referee consults his linesman', red: 'is sent off after the linesman saw it behind the referee\'s back', goal: 'scores, and the goal stands after the referee consults his linesman', nogoal: 'puts it in: disallowed after the referee consults his linesman', appeal: 'goes down in the area: the referee asks his linesman, and turns it down' })[e.subject], who: e.playerId });
     if (e.type===EVT.CONFRONTATION && ((want==='confront' && !e.second) || (want==='confront2' && e.second))) out.push({ t: e.matchSecond - 2.5, what: e.second? 'is in a confrontation, then sent off for a second yellow' : 'is in a confrontation, then sent off', who: e.playerId }); }
+  // Stage D, D-c: a goal with its replay (the window runs on to its end); a second yellow card; a big chance; the walk back after a confrontation
+  if (want==='replay'){ const R0 = Matchday.buildTimeMap? (Matchday.buildTimeMap(pres, Matchday.PLAYBACK_DEFAULTS).replays || []) : []; for (const r of R0){ const g = pres.events.find(e => e.id===r.goalId); if (g) out.push({ t: g.matchSecond - 3, what: 'scores: the goal, then its replay', who: g.playerId, span: r.at - g.matchSecond + 6, replays: true }); } }
+  if (want==='secondyellow') for (const e of pres.events) if (e.type===EVT.CARD && e.second) out.push({ t: e.matchSecond - 4, what: 'is shown a second yellow card, then the red', who: e.playerId });
+  if (want==='bigchance') for (const e of pres.events) if (Matchday.chanceSize && Matchday.chanceSize(e) >= 1.3) out.push({ t: e.matchSecond - 3, what: ({ SHOT_SAVED: 'is denied by a save from a big chance', SHOT_POST: 'hits the woodwork from a big chance', SHOT_BLOCKED: 'has a big chance blocked' })[e.type] || 'misses a big chance', who: e.playerId });
+  if (want==='walkback' && sc) for (const w of (sc.windows || [])) if (w.kind==='return'){ const c = pres.events.find(e => e.id===w.incId); if (c && c.type===EVT.CONFRONTATION) out.push({ t: w.from + 2, what: 'and the others walk back to their places after a confrontation', who: c.playerId, span: Math.min(9, w.to - w.from + 3) }); }
   return out.filter(x => x.t > 60); };
 function findMovement(){ const R = S.mvr; if (!R || R.busy) return; R.busy = true; R.note = 'Looking for one...'; R.tried = 0; render();
   const st = S.state, u = user(); const opps = st.clubs.filter(c => c.div===u.div && c.id!==u.id);
@@ -14662,6 +14830,7 @@ function findMovement(){ const R = S.mvr; if (!R || R.busy) return; R.busy = tru
     const copy = (INC_WANT[R.want] && R.copy && R.tried % 30)? R.copy : (R.copy = E.restore(JSON.parse(JSON.stringify(st)))); const opp = opps[(R.n + R.tried) % opps.length]; const atHome = (R.n + R.tried) % 2===0;
     const h = atHome? copy.clubs[u.id] : copy.clubs[opp.id], a = atHome? copy.clubs[opp.id] : copy.clubs[u.id];
     const m = E.playMatch(copy, h, a, { xiH: E.autoSelect(copy, h, h.formation||'4-4-2'), xiA: E.autoSelect(copy, a, a.formation||'4-4-2') }); R.tried++; E.matchStats(copy, m);
+    if (R.want==='walkback' && !((m.stats && m.stats.dr) || []).some(e => e[0]===4)){ if (R.tried < 900){ setTimeout(slice, 0); return; } R.busy = false; R.note = `None in ${R.tried} friendlies. Try again.`; render(); return; }   // (Stage D, D-c)
     if (INC_WANT[R.want] && !INC_WANT[R.want]((m.stats && m.stats.os) || [], (m.stats && m.stats.dr) || [])){ if (R.tried < (DB_SUBJECT[R.want] || R.want.indexOf('confront')===0? 900 : 400)){ setTimeout(slice, 0); return; } R.busy = false; R.note = `None in ${R.tried} friendlies. Try again.`; render(); return; }
     const rare = (R.trigger!==false && MV_RARE[R.want]) || null; Matchday.DEV_BUILD = reviewBuild();   // (the trigger: in this friendly only, by its id; never in a release build)
     R.n++; copy.lastWeekInfo = { season: copy.season, week: copy.week, competition: 'review-mv-'+R.n + (rare? '-rare-'+rare : '') };
@@ -14670,7 +14839,7 @@ function findMovement(){ const R = S.mvr; if (!R || R.busy) return; R.busy = tru
     const all = pres? mvMoments(pres, R.want, sc, MV_FIN[R.want]? R.out : 'any') : []; if (!all.length && R.tried < ((MV_FIN[R.want] || MV_GK[R.want] || R.want==='kneeslide' || R.want==='highfive')? 60 : 20)){ setTimeout(slice, 0); return; }
     R.busy = false; if (!all.length){ R.note = `None in ${R.tried} friendlies. Try again.`; render(); return; }
     const pick = all[(R.n*7) % all.length], who = pres.players.find(q => q.id===pick.who); R.last = `${m.home.short} - ${m.away.short}, ${Math.floor(pick.t/60) + 1}': ${who? who.name : 'a player'} ${pick.what}${rare? ', with the development trigger on' : ''}`; R.note = '';
-    if (!Matchday.ui.previewMatch(copy, m, { kind: 'move', at: pick.t, back: 'mvreview' })){ R.note = 'That one could not be shown. Try again.'; render(); } };
+    if (!Matchday.ui.previewMatch(copy, m, { kind: 'move', at: pick.t, back: 'mvreview', span: pick.span, replays: pick.replays })){ R.note = 'That one could not be shown. Try again.'; render(); } };
   setTimeout(slice, 30); }
 function findShootOut(){ findSetPiece(S.sor, 'soreview', 'sor-note', null, null, 'It is a rare one: try again, or ask for any kind.', true); }
 function findPenalty(){ findSetPiece(S.pkr, 'penreview', 'pkr-note', e => pkMatches(e, S.pkr.want, S.pkr.why), pkWords, 'It is a rare one: try again, or ask for any kind.'); }

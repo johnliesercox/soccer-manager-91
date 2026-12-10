@@ -553,6 +553,17 @@ body.pd .md-tie .dim{color:var(--mut);font-weight:600}
 .md-controls .b{margin:0;padding:11px 4px;font-size:14px;text-align:center}
 .md-controls2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 6px}   /* on a phone this row sits straight under the stage, above the commentary and the log, so it never scrolls out of reach */
 .md-controls2 .b{margin:0;font-size:13px;padding:9px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Stage D, D-c: the Replays switch joins the row on a wider screen; on a phone the row keeps its four (the switch is on every replay, and under Watch before a match) */
+.md-controls2:has(.md-wideonly){grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:479px){.md-controls2 .md-wideonly{display:none}.md-controls2:has(.md-wideonly){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.md-replay{position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.78);padding:5px 6px 5px 10px;box-shadow:inset 1px 1px 0 var(--white),1px 1px 0 var(--black)}
+.md-replay[hidden]{display:none}
+.md-replay .lab{color:#f5d327;font-weight:700;font-size:13px;letter-spacing:.12em;margin-right:4px}
+.md-replay .b{margin:0;font-size:12px;padding:6px 8px;min-height:0}
+.md-stage.replaying canvas{filter:saturate(.82)}
+.md-stage.cutin::after{content:'';position:absolute;inset:0;background:#0b0d10;pointer-events:none;z-index:1;animation:mdcut .34s ease-out forwards}
+@keyframes mdcut{from{opacity:.6}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.md-stage.cutin::after{animation:none;opacity:0}}
 @media (max-width:380px){.md-controls2 .b{font-size:12px;padding:9px 4px}}
 /* a phone held upright: every match button is a full fingertip tall (44 px), and the stage gives up the 14 px that costs */
 @media (max-width:899px) and (orientation:portrait){.md-controls .b,.md-controls2 .b,.action .b[data-a="md-fulltime"]{min-height:44px}}
@@ -617,7 +628,7 @@ const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs'
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday4b';   // a development build: milestone 4 (the matchday experience), Stage D checkpoint D-b: the referee consulting his linesman, penalty appeals, contentious red cards and confrontations (MATCHDAY-STAGE-D-B.md). Before it, D-a closed at 1.8.0-matchday4a: offsides, the offside trap, the linesmen and goals disallowed (MATCHDAY-STAGE-D-A.md). Before it, Stage S closed at 1.8.0-matchday3r: the reload correction (a game with the substitution rules on keeps its own random numbers; MATCHDAY-STAGE-S-D-RELOAD.md). Before it, the S-d checkpoint 1.8.0-matchday3q (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
+const APP_VERSION = '1.8.0-matchday4c';   // a development build: milestone 4 (the matchday experience), Stage D checkpoint D-c: the camera's desktop cure, goal replays and the significant moments, with the D-b closeout (MATCHDAY-STAGE-D-C.md). Before it, D-b closed at 1.8.0-matchday4b: the referee consulting his linesman, penalty appeals, contentious red cards and confrontations (MATCHDAY-STAGE-D-B.md). Before it, D-a closed at 1.8.0-matchday4a: offsides, the offside trap, the linesmen and goals disallowed (MATCHDAY-STAGE-D-A.md). Before it, Stage S closed at 1.8.0-matchday3r: the reload correction (a game with the substitution rules on keeps its own random numbers; MATCHDAY-STAGE-S-D-RELOAD.md). Before it, the S-d checkpoint 1.8.0-matchday3q (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -2170,7 +2181,8 @@ const MV_WANT = [['any', 'Any take-on or run'], ['beat', 'Beating his man'], ['t
   ['kneeslide', 'Celebration: the knee slide to the crowd'], ['highfive', 'Celebration: high fives'],
   ['offside', 'Offside: an ordinary offside'], ['trap', 'Offside: the offside trap'], ['ngoff', 'No goal: offside'], ['ngfoul', 'No goal: a foul on the goalkeeper'],
   ['appeal', 'Appeal: a penalty appeal waved away'], ['appealc', 'Appeal: asked about, then turned down'], ['conspen', 'Referee consults: a penalty given'], ['consred', 'Referee consults: a red card behind his back'],
-  ['consgoal', 'Referee consults: the goal stands'], ['consng', 'Referee consults: a goal disallowed'], ['confront', 'Confrontation: before a straight red'], ['confront2', 'Confrontation: before a second yellow']];
+  ['consgoal', 'Referee consults: the goal stands'], ['consng', 'Referee consults: a goal disallowed'], ['confront', 'Confrontation: before a straight red'], ['confront2', 'Confrontation: before a second yellow'],
+  ['replay', 'Goal replay: a goal and its replay'], ['secondyellow', 'Second yellow: the yellow, then the red'], ['bigchance', 'A big chance missed or saved'], ['walkback', 'Walking back after a confrontation']];   // (Stage D, D-c)
 // Stage D, D-a: the officials' record, checked before a friendly's pictures are made (so a rare one is found quickly): [kind, side, minute, player, how, trap, reason]
 const INC_WANT = { offside: os => os.some(e => e[0]===0 && !e[5]), trap: os => os.some(e => e[0]===0 && e[5]), ngoff: os => os.some(e => e[0]===1 && !e[6]), ngfoul: os => os.some(e => e[0]===1 && e[6]),
   // Stage D, D-b: the appeals, consultations and confrontations, from the record's own list: [kind, side, minute, a, b, c] (E.dramaRows)
@@ -2216,6 +2228,11 @@ const mvMoments = (pres, want, sc, outWant) => { const EVT = Matchday.EVENT, out
     if (e.type===EVT.APPEAL && want==='appeal' && !e.consulted) out.push({ t: e.fallAt - 1.5, what: 'goes down in the area: the appeal is waved away', who: e.playerId });
     if (e.type===EVT.CONSULT && DB_SUBJECT[want]===e.subject) out.push({ t: e.matchSecond - (e.subject==='appeal'? 7 : e.subject==='penalty'? 5 : e.subject==='red'? 4 : 2), what: ({ penalty: 'wins a penalty after the referee consults his linesman', red: 'is sent off after the linesman saw it behind the referee\'s back', goal: 'scores, and the goal stands after the referee consults his linesman', nogoal: 'puts it in: disallowed after the referee consults his linesman', appeal: 'goes down in the area: the referee asks his linesman, and turns it down' })[e.subject], who: e.playerId });
     if (e.type===EVT.CONFRONTATION && ((want==='confront' && !e.second) || (want==='confront2' && e.second))) out.push({ t: e.matchSecond - 2.5, what: e.second? 'is in a confrontation, then sent off for a second yellow' : 'is in a confrontation, then sent off', who: e.playerId }); }
+  // Stage D, D-c: a goal with its replay (the window runs on to its end); a second yellow card; a big chance; the walk back after a confrontation
+  if (want==='replay'){ const R0 = Matchday.buildTimeMap? (Matchday.buildTimeMap(pres, Matchday.PLAYBACK_DEFAULTS).replays || []) : []; for (const r of R0){ const g = pres.events.find(e => e.id===r.goalId); if (g) out.push({ t: g.matchSecond - 3, what: 'scores: the goal, then its replay', who: g.playerId, span: r.at - g.matchSecond + 6, replays: true }); } }
+  if (want==='secondyellow') for (const e of pres.events) if (e.type===EVT.CARD && e.second) out.push({ t: e.matchSecond - 4, what: 'is shown a second yellow card, then the red', who: e.playerId });
+  if (want==='bigchance') for (const e of pres.events) if (Matchday.chanceSize && Matchday.chanceSize(e) >= 1.3) out.push({ t: e.matchSecond - 3, what: ({ SHOT_SAVED: 'is denied by a save from a big chance', SHOT_POST: 'hits the woodwork from a big chance', SHOT_BLOCKED: 'has a big chance blocked' })[e.type] || 'misses a big chance', who: e.playerId });
+  if (want==='walkback' && sc) for (const w of (sc.windows || [])) if (w.kind==='return'){ const c = pres.events.find(e => e.id===w.incId); if (c && c.type===EVT.CONFRONTATION) out.push({ t: w.from + 2, what: 'and the others walk back to their places after a confrontation', who: c.playerId, span: Math.min(9, w.to - w.from + 3) }); }
   return out.filter(x => x.t > 60); };
 function findMovement(){ const R = S.mvr; if (!R || R.busy) return; R.busy = true; R.note = 'Looking for one...'; R.tried = 0; render();
   const st = S.state, u = user(); const opps = st.clubs.filter(c => c.div===u.div && c.id!==u.id);
@@ -2225,6 +2242,7 @@ function findMovement(){ const R = S.mvr; if (!R || R.busy) return; R.busy = tru
     const copy = (INC_WANT[R.want] && R.copy && R.tried % 30)? R.copy : (R.copy = E.restore(JSON.parse(JSON.stringify(st)))); const opp = opps[(R.n + R.tried) % opps.length]; const atHome = (R.n + R.tried) % 2===0;
     const h = atHome? copy.clubs[u.id] : copy.clubs[opp.id], a = atHome? copy.clubs[opp.id] : copy.clubs[u.id];
     const m = E.playMatch(copy, h, a, { xiH: E.autoSelect(copy, h, h.formation||'4-4-2'), xiA: E.autoSelect(copy, a, a.formation||'4-4-2') }); R.tried++; E.matchStats(copy, m);
+    if (R.want==='walkback' && !((m.stats && m.stats.dr) || []).some(e => e[0]===4)){ if (R.tried < 900){ setTimeout(slice, 0); return; } R.busy = false; R.note = `None in ${R.tried} friendlies. Try again.`; render(); return; }   // (Stage D, D-c)
     if (INC_WANT[R.want] && !INC_WANT[R.want]((m.stats && m.stats.os) || [], (m.stats && m.stats.dr) || [])){ if (R.tried < (DB_SUBJECT[R.want] || R.want.indexOf('confront')===0? 900 : 400)){ setTimeout(slice, 0); return; } R.busy = false; R.note = `None in ${R.tried} friendlies. Try again.`; render(); return; }
     const rare = (R.trigger!==false && MV_RARE[R.want]) || null; Matchday.DEV_BUILD = reviewBuild();   // (the trigger: in this friendly only, by its id; never in a release build)
     R.n++; copy.lastWeekInfo = { season: copy.season, week: copy.week, competition: 'review-mv-'+R.n + (rare? '-rare-'+rare : '') };
@@ -2233,7 +2251,7 @@ function findMovement(){ const R = S.mvr; if (!R || R.busy) return; R.busy = tru
     const all = pres? mvMoments(pres, R.want, sc, MV_FIN[R.want]? R.out : 'any') : []; if (!all.length && R.tried < ((MV_FIN[R.want] || MV_GK[R.want] || R.want==='kneeslide' || R.want==='highfive')? 60 : 20)){ setTimeout(slice, 0); return; }
     R.busy = false; if (!all.length){ R.note = `None in ${R.tried} friendlies. Try again.`; render(); return; }
     const pick = all[(R.n*7) % all.length], who = pres.players.find(q => q.id===pick.who); R.last = `${m.home.short} - ${m.away.short}, ${Math.floor(pick.t/60) + 1}': ${who? who.name : 'a player'} ${pick.what}${rare? ', with the development trigger on' : ''}`; R.note = '';
-    if (!Matchday.ui.previewMatch(copy, m, { kind: 'move', at: pick.t, back: 'mvreview' })){ R.note = 'That one could not be shown. Try again.'; render(); } };
+    if (!Matchday.ui.previewMatch(copy, m, { kind: 'move', at: pick.t, back: 'mvreview', span: pick.span, replays: pick.replays })){ R.note = 'That one could not be shown. Try again.'; render(); } };
   setTimeout(slice, 30); }
 function findShootOut(){ findSetPiece(S.sor, 'soreview', 'sor-note', null, null, 'It is a rare one: try again, or ask for any kind.', true); }
 function findPenalty(){ findSetPiece(S.pkr, 'penreview', 'pkr-note', e => pkMatches(e, S.pkr.want, S.pkr.why), pkWords, 'It is a rare one: try again, or ask for any kind.'); }
