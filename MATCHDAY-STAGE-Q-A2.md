@@ -1,6 +1,6 @@
 # Milestone 4, Stage Q, checkpoint Q-a, continued: after John's review of 11 December 2026 (17:00)
 
-For John's review, 11 December 2026. Branch `milestone-4-matchday`; build **`1.8.0-qa2`**; commit: see section 8. Q-a's own report is `MATCHDAY-STAGE-Q-A.md` (commit `16eb625`, build `1.8.0-qa1`, report commit `0274f28`, all preserved). Q-a stays open until Q8 is verified and Q13 is settled; **Q-b1 is not authorised.**
+For John's review, 11 December 2026. Branch `milestone-4-matchday`; build **`1.8.0-qa2`**; commit **`5dc65cc`**. Q-a's own report is `MATCHDAY-STAGE-Q-A.md` (commit `16eb625`, build `1.8.0-qa1`, report commit `0274f28`, all preserved). Q-a stays open until Q8 is verified and Q13 is settled; **Q-b1 is not authorised.**
 
 ## 0. In short
 
@@ -159,7 +159,10 @@ What I would ask for later:
 
 ## 8. Commit and build
 
-PENDING_COMMIT
+* **This continuation: commit `5dc65cc`**, build **`1.8.0-qa2`**, on `milestone-4-matchday`, pushed. This line was added afterwards in a documentation-only commit.
+* Preserved: Q-a's `16eb625` (`1.8.0-qa1`) and its report commit `0274f28`, Stage D's closing `7099096`, and every earlier checkpoint.
+* Untouched, checked before the push: `main` `cde3c8f`, `release-1.8.0-rc1` `6baa8d0`, `milestone-2-training` `37e642f`, `milestone-3-ratings` `747543d`, `milestone-4` `6634e93`.
+* Nothing merged, deployed or tagged.
 
 ## 9. For your decision
 
