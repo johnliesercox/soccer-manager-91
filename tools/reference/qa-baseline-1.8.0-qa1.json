@@ -1,0 +1,1076 @@
+{
+ "started": "2026-12-11T13:30:45.718Z",
+ "finished": "2026-12-11T14:14:10.123Z",
+ "sites": {
+  "D": "/home/claude/qa/base-7099096",
+  "Qa": "/home/claude/qa/qa-build"
+ },
+ "runs": 5,
+ "rate": 6,
+ "summary": {
+  "calib": {
+   "D": {
+    "median": 100.5,
+    "low": 77.1,
+    "high": 136.9
+   },
+   "Qa": {
+    "median": 86.8,
+    "low": 81.6,
+    "high": 114.6
+   },
+   "diffPct": -13.6
+  },
+  "setupOff": {
+   "D": {
+    "median": 548.3,
+    "low": 424.9,
+    "high": 607.8
+   },
+   "Qa": {
+    "median": 505.3,
+    "low": 425.6,
+    "high": 555.7
+   },
+   "diffPct": -7.8
+  },
+  "setupFirstHalf": {
+   "D": {
+    "median": 297.9,
+    "low": 246.1,
+    "high": 372
+   },
+   "Qa": {
+    "median": 294.6,
+    "low": 260.2,
+    "high": 347
+   },
+   "diffPct": -1.1
+  },
+  "setupWholeForSecond": {
+   "D": {
+    "median": 558.3,
+    "low": 515.6,
+    "high": 732
+   },
+   "Qa": {
+    "median": 582.8,
+    "low": 526.8,
+    "high": 746.1
+   },
+   "diffPct": 4.4
+  },
+  "weekOff": {
+   "D": {
+    "median": 15.2,
+    "low": 12.8,
+    "high": 22.5
+   },
+   "Qa": {
+    "median": 18.4,
+    "low": 14.4,
+    "high": 23.2
+   },
+   "diffPct": 21.1
+  },
+  "weekOn": {
+   "D": {
+    "median": 174.5,
+    "low": 151.6,
+    "high": 197.7
+   },
+   "Qa": {
+    "median": 161.5,
+    "low": 124.8,
+    "high": 204.2
+   },
+   "diffPct": -7.4
+  },
+  "saveBefore": {
+   "D": {
+    "median": 18,
+    "low": 16.7,
+    "high": 22.3
+   },
+   "Qa": {
+    "median": 18.9,
+    "low": 16.3,
+    "high": 22.2
+   },
+   "diffPct": 5
+  },
+  "loadBefore": {
+   "D": {
+    "median": 6.5,
+    "low": 6.1,
+    "high": 9.7
+   },
+   "Qa": {
+    "median": 8,
+    "low": 5.9,
+    "high": 10.4
+   },
+   "diffPct": 23.1
+  },
+  "saveHalf": {
+   "D": {
+    "median": 26.6,
+    "low": 25.1,
+    "high": 28.8
+   },
+   "Qa": {
+    "median": 28.9,
+    "low": 25,
+    "high": 33.5
+   },
+   "diffPct": 8.6
+  },
+  "loadHalf": {
+   "D": {
+    "median": 11.6,
+    "low": 10.4,
+    "high": 12.9
+   },
+   "Qa": {
+    "median": 10.6,
+    "low": 9.9,
+    "high": 17.2
+   },
+   "diffPct": -8.6
+  },
+  "sizeBeforeKb": {
+   "D": {
+    "median": 679,
+    "low": 679,
+    "high": 679
+   },
+   "Qa": {
+    "median": 679,
+    "low": 679,
+    "high": 679
+   },
+   "diffPct": 0
+  },
+  "sizeBeforePackedKb": {
+   "D": {
+    "median": 104,
+    "low": 104,
+    "high": 104
+   },
+   "Qa": {
+    "median": 104,
+    "low": 104,
+    "high": 104
+   },
+   "diffPct": 0
+  },
+  "sizeHalfKb": {
+   "D": {
+    "median": 1093,
+    "low": 1093,
+    "high": 1093
+   },
+   "Qa": {
+    "median": 1093,
+    "low": 1093,
+    "high": 1093
+   },
+   "diffPct": 0
+  },
+  "sizeHalfPackedKb": {
+   "D": {
+    "median": 156,
+    "low": 156,
+    "high": 156
+   },
+   "Qa": {
+    "median": 156,
+    "low": 156,
+    "high": 156
+   },
+   "diffPct": 0
+  },
+  "phoneFps": {
+   "D": {
+    "median": 57,
+    "low": 53.2,
+    "high": 58.4
+   },
+   "Qa": {
+    "median": 56.2,
+    "low": 55.7,
+    "high": 57.2
+   },
+   "diffPct": -1.4
+  },
+  "phoneP99": {
+   "D": {
+    "median": 33.4,
+    "low": 33.3,
+    "high": 33.4
+   },
+   "Qa": {
+    "median": 33.4,
+    "low": 33.4,
+    "high": 33.4
+   },
+   "diffPct": 0
+  },
+  "phoneWorst": {
+   "D": {
+    "median": 200,
+    "low": 150.1,
+    "high": 283.3
+   },
+   "Qa": {
+    "median": 200,
+    "low": 133.4,
+    "high": 200.1
+   },
+   "diffPct": 0
+  },
+  "phoneSlowPct": {
+   "D": {
+    "median": 0.58,
+    "low": 0.35,
+    "high": 0.88
+   },
+   "Qa": {
+    "median": 0.56,
+    "low": 0.41,
+    "high": 0.9
+   },
+   "diffPct": -3.4
+  },
+  "phoneLongest3": {
+   "D": [
+    "183.3/100/83.3",
+    "150.1/116.6/100",
+    "283.3/183.3/133.3",
+    "200/133.4/100.1",
+    "249.9/233.3/166.7"
+   ],
+   "Qa": [
+    "133.4/133.3/100.1",
+    "200/166.7/133.4",
+    "183.4/183.4/183.3",
+    "200.1/166.7/83.4",
+    "200/166.7/166.7"
+   ]
+  },
+  "phoneDone": {
+   "D": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "Qa": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "tapFirstHalf": {
+   "D": {
+    "median": 2570,
+    "low": 2040,
+    "high": 3062
+   },
+   "Qa": {
+    "median": 2580,
+    "low": 2005,
+    "high": 2845
+   },
+   "diffPct": 0.4
+  },
+  "tapSecondHalf": {
+   "D": {
+    "median": 4300,
+    "low": 3571,
+    "high": 5713
+   },
+   "Qa": {
+    "median": 4689,
+    "low": 4097,
+    "high": 5334
+   },
+   "diffPct": 9
+  },
+  "h1Fps": {
+   "D": {
+    "median": 55.5,
+    "low": 51.9,
+    "high": 56.6
+   },
+   "Qa": {
+    "median": 53.8,
+    "low": 52,
+    "high": 54.3
+   },
+   "diffPct": -3.1
+  },
+  "h1P99": {
+   "D": {
+    "median": 33.4,
+    "low": 33.3,
+    "high": 33.4
+   },
+   "Qa": {
+    "median": 33.4,
+    "low": 33.4,
+    "high": 33.4
+   },
+   "diffPct": 0
+  },
+  "h1Worst": {
+   "D": {
+    "median": 3149.8,
+    "low": 266.6,
+    "high": 4149.8
+   },
+   "Qa": {
+    "median": 3449.8,
+    "low": 2916.5,
+    "high": 4016.4
+   },
+   "diffPct": 9.5
+  },
+  "h1SlowPct": {
+   "D": {
+    "median": 0.6,
+    "low": 0.3,
+    "high": 0.7
+   },
+   "Qa": {
+    "median": 0.5,
+    "low": 0.4,
+    "high": 0.7
+   },
+   "diffPct": -16.7
+  },
+  "h2Fps": {
+   "D": {
+    "median": 50.1,
+    "low": 47.3,
+    "high": 56.8
+   },
+   "Qa": {
+    "median": 50.7,
+    "low": 49.7,
+    "high": 55.9
+   },
+   "diffPct": 1.2
+  },
+  "h2P99": {
+   "D": {
+    "median": 33.4,
+    "low": 33.3,
+    "high": 33.4
+   },
+   "Qa": {
+    "median": 33.4,
+    "low": 33.3,
+    "high": 33.4
+   },
+   "diffPct": 0
+  },
+  "h2Worst": {
+   "D": {
+    "median": 5483.2,
+    "low": 1100,
+    "high": 6416.5
+   },
+   "Qa": {
+    "median": 4966.5,
+    "low": 1566.7,
+    "high": 5699.7
+   },
+   "diffPct": -9.4
+  },
+  "h2SlowPct": {
+   "D": {
+    "median": 0.5,
+    "low": 0.3,
+    "high": 0.9
+   },
+   "Qa": {
+    "median": 0.4,
+    "low": 0.4,
+    "high": 0.5
+   },
+   "diffPct": -20
+  },
+  "heapAtFirstTap": {
+   "D": {
+    "median": 76.4,
+    "low": 75.4,
+    "high": 78
+   },
+   "Qa": {
+    "median": 77.5,
+    "low": 76.6,
+    "high": 77.8
+   },
+   "diffPct": 1.4
+  },
+  "heapAfterFirst": {
+   "D": {
+    "median": 93.9,
+    "low": 78.2,
+    "high": 100.9
+   },
+   "Qa": {
+    "median": 87.7,
+    "low": 74.6,
+    "high": 90.8
+   },
+   "diffPct": -6.6
+  },
+  "heapAfterSecond": {
+   "D": {
+    "median": 97.5,
+    "low": 80.5,
+    "high": 98.4
+   },
+   "Qa": {
+    "median": 95.2,
+    "low": 85.3,
+    "high": 107.6
+   },
+   "diffPct": -2.4
+  },
+  "heapEnd": {
+   "D": {
+    "median": 97.6,
+    "low": 80.5,
+    "high": 98.4
+   },
+   "Qa": {
+    "median": 95.2,
+    "low": 85.4,
+    "high": 107.6
+   },
+   "diffPct": -2.5
+  },
+  "menu: bar: squad": {
+   "D": {
+    "median": 109,
+    "low": 60.8,
+    "high": 134.9
+   },
+   "Qa": {
+    "median": 76.7,
+    "low": 54.8,
+    "high": 124.2
+   },
+   "diffPct": -29.6
+  },
+  "menu: bar: transfers": {
+   "D": {
+    "median": 47.5,
+    "low": 36,
+    "high": 101.7
+   },
+   "Qa": {
+    "median": 52.1,
+    "low": 36.1,
+    "high": 94.6
+   },
+   "diffPct": 9.7
+  },
+  "menu: bar: table": {
+   "D": {
+    "median": 63.8,
+    "low": 48.3,
+    "high": 100.7
+   },
+   "Qa": {
+    "median": 78.3,
+    "low": 58.2,
+    "high": 94.2
+   },
+   "diffPct": 22.7
+  },
+  "menu: bar: club": {
+   "D": {
+    "median": 51.3,
+    "low": 40.9,
+    "high": 70.3
+   },
+   "Qa": {
+    "median": 47.8,
+    "low": 35.9,
+    "high": 69.3
+   },
+   "diffPct": -6.8
+  },
+  "menu: bar: home": {
+   "D": {
+    "median": 42.1,
+    "low": 38.5,
+    "high": 73.4
+   },
+   "Qa": {
+    "median": 35.9,
+    "low": 30.8,
+    "high": 70.4
+   },
+   "diffPct": -14.7
+  },
+  "menu: the season's statistics": {
+   "D": {
+    "median": 50.1,
+    "low": 42.3,
+    "high": 84.2
+   },
+   "Qa": {
+    "median": 55.5,
+    "low": 44.3,
+    "high": 58.5
+   },
+   "diffPct": 10.8
+  },
+  "menu: Saves screen": {
+   "D": {
+    "median": 59.9,
+    "low": 49.5,
+    "high": 75
+   },
+   "Qa": {
+    "median": 69.4,
+    "low": 48.1,
+    "high": 78.7
+   },
+   "diffPct": 15.9
+  },
+  "menu: save to a named slot": {
+   "D": {
+    "median": 329.1,
+    "low": 234.4,
+    "high": 408.9
+   },
+   "Qa": {
+    "median": 295.5,
+    "low": 259.7,
+    "high": 313.1
+   },
+   "diffPct": -10.2
+  },
+  "menu: load it back": {
+   "D": {
+    "median": 302.8,
+    "low": 281.9,
+    "high": 454.1
+   },
+   "Qa": {
+    "median": 313.1,
+    "low": 282.3,
+    "high": 399.7
+   },
+   "diffPct": 3.4
+  },
+  "menu: Play to the matchday screen": {
+   "D": {
+    "median": 327.5,
+    "low": 280.2,
+    "high": 422.7
+   },
+   "Qa": {
+    "median": 297.5,
+    "low": 239.6,
+    "high": 370.5
+   },
+   "diffPct": -9.2
+  }
+ },
+ "results": {
+  "D": [
+   {
+    "calib": 89.8,
+    "setupOff": 549.1,
+    "setupFirstHalf": 250.6,
+    "setupWholeForSecond": 524.9,
+    "weekOff": 15.2,
+    "weekOn": 151.6,
+    "saveBefore": 16.9,
+    "loadBefore": 6.4,
+    "saveHalf": 25.6,
+    "loadHalf": 10.4,
+    "sizeBeforeKb": 679,
+    "sizeBeforePackedKb": 104,
+    "sizeHalfKb": 1093,
+    "sizeHalfPackedKb": 156,
+    "phoneFps": 57.9,
+    "phoneP99": 33.4,
+    "phoneWorst": 183.3,
+    "phoneSlowPct": 0.35,
+    "phoneLongest3": "183.3/100/83.3",
+    "phoneDone": true,
+    "tapFirstHalf": 2208,
+    "tapSecondHalf": 3614,
+    "h1Fps": 55.5,
+    "h1P99": 33.3,
+    "h1Worst": 3149.8,
+    "h1SlowPct": 0.5,
+    "h2Fps": 56.8,
+    "h2P99": 33.3,
+    "h2Worst": 1100,
+    "h2SlowPct": 0.3,
+    "heapAtFirstTap": 77.9,
+    "heapAfterFirst": 100.9,
+    "heapAfterSecond": 80.5,
+    "heapEnd": 80.5,
+    "menu: bar: squad": 72.3,
+    "menu: bar: transfers": 36,
+    "menu: bar: table": 48.3,
+    "menu: bar: club": 43.6,
+    "menu: bar: home": 42.1,
+    "menu: the season's statistics": 50.1,
+    "menu: Saves screen": 56.2,
+    "menu: save to a named slot": 329.1,
+    "menu: load it back": 301.1,
+    "menu: Play to the matchday screen": 280.2,
+    "round": 1,
+    "seconds": 253
+   },
+   {
+    "calib": 77.1,
+    "setupOff": 548.3,
+    "setupFirstHalf": 297.9,
+    "setupWholeForSecond": 558.3,
+    "weekOff": 13.7,
+    "weekOn": 156.6,
+    "saveBefore": 16.7,
+    "loadBefore": 6.5,
+    "saveHalf": 25.1,
+    "loadHalf": 10.7,
+    "sizeBeforeKb": 679,
+    "sizeBeforePackedKb": 104,
+    "sizeHalfKb": 1093,
+    "sizeHalfPackedKb": 156,
+    "phoneFps": 58.4,
+    "phoneP99": 33.3,
+    "phoneWorst": 150.1,
+    "phoneSlowPct": 0.37,
+    "phoneLongest3": "150.1/116.6/100",
+    "phoneDone": true,
+    "tapFirstHalf": 2040,
+    "tapSecondHalf": 3571,
+    "h1Fps": 55.6,
+    "h1P99": 33.3,
+    "h1Worst": 3199.9,
+    "h1SlowPct": 0.3,
+    "h2Fps": 53.2,
+    "h2P99": 33.3,
+    "h2Worst": 4066.5,
+    "h2SlowPct": 0.3,
+    "heapAtFirstTap": 78,
+    "heapAfterFirst": 82.9,
+    "heapAfterSecond": 85.6,
+    "heapEnd": 85.6,
+    "menu: bar: squad": 60.8,
+    "menu: bar: transfers": 39.3,
+    "menu: bar: table": 56,
+    "menu: bar: club": 40.9,
+    "menu: bar: home": 38.5,
+    "menu: the season's statistics": 42.3,
+    "menu: Saves screen": 59.9,
+    "menu: save to a named slot": 258.6,
+    "menu: load it back": 302.8,
+    "menu: Play to the matchday screen": 298.3,
+    "round": 2,
+    "seconds": 255
+   },
+   {
+    "calib": 100.5,
+    "setupOff": 424.9,
+    "setupFirstHalf": 246.1,
+    "setupWholeForSecond": 515.6,
+    "weekOff": 12.8,
+    "weekOn": 177.4,
+    "saveBefore": 18,
+    "loadBefore": 6.1,
+    "saveHalf": 28.3,
+    "loadHalf": 11.6,
+    "sizeBeforeKb": 679,
+    "sizeBeforePackedKb": 104,
+    "sizeHalfKb": 1093,
+    "sizeHalfPackedKb": 156,
+    "phoneFps": 57,
+    "phoneP99": 33.4,
+    "phoneWorst": 283.3,
+    "phoneSlowPct": 0.58,
+    "phoneLongest3": "283.3/183.3/133.3",
+    "phoneDone": true,
+    "tapFirstHalf": 2570,
+    "tapSecondHalf": 4300,
+    "h1Fps": 56.6,
+    "h1P99": 33.4,
+    "h1Worst": 266.6,
+    "h1SlowPct": 0.6,
+    "h2Fps": 50.1,
+    "h2P99": 33.4,
+    "h2Worst": 5483.2,
+    "h2SlowPct": 0.5,
+    "heapAtFirstTap": 76,
+    "heapAfterFirst": 99,
+    "heapAfterSecond": 97.8,
+    "heapEnd": 97.9,
+    "menu: bar: squad": 123,
+    "menu: bar: transfers": 101.7,
+    "menu: bar: table": 100.7,
+    "menu: bar: club": 70.3,
+    "menu: bar: home": 39.2,
+    "menu: the season's statistics": 45.4,
+    "menu: Saves screen": 49.5,
+    "menu: save to a named slot": 234.4,
+    "menu: load it back": 281.9,
+    "menu: Play to the matchday screen": 413.9,
+    "round": 3,
+    "seconds": 257
+   },
+   {
+    "calib": 110.8,
+    "setupOff": 488.3,
+    "setupFirstHalf": 314.1,
+    "setupWholeForSecond": 732,
+    "weekOff": 22.5,
+    "weekOn": 174.5,
+    "saveBefore": 21.7,
+    "loadBefore": 8.6,
+    "saveHalf": 26.6,
+    "loadHalf": 12.9,
+    "sizeBeforeKb": 679,
+    "sizeBeforePackedKb": 104,
+    "sizeHalfKb": 1093,
+    "sizeHalfPackedKb": 156,
+    "phoneFps": 54.7,
+    "phoneP99": 33.4,
+    "phoneWorst": 200,
+    "phoneSlowPct": 0.73,
+    "phoneLongest3": "200/133.4/100.1",
+    "phoneDone": true,
+    "tapFirstHalf": 3010,
+    "tapSecondHalf": 5311,
+    "h1Fps": 54.8,
+    "h1P99": 33.4,
+    "h1Worst": 599.9,
+    "h1SlowPct": 0.7,
+    "h2Fps": 47.3,
+    "h2P99": 33.4,
+    "h2Worst": 6133,
+    "h2SlowPct": 0.5,
+    "heapAtFirstTap": 75.4,
+    "heapAfterFirst": 78.2,
+    "heapAfterSecond": 97.5,
+    "heapEnd": 97.6,
+    "menu: bar: squad": 134.9,
+    "menu: bar: transfers": 60.1,
+    "menu: bar: table": 63.8,
+    "menu: bar: club": 51.3,
+    "menu: bar: home": 55.5,
+    "menu: the season's statistics": 84.2,
+    "menu: Saves screen": 62.6,
+    "menu: save to a named slot": 369,
+    "menu: load it back": 405.2,
+    "menu: Play to the matchday screen": 327.5,
+    "round": 4,
+    "seconds": 270
+   },
+   {
+    "calib": 136.9,
+    "setupOff": 607.8,
+    "setupFirstHalf": 372,
+    "setupWholeForSecond": 574.8,
+    "weekOff": 20.4,
+    "weekOn": 197.7,
+    "saveBefore": 22.3,
+    "loadBefore": 9.7,
+    "saveHalf": 28.8,
+    "loadHalf": 11.8,
+    "sizeBeforeKb": 679,
+    "sizeBeforePackedKb": 104,
+    "sizeHalfKb": 1093,
+    "sizeHalfPackedKb": 156,
+    "phoneFps": 53.2,
+    "phoneP99": 33.4,
+    "phoneWorst": 249.9,
+    "phoneSlowPct": 0.88,
+    "phoneLongest3": "249.9/233.3/166.7",
+    "phoneDone": true,
+    "tapFirstHalf": 3062,
+    "tapSecondHalf": 5713,
+    "h1Fps": 51.9,
+    "h1P99": 33.4,
+    "h1Worst": 4149.8,
+    "h1SlowPct": 0.6,
+    "h2Fps": 47.4,
+    "h2P99": 33.4,
+    "h2Worst": 6416.5,
+    "h2SlowPct": 0.9,
+    "heapAtFirstTap": 76.4,
+    "heapAfterFirst": 93.9,
+    "heapAfterSecond": 98.4,
+    "heapEnd": 98.4,
+    "menu: bar: squad": 109,
+    "menu: bar: transfers": 47.5,
+    "menu: bar: table": 90.2,
+    "menu: bar: club": 61.4,
+    "menu: bar: home": 73.4,
+    "menu: the season's statistics": 81.3,
+    "menu: Saves screen": 75,
+    "menu: save to a named slot": 408.9,
+    "menu: load it back": 454.1,
+    "menu: Play to the matchday screen": 422.7,
+    "round": 5,
+    "seconds": 269
+   }
+  ],
+  "Qa": [
+   {
+    "calib": 83.2,
+    "setupOff": 505.3,
+    "setupFirstHalf": 289.2,
+    "setupWholeForSecond": 540.8,
+    "weekOff": 19.9,
+    "weekOn": 153.3,
+    "saveBefore": 17.6,
+    "loadBefore": 6.3,
+    "saveHalf": 28.9,
+    "loadHalf": 10.6,
+    "sizeBeforeKb": 679,
+    "sizeBeforePackedKb": 104,
+    "sizeHalfKb": 1093,
+    "sizeHalfPackedKb": 156,
+    "phoneFps": 57,
+    "phoneP99": 33.4,
+    "phoneWorst": 133.4,
+    "phoneSlowPct": 0.56,
+    "phoneLongest3": "133.4/133.3/100.1",
+    "phoneDone": true,
+    "tapFirstHalf": 2252,
+    "tapSecondHalf": 4491,
+    "h1Fps": 54.1,
+    "h1P99": 33.4,
+    "h1Worst": 3366.5,
+    "h1SlowPct": 0.5,
+    "h2Fps": 50.7,
+    "h2P99": 33.4,
+    "h2Worst": 4966.5,
+    "h2SlowPct": 0.4,
+    "heapAtFirstTap": 77.5,
+    "heapAfterFirst": 87.7,
+    "heapAfterSecond": 107.1,
+    "heapEnd": 107.1,
+    "menu: bar: squad": 75.9,
+    "menu: bar: transfers": 42.8,
+    "menu: bar: table": 65.6,
+    "menu: bar: club": 35.9,
+    "menu: bar: home": 33.6,
+    "menu: the season's statistics": 56.2,
+    "menu: Saves screen": 56.8,
+    "menu: save to a named slot": 259.7,
+    "menu: load it back": 399.7,
+    "menu: Play to the matchday screen": 239.6,
+    "round": 1,
+    "seconds": 257
+   },
+   {
+    "calib": 86.8,
+    "setupOff": 492.1,
+    "setupFirstHalf": 294.6,
+    "setupWholeForSecond": 592.9,
+    "weekOff": 14.4,
+    "weekOn": 124.8,
+    "saveBefore": 16.3,
+    "loadBefore": 5.9,
+    "saveHalf": 25,
+    "loadHalf": 9.9,
+    "sizeBeforeKb": 679,
+    "sizeBeforePackedKb": 104,
+    "sizeHalfKb": 1093,
+    "sizeHalfPackedKb": 156,
+    "phoneFps": 57.2,
+    "phoneP99": 33.4,
+    "phoneWorst": 200,
+    "phoneSlowPct": 0.41,
+    "phoneLongest3": "200/166.7/133.4",
+    "phoneDone": true,
+    "tapFirstHalf": 2845,
+    "tapSecondHalf": 5334,
+    "h1Fps": 53.8,
+    "h1P99": 33.4,
+    "h1Worst": 3666.4,
+    "h1SlowPct": 0.5,
+    "h2Fps": 49.7,
+    "h2P99": 33.4,
+    "h2Worst": 5699.7,
+    "h2SlowPct": 0.4,
+    "heapAtFirstTap": 77.8,
+    "heapAfterFirst": 90.8,
+    "heapAfterSecond": 107.6,
+    "heapEnd": 107.6,
+    "menu: bar: squad": 124.2,
+    "menu: bar: transfers": 94.6,
+    "menu: bar: table": 94.2,
+    "menu: bar: club": 69.3,
+    "menu: bar: home": 70.4,
+    "menu: the season's statistics": 46.9,
+    "menu: Saves screen": 70.6,
+    "menu: save to a named slot": 295.5,
+    "menu: load it back": 282.3,
+    "menu: Play to the matchday screen": 293.9,
+    "round": 2,
+    "seconds": 260
+   },
+   {
+    "calib": 103.5,
+    "setupOff": 425.6,
+    "setupFirstHalf": 260.2,
+    "setupWholeForSecond": 526.8,
+    "weekOff": 18.4,
+    "weekOn": 179,
+    "saveBefore": 18.9,
+    "loadBefore": 8,
+    "saveHalf": 26,
+    "loadHalf": 10.2,
+    "sizeBeforeKb": 679,
+    "sizeBeforePackedKb": 104,
+    "sizeHalfKb": 1093,
+    "sizeHalfPackedKb": 156,
+    "phoneFps": 55.7,
+    "phoneP99": 33.4,
+    "phoneWorst": 183.4,
+    "phoneSlowPct": 0.9,
+    "phoneLongest3": "183.4/183.4/183.3",
+    "phoneDone": true,
+    "tapFirstHalf": 2580,
+    "tapSecondHalf": 4097,
+    "h1Fps": 53.3,
+    "h1P99": 33.4,
+    "h1Worst": 3449.8,
+    "h1SlowPct": 0.7,
+    "h2Fps": 51.4,
+    "h2P99": 33.4,
+    "h2Worst": 4849.8,
+    "h2SlowPct": 0.4,
+    "heapAtFirstTap": 76.6,
+    "heapAfterFirst": 74.6,
+    "heapAfterSecond": 85.3,
+    "heapEnd": 85.4,
+    "menu: bar: squad": 76.7,
+    "menu: bar: transfers": 52.1,
+    "menu: bar: table": 78.3,
+    "menu: bar: club": 41.7,
+    "menu: bar: home": 35.9,
+    "menu: the season's statistics": 44.3,
+    "menu: Saves screen": 48.1,
+    "menu: save to a named slot": 300.7,
+    "menu: load it back": 308.7,
+    "menu: Play to the matchday screen": 302,
+    "round": 3,
+    "seconds": 253
+   },
+   {
+    "calib": 81.6,
+    "setupOff": 507.3,
+    "setupFirstHalf": 296.8,
+    "setupWholeForSecond": 582.8,
+    "weekOff": 17.8,
+    "weekOn": 204.2,
+    "saveBefore": 20.3,
+    "loadBefore": 10.4,
+    "saveHalf": 33.5,
+    "loadHalf": 17.2,
+    "sizeBeforeKb": 679,
+    "sizeBeforePackedKb": 104,
+    "sizeHalfKb": 1093,
+    "sizeHalfPackedKb": 156,
+    "phoneFps": 56.2,
+    "phoneP99": 33.4,
+    "phoneWorst": 200.1,
+    "phoneSlowPct": 0.5,
+    "phoneLongest3": "200.1/166.7/83.4",
+    "phoneDone": true,
+    "tapFirstHalf": 2005,
+    "tapSecondHalf": 4689,
+    "h1Fps": 54.3,
+    "h1P99": 33.4,
+    "h1Worst": 2916.5,
+    "h1SlowPct": 0.4,
+    "h2Fps": 55.9,
+    "h2P99": 33.4,
+    "h2Worst": 1566.7,
+    "h2SlowPct": 0.5,
+    "heapAtFirstTap": 77.8,
+    "heapAfterFirst": 87.5,
+    "heapAfterSecond": 95.2,
+    "heapEnd": 95.2,
+    "menu: bar: squad": 82.6,
+    "menu: bar: transfers": 58.6,
+    "menu: bar: table": 84.9,
+    "menu: bar: club": 47.8,
+    "menu: bar: home": 37,
+    "menu: the season's statistics": 58.5,
+    "menu: Saves screen": 69.4,
+    "menu: save to a named slot": 276.7,
+    "menu: load it back": 313.1,
+    "menu: Play to the matchday screen": 370.5,
+    "round": 4,
+    "seconds": 261
+   },
+   {
+    "calib": 114.6,
+    "setupOff": 555.7,
+    "setupFirstHalf": 347,
+    "setupWholeForSecond": 746.1,
+    "weekOff": 23.2,
+    "weekOn": 161.5,
+    "saveBefore": 22.2,
+    "loadBefore": 9.8,
+    "saveHalf": 32.7,
+    "loadHalf": 15,
+    "sizeBeforeKb": 679,
+    "sizeBeforePackedKb": 104,
+    "sizeHalfKb": 1093,
+    "sizeHalfPackedKb": 156,
+    "phoneFps": 55.7,
+    "phoneP99": 33.4,
+    "phoneWorst": 200,
+    "phoneSlowPct": 0.81,
+    "phoneLongest3": "200/166.7/166.7",
+    "phoneDone": true,
+    "tapFirstHalf": 2637,
+    "tapSecondHalf": 5052,
+    "h1Fps": 52,
+    "h1P99": 33.4,
+    "h1Worst": 4016.4,
+    "h1SlowPct": 0.7,
+    "h2Fps": 50.5,
+    "h2P99": 33.3,
+    "h2Worst": 5666.4,
+    "h2SlowPct": 0.4,
+    "heapAtFirstTap": 77.3,
+    "heapAfterFirst": 89.1,
+    "heapAfterSecond": 85.6,
+    "heapEnd": 85.6,
+    "menu: bar: squad": 54.8,
+    "menu: bar: transfers": 36.1,
+    "menu: bar: table": 58.2,
+    "menu: bar: club": 47.8,
+    "menu: bar: home": 30.8,
+    "menu: the season's statistics": 55.5,
+    "menu: Saves screen": 78.7,
+    "menu: save to a named slot": 313.1,
+    "menu: load it back": 386.1,
+    "menu: Play to the matchday screen": 297.5,
+    "round": 5,
+    "seconds": 269
+   }
+  ]
+ }
+}

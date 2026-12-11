@@ -1,6 +1,6 @@
 # Milestone 4, Stage Q: the detailed plan (quality assurance, visual polish, optimisation and acceptance)
 
-Prepared 11 December 2026 for John's review, answering his message of 11 December 2026, 09:29 (recorded in his words at the end of this plan). **This is a plan only. No Stage Q work is authorised until John has reviewed and approved it.** Stage D is closed (`MATCHDAY-STAGE-D-REPORT.md`, section 12). The functional feature freeze is in force from the Stage D closeout.
+Prepared 11 December 2026 for John's review, answering his message of 11 December 2026, 09:29 (recorded in his words at the end of this plan). **Approved by John on 11 December 2026, 11:27, with his clarifications (his message is recorded in his words at the end, after the first), and Q-a only authorised.** Where his clarifications differ from the plan below, his words decide; the plan's text is kept as it was approved. Q-a is at its checkpoint (`MATCHDAY-STAGE-Q-A.md`); Q-b waits for his review. Stage D is closed (`MATCHDAY-STAGE-D-REPORT.md`, section 12). The functional feature freeze is in force from the Stage D closeout.
 
 * **Starting point:** Stage D's closing commit and build (see `MATCHDAY-STAGE-D-REPORT.md`, section 12), on `milestone-4-matchday`.
 * **Backlogs:** the technical backlog (Q1 to Q12) and John's visual and interface backlog (V01 to V19) are both in `STAGE-Q-BACKLOG.md`, cross-referenced so that no item is investigated twice. The suites' own known issues stay in `TESTING-BACKLOG.md`.
@@ -585,3 +585,274 @@ Each change is measured alone and must not cost football intelligence, picture q
 > There is no need to produce video recordings.
 >
 > Please complete the D-c closeout and prepare the detailed Stage Q plan for my review.
+
+## John's message of 11 December 2026, 11:27 (Stage D accepted; the plan approved with clarifications; Q-a authorised), in his words
+
+> Thanks for completing the Stage D closeout and preparing the detailed Stage Q implementation plan.
+>
+> I'm satisfied with the removal of the duplicate fade, the regression results and the updated documentation.
+>
+> I formally accept Stage D as complete at commit `7099096`, build `1.8.0-matchday4c1`.
+>
+> The functional feature freeze is now in force.
+>
+> I've reviewed the Stage Q plan and the consolidated technical, visual and interface backlogs.
+>
+> **I approve the Stage Q plan, subject to the following clarifications, and authorise Q-a to begin.**
+>
+> ### 1. Stage Q structure: Approved
+>
+> I'm happy with the revised implementation order:
+>
+> - Q-a: Technical reliability.
+> - Q-b: Visual and interface polish.
+> - Q-c: Performance optimisation.
+> - Q-d: Final acceptance and release-candidate testing.
+>
+> I'm also happy with the five proposed Q-b checkpoints:
+>
+> - Q-b1: Football movement and natural player behaviour.
+> - Q-b2: Highlight selection and connected passages of football.
+> - Q-b3: Spectacular moments.
+> - Q-b4: Camera and artwork.
+> - Q-b5: Management screens and interface.
+>
+> Please retain separate review and approval checkpoints.
+>
+> I agree that the management screen work can be moved within Q-b if appropriate, depending on when I provide my specific requirements.
+>
+> Please retain all V01–V19 references and the corresponding technical backlog references.
+>
+> ### 2. Routine bookings: Approved
+>
+> I'm happy for routine bookings to be shown briefly rather than opening a full eleven-second highlight.
+>
+> I'd suggest approximately two to four seconds as a starting point, provided the manager can clearly identify the player receiving the booking.
+>
+> Please retain the card animation, player name, appropriate commentary and match log entry.
+>
+> The information must remain clear because bookings may influence subsequent substitutions and tactical decisions.
+>
+> Routine fouls without a booking should not normally warrant a highlight unless they form part of a meaningful passage of football.
+>
+> Please retain the full presentation of penalties, dismissals, second yellows, significant confrontations and dangerous free kicks.
+>
+> ### 3. Highlight selection and connected passages
+>
+> I'm happy with the proposed direction of scoring complete passages of football rather than individual animations.
+>
+> This is one of the most important parts of our visual improvement work.
+>
+> However, I would challenge giving a passage additional credit simply because it lasts longer.
+>
+> A quick counterattack involving three passes can be much more entertaining than a prolonged attack involving ten.
+>
+> I'd prefer the selection criteria to reward:
+>
+> - Meaningful progression of play.
+> - Anticipation and attacking danger.
+> - Good football actions within the sequence.
+> - The quality and significance of the eventual outcome.
+> - The importance of the moment within the match.
+>
+> Please retain sufficient variety without allowing the selection system to prioritise showcasing different animations over entertaining football.
+>
+> I also don't want to force a minimum number of optional highlights into every match.
+>
+> A quiet 0–0 draw should be allowed to have fewer highlights than an entertaining 3–2 match.
+>
+> I'd like us to review the overall viewing duration, including goal replays, alongside the new highlight selection system during Q-b2.
+>
+> The objective is to make the time spent watching the football worthwhile, rather than simply making matches longer or shorter.
+>
+> Please retain the proposed approval step before implementing Q-b2.
+>
+> ### 4. Q-b3: Spectacular moments
+>
+> I'm happy with the proposed measurement-first approach.
+>
+> Please measure the experience of managing individual clubs over complete seasons, including league and cup matches.
+>
+> Alongside the averages, I'd like to see:
+>
+> - The variation between clubs and seasons.
+> - The number of seasons where particular techniques never appear.
+> - Attempts, goals, saves, misses and blocks.
+> - How many attempts actually appear in the highlights.
+> - The opportunities that qualified for spectacular techniques but were presented as ordinary shots or headers.
+> - The effect of the existing per-match caps.
+>
+> Please distinguish between the frequency of spectacular attempts and spectacular goals.
+>
+> I'm comfortable considering higher frequencies where the football circumstances genuinely justify them.
+>
+> Please present the measurements and proposed adjustments for my approval before making any changes.
+>
+> No underlying match outcomes or official statistics should change.
+>
+> ### 5. Q-a: Historical match viewer correction
+>
+> Please proceed with the proposed Q8 correction.
+>
+> The viewer should obtain the necessary historical player information from the match itself, rather than depending on those players still being present in the current player database.
+>
+> Please retain the exact reproduction script and test matches that contain players who have subsequently been released, transferred, retrained or retired.
+>
+> I'd also like the investigation to consider changes in player attributes, positions and shirt numbers after the match was played.
+>
+> Historical matches should reflect the relevant players and their information at the time of the match.
+>
+> Please pay particular attention to:
+>
+> - Compatibility with existing saved games.
+> - Historical matches where some of the necessary information is no longer available.
+> - Additional saved-game storage requirements over long careers.
+> - Browser storage limits and our existing save safeguards.
+> - First-half integrity and half-time reloads.
+>
+> Please use the smallest reliable amount of additional historical information required.
+>
+> Where older saves do not contain all the historical details, please explain the fallback behaviour and its limitations. The viewer must never fail simply because a player is no longer in the current database.
+>
+> Q8 remains release-blocking until it has been resolved and verified.
+>
+> ### 6. Q-a: Intermittent tests and technical reliability
+>
+> I'm happy with the proposed investigation into `test-subs-ui.js`.
+>
+> Please establish the actual cause rather than simply extending fixed waiting times.
+>
+> I approve the proposed acceptance criterion of at least 50 consecutive successful runs after the correction, with the original functional assertions retained.
+>
+> Please also test that the new waiting mechanism still fails appropriately if the expected screen never appears or displays incorrect information.
+>
+> Where a genuine interface or navigation defect is discovered, please correct the underlying issue.
+>
+> Please complete the technical triage of all existing backlogs.
+>
+> For Q1 / V09, I want to establish whether the apparent goals not awarded are caused by the match record or by the presentation.
+>
+> If the record is incorrect, please resolve it during Q-a.
+>
+> If it is purely a visual defect, I'm happy for the correction to take place during Q-b2.
+>
+> However, I consider Q1 an essential release requirement regardless of which part of the game causes it. A player must be able to trust what is shown on the pitch.
+>
+> Please distinguish between legitimate disallowed goals, shots hitting the side netting, saves, the ball passing behind the goal and the ball fully crossing the goal line between the posts and beneath the crossbar.
+>
+> ### 7. Balance backlog: Deferred
+>
+> I agree with your recommendation to defer both existing balance items:
+>
+> - Human-managed clubs developing players faster than computer-managed clubs.
+> - The automatic placement of players in their retrained positions.
+>
+> Please retain both in the post-release balance backlog, together with the existing measurements and decisions.
+>
+> There is no need to reopen the gameplay balance or introduce further management functionality at this stage.
+>
+> If our final acceptance testing identifies a genuinely serious gameplay problem associated with either item, we can reconsider it separately.
+>
+> ### 8. Performance baseline
+>
+> I'm happy with the proposed benchmark conditions.
+>
+> Please establish a reliable baseline during Q-a, including:
+>
+> - Fixed matches and seeds.
+> - Alternating measurements of the same builds under comparable conditions.
+> - At least five runs for each comparison.
+> - Median measurements and the variation between runs.
+> - Machine calibration.
+> - Setup times for whole matches and both halves.
+> - Tap-to-first-picture times.
+> - Frame pacing and the longest individual frame delays.
+> - Memory usage.
+> - Week processing.
+> - Saving, loading and menu responsiveness.
+>
+> I'd also like to establish a baseline on my actual Galaxy during Q-a, using the proposed repeatable device testing protocol.
+>
+> This will allow us to compare the completed game against the current experience when we undertake optimisation during Q-c.
+>
+> Please retain the existing 400 ms setup threshold and 1% mobile slow-frame threshold.
+>
+> Our provisional optimisation target remains towards 300 ms, with 250 ms as a stretch target.
+>
+> I'm happy to agree the final detailed performance acceptance criteria at the start of Q-c, once the visual and interface changes are complete.
+>
+> No dedicated optimisation is authorised during Q-a or Q-b unless a specific technical defect requires it.
+>
+> ### 9. Regression and integrity safeguards
+>
+> Please preserve all previous checkpoints and regression references.
+>
+> The existing match engine, gameplay balance, official results, statistics, finances and saved-game integrity must remain unchanged, except for any specifically identified and approved defect correction.
+>
+> Where additional historical information is stored as part of Q8, please distinguish the intentional new data from the existing game state when comparing fingerprints.
+>
+> Please also distinguish between the existing rules-off engine and the rules-on engine when testing deterministic save and reload behaviour.
+>
+> We must not inadvertently change legacy behaviour to satisfy a safeguard introduced specifically for the new engine.
+>
+> Please retain:
+>
+> - Immutable first-half records.
+> - Player eligibility and contact safeguards.
+> - The existing movement regression thresholds.
+> - Replay integrity.
+> - Camera safeguards.
+> - Watched, skipped and unwatched match equivalence.
+> - All existing save and migration safeguards.
+>
+> I noticed the plan refers to the 99.5% camera threshold at every screen size. Please retain and explicitly document the existing phone landscape exceptions rather than inadvertently treating them as resolved.
+>
+> They should be assessed during Q-b4.
+>
+> Please continue measuring performance throughout Q-b and report substantial costs before proceeding with further visual changes.
+>
+> ### 10. Q-d: Final acceptance
+>
+> I'm happy with the proposed final acceptance scope, including the twenty-season career simulations and testing across all competitions.
+>
+> Please ensure the final acceptance exercise includes actual gameplay and real-device testing, not just successful automated simulations.
+>
+> I'd also like us to retain maximum supported hot-seat multiplayer testing, long playing sessions and saved-game storage stress tests.
+>
+> Please retain the separate release-equivalent test build with all approved functionality enabled, including substitutions.
+>
+> The standard game and production configuration must remain unchanged until explicitly approved.
+>
+> We can agree the final acceptance criteria in more detail when we reach Q-d.
+>
+> ### 11. Q-a: Authorised to begin
+>
+> Please proceed with Q-a only.
+>
+> At the checkpoint, please provide:
+>
+> - The Q8 correction and its verification.
+> - The intermittent UI test investigation and results.
+> - The Q1 picture-versus-record investigation.
+> - The completed backlog triage.
+> - Any additional defects identified.
+> - The repeatable technical and performance baseline.
+> - The real-device testing protocol.
+> - Full regression results.
+> - The exact checkpoint commit and build reference.
+>
+> Please stop at the Q-a checkpoint for my review before beginning Q-b1.
+>
+> ### 12. Production controls
+>
+> Everything remains on `milestone-4-matchday`, with production and all previous milestone checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> The substitution rules remain switched off in the standard game and enabled in the separate development preview.
+>
+> S3 remains deferred.
+>
+> There is no need to produce video recordings.
+>
+> Please proceed with Q-a.

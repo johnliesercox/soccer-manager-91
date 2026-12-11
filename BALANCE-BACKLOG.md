@@ -2,6 +2,9 @@
 
 Opened 27 November 2026 at John's request. Things known about the balance of the game that are **not being worked on**, kept here so that a later, deliberate piece of work can pick them up. Nothing here is authorised for work. The match pictures have their own list (`MATCHDAY-BACKLOG.md`) and so has the artwork (`ARTWORK-BACKLOG.md`).
 
+
+**Deferred to after release (John, 11 December 2026, 11:27):** "I agree with your recommendation to defer both existing balance items ... Please retain both in the post-release balance backlog, together with the existing measurements and decisions. There is no need to reopen the gameplay balance or introduce further management functionality at this stage. If our final acceptance testing identifies a genuinely serious gameplay problem associated with either item, we can reconsider it separately." Items 1 and 2 below are therefore the **post-release balance backlog**, kept exactly as recorded. Section 0 stays the reference point for the rules-on engine.
+
 ## 0. The approved provisional baseline for the rules-on engine (John, 8 December 2026, 13:44)
 
 Not a backlog item but a reference point. With the substitution rules on (they are still off in the game), John approved these as the provisional gameplay baseline:

@@ -34,6 +34,11 @@ async function week(H, decide){ let taps = 0; const tap = async (s, ms) => { tap
 // after the week's results: back to the turn (one manager: Continue; several: Next week and the first pass screen)
 async function next(H){ let t = 0; for (let i = 0; i < 4; i++){ if (H.has('[data-a="continue-week"]')){ t++; await H.click('[data-a="continue-week"]', 100); continue; } if (H.has('[data-a="nextround"]')){ t++; await H.click('[data-a="nextround"]', 100); continue; } if (H.has('[data-a="taketurn"]')){ t++; await H.click('[data-a="taketurn"]', 60); continue; } break; } return t; }
 const keep = async H => { await H.click(H.app().S.screen==='htfirst'? '[data-a="sb-htkeep"]' : '[data-a="sb-htseal"]', 120); return 1; };   // (S-d: from the first-half screen or the team talk, one tap either way)
+// (Q-a: what the half-time screen held, for the message of a wait that fails; it changes no check)
+const htState = (H, off) => { const S = H.app().S, h = S.ht || {}, v = h.v || {}, m = v.mine || {}, t = H.text();
+  const say = (re) => { const x = re.exec(t); return x? x[0] : null; };
+  return JSON.stringify({ screen: S.screen, open: h.open, pickOff: h.pickOff, tapped: off, changesLeft: m.changesLeft, draft: h.draft && h.draft.changes.length, benchLeft: (m.benchLeft || []).length, offRows: H.d.querySelectorAll('[data-a="sb-htoff"]').length,
+    prompt: say(/(Now tap the substitute[^.]*\.|Tap a player in your team[^.]*\.|No changes left\.)/), bench: say(/Nobody left on the bench\./), left: say(/\d of \d changes left\./) }); };
 const toTalk = async H => { if (H.app().S.screen==='htfirst') await H.click('[data-a="sb-htskip"]', 120); };   // (S-d: past the first half to the team talk)
 async function endTurns(H){ let taps = 0; for (let i = 0; i < 12; i++){ if (H.app().S.state && H.app().S.state.weekStep) break; if (H.has('[data-a="preseason"]') && /Pre-season/.test(H.act())){ await H.preseason(); continue; } if (H.has('[data-a="ready"]')){ taps++; await H.click('[data-a="ready"]', 150); continue; } if (H.has('[data-a="play"]')){ taps++; await H.click('[data-a="play"]', 300); break; } if (H.has('[data-a="taketurn"]')){ taps++; await H.click('[data-a="taketurn"]', 80); continue; } break; } return taps; }
 const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = true; const g = A.E.newGame(game); for (let w = 0; w < weeks; w++) A.E.advanceWeek(g); A.S.state = g; A.S.hasSave = true; await A.save(); A.go('home'); await H.sleep(80); return g; };
@@ -64,16 +69,50 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
     await H.click('[data-a="sb-htseal"]', 300); ok(A.S.screen==='matchpick' && (H.has('[data-a="md-watch"]') || H.has('[data-a="md-watch2"]')) && H.has('[data-a="md-instant"]'), 'Keep the team is one tap; matchday then offers watching the match (S-d) or the full-time result');
     const m = A.S.results.results.find(x => x.home.id===u().id || x.away.id===u().id); const s = m.home.id===u().id? 0 : 1;
     ok(m.S && JSON.stringify(m.S.first)===JSON.stringify(v.first) && first.length > 1000, 'the first half in the result is the first half the manager saw');
-    await H.click('[data-a="md-instant"]'); ok(!m.S.changes[s].length || /changes:/.test(H.text()), 'the full-time result lists the changes made');
+    await H.click('[data-a="md-instant"]'); await H.waitFor(() => A.S.screen==='matchresult' && H.has('[data-a="md-continue"]'), 'the full-time result');
+    ok(!m.S.changes[s].length || /changes:/.test(H.text()), 'the full-time result lists the changes made');
     await H.click('[data-a="md-continue"]'); await next(H);
     // a change at half-time
+    // (Stage Q, Q-a, TESTING-BACKLOG.md section 15: this check failed now and then because the match is a new one each run and its
+    // first half can use up the side's changes on injuries; then the half-time screen rightly offers no man to take off. It was not
+    // the screen being read too early. The week is now played on to a half-time where a change is left, and a half-time with none
+    // must say so; the screens are waited for, not given a fixed time.)
     await endTurns(H); ok(A.S.screen==='htfirst', 'the next week stops at half-time too'); await toTalk(H);
-    await H.click('[data-a="sb-htopen"]'); const off = q(H, '[data-a="sb-htoff"]')[3].dataset.id; await H.click(`[data-a="sb-htoff"][data-id="${off}"]`); const on = q(H, '[data-a="sb-hton"]')[0].dataset.id; await H.click(`[data-a="sb-hton"][data-id="${on}"]`);
+    // (and a side can reach half-time with nobody on the bench: a manager's two named substitutes injured, banned or picked in the
+    // side are not replaced. The screen used to offer every man to take off and then had no one to bring on: TESTING-BACKLOG.md,
+    // section 15. A half-time like that must say so and offer no one; the week is played on to one where a change can be made.)
+    let usedUp = 0, usedUpSaid = 0, noBench = 0, noBenchSaid = 0; const canChange = () => A.S.ht.v.mine.changesLeft >= 1 && A.S.ht.v.mine.benchLeft.length >= 1;
+    for (let k = 0; k < 12 && !canChange(); k++){ const none = A.S.ht.v.mine.changesLeft < 1; if (none) usedUp++; else noBench++;
+      await H.click('[data-a="sb-htopen"]');
+      if (none && /No changes left\./.test(H.text()) && !H.has('[data-a="sb-htoff"]')) usedUpSaid++;
+      if (!none && /Nobody left on the bench, so no change can be made\./.test(H.text()) && !H.has('[data-a="sb-htoff"]')) noBenchSaid++;
+      await H.click('[data-a="sb-htseal"]'); await H.waitFor(() => A.S.screen==='matchpick' && H.has('[data-a="md-instant"]'), 'matchday after half-time');
+      await H.click('[data-a="md-instant"]'); await H.waitFor(() => H.has('[data-a="md-continue"]'), 'the full-time result'); await H.click('[data-a="md-continue"]'); await next(H);
+      await endTurns(H); await H.waitFor(() => A.S.screen==='htfirst', 'the next half-time'); await toTalk(H); }
+    await H.click('[data-a="sb-htopen"]'); await H.waitFor(() => H.has('[data-a="sb-htoff"]'), 'the men who can be taken off');
+    const htOffs = q(H, '[data-a="sb-htoff"]'), off = htOffs[Math.min(3, htOffs.length - 1)].dataset.id; await H.click(`[data-a="sb-htoff"][data-id="${off}"]`);
+    await H.waitFor(() => H.has('[data-a="sb-hton"]'), 'the substitutes to bring on').catch(e => { throw new Error(e.message + ' | ' + htState(H, off)); }); const on = q(H, '[data-a="sb-hton"]')[0].dataset.id; await H.click(`[data-a="sb-hton"][data-id="${on}"]`);
     await H.click('[data-a="sb-htfm"][data-f="4-3-3"]'); ok(/Confirm and play on/.test(H.act()), 'with a change made the button says so');
-    await H.click('[data-a="sb-htseal"]', 300); const m2 = A.S.results.results.find(x => x.home.id===u().id || x.away.id===u().id), s2 = m2.home.id===u().id? 0 : 1;
+    await H.click('[data-a="sb-htseal"]'); await H.waitFor(() => A.S.screen==='matchpick' && H.has('[data-a="md-instant"]'), 'matchday after half-time');
+    const m2 = A.S.results.results.find(x => x.home.id===u().id || x.away.id===u().id), s2 = m2.home.id===u().id? 0 : 1;
     ok(m2.S.changes[s2].some(c => c.min===45 && c.on===+on && c.off===+off) && m2.S.halfTime[s2].formation==='4-3-3', 'the change and the new shape are what the second half played');
-    await H.click('[data-a="md-instant"]', 200); ok(/changes: half-time/.test(H.text()), 'and the result says so'); await H.click('[data-a="md-continue"]'); await next(H);
+    await H.click('[data-a="md-instant"]'); await H.waitFor(() => A.S.screen==='matchresult' && H.has('[data-a="md-continue"]'), 'the full-time result');
+    // (Q-a: the half-time change by name, wherever it comes in the side's list: a first-half injury change is listed before it)
+    { const pn = id => (st().players[id] || {}).name || ''; ok(H.text().includes(`half-time ${pn(+on)} for ${pn(+off)}`) && /changes:/.test(H.text()), 'and the result says so'); }
+    ok(usedUp===usedUpSaid, `a half-time with the changes used up says so and offers no one to take off (${usedUpSaid} of ${usedUp} such weeks on the way)`);
+    ok(noBench===noBenchSaid, `a half-time with nobody on the bench says so and offers no one to take off (${noBenchSaid} of ${noBench} such weeks on the way)`);
+    await H.click('[data-a="md-continue"]'); await next(H);
     ok(u().formation==='4-4-2', 'the club\'s own formation for later matches is as it was');
+    // a half-time with nobody on the bench, made on purpose: the manager's two named substitutes injured before the week is played
+    { const c = u(), xi = E.buildXI(st(), c, [], c.formation), spare = E.squadOf(st(), c).filter(p => p.pos!=='GK' && !xi.some(x => x.p.id===p.id)).slice(0, 2);
+      c.subsPlan = Object.assign({}, c.subsPlan, { bench: spare.map(p => p.id), planned: [] }); for (const p of spare) p.injury = 3;
+      await endTurns(H); await H.waitFor(() => A.S.screen==='htfirst', 'the half-time'); await toTalk(H);
+      const empty = A.S.ht.v.mine.benchLeft.length===0 && A.S.ht.v.mine.changesLeft > 0;
+      await H.click('[data-a="sb-htopen"]');
+      ok(empty && /Nobody left on the bench, so no change can be made\./.test(H.text()) && !H.has('[data-a="sb-htoff"]') && /Keep the team/.test(H.act()), 'with changes left but nobody on the bench, half-time says so and offers no one to take off');
+      await H.click('[data-a="sb-htseal"]'); await H.waitFor(() => A.S.screen==='matchpick' && H.has('[data-a="md-instant"]'), 'matchday after half-time');
+      await H.click('[data-a="md-instant"]'); await H.waitFor(() => H.has('[data-a="md-continue"]'), 'the full-time result'); await H.click('[data-a="md-continue"]'); await next(H);
+      c.subsPlan = Object.assign({}, c.subsPlan, { bench: [] }); }
     // never
     await H.click('[data-nav="squad"]'); await H.click('[data-a="sb-htset"][data-v="never"]'); ok(A.S.state.managers[0].halfTime==='never', 'the half-time setting can be "never"');
     await H.click('[data-nav="home"]'); await endTurns(H); ok(A.S.screen==='matchpick' && !A.S.state.weekStep, 'with "never" the week plays straight through to matchday');
@@ -144,5 +183,14 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
       out.push(`${names.length} manager${names.length>1? 's' : ''}: ${per.off.toFixed(1)} taps a week with the rules off, ${per.on.toFixed(1)} with them on (+${(per.on - per.off).toFixed(1)})`); }
     for (const l of out) console.log('       ' + l);
     ok(out.length===3, 'counted for one, two and four managers'); }
+  console.log('7. the waiting itself (Q-a)');
+  { const H = boot({ file: PREVIEW }); await H.start(['John']); await H.preseason(); const A = H.app();
+    let never = '', wrong = '', fast = -1;
+    try { await H.waitFor(() => H.has('[data-a="no-such-button"]'), 'a screen that never comes', 300); } catch(e){ never = e.message; }
+    await H.click('[data-nav="squad"]');
+    try { await H.waitFor(() => A.S.screen==='squad' && /changes: half-time Nobody for Nemo/.test(H.text()), 'the wrong information', 300); } catch(e){ wrong = e.message; }
+    fast = await H.waitFor(() => A.S.screen==='squad', 'the squad screen', 300);
+    ok(/timed out after 300 ms waiting for a screen that never comes; on screen /.test(never) && /waiting for the wrong information; on screen squad/.test(wrong) && fast >= 0 && fast < 300,
+      'waiting for a screen fails, naming it and what was shown, if it never comes or shows the wrong thing; and returns at once when it is there'); }
   console.log(`\n${checks} checks, ${fails? fails + ' FAILURES' : 'all passed'}`); process.exit(fails? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

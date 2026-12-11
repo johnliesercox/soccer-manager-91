@@ -4236,15 +4236,29 @@ if (typeof module!=='undefined') module.exports = Engine;
   // finished record, starting from the half-time line-ups. The match as a whole is the two put together (timeline.js, withTimeline).
   // Starters are numbered by their places as before; the two named substitutes wear 12 and 14, as in 1990-91.
   const SUBS_NO = [12, 14];
+  // Stage Q, Q-a (Q8, release-blocking; John, 10 and 11 December 2026): the men of a match are taken from the match's own record, not
+  // from the game's current list of players, so a match can always be drawn after a man has been released, transferred, retrained
+  // or has retired. The record already holds every man who played (the engine's list of the men of each side, the scorers, the
+  // cards, the injured and the men on the pitch at the end): nothing more is stored. What the pictures take from a man is his name
+  // (which never changes); his place, his shirt number and his minutes come from the record's own line-ups and log, as they were
+  // at the time. The current list is a fallback only, and if neither has him the match is still drawn, with his shirt number.
+  function menOf(m){ const men = {}, add = q => { if (q && q.id!==undefined && q.id!==null && !men[q.id]) men[q.id] = q; };
+    if (!m) return men;
+    for (const x of (m.xiH || []).concat(m.xiA || [])) add(x && x.p);
+    if (m.S && Array.isArray(m.S.end)) for (const side of m.S.end) for (const x of (side || [])) add(x && x.p);
+    for (const x of (m.scorers || [])) add(x && x.p); for (const x of (m.cards || [])) add(x && x.p); for (const q of (m.injuries || [])) add(q);
+    return men; }
+  const whoFrom = (state, men) => id => (men && men[id]) || (state && state.players && state.players[id]) || null;
   const slotsAt = (log, minute) => { let e = log[0]; for (const x of log) if (x[0] <= minute) e = x; return e? Object.fromEntries(e[1].map(v => [String(v[0]), v[1]])) : {}; };
   // the players of both sides: every man who played, starters first (numbered as before), then the substitutes who came on
-  function subsPlayers(state, ids, first, log, bench, entry){
-    const out = [];
+  function subsPlayers(state, ids, first, log, bench, entry, who){
+    who = who || whoFrom(state, null);
+    const out = [], known = id => who(id) || { id, name: '', pos: null, skill: null, unknown: true };   // (Q8: never fail for a man no longer in the game)
     [['home', 0], ['away', 1]].forEach(([k, s]) => {
-      const teamId = ids[k], start = log[s][0][1].map(v => ({ p: state.players[v[0]], slot: v[1] }));
-      const xi = numberXI(start, teamId); out.push(...xi);
-      for (const id of entry[s]){ const p = state.players[id]; const n = SUBS_NO[bench[s].indexOf(id)] || (12 + 2*out.filter(x => x.teamId===teamId && x.sub).length);
-        out.push({ id: String(id), teamId, name: p.name, role: entry.role[id], naturalRole: p.pos, shirtNo: n, skill: p.skill, sub: true }); } });
+      const teamId = ids[k], start = log[s][0][1].map(v => ({ p: known(v[0]), slot: v[1] }));
+      const xi = numberXI(start, teamId); for (const x of xi) if (!x.name) x.name = 'No. ' + x.shirtNo; out.push(...xi);
+      for (const id of entry[s]){ const p = known(id); const n = SUBS_NO[bench[s].indexOf(id)] || (12 + 2*out.filter(x => x.teamId===teamId && x.sub).length);
+        out.push({ id: String(id), teamId, name: p.name || ('No. ' + n), role: entry.role[id], naturalRole: p.pos, shirtNo: n, skill: p.skill, sub: true }); } });
     return out; }
   // when each substitute came on (minute order), and the place he took
   function entries(log, within){ const out = [[], []]; out.role = {}; log.forEach((l, s) => { const seen = new Set(l[0][1].map(v => v[0])); for (const e of l){ if (!within(e[0])) continue; for (const v of e[1]) if (!seen.has(v[0])){ seen.add(v[0]); out[s].push(v[0]); out.role[v[0]] = v[1]; } } }); return out; }
@@ -4259,12 +4273,13 @@ if (typeof module!=='undefined') module.exports = Engine;
   const planOf = t => t? Object.freeze({ m: t.m|0, p: t.p|0, r: t.r|0, s: t.s|0 }) : null;
   const sideId = (ids, side) => side==='H'? ids.home : ids.away;
   // The first half, from the first-half record `f` (record.S.first) and the match's sides. ids: the two team ids.
-  function firstHalf(state, home, away, f, matchId, competition){
+  function firstHalf(state, home, away, f, matchId, competition, who){
+    who = who || whoFrom(state, null);
     const p = subsBase(state, home, away, matchId, competition), ids = { home: p.teams.home.id, away: p.teams.away.id };
     // the men who came on in the first half (the record was taken at half-time, before any half-time change), in the order they came on
     const log = f.slots, ent = entries(log, mm => mm > 0 && mm <= 45);
-    p.players = subsPlayers(state, ids, f, log, f.bench, ent);
-    const has = new Set(p.players.map(x => x.id)), pid = id => has.has(String(id))? String(id) : null, nm = id => state.players[id]? state.players[id].name : '';
+    p.players = subsPlayers(state, ids, f, log, f.bench, ent, who);
+    const has = new Set(p.players.map(x => x.id)), pid = id => has.has(String(id))? String(id) : null, nm = id => { const q = who(id); if (q && q.name) return q.name; const x = p.players.find(y => y.id===String(id)); return x? x.name : ''; };
     const scorers = f.scorers.map((s, i) => ({ eventId: 'goal-'+(i+1), teamId: sideId(ids, s[0]), playerId: pid(s[1]), playerName: nm(s[1]), minute: s[2], period: 'regulation' }));
     const cards = f.cards.map((c, i) => ({ eventId: 'card-'+(i+1), teamId: sideId(ids, c[0]), playerId: pid(c[1]), playerName: nm(c[1]), minute: c[2], card: c[3]==='R'? 'red' : 'yellow' }));
     const rows = (f.st && f.st.sp && ENG && ENG.setPieceRows)? ENG.setPieceRows({ sp: f.st.sp }) : null;
@@ -4285,11 +4300,11 @@ if (typeof module!=='undefined') module.exports = Engine;
     return p; }
   // The second half (with extra time and the shoot-out), from the finished record: everything up to half-time is known to it and
   // used only for where things stand at the restart (the score, the men on the pitch, who has been sent off).
-  function secondHalf(state, m, matchId, competition, whole){
+  function secondHalf(state, m, matchId, competition, whole, who){
     const p = subsBase(state, m.home, m.away, matchId, competition), ids = { home: p.teams.home.id, away: p.teams.away.id };
     p.seed = MD.hashString(matchId + ':second-half');
     const log = m.S.slots, ent = entries(log, mm => mm > 0);
-    p.players = subsPlayers(state, ids, m.S.first, log, m.S.bench, ent);
+    p.players = subsPlayers(state, ids, m.S.first, log, m.S.bench, ent, who);
     // each man's place at the restart: the half-time line-ups (after the managers' decisions)
     const at45 = [slotsAt(log[0], 45), slotsAt(log[1], 45)]; for (const pl of p.players){ const s = pl.teamId===ids.home? 0 : 1, r = at45[s][pl.id]; if (r) pl.role = r; }
     p.period = whole.period; p.official = Object.assign({}, whole.official);
@@ -4314,7 +4329,8 @@ if (typeof module!=='undefined') module.exports = Engine;
   function captureSubs(state, m, info, whole){
     const comp = m._mp && m._mp.opts? m._mp.opts.comp : (m.euro? m.euro.comp : m.cupKey || 'league');
     const matchId = subsIdOf(state, m.home, m.away, comp, info||{});
-    const p1 = firstHalf(state, m.home, m.away, m.S.first, matchId, whole.competition), p2 = secondHalf(state, m, matchId, whole.competition, whole);
+    const who = whoFrom(state, menOf(m));   // (Q8: the men from the match's own record first)
+    const p1 = firstHalf(state, m.home, m.away, m.S.first, matchId, whole.competition, who), p2 = secondHalf(state, m, matchId, whole.competition, whole, who);
     const ids = { home: whole.teams.home.id, away: whole.teams.away.id };
     // the whole match: every man who played; the record's own figures; the two halves
     const p = Object.assign({}, whole, { matchId, seed: MD.hashString(matchId), players: p2.players.map(x => Object.assign({}, x)) });
@@ -4332,7 +4348,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const competition = (info && info.competition) || { kind: 'league', key: 'league', name: 'League', division: home.div };
     return Object.freeze(firstHalf(state, home, away, v.first, matchId, competition)); }
 
-  MD.capture = capture; MD.kitFor = kitFor; MD.captureSubs = captureSubs; MD.captureFirstHalf = captureFirstHalf; MD.KITS = KITS; MD.shirtColours = shirtColours; MD.kitsClash = kitsClash; MD.coloursAlike = similar; MD.rgbOf = rgb;
+  MD.capture = capture; MD.menOf = menOf; MD.kitFor = kitFor; MD.captureSubs = captureSubs; MD.captureFirstHalf = captureFirstHalf; MD.KITS = KITS; MD.shirtColours = shirtColours; MD.kitsClash = kitsClash; MD.coloursAlike = similar; MD.rgbOf = rgb;
 })(typeof window!=='undefined'? window : globalThis);
 
 // ============================================================================
@@ -13212,7 +13228,7 @@ const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs'
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday4c1';   // a development build: milestone 4 (the matchday experience), Stage D closed (John, 11 December 2026): D-c with its closeout correction (the extra fade at cuts removed; every view keeps its own fade between highlights). Before it, checkpoint D-c, 1.8.0-matchday4c (dcfd264): the camera's desktop cure, goal replays and the significant moments, with the D-b closeout (MATCHDAY-STAGE-D-C.md). Before it, D-b closed at 1.8.0-matchday4b: the referee consulting his linesman, penalty appeals, contentious red cards and confrontations (MATCHDAY-STAGE-D-B.md). Before it, D-a closed at 1.8.0-matchday4a: offsides, the offside trap, the linesmen and goals disallowed (MATCHDAY-STAGE-D-A.md). Before it, Stage S closed at 1.8.0-matchday3r: the reload correction (a game with the substitution rules on keeps its own random numbers; MATCHDAY-STAGE-S-D-RELOAD.md). Before it, the S-d checkpoint 1.8.0-matchday3q (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
+const APP_VERSION = '1.8.0-qa1';   // a development build: milestone 4 (the matchday experience), Stage Q, checkpoint Q-a (technical reliability), on Stage D's closing build 1.8.0-matchday4c1: the viewer takes the men of a match from the match itself (Q8), and the half-time screen offers no one to take off when nobody is left on the bench. Not deployed
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -15220,7 +15236,7 @@ const SUBS_SCREENS = {
     const lines = ev(v.mine, true).map(e=>[e[0], `<div>${e[1]} <span class="dim">(${esc(myClub.short)})</span></div>`]).concat(ev(v.theirs, false).map(e=>[e[0], `<div>${e[1]} <span class="dim">(${esc(oppClub.short)})</span></div>`])).sort((a,b)=>a[0]-b[0]).map(e=>e[1]).join('');
     const agg = v.leg1? (() => { const [g1h, g1a] = v.leg1; const mineAgg = us==='H'? g1a + gMine : g1h + gMine, theirsAgg = us==='H'? g1h + gTheirs : g1a + gTheirs; return `<p class="dim">Aggregate ${mineAgg}-${theirsAgg}.</p>`; })() : '';
     const rows = x.men.map(p=>{ const marks = [p.booked? '<span class="mark" title="booked: one more and he is off">B</span>' : '', p.knock? '<span class="mark" title="a knock: more likely to be injured">K</span>' : '', p.pos!==p.slot && p.slot!=='GK'? '<span class="dim" title="out of position">@</span>' : '', p.fresh? '<span class="pill">on</span>' : ''].filter(Boolean).join(' ');
-      const tap = h.open && !p.fresh && x.left > 0; const picked = h.pickOff===p.id;
+      const tap = h.open && !p.fresh && x.left > 0 && x.bench.length > 0; const picked = h.pickOff===p.id;   // (Q-a: nobody to take off when nobody is left to bring on)
       return `<tr class="${tap?'tap':''} ${picked?'sel':''}" ${tap? `data-a="sb-htoff" data-id="${p.id}"` : ''}><td class="ps"><span class="dim">${p.slot}</span></td><td class="wrap">${esc(p.name)} ${marks}</td><td class="n ${p.condition < E.CFG.SUBS.ATTENTION_COND? 'hot' : ''}">${p.condition}</td><td class="n">${p.rating!==null && p.rating!==undefined? rtSpan(p.rating) : '<span class="dim">-</span>'}</td></tr>`; }).join('');
     const bench = x.bench.map(b=>{ const tap = h.open && h.pickOff!==null && x.left > 0; return `<tr class="${tap?'tap':''}" ${tap? `data-a="sb-hton" data-id="${b.id}"` : ''}><td class="ps"><span class="dim">${b.pos}</span></td><td class="wrap">${esc(b.name)}</td><td class="n">${b.fitness}</td><td></td></tr>`; }).join('');
     const madeNow = h.draft.changes.map((c, i)=>`<div class="kv"><span class="wrap">${esc(pName(c.on))} on for ${esc(pName(c.off))}</span><span><button class="b small" data-a="sb-htundo" data-n="${i}">Undo</button></span></div>`).join('');
@@ -15228,7 +15244,7 @@ const SUBS_SCREENS = {
     let changeArea = '';
     if (h.open){
       const fms = Object.keys(E.FORMATIONS);
-      changeArea = `<h2>Changes</h2><p class="dim">${x.left > 0? (h.pickOff!==null? `Now tap the substitute to bring on for ${esc(pName(h.pickOff))}.` : 'Tap a player in your team to take him off, then a substitute.') : 'No changes left.'} ${x.left} change${x.left===1?'':'s'} left.</p>${madeNow}
+      changeArea = `<h2>Changes</h2><p class="dim">${x.left > 0? (!x.bench.length? 'Nobody left on the bench, so no change can be made.' : h.pickOff!==null? `Now tap the substitute to bring on for ${esc(pName(h.pickOff))}.` : 'Tap a player in your team to take him off, then a substitute.') : 'No changes left.'} ${x.left} change${x.left===1?'':'s'} left.</p>${madeNow}
         <p class="plab">Shape for the second half</p><div class="grid3">${fms.map(f=>`<button class="b ${x.formation===f?'on':''}" data-a="sb-htfm" data-f="${f}">${f}</button>`).join('')}</div>
         ${tacticsOn()? PLAN.map(c=>`<p class="plab">${c.name}</p><div class="grid3">${c.opts.map((o,i)=>`<button class="b ${x.plan[c.k]===i-1?'on':''}" data-a="sb-httac" data-k="${c.k}" data-v="${i-1}">${o}</button>`).join('')}</div>`).join('') : ''}
         ${S.pcEdit && S.pcEdit.ctx==='ht'? pcEditor(x.men.filter(p=>!p.fresh).map(p=>st.players[p.id]), x.bench.map(b=>st.players[b.id])) : (x.planned.length + h.draft.changes.length < v.mine.changesLeft && x.bench.length? `<button class="b" data-a="sb-htpcadd">Plan a second-half change</button>` : '')}`;

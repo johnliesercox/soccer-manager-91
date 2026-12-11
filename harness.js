@@ -24,8 +24,15 @@ function boot(opts={}){
   const has = s => !!d.querySelector(s);
   const click = async (s, ms=40) => { const el = d.querySelector(s); if (!el) throw new Error('no '+s+' on: '+text().slice(0,200)); el.click(); await sleep(ms); };
   const toast = () => d.querySelector('#toast').textContent;
+  // Stage Q, Q-a (John, 11 December 2026): wait for the screen state a check needs, not a fixed time. Resolves with the milliseconds it
+  // took; rejects, naming what it waited for and what was on the screen, if that state has not come within the ceiling (a screen that
+  // never appears, or shows the wrong thing, still fails).
+  const waitFor = async (cond, what, ms=8000) => { const t0 = Date.now(); for (;;){ let v = false; try { v = cond(); } catch(e){}
+    if (v) return Date.now() - t0;
+    if (Date.now() - t0 > ms) throw new Error('timed out after ' + ms + ' ms waiting for ' + (what || 'a screen state') + '; on screen ' + ((w.__sm91 && w.__sm91.S && w.__sm91.S.screen) || '?') + ': ' + text().slice(0, 160));
+    await sleep(10); } };
   const app = () => w.__sm91;
-  const api = { w, d, sleep, text, hdr, act, has, click, toast, errors, sent, app,
+  const api = { w, d, sleep, text, hdr, act, has, click, toast, errors, sent, app, waitFor,
     async start(names, mode){ await sleep(100); await click('[data-a="setup"]', 60); if (names && names.length>1){ await click(`[data-a="setupcount"][data-n="${names.length}"]`, 50); } if (mode && has(`[data-a="mode"][data-m="${mode}"]`)) await click(`[data-a="mode"][data-m="${mode}"]`, 40); const ins = d.querySelectorAll('.mgrname'); (names||['Tester']).forEach((n,i)=>{ if (ins[i]) ins[i].value = n; }); await click('[data-a="start"]', 200); },
     async preseason(){ if (has('[data-a="preseason"]') && act().includes('Pre-season')){ await click('[data-a="preseason"]'); await click('[data-a="sponsor"]'); await click('[data-a="tickets"][data-m="12"]'); await click('[data-a="home"]'); } },
     // matchday screens after a week resolves: Instant (default) or Watch + Skip
