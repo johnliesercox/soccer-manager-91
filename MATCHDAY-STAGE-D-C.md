@@ -6,6 +6,18 @@ Prepared 10 December 2026 for John's review, answering his message of 10 Decembe
 * **Preview:** `soccer-manager-91-d-c-preview.html` (the game as it plays, rules off) and `soccer-manager-91-d-c-subs-preview.html` (the rules on). Files to open from disk on the Galaxy, not deployed and not committed (section 9).
 * **Preserved checkpoints:** D-b `4d5ae58` (`1.8.0-matchday4b`); D-a `83ede8f` with its report correction `bfdd8cf`; Stage S closed `20a40d6`; the earlier ones as before. Frozen branches untouched; nothing merged, deployed or tagged.
 
+## 0. John's decision (11 December 2026, 09:29): D-c approved, Stage D closed
+
+**D-c is approved, and preserved at `dcfd264` (build `1.8.0-matchday4c`).** John's message is recorded in his words at the end of `MATCHDAY-STAGE-Q-PLAN.md`. His decisions on section 6:
+
+1. **The extra fade:** removed, as a separate closeout commit (`7099096`, build `1.8.0-matchday4c1`): "There is no benefit in duplicating it." Every view keeps its own fade between highlights, which also marks the start and end of each replay. The match screen, playback, replay and full regression suites were run again on that commit (section 13).
+2. **Camera approach A retained;** approach B kept as an option for the Stage Q artwork and camera review (Q11, V18), no stadium artwork now.
+3. **Goal replays:** duration, controls and the phone placement of the switch kept; on by default; viewing time, replay settings and highlight quality to be reviewed together in Stage Q.
+4. **Offside and substitution framing:** kept in the Stage Q backlog (Q12, V10, V19), with John's idea of a short, deliberate cut to the relevant participant (for a goal disallowed for offside, the linesman with his flag clearly raised) rather than a wider view.
+5. **Movement safeguards, second yellow, appeal consultations and held goals:** approved; the safeguards and the record's integrity kept.
+
+**Stage D is closed** at `7099096` / `1.8.0-matchday4c1` (`MATCHDAY-STAGE-D-REPORT.md`, section 12).
+
 ## 1. D-b closed: what you asked for with your approval
 
 ### 1.1 The movement safeguards (your section 1)
@@ -172,3 +184,15 @@ No other suite failed. After the run no game code and no test changed: only two 
 * Phone landscape's three camera figures (open, as since 16 November).
 * Approach B as a Stage Q option if more ground is painted (`STAGE-Q-BACKLOG.md`, Q11).
 * Offsides and substitutions framed on phones (section 3.2), for Stage Q to look at with your interface changes.
+
+## 13. The closeout regression (11 December 2026)
+
+On commit `7099096` (build `1.8.0-matchday4c1`, the extra fade removed), from a fresh copy (packages installed, both pages built), all 63 suites in one run:
+
+* **62 pass,** among them every suite this correction could touch: the match screen (`test-matchday-ui.js`, `test-names.js` 29 of 29), playback (`test-playback.js`, `test-matchday.js`), replays (`test-replays.js` 19 of 19), `test-drama.js` 26 of 26, `test-movement.js` 26 of 26 (the safeguards), `test-camera.js` (every check at every size), the substitution suites, the save suites and the integrity suites.
+* **`test-phase25.js`: the known stopwatch exception only** (564 ms against its 400 ms line; 484 ms in D-c's run on the same machine). **Open**, threshold unchanged, for Q-a's baseline and Q-c.
+* **`test-subs-ui.js` passed in this run (42 of 42).** That is one run: the intermittent check is **not** resolved and stays open in `TESTING-BACKLOG.md` for Q-a to establish its cause.
+* **The mobile frame-pacing exception stays open:** this correction removes a CSS overlay and its few lines, which cannot make phones slower, and nothing was claimed from it; the phones are for Q-c and Q-d on real devices.
+
+No test was changed for the closeout.
+

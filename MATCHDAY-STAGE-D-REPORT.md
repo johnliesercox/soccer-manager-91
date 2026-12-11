@@ -1,6 +1,6 @@
 # Milestone 4, Stage D: final report (matchday drama and camera improvements)
 
-Prepared 10 December 2026 with checkpoint D-c, for John's review. **Stage D is not closed:** it closes when John approves D-c. Stage Q is not started and will be planned separately. Everything is on `milestone-4-matchday`; nothing is merged, deployed or tagged; production and the earlier milestone branches are untouched.
+Prepared 10 December 2026 with checkpoint D-c; brought up to date on 11 December 2026. **Stage D is closed (John, 11 December 2026, 09:29), at commit `7099096`, build `1.8.0-matchday4c1`** (section 12). The functional feature freeze is in force. Stage Q is planned in `MATCHDAY-STAGE-Q-PLAN.md`, which waits for John's approval; no Stage Q work is authorised before it. Everything is on `milestone-4-matchday`; nothing is merged, deployed or tagged; production and the earlier milestone branches are untouched.
 
 ## 1. What Stage D set out to do, and what it delivered
 
@@ -10,7 +10,7 @@ Stage D was approved on 9 December 2026 (14:43) in three checkpoints, each stopp
 |---|---|---|---|
 | D-a | `1.8.0-matchday4a`, `83ede8f` (+ report correction `bfdd8cf`) | Approved 10 December | Two linesmen with flags; offsides and the offside trap from five kinds of play; goals disallowed for offside or a foul on the goalkeeper; offsides and goals disallowed in the report and The match in figures |
 | D-b | `1.8.0-matchday4b`, `4d5ae58` | Approved 10 December, with the closeout below | The referee consulting his linesman (a penalty given, a red card behind his back, a goal standing, a goal disallowed, an appeal turned down); penalty appeals waved away; contentious red cards; confrontations; four new pictures on the locked Blender model |
-| D-c | `1.8.0-matchday4c`, this commit | Built, waits for review | The D-b closeout; the desktop camera exception cured; goal replays; big chances, crowd and commentary; cuts between highlights; players walking back after stoppages |
+| D-c | `1.8.0-matchday4c`, `dcfd264`; closed at `7099096`, `1.8.0-matchday4c1` | Approved 11 December, with the extra fade removed | The D-b closeout; the desktop camera exception cured; goal replays; big chances, crowd and commentary; cuts between highlights; players walking back after stoppages |
 
 Everything in the Stage D scope table of `MATCHDAY-STAGE-D-PLAN.md` (section 1.1) is built. Nothing outside it was added.
 
@@ -29,7 +29,7 @@ See `MATCHDAY-STAGE-D-C.md` for the detail. In short:
 * **D-b closeout:** the movement safeguards adopted in `test-movement.js` (integrated 20.0% above Stage B, 5.4% below C1; both pass); a second yellow shown as the yellow card and then the red, with fouls that fit the card; no whistle and the keeper holding legally during an appeal consultation; a goal that stands after a consultation kept off the scoreboard, out of the celebration and the commentary until the decision, and counted once.
 * **Camera:** the large desktop's ball-in-view from 99.3% to 100% with the 99.5% threshold unchanged; two approaches compared at every size; the referee and linesman framed as they talk.
 * **Goal replays:** on by default, short (5.8 s on average), clearly marked, skippable at once and switchable off; the clock, score, statistics, first half and record untouched; 17.0 s more viewing a match on average.
-* **Significant moments:** crowd and commentary scaled to how big a chance was; the cut into and out of a replay faded like any other (an extra dip D-c also added is recommended for removal, as it doubles the existing fade); a jog back to places after stoppages (sprints back after a confrontation from 88 of 144 men to 1).
+* **Significant moments:** crowd and commentary scaled to how big a chance was; the cut into and out of a replay faded like any other cut (the extra dip D-c had laid over it was removed at the closeout, John, 11 December); a jog back to places after stoppages (sprints back after a confrontation from 88 of 144 men to 1).
 
 ## 4. Frequencies (approved, not tuned further)
 
@@ -64,7 +64,7 @@ At 1x a match took about 1 s longer with D-a and 0.6 s longer with D-b. With D-c
 
 The 400 ms setup line (`test-phase25.js`) and the 1% phone slow-frame line stay as they are and stay **open exceptions**: on this machine both D-b and D-c are over them in some runs, D-a was too, and no change in Stage D moved them measurably (`MATCHDAY-STAGE-D-C.md`, section 10). Nothing here shows phones are fine. Stage Q is to test on real devices as well as the simulated phone.
 
-## 9. Outstanding, for Stage Q (not started)
+## 9. Outstanding, for Stage Q (planned, not started)
 
 From `STAGE-Q-BACKLOG.md` and `TESTING-BACKLOG.md`:
 
@@ -72,12 +72,12 @@ From `STAGE-Q-BACKLOG.md` and `TESTING-BACKLOG.md`:
 * Q1, Q2 (visual issues kept), Q9 (an offside position as the ball is played against a man merely beyond the line when he receives it), Q10 (the thin flag pole at the smaller sizes), Q11 (camera approach B if more ground is painted).
 * Performance: the mobile frame pacing and the 400 ms setup exceptions; real devices.
 * Phone landscape's three open camera figures; framing offsides and substitutions on phones.
-* The intermittent `test-subs-ui.js` run.
-* John's interface changes and visual improvements, deliberately left for Stage Q. No wider sweep is authorised until Stage Q is planned and approved.
+* The intermittent `test-subs-ui.js` run (Q-a: its cause to be established; the test to wait for the expected screen state, not a fixed delay).
+* John's visual and interface backlog V01 to V19 (11 December 2026, `STAGE-Q-BACKLOG.md`), the connected passages of football and the spectacular moments, for Q-b. Nothing is authorised until John approves `MATCHDAY-STAGE-Q-PLAN.md`.
 
 ## 10. After Stage D
 
-John's order: D-c, then Stage Q (quality assurance, optimisation and final polish), then Milestone 5 (commercial release preparation) and Milestone 6 (marketing and launch). The functional feature freeze begins when Stage D is approved. S3 stays deferred; the substitution rules stay off in the standard game and on in the separate preview.
+John's order (11 December 2026): Stage D closed; Q-a technical reliability; Q-b visual and interface polish; Q-c performance optimisation; Q-d final acceptance and release-candidate testing; then Milestone 5 (commercial release preparation) and Milestone 6 (marketing and launch). The functional feature freeze began with the Stage D closeout. S3 stays deferred; the substitution rules stay off in the standard game and on in the separate preview.
 
 ## 11. The full regression on the final D-c build
 
@@ -88,3 +88,22 @@ From a fresh copy of the final code and final tests (the pinned packages install
 * **`test-subs-ui.js`: the known intermittent check.** In the full run it stopped at line 71 (the half-time list of men to take off read before the screen had drawn it, as in sections 9 and 12 of `TESTING-BACKLOG.md`). Run alone afterwards on the same copy it passed 12 times in 16; one of the other failures was a second timing check of the same kind ("and the result says so", read 200 ms after the tap), the others were not logged. The D-b build passed it 9 times in 9 in the same sitting. D-c changes nothing on the half-time screen or the instant result (it adds a button below Instant result on the matchday screen), so I cannot tie it to a D-c change, but it may be failing more often at D-c: it is kept in the testing backlog with these counts, for Stage Q.
 
 No other suite failed. After the run no game code and no test changed: only two measuring tools were added or extended (`tools/walk-back.js`, and the second yellow and replay pictures in `tools/drama-shots.js`). The camera's open phone-landscape figures are reported, not asserted, as since 16 November.
+
+## 12. Stage D closed (11 December 2026)
+
+**John approved D-c on 11 December 2026 (09:29), subject to one closeout correction, made as a separate commit:** the extra fade D-c had laid over the stage at each cut was removed ("There is no benefit in duplicating it"); every view keeps its own fade between highlights, which also marks the start and end of each replay.
+
+* **Closing commit and build:** `7099096`, `1.8.0-matchday4c1`, on `milestone-4-matchday`. (The documents recording the closure follow in the next commit, which changes no code or test.)
+* **Preserved checkpoints:** D-c `dcfd264` (`1.8.0-matchday4c`); D-b `4d5ae58` (`1.8.0-matchday4b`); D-a `83ede8f` (`1.8.0-matchday4a`) with its report correction `bfdd8cf`; Stage S closed `20a40d6`; the earlier ones as before. Frozen branches untouched: `main` `cde3c8f`, `release-1.8.0-rc1` `6baa8d0`, `milestone-2-training` `37e642f`, `milestone-3-ratings` `747543d`, `milestone-4` `6634e93`. Nothing merged, deployed or tagged.
+* **Kept as John decided:** camera approach A (B an option for Stage Q's review); replays on by default with their controls; the movement safeguards and the record's integrity; offside and substitution framing in the Stage Q backlog.
+* **Explicitly open, not resolved:** the mobile frame-pacing exception, the 400 ms setup exception and the intermittent `test-subs-ui.js` check. None of them is described as resolved because it passed on a run.
+
+**The closeout regression** (on `7099096`, from a fresh copy, all 63 suites in one run):
+
+* **62 pass,** among them every suite this correction could touch: the match screen (`test-matchday-ui.js`, `test-names.js` 29 of 29), playback (`test-playback.js`, `test-matchday.js`), replays (`test-replays.js` 19 of 19), `test-drama.js` 26 of 26, `test-movement.js` 26 of 26 (the safeguards), `test-camera.js` (every check at every size), the substitution suites, the save suites and the integrity suites.
+* **`test-phase25.js`: the known stopwatch exception only** (564 ms against its 400 ms line; 484 ms in D-c's run on the same machine). **Open**, threshold unchanged, for Q-a's baseline and Q-c.
+* **`test-subs-ui.js` passed in this run (42 of 42).** That is one run: the intermittent check is **not** resolved and stays open in `TESTING-BACKLOG.md` for Q-a to establish its cause.
+* **The mobile frame-pacing exception stays open:** this correction removes a CSS overlay and its few lines, which cannot make phones slower, and nothing was claimed from it; the phones are for Q-c and Q-d on real devices.
+
+No test was changed for the closeout.
+

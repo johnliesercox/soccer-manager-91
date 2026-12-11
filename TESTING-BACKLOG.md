@@ -131,3 +131,11 @@ John approved `tools/save-variety.js` and its thresholds (every save appropriate
 | Intermittent (seen again, more often) | `test-subs-ui.js`: in the D-c full run it stopped at line 71 (the half-time list of men to take off read before the screen drew it, as in sections 9 and 12). Run alone on the same copy it passed 12 times in 16; one other failure was a second timing check of the same kind (line 75, "and the result says so", read 200 ms after the tap). The D-b build passed 9 in 9 in the same sitting. D-c changes nothing on the half-time screen or the instant result, so it is not tied to a D-c change, but it may be failing more often: for Stage Q, to wait for the screen rather than a fixed time. |
 | Full regression (final code, final tests) | 63 suites in one run from a fresh copy: 61 pass; `test-phase25.js` the stopwatch exception only (484 ms); `test-subs-ui.js` the intermittent check above (`MATCHDAY-STAGE-D-C.md`, section 11). |
 
+## 14. Stage D closeout (11 December 2026): the fade removed, the full regression, and what stays open
+
+| | |
+|---|---|
+| The change | John (11 December 2026, 09:29): the extra fade D-c laid over the stage at each cut removed, as a separate commit (`7099096`, build `1.8.0-matchday4c1`); the match screen, playback, replay and full regression suites run again. No test changed. |
+| Full regression | 63 suites in one run from a fresh copy: 62 pass; `test-phase25.js` the stopwatch exception only (564 ms against 400). |
+| Still open (John: not to be described as resolved because a run passed) | **The 400 ms setup exception** (`test-phase25.js`, sections 3 and 12). **The phone 1% slow-frame exception** (section 12). **The intermittent `test-subs-ui.js` check** (sections 9, 12 and 13): it passed in this run (42 of 42), which is one run; at D-c it failed in the full run and passed 12 times in 16 alone, against 9 in 9 for D-b. For Q-a (`MATCHDAY-STAGE-Q-PLAN.md`, section 3.2): establish whether it is a test reading the screen too early or a real rendering, responsiveness or navigation problem; make the test wait for the expected screen state, without weakening it or simply lengthening its wait. |
+

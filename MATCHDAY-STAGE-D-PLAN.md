@@ -4,7 +4,9 @@
 
 **D-a is approved and complete (John, 10 December 2026): preserved at `83ede8f` (build `1.8.0-matchday4a`) with the report correction `bfdd8cf`** (`MATCHDAY-STAGE-D-A.md`, section 0). Both departures approved: the linesman's throw-in signal in D-a, and the flag waved for a foul the referee did not see in D-b with the consultations. **D-b was authorised and built** (`MATCHDAY-STAGE-D-B.md`, build `1.8.0-matchday4b`).
 
-**D-b is approved (John, 10 December 2026, 16:22): preserved at `4d5ae58` (build `1.8.0-matchday4b`)**, with his closeout points (the movement safeguards, the second yellow shown yellow then red, the goal that stands kept off the scoreboard until the decision, the keeper during an appeal consultation; `MATCHDAY-STAGE-D-B.md`, section 0). **D-c is authorised and built for his review:** `MATCHDAY-STAGE-D-C.md`, build `1.8.0-matchday4c`, with the final Stage D report `MATCHDAY-STAGE-D-REPORT.md`. Stage D closes, and Stage Q is planned, only on his approval.
+**D-b is approved (John, 10 December 2026, 16:22): preserved at `4d5ae58` (build `1.8.0-matchday4b`)**, with his closeout points (the movement safeguards, the second yellow shown yellow then red, the goal that stands kept off the scoreboard until the decision, the keeper during an appeal consultation; `MATCHDAY-STAGE-D-B.md`, section 0). D-c was authorised and built (`MATCHDAY-STAGE-D-C.md`, build `1.8.0-matchday4c`, `dcfd264`).
+
+**D-c is approved (John, 11 December 2026, 09:29) and Stage D is closed** at commit `7099096`, build `1.8.0-matchday4c1` (D-c with its closeout correction: the extra fade at cuts removed). The final Stage D report is `MATCHDAY-STAGE-D-REPORT.md`; the Stage Q plan, `MATCHDAY-STAGE-Q-PLAN.md`, waits for his approval (his message of 11 December is recorded there in his words).
 
 Prepared 9 December 2026 for John's review, answering his message of 09:06 (section 6). It follows the scope agreed in the Milestone 4 proposal (section 8) and John's decisions of 30 November 2026 (decision 7: VAR deferred; the referee consults his linesman instead), and it keeps the traditional 1991 game: no VAR, no monitor, no modern signals.
 
