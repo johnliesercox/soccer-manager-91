@@ -193,7 +193,7 @@ What I would ask for later:
 
 **Waiting:** John's Q8 check on his Galaxy (`sm91-q8-check-D-7099096.html` should fail to draw the match; `sm91-q8-check-Qa2.html` should draw it with the four departed men). When he confirms:
 * Q8 is marked resolved;
-* Q-a is formally closed at the commit and build recorded here: PENDING_CLOSE;
+* Q-a is formally closed at **commit `c4c0a94`, build `1.8.0-qa3`** (the closeout, pushed; this line added afterwards in a report-only commit), unless his check finds a problem;
 * Q-b1 begins.
 
 **Preserved:** `16eb625` (`1.8.0-qa1`) with its report commit `0274f28`; `5dc65cc` (`1.8.0-qa2`) with its report commit `e158b94`.
