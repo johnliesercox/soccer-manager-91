@@ -1,6 +1,7 @@
 'use strict';
 // Q13 (John, 11 December 2026, 17:00): a manager's named substitutes who cannot sit on the bench are replaced for the match by the
-// assistant's choice (CFG.SUBS.FILL_BENCH; off until John adopts it, so every check here switches it on for itself and back off).
+// assistant's choice (CFG.SUBS.FILL_BENCH: on since John adopted it, 11 December 2026, 22:21). A new check confirms the game ships
+// with it on; the checks of the switch turned off (the engine exactly as before) set it off for themselves and restore it.
 // His principles, each checked:
 //   - a valid substitute the manager named stays named;            - only unavailable selections are replaced;
 //   - replacements come from the assistant's own bench choice;    - the replacement is clearly shown before the match;
@@ -19,6 +20,7 @@ function playWeek(st, u){ E.subsWeekStart(st); for (let p = E.subsWeekPending(st
   const ms = E.subsWeekContinue(st, true) || []; const m = ms.find(m => m.home.id === u.id || m.away.id === u.id); return m && { m, s: m.home.id === u.id? 0 : 1 }; }
 (async () => {
   console.log('1. the engine');
+  const ADOPTED = E.CFG.SUBS.FILL_BENCH; ok(ADOPTED === true, 'the correction is on in the game as built (adopted by John, 11 December 2026)');
   E.CFG.SUBS.FILL_BENCH = true;
   { const { st, u, xi } = game(11); const a = E.autoBench(st, u, xi()); u.subsPlan = { bench: a.map(p => p.id), planned: [] };
     const b = E.subsBenchFor(st, u, xi(), u.subsPlan.bench);
@@ -65,15 +67,16 @@ function playWeek(st, u){ E.subsWeekStart(st); for (let p = E.subsWeekPending(st
     ok(lapsed.some(l => l.on === named[0].id && /not on the bench/.test(l.why)), 'it lapses, saying the substitute was not on the bench');
     ok(ch.some(c => c.on === named[1].id && c.why === 'planned') || lapsed.some(l => l.on === named[1].id), 'the other planned change, naming a man who is there, is handled as before');
     ok(u.subsPlan.planned.length === 2 && u.subsPlan.planned[0].on === named[0].id, 'the manager\'s planned changes are left as he set them'); }
-  E.CFG.SUBS.FILL_BENCH = false;
+  E.CFG.SUBS.FILL_BENCH = false;   // (the switch turned off, for the comparison only)
   { const { st, u, xi } = game(12); const spare = E.squadOf(st, u).filter(p => E.available(p) && p.pos !== 'GK' && !xi().some(y => y.p.id === p.id));
     spare[0].injury = 3; const b = E.subsBenchFor(st, u, xi(), [spare[0].id, spare[1].id]);
     ok(b.list.length === 1 && !b.fill.length, 'with the switch off, the bench is exactly as before (the injured man dropped, nobody standing in)'); }
+  E.CFG.SUBS.FILL_BENCH = ADOPTED;
   E.CFG.SUBS.on = false;
 
   console.log('2. the screens (the preview, with the correction switched on in the page)');
   { const H = boot({ file: 'soccer-manager-91-subs-preview.html' }); await H.start(['John']); await H.preseason(); const A = H.app(), AE = A.E;
-    AE.CFG.SUBS.FILL_BENCH = true; const st = A.S.state, u = st.clubs[st.userClub], xi = AE.buildXI(st, u, st.userSel || [], u.formation);
+    ok(AE.CFG.SUBS.FILL_BENCH === true, 'the preview page has the correction on'); const st = A.S.state, u = st.clubs[st.userClub], xi = AE.buildXI(st, u, st.userSel || [], u.formation);
     const spare = AE.squadOf(st, u).filter(p => AE.available(p) && p.pos !== 'GK' && !xi.some(y => y.p.id === p.id)), named = [spare[0], spare[1]];
     u.subsPlan = Object.assign({}, u.subsPlan || {}, { bench: named.map(p => p.id), planned: [{ on: named[0].id, off: xi[xi.length - 1].p.id, minute: 60 }] }); named[0].injury = 3;
     const stand = AE.subsBenchFor(st, u, xi, u.subsPlan.bench).fill[0].p;
@@ -86,7 +89,7 @@ function playWeek(st, u){ E.subsWeekStart(st); for (let p = E.subsWeekPending(st
     const other = AE.squadOf(st, u).find(p => AE.available(p) && p.pos !== 'GK' && !xi.some(y => y.p.id === p.id) && p !== stand && !named.includes(p));
     await H.click(`[data-a="sb-bench"][data-id="${other.id}"]`, 80);
     ok(!u.subsPlan.bench.includes(stand.id) && u.subsPlan.bench.includes(other.id) && u.subsPlan.bench.includes(named[1].id) && u.subsPlan.bench.length === 2, 'choosing another man saves him with the manager\'s other named man, and never saves the stand-in as his own choice');
-    AE.CFG.SUBS.FILL_BENCH = false; A.go('home'); await H.sleep(80);
+    AE.CFG.SUBS.FILL_BENCH = false; A.go('home'); await H.sleep(80);   // (the switch turned off in the page, for the comparison only)
     ok(!/stands in for/.test(H.text()), 'with the switch off, Home says nothing of stand-ins');
     ok(!H.errors || !H.errors.length, 'no page errors'); }
   console.log(`\n${checks} checks, ${fails? fails + ' FAILED' : 'all passed'}`); process.exit(fails? 1 : 0);

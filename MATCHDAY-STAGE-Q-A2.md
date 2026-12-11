@@ -171,6 +171,33 @@ What I would ask for later:
 3. **Stand-ins:** agree to keep the six-times stand-in as "a less powerful phone" and add the unslowed one as a conservative proxy for yours (section 2).
 4. Then, if you are content, close Q-a and authorise Q-b1.
 
+## 10. The Q-a closeout (after John's approval of 11 December 2026, 22:21)
+
+**Decided by John:**
+* Q13 adopted, with Q16.
+* The three measuring environments as proposed, with the distinction that a slowed processor is not a lower-specification phone (`DEVICE-PROTOCOL.md`).
+* Further Galaxy runs deferred to the start of Q-c and after it.
+* Q8 to be marked resolved once he has run the two check copies on his Galaxy.
+* Q-a to close after that; **then Q-b1 only is authorised.**
+
+**Done:**
+* **Q13 enabled:** `CFG.SUBS.FILL_BENCH` on, build **`1.8.0-qa3`**. Its listed engine change updated, two suites adjusted for it (`TESTING-BACKLOG.md`, section 17), the bench-selection safeguards and both balance samples kept.
+* **Full regression with Q13 on, from a fresh copy** (`npm ci`, built afresh), all 65 suites:
+  * **64 pass.**
+  * `test-phase25.js` fails on the stopwatch only (413 ms against 400), the open setup exception.
+  * Among those that pass: `test-bench-fill.js` 26 of 26, `test-subs-ui.js` 46 of 46, `test-subs-engine.js` 26 of 26, `test-subs-ai.js` 13 of 13, `test-history.js` 8 of 8, `test-presentation-only.js` 14 of 14.
+  * `test-subs-on.js` and `test-subs-off.js` pass: every week as recorded.
+  * `test-camera.js` passes, with the three phone landscape checks reported OPEN as before.
+* **Q13 and Q16 marked resolved** in `STAGE-Q-BACKLOG.md`.
+* The setup-time and phone performance exceptions stay open for Q-c. Every other backlog decision is unchanged.
+
+**Waiting:** John's Q8 check on his Galaxy (`sm91-q8-check-D-7099096.html` should fail to draw the match; `sm91-q8-check-Qa2.html` should draw it with the four departed men). When he confirms:
+* Q8 is marked resolved;
+* Q-a is formally closed at the commit and build recorded here: PENDING_CLOSE;
+* Q-b1 begins.
+
+**Preserved:** `16eb625` (`1.8.0-qa1`) with its report commit `0274f28`; `5dc65cc` (`1.8.0-qa2`) with its report commit `e158b94`.
+
 ## John's message of 11 December 2026, 17:00, in his words
 
 > Thanks for completing Q-a and providing the detailed checkpoint report and device benchmark files.
@@ -383,6 +410,113 @@ What I would ask for later:
 > Q-b1 is not yet authorised.
 >
 > Everything remains on `milestone-4-matchday`, with production and all previous checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> There is no need to produce video recordings.
+
+## John's message of 11 December 2026, 22:21, in his words
+
+> Thanks for completing the remaining Q-a investigations and recording my Galaxy benchmark results.
+>
+> I'm happy with the findings and the proposed corrections.
+>
+> ### 1. Q13 and Q16: Approved
+>
+> Please adopt Q13 by enabling `CFG.SUBS.FILL_BENCH`.
+>
+> The measurements demonstrate a substantial improvement in substitute availability without any material change to the established gameplay balance.
+>
+> I'm satisfied that the implementation meets our agreed principles, including retaining valid manager selections, identifying stand-ins, preserving preferred substitutes and preventing planned changes from silently transferring to another player.
+>
+> The discovery that a previously sold player could still appear for his former club makes this correction particularly important.
+>
+> Please ensure Q16 is also marked as resolved once the correction is enabled and verified.
+>
+> Please retain all the new bench-selection safeguards and both independent balance samples.
+>
+> I'm also happy with the correction to the Squad screen and the strengthened test that verifies the manager's selection is actually saved.
+>
+> Please rerun the full regression with Q13 enabled before formally closing Q-a.
+>
+> ### 2. Performance testing: Approved
+>
+> I'm happy to retain the six-times-slowed environment as a constrained-performance stress test and add the unslowed environment as an approximate, conservative proxy for my Galaxy.
+>
+> However, please distinguish between a simulated slower processor and an actual lower-specification mobile device.
+>
+> The simulation is useful for measuring relative performance and identifying bottlenecks, but it does not necessarily reproduce the graphics hardware, memory or browser behaviour of a cheaper phone.
+>
+> We can investigate actual lower-specification devices during Q-c or Q-d where practical.
+>
+> Please retain:
+>
+> - My actual Galaxy as the primary real-device reference.
+> - The unslowed simulation for quick development comparisons.
+> - The six-times-slowed simulation for constrained-performance testing.
+> - All existing performance thresholds.
+> - Our planned optimisation scope and provisional targets.
+>
+> I'm happy to defer further Galaxy benchmark runs until the beginning of Q-c, with another comparable set following optimisation.
+>
+> ### 3. Q8 verification
+>
+> I will run the two Q8 check copies on my Galaxy and confirm the results separately.
+>
+> Subject to successful verification, I'm happy for Q8 to be marked as resolved.
+>
+> There is no need for further development in this area.
+>
+> ### 4. Q-a: Final closeout
+>
+> Please preserve `16eb625` and `5dc65cc`, together with their respective report-only commits.
+>
+> Following the successful Q8 verification, activation of Q13 and final regression, please formally close Q-a and record the exact closing commit and build reference.
+>
+> Please retain the outstanding setup-time and mobile performance exceptions for Q-c.
+>
+> All other previously agreed backlog decisions remain unchanged.
+>
+> ### 5. Q-b1: Football movement and natural player behaviour
+>
+> Once the above closeout requirements are satisfied, I authorise Q-b1 only.
+>
+> Please follow the approved Stage Q plan, concentrating on:
+>
+> - V01: Players moving whilst facing the wrong direction.
+> - V02: Players sliding across the pitch rather than running naturally, particularly whilst carrying the ball.
+> - V03: Players standing idle whilst waiting for teammates to move into position.
+> - Natural movement and players returning to position following all types of stoppages.
+> - V14: Apparent hesitation caused by unnatural football behaviour rather than technical performance.
+> - The related existing movement and contact backlog items identified during Q-a.
+>
+> I'd particularly like us to look at the football as a whole rather than simply improving isolated animation measurements.
+>
+> Players should move, turn, carry the ball, shield possession and interact with teammates in a believable manner.
+>
+> Please distinguish intentional backward or sideways movement, such as a defender jockeying, from genuinely incorrect facing.
+>
+> Equally, I don't want players moving unnecessarily simply to eliminate stationary frames. A player standing still should do so for a believable football reason.
+>
+> Please measure the existing behaviour before making changes and provide before-and-after comparisons across independent samples.
+>
+> Retain the existing animation library wherever possible.
+>
+> No changes to the underlying match engine, gameplay balance or official match records are authorised as part of Q-b1.
+>
+> Please continue monitoring performance throughout the work, without undertaking dedicated optimisation.
+>
+> ### 6. Q-b1 checkpoint
+>
+> Please provide playable offline previews with substitution rules on and off, developer-only review options where useful, the movement and contact audit results, performance comparisons and the full regression.
+>
+> I'd like to visually review the improvements on my Galaxy.
+>
+> Please stop at the Q-b1 checkpoint before beginning Q-b2.
+>
+> The feature freeze and all existing production controls remain in force.
+>
+> Everything remains on `milestone-4-matchday`, with production and previous checkpoints untouched.
 >
 > Nothing is to be merged into main, deployed or tagged without my explicit approval.
 >

@@ -313,8 +313,9 @@ const CFG = {
     BENCH: 2, CHANGES: 2,
     // Q13 (John, 11 December 2026, 17:00): a manager's named substitute who cannot sit on the bench (injured, suspended, picked in
     // the side, or no longer at the club) is replaced for that match by the assistant's choice; the manager's own choice is kept and
-    // returns when he can. Off until John has seen it measured against the approved rules-on baseline (MATCHDAY-STAGE-Q-A2.md).
-    FILL_BENCH: false,
+    // returns when he can. Measured against the approved rules-on baseline (MATCHDAY-STAGE-Q-A2.md) and adopted by John on
+    // 11 December 2026, 22:21. Off gives the engine exactly as before (kept for the comparison and its tests).
+    FILL_BENCH: true,
     // each mechanism on its own, for the measurements of S-b; all false is the neutral engine (minute by minute, nothing else)
     MECH: { fatigue: true, injuries: true, reds: true, subs: true, halftime: true },
     // match fatigue (section 0.2): builds from nothing at kick-off, by the minute; a man's worth is multiplied by 1 - EFFECT x

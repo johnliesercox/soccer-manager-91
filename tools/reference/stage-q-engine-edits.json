@@ -1,5 +1,5 @@
 {
- "note": "Stage Q's engine changes (Q-a continued, 11 December 2026: Q13's switchable named-bench correction, CFG.SUBS.FILL_BENCH, off). Taken out of engine.js again they must leave the engine as Stage D closed it (7099096), kept as legacy/engine.pre-stage-q.js. test-presentation-only.js.",
+ "note": "Stage Q's engine changes (Q-a continued, 11 December 2026: Q13's switchable named-bench correction, CFG.SUBS.FILL_BENCH, adopted on by John on 11 December 2026, 22:21). Taken out of engine.js again they must leave the engine as Stage D closed it (7099096), kept as legacy/engine.pre-stage-q.js. test-presentation-only.js.",
  "before": "legacy/engine.pre-stage-q.js",
  "beforeMd5": "974f685273a328c08dd050f04a6f7115",
  "blocks": [
@@ -10,7 +10,7 @@
  ],
  "pairs": [
   [
-   "    // Q13 (John, 11 December 2026, 17:00): a manager's named substitute who cannot sit on the bench (injured, suspended, picked in\n    // the side, or no longer at the club) is replaced for that match by the assistant's choice; the manager's own choice is kept and\n    // returns when he can. Off until John has seen it measured against the approved rules-on baseline (MATCHDAY-STAGE-Q-A2.md).\n    FILL_BENCH: false,",
+   "    // Q13 (John, 11 December 2026, 17:00): a manager's named substitute who cannot sit on the bench (injured, suspended, picked in\n    // the side, or no longer at the club) is replaced for that match by the assistant's choice; the manager's own choice is kept and\n    // returns when he can. Measured against the approved rules-on baseline (MATCHDAY-STAGE-Q-A2.md) and adopted by John on\n    // 11 December 2026, 22:21. Off gives the engine exactly as before (kept for the comparison and its tests).\n    FILL_BENCH: true,",
    ""
   ],
   [

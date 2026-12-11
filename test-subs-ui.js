@@ -107,9 +107,12 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
     ok(noBench===noBenchSaid, `a half-time with nobody on the bench says so and offers no one to take off (${noBenchSaid} of ${noBench} such weeks on the way)`);
     await H.click('[data-a="md-continue"]'); await next(H);
     ok(u().formation==='4-4-2', 'the club\'s own formation for later matches is as it was');
-    // a half-time with nobody on the bench, made on purpose: the manager's two named substitutes injured before the week is played
-    { const c = u(), xi = E.buildXI(st(), c, [], c.formation), spare = E.squadOf(st(), c).filter(p => p.pos!=='GK' && !xi.some(x => x.p.id===p.id)).slice(0, 2);
-      c.subsPlan = Object.assign({}, c.subsPlan, { bench: spare.map(p => p.id), planned: [] }); for (const p of spare) p.injury = 3;
+    // a half-time with nobody on the bench, made on purpose. (Q-a closeout, 11 December 2026: since Q13's correction is on, a named
+    // substitute who is injured is replaced by a stand-in, so injuring the two named men no longer empties the bench; every man
+    // outside the side is injured instead, so nobody is fit to stand in, which is how a bench can still be empty. Justified in
+    // TESTING-BACKLOG.md, section 17; the check itself is unchanged.)
+    { const c = u(), xi = E.buildXI(st(), c, [], c.formation), outside = E.squadOf(st(), c).filter(p => !xi.some(x => x.p.id===p.id)), spare = outside.filter(p => p.pos!=='GK').slice(0, 2);
+      c.subsPlan = Object.assign({}, c.subsPlan, { bench: spare.map(p => p.id), planned: [] }); for (const p of outside) p.injury = 3;
       await endTurns(H); await H.waitFor(() => A.S.screen==='htfirst', 'the half-time'); await toTalk(H);
       const empty = A.S.ht.v.mine.benchLeft.length===0 && A.S.ht.v.mine.changesLeft > 0;
       await H.click('[data-a="sb-htopen"]');
