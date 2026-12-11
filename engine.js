@@ -311,6 +311,10 @@ const CFG = {
   // the game: the rules are built and tested; the screens, the week in two steps and the saved game come at S-c.
   SUBS: { on: false,
     BENCH: 2, CHANGES: 2,
+    // Q13 (John, 11 December 2026, 17:00): a manager's named substitute who cannot sit on the bench (injured, suspended, picked in
+    // the side, or no longer at the club) is replaced for that match by the assistant's choice; the manager's own choice is kept and
+    // returns when he can. Off until John has seen it measured against the approved rules-on baseline (MATCHDAY-STAGE-Q-A2.md).
+    FILL_BENCH: false,
     // each mechanism on its own, for the measurements of S-b; all false is the neutral engine (minute by minute, nothing else)
     MECH: { fatigue: true, injuries: true, reds: true, subs: true, halftime: true },
     // match fatigue (section 0.2): builds from nothing at kick-off, by the minute; a man's worth is multiplied by 1 - EFFECT x
@@ -804,11 +808,29 @@ function autoBench(state, club, xi, wantKeeper){
   const d = best(['DEF','MID'], p => p.pos!=='GK'); if (d && out.length < CFG.SUBS.BENCH) out.push(d);
   const f = best(['MID','FWD'], p => p.pos!=='GK'); if (f && out.length < CFG.SUBS.BENCH) out.push(f);
   return out; }
+// the bench a club takes into a match. With no names: the assistant's (autoBench). With names: as the manager named them; with
+// CFG.SUBS.FILL_BENCH on, a named man who cannot sit on the bench is replaced by the assistant's choice among the rest (a keeper
+// for a keeper), and fewer than two only if nobody fit is left. Returns the bench, whether it is the assistant's, the stand-ins
+// (each with the man he stands in for and why) and the named men left out. Nothing here changes the manager's own names.
+function subsBenchFor(state, club, xi, named){
+  const xiIds = new Set(xi.map(x => x.p.id)), P = b => typeof b==='number'? state.players[b] : b;
+  if (!named) return { list: autoBench(state, club, xi), auto: true, fill: [], out: [] };   // (an empty list stays empty, as before)
+  if (!CFG.SUBS.FILL_BENCH) return { list: named.map(P).filter(p => p && available(p) && !xiIds.has(p.id)).slice(0, CFG.SUBS.BENCH), auto: false, fill: [], out: [] };
+  const keep = [], out = [];
+  for (const b of named.slice(0, CFG.SUBS.BENCH)){ const p = P(b), id = typeof b==='number'? b : (p && p.id);
+    const why = !p || p.club!==club.id? 'no longer at the club' : xiIds.has(p.id)? 'in the side' : p.injury > 0? 'injured' : p.ban > 0? 'suspended' : null;
+    if (why) out.push({ id, name: p? p.name : '', pos: p? p.pos : null, why, at: keep.length + out.length }); else keep.push(p); }
+  if (!out.length) return { list: keep, auto: false, fill: [], out };
+  const pool = autoBench(state, club, xi.concat(keep.map(p => ({ p }))), out.some(o => o.pos==='GK'));
+  const list = named.slice(0, CFG.SUBS.BENCH).map(() => null), fill = []; let k = 0;
+  for (const p of keep){ while (out.some(o => o.at===k)) k++; list[k++] = p; }
+  for (const o of out){ const r = pool.find(q => !keep.includes(q) && !fill.some(f => f.p===q)); if (!r) continue; list[o.at] = r; fill.push({ p: r, for: o.id, forName: o.name, why: o.why }); }
+  return { list: list.filter(Boolean), auto: false, fill, out }; }
 function subsCleanPlanned(list){ return (list||[]).slice(0, CFG.SUBS.CHANGES).filter(c => c && c.on!==undefined && c.off!==undefined).map(c => ({ on: +c.on, off: +c.off, minute: c.minute? Math.max(1, Math.min(120, Math.round(c.minute))) : null, cond: c.cond || null, from: c.from || CFG.SUBS.CONDITIONAL_FROM, slot: c.slot || null, state: 'pending' })); }
 // a side as the match holds it
 function subsSide(state, club, xi, k, plan, opts){
   const xiIds = new Set(xi.map(x => x.p.id));
-  const bench = (opts['bench'+k] || autoBench(state, club, xi)).map(b => typeof b==='number'? state.players[b] : b).filter(p => p && available(p) && !xiIds.has(p.id)).slice(0, CFG.SUBS.BENCH);
+  const bench = subsBenchFor(state, club, xi, opts['bench'+k]).list;
   return { k, club, plan: cleanPlan(plan), plan0: cleanPlan(plan), men: xi.map(x => ({ p: x.p, slot: x.slot, line: x.slot, on: 0, off: null, why: null, f: 0, fit0: x.p.fitness, booked: 0, yc: 0, knock: false, injured: false })),
     bench, used: 0, planned: subsCleanPlanned(opts['planned'+k]!==undefined? opts['planned'+k] : subsAIFor(state, club, opts) && CFG.SUBS.AI.planned? subsAIPlan(state, club, xi, bench, opts, plan) : []), cover: Object.assign({ GK: 'best', DEF: 'best', MID: 'best', FWD: 'best' }, opts['cover'+k] || {}), changes: [], lapsed: [], short: 0 }; }
 const subsOnPitch = sd => sd.men.filter(x => x.off===null);
@@ -918,7 +940,7 @@ function subsStep(mp, sd, m){
     const offX = sd.men.find(x => x.p.id===pc.off), onP = sd.bench.find(p => p.id===pc.on);
     const lapse = why => { pc.state = 'lapsed'; pc.why = why; pc.at = m; sd.lapsed.push({ min: m, on: pc.on, off: pc.off, why, minute: pc.minute, cond: pc.cond }); };
     if (!offX || offX.off!==null){ lapse(offX && offX.why==='sent off'? 'he was sent off' : offX && offX.why==='injured'? 'he was injured' : 'he had already gone off'); continue; }
-    if (!onP || sd.men.some(x => x.p===onP)){ lapse('the substitute was already on'); continue; }
+    if (!onP || sd.men.some(x => x.p===onP)){ lapse(!onP && CFG.SUBS.FILL_BENCH? 'the substitute was not on the bench' : 'the substitute was already on'); continue; }
     if (sd.used >= S.CHANGES){ lapse('no substitutions left'); continue; }
     const ok = subsCondMet(mp, sd, pc, offX);
     if (!ok){ if (pc.minute) lapse('the condition was not met at ' + pc.minute); continue; }
@@ -3263,7 +3285,7 @@ function restore(state){ let m=0; for (const id in state.players) m=Math.max(m, 
 // ---------- Exports ----------
 const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, autoSelect, tableFor, squadOf, divClubs, expectedPos,
   subsWeekStart, subsWeekPending, subsWeekView, subsWeekDecide, subsWeekContinue, subsAdvanceWeek, subsFreeze, subsThaw, subsHalfTimeSetting, subsNeedsAttention, weekFixtures, euroFixtures,
-  subsOn, enableSubs, subsStart, subsHalfTime, subsHalfTimeView, subsFinish, subsCommit, playMatchSubs, playMatchAny, autoBench, subsReslot, subsRate, subsCond, subsAIPlan, subsAIHalfTime, subsAIFor, subsAILean, subsPickScorer, pickScorer,
+  subsOn, enableSubs, subsStart, subsHalfTime, subsHalfTimeView, subsFinish, subsCommit, playMatchSubs, playMatchAny, autoBench, subsBenchFor, subsReslot, subsRate, subsCond, subsAIPlan, subsAIHalfTime, subsAIFor, subsAILean, subsPickScorer, pickScorer,
   buyFromList, bidForPlayer, acceptOffer, acceptJob, teamStrength, effSkill, fmt, seedRng, CUP_ROUND_NAMES, refreshValues, wageFor, valueFor,
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
   setPieceRows, shootOutRows,

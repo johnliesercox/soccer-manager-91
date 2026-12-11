@@ -1,0 +1,11 @@
+switch OFF (as the engine is today)
+  whole league: 96400 matches; goals a match 2.656; home / draw / away 48.6 / 22.9 / 28.4%; injuries a match 0.564
+  managers' clubs: 10378 matches; bench at kick-off: two 56.50%, one 32.53%, none 10.97%; stand-ins named 0, of whom came on 0
+    substitutions a match 0.240 (for injuries 0.240); injuries left uncovered 488; goals for 1.256, against 1.531; points a match 1.245
+    a bench man belonging to another club: 0
+switch ON (the proposed correction)
+  whole league: 96400 matches; goals a match 2.654; home / draw / away 48.5 / 23.0 / 28.4%; injuries a match 0.562
+  managers' clubs: 10379 matches; bench at kick-off: two 92.24%, one 6.10%, none 1.66%; stand-ins named 4565, of whom came on 636
+    substitutions a match 0.280 (for injuries 0.280); injuries left uncovered 96; goals for 1.262, against 1.520; points a match 1.254
+    a bench man belonging to another club: 0
+difference for the managers' clubs: points a match 0.008 (0.39 over a 46-match season); goals for 0.006, against -0.011

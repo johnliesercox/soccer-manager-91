@@ -1,0 +1,11 @@
+build 1.8.0-qa1 subs preview (Qa-subs), 2026-12-11T17:34, screen 384x692 at 3.75, cores 2
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36
+calibration 358.6 ms (best of three)
+viewer setup (median): rules off, whole match 1604 ms; rules on, first half 1030 ms; rules on, whole match for the second half 1958 ms
+a week in the engine (median): rules off 43 ms; rules on, both steps 473 ms
+screens (median ms): bar: squad 87; bar: transfers 48; bar: table 56; bar: club 45; bar: home 42; season's statistics 52; Saves screen 40; save to a named slot 286; load it back 279; Play to the next screen 721
+first half: tap to first picture 2118 ms; 56.6 frames a second, typical 16.7 ms, slowest 5% 16.7, slowest 1% 16.8, worst 3149.8 ms; slower than 30 a second 4 of 3397 (0.1%); memory 104 MB
+second half: tap to first picture 2061 ms; 56.2 frames a second, typical 16.7 ms, slowest 5% 16.8, slowest 1% 16.8, worst 2499.9 ms; slower than 30 a second 7 of 3370 (0.2%); memory 104 MB
+done
+real store keys outside the bench: [ 'sm91-slot-1', 'sm91-save' ] ; bench keys: 6 ; existing save: JOHNS-REAL-GAME ; existing slot: JOHNS-SLOT
+errors 0 [] ; requests beyond the file 0 [] ; seconds 198

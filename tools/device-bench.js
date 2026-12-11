@@ -23,10 +23,6 @@
 //          seconds measured), Keep the team, then the second half the same way
 //   - the results as one block of text with a Copy button, to paste back into the chat. They stay on the screen until it is closed.
 const fs = require('fs'), path = require('path');
-const [IN, LABEL, OUTARG] = process.argv.slice(2);
-if (!IN || !LABEL){ console.error('usage: node tools/device-bench.js <built game .html> <label> [out.html]'); process.exit(2); }
-const OUT = OUTARG || path.join(path.dirname(IN), `sm91-device-bench-${LABEL.replace(/[^A-Za-z0-9._-]/g, '')}.html`);
-let html = fs.readFileSync(IN, 'utf8');
 const HEAD = `<script>/* sm91 device bench (tools/device-bench.js): a fenced-off store and no requests beyond this file */
 (function(){ var P = 'sm91-qa-bench:', real = window.localStorage, keys = function(){ var a = []; for (var i = 0; i < real.length; i++){ var k = real.key(i); if (k && k.indexOf(P) === 0) a.push(k.slice(P.length)); } return a; };
   if (!window.__benchCleared){ keys().forEach(function(k){ real.removeItem(P + k); }); window.__benchCleared = true; }
@@ -40,6 +36,12 @@ const HEAD = `<script>/* sm91 device bench (tools/device-bench.js): a fenced-off
   if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
   var a = 91 >>> 0; Math.random = function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 })();</script>`;
+module.exports = { HEAD };   // (the fenced store and the refusal of requests, shared with tools/q8-fixture.js)
+if (require.main === module){
+const [IN, LABEL, OUTARG] = process.argv.slice(2);
+if (!IN || !LABEL){ console.error('usage: node tools/device-bench.js <built game .html> <label> [out.html]'); process.exit(2); }
+const OUT = OUTARG || path.join(path.dirname(IN), `sm91-device-bench-${LABEL.replace(/[^A-Za-z0-9._-]/g, '')}.html`);
+let html = fs.readFileSync(IN, 'utf8');
 const BODY = `<div id="qa-bench" style="position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;background:#101810;color:#e8f0e8;border:2px solid #f0b030;border-radius:8px;padding:8px;font:12px/1.35 monospace;max-height:70vh;overflow:auto">
 <b>SM91 DEVICE BENCH (${LABEL})</b>: a copy for measuring; it keeps its own store and cannot touch your games. <button id="qa-run" style="font:inherit;padding:6px 10px">Run the bench</button>
 <pre id="qa-out" style="white-space:pre-wrap;margin:6px 0 0"></pre><button id="qa-copy" style="display:none;font:inherit;padding:6px 10px">Copy the results</button></div>
@@ -115,3 +117,4 @@ if (html.indexOf('<head>') < 0 || html.lastIndexOf('</body>') < 0){ console.erro
 html = html.replace('<head>', '<head>' + HEAD);
 const at = html.lastIndexOf('</body>'); html = html.slice(0, at) + BODY + html.slice(at);
 fs.writeFileSync(OUT, html); console.log('wrote ' + OUT + ' (' + (html.length/1e6).toFixed(2) + ' MB)');
+}

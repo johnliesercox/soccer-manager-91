@@ -1,0 +1,386 @@
+# Milestone 4, Stage Q, checkpoint Q-a, continued: after John's review of 11 December 2026 (17:00)
+
+For John's review, 11 December 2026. Branch `milestone-4-matchday`; build **`1.8.0-qa2`**; commit: see section 8. Q-a's own report is `MATCHDAY-STAGE-Q-A.md` (commit `16eb625`, build `1.8.0-qa1`, report commit `0274f28`, all preserved). Q-a stays open until Q8 is verified and Q13 is settled; **Q-b1 is not authorised.**
+
+## 0. In short
+
+* **Your Galaxy figures are recorded** as the initial real-device baseline, with viewports and calibration (`MATCHDAY-STAGE-Q-A.md`, section 7).
+* **The six-times stand-in is not your phone.** Unslowed, the test machine is about as fast as your Galaxy for the game's scripts (calibration 81.6 against 80.1 ms). Slowed six times, it models a phone about six times slower than yours: setup and loading read about 5 to 9 times slower than on your phone. It remains useful, as a stand-in for a less powerful phone, but it should not be read as yours (section 2).
+* **Q8 on your Galaxy, without playing a season:** two check copies. One tap builds the exact Q8 game in a few seconds; a second opens the affected match. The Stage D copy shows the defect; the Q-a copy draws the four departed men by name and shirt number (section 3).
+* **Q13 is built as you specified, behind a switch that is off**, and measured:
+  * It cannot move the approved rules-on baseline, which is played by computer managers on the assistant's bench (proved identical with the switch on).
+  * For managers who name their bench, both substitutes are available in 92 to 93% of matches instead of 57 to 58%, and injuries left uncovered fall by about 80%.
+  * Points and goals are unchanged within the noise (two samples of about 10,000 matches each).
+  * **It waits for your decision to adopt** (section 4).
+* **One more defect found and covered by Q13 (Q16):** a named substitute who is sold could still sit on his old club's bench and come on for them. This is preview only, as the rules are off in the game.
+* **Further Galaxy runs:** these are enough for the working baseline now; I suggest one alternating set at the start of Q-c (section 6).
+
+## 1. Your Galaxy results
+
+Recorded in full, run by run, in `MATCHDAY-STAGE-Q-A.md`, section 7. They are also in `STAGE-Q-BACKLOG.md` (Q5, Q6) and in `DEVICE-PROTOCOL.md` ("Results so far"). Single runs, so no conclusions about differences between builds.
+
+## 2. Is the six-times-slowed stand-in representative of your Galaxy?
+
+**How tested.** The exact bench copy you ran (Q-a, substitution preview) was run in the stand-in at its usual size (384x692 at a pixel ratio of 3.75). It ran at four processor speeds: unslowed, and slowed two, four and six times, with nothing else running. The figures can then be set beside yours line by line. Outputs are kept in `tools/reference/qa2-standin-galaxy-bench-rate*.txt`.
+
+| Measure | **Your Galaxy** | Stand-in 1x | 2x | 4x | **6x** | 6x against Galaxy |
+|---|---|---|---|---|---|---|
+| Calibration | **80.1 ms** | 81.6 | 178.9 | 358.6 | 463.9 | 5.8 times |
+| Setup, whole match, rules off | **273 ms** | 467 | 856 | 1,604 | 2,429 | 8.9 times |
+| Setup, rules on: first half | **228 ms** | 341 | 645 | 1,030 | 1,290 | 5.7 times |
+| Setup, rules on: whole match for the second half | **446 ms** | 488 | 1,044 | 1,958 | 2,907 | 6.5 times |
+| A week in the engine, rules on | **121 ms** | 175 | 267 | 473 | 716 | 5.9 times |
+| Save a slot; load it | **71; 62 ms** | 65; 85 | 81; 102 | 286; 279 | 248; 299 | 3.5 to 4.8 times |
+| Play to the next screen | **144 ms** | 117 | 385 | 721 | 705 | 4.9 times |
+| Tap to first picture: first half; second half | **443; 726 ms** | 624; 850 | 963; 1,231 | 2,118; 2,061 | 2,032; 3,238 | 4.6; 4.5 times |
+| Worst frame: first half; second half | **400; 425 ms** | 883; 900 | 1,350; 1,317 | 3,150; 2,500 | 3,083; 4,000 | 7.7; 9.4 times |
+| Frames slower than 30 a second: first half; second half | **0.1%; 0.1%** | 0.0%; 0.1% | 0.1%; 0.1% | 0.1%; 0.2% | 0.2%; 0.4% | |
+| Bottom bar | **33 to 34 ms** | 33 to 34 | 31 to 37 | 42 to 87 | 35 to 83 | |
+
+**What this shows.**
+* **The test machine's processor, unslowed, is about as fast as your Galaxy's for this kind of work.** The calibration, a fixed piece of the game's sort of JavaScript, is 81.6 against 80.1 ms.
+* **So the six-times stand-in is a phone about six times slower than yours.** Script-bound work (setup, the week, loading) reads about 5 to 9 times slower than on your phone. The six-times setting was chosen on 17 November to match your phone's frame figures on the build of that time. Those builds were heavier to draw, and the comparison was of frame pacing, not of setup.
+* **Even unslowed, the stand-in is somewhat slower than your phone on setup and on the pauses:** whole-match setup 467 against 273 ms, worst frames about 0.9 against 0.4 s. Likely reasons:
+  * the stand-in draws the canvas in software on the same processor, where your phone uses its graphics chip;
+  * setup is heavy on memory, which a shared cloud machine handles less well than a phone.
+
+  So the unslowed stand-in is a conservative stand-in for your phone, not an optimistic one.
+* **Frame pacing holds up at every speed** (0.0% to 0.4% of frames slower than 30 a second). The current builds draw cheaply enough that pacing is no longer what separates a fast phone from a slow one. The **pauses** are, and so is **setup**.
+
+**Recommendation, with every threshold and the optimisation plan unchanged as you asked.**
+1. Keep **your Galaxy, measured by the protocol**, as the judge of how the game runs on your phone.
+2. Keep the **six-times stand-in**, now named for what it is: a less powerful phone, about six times slower than yours for scripts. It is the right guard for your Q-c concern about smooth running on weaker devices, and for the cost of the coming visual changes. The 1% slow-frame limit continues to apply to it.
+3. Add the **unslowed stand-in** as a quick, conservative proxy for your phone between device runs.
+4. The 400 ms setup limit stays where it is measured today (`test-phase25.js`, in node on the test machine). That machine reads 505 to 548 ms against 273 to 358 ms on your phone, so the limit is harder there than on your phone. It is not relaxed.
+
+## 3. Q8 on your Galaxy
+
+Two check copies, made by `tools/q8-fixture.js` from the substitution preview:
+* `sm91-q8-check-D-7099096.html`: Stage D's closing build, which has the defect.
+* `sm91-q8-check-Qa2.html`: this build, which has the correction.
+
+Like the bench copies, each keeps its own store (it cannot touch your games) and sends nothing. Open each from Files in Chrome. Each has a small panel:
+
+1. **Prepare the Q8 match.** It builds, in the page, the exact game of `tools/q8-repro.js`: seed 1994, one manager, the substitution rules on. It plays the 42 weeks (about five seconds on the stand-in), so the last week of season 1 is played and the season turns. It finds Arsenal 0-3 Manchester City, lists the men of that match who have now left the game (Jason Wood, Nigel Heywood, Adrian McAllister, Micky Dwyer), and confirms each is gone from the game's list. Then it tries to build the match view.
+2. **Watch it.** It opens the match viewer on that match, as matchday would. The panel comes back when you close the viewer.
+
+What each shows (both tried in the stand-in; your saved game was untouched and nothing was sent):
+* **Stage D copy:** "Building the match view: FAILS". "Watch it" says the match could not be opened. This is Q8.
+* **Q-a copy:** "Building the match view: SUCCEEDS. 25 players drawn; the departed men are drawn as: Jason Wood No. 1, Nigel Heywood No. 7, Adrian McAllister No. 1, Micky Dwyer No. 9". "Watch it" opens the match in the viewer with all 25 players. (Two "No. 1"s is right: Wood is Arsenal's keeper and McAllister City's.)
+
+All the new historical-player and half-time reload checks are kept (`test-history.js`). Its last check changed form, for the reason in section 7. Q8 stays release-blocking until you have verified it.
+
+## 4. Q13: filling a manager's vacant substitute places
+
+**What is built** (`engine.js`, `subsBenchFor`; the screens in `ui.html`), against your principles:
+
+| Your principle | How it is met |
+|---|---|
+| A valid substitute the manager named stays selected | Kept, in his place in the order |
+| Only unavailable selections are replaced | Only a named man who is injured, suspended, picked in the side, or no longer at the club |
+| Replacements use the existing assistant bench logic | The stand-in is the assistant's own choice (`autoBench`) among the rest; a keeper for a keeper when one is fit |
+| The replacement is clearly identifiable before the match | On Home, in the next-match card: "Substitutes: X stands in for Y (injured)". On the Squad screen: the stand-in marked on the bench, and the reason explained |
+| The preferred bench is not permanently overwritten | The manager's names are never changed. When the man can play again his own choice comes back. Choosing someone else on the Squad screen never saves a stand-in as his choice |
+| Fewer than two only if nobody eligible is left | Then the bench is short, and Home and the Squad screen say who is missing and that nobody fit is left |
+| A planned change involving an unavailable man never becomes one about his replacement | Plans are matched to the man by player, so the plan lapses: "the substitute was not on the bench". The Squad screen says beforehand: "Will not happen: Y is injured, and the plan does not pass to anyone standing in for him". The manager's plans are left as he set them |
+| The rules-off engine unchanged | The rules-off fingerprints are identical (`test-subs-off.js`). The bench only exists with the rules on |
+
+**Q16, found on the way.** A substitute a manager has named stays named after he is sold, and the engine still put him on his old club's bench. The Squad screen hides him, so the manager could not see it. With the correction he is "no longer at the club": an unavailable selection, replaced. With the switch off (as today) the defect remains. The rules are on only in the preview, so no released game is affected.
+
+**The switch.** `CFG.SUBS.FILL_BENCH` is **off**, so nothing is adopted. With it off:
+* the engine and screens behave exactly as before;
+* the rules-on and rules-off whole-season fingerprints are identical every week.
+
+**Measured against the approved rules-on baseline.**
+* **The baseline itself cannot move.** It is played by computer managers, who always use the assistant's bench. Shown both ways:
+  * the three rules-on fingerprint games are identical every week with the switch on;
+  * `tools/subs-balance.js` (every mechanism and decision, 13,210 matches) gives identical figures with the switch on and off (goals 2.642, home 49.0%, draw 22.4%, away 28.6%, injuries 0.569). Only the timing column differs.
+* **Where it does change things: managers who name their bench.** `tools/q13-bench.js` plays games with four managers. Each names his two substitutes (the assistant's choice at that moment) at the start of every season, leaves them, and keeps his team at half-time. The same seeds are played with the switch off and on, for a main sample and an independent one, each of 40 games of two seasons (about 96,400 matches, 10,400 of them the managers'). Outputs: `tools/reference/q13-bench-*.txt`.
+
+| Managers' clubs | Main: off | Main: on | Independent: off | Independent: on |
+|---|---|---|---|---|
+| Both substitutes at kick-off | 57.9% | **93.1%** | 56.5% | **92.2%** |
+| One | 31.9% | 5.3% | 32.5% | 6.1% |
+| None | 10.1% | **1.6%** | 11.0% | **1.7%** |
+| Stand-ins named; of them came on | 0 | 4,492; 553 | 0 | 4,565; 636 |
+| Substitutions a match (all for injuries) | 0.243 | 0.276 | 0.240 | 0.280 |
+| Injuries left uncovered | 432 | **81** | 488 | **96** |
+| Goals for; against a match | 1.272; 1.541 | 1.265; 1.540 | 1.256; 1.531 | 1.262; 1.520 |
+| Points a match | 1.233 | 1.225 | 1.245 | 1.254 |
+| **Whole league:** goals a match; home / draw / away; injuries | 2.665; 48.7 / 23.0 / 28.4%; 0.567 | 2.664; 48.7 / 23.0 / 28.3%; 0.567 | 2.656; 48.6 / 22.9 / 28.4%; 0.564 | 2.654; 48.5 / 23.0 / 28.4%; 0.562 |
+
+**Reading it.**
+* **A manager who names his bench and leaves it** is today without a full bench in about 42% of matches, and has nobody at all in about 1 in 10. With the correction, he has both in about 92 to 93%; the remaining 1.6% are matches with nobody fit left.
+* **Injuries left without a substitute fall by about 80%.**
+* **The effect on results is nil within the noise:** points move by -0.008 a match in one sample and +0.008 in the other. The standard error of each figure is about 0.013. Goals for and against likewise.
+* **The whole league is unchanged** to the precision of the samples. Only four of 64 clubs are affected, by a few substitutions a season.
+
+So the correction does what you intended (managers no longer start matches unintentionally short) without changing the balance. **To adopt it:** the switch is turned on (one line), its suite and the backlog updated, and the screens' stand-in wording goes live in the preview. Nothing else is needed. The existing fingerprints are unaffected, as shown.
+
+**Tests:** `test-bench-fill.js`, 24 checks, all passing. They cover each principle above in the engine (including that the match takes exactly the bench the screens show), the stand-in on Home and the Squad screen, the planned-change wording, a stand-in never being saved, Q16 with the switch off and on, and the switch off behaving as before.
+
+## 5. Your other decisions, recorded
+
+* **Q1 and Q2:** kept for Q-b2, with your requirements in `STAGE-Q-BACKLOG.md`:
+  * the goal-line check tells legitimate disallowed goals apart from ordinary missed, saved and blocked shots;
+  * no ordinary miss may appear to enter the goal;
+  * the ball keeps a believable trajectory after going over the bar;
+  * corners come from a believable clearance, save, block or deflection, with the right player making the last contact.
+* **Set pieces (section 3d.5):** kept as provisional reference figures, not reopened. They go into the Q-b2/Q-b3 report, not as quotas (`MATCHDAY-BACKLOG.md`).
+* **Q14:** for Q-b5. The report shows the man's name and the position he played in that match, from the match's own information, with no unnecessary storage.
+* **The intermittent UI test:** approved as it stands. The deliberate empty-bench check and every functional assertion are kept.
+
+## 6. Do I need more Galaxy runs now?
+
+**No, these are enough for the working baseline.** They show the game well inside both limits on your phone, and the pauses are the thing to work on. Three single runs cannot separate the builds, but nothing in Q-a was meant to change timing, and the test machine's five alternating runs found no difference.
+
+What I would ask for later:
+* **One alternating set at the start of Q-c** (Stage D reference and the then-current build, three runs each, standard game and substitution preview). That is the "before" for the optimisation work.
+* **The same after Q-c**, as the "after".
+* **If you happen to have an older or cheaper Android phone,** one set on it would tell us how far the six-times stand-in is from a real weaker device. It is not needed.
+
+## 7. Tests and regression
+
+**Full regression, from a fresh copy** (`npm ci`, built afresh): all 65 suites, Stage D's 63 plus `test-history.js` and the new `test-bench-fill.js`.
+* **64 pass.**
+* **`test-phase25.js` fails on the stopwatch only** (464 ms against 400), the open setup exception, unchanged in kind.
+* `test-subs-ui.js` 46 of 46, `test-bench-fill.js` 24 of 24, `test-history.js` 8 of 8, `test-presentation-only.js` 14 of 14.
+* `test-subs-on.js` and `test-subs-off.js` pass: every week as recorded.
+* `test-camera.js` passes, with the three phone landscape checks reported OPEN as before.
+
+**A defect of mine, caught on the way.** Making the Squad screen keep stand-ins out of the manager's own choice, I put a comment at the end of a line that carried more code, which commented the rest of it out. Tapping a player to name him as a substitute then did nothing, switch or no switch. The first full regression caught it (`test-subs-ui.js`, "the manager names his two substitutes", failing every time). My own Q13 check had missed it: it only asserted that the stand-in was not saved, which a tap doing nothing also satisfies. Now:
+* the line is corrected;
+* the Q13 check requires the tapped man to be saved with the other named man, and was shown to fail on the broken line;
+* that `test-subs-ui.js` check reports what each tap left if it ever fails (description only);
+* the Q8 check copy for your phone was remade from the corrected build;
+* the full regression above was run afresh after the correction.
+
+**Changed tests, with the reason:** `test-history.js`, section 6. It compared `engine.js` with Stage D's closing build by its hash, which showed that the Q8 cure needed no engine change and stored nothing. The engine now holds the Q13 switch, so the hash no longer fits. What the check was for is now tested directly: drawing every match of a season's last week that the viewer can draw, rules off and on, leaves the game exactly as it would be saved. Every other check is unchanged. Recorded in `TESTING-BACKLOG.md`, section 16.
+
+## 8. Commit and build
+
+PENDING_COMMIT
+
+## 9. For your decision
+
+1. **Q13:** adopt the bench correction (turn the switch on), or not.
+2. **Q8:** verify with the two check copies on your Galaxy.
+3. **Stand-ins:** agree to keep the six-times stand-in as "a less powerful phone" and add the unslowed one as a conservative proxy for yours (section 2).
+4. Then, if you are content, close Q-a and authorise Q-b1.
+
+## John's message of 11 December 2026, 17:00, in his words
+
+> Thanks for completing Q-a and providing the detailed checkpoint report and device benchmark files.
+>
+> I'm happy with the technical investigation and the identification of the genuine defects.
+>
+> I've now completed an initial set of benchmarks on my Galaxy S23 Ultra, and the results are considerably more encouraging than those from the simulated phone environment.
+>
+> ### 1. Galaxy benchmark results
+>
+> All three benchmark runs completed successfully.
+>
+> **Stage D: 1.8.0-matchday4c1 — substitutions enabled**
+>
+> - Calibration: 76.1 ms.
+> - Whole-match setup: 280 ms.
+> - First-half setup: 237 ms.
+> - Whole-match setup for the second half: 459 ms.
+> - Weekly engine processing: 11 ms rules off, 122 ms rules on.
+> - Bottom navigation: 33–34 ms.
+> - Save to named slot: 57 ms.
+> - Load saved game: 59 ms.
+> - Play to next screen: 145 ms.
+> - First half, tap to first picture: 417 ms.
+> - First-half frame rate: 59.3 FPS.
+> - First-half worst frame: 283.4 ms.
+> - First-half slow frames: 4 of 3,561 (0.1%).
+> - Second half, tap to first picture: 699 ms.
+> - Second-half frame rate: 58.8 FPS.
+> - Second-half worst frame: 533.7 ms.
+> - Second-half slow frames: 4 of 3,527 (0.1%).
+> - Reported memory: 77.6 MB.
+>
+> **Q-a: 1.8.0-qa1 — substitutions enabled**
+>
+> - Calibration: 80.1 ms.
+> - Whole-match setup: 273 ms.
+> - First-half setup: 228 ms.
+> - Whole-match setup for the second half: 446 ms.
+> - Weekly engine processing: 10 ms rules off, 121 ms rules on.
+> - Bottom navigation: 33–34 ms.
+> - Save to named slot: 71 ms.
+> - Load saved game: 62 ms.
+> - Play to next screen: 144 ms.
+> - First half, tap to first picture: 443 ms.
+> - First-half frame rate: 60.5 FPS.
+> - First-half worst frame: 400.1 ms.
+> - First-half slow frames: 3 of 3,631 (0.1%).
+> - Second half, tap to first picture: 726 ms.
+> - Second-half frame rate: 59.5 FPS.
+> - Second-half worst frame: 424.9 ms.
+> - Second-half slow frames: 4 of 3,569 (0.1%).
+> - Reported memory: 82.4 MB.
+>
+> **Q-a: 1.8.0-qa1 — standard game**
+>
+> - Calibration: 94.9 ms.
+> - Whole-match setup: 358 ms.
+> - First-half setup: 229 ms.
+> - Whole-match setup for the second half: 457 ms.
+> - Weekly engine processing: 10 ms rules off, 126 ms rules on.
+> - Bottom navigation: 33–34 ms.
+> - Save to named slot: 63 ms.
+> - Load saved game: 71 ms.
+> - Play to next screen: 76 ms.
+> - Tap to first picture: 571 ms.
+> - Frame rate: 59.4 FPS.
+> - Worst frame: 350.2 ms.
+> - Slow frames: 3 of 3,563 (0.1%).
+> - Reported memory: 82.4 MB.
+>
+> The typical frame time across all three tests was 16.7 ms, with the slowest 1% figure reported at 16.8 ms.
+>
+> Please record these results in the Q-a checkpoint report and performance backlog as our initial real-device baseline.
+>
+> I appreciate that these are individual runs rather than the full three-run alternating sample, so please don't draw definitive conclusions about differences between the builds yet.
+>
+> The viewport was 384x748 for Q-a with substitutions, and 384x692 for the other two tests. Please retain these details alongside the calibration figures.
+>
+> ### 2. Performance observations
+>
+> The difference between my actual Galaxy and the simulated phone environment is substantial.
+>
+> In particular, Q-a's tap-to-first-picture times were:
+>
+> - First half: 443 ms on my Galaxy, compared with approximately 2.58 seconds on the simulated phone.
+> - Second half: 726 ms on my Galaxy, compared with approximately 4.69 seconds on the simulated phone.
+>
+> The actual device also maintains approximately 60 FPS, with only 0.1% of frames below 30 FPS.
+>
+> This is considerably more encouraging than the simulated phone measurements.
+>
+> Please investigate whether the six-times-slowed phone environment remains a representative comparison for this device, particularly for match setup and loading.
+>
+> However, I don't want to relax any existing performance thresholds or abandon our planned optimisation work.
+>
+> We still need to account for less powerful devices and the potential performance cost of the forthcoming visual improvements.
+>
+> The worst individual frames, ranging from approximately 350 to 534 ms when considering each run's maximum, also suggest that there are noticeable pauses worth investigating.
+>
+> During Q-c, I'd particularly like us to concentrate on:
+>
+> - Eliminating individual freezes and noticeable interruptions.
+> - Avoiding unnecessary reconstruction of the first half.
+> - Improving match setup and loading.
+> - Memory consumption and artwork caching.
+> - Maintaining smooth performance on less powerful devices.
+>
+> Please retain the existing 400 ms setup threshold and 1% slow-frame threshold.
+>
+> Our provisional optimisation target remains towards 300 ms, with 250 ms as a stretch target.
+>
+> ### 3. Q8: Historical match viewer
+>
+> I'm happy with the proposed correction, particularly that you've achieved it without increasing the saved-game size or changing the save format.
+>
+> Please retain all the new historical player and half-time reload checks.
+>
+> Could you also provide a simple way for me to reproduce and verify the original Q8 defect and its correction on my Galaxy, ideally through a developer review option or prepared test fixture?
+>
+> I'd prefer not to have to play through an entire season to reproduce the specific circumstances.
+>
+> Q8 remains release-blocking until the verification is complete.
+>
+> ### 4. Intermittent UI test: Approved
+>
+> Thank you for establishing the actual causes of the failures rather than simply increasing the test's waiting times.
+>
+> I'm satisfied with the three identified causes, the genuine empty-bench interface correction and the improved waiting mechanism.
+>
+> I'm also happy to accept the 50 successful runs across two sequences of 25.
+>
+> There is no need to repeat the exercise solely to achieve 50 consecutive runs in a single sequence.
+>
+> Please retain the new deliberate empty-bench check and all existing functional assertions.
+>
+> ### 5. Q13: Bench selection
+>
+> My preference is to automatically fill vacant substitute places when a manager's previously named substitutes become unavailable through injury, suspension or selection in the starting XI.
+>
+> I don't want managers unintentionally starting matches with fewer substitutes when eligible players are available.
+>
+> Please retain the following principles:
+>
+> - Any valid substitute explicitly selected by the manager remains selected.
+> - Only unavailable selections are replaced.
+> - Replacements are selected using the existing assistant bench-selection logic.
+> - The replacement is clearly identifiable before the match.
+> - The manager's preferred bench is not permanently overwritten.
+> - If insufficient eligible players are available, the bench can legitimately contain fewer than two substitutes.
+>
+> Please also ensure that any existing planned substitution involving an unavailable player cannot silently become an instruction involving the replacement player.
+>
+> I'm conscious that this affects the rules-on engine.
+>
+> Please measure the proposed correction against our approved rules-on balance baseline and present the findings before permanently adopting it.
+>
+> Please retain the rules-off engine unchanged.
+>
+> I consider this a correction to our existing substitution functionality rather than an expansion of the feature scope.
+>
+> ### 6. Q1 and Q2: Visual defects
+>
+> I'm pleased that you've identified the precise causes of both issues and established that neither affects the underlying match record.
+>
+> Please retain both for Q-b2.
+>
+> Q1 remains an essential release requirement.
+>
+> For the new goal-line regression check, please distinguish legitimate disallowed goals from ordinary missed, saved or blocked shots.
+>
+> The ball must never appear to enter the goal during an ordinary missed shot.
+>
+> Please also ensure that the ball maintains a believable trajectory after going over the bar, rather than abruptly changing height.
+>
+> For Q2, please ensure corners arise from a believable clearance, save, block or deflection, with the appropriate player making the final contact.
+>
+> ### 7. Set-piece figures
+>
+> Please retain the figures in section 3d.5 as provisional reference figures for now.
+>
+> I don't want to reopen the underlying set-piece balance unnecessarily.
+>
+> We will review the frequency, variety and presentation of set pieces as part of Q-b2 and Q-b3, particularly when assessing connected football sequences and spectacular moments.
+>
+> Please include the existing figures in the relevant report so we can decide whether any changes are actually justified.
+>
+> They should not be treated as quotas that the viewer must artificially satisfy.
+>
+> ### 8. Q14: Match report information
+>
+> I'm happy to retain this for Q-b5.
+>
+> The match report should show the player's name and the position he played in that particular match, rather than his current position.
+>
+> Please use the existing match information wherever possible and avoid introducing unnecessary saved-game storage requirements.
+>
+> ### 9. Q-a checkpoint
+>
+> Please preserve commit `16eb625`, build `1.8.0-qa1`, and the report-only commit `0274f28`.
+>
+> Please refresh the project copies of the testing backlog and Stage Q plan to match the repository.
+>
+> I'm broadly satisfied with Q-a, and the initial Galaxy benchmark results are encouraging.
+>
+> I'd like to complete the historical viewer verification and settle Q13 before formally closing the checkpoint.
+>
+> Please also confirm whether you require further Galaxy benchmark runs at this stage or whether these initial measurements are sufficient to establish our working baseline.
+>
+> Q-b1 is not yet authorised.
+>
+> Everything remains on `milestone-4-matchday`, with production and all previous checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> There is no need to produce video recordings.

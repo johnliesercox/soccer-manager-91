@@ -94,8 +94,17 @@ console.log('5. a rules-on game saved at half-time and loaded into a new engine'
   ok(firstSame===true, 'the first half drawn at half-time, before saving, has the same men, names, places and shirt numbers as the first half of the whole match after loading'); }
 
 console.log('6. nothing more is stored');
-{ const src = require('fs').readFileSync(path.join(__dirname, 'engine.js'), 'utf8');
-  const sha = require('crypto').createHash('sha256').update(src).digest('hex');   // engine.js at Stage D's close (7099096)
-  ok(sha==='b9a97fe95294a94644b1d26bcd0920a78dc190f86c9de5bc41747232395689b3', 'the engine (and so every record and saved game) is byte for byte Stage D\'s closing build: the cure is in the viewer alone'); }
+// (Q-a, 11 December 2026: this check compared engine.js with Stage D's closing build, sha256 b9a97fe9...89b3, which showed that the
+// Q8 cure needed no engine change and stored nothing. The engine has since gained Q13's switchable bench correction, off unless
+// John adopts it, so the hash no longer fits; what the check was for is now tested directly: drawing every match of a week,
+// rules on and off, leaves the game exactly as it would be saved. TESTING-BACKLOG.md, section 16.)
+{ const E = fresh(); globalThis.Engine = E; let same = 0, n = 0;
+  for (const on of [false, true]){ E.CFG.SUBS.on = on; const st = E.newGame({ seed: 4242, managers: ['Probe'], gameId: 'h6-' + on });
+    for (let w = 0; w < 41; w++){ E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } }
+    const ms = E.advanceWeek(st); const before = JSON.stringify(Object.assign({}, st, { lastResults: null }));
+    for (const m of ms){ try { draw(st, m); n++; } catch(e){} }
+    if (JSON.stringify(Object.assign({}, st, { lastResults: null })) === before) same++; }
+  E.CFG.SUBS.on = false;
+  ok(same === 2 && n >= 2, `drawing every match of a season's last week that keeps a full record, the ones the viewer can draw (${n}, rules off and on), leaves the game exactly as it would be saved: the cure is in the viewer alone and stores nothing`); }
 
 console.log(`\n${passes} passed, ${fails} failed`); process.exit(fails? 1 : 0);

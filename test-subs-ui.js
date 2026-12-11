@@ -54,8 +54,12 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
   { const H = boot({ file: PREVIEW }); await H.start(['John']); await H.preseason(); const A = H.app(), E = A.E, st = () => A.S.state, u = () => st().clubs[st().userClub];
     ok(E.CFG.SUBS.on && E.subsOn(st()) && /Preview: substitutions/.test(H.d.body.textContent + '') || E.subsOn(st()), 'the preview has the rules on from its first season');
     await H.click('[data-nav="squad"]'); ok(H.has('section.subs') && /Chosen by your assistant/.test(H.text()), 'the Squad screen has the Substitutes card, the assistant choosing until the manager does');
-    await H.click('[data-a="sb-benchopen"]'); const rows = q(H, '[data-a="sb-bench"]'); await H.click(`[data-a="sb-bench"][data-id="${rows[rows.length-1].dataset.id}"]`); await H.click(`[data-a="sb-bench"][data-id="${rows[rows.length-2].dataset.id}"]`);
-    ok(u().subsPlan.bench.length===2 && /Your choice/.test(H.text()), 'the manager names his two substitutes');
+    await H.click('[data-a="sb-benchopen"]'); const rows = q(H, '[data-a="sb-bench"]'), pick = [rows[rows.length-1].dataset.id, rows[rows.length-2].dataset.id]; const after = [];
+    for (const id of pick){ await H.click(`[data-a="sb-bench"][data-id="${id}"]`); after.push((u().subsPlan.bench||[]).join(',')); }
+    // (Q-a continued: what the screen held, for the message of a failure only; the check itself is unchanged)
+    const benchSeen = () => { const t = H.text(), i = t.indexOf('Substitutes'); return JSON.stringify({ picked: pick, benchAfterEachTap: after, bench: u().subsPlan.bench, rows: rows.length, screen: H.app().S.screen, card: i >= 0? t.slice(i, i + 220) : null }); };
+    const named = u().subsPlan.bench.length===2 && /Your choice/.test(H.text());
+    ok(named, 'the manager names his two substitutes' + (named? '' : ' | ' + benchSeen()));
     await H.click('[data-a="sb-benchopen"]'); await H.click('[data-a="sb-pcadd"]'); const offs = q(H, '[data-a="sb-pcoff"]'); await H.click(`[data-a="sb-pcoff"][data-id="${offs[offs.length-1].dataset.id}"]`); await H.click('[data-a="sb-pcon"]'); await H.click('[data-a="sb-pcwhen"][data-v="70"]'); await H.click('[data-a="sb-pccond"][data-v="losing"]');
     const pc = u().subsPlan.planned[0]; ok(pc && pc.minute===70 && pc.cond==='losing' && /70'.*if we are losing\. If not, the change is not made\./.test(H.text()), 'a planned change reads as a sentence, saying that it will not happen if its condition is not met');
     await H.click('[data-a="sb-cover"][data-v="none"]'); ok(u().subsPlan.cover && u().subsPlan.cover.DEF==='none', 'injury cover can be turned to "play on a man short"'); await H.click('[data-a="sb-cover"][data-v="best"]');

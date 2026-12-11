@@ -104,7 +104,7 @@ These are about how the players move, in the Blender player library (style D). T
 2. **How many free kicks the viewer shows.** Decided by John on 5 December and done in B2: goals, saves, the post and the bar are always shown; wide, over and the wall are not picked as highlights, and can be seen in the developer review.
 3. **Rebounds.** A penalty or free kick that is saved or hits the woodwork ends there in the record. A goal from a rebound would have to be one of the official goals and the record does not say that any is. Left out on purpose; raise it only if John wants it.
 4. **A penalty rarely has a card** (10%), because cards are the simulation's own and are never invented or moved.
-5. **The figures are provisional** until John has reviewed the measured distributions: his starting points (8%, 3%, 20%) or the alternative nearer the early 1990s (6%, 3%, 25%).
+5. **The figures are provisional** until John has reviewed the measured distributions: his starting points (8%, 3%, 20%) or the alternative nearer the early 1990s (6%, 3%, 25%). **John (11 December 2026, 17:00):** keep them as provisional reference figures for now, without reopening the set-piece balance. Frequency, variety and presentation of set pieces are reviewed in Q-b2 and Q-b3 (with the connected passages and the spectacular moments), and these figures go into that report so he can decide whether any change is justified. They are not quotas the viewer must artificially satisfy.
 
 ## 4. How a maintenance milestone would start
 

@@ -42,6 +42,11 @@ Save them to the phone and open them from the Files app in Chrome, as with earli
 
 `node tools/qa-baseline.js <reference site> <new site> --runs 5 --labels D,Qa --out report.json` (each site a built directory: `python3 build.py`, `PREVIEW=subs python3 build.py`, then `python3 build.py`). Five rounds, the two builds in alternating order, each measure in its own process: the engine side (`tools/qa-baseline-node.js`), the phone stand-in (`tools/phone-probe.js`, `tools/subs-phone-probe.js`, `tools/menu-probe.js`, John's Galaxy S23 Ultra's size with the processor slowed six times, the setting that matched his phone's own figures on 17 November). Nothing else should run on the machine meanwhile.
 
+## Results so far
+
+* **11 December 2026, the initial real-device baseline** (John's Galaxy S23 Ultra; three single runs: Stage D substitution preview, Q-a substitution preview, Q-a standard game; viewports 384x692, 384x748 and 384x692; calibration 76.1, 80.1 and 94.9 ms): recorded in full in `MATCHDAY-STAGE-Q-A.md`, section 7. About 60 frames a second, 0.1% of frames slower than 30 a second, whole-match setup 273 to 358 ms, tap to first picture 0.42 to 0.73 s, worst single frame 283 to 534 ms. Single runs: no conclusions about differences between builds.
+* The stand-in compared with the phone, run for run: `MATCHDAY-STAGE-Q-A2.md`, section 2.
+
 ## The thresholds that stay
 
 From John, 11 December 2026: the 400 ms setup limit (`test-phase25.js`) and the phone stand-in's 1% of frames slower than 30 a second stay as they are; the setup targets are 300 ms, with 250 ms as a stretch. The final performance criteria are to be agreed at the start of Q-c.

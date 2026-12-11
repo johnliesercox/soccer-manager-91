@@ -625,7 +625,7 @@ const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs'
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-qa1';   // a development build: milestone 4 (the matchday experience), Stage Q, checkpoint Q-a (technical reliability), on Stage D's closing build 1.8.0-matchday4c1: the viewer takes the men of a match from the match itself (Q8), and the half-time screen offers no one to take off when nobody is left on the bench. Not deployed
+const APP_VERSION = '1.8.0-qa2';   // a development build: milestone 4, Stage Q, checkpoint Q-a continued after John's review of 11 December 2026 (17:00): Q13's bench correction built behind a switch, off until he adopts it (CFG.SUBS.FILL_BENCH); the Q8 check copies; on Q-a's 1.8.0-qa1. Not deployed
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -1205,6 +1205,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       ${st.sponsor? kv('Sponsor', esc(st.sponsor.name)) : ''}
       ${kv('Selected', selectionSummary())}
       ${tacticsOn()? kv('Match plan', planWords(E.planOf(u))) : ''}
+      ${benchNote()}
       ${u.build? kv('Builders', `${E.fmt(u.build.seats)} seats, ${u.build.weeksLeft} wk to go`) : ''}
       ${u.safety<E.CFG.CROWD_TROUBLE_BELOW? kv('Ground', u.safety<E.CFG.SAFETY_RESTRICT_BELOW?'capacity restricted':'crowd trouble risk', 'hot bad') : ''}</section>
       ${st.jobOffer!==null? `<section class="card">${jobOfferPanel()}</section>` : ''}
@@ -2524,19 +2525,28 @@ function ordinal(n){ const s = n%100>=11 && n%100<=13? 'th' : ({1:'st',2:'nd',3:
 // the bench as the match will have it: the manager's two, or the assistant's choice from what is left after the eleven
 function subsBenchNow(u, xi){
   const sp = subsPlanOf(u), xiIds = new Set(xi.map(x=>x.p.id));
+  // Q13: with the correction on, exactly the bench the engine will use, stand-ins included (E.subsBenchFor)
+  if (E.CFG.SUBS.FILL_BENCH){ const b = E.subsBenchFor(S.state, u, xi, sp.bench && sp.bench.length? sp.bench : null); return { list: b.list, auto: b.auto, fill: b.fill, out: b.out }; }
   const mine = (sp.bench||[]).map(id=>S.state.players[id]).filter(p=>p && p.club===u.id && E.available(p) && !xiIds.has(p.id));
   return sp.bench && sp.bench.length? { list: mine, auto: false } : { list: E.autoBench(S.state, u, xi), auto: true };
 }
+// Q13: the words for the stand-ins, on the Squad screen and on Home before the match
+const standInWords = b => (b.fill||[]).map(f=>`${esc(f.p.name)} stands in for ${esc(f.forName)} (${f.why})`).concat((b.out||[]).filter(o=>!(b.fill||[]).some(f=>f.for===o.id)).map(o=>`${esc(o.name)} is ${o.why}, and nobody fit is left to stand in`));
+function benchNote(){
+  if (!subsUI() || !E.CFG.SUBS.FILL_BENCH) return ''; const st = S.state, u = user(), b = subsBenchNow(u, E.buildXI(st, u, st.userSel||[], u.formation));
+  const w = b.auto? [] : standInWords(b); return w.length? `<div class="kv"><span>${ic('table')}Substitutes</span><span class="hot wrap">${w.join('; ')}</span></div>` : ''; }
 // the Substitutes card on the Squad screen
 function subsCard(){
   if (!subsUI() && !subsSoon()) return '';
   const st = S.state, u = user(), sp = subsPlanOf(u), m = mgr();
   if (!subsUI()) return `<section class="card"><p class="dim ttl">Substitutes</p><p class="dim">From season ${st.subs.from} two substitutes may be named for every match, with up to two changes, and changes can be made at half-time. You can set them here when that season starts.</p></section>`;
   const xi = E.buildXI(st, u, st.userSel||[], u.formation), b = subsBenchNow(u, xi), benchIds = new Set(b.list.map(p=>p.id)), xiIds = new Set(xi.map(x=>x.p.id));
-  const posName = p => `<span class="dim">${p.pos}</span> ${esc(p.name)} <span class="dim">fit ${p.fitness}</span>`;
+  const stand = new Map((b.fill||[]).map(f=>[f.p.id, f]));
+  const posName = p => `<span class="dim">${p.pos}</span> ${esc(p.name)} <span class="dim">fit ${p.fitness}</span>${stand.has(p.id)? ` <span class="mark">stand-in for ${esc(stand.get(p.id).forName)} (${stand.get(p.id).why})</span>` : ''}`;
   let body = `<p class="dim ttl" style="margin:0 0 6px">Substitutes</p>`;
   body += `<div class="kv"><span class="wrap">${b.list.length? b.list.map(posName).join('<br>') : '<span class="dim">Nobody available</span>'}</span><span><button class="b small" data-a="sb-benchopen" aria-expanded="${!!S.benchOpen}">${S.benchOpen? 'Done' : 'Choose'}</button></span></div>`;
-  body += `<p class="dim">${b.auto? 'Chosen by your assistant: the best cover for defence and midfield, and for midfield and attack.' : 'Your choice.'} The same two sit on the bench in Europe.</p>`;
+  const sw = b.auto? [] : standInWords(b);
+  body += `<p class="dim">${b.auto? 'Chosen by your assistant: the best cover for defence and midfield, and for midfield and attack.' : sw.length? `Your choice, but ${sw.join('; ')}. A stand-in is your assistant's choice for as long as he is needed; your own choice comes back when he can play again.` : 'Your choice.'} The same two sit on the bench in Europe.</p>`;
   if (S.benchOpen){
     const avail = E.squadOf(st, u).filter(p=>E.available(p) && !xiIds.has(p.id)).sort((a,c)=>posOrder(a.pos)-posOrder(c.pos)||c.skill-a.skill);
     body += `<table>${avail.map(p=>{ const on = !b.auto && benchIds.has(p.id); return `<tr class="tap ${on?'sel':''}" data-a="sb-bench" data-id="${p.id}"><td class="tk"><span class="tick ${on?'on':''}">${on?'<span class="mark">■</span>':'□'}</span></td><td class="ps">${posCell(p)}</td><td class="wrap">${esc(p.name)}</td><td class="n">${p.skill}</td><td class="n">${p.fitness}</td></tr>`; }).join('')}</table>
@@ -2545,7 +2555,8 @@ function subsCard(){
   // planned changes
   body += `<p class="dim ttl" style="margin:14px 0 6px">Planned changes</p>`;
   const planned = sp.planned||[];
-  body += planned.length? planned.map((pc, i)=>{ const bad = !xiIds.has(pc.off)? `${esc(pName(pc.off))} is not in the team` : !benchIds.has(pc.on)? `${esc(pName(pc.on))} is not on the bench` : '';
+  body += planned.length? planned.map((pc, i)=>{ const gone = (b.out||[]).find(o=>o.id===pc.on);
+    const bad = !xiIds.has(pc.off)? `${esc(pName(pc.off))} is not in the team` : gone? `${esc(pName(pc.on))} is ${gone.why}, and the plan does not pass to anyone standing in for him` : !benchIds.has(pc.on)? `${esc(pName(pc.on))} is not on the bench` : '';
     return `<div class="kv"><span class="wrap">${pcWords(pc)}${bad? `<br><span class="mark">Will not happen: ${bad}.</span>` : ''}</span><span><button class="b small" data-a="sb-pcrm" data-n="${i}">Remove</button></span></div>`; }).join('') : `<p class="dim">None. Your substitutes come on only for an injury, or when you make a change at half-time.</p>`;
   if (S.pcEdit && S.pcEdit.ctx==='squad') body += pcEditor(xi.map(x=>x.p), b.list);
   else if (planned.length < E.CFG.SUBS.CHANGES && b.list.length) body += `<button class="b" data-a="sb-pcadd">Plan a change</button>`;
@@ -2666,7 +2677,8 @@ async function subsAct(a, d){
   switch (a){
     case 'sb-benchopen': S.benchOpen = !S.benchOpen; render(); break;
     case 'sb-bench': { const id = +d.id, xi = E.buildXI(st, u, st.userSel||[], u.formation), cur = subsBenchNow(u, xi);
-      let list = cur.auto? [] : cur.list.map(p=>p.id); if (list.includes(id)) list = list.filter(x=>x!==id); else { if (list.length >= E.CFG.SUBS.BENCH) list.shift(); list.push(id); }
+      // (Q13: a stand-in is never saved as the manager's own choice)
+      let list = cur.auto? [] : cur.list.filter(p=>!(cur.fill||[]).some(f=>f.p===p)).map(p=>p.id); if (list.includes(id)) list = list.filter(x=>x!==id); else { if (list.length >= E.CFG.SUBS.BENCH) list.shift(); list.push(id); }
       sp.bench = list; sp.planned = (sp.planned||[]).filter(pc=>list.includes(pc.on) || !list.length); render(); break; }
     case 'sb-benchauto': sp.bench = []; render(); break;
     case 'sb-pcadd': { const xi = E.buildXI(st, u, st.userSel||[], u.formation), b = subsBenchNow(u, xi); if (b.auto) sp.bench = b.list.map(p=>p.id);   // a planned change needs a named bench: the assistant's choice is kept

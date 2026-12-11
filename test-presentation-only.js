@@ -83,13 +83,26 @@ ok(md5(SE.before) === SE.beforeMd5, 'the engine before Stage S is kept byte for 
 // has made (tools/reference/stage-d-engine-edits.json) taken out again must leave that file to the letter. (A justified change,
 // MATCHDAY-STAGE-D-A.md: the Stage S check below now starts from what is left once Stage D's changes are taken out, which is that
 // file, rather than from engine.js itself.)
+// STAGE Q (Q-a continued, 11 December 2026: John asked for Q13, the named-bench correction, built and measured before he adopts
+// it; it is in the engine behind CFG.SUBS.FILL_BENCH, off). The same method again: the engine as Stage D closed it (7099096) is kept
+// byte for byte as legacy/engine.pre-stage-q.js, and every change Stage Q has made (tools/reference/stage-q-engine-edits.json)
+// taken out again must leave that file to the letter. (A justified change, as at D-a: the Stage D check below now starts from what
+// is left once Stage Q's changes are taken out, rather than from engine.js itself. MATCHDAY-STAGE-Q-A2.md; TESTING-BACKLOG.md, 16.)
+const SQ = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/stage-q-engine-edits.json'), 'utf8'));
+ok(md5(SQ.before) === SQ.beforeMd5, 'the engine as Stage D closed it is kept byte for byte (legacy/engine.pre-stage-q.js, from 7099096)');
+let ENGINE_BEFORE_Q = null;
+{ let t = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8'); const pre = fs.readFileSync(path.join(__dirname, SQ.before), 'utf8'); let found = true;
+  for (const [from, to] of SQ.blocks){ const i = t.indexOf(from), j = t.indexOf(to, i); if (i < 0 || j < 0){ found = false; break; } t = t.slice(0, i) + t.slice(j); }
+  for (const [now, before] of SQ.pairs){ const k = before===''? now + '\n' : now; if (t.indexOf(k) < 0){ found = false; break; } t = t.replace(k, before); }
+  ok(found && t === pre, 'engine.js is the engine as Stage D closed it with Stage Q\'s listed changes and nothing else: its function and its ' + SQ.pairs.length + ' listed changes taken out again leave that file to the letter');
+  ENGINE_BEFORE_Q = t; }
 const SD = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/stage-d-engine-edits.json'), 'utf8'));
 ok(md5(SD.before) === SD.beforeMd5, 'the engine as Stage S closed it is kept byte for byte (legacy/engine.pre-stage-d.js, from 20a40d6)');
 let ENGINE_BEFORE_D = null;
-{ let t = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8'); const pre = fs.readFileSync(path.join(__dirname, SD.before), 'utf8'); let found = true;
+{ let t = ENGINE_BEFORE_Q; const pre = fs.readFileSync(path.join(__dirname, SD.before), 'utf8'); let found = true;
   for (const [from, to] of SD.blocks){ const i = t.indexOf(from), j = t.indexOf(to, i); if (i < 0 || j < 0){ found = false; break; } t = t.slice(0, i) + t.slice(j); }
   for (const [now, before] of SD.pairs){ const k = before===''? now + '\n' : now; if (t.indexOf(k) < 0){ found = false; break; } t = t.replace(k, before); }
-  ok(found && t === pre, 'engine.js is the engine as Stage S closed it with Stage D\'s listed changes and nothing else: its settings, its functions and its ' + SD.pairs.length + ' listed lines taken out again leave that file to the letter');
+  ok(found && t === pre, 'the engine as Stage D closed it is the engine as Stage S closed it with Stage D\'s listed changes and nothing else: its settings, its functions and its ' + SD.pairs.length + ' listed lines taken out again leave that file to the letter');
   ENGINE_BEFORE_D = t; }
 { let t = ENGINE_BEFORE_D; const pre = fs.readFileSync(path.join(__dirname, SE.before), 'utf8'); let found = true;
   for (const [from, to] of SE.blocks){ const i = t.indexOf(from), j = t.indexOf(to, i); if (i < 0 || j < 0){ found = false; break; } t = t.slice(0, i) + t.slice(j); }

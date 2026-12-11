@@ -241,7 +241,33 @@ Full text in `DEVICE-PROTOCOL.md`. In short:
 
 Tried in the stand-in at desktop speed, both versions completed. The standard game showed a worst frame of 1.0 to 1.3 seconds at the start of a viewing: the hold found at S-d (Q6).
 
-**What I need from you:** the six runs on your Galaxy (reference `D-7099096` and `Qa`, alternating), pasted back. The bench copies are sent with this checkpoint.
+**Your Galaxy S23 Ultra: the initial real-device baseline (John, 11 December 2026, 16:18 to 16:25).** Three single runs, recorded as you sent them. As you asked, no conclusions are drawn about differences between the builds from single runs. Chrome 158 on Android, 8 cores, pixel ratio 3.75.
+
+| Measure | Stage D `1.8.0-matchday4c1`, substitution preview | Q-a `1.8.0-qa1`, substitution preview | Q-a `1.8.0-qa1`, standard game |
+|---|---|---|---|
+| Run at; viewport | 16:21; 384x692 | 16:18; 384x748 | 16:24; 384x692 |
+| Calibration (best of three) | 76.1 ms | 80.1 ms | 94.9 ms |
+| Setup, whole match, rules off | 280 ms | 273 ms | 358 ms |
+| Setup, rules on: first half; whole match for the second half | 237 ms; 459 ms | 228 ms; 446 ms | 229 ms; 457 ms |
+| A week in the engine: rules off; rules on, both steps | 11 ms; 122 ms | 10 ms; 121 ms | 10 ms; 126 ms |
+| Bottom bar; season's statistics; Saves screen | 33 to 34 ms; 33 ms; 45 ms | 33 to 34 ms; 33 ms; 46 ms | 33 to 34 ms; 34 ms; 44 ms |
+| Save to a named slot; load it back | 57 ms; 59 ms | 71 ms; 62 ms | 63 ms; 71 ms |
+| Play to the next screen | 145 ms (to half-time) | 144 ms (to half-time) | 76 ms (to matchday) |
+| First half (or the match): tap to first picture | 417 ms | 443 ms | 571 ms |
+| First half (or the match): frames a second; typical, slowest 5%, slowest 1% | 59.3; 16.7, 16.7, 16.8 ms | 60.5; 16.7, 16.7, 16.8 ms | 59.4; 16.7, 16.7, 16.8 ms |
+| First half (or the match): worst frame; slower than 30 a second | 283.4 ms; 4 of 3,561 (0.1%) | 400.1 ms; 3 of 3,631 (0.1%) | 350.2 ms; 3 of 3,563 (0.1%) |
+| Second half: tap to first picture | 699 ms | 726 ms | |
+| Second half: frames a second; typical, slowest 5%, slowest 1% | 58.8; 16.7, 16.7, 16.8 ms | 59.5; 16.7, 16.8, 16.8 ms | |
+| Second half: worst frame; slower than 30 a second | 533.7 ms; 4 of 3,527 (0.1%) | 424.9 ms; 4 of 3,569 (0.1%) | |
+| Memory reported | 77.6 MB | 82.4 MB | 82.4 MB |
+
+What it shows (for the working baseline, not a comparison of builds):
+* **On your phone the game is well inside both limits:** about 60 frames a second, 0.1% of frames slower than 30 a second against the 1% limit, and setup well under 400 ms (273 to 358 ms for the whole match).
+* **Tap to first picture is under a second:** 0.4 to 0.6 s for the first half or the match, 0.7 s for the second half.
+* **The pauses remain:** each viewing has a worst single frame of 283 to 534 ms. For Q-c, with your other priorities (no individual freezes; not rebuilding the first half; setup and loading; memory and artwork caching; smooth running on less powerful phones).
+* The thresholds stay as they are: 400 ms setup, 1% slow frames; targets 300 ms, stretch 250 ms.
+
+Why the stand-in reads so much slower than your phone: `MATCHDAY-STAGE-Q-A2.md`, section 2.
 
 ## 8. Full regression
 
