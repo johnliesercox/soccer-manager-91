@@ -16,6 +16,8 @@ Prepared 10 December 2026 for John's review, answering his message of 10 Decembe
 * Q8 release-blocking with its script; Q1, Q2, Q9, Q10 kept; no wider sweep;
 * the failed mobile measurements an explicit outstanding exception beside the 400 ms setup exception; monitoring through D-c; a full regression on the final code and final tests; the intermittent UI test kept in the testing backlog.
 
+**Since then:** D-c was built (`dcfd264`), approved on 11 December 2026, and Stage D closed at `7099096`, build `1.8.0-matchday4c1` (`MATCHDAY-STAGE-D-REPORT.md`, section 12). The rest of this report is as it was at the D-b checkpoint ("D-c is not started" below refers to that moment).
+
 ## 1. D-a closed: what John asked for with his approval
 
 ### 1.1 The movement test (his section 1)
