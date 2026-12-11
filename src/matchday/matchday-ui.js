@@ -206,8 +206,6 @@
         // the review stops where its free kick ends: watch it again, or go back to the list
         if (v.review && !v.done && sec >= v.review.b){ v.done = true; v.playback.pause(); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-review-again">Watch it again</button>${zoomAgain()}<button class="b" data-a="md-fulltime">Back to the list</button>`; }
         const now = (root.performance && root.performance.now)? root.performance.now() : Date.now();
-        // (Stage D, D-c: from one highlight to the next, and into and out of a replay, a quick dip of the picture marks the cut)
-        { if (v.wasFF!==undefined && ((v.wasFF && !state.fastForward) || (!!state.replay!==!!v.wasReplay)) && !v.reduced && !v.skipping && MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false){ const stg = C.$('#md-stage'); if (stg){ stg.classList.remove('cutin'); void stg.offsetWidth; stg.classList.add('cutin'); } } v.wasFF = !!state.fastForward; v.wasReplay = !!state.replay; }
         if (v.reduced && now - v.lastDraw < 200 && !state.ended) return;
         v.lastDraw = now;
         const s = scene.getSceneAt(state.sceneSecond===undefined? sec : state.sceneSecond);   // the picture

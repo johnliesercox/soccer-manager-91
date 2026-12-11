@@ -562,9 +562,6 @@ body.pd .md-tie .dim{color:var(--mut);font-weight:600}
 .md-replay .lab{color:#f5d327;font-weight:700;font-size:13px;letter-spacing:.12em;margin-right:4px}
 .md-replay .b{margin:0;font-size:12px;padding:6px 8px;min-height:0}
 .md-stage.replaying canvas{filter:saturate(.82)}
-.md-stage.cutin::after{content:'';position:absolute;inset:0;background:#0b0d10;pointer-events:none;z-index:1;animation:mdcut .34s ease-out forwards}
-@keyframes mdcut{from{opacity:.6}to{opacity:0}}
-@media (prefers-reduced-motion:reduce){.md-stage.cutin::after{animation:none;opacity:0}}
 @media (max-width:380px){.md-controls2 .b{font-size:12px;padding:9px 4px}}
 /* a phone held upright: every match button is a full fingertip tall (44 px), and the stage gives up the 14 px that costs */
 @media (max-width:899px) and (orientation:portrait){.md-controls .b,.md-controls2 .b,.action .b[data-a="md-fulltime"]{min-height:44px}}
@@ -12889,8 +12886,6 @@ if (typeof module!=='undefined') module.exports = Engine;
         // the review stops where its free kick ends: watch it again, or go back to the list
         if (v.review && !v.done && sec >= v.review.b){ v.done = true; v.playback.pause(); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-review-again">Watch it again</button>${zoomAgain()}<button class="b" data-a="md-fulltime">Back to the list</button>`; }
         const now = (root.performance && root.performance.now)? root.performance.now() : Date.now();
-        // (Stage D, D-c: from one highlight to the next, and into and out of a replay, a quick dip of the picture marks the cut)
-        { if (v.wasFF!==undefined && ((v.wasFF && !state.fastForward) || (!!state.replay!==!!v.wasReplay)) && !v.reduced && !v.skipping && MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false){ const stg = C.$('#md-stage'); if (stg){ stg.classList.remove('cutin'); void stg.offsetWidth; stg.classList.add('cutin'); } } v.wasFF = !!state.fastForward; v.wasReplay = !!state.replay; }
         if (v.reduced && now - v.lastDraw < 200 && !state.ended) return;
         v.lastDraw = now;
         const s = scene.getSceneAt(state.sceneSecond===undefined? sec : state.sceneSecond);   // the picture
@@ -13217,7 +13212,7 @@ const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs'
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday4c';   // a development build: milestone 4 (the matchday experience), Stage D checkpoint D-c: the camera's desktop cure, goal replays and the significant moments, with the D-b closeout (MATCHDAY-STAGE-D-C.md). Before it, D-b closed at 1.8.0-matchday4b: the referee consulting his linesman, penalty appeals, contentious red cards and confrontations (MATCHDAY-STAGE-D-B.md). Before it, D-a closed at 1.8.0-matchday4a: offsides, the offside trap, the linesmen and goals disallowed (MATCHDAY-STAGE-D-A.md). Before it, Stage S closed at 1.8.0-matchday3r: the reload correction (a game with the substitution rules on keeps its own random numbers; MATCHDAY-STAGE-S-D-RELOAD.md). Before it, the S-d checkpoint 1.8.0-matchday3q (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
+const APP_VERSION = '1.8.0-matchday4c1';   // a development build: milestone 4 (the matchday experience), Stage D closed (John, 11 December 2026): D-c with its closeout correction (the extra fade at cuts removed; every view keeps its own fade between highlights). Before it, checkpoint D-c, 1.8.0-matchday4c (dcfd264): the camera's desktop cure, goal replays and the significant moments, with the D-b closeout (MATCHDAY-STAGE-D-C.md). Before it, D-b closed at 1.8.0-matchday4b: the referee consulting his linesman, penalty appeals, contentious red cards and confrontations (MATCHDAY-STAGE-D-B.md). Before it, D-a closed at 1.8.0-matchday4a: offsides, the offside trap, the linesmen and goals disallowed (MATCHDAY-STAGE-D-A.md). Before it, Stage S closed at 1.8.0-matchday3r: the reload correction (a game with the substitution rules on keeps its own random numbers; MATCHDAY-STAGE-S-D-RELOAD.md). Before it, the S-d checkpoint 1.8.0-matchday3q (the match viewer a half at a time, the substitution and injury moments, the report and season statistics with substitutes; the substitution rules switched off in the game, on only in the preview file); before it, the S-c closing build 1.8.0-matchday3p
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
