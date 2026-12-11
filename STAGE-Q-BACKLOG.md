@@ -2,7 +2,7 @@
 
 Opened 7 December 2026, at John's instruction of 16:00 that day (his message is recorded in his words at the end of `MATCHDAY-STAGE-C2D.md`).
 
-**Stage Q is under way.** Stage D is closed (`7099096`, `1.8.0-matchday4c1`). John approved the plan, `MATCHDAY-STAGE-Q-PLAN.md`, with his clarifications, and authorised Q-a only (11 December 2026, 11:27): "Please proceed with Q-a only ... Please stop at the Q-a checkpoint for my review before beginning Q-b1." **Q-a is at its checkpoint** (`MATCHDAY-STAGE-Q-A.md`, build `1.8.0-qa1`); Q-b is not authorised until John has reviewed it. Stage Q is in four checkpoints (Q-a reliability, Q-b visual and interface polish in five parts, Q-c optimisation, Q-d acceptance). This list collects what Stage Q looks at. Defects that affect results, statistics, saved games or progression are not held here: they are investigated when found.
+**Stage Q is under way.** Stage D is closed (`7099096`, `1.8.0-matchday4c1`). John approved the plan, `MATCHDAY-STAGE-Q-PLAN.md`, with his clarifications, and authorised Q-a only (11 December 2026, 11:27): "Please proceed with Q-a only ... Please stop at the Q-a checkpoint for my review before beginning Q-b1." **Q-a is at its checkpoint** (`MATCHDAY-STAGE-Q-A.md`, commit `16eb625`, build `1.8.0-qa1`); Q-b is not authorised until John has reviewed it. Stage Q is in four checkpoints (Q-a reliability, Q-b visual and interface polish in five parts, Q-c optimisation, Q-d acceptance). This list collects what Stage Q looks at. Defects that affect results, statistics, saved games or progression are not held here: they are investigated when found.
 
 ## Where Stage Q sits
 

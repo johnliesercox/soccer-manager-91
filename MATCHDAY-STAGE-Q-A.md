@@ -1,6 +1,6 @@
 # Milestone 4, Stage Q, checkpoint Q-a: technical reliability
 
-For John's review, 11 December 2026. Branch `milestone-4-matchday`; build **`1.8.0-qa1`**; commit: see section 9. Q-a was authorised by John's message of 11 December 2026, 11:27 (recorded in his words at the end of `MATCHDAY-STAGE-Q-PLAN.md`). **Work stops here for his review before Q-b1.**
+For John's review, 11 December 2026. Branch `milestone-4-matchday`; build **`1.8.0-qa1`**; checkpoint commit **`16eb625`**. Q-a was authorised by John's message of 11 December 2026, 11:27 (recorded in his words at the end of `MATCHDAY-STAGE-Q-PLAN.md`). **Work stops here for his review before Q-b1.**
 
 ## 0. In short
 
@@ -256,7 +256,10 @@ All 64 suites in one run from a fresh copy of the repository: Stage D's 63 plus 
 
 ## 9. Commit and build
 
-PENDING_COMMIT
+* **The checkpoint: commit `16eb625`** (`16eb62598ee5`), build **`1.8.0-qa1`**, on `milestone-4-matchday`, pushed. This report's own hash line was added afterwards in a documentation-only commit.
+* Stage D's closing commit `7099096` (`1.8.0-matchday4c1`) is preserved, with every earlier checkpoint.
+* Untouched, checked before the push: `main` `cde3c8f`, `release-1.8.0-rc1` `6baa8d0`, `milestone-2-training` `37e642f`, `milestone-3-ratings` `747543d`, `milestone-4` `6634e93`.
+* Nothing merged, deployed or tagged.
 
 ## 10. What changed, and what did not
 
