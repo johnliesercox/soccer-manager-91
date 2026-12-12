@@ -1,0 +1,89 @@
+ball-contact audit, players measured: Blender D2 (the players as the game draws them: the primary reference)
+80 matches (seed 1991), 69338 contacts
+
+class    n    pass   action  frame   height  heading  median   p95    max   limit
+kick    65728  100%   100%   100%   100%    100%   0.21m  0.27m  4.48m  0.60m
+header   182   99%   100%   100%   100%     99%   0.00m  0.16m  0.29m  0.55m
+volley    32  100%   100%   100%   100%    100%   0.17m  0.24m  0.29m  0.60m
+catch    139  100%   100%   100%   100%    100%   0.24m  0.36m  0.37m  0.60m
+parry    122  100%   100%   100%   100%    100%   0.15m  0.27m  0.32m  0.75m
+block    190  100%   100%   100%   100%    100%   0.22m  0.25m  0.35m  0.80m
+chest    339  100%   100%   100%   100%    100%   0.29m  0.29m  0.38m  0.45m
+thigh    316  100%   100%   100%   100%    100%   0.21m  0.21m  0.24m  0.45m
+deflect  751  100%   100%   100%   100%    100%   0.22m  0.41m  0.41m  0.60m
+throw   1467  100%   100%   100%   100%    100%   0.20m  0.21m  0.23m  0.50m
+chip      18  100%   100%   100%   100%    100%   0.18m  0.20m  0.20m  0.60m
+glance    16  100%   100%   100%   100%    100%   0.09m  0.12m  0.12m  0.55m
+divehead   12  100%   100%   100%   100%    100%   0.00m  0.12m  0.12m  0.55m
+bicycle    2  100%   100%   100%   100%    100%   0.25m  0.25m  0.25m  0.60m
+punch     11  100%   100%   100%   100%    100%   0.12m  0.12m  0.12m  0.60m
+tip        9  100%   100%   100%   100%    100%   0.12m  0.12m  0.12m  0.75m
+smother    4  100%   100%   100%   100%    100%   0.14m  0.23m  0.23m  0.60m
+
+worst cases (distance from the striking part to the ball at the contact instant):
+  kick    s1-w2-36-33-league t=1468.6 Peter Hodges PASS (kick) action=pass@0.59 kick/1 W footR: 4.48m (ground 4.79m, ball z 0m) heading off by 0°
+  kick    s1-w3-3-6-cup-lc t=4727.8 Dean Rudd CLEARANCE (kick) action=pass@0.59 kick/1 E footL: 0.76m (ground 0.86m, ball z 0m) heading off by 11°
+  kick    s1-w2-58-59-league t=3936 Shaun Mitchell SHOT_WIDE (kick) action=shoot@0.59 shoot/1 W footR: 0.59m (ground 0.69m, ball z 0m) heading off by 0°
+  kick    s1-w1-13-10-league t=849.26 Duncan Stevens PASS action=pass@0.58 kick/1 NE footL: 0.44m (ground 0.51m, ball z 0m) heading off by 5°
+  header  s1-w3-2-42-cup-lc t=2609.2 Les Gibson GOAL (header) action=header@0.5 header/1 E head: 0.29m (ground 0.26m, ball z 2.31m, jump 0.49m) heading off by 6°
+  header  s1-w1-18-27-league t=1044.1 Keith Kavanagh CLEARANCE (header) action=header@0.5 header/1 W head: 0.28m (ground 0.27m, ball z 2.24m, jump 0.42m) heading off by 11°
+  header  s1-w1-18-27-league t=3729.1 Keith Kavanagh CLEARANCE (header) action=header@0.5 header/1 SE head: 0.25m (ground 0.23m, ball z 2.15m, jump 0.33m) heading off by 10°
+  header  s1-w1-21-22-league t=2902 Gareth Campbell PASS (header) action=header@0.5 header/1 SE head: 0.24m (ground 0.34m, ball z 2.27m, jump 0.45m) heading off by 0°
+  volley  s1-w1-21-22-league t=2609.3 Russell Reynolds GOAL (volley) action=volley@0.5 volley/1 W footR: 0.29m (ground 0.52m, ball z 0.55m) heading off by 0°
+  volley  s1-w1-18-27-league t=4589.3 Craig Price GOAL (volley) action=volley@0.5 volley/1 SE footR: 0.24m (ground 0.46m, ball z 0.55m) heading off by 0°
+  volley  s1-w1-56-53-league t=1829.3 Andy Burrows GOAL (volley) action=volley@0.5 volley/1 SE footR: 0.21m (ground 0.45m, ball z 0.55m) heading off by 0°
+  volley  s1-w1-30-23-league t=2482.2 Steve Morgan SHOT_WIDE (volley) action=volley@0.5 volley/1 NW footR: 0.19m (ground 0.59m, ball z 0.55m) heading off by 0°
+  catch   s1-w2-5-1-league t=673.9 Dave Ellis SHOT_SAVED (header) action=catch@0.38 catch/1 NW handL: 0.37m (ground 0.26m, ball z 1.45m)
+  catch   s1-w2-7-3-league t=94.3 Gerry Bradshaw SHOT_SAVED (kick) action=catch@0.38 catch/0 E handL: 0.36m (ground 0.44m, ball z 1.45m)
+  catch   s1-w2-2-15-league t=5252.1 Paul Dawson SHOT_SAVED (first-time) action=catch@0.38 catch/1 NW handL: 0.36m (ground 0.26m, ball z 1.45m)
+  catch   s1-w2-31-18-league t=990.1 Derek Bennett SHOT_SAVED (first-time) action=catch@0.38 catch/0 W handL: 0.36m (ground 0.46m, ball z 1.46m)
+  parry   s1-w1-51-61-league t=4934 Duncan Vaughan SHOT_SAVED (kick) action=dive@0.38 fulldive/2 NE handL: 0.32m (ground 1.25m, ball z 0.72m)
+  parry   s1-w1-21-22-league t=1034 Warren Dixon SHOT_SAVED (kick) action=dive@0.38 fulldive/2 SW handL: 0.3m (ground 1.25m, ball z 0.76m)
+  parry   s1-w2-35-45-league t=743.1 Adrian Walker SHOT_SAVED (first-time) action=dive@0.38 parry/0 E handR: 0.29m (ground 1.25m, ball z 1.21m)
+  parry   s1-w1-17-31-league t=3074 Wayne Miller SHOT_SAVED (kick) action=dive@0.38 parrymid/0 SW handR: 0.27m (ground 1.25m, ball z 1.2m)
+  block   s1-w1-18-27-league t=3719.3 Keith Kavanagh SHOT_BLOCKED (kick) action=block@0.4 block/0 E pelvis: 0.35m (ground 0.24m, ball z 1.09m)
+  block   s1-w1-33-41-league t=3411.8 Ian Murphy SHOT_BLOCKED (first-time) action=block@0.4 block/0 E kneeR: 0.35m (ground 0.25m, ball z 0.25m)
+  block   s1-w3-43-7-cup-lc t=3558.4 Craig Johnson SHOT_BLOCKED (first-time) action=block@0.4 block/0 SE pelvis: 0.35m (ground 0.15m, ball z 1.14m)
+  block   s1-w2-57-54-league t=732.9 Kerry Allen SHOT_BLOCKED (kick) action=block@0.4 block/0 SE pelvis: 0.32m (ground 0.07m, ball z 1.13m)
+  chest   s1-w1-47-44-league t=1478 Nigel Robinson PASS action=chest@0.38 chest/0 SE chest: 0.38m (ground 0.23m, ball z 1.3m)
+  chest   s1-w1-9-3-league t=4902 Justin Simpson PASS action=chest@0.38 chest/0 NW chest: 0.32m (ground 0.15m, ball z 1.3m)
+  chest   s1-w2-13-0-league t=1527 Jon Slater PASS action=chest@0.38 chest/0 E chest: 0.31m (ground 0.15m, ball z 1.3m)
+  chest   s1-w2-57-54-league t=1758 Andy Kendrick PASS action=chest@0.38 chest/0 E chest: 0.3m (ground 0.13m, ball z 1.3m)
+  thigh   s1-w3-20-16-cup-lc t=274 Warren Chapman PASS action=thigh@0.38 thigh/0 SE kneeR: 0.24m (ground 0.29m, ball z 0.95m)
+  thigh   s1-w2-5-1-league t=3599 Dave Wallace PASS action=thigh@0.38 thigh/0 NW kneeR: 0.23m (ground 0.27m, ball z 0.95m)
+  thigh   s1-w2-12-14-league t=845 Graham Kendrick PASS action=thigh@0.38 thigh/0 E kneeR: 0.23m (ground 0.3m, ball z 0.95m)
+  thigh   s1-w3-23-8-cup-lc t=1578 Dean Pemberton PASS action=thigh@0.38 thigh/0 E kneeR: 0.23m (ground 0.29m, ball z 0.95m)
+  deflect s1-w1-9-3-league t=3242 Dave Morris PASS action=block@0.4 block/0 SE footL: 0.41m (ground 0.32m, ball z 0m)
+  deflect s1-w1-8-6-league t=3104 Trevor King PASS action=block@0.4 block/0 SE footR: 0.41m (ground 0.32m, ball z 0m)
+  deflect s1-w1-8-6-league t=3418 Kenny Whelan PASS action=block@0.4 block/0 SE footL: 0.41m (ground 0.32m, ball z 0m)
+  deflect s1-w1-8-6-league t=5297 Adrian Bell PASS action=block@0.4 block/0 NW footL: 0.41m (ground 0.32m, ball z 0m)
+  throw   s1-w1-16-26-league t=1773.26 Kevin Cooper CROSS (throw) action=throw@0.64 throw/1 S handR: 0.23m (ground 0.34m, ball z 2.12m) heading off by 0°
+  throw   s1-w1-0-2-league t=3687.47 Kerry Jackson CROSS (throw) action=throw@0.64 throw/1 N handR: 0.22m (ground 0.34m, ball z 2.12m) heading off by 0°
+  throw   s1-w2-28-21-league t=2368.27 Scott Smith CROSS (throw) action=throw@0.64 throw/1 SW handR: 0.22m (ground 0.36m, ball z 2.13m) heading off by 0°
+  throw   s1-w2-41-38-league t=2619.06 Danny Ward CROSS (throw) action=throw@0.63 throw/1 S handR: 0.22m (ground 0.33m, ball z 2.12m) heading off by 0°
+  chip    s1-w1-21-22-league t=3172.4 Ian Tanner SHOT_WIDE (first-time) action=chip@0.59 chip/1 NW footR: 0.2m (ground 0.44m, ball z 0m) heading off by 0°
+  chip    s1-w1-56-53-league t=5214.9 Craig Cook SHOT_WIDE (first-time) action=chip@0.59 chip/1 SE footR: 0.2m (ground 0.36m, ball z 0m) heading off by 0°
+  chip    s1-w2-58-59-league t=3657 Peter Shaw SHOT_WIDE (first-time) action=chip@0.59 chip/1 E footR: 0.2m (ground 0.36m, ball z 0m) heading off by 0°
+  chip    s1-w1-21-22-league t=3071.5 Adrian Scott SHOT_WIDE (kick) action=chip@0.59 chip/1 W footR: 0.18m (ground 0.41m, ball z 0m) heading off by 0°
+  glance  s1-w2-13-0-league t=2218.2 Adrian Phillips SHOT_WIDE (header) action=glance@0.5 glance/1 W head: 0.12m (ground 0.19m, ball z 2.03m, jump 0.21m) heading off by 0°
+  glance  s1-w1-13-10-league t=4074.2 Darren Dawson SHOT_SAVED (header) action=glance@0.5 glance/1 E head: 0.1m (ground 0.26m, ball z 2.22m, jump 0.4m) heading off by 0°
+  glance  s1-w1-9-3-league t=2692.2 Lee Burrows SHOT_BLOCKED (header) action=glance@0.5 glance/1 E head: 0.09m (ground 0.22m, ball z 2.08m, jump 0.26m) heading off by 0°
+  glance  s1-w1-14-11-league t=3209.2 Colin Kelly GOAL (header) action=glance@0.5 glance/1 E head: 0.09m (ground 0.22m, ball z 2.11m, jump 0.29m) heading off by 0°
+  divehead s1-w1-45-42-league t=3689.2 Colin Fox GOAL (header) action=divehead@0.44 divehead/1 NW head: 0.12m (ground 0.83m, ball z 0.53m) heading off by 0°
+  divehead s1-w2-28-21-league t=329.2 Mark Bailey GOAL (header) action=divehead@0.44 divehead/1 E head: 0.08m (ground 0.84m, ball z 0.53m) heading off by 0°
+  divehead s1-w2-47-37-league t=1709.2 Nigel Robinson GOAL (header) action=divehead@0.44 divehead/1 E head: 0.06m (ground 0.84m, ball z 0.56m) heading off by 0°
+  divehead s1-w1-51-61-league t=4949.2 Steve Fletcher GOAL (header) action=divehead@0.44 divehead/1 SE head: 0.02m (ground 0.82m, ball z 0.66m, jump 0.04m) heading off by 0°
+  bicycle s1-w2-49-48-league t=2158.2 Fraser Smith SHOT_POST (volley) action=bicycle@0.28 bicycle/1 W footR: 0.25m (ground 0.14m, ball z 1.46m) heading off by 0°
+  bicycle s1-w2-12-14-league t=3618.2 Graham Kendrick SHOT_WIDE (volley) action=bicycle@0.28 bicycle/1 W footR: 0.19m (ground 0.13m, ball z 1.53m) heading off by 0°
+  punch   s1-w1-16-26-league t=3146.22 Frank Pearson CLEARANCE (punch) action=punch@0.5 punch/1 S handL: 0.12m (ground 0.38m, ball z 2.38m, jump 0.31m) heading off by 0°
+  punch   s1-w1-38-32-league t=1189.02 Les Sinclair CLEARANCE (punch) action=punch@0.5 punch/1 SW handR: 0.12m (ground 0.38m, ball z 2.36m, jump 0.29m) heading off by 0°
+  punch   s1-w1-33-41-league t=5367.02 Scott Anderson CLEARANCE (punch) action=punch@0.5 punch/1 SW handR: 0.12m (ground 0.38m, ball z 2.32m, jump 0.25m) heading off by 0°
+  punch   s1-w2-5-1-league t=3620.02 Gareth Ferguson CLEARANCE (punch) action=punch@0.5 punch/1 W handR: 0.12m (ground 0.38m, ball z 2.34m, jump 0.27m) heading off by 2°
+  tip     s1-w1-33-41-league t=1634 Scott Anderson SHOT_SAVED (kick) action=tip@0.45 tip/1 W handR: 0.12m (ground 0.1m, ball z 2.3m, jump 0.24m)
+  tip     s1-w1-33-41-league t=2666.2 Mark Ward SHOT_SAVED (first-time) action=tip@0.45 tip/1 E handR: 0.12m (ground 0.1m, ball z 2.29m, jump 0.23m)
+  tip     s1-w1-54-52-league t=5294 Trevor Kendrick SHOT_SAVED (kick) action=tip@0.45 tip/1 E handR: 0.12m (ground 0.1m, ball z 2.22m, jump 0.15m)
+  tip     s1-w2-49-48-league t=2438.6 Terry Williams SHOT_SAVED (first-time) action=tip@0.45 tip/1 E handR: 0.12m (ground 0.1m, ball z 2.25m, jump 0.18m)
+  smother s1-w2-12-14-league t=5094.9 Matt Palmer SHOT_SAVED (first-time) action=smother@0.4 smother/1 W handL: 0.23m (ground 0.5m, ball z 0.25m)
+  smother s1-w2-23-16-league t=3122.4 Mark Mason SHOT_SAVED (kick) action=smother@0.4 smother/1 NW handL: 0.14m (ground 0.55m, ball z 0.25m)
+  smother s1-w3-11-54-cup-lc t=375.9 Ashley Marsden SHOT_SAVED (kick) action=smother@0.4 smother/1 NW handL: 0.14m (ground 0.55m, ball z 0.25m)
+  smother s1-w3-11-54-cup-lc t=3662 Shaun Davies SHOT_SAVED (kick) action=smother@0.4 smother/1 NW handL: 0.14m (ground 0.57m, ball z 0.25m)

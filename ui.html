@@ -625,7 +625,7 @@ const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs'
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-qa3';   // a development build: milestone 4, Stage Q, the Q-a closeout: Q13's bench correction adopted (John, 11 December 2026, 22:21; CFG.SUBS.FILL_BENCH on), on 1.8.0-qa2. Not deployed
+const APP_VERSION = '1.8.0-matchday-qb1';   // a development build: milestone 4, Stage Q, the Q-b1 checkpoint: natural movement and player behaviour (John, 12 December 2026), on 1.8.0-qa3, with its developer review options. Not deployed
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -1211,7 +1211,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       ${st.jobOffer!==null? `<section class="card">${jobOfferPanel()}</section>` : ''}
       <div class="grid2 q4" style="grid-template-columns:repeat(4,1fr);margin-top:12px"><button class="b" data-a="fixtures" style="padding:12px 4px;text-align:center">${ic('cal')}Fixtures</button><button class="b" data-a="results" style="padding:12px 4px;text-align:center">${ic('bars')}Results</button><button class="b" data-a="saves" style="padding:12px 4px;text-align:center">${ic('save')}Saves</button><button class="b danger ${S.confirmResign?'on':''}" data-a="resign" style="padding:12px 4px;text-align:center">${ic('exit')}${S.confirmResign?'Really?':'Resign'}</button></div>
       </div><div>
-      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button><p class="dim" style="margin-top:10px">Or penalty shoot-outs, by how they were decided.</p><button class="b" data-a="soreview">${ic('ball')}Review shoot-outs</button><p class="dim" style="margin-top:10px">Or how the players move and play the ball: taking men on, running with it, long balls bouncing, chest and thigh control, deflections.</p><button class="b" data-a="mvreview">${ic('ball')}Review actions</button></section>` : ''}
+      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button><p class="dim" style="margin-top:10px">Or penalty shoot-outs, by how they were decided.</p><button class="b" data-a="soreview">${ic('ball')}Review shoot-outs</button><p class="dim" style="margin-top:10px">Or how the players move and play the ball: taking men on, running with it, long balls bouncing, chest and thigh control, deflections.</p><button class="b" data-a="mvreview">${ic('ball')}Review actions</button><p class="dim" style="margin-top:10px">Q-b1 movement (for comparing; takes effect from the next match you watch): natural movement is <b>${qb1Opt().on? 'on' : 'off'}</b>; stride timing is <b>${({ std: 'Q-b1', quick: 'quicker', old: 'as before Q-b1' })[qb1Opt().cad]}</b>.</p><button class="b" data-a="qb1toggle">${ic('ball')}Natural movement ${qb1Opt().on? 'off' : 'on'}</button><button class="b" data-a="qb1cad">${ic('ball')}Change stride timing</button></section>` : ''}
       ${devBuild() && tacticsOn() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Judge the match pictures one style against another.</p><button class="b" data-a="stylepreview">${ic('ball')}Preview: compare two styles</button></section>` : ''}
       <section class="card nw"><h2>News</h2>${news.length? `<ul class="news">${news.map(n=>`<li class="${n.kind==='warn'?'warn':''}"><span class="dim">Wk ${n.w}</span> ${esc(n.text)}</li>`).join('')}</ul>` : '<p class="dim">Nothing yet.</p>'}</section>
       <p class="dim mgr" style="margin-top:14px"><span class="who">${ic('user')}Manager: ${esc(st.managerName)}.</span> <button class="b small" data-a="help" style="display:inline;width:auto;margin-top:6px">${ic('help')}How to play</button> ${multi()? `<button class="b small danger ${S.confirmRetire?'on':''}" data-a="retire" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmRetire?'Really retire? Tap again':'Retire from the game'}</button>` : `<button class="b small danger ${S.confirmQuit?'on':''}" data-a="quit" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmQuit?'Really abandon? Tap again':'Abandon this game'}</button>`}</p>
@@ -2149,6 +2149,14 @@ const devBuild = () => /-dev/.test(APP_VERSION);
 // a friendly (result, injuries, cards, fitness) reaches the game in hand, and nothing is saved. Not shown in a release: only
 // a version with "-dev" or "-matchday" in its name has the button, and the actions do nothing in any other.
 const reviewBuild = () => /-dev|-matchday/.test(APP_VERSION);
+// Stage Q, Q-b1 (John, 12 December 2026: developer-only review options): in a development build the natural movement can be
+// switched off, and the stride timing set to quicker feet or to the timing before Q-b1, to compare them on the phone. Kept in
+// this browser only; a release build never reads it.
+const QB1_KEY = 'sm91-qb1-review';
+function qb1Opt(){ let o = null; try{ o = JSON.parse(localStorage.getItem(QB1_KEY) || 'null'); }catch(e){ o = null; } return Object.assign({ on: true, cad: 'std' }, o || {}); }
+function qb1Apply(o){ if (!window.Matchday || !Matchday.STYLE) return; Matchday.STYLE.qb1 = o.on? undefined : false; Matchday.STYLE.qb1Cadence = o.cad==='quick'? 1.3 : o.cad==='old'? 1.0 : undefined; }
+function qb1Save(o){ try{ localStorage.setItem(QB1_KEY, JSON.stringify(o)); }catch(e){} qb1Apply(o); }
+if (reviewBuild()) qb1Apply(qb1Opt());
 const FK_WANT = [['goal', 'A goal'], ['saved', 'A save'], ['post', 'Off a post'], ['bar', 'Off the crossbar'], ['wide', 'Wide'], ['over', 'Over the bar'], ['wall', 'Into the wall'], ['card', 'With a card for the foul'], ['handball', 'Given for handball']];
 const FK_HOW = [[0, 'Any'], [1, 'Curled'], [2, 'Up and over the wall'], [3, 'Driven']];
 const fkKindOf = e => e.outcome==='woodwork'? (e.aim===1? 'bar' : 'post') : e.outcome==='wide'? (e.aim===1? 'over' : 'wide') : e.outcome;
@@ -2437,6 +2445,8 @@ async function act(a, d){
     case 'so-want': if (reviewBuild() && S.sor && !S.sor.busy){ S.sor.want = d.v; S.sor.note = ''; render(); } break;
     case 'so-find': if (reviewBuild() && S.sor && !multi()) findShootOut(); break;
     case 'mvreview': if (reviewBuild() && !multi()){ S.from = 'home'; go('mvreview'); } break;
+    case 'qb1toggle': if (reviewBuild()){ const o = qb1Opt(); o.on = !o.on; qb1Save(o); render(); } break;   // (Stage Q, Q-b1: development builds only)
+    case 'qb1cad': if (reviewBuild()){ const o = qb1Opt(); o.cad = ({ std: 'quick', quick: 'old', old: 'std' })[o.cad] || 'std'; qb1Save(o); render(); } break;
     case 'mv-want': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.want = d.v; S.mvr.note = ''; render(); } break;
     case 'mv-out': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.out = d.v; S.mvr.note = ''; render(); } break;   // stage C2c
     case 'mv-trig': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.trigger = d.v==='1'; S.mvr.note = ''; render(); } break;

@@ -200,7 +200,7 @@ What I would ask for later:
 
 ## 11. Q-a closed (12 December 2026)
 
-**Q8 verified on John's Galaxy** (12 December 2026, 09:21 and 09:22; his screenshots kept as `tools/reference/q8-galaxy-check-*.jpg`):
+**Q8 verified on John's Galaxy** (12 December 2026, 09:21 and 09:22; his two screenshots are in the conversation; they are not kept in the repository, which holds pictures only in the art and reference folders that `test-presentation-only.js` allows. They were committed with the Q-a closure by mistake and taken out again at the next commit, recorded in `MATCHDAY-STAGE-Q-B1-MEASURES.md`):
 * **Stage D copy** (`1.8.0-matchday4c1`): 42 weeks played in 2,557 ms; Arsenal 0-3 Manchester City found; the four departed men gone from the game's list. "Building the match view: FAILS (Cannot read properties of undefined (reading 'id'))": the defect.
 * **Q-a copy** (`1.8.0-qa2`): 42 weeks in 2,503 ms; the same match and the same four men. "Building the match view: SUCCEEDS. 25 players drawn; the departed men are drawn as: Jason Wood No. 1, Nigel Heywood No. 7, Adrian McAllister No. 1, Micky Dwyer No. 9": the correction.
 

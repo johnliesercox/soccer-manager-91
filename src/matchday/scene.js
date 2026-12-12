@@ -37,7 +37,9 @@
   // (in the air at v, then along the ground at about 0.55 v on average: a*D/(T*ua)*0.55 = (1-a)*D/(T*(1-ua)))
   const bounceUa = a => 0.55*a/(1 - 0.45*a);
   const ANIM_ALIAS = { punch:'catch', tip:'dive', smother:'dive', scramble:'getup', highfive:'celebrate', pass:'kick', shoot:'shoot', volley:'volley', header:'header', dive:'dive', catch:'catch', getup:'getup', tackle:'slide', block:'block', receive:'receive', feint:'feint', lunge:'lunge', turn:'turn', touch:'touch', chest:'chest', thigh:'thigh', throw:'throw', throwrun:'throwrun', placed:'kick', chip:'chip', glance:'glance', divehead:'divehead', bicycle:'bicycle', set:'set', celebrate:'celebrate', booked:'booked', dismay:'dismay' };
-  const movementOf = s => s < 0.5? 'idle' : s < 2.4? 'walk' : s < 4.8? 'jog' : s < 7.2? 'run' : 'sprint';
+  const movementOf = s => s < (QB1_STEP()? 0.25 : 0.5)? 'idle' : s < 2.4? 'walk' : s < 4.8? 'jog' : s < 7.2? 'run' : 'sprint';
+  // (Stage Q, Q-b1: a man moving slowly is drawn stepping from a quarter of a metre a second, not standing and sliding over the grass)
+  const QB1_STEP = () => (MD.stageDOn? MD.stageDOn() : true) && !(MD.STYLE && MD.STYLE.qb1===false);
 
   function lastIndex(arr, t, get){ // last i with get(arr[i]) <= t, binary search
     let lo = 0, hi = arr.length-1, ans = -1;
@@ -131,6 +133,7 @@
     // goes into the net (never a GOAL: the score counts GOAL events only); the goalkeeper takes it out and brings it to the
     // spot. Neither is a shot in the record.
     const DON = MD.stageDOn? MD.stageDOn() : !(MD.STYLE && MD.STYLE.d===false);
+    const QB1ON = DON && !(MD.STYLE && MD.STYLE.qb1===false), QB1_SEE = 0.6;   // Stage Q, Q-b1 (John, 12 December 2026): natural movement
     const incCarries = [];   // (a goal disallowed: the goalkeeper's ball in his hands, from the net to the free kick)
     const incEvents = DON? p.events.filter(e => (e.type===EV.OFFSIDE || e.type===EV.NO_GOAL) && e.recv && e.spot) : [];
     // Stage D, D-b: the appeals, consultations and confrontations (the timeline's, from the record)
@@ -345,6 +348,9 @@
     // possession changes with the eased value each blend starts from, so a quick turnover never jumps
     const possChanges = [];
     for (let i=0;i<keys.length;i++){ if (keys[i].team && (i===0 || keys[i].team!==keys[i-1].team)) possChanges.push({ t: keys[i].t, team: keys[i].team }); }
+    // Stage Q, Q-b1 (John, 12 December 2026): when the ball goes out, the sides take up the shape of the restart it gives once
+    // they see it go (QB1_SEE after), not when the taker picks it up, so nobody turns round together a second before it is taken
+    if (QB1ON) for (const c of possChanges){ const i = keys.findIndex(k => k.t===c.t && k.team===c.team); const pk = i > 0? keys[i-1] : null; if (pk && pk.out && c.t - pk.t > QB1_SEE) c.t = pk.t + QB1_SEE; }
     { let sH = 0.5, sA = 0.5; for (let i=0;i<possChanges.length;i++){ const c = possChanges[i]; if (i>0){ const pc = possChanges[i-1]; const u = smooth((c.t - pc.t)/POSSESSION_EASE); sH = lerp(pc.startH, pc.team===H? 1 : 0, u); sA = lerp(pc.startA, pc.team===A? 1 : 0, u); } c.startH = sH; c.startA = sA; } }
     const attackAt = (teamId, t) => { const i = lastIndex(possChanges, t, c=>c.t); if (i<0) return 0.5; const c = possChanges[i]; const u = smooth((t - c.t)/POSSESSION_EASE); return lerp(teamId===H? c.startH : c.startA, c.team===teamId? 1 : 0, u); };
     const carries = {}; for (const pl of players) carries[pl.id] = [];
@@ -928,6 +934,7 @@
     ctx.c1 = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false));   
     ctx.c2 = C2ON;   // stage C2a
     ctx.c2d = C2ON && !(MD.STYLE && MD.STYLE.c2d===false);   // stage C2d   // stage C1 switched on (it builds on B2: with B2 off, the pictures of the earlier stages)
+    ctx.qb1 = (MD.stageDOn? MD.stageDOn() : true) && !(MD.STYLE && MD.STYLE.qb1===false);   // Stage Q, Q-b1 (John, 12 December 2026): natural movement (trajectories.js, behaviour.js)
     // stage C1, a man taken on: from jockeyFrom the defender backs off in front of him; at the moment they meet the attacker
     // cuts past (the defender lunges, is left, and turns to chase back), turns back with it, or is tackled (the TACKLE does that)
     const takeOns = p.events.filter(e => e.type===EV.TAKE_ON && index[e.playerId]!==undefined && index[e.defenderId]!==undefined && e.at)

@@ -1,0 +1,149 @@
+Q-b1 audit: seed 1717, substitution rules off, Q-b1 switch off; 12 matches (90.0 minutes each, 85.9 of them open play)
+
+== The sample (open-play windows), scaled to a whole match: 120.0 minutes measured, 114.5 of open play
+Sudden direction changes, a match: unexplained 829.5 (setting off from standing 444.8, as an action ends 351.8, moving 19.5, standing 13.5); explained, into an action: 967.5
+Facing: 1315284 moving pictures; the way he goes 66.40%, one heading off 28.32%; legitimate: sideways, watching the ball 1.11%, facing the aim of an action 0.54%, backing away, watching the ball 0.26%, the man a pass is for, facing the ball 0.04%, jockeying 0.02%; unexplained 3.31%
+  genuine wrong-facing spells (0.3 s or more): 418.0 a match (median 0.40 s, longest 5.47 s; over 0.5 s 145.6 a match); responsive turns kept apart 10550.8 a match
+Sliding: with the ball, 2.238% of 4483 m on an unchanging picture (touch 63 m, feint 21 m, turn 9 m, kick 7 m, shoot 1 m); without, 0.014%
+  slow creep (also measured): under 1 m/s, 3.35% of 3887 m covered on an unchanging picture (over 0.3 m at a time)
+  foot slide per metre on the walking and running pictures: 0.350 m (with the ball 0.310, without 0.351); by picture: stride 0.321 (151422 m), walk 0.454 (28567 m), accel 0.568 (6359 m), sprint 0.416 (1660 m)
+Stationary possession: the man on the ball still a second or more 55.5 a match (median 2.0 s; an opponent within 3 m in 93%); unnatural (nothing football drawn for a second or more) 45.8 a match
+  drawn meanwhile: idle 192 s, kick (pass) 12 s, receive (receive) 9 s, kick_b (pass) 1 s, shoot (shoot) 1 s, kick (placed) 0 s, kick_b (placed) 0 s
+Collective inactivity (open play, two men or fewer moving, a second or more, the keeper not holding): 47.3 a match, 94.2 s a match; with the keeper holding (kept apart) 2.5 s a match
+  sudden {"match":"s1-w1-2-14-league","t":25.53,"id":"45","from":"SW","to":"E","speed":1.8,"pose":"walk","intent":"receiver","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":30.53,"id":"48","from":"N","to":"S","speed":1.8,"pose":"walk","intent":"receiver","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":35.53,"id":"45","from":"W","to":"E","speed":1.8,"pose":"walk","intent":"support","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":40,"id":"48","from":"NE","to":"S","speed":1.62,"pose":"walk","intent":"support","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":303.52,"id":"236","from":"NE","to":"W","speed":1.8,"pose":"walk","intent":"receiver","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":305.58,"id":"233","from":"SW","to":"NE","speed":1.04,"pose":"walk","intent":"carrier","action":"none","kind":"as an action ends"}
+  sudden {"match":"s1-w1-2-14-league","t":309.52,"id":"233","from":"SW","to":"N","speed":1.8,"pose":"walk","intent":"support","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":314.78,"id":"40","from":"NW","to":"SE","speed":4.64,"pose":"slide_b","intent":"jockey","action":"tackle","kind":"as an action ends"}
+  sudden {"match":"s1-w1-2-14-league","t":319.18,"id":"40","from":"NE","to":"S","speed":0.6,"pose":"walk","intent":"carrier","action":"none","kind":"as an action ends"}
+  sudden {"match":"s1-w1-2-14-league","t":321.58,"id":"44","from":"SW","to":"E","speed":4.5,"pose":"stride","intent":"carrier","action":"none","kind":"as an action ends"}
+  sudden {"match":"s1-w1-2-14-league","t":587.56,"id":"45","from":"NW","to":"E","speed":4.71,"pose":"stride","intent":"carrier","action":"none","kind":"as an action ends"}
+  sudden {"match":"s1-w1-2-14-league","t":604.3,"id":"232","from":"SW","to":"N","speed":1,"pose":"walk","intent":"receiver","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":881.61,"id":"236","from":"E","to":"W","speed":2.84,"pose":"stride","intent":"carrier","action":"none","kind":"as an action ends"}
+  sudden {"match":"s1-w1-2-14-league","t":884.55,"id":"236","from":"E","to":"W","speed":1.8,"pose":"walk","intent":"support","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":1140.6,"id":"40","from":"SE","to":"W","speed":1.8,"pose":"walk","intent":"carrier","action":"none","kind":"as an action ends"}
+  sudden {"match":"s1-w1-2-14-league","t":1144.26,"id":"40","from":"W","to":"E","speed":0.6,"pose":"walk","intent":"carrier","action":"none","kind":"setting off from standing"}
+  facing {"match":"s1-w1-2-14-league","t":870.28,"seconds":0.73,"speed":0.6,"intent":"line","pose":"walk"}
+  facing {"match":"s1-w1-2-14-league","t":1712.56,"seconds":0.73,"speed":0.54,"intent":"carrier","pose":"walk"}
+  facing {"match":"s1-w1-2-14-league","t":1987.61,"seconds":4.53,"speed":0.68,"intent":"carrier","pose":"walk"}
+  facing {"match":"s1-w1-2-14-league","t":2003.01,"seconds":0.67,"speed":1.42,"intent":"press","pose":"walk"}
+  facing {"match":"s1-w1-2-14-league","t":2842.56,"seconds":0.6,"speed":0.93,"intent":"carrier","pose":"walk"}
+  facing {"match":"s1-w1-2-14-league","t":3114.61,"seconds":4.47,"speed":0.76,"intent":"carrier","pose":"walk"}
+  facing {"match":"s1-w1-2-14-league","t":3130.61,"seconds":4.2,"speed":1.05,"intent":"carrier","pose":"walk"}
+  facing {"match":"s1-w1-2-14-league","t":3394.79,"seconds":0.73,"speed":0.92,"intent":"carrier","pose":"turn"}
+  facing {"match":"s1-w1-2-14-league","t":3395.79,"seconds":0.73,"speed":0.5,"intent":"carrier","pose":"walk"}
+  facing {"match":"s1-w1-2-14-league","t":5092.55,"seconds":3.47,"speed":1.17,"intent":"carrier","pose":"walk"}
+  facing {"match":"s1-w1-13-9-league","t":38.6,"seconds":4.53,"speed":0.96,"intent":"carrier","pose":"walk"}
+  facing {"match":"s1-w1-13-9-league","t":881.61,"seconds":0.93,"speed":0.7,"intent":"carrier","pose":"walk"}
+  holding {"match":"s1-w1-2-14-league","t":3109.81,"seconds":1.2,"shown":"idle"}
+  holding {"match":"s1-w1-2-14-league","t":3959.29,"seconds":1.73,"shown":"idle"}
+  holding {"match":"s1-w1-2-14-league","t":5099.28,"seconds":3.73,"shown":"receive (receive), idle"}
+  holding {"match":"s1-w1-13-9-league","t":595.56,"seconds":3.47,"shown":"idle"}
+  holding {"match":"s1-w1-13-9-league","t":1166.06,"seconds":1,"shown":"idle"}
+  holding {"match":"s1-w1-13-9-league","t":2289.06,"seconds":1,"shown":"idle"}
+  holding {"match":"s1-w1-13-9-league","t":3134.27,"seconds":1.73,"shown":"receive (receive), idle, kick (placed), kick_b (placed)"}
+  holding {"match":"s1-w1-13-9-league","t":3673.51,"seconds":9.33,"shown":"receive (receive), idle, kick (pass)"}
+  holding {"match":"s1-w1-13-9-league","t":3958.55,"seconds":3.47,"shown":"idle"}
+  holding {"match":"s1-w1-13-9-league","t":3980.29,"seconds":1.53,"shown":"idle, kick (pass)"}
+  still {"match":"s1-w1-2-14-league","seconds":2.53,"t":2544.5087719298244,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-2-14-league","seconds":2.2,"t":3124.8070175438597,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-2-14-league","seconds":2,"t":3403.0561403508773,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-2-14-league","seconds":2.47,"t":3955.554385964912,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-2-14-league","seconds":1.27,"t":5381.533333333334,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":1,"t":302.04912280701757,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":1,"t":3131.0070175438595,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":2.27,"t":3680.771929824561,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":1.73,"t":3980.554385964912,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":1,"t":4526.252631578947,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":1,"t":5381.533333333334,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-18-17-league","seconds":3,"t":589.0315789473684,"ball":"controlled","carrier":"carrier"}
+
+== The highlights (every passage shown at the highlights pace), per match: 51.6 minutes measured, 36.4 of open play
+Sudden direction changes, a match: unexplained 66.2 (setting off from standing 45.0, as an action ends 15.1, standing 3.2, moving 2.9); explained, into an action: 41.5
+Facing: 408818 moving pictures; the way he goes 66.18%, one heading off 29.28%; legitimate: sideways, watching the ball 0.86%, facing the aim of an action 0.60%, backing away, watching the ball 0.23%, the man a pass is for, facing the ball 0.03%, jockeying 0.00%; unexplained 2.82%
+  genuine wrong-facing spells (0.3 s or more): 14.5 a match (median 0.40 s, longest 5.07 s; over 0.5 s 3.1 a match); responsive turns kept apart 296.3 a match
+Sliding: with the ball, 1.373% of 844 m on an unchanging picture (touch 7 m, shoot 3 m, kick 1 m, volley 1 m); without, 0.004%
+  slow creep (also measured): under 1 m/s, 2.25% of 983 m covered on an unchanging picture (over 0.3 m at a time)
+  foot slide per metre on the walking and running pictures: 0.360 m (with the ball 0.316, without 0.360); by picture: stride 0.336 (53412 m), walk 0.452 (6825 m), accel 0.558 (2700 m), sprint 0.416 (1761 m)
+Stationary possession: the man on the ball still a second or more 11.2 a match (median 2.5 s; an opponent within 3 m in 89%); unnatural (nothing football drawn for a second or more) 8.8 a match
+  drawn meanwhile: idle 431 s, kick (pass) 38 s, receive (receive) 16 s, kick_b (pass) 5 s, shoot (shoot) 5 s, kick (placed) 3 s, shoot_b (shoot) 1 s, kick_b (placed) 0 s
+Collective inactivity (open play, two men or fewer moving, a second or more, the keeper not holding): 5.5 a match, 15.9 s a match; with the keeper holding (kept apart) 1.0 s a match
+  sudden {"match":"s1-w1-2-14-league","t":1.27,"id":"225","from":"S","to":"NW","speed":1.8,"pose":"walk","intent":"keeper","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":1.27,"id":"230","from":"S","to":"NW","speed":1.8,"pose":"walk","intent":"line","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":1.27,"id":"229","from":"S","to":"NW","speed":1.8,"pose":"walk","intent":"line","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":1.27,"id":"228","from":"S","to":"NW","speed":1.8,"pose":"walk","intent":"line","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":1.27,"id":"231","from":"S","to":"NW","speed":1.8,"pose":"walk","intent":"line","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":1.27,"id":"232","from":"S","to":"NW","speed":1.8,"pose":"walk","intent":"zone","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":1.27,"id":"233","from":"S","to":"NW","speed":1.8,"pose":"walk","intent":"zone","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":1.27,"id":"236","from":"S","to":"NW","speed":1.8,"pose":"walk","intent":"zone","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":1.27,"id":"234","from":"S","to":"NW","speed":1.8,"pose":"walk","intent":"zone","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":1.27,"id":"238","from":"S","to":"NW","speed":1.8,"pose":"walk","intent":"press","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":1.8,"id":"44","from":"N","to":"SE","speed":1.8,"pose":"walk","intent":"support","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":5,"id":"45","from":"E","to":"W","speed":1.28,"pose":"walk","intent":"shape","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":7.6,"id":"42","from":"W","to":"SE","speed":1.75,"pose":"walk","intent":"carrier","action":"none","kind":"as an action ends"}
+  sudden {"match":"s1-w1-2-14-league","t":126.8,"id":"35","from":"S","to":"N","speed":1.82,"pose":"walk","intent":"support","action":"none","kind":"setting off from standing"}
+  sudden {"match":"s1-w1-2-14-league","t":128.6,"id":"43","from":"N","to":"SE","speed":1.22,"pose":"walk","intent":"carrier","action":"none","kind":"as an action ends"}
+  sudden {"match":"s1-w1-2-14-league","t":133.47,"id":"48","from":"W","to":"E","speed":2.1,"pose":"walk","intent":"carrier","action":"none","kind":"as an action ends"}
+  facing {"match":"s1-w1-13-9-league","t":2117.53,"seconds":0.6,"speed":1.79,"intent":"support","pose":"walk"}
+  facing {"match":"s1-w1-13-9-league","t":3685.8,"seconds":0.6,"speed":1.96,"intent":"shape","pose":"walk"}
+  facing {"match":"s1-w1-13-9-league","t":3685.8,"seconds":0.67,"speed":2.25,"intent":"shape","pose":"walk"}
+  facing {"match":"s1-w1-13-9-league","t":5111.27,"seconds":1.33,"speed":0.6,"intent":"press","pose":"walk"}
+  facing {"match":"s1-w1-18-17-league","t":911.25,"seconds":0.6,"speed":1.74,"intent":"support","pose":"walk"}
+  facing {"match":"s1-w1-18-17-league","t":2068.75,"seconds":1.53,"speed":0.77,"intent":"receiver","pose":"walk"}
+  facing {"match":"s1-w1-18-17-league","t":3011.8,"seconds":0.8,"speed":0.6,"intent":"press","pose":"walk"}
+  facing {"match":"s1-w1-18-17-league","t":4876.04,"seconds":5.07,"speed":0.9,"intent":"carrier","pose":"walk"}
+  facing {"match":"s1-w1-31-24-league","t":682,"seconds":0.6,"speed":1.87,"intent":"press","pose":"walk"}
+  facing {"match":"s1-w1-32-40-league","t":4646.58,"seconds":4.2,"speed":0.55,"intent":"carrier","pose":"walk"}
+  facing {"match":"s1-w1-55-52-league","t":2668.8,"seconds":0.67,"speed":1.51,"intent":"support","pose":"walk"}
+  facing {"match":"s1-w1-55-52-league","t":3339.26,"seconds":0.73,"speed":1.34,"intent":"zone","pose":"walk"}
+  holding {"match":"s1-w1-2-14-league","t":2.8,"seconds":1.6,"shown":"idle, kick (pass), kick_b (pass)"}
+  holding {"match":"s1-w1-2-14-league","t":141.53,"seconds":5.8,"shown":"receive (receive), idle, kick (pass), kick_b (pass)"}
+  holding {"match":"s1-w1-2-14-league","t":378.01,"seconds":2,"shown":"idle"}
+  holding {"match":"s1-w1-2-14-league","t":2692.53,"seconds":7.47,"shown":"idle"}
+  holding {"match":"s1-w1-2-14-league","t":2779.27,"seconds":2.4,"shown":"receive (receive), idle, kick (pass), kick_b (pass)"}
+  holding {"match":"s1-w1-2-14-league","t":4839.52,"seconds":1.27,"shown":"receive (receive), idle"}
+  holding {"match":"s1-w1-13-9-league","t":603.53,"seconds":9.47,"shown":"receive (receive), idle"}
+  holding {"match":"s1-w1-13-9-league","t":2596.27,"seconds":2.47,"shown":"receive (receive), idle, kick (pass), kick_b (pass)"}
+  holding {"match":"s1-w1-13-9-league","t":2600.8,"seconds":5.47,"shown":"idle, shoot (shoot), shoot_b (shoot)"}
+  holding {"match":"s1-w1-13-9-league","t":2695.07,"seconds":4.93,"shown":"idle"}
+  still {"match":"s1-w1-2-14-league","seconds":1.73,"t":145.7999999999986,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-2-14-league","seconds":4.2,"t":787.8000000000038,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-2-14-league","seconds":3.73,"t":2696.266666666662,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":6.2,"t":606.800000000003,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":1,"t":2585.7999999999956,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":1.8,"t":2597.266666666652,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":4.73,"t":2601.799999999981,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":2.27,"t":3680.799999999981,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":1.73,"t":3980.5333333333156,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":1.53,"t":3984.533333333312,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":1,"t":4526.266666666644,"ball":"controlled","carrier":"carrier"}
+  still {"match":"s1-w1-13-9-league","seconds":2,"t":5108.066666666662,"ball":"controlled","carrier":"carrier"}
+
+== Stoppages, every one in the matches (two seconds or more; from the second second; a kind seen fewer than 20 times is marked *, too few to judge)
+  kind              count  mean    sprinting (needless)   standing  at 3.6 m/s   running at the restart (no reason)   far men rushing back, time allowing   all setting off together
+  throw-in            237    6.1 s    26.5% (25.4%)         19%      59%        16.9 (16.6)                          0.1% of 3467                       0%
+  goal kick            60    3.1 s    21.1% (6.3%)         10%      60%        10.6 (9.7)                          0.0% of 661                       0%
+  goal                 40   12.2 s     0.3% (0.0%)         72%      26%         1.0 (0.0)                          0.0% of 535                       100%
+  free kick *          15   15.2 s    19.3% (18.3%)         55%      70%         1.0 (0.3)                          0.0% of 102                       0%
+  corner *             14    5.4 s    46.8% (42.4%)         40%      26%         8.6 (8.6)                          0.0% of 180                       0%
+  penalty *             5   22.4 s    13.0% (13.0%)         62%      38%         0.4 (0.0)                          0.0% of 15                       20%
+  booking *             3   18.7 s    18.3% (18.3%)         61%      54%         0.0 (0.0)                          0.0% of 18                       33%
+  other *               2    3.2 s    62.5% (50.0%)         11%      25%        15.0 (13.5)                          0.0% of 3                       0%
+  dismissal *           1   18.0 s    26.3% (26.3%)         62%      70%         0.0 (0.0)                          0.0% of 7                       0%
+  all kinds           377           23.3% (19.9%)         37%      55%        12.9 (12.4)                          0.1% of 4988                       11%
+
+== Stoppages, those whose restart is shown in the highlights (two seconds or more; from the second second; a kind seen fewer than 20 times is marked *, too few to judge)
+  kind              count  mean    sprinting (needless)   standing  at 3.6 m/s   running at the restart (no reason)   far men rushing back, time allowing   all setting off together
+  goal kick *          11    3.0 s    27.3% (10.9%)          7%      55%        12.3 (11.5)                          0.0% of 114                       0%
+  corner *             10    5.4 s    46.0% (40.9%)         41%      26%         8.5 (8.5)                          0.0% of 127                       0%
+  free kick *           5   15.2 s    22.0% (20.0%)         53%      69%         1.4 (0.6)                          0.0% of 31                       0%
+  penalty *             5   22.4 s    13.0% (13.0%)         62%      38%         0.4 (0.0)                          0.0% of 15                       20%
+  throw-in *            3   13.5 s    63.3% (61.7%)         45%      28%         0.7 (0.7)                          0.0% of 36                       0%
+  booking *             3   18.7 s    18.3% (18.3%)         61%      54%         0.0 (0.0)                          0.0% of 18                       33%
+  other *               2    3.2 s    62.5% (50.0%)         11%      25%        15.0 (13.5)                          0.0% of 3                       0%
+  goal *                1   12.2 s     0.0% (0.0%)         74%      24%         1.0 (0.0)                          0.0% of 14                       100%
+  dismissal *           1   18.0 s    26.3% (26.3%)         62%      70%         0.0 (0.0)                          0.0% of 7                       0%
+  all kinds            41           32.4% (25.8%)         53%      46%         6.4 (6.0)                          0.0% of 365                       7%

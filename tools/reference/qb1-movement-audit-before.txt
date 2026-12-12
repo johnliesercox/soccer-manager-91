@@ -1,0 +1,8 @@
+movement audit: 12 matches, 501 minutes of open play a side
+  speeds (outfield, % of time): idle 36.1, walk 21.2, jog 38.4, run 4, sprint 0.2
+  sprint starts: 3.99 a minute; 16.3 of 20 outfield men sprint in a match
+  speeding up (strongest tenth, m/s each second): from a standstill or walk 6.73, at a jog 4.77, at a run 3.29; braking 5.62
+  changes of direction over 45 degrees at a jog or faster: 22.37 a minute
+  on the ball: idle 23, walk 65.6, jog 10.7, run 0.7, sprint 0; the ball 0.33 m from his feet (from 0.3 to 0.41); 0.13 m/s as he passes or shoots
+  take-ons: 25.7 a match {"tackled":139,"held":64,"beat":105}
+  the pressing defender: within 4 m of the man on the ball 69.8% of the time, backing off (jockeying) 27.8% of that

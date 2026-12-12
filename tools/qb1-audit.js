@@ -1,161 +1,248 @@
 'use strict';
-// Stage Q, Q-b1 (John, 11 December 2026, 22:21): football movement and natural player behaviour, measured before anything is
-// changed, so that each change can be shown before and after on independent samples. Everything is taken from what the viewer
-// draws, using the game's own code: the scene (scene.js), the drawn heading (iso-actors.js: an action faces its aim, otherwise the
-// movement facing, snapped to eight screen headings with its hysteresis) and the drawn picture (iso-actors.js poseFor with the
-// Blender library, style D, the game's style).
+// Stage Q, Q-b1: football movement and natural player behaviour, measured from what the viewer draws, with the game's own code:
+// the scene (scene.js), the drawn heading (iso-actors.js: an action faces its aim, otherwise the movement facing, snapped to eight
+// screen headings with its hysteresis) and the drawn picture (iso-actors.js poseFor, with the Blender library, style D, the game's).
 //
-//   V01 facing     every outfield man moving (0.5 m/s or more) in open play: the angle between the way he is drawn facing and the
-//                  way he is going, in the eight screen headings. Within one heading is "facing the way he goes". Two or more
-//                  headings off is sorted by why, so that the deliberate is kept apart from the wrong:
-//                    deliberate   facing what he is playing (an action with an aim); a defender jockeying (drawn in the
-//                                 sideways jockey picture, facing the ball)
-//                    drifting     under 1.2 m/s, where the movement keeps his last facing (trajectories.js FACE_SPEED): he
-//                                 walks one way drawn facing another
-//                    turning      over 1.2 m/s, still turning towards the way he goes (the facing turns at 9 rad/s)
-//                    other        anything else
-//                  Each also as episodes (the same man, the same cause, without a break), since a tenth of a second is not
-//                  seen and half a second is: episodes of 0.3 s or more per match, and how long they last. And snaps: the
-//                  drawn heading jumping three or more headings between one picture and the next with no action and no cut.
-//   V02 sliding    the man with the ball while he runs with it, against every other man moving: the distance he travels while
-//                  his picture does not change (gliding), and the steps a metre, by speed.
-//   V03 idle       the man with the ball standing (under 0.3 m/s) in open play for a second or more: how often and how long;
-//                  whether an opponent is close (within 3 m: holding the ball under pressure is believable), and whether a
-//                  team-mate is running into place meanwhile (over 3.5 m/s: the "waiting for a team-mate" John describes).
-//   V14 stillness  open play in which almost nobody moves (no more than two outfield men at 0.5 m/s or more) for a second or more.
-//   stoppages      every stoppage, from the ball going dead to the restart, by kind (throw-in, free kick, goal kick, corner,
-//                  and the rest): the men who sprint during it (over 5.5 m/s), the share of the stoppage the men spend standing,
-//                  the men still running at the restart (over 2.2 m/s), and the men far from play (over 20 m from the ball) who
-//                  are still covering ground in the three seconds after it (over 8 m: not back in place in time).
+// The definitions are the ones John agreed on 12 December 2026 (MATCHDAY-STAGE-Q-B1-MEASURES.md, sections 5 and 6). Before and
+// after are measured with the same definitions on the same matches; nothing in this file changes between them.
 //
-//   node tools/qb1-audit.js [--seed 4242] [--matches 12] [--windows 20] [--json out.json] [--root <a checkout>]
-// Two samples are independent when their seeds differ (the plan: 4242 and 1717).
+//   Sudden direction changes   a man's drawn heading swinging three or more of the eight headings between one picture (a
+//                              fifteenth of a second) and the next, with no camera cut. Explained: the swing INTO an aimed action
+//                              (he turns to play the ball). Unexplained: everything else (as an action ends, setting off, standing).
+//   Wrong facing               an outfield man in open play moving at 0.5 m/s or more, drawn two or more headings (90 degrees or
+//                              more) from where he is going. Legitimate, and kept apart: facing the aim of an action (a pass, shot,
+//                              header, tackle, or adjusting his body to receive); jockeying; facing the ball while moving sideways;
+//                              a defender (his side without the ball) facing the ball while backing away; the man a pass is for
+//                              facing the ball. The rest is unexplained. A spell is one man's unbroken unexplained pictures. A
+//                              spell of 0.5 s or less that ends with him facing where he goes while moving at 1.2 m/s or more is a
+//                              responsive turn (legitimate). Every other spell of 0.3 s or more is genuine wrong facing.
+//   Sliding                    the distance a man with the ball covers (at 1 m/s or more) while his picture does not change (over
+//                              0.6 m at a time), as a share of the distance he covers; and, on the walking and running pictures,
+//                              how far the planted foot slides over the grass per metre travelled (the method of foot-slip.js).
+//   Stationary possession      the man on the ball (not a keeper), in open play, under 0.3 m/s for a second or more. It is
+//                              unnatural when for a second or more of it nothing football is drawn: the idle picture, or one
+//                              picture held unchanged.
+//   Collective inactivity      open play in which no more than two outfield men move (0.5 m/s or more) for a second or more,
+//                              unless the keeper has the ball in his hands.
+//   Stoppages                  from the ball going dead to the restart, by kind (from the record: throw-in, goal kick, corner,
+//                              free kick, penalty, offside, goal, substitution, injury, booking, dismissal, half-time, and the
+//                              rest), counted from the stoppage's second second (the first is the play running out). A man has a
+//                              reason to move at the restart if he is the taker, the man the restart goes to or his marker, a
+//                              team-mate of the taker within 15 m of the ball (showing for it), or a defender within 3 m of an
+//                              attacker within 20 m of the ball (marking). Sprinting (over 5.5 m/s) is unnecessary when, at that
+//                              moment, he could reach the place he restarts from at a jog (3.6 m/s) in the time left. A far man
+//                              (20 m or more from the ball, without a reason) is rushing back when over 4 m/s 0.4 s before the
+//                              restart; the stoppage gave him time when the ground he covered from its second second, over the
+//                              time it lasted after that, needs no more than a jog. Celebrations and confrontations are not
+//                              counted as sprinting (men run to celebrate and to confront).
+//
+// Two views: the sample (20 thirty-second windows of each match, 15 pictures a second, five seconds drawn before each window and
+// not counted, so every man carries his heading and stride in), and the highlights (every passage the match screen shows at the
+// highlights pace, whole). Rates in the sample are converted to a whole match with the open-play time each match has.
+//
+//   node tools/qb1-audit.js [--seed 4242] [--matches 12] [--windows 20] [--subs on|off] [--qb1 on|off] [--json out.json]
+//                           [--examples] [--no-highlights] [--root <a checkout>]
 const path = require('path'), fs = require('fs');
 const args = process.argv.slice(2); const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0? args[i + 1] : d; };
 const ROOT = path.resolve(opt('root', path.join(__dirname, '..'))); const SEED = +opt('seed', 4242), MATCHES = +opt('matches', 12), WINDOWS = +opt('windows', 20), JSONOUT = opt('json', '');
+const SUBS = opt('subs', 'off') === 'on', HL = !args.includes('--no-highlights'), EXAMPLES = args.includes('--examples');
 const E = require(path.join(ROOT, 'engine.js')); globalThis.Engine = E; globalThis.window = undefined;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene', 'playback']) require(path.join(ROOT, 'src', 'matchday', f + '.js'));
 for (const f of ['sprites.js', 'renderers/iso-projection.js', 'iso-sprites.js', 'iso-moves.js', 'iso-assets.js', 'renderers/iso-pitch.js', 'renderers/iso-stadium.js', 'renderers/iso-actors.js']) if (fs.existsSync(path.join(ROOT, 'src/matchday', f))) require(path.join(ROOT, 'src/matchday', f));
-const MD = globalThis.Matchday; const ACT = MD.iso.actors, PR = MD.iso.projection, GAIT = ACT.GAIT; const L = 105, W = 68;
+const MD = globalThis.Matchday, EV = MD.EVENT; const ACT = MD.iso.actors, PR = MD.iso.projection, GAIT = ACT.GAIT; const L = 105, W = 68;
+if (opt('qb1')) MD.STYLE.qb1 = opt('qb1') === 'on'; if (opt('cadence')) MD.STYLE.qb1Cadence = +opt('cadence');   // (--cadence: a trial of quicker strides, for the report)
 const LIB = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/matchday/isometric/D/blender-24.json'), 'utf8')); MD.isoAssets.library = () => LIB;
 globalThis.__sm91StyleOverride = { home: { m: 0, p: 0, r: 0, s: 0 }, away: { m: 0, p: 0, r: 0, s: 0 } };
-const FPS = 15, DT = 1/FPS, WIN = 30;
+const FPS = 15, DT = 1/FPS, WIN = 30, WARM = 5;
 const LOCO = { walk: 1, stride: 1, sprint: 1, accel: 1, carrywalk: 1 };
 const feetCache = {}; const feet = (pose, frame) => { const k = pose + ':' + frame; if (!feetCache[k]){ const j = MD.isoMoves.pose(pose, frame % (LIB.poses[pose] || 1)); feetCache[k] = { L: j.footL, R: j.footR }; } return feetCache[k]; };
 const AIMED = new Set(['pass', 'shoot', 'volley', 'header', 'dive', 'catch', 'tackle', 'block', 'receive', 'chest', 'thigh', 'throw', 'placed', 'chip', 'glance', 'divehead', 'bicycle', 'punch', 'tip', 'smother', 'highfive']);
-const HYST = ACT.HYST || 0.2, FACE_SPEED = 1.2;
+const HYST = ACT.HYST || 0.2;
+const dm = (a, b) => Math.hypot((a.x - b.x)*L, (a.y - b.y)*W);
 const angleTo = (pl, pt) => Math.atan2((pt.y - pl.y)*W, (pt.x - pl.x)*L);
-// the heading the man is drawn with, exactly as iso-actors.js actorItem chooses it
-function drawnDir(pl, a){ const act = pl.action || 'none';
+// the heading the man is drawn with, exactly as iso-actors.js actorItem chooses it (the viewer's own function when it has one)
+function drawnDir(pl, a, t, ctx, cut){ if (ACT.heading) return ACT.heading(pl, a, t, ctx, cut); const act = pl.action || 'none';
   if (pl.aim && AIMED.has(act) && Math.hypot((pl.aim.x - pl.x)*L, (pl.aim.y - pl.y)*W) > 0.4){ a.dir = PR.dir8(angleTo(pl, pl.aim) + (act === 'bicycle'? Math.PI : 0), a.dir, 0.05); return 'aim'; }
   if (pl.facingAngle !== undefined && (pl.speedMs > 0.2 || act !== 'none')) a.dir = PR.dir8(pl.facingAngle, a.dir, HYST);
   return 'move'; }
 const steps = (d1, d2) => { const i = PR.DIRS.indexOf(d1), j = PR.DIRS.indexOf(d2); const k = Math.abs(i - j) % 8; return Math.min(k, 8 - k); };
-const openPlay = s => !s.setPiece && s.ball && (s.ball.state === 'travelling' || s.ball.state === 'controlled' || s.ball.state === 'loose');
-const R = { seed: SEED, matches: 0, minutes: 0,
-  facing: { movingFrames: 0, aligned: 0, oneOff: 0, causes: { deliberate: 0, drifting: 0, turning: 0, other: 0 }, episodes: { deliberate: [], drifting: [], turning: [], other: [] }, snaps: 0, byIntent: {} },
-  carry: { withBall: { dist: 0, held: 0, steps: 0, time: 0 }, without: { dist: 0, held: 0, steps: 0, time: 0 } },
-  idle: { episodes: [], pressured: 0, teammateRunning: 0 }, still: { episodes: [] }, stoppages: {} };
-const st = E.newGame({ seed: SEED, userClub: 3 }); const seen = new Set();
+const ballLive = s => s.ball && (s.ball.state === 'travelling' || s.ball.state === 'controlled' || s.ball.state === 'loose');
+
+function newView(){ return { minutes: 0, allMinutes: 0, snaps: {}, snapEx: [], facing: { moving: 0, aligned: 0, oneOff: 0, legit: {}, unexplainedFrames: 0, genuine: [], turns: 0, genuineEx: [] },
+  carry: { withBall: { dist: 0, held: 0, byPose: {}, slide: 0, slideDist: 0 }, without: { dist: 0, held: 0, byPose: {}, slide: 0, slideDist: 0 }, gait: {} },
+  poss: { spells: 0, unnatural: 0, seconds: [], shown: {}, pressured: 0, unnaturalEx: [] }, still: { episodes: [], keeper: 0 } }; }
+const V = { sample: newView(), highlights: newView() };
+const STOP = { all: {}, highlights: {} };
+const META = { seed: SEED, subs: SUBS, qb1: MD.STYLE.qb1 === true, matches: 0, openMinutes: 0, matchMinutes: 0, hlMinutes: 0, hlOpenMinutes: 0 };
+
+// the record's windows in which the ball is held and play is stopped, though the scene shows no set piece: a stoppage for an
+// injury or a change (Stage S), and each kick-off until the ball is played
+function deadWindows(p, scene){ const w = [];
+  for (const e of p.events){ if (e.type === EV.STOPPAGE && e.until) w.push([e.matchSecond, e.until]);
+    if (e.type === EV.KICK_OFF || e.type === EV.SECOND_HALF || e.type === EV.ET_START){ let t = e.matchSecond; for (; t < e.matchSecond + 6; t += 0.1){ const s = scene.getSceneAt(t); if (s.ball && s.ball.state === 'travelling') break; } w.push([e.matchSecond - 0.01, t]); } }
+  return w; }
+const inW = (w, t) => w.some(x => t >= x[0] && t < x[1]);
+
+// one picture of one view: every man's drawn heading and picture, then the measures
+function picture(v, s, t, A, counted, open, ex){ const carrier = s.players.find(q => q.hasBall && !q.sentOff); let movers = 0;
+  if (counted){ v.allMinutes += DT/60; if (open) v.minutes += DT/60; }
+  const possTeam = carrier? carrier.teamId : null; const ctx = { ball: s.ball, poss: possTeam };
+  for (const pl of s.players){ if (pl.sentOff) continue; const outfield = pl.role !== 'GK';
+    let a = A[pl.id], fresh = false; if (!a){ a = A[pl.id] = { dir: 'S', dist: 0, lx: pl.x, ly: pl.y, sp: null, sig: null, held: 0, stillFor: 9 }; fresh = true; }   // (a man's first picture: the heading he had before it was never drawn)
+    const moved = Math.hypot((pl.x - a.lx)*L, (pl.y - a.ly)*W); const cut = moved >= 12 || s.lastCut === t;
+    if (!cut){ a.dist += moved; GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;
+    const was = a.dir, wasHow = a.how, wasStill = a.stillFor; const how = drawnDir(pl, a, t, ctx, cut); a.how = how; const pf = ACT.poseFor(pl, a, t);
+    a.stillFor = pl.speedMs < 0.5? a.stillFor + DT : 0; a.pose = pf.pose; a.sig = pf.pose + ':' + pf.frame;
+    // sudden direction changes: every man, every picture shown (open play and stoppages), no camera cut
+    if (counted && !cut && !fresh && steps(was, a.dir) >= 3 && s.setPiece !== 'celebration'){
+      const k = how === 'aim'? 'explained: into an action' : wasHow === 'aim'? 'as an action ends' : wasStill > 0.3 && pl.speedMs >= 0.5? 'setting off from standing' : pl.speedMs < 0.5? 'standing' : 'moving';
+      v.snaps[k] = (v.snaps[k] || 0) + 1;
+      if (k !== 'explained: into an action' && v.snapEx.length < 16) v.snapEx.push({ match: ex.match, t: +t.toFixed(2), id: pl.id, from: was, to: a.dir, speed: +pl.speedMs.toFixed(2), pose: pf.pose, intent: pl.intent, action: pl.action || 'none', kind: k }); }
+    if (!outfield || !open || cut){ closeSpell(v, a, false, ex); a.held = 0; a.planted = null; a.lastSig = a.sig; continue; }
+    if (pl.speedMs >= 0.5) movers++;
+    // wrong facing
+    if (pl.speedMs >= 0.5 && counted){ const F = v.facing; F.moving++;
+      const go = PR.dir8(Math.atan2(pl.vy*W, pl.vx*L), null, 0); const off = steps(a.dir, go);
+      if (off <= 1){ if (off === 0) F.aligned++; else F.oneOff++; closeSpell(v, a, true, ex); }
+      else { const toBall = PR.dir8(angleTo(pl, s.ball), null, 0), watching = steps(a.dir, toBall) <= 1;
+        const why = how === 'aim'? 'facing the aim of an action' : (pf.pose === 'jockey' || pl.intent === 'jockey')? 'jockeying'
+          : watching && off === 2? 'sideways, watching the ball' : watching && possTeam && pl.teamId !== possTeam? 'backing away, watching the ball'
+          : watching && pl.intent === 'receiver'? 'the man a pass is for, facing the ball' : null;
+        if (why){ F.legit[why] = (F.legit[why] || 0) + 1; closeSpell(v, a, false, ex); }
+        else { F.unexplainedFrames++; if (!a.sp) a.sp = { n: 0, v: 0, t, intent: pl.intent, pose: pf.pose }; a.sp.n++; a.sp.v += pl.speedMs; } } }
+    else closeSpell(v, a, false, ex);
+    // sliding
+    if (counted){ const c = pl.hasBall? v.carry.withBall : v.carry.without;
+      if (LOCO[pf.pose] && pl.speedMs >= 0.5){ const g = feet(pf.pose, pf.frame); a.s = (a.s || 0) + moved;
+        const lowL = g.L[2] < g.R[2] - 0.01, lowR = g.R[2] < g.L[2] - 0.01; const planted = lowL? 'L' : lowR? 'R' : (a.planted || 'L'); const fw = a.s + g[planted][0];
+        if (a.planted !== planted){ if (a.planted && a.stance > 0){ const sl = Math.abs(a.footLast - a.footFirst); c.slide += sl; c.slideDist += a.stance; const G = v.carry.gait[a.stancePose] || (v.carry.gait[a.stancePose] = { slide: 0, dist: 0 }); G.slide += sl; G.dist += a.stance; } a.footFirst = fw; a.stance = 0; a.stancePose = pf.pose; } else a.stance += moved;
+        a.planted = planted; a.footLast = fw; } else { a.planted = null; a.stance = 0; }
+      if (pl.speedMs >= 0.2 && pl.speedMs < 1.0){ c.slowDist = (c.slowDist || 0) + moved; if (a.sig === a.lastSig){ a.creep = (a.creep || 0) + moved; } else { if ((a.creep || 0) > 0.3) c.creep = (c.creep || 0) + a.creep; a.creep = 0; } } else { if ((a.creep || 0) > 0.3) c.creep = (c.creep || 0) + a.creep; a.creep = 0; }
+      if (pl.speedMs >= 1.0){ c.dist += moved;
+        if (a.sig === a.lastSig){ a.held += moved; a.heldPose = pf.pose; } else { if (a.held > 0.6){ c.held += a.held; c.byPose[a.heldPose] = (c.byPose[a.heldPose] || 0) + a.held; } a.held = 0; } }
+      else { if (a.held > 0.6){ c.held += a.held; c.byPose[a.heldPose] = (c.byPose[a.heldPose] || 0) + a.held; } a.held = 0; } }
+    a.lastSig = a.sig; }
+  // stationary possession
+  const P = v.poss; const ps = A.__poss;
+  const holding = open && carrier && carrier.role !== 'GK' && s.ball.state === 'controlled' && carrier.speedMs < 0.3;
+  if (holding){ const ac = A[carrier.id]; let r = ps && ps.id === carrier.id? ps : null;
+    if (!r){ endPoss(v, ps, counted, ex); r = A.__poss = { id: carrier.id, n: 0, run: 0, longest: 0, shown: {}, press: false, t, sig: null }; }
+    r.n++; const inactive = ac.pose === 'idle' || ac.sig === r.sig; r.run = inactive? r.run + 1 : 0; if (r.run > r.longest) r.longest = r.run; r.sig = ac.sig;
+    const shown = ac.pose + (carrier.action && carrier.action !== 'none'? ' (' + carrier.action + ')' : ''); r.shown[shown] = (r.shown[shown] || 0) + 1;
+    if (s.players.some(q => q.teamId !== carrier.teamId && !q.sentOff && dm(q, carrier) < 3)) r.press = true; r.counted = counted; }
+  else if (ps){ endPoss(v, ps, counted, ex); A.__poss = null; }
+  // collective inactivity
+  const keeperHolds = carrier && carrier.role === 'GK' && s.ball.state === 'controlled';
+  if (open && movers <= 2 && !keeperHolds){ if (!A.__still) A.__stillAt = { t, ball: s.ball.state + (s.ball.inFlight? ' in the air' : ''), carrier: carrier? carrier.intent + (carrier.role === 'GK'? ' (keeper)' : '') : '-' }; A.__still = (A.__still || 0) + 1; }
+  else { if (counted && (A.__still || 0)*DT >= 1){ v.still.episodes.push(A.__still*DT); if ((v.still.ex || (v.still.ex = [])).length < 12) v.still.ex.push(Object.assign({ match: ex.match, seconds: +(A.__still*DT).toFixed(2) }, A.__stillAt)); } A.__still = 0; }
+  if (open && movers <= 2 && keeperHolds && counted) v.still.keeper += DT; }
+function closeSpell(v, a, aligned, ex){ const sp = a.sp; if (!sp) return; a.sp = null; const d = sp.n*DT, speed = sp.v/sp.n;
+  if (aligned && d <= 0.5 && speed >= 1.2){ v.facing.turns++; return; }
+  if (d >= 0.3){ v.facing.genuine.push(d); if (v.facing.genuineEx.length < 12 && d >= 0.6) v.facing.genuineEx.push({ match: ex.match, t: +sp.t.toFixed(2), seconds: +d.toFixed(2), speed: +speed.toFixed(2), intent: sp.intent, pose: sp.pose }); } }
+function endPoss(v, r, counted, ex){ if (!r || !r.counted || r.n*DT < 1) return; const P = v.poss; P.spells++; P.seconds.push(r.n*DT); if (r.press) P.pressured++;
+  for (const [k, n] of Object.entries(r.shown)) P.shown[k] = (P.shown[k] || 0) + n*DT;
+  if (r.longest*DT >= 1){ P.unnatural++; if (P.unnaturalEx.length < 10) P.unnaturalEx.push({ match: ex.match, t: +r.t.toFixed(2), seconds: +(r.n*DT).toFixed(2), shown: Object.keys(r.shown).join(', ') }); } }
+
+// the kind of a stoppage, from the record around it
+const KINDS = [[EV.HALF_TIME, 'half-time'], [EV.SECOND_HALF, 'half-time'], [EV.GOAL, 'goal'], [EV.NO_GOAL, 'goal disallowed'], [EV.SENT_OFF, 'dismissal'], [EV.INJURY, 'injury'], [EV.SUBSTITUTION, 'substitution'],
+  [EV.CARD, 'booking'], [EV.PENALTY, 'penalty'], [EV.FREE_KICK, 'free kick'], [EV.CORNER, 'corner'], [EV.GOAL_KICK, 'goal kick'], [EV.OFFSIDE, 'offside'], [EV.THROW_IN, 'throw-in'], [EV.CONFRONTATION, 'confrontation']];
+function kindOf(p, from, to){ const ev = p.events.filter(e => e.matchSecond >= from - 1.5 && e.matchSecond <= to + 0.3); for (const [t, k] of KINDS) if (ev.some(e => e.type === t)) return k; return 'other'; }
+
+function stoppages(p, scene, dead, segs, end, isOpen){ let st = null; const SD = 0.2;
+  for (let t = 3; t < end - 1; t += SD){ const s = scene.getSceneAt(t); const isDead = !isOpen(s, t) && !(st && s.ball && s.ball.state === 'travelling');   // (the restart: the ball played again, though the set piece's own scene goes on through its flight)
+    if (isDead && !st) st = { from: t, frames: [], pos0: null };
+    if (isDead && st){ if (t - st.from >= 1.0){ if (!st.pos0){ st.pos0 = {}; for (const q of s.players) st.pos0[q.id] = { x: q.x, y: q.y }; st.t0 = t; }
+        st.frames.push({ t, sp: s.setPiece, men: s.players.filter(q => !q.sentOff && q.role !== 'GK').map(q => ({ id: q.id, x: q.x, y: q.y, v: q.speedMs, team: q.teamId })) }); } }
+    if (!isDead && st){ const dur = t - st.from; if (dur >= 2 && st.frames.length && !['finish'].includes(s.setPiece)) record(p, scene, st, t, segs); st = null; } } }
+function record(p, scene, st, restart, segs){ let kind = kindOf(p, st.from, restart); if (kind === 'other' && st.frames.some(f => f.sp === 'offside')) kind = 'offside'; const inHL = segs.some(g => restart >= g.a && restart <= g.b);
+  const b4 = scene.getSceneAt(restart - 0.4), after = scene.getSceneAt(restart + 0.6), later = scene.getSceneAt(restart + 2.5);
+  const taker = (b4.players.find(q => q.hasBall) || after.players.find(q => q.hasBall) || {}).id;
+  const atkTeam = (b4.players.find(q => q.id === taker) || {}).teamId || (b4.players.find(q => q.hasBall) || {}).teamId;
+  const recv = (later.players.find(q => q.hasBall && q.id !== taker) || {}).id;
+  const men = b4.players.filter(q => !q.sentOff && q.role !== 'GK'); const byId = {}; for (const q of men) byId[q.id] = q;
+  const reason = q => { if (q.id === taker || q.id === recv) return true; const dB = dm(q, b4.ball);
+    if (recv && byId[recv] && q.teamId !== atkTeam && dm(q, byId[recv]) < 5) return true;
+    if (q.teamId === atkTeam && dB < 15) return true;
+    if (q.teamId !== atkTeam && men.some(o => o.teamId === atkTeam && dm(o, b4.ball) < 20 && dm(o, q) < 3)) return true; return false; };
+  const posAt = {}; for (const q of men) posAt[q.id] = q;
+  for (const key of inHL? ['all', 'highlights'] : ['all']){ const K = STOP[key][kind] || (STOP[key][kind] = { n: 0, seconds: 0, men: 0, sprinted: 0, needless: 0, standing: 0, manFrames: 0, movingFrames: 0, jog36: 0, running: 0, runningNoReason: 0, far: 0, farTime: 0, rushing: 0, together: 0 });
+    K.n++; K.seconds += restart - st.from;
+    const ids = new Set(); const spr = {}, nl = {};
+    let prevIds = null; for (const f of st.frames){ const counts = f.sp !== 'celebration' && f.sp !== 'confront'; const here = new Set(f.men.map(m => m.id));
+      for (const m of f.men){ ids.add(m.id); K.manFrames++; if (prevIds && !prevIds.has(m.id)) continue; if (m.v < 0.3) K.standing++; else { K.movingFrames++; if (Math.abs(m.v - 3.6) < 0.05) K.jog36++; }   // (skipped: a substitute's first picture on the pitch, as he has just appeared)
+        if (counts && m.v > 5.5 && m.id !== taker){ spr[m.id] = true; const to = posAt[m.id]; const left = Math.max(0.2, restart - 0.4 - f.t); if (to && dm(m, to)/left < 3.6) nl[m.id] = true; } } prevIds = here; }
+    K.men += ids.size; K.sprinted += Object.keys(spr).length; K.needless += Object.keys(nl).length;
+    for (const q of men){ const r = reason(q); if (q.speedMs > 2.2){ K.running++; if (!r) K.runningNoReason++; }
+      if (!r && dm(q, b4.ball) >= 20){ K.far++; const p0 = st.pos0[q.id]; const avail = restart - 0.4 - st.t0;
+        if (p0 && avail > 0.5 && dm(p0, q)/avail <= 3.6){ K.farTime++; if (q.speedMs > 4) K.rushing++; } } }
+    // everyone setting off together: men under 0.3 m/s 0.6 s before the restart and over 2 m/s 0.4 s after it
+    const pre = scene.getSceneAt(restart - 0.6), post = scene.getSceneAt(restart + 0.4); const v0 = {}; for (const q of pre.players) v0[q.id] = q.speedMs;
+    if (post.players.filter(q => !q.sentOff && q.role !== 'GK' && v0[q.id] < 0.3 && q.speedMs > 2).length >= 10) K.together++; } }
+
+// ---- the sample
+E.CFG.SUBS.on = SUBS;
+const st = E.newGame({ seed: SEED, userClub: 3 });
 outer: for (let w = 0; w < 8; w++){ const res = E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; }
-  for (let i = 0; i < res.length; i += 5){ if (R.matches >= MATCHES) break outer;
+  for (let i = 0; i < res.length; i += 5){ if (META.matches >= MATCHES) break outer;
     let p; try { p = MD.withTimeline(MD.capture(st, res[i], st.lastWeekInfo)); } catch (e){ continue; }
-    const scene = MD.createScene(p); const end = p.events[p.events.length - 1].matchSecond; R.matches++;
-    // ---- open play, in windows, frame by frame
-    for (let k = 0; k < WINDOWS; k++){
-      const t0 = 15 + (end - 25 - WIN)*k/(WINDOWS - 1); const A = {}; let still = 0, idleRun = {};
-      const WARM = 5*FPS;   // five seconds drawn first and not counted: the game keeps each man's heading and stride from the play before
-      for (let f = -WARM; f <= WIN*FPS; f++){
-        const t = t0 + f*DT; const s = scene.getSceneAt(t); const open = openPlay(s) && f > 0; if (open) R.minutes += DT/60;
-        const carrier = s.players.find(q => q.hasBall && !q.sentOff); let movers = 0;
-        for (const pl of s.players){ if (pl.sentOff) continue; const out = pl.role !== 'GK';
-          let a = A[pl.id]; if (!a) a = A[pl.id] = { dir: 'S', dist: 0, lx: pl.x, ly: pl.y, ep: null, held: 0, sig: null };
-          const moved = Math.hypot((pl.x - a.lx)*L, (pl.y - a.ly)*W); const cut = moved >= 12 || s.lastCut === t;
-          if (!cut){ a.dist += moved; GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;
-          const was = a.dir, wasHow = a.how; const how = drawnDir(pl, a); a.how = how; const pf = ACT.poseFor(pl, a, t); a.lastPose = pf.pose + (pl.action && pl.action !== 'none'? ' (' + pl.action + ')' : '');
-          if (!out || !open || cut){ a.ep = null; continue; }
-          if (pl.speedMs >= 0.5) movers++;
-          // V01
-          if (pl.speedMs >= 0.5){ R.facing.movingFrames++;
-            const go = PR.dir8(Math.atan2(pl.vy*W, pl.vx*L), null, 0); const off = steps(a.dir, go);
-            let cause = null;
-            if (off <= 0) R.facing.aligned++; else if (off === 1) R.facing.oneOff++;
-            else { cause = (how === 'aim' || pf.pose === 'jockey')? 'deliberate' : pl.speedMs < FACE_SPEED? 'drifting' : (pl.action && pl.action !== 'none')? 'other' : 'turning';
-              R.facing.causes[cause]++; const ik = (pl.intent || '?') + (pl.hasBall? ' (with the ball)' : ''); R.facing.byIntent[ik] = (R.facing.byIntent[ik] || 0) + 1; }
-            if (cause){ if (a.ep && a.ep.cause === cause) a.ep.n++; else { if (a.ep) R.facing.episodes[a.ep.cause].push(a.ep.n*DT); a.ep = { cause, n: 1 }; } }
-            else if (a.ep){ R.facing.episodes[a.ep.cause].push(a.ep.n*DT); a.ep = null; }
-            if (steps(was, a.dir) >= 3 && how !== 'aim' && (!pl.action || pl.action === 'none')){ R.facing.snaps++; const sc = wasHow === 'aim'? 'as an action facing the ball ends' : 'other'; R.facing.snapCause = R.facing.snapCause || {}; R.facing.snapCause[sc] = (R.facing.snapCause[sc] || 0) + 1; if (sc === 'other' && (R.facing.snapEx || (R.facing.snapEx = [])).length < 12) R.facing.snapEx.push({ match: p.matchId, t: +t.toFixed(2), id: pl.id, from: was, to: a.dir, go: PR.dir8(Math.atan2(pl.vy*W, pl.vx*L), null, 0), speed: +pl.speedMs.toFixed(2), pose: pf.pose, intent: pl.intent, action: pl.action }); }
-          } else if (a.ep){ R.facing.episodes[a.ep.cause].push(a.ep.n*DT); a.ep = null; }
-          // V02 (foot slide, the method of tools/foot-slip.js): over one stance, from the frame a foot takes the weight to the frame
-          // the other does, how far that foot slides over the grass, per metre travelled, on the walking and running pictures
-          if (LOCO[pf.pose] && pl.speedMs >= 0.5){ const g = feet(pf.pose, pf.frame); const c = pl.hasBall? R.carry.withBall : R.carry.without; a.s = (a.s || 0) + moved;
-            const lowL = g.L[2] < g.R[2] - 0.01, lowR = g.R[2] < g.L[2] - 0.01; const planted = lowL? 'L' : lowR? 'R' : (a.planted || 'L'); const fw = a.s + g[planted][0];
-            if (a.planted !== planted){ if (a.planted && a.stance > 0){ c.slide = (c.slide || 0) + Math.abs(a.footLast - a.footFirst); c.slideDist = (c.slideDist || 0) + a.stance; } a.footFirst = fw; a.stance = 0; } else a.stance += moved;
-            a.planted = planted; a.footLast = fw; } else { a.planted = null; a.stance = 0; }
-          // V02: the distance covered while the picture does not change (any picture: a man dribbling is often drawn touching the
-          // ball, not striding), with the ball and without, and by picture
-          if (pl.speedMs >= 1.0){
-            const c = pl.hasBall? R.carry.withBall : R.carry.without; const sig = pf.pose + ':' + pf.frame; c.dist += moved; c.time += DT;
-            if (sig === a.sig){ a.held += moved; a.heldPose = pf.pose; } else { if (a.held > 0.6){ c.held += a.held; const b = c.byPose || (c.byPose = {}); b[a.heldPose] = (b[a.heldPose] || 0) + a.held; } a.held = 0; c.steps++; a.sig = sig; }
-          } else { if (a.held > 0.6){ const c = pl.hasBall? R.carry.withBall : R.carry.without; c.held += a.held; const b = c.byPose || (c.byPose = {}); b[a.heldPose] = (b[a.heldPose] || 0) + a.held; } a.sig = null; a.held = 0; }
-        }
-        // V03: the man with the ball standing
-        if (open && carrier && carrier.role !== 'GK' && s.ball.state === 'controlled'){
-          const r = idleRun[carrier.id] || (idleRun[carrier.id] = { n: 0, press: false, mate: false, recv: false });
-          if (carrier.speedMs < 0.3){ r.n++; const cp = A[carrier.id] && A[carrier.id].lastPose; if (cp){ R.idle.poses = R.idle.poses || {}; R.idle.poses[cp] = (R.idle.poses[cp] || 0) + 1; }
-            if (s.players.some(q => q.teamId === carrier.teamId && q.intent === 'receiver' && q.speedMs > 2)) r.recv = true;
-            if (s.players.some(q => q.teamId !== carrier.teamId && !q.sentOff && Math.hypot((q.x - carrier.x)*L, (q.y - carrier.y)*W) < 3)) r.press = true;
-            if (s.players.some(q => q.teamId === carrier.teamId && q.id !== carrier.id && q.role !== 'GK' && q.speedMs > 3.5)) r.mate = true; }
-          else { if (r.n*DT >= 1){ R.idle.episodes.push(r.n*DT); if (r.press) R.idle.pressured++; if (r.mate) R.idle.teammateRunning++; if (r.recv) R.idle.receiverRunning = (R.idle.receiverRunning || 0) + 1; } idleRun[carrier.id] = null; }
-          for (const id of Object.keys(idleRun)) if (id !== carrier.id && idleRun[id]){ const r2 = idleRun[id]; if (r2.n*DT >= 1){ R.idle.episodes.push(r2.n*DT); if (r2.press) R.idle.pressured++; if (r2.mate) R.idle.teammateRunning++; if (r2.recv) R.idle.receiverRunning = (R.idle.receiverRunning || 0) + 1; } idleRun[id] = null; }
-        } else { for (const id of Object.keys(idleRun)){ const r2 = idleRun[id]; if (r2 && r2.n*DT >= 1){ R.idle.episodes.push(r2.n*DT); if (r2.press) R.idle.pressured++; if (r2.mate) R.idle.teammateRunning++; } idleRun[id] = null; } }
-        // V14: almost nobody moving in open play
-        if (open && movers <= 2){ still++; const bk = s.ball.state + (s.ball.inFlight? ' in the air' : ''); R.still.ball = R.still.ball || {}; R.still.ball[bk] = (R.still.ball[bk] || 0) + 1; } else { if (still*DT >= 1) R.still.episodes.push(still*DT); still = 0; }
-      }
-    }
-    // ---- every stoppage, the whole match at 5 pictures a second
-    let stop = null; const SD = 0.2;
-    for (let t = 5; t < end - 2; t += SD){ const s = scene.getSceneAt(t); const dead = !openPlay(s);
-      if (dead && !stop) stop = { from: t, kind: s.setPiece || 'other', men: {}, frames: 0 };
-      if (dead && stop){ if (s.setPiece && stop.kind === 'other') stop.kind = s.setPiece; stop.frames++;
-        if (t - stop.from >= 1.0){ stop.frames2 = (stop.frames2 || 0) + 1;   // (the first second is men still pulling up from the play before)
-          for (const pl of s.players){ if (pl.sentOff || pl.role === 'GK') continue; const m = stop.men[pl.id] || (stop.men[pl.id] = { sprint: false, standing: 0 });
-            if (pl.speedMs > 5.5) m.sprint = true; if (pl.speedMs < 0.3) m.standing++; } } }
-      if (!dead && stop){ const dur = t - stop.from;
-        if (dur >= 2 && !['celebration', 'finish', 'nogoal'].includes(stop.kind)){
-          const K = R.stoppages[stop.kind] || (R.stoppages[stop.kind] = { n: 0, seconds: 0, men: 0, sprinted: 0, standingShare: 0, runningAtRestart: 0, catchingUp: 0, farMen: 0 });
-          K.n++; K.seconds += dur; const men = Object.values(stop.men); K.men += men.length; K.sprinted += men.filter(m => m.sprint).length;
-          K.standingShare += men.reduce((x, m) => x + m.standing/Math.max(1, stop.frames2 || 1), 0);
-          // the men just before the restart (0.4 s before the ball is put back in play, so nobody has yet reacted to it)
-          const b4 = scene.getSceneAt(t - 0.4); const at = b4.players.filter(q => !q.sentOff && q.role !== 'GK'); K.runningAtRestart += at.filter(q => q.speedMs > 2.2).length;
-          for (const q of at){ const d = Math.hypot((q.x - b4.ball.x)*L, (q.y - b4.ball.y)*W); if (d < 20) continue; K.farMen++; if (q.speedMs > 4) K.catchingUp++; } }
-        stop = null; }
-    }
+    const scene = MD.createScene(p); const end = p.events[p.events.length - 1].matchSecond; META.matches++; const ex = { match: p.matchId };
+    const dead = deadWindows(p, scene);
+    // an offside's own scene (Stage D, D-a) starts as the pass is played: until the whistle the ball is still in play
+    const whistles = p.events.filter(e => e.type === EV.OFFSIDE).map(e => e.whistleAt || e.matchSecond); const beforeWhistle = t => whistles.some(w => t < w && w - t < 15);
+    const isOpen = (s, t) => ballLive(s) && (!s.setPiece || (s.setPiece === 'offside' && beforeWhistle(t))) && !inW(dead, t);
+    let segs = []; if (HL){ try { segs = MD.createPlayback(p).timeMap().segs.filter(g => !g.ff); } catch (e){ segs = []; } }
+    // open-play time of the whole match (5 pictures a second), to turn the sample's rates into a whole match's
+    for (let t = 0; t < end; t += 0.2){ const s = scene.getSceneAt(t); META.matchMinutes += 0.2/60; if (isOpen(s, t)) META.openMinutes += 0.2/60; }
+    for (let k = 0; k < WINDOWS; k++){ const t0 = 15 + (end - 25 - WIN)*k/(WINDOWS - 1); const A = {};
+      for (let f = -WARM*FPS; f <= WIN*FPS; f++){ const t = t0 + f*DT; const s = scene.getSceneAt(t); picture(V.sample, s, t, A, f > 0, isOpen(s, t), ex); } }
+    for (const g of segs){ const A = {};
+      for (let t = Math.max(0, g.a - WARM); t <= g.b; t += DT){ const s = scene.getSceneAt(t); const c = t >= g.a; if (c){ META.hlMinutes += DT/60; if (isOpen(s, t)) META.hlOpenMinutes += DT/60; } picture(V.highlights, s, t, A, c, isOpen(s, t), ex); } }
+    stoppages(p, scene, dead, segs, end, isOpen);
+    if (args.includes('--progress')) process.stderr.write(`match ${META.matches} ${p.matchId}\n`);
   } }
+
 // ---- report
-const sum = a => a.reduce((x, y) => x + y, 0), med = a => { const b = a.slice().sort((x, y) => x - y); return b.length? b[b.length >> 1] : 0; }, pct = (x, n) => n? (100*x/n).toFixed(2) + '%' : '-';
-const F = R.facing, mins = R.minutes, perMatch = x => (x/R.matches).toFixed(1);
-const out = { seed: SEED, matches: R.matches, openPlayMinutes: +mins.toFixed(1), facing: {}, carry: {}, idle: {}, still: {}, stoppages: {} };
-console.log(`Q-b1 audit: seed ${SEED}, ${R.matches} matches, ${WINDOWS} windows of ${WIN} s each, ${FPS} pictures a second; ${mins.toFixed(0)} minutes of open play measured`);
-console.log(`V01 facing: ${F.movingFrames} moving pictures of outfield men; facing the way he goes ${pct(F.aligned, F.movingFrames)}, one heading off ${pct(F.oneOff, F.movingFrames)}; two or more off:`);
-for (const c of ['deliberate', 'drifting', 'turning', 'other']){ const ep = F.episodes[c], long = ep.filter(x => x >= 0.3);
-  out.facing[c] = { share: F.causes[c]/F.movingFrames, episodes03PerMatch: long.length/R.matches, medianEpisode: med(long), longest: Math.max(0, ...ep) };
-  console.log(`  ${c.padEnd(11)} ${pct(F.causes[c], F.movingFrames).padStart(7)} of moving pictures; episodes of 0.3 s or more: ${perMatch(long.length)} a match (half the ones seen last ${med(long).toFixed(2)} s or less, the longest ${Math.max(0, ...ep).toFixed(1)} s)`); }
-out.facing.snapsPerMatch = F.snaps/R.matches; out.facing.byIntent = F.byIntent; out.facing.aligned = F.aligned/F.movingFrames; out.facing.oneOff = F.oneOff/F.movingFrames;
-console.log(`  snaps (three or more headings at once, no action, no cut): ${perMatch(F.snaps)} a match (${Object.entries(F.snapCause || {}).map(([k, n]) => k + ' ' + perMatch(n)).join(', ')})`); out.facing.snapExamples = F.snapEx || []; out.facing.snapCause = F.snapCause || {};
-if (args.includes('--examples')) for (const x of (F.snapEx || [])) console.log('    ' + JSON.stringify(x));
-console.log(`  two or more off, by what the man was doing: ${Object.entries(F.byIntent).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => k + ' ' + pct(n, F.movingFrames)).join(', ')}`);
-for (const k of ['withBall', 'without']){ const c = R.carry[k]; out.carry[k] = { metres: c.dist, glidedShare: c.held/Math.max(1e-9, c.dist), stepsPerMetre: c.steps/Math.max(1e-9, c.dist) };
-  out.carry[k].byPose = c.byPose || {};
-  out.carry[k].footSlidePerMetre = c.slideDist? c.slide/c.slideDist : 0;
-  console.log(`V02 ${k === 'withBall'? 'with the ball   ' : 'without the ball'}: foot slide on walking and running pictures ${(c.slideDist? c.slide/c.slideDist : 0).toFixed(3)} m a metre; ${c.dist.toFixed(0)} m moving; covered while the picture did not change (over 0.6 m at a time) ${pct(c.held, c.dist)}; pictures changed ${(c.steps/Math.max(1e-9, c.dist)).toFixed(2)} a metre` + (c.byPose? '; gliding by picture: ' + Object.entries(c.byPose).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([q, m]) => q + ' ' + m.toFixed(0) + ' m').join(', ') : '')); }
-const ie = R.idle.episodes; out.idle = { perMatch: ie.length/R.matches, median: med(ie), over2s: ie.filter(x => x >= 2).length/R.matches, pressured: R.idle.pressured/Math.max(1, ie.length), teammateRunning: R.idle.teammateRunning/Math.max(1, ie.length) };
-out.idle.receiverRunning = (R.idle.receiverRunning || 0)/Math.max(1, ie.length); out.idle.poses = R.idle.poses || {};
-console.log(`V03 the man with the ball standing for a second or more in open play: ${perMatch(ie.length)} a match (median ${med(ie).toFixed(1)} s; ${perMatch(ie.filter(x => x >= 2).length)} a match of 2 s or more); an opponent within 3 m in ${pct(R.idle.pressured, ie.length)}; the man to receive his pass running into place meanwhile in ${pct(R.idle.receiverRunning || 0, ie.length)}; his picture meanwhile: ${Object.entries(R.idle.poses || {}).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([k, n]) => k + ' ' + (n*DT).toFixed(0) + ' s').join(', ')}`);
-const se = R.still.episodes; out.still = { perMatch: se.length/R.matches, median: med(se), seconds: sum(se)/R.matches };
-out.still.ball = R.still.ball || {};
-console.log(`V14 open play with almost nobody moving, a second or more: ${perMatch(se.length)} a match, ${(sum(se)/R.matches).toFixed(1)} s a match (median ${med(se).toFixed(1)} s); the ball meanwhile: ${Object.entries(R.still.ball || {}).sort((x, y) => y[1] - x[1]).map(([k, n]) => k + ' ' + (n*DT/R.matches).toFixed(1) + ' s a match').join(', ')}`);
-console.log('stoppages (ball dead two seconds or more; from its second second): count  mean length   men sprinting   standing   running just before the restart   far men (20 m+) still running back (4 m/s+) then');
-for (const [k, K] of Object.entries(R.stoppages).sort((x, y) => y[1].n - x[1].n)){ out.stoppages[k] = { n: K.n, meanSeconds: K.seconds/K.n, sprintedShare: K.sprinted/K.men, standingShare: K.standingShare/K.men, runningAtRestartPerStop: K.runningAtRestart/K.n, catchingUpShare: K.catchingUp/Math.max(1, K.farMen) };
-  console.log(`  ${k.padEnd(12)} ${String(K.n).padStart(5)}   ${(K.seconds/K.n).toFixed(1).padStart(6)} s      ${pct(K.sprinted, K.men).padStart(7)}     ${pct(K.standingShare, K.men).padStart(7)}       ${(K.runningAtRestart/K.n).toFixed(2).padStart(5)} men              ${pct(K.catchingUp, K.farMen).padStart(7)}`); }
+const sum = a => a.reduce((x, y) => x + y, 0), med = a => { const b = a.slice().sort((x, y) => x - y); return b.length? b[b.length >> 1] : 0; };
+const pct = (x, n, d = 2) => n? (100*x/n).toFixed(d) + '%' : '-'; const f1 = x => (+x).toFixed(1);
+const out = { meta: META, views: {}, stoppages: {} };
+const openPerMatch = META.openMinutes/META.matches, matchMin = META.matchMinutes/META.matches;
+console.log(`Q-b1 audit: seed ${SEED}, substitution rules ${SUBS? 'on' : 'off'}, Q-b1 switch ${META.qb1? 'on' : 'off'}; ${META.matches} matches (${f1(matchMin)} minutes each, ${f1(openPerMatch)} of them open play)`);
+for (const [name, v] of Object.entries(V)){ if (name === 'highlights' && !HL) continue;
+  // per match: the sample is scaled up by its share of each match; the highlights are measured whole
+  const kOpen = name === 'sample'? (META.openMinutes/Math.max(1e-9, v.minutes))/META.matches : 1/META.matches;
+  const kAll = name === 'sample'? (META.matchMinutes/Math.max(1e-9, v.allMinutes))/META.matches : 1/META.matches;
+  const F = v.facing, G = F.genuine, sn = v.snaps; const unexpl = Object.entries(sn).filter(([k]) => !k.startsWith('explained')).reduce((x, [, n]) => x + n, 0);
+  const o = out.views[name] = {
+    minutesMeasured: +v.allMinutes.toFixed(1), openMinutesMeasured: +v.minutes.toFixed(1),
+    suddenChangesPerMatch: { unexplained: unexpl*kAll, byKind: Object.fromEntries(Object.entries(sn).map(([k, n]) => [k, n*kAll])) },
+    facing: { movingPictures: F.moving, aligned: F.aligned/F.moving, oneOff: F.oneOff/F.moving, legitimate: Object.fromEntries(Object.entries(F.legit).map(([k, n]) => [k, n/F.moving])), unexplainedShare: F.unexplainedFrames/F.moving,
+      genuineSpellsPerMatch: G.length*kOpen, genuineMedian: med(G), genuineLongest: Math.max(0, ...G), genuineOver05PerMatch: G.filter(x => x > 0.5).length*kOpen, responsiveTurnsPerMatch: F.turns*kOpen, genuineSeconds: sum(G) },
+    sliding: { withBall: { metres: v.carry.withBall.dist, unchangingShare: v.carry.withBall.held/Math.max(1e-9, v.carry.withBall.dist), byPose: v.carry.withBall.byPose, footSlidePerMetre: v.carry.withBall.slide/Math.max(1e-9, v.carry.withBall.slideDist) },
+      without: { metres: v.carry.without.dist, unchangingShare: v.carry.without.held/Math.max(1e-9, v.carry.without.dist), byPose: v.carry.without.byPose, footSlidePerMetre: v.carry.without.slide/Math.max(1e-9, v.carry.without.slideDist) },
+      footSlidePerMetre: (v.carry.withBall.slide + v.carry.without.slide)/Math.max(1e-9, v.carry.withBall.slideDist + v.carry.without.slideDist),
+      byGait: Object.fromEntries(Object.entries(v.carry.gait).map(([k, g]) => [k, { metres: +g.dist.toFixed(0), slidePerMetre: g.slide/Math.max(1e-9, g.dist) }])) },
+    possession: { stillSpellsPerMatch: v.poss.spells*kOpen, unnaturalPerMatch: v.poss.unnatural*kOpen, median: med(v.poss.seconds), pressured: v.poss.pressured/Math.max(1, v.poss.spells), shownSeconds: v.poss.shown },
+    inactivity: { episodesPerMatch: v.still.episodes.length*kOpen, secondsPerMatch: sum(v.still.episodes)*kOpen, keeperHoldingSecondsPerMatch: v.still.keeper*kOpen } };
+  console.log(`\n== ${name === 'sample'? 'The sample (open-play windows), scaled to a whole match' : 'The highlights (every passage shown at the highlights pace), per match'}: ${f1(v.allMinutes)} minutes measured, ${f1(v.minutes)} of open play`);
+  console.log(`Sudden direction changes, a match: unexplained ${f1(o.suddenChangesPerMatch.unexplained)} (${Object.entries(o.suddenChangesPerMatch.byKind).filter(([k]) => !k.startsWith('explained')).sort((x, y) => y[1] - x[1]).map(([k, n]) => k + ' ' + f1(n)).join(', ')}); explained, into an action: ${f1(o.suddenChangesPerMatch.byKind['explained: into an action'] || 0)}`);
+  console.log(`Facing: ${F.moving} moving pictures; the way he goes ${pct(F.aligned, F.moving)}, one heading off ${pct(F.oneOff, F.moving)}; legitimate: ${Object.entries(F.legit).sort((x, y) => y[1] - x[1]).map(([k, n]) => k + ' ' + pct(n, F.moving)).join(', ')}; unexplained ${pct(F.unexplainedFrames, F.moving)}`);
+  console.log(`  genuine wrong-facing spells (0.3 s or more): ${f1(o.facing.genuineSpellsPerMatch)} a match (median ${med(G).toFixed(2)} s, longest ${o.facing.genuineLongest.toFixed(2)} s; over 0.5 s ${f1(o.facing.genuineOver05PerMatch)} a match); responsive turns kept apart ${f1(o.facing.responsiveTurnsPerMatch)} a match`);
+  console.log(`Sliding: with the ball, ${pct(v.carry.withBall.held, v.carry.withBall.dist, 3)} of ${v.carry.withBall.dist.toFixed(0)} m on an unchanging picture (${Object.entries(v.carry.withBall.byPose).sort((x, y) => y[1] - x[1]).map(([k, m]) => k + ' ' + m.toFixed(0) + ' m').join(', ') || 'none'}); without, ${pct(v.carry.without.held, v.carry.without.dist, 3)}`);
+  const cr = (v.carry.withBall.creep || 0) + (v.carry.without.creep || 0), sd = (v.carry.withBall.slowDist || 0) + (v.carry.without.slowDist || 0); o.sliding.slowCreepShare = cr/Math.max(1e-9, sd);
+  console.log(`  slow creep (also measured): under 1 m/s, ${pct(cr, sd, 2)} of ${sd.toFixed(0)} m covered on an unchanging picture (over 0.3 m at a time)`);
+  console.log(`  foot slide per metre on the walking and running pictures: ${o.sliding.footSlidePerMetre.toFixed(3)} m (with the ball ${o.sliding.withBall.footSlidePerMetre.toFixed(3)}, without ${o.sliding.without.footSlidePerMetre.toFixed(3)}); by picture: ${Object.entries(o.sliding.byGait).map(([k, g]) => k + ' ' + g.slidePerMetre.toFixed(3) + ' (' + g.metres + ' m)').join(', ')}`);
+  console.log(`Stationary possession: the man on the ball still a second or more ${f1(o.possession.stillSpellsPerMatch)} a match (median ${med(v.poss.seconds).toFixed(1)} s; an opponent within 3 m in ${pct(v.poss.pressured, v.poss.spells, 0)}); unnatural (nothing football drawn for a second or more) ${f1(o.possession.unnaturalPerMatch)} a match`);
+  console.log(`  drawn meanwhile: ${Object.entries(v.poss.shown).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => k + ' ' + n.toFixed(0) + ' s').join(', ')}`);
+  console.log(`Collective inactivity (open play, two men or fewer moving, a second or more, the keeper not holding): ${f1(o.inactivity.episodesPerMatch)} a match, ${f1(o.inactivity.secondsPerMatch)} s a match; with the keeper holding (kept apart) ${f1(o.inactivity.keeperHoldingSecondsPerMatch)} s a match`);
+  if (EXAMPLES){ for (const x of v.snapEx) console.log('  sudden ' + JSON.stringify(x)); for (const x of F.genuineEx) console.log('  facing ' + JSON.stringify(x)); for (const x of v.poss.unnaturalEx) console.log('  holding ' + JSON.stringify(x)); for (const x of (v.still.ex || [])) console.log('  still ' + JSON.stringify(x)); } }
+for (const [key, S] of Object.entries(STOP)){ if (key === 'highlights' && !HL) continue; out.stoppages[key] = {};
+  console.log(`\n== Stoppages, ${key === 'all'? 'every one in the matches' : 'those whose restart is shown in the highlights'} (two seconds or more; from the second second; a kind seen fewer than 20 times is marked *, too few to judge)`);
+  console.log('  kind              count  mean    sprinting (needless)   standing  at 3.6 m/s   running at the restart (no reason)   far men rushing back, time allowing   all setting off together');
+  const T = { n: 0, men: 0, sprinted: 0, needless: 0, running: 0, runningNoReason: 0, farTime: 0, rushing: 0, together: 0, manFrames: 0, standing: 0, movingFrames: 0, jog36: 0 };
+  for (const [k, K] of Object.entries(S).sort((x, y) => y[1].n - x[1].n)){ for (const f of Object.keys(T)) T[f] += K[f];
+    out.stoppages[key][k] = { n: K.n, meanSeconds: K.seconds/K.n, sprintedShare: K.sprinted/Math.max(1, K.men), needlessSprintShare: K.needless/Math.max(1, K.men), standingShare: K.standing/Math.max(1, K.manFrames), jog36Share: K.jog36/Math.max(1, K.movingFrames),
+      runningPerRestart: K.running/K.n, runningNoReasonPerRestart: K.runningNoReason/K.n, farWithTime: K.farTime, rushingShare: K.rushing/Math.max(1, K.farTime), togetherShare: K.together/K.n, few: K.n < 20 };
+    console.log(`  ${(k + (K.n < 20? ' *' : '')).padEnd(17)} ${String(K.n).padStart(5)}  ${(K.seconds/K.n).toFixed(1).padStart(5)} s   ${pct(K.sprinted, K.men, 1).padStart(6)} (${pct(K.needless, K.men, 1)})        ${pct(K.standing, K.manFrames, 0).padStart(4)}     ${pct(K.jog36, K.movingFrames, 0).padStart(4)}       ${(K.running/K.n).toFixed(1).padStart(5)} (${(K.runningNoReason/K.n).toFixed(1)})                        ${pct(K.rushing, K.farTime, 1).padStart(6)} of ${K.farTime}                       ${pct(K.together, K.n, 0)}`); }
+  out.stoppages[key].__all = { n: T.n, sprintedShare: T.sprinted/Math.max(1, T.men), needlessSprintShare: T.needless/Math.max(1, T.men), runningNoReasonPerRestart: T.runningNoReason/Math.max(1, T.n), rushingShare: T.rushing/Math.max(1, T.farTime), standingShare: T.standing/Math.max(1, T.manFrames), jog36Share: T.jog36/Math.max(1, T.movingFrames), togetherShare: T.together/Math.max(1, T.n) };
+  console.log(`  ${'all kinds'.padEnd(17)} ${String(T.n).padStart(5)}          ${pct(T.sprinted, T.men, 1).padStart(6)} (${pct(T.needless, T.men, 1)})        ${pct(T.standing, T.manFrames, 0).padStart(4)}     ${pct(T.jog36, T.movingFrames, 0).padStart(4)}       ${(T.running/Math.max(1, T.n)).toFixed(1).padStart(5)} (${(T.runningNoReason/Math.max(1, T.n)).toFixed(1)})                        ${pct(T.rushing, T.farTime, 1).padStart(6)} of ${T.farTime}                       ${pct(T.together, T.n, 0)}`); }
 if (JSONOUT) fs.writeFileSync(JSONOUT, JSON.stringify(out, null, 1));

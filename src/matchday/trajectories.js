@@ -22,7 +22,7 @@
   const SEP_MAX = 0.15;          // metres per tick an actor can be nudged (keeps speeds honest)
   const TURN_RATE = 9.0;         // radians per second a facing may turn
   const SET_OFF = 1.0, PULL_UP = 0.3;   // metres: a man who has stopped sets off only once his target is this far away, and stops this close (no creeping after a drifting shape target)
-  const PRECISE = { carrier: 1, receiver: 1, setPiece: 1, off: 1 };   // roles steered to the point regardless
+  const PRECISE = { carrier: 1, receiver: 1, setPiece: 1, off: 1, shield: 1 };   // (shield: Stage Q, Q-b1, the man on the ball)   // roles steered to the point regardless
   const FACE_SPEED = 1.2;        // m/s above which movement sets the facing
   const PX = B.PX, PY = B.PY;
 
@@ -160,6 +160,7 @@
       k.x = Math.max(0.01, Math.min(0.99, k.x - ux*move/PX)); k.y = Math.max(0.01, Math.min(0.99, k.y - uy*move/PY)); k.late = move; MD.interactions.standLaunch(ctx.keys, k.idx);
     }
 
+    const SETTLE_M = 0.5; let settled = 0, focusWin = null;
     placeAll(0);
     const moving = new Uint8Array(n); let refMoving = 0;
     let cutIdx = 0;
@@ -171,6 +172,7 @@
       while (nextLaunch < launches.length && launches[nextLaunch].t <= t + DT){ reaim(launches[nextLaunch], t); nextLaunch++; }
       while (nextLate < lates.length && lates[nextLate].at <= t + DT){ late(lates[nextLate], t); nextLate++; }
       for (let i=0;i<n;i++){ pos[i].x = px[i]; pos[i].y = py[i]; }
+      let focus = null; if (ctx.qb1){ const w = ctx.windowAt(t); if (w && w.kind==='celebration' && w.style===2 && w.focusId){ focus = w.focusId; if (focusWin!==w){ focusWin = w; settled = 0; } } }
       if (ctx.c2d) for (let i=0;i<n;i++) pos[i].v = Math.sqrt(vx[i]*vx[i] + vy[i]*vy[i]);   // (stage C2d: the planner knows how fast each man is going)
       pos.ref = { x: rpx, y: rpy };
       // the positions at this tick are the ones the plan is made from; the step below takes everyone to the next tick
@@ -192,7 +194,10 @@
             if (moving[i]){ if (d < PULL_UP) moving[i] = 0; } else if (d > SET_OFF) moving[i] = 1;
             if (!moving[i]) band = 0;
           } else moving[i] = 1;
-          steer(px[i], py[i], vx[i], vy[i], tg.x, tg.y, band); vx[i] = nvx; vy[i] = nvy; px[i] += nvx*DT/PX; py[i] += nvy*DT/PY;
+          steer(px[i], py[i], vx[i], vy[i], tg.x, tg.y, band);
+          // (Stage Q, Q-b1: the scorer whose knee slide carries him a stride past his spot stops there rather than stepping back to it)
+          if (focus===players[i].id){ const near = Math.hypot((tg.x - px[i])*PX, (tg.y - py[i])*PY) < SETTLE_M; if (!near) settled = 0; else if (settled || nvx*vx[i] + nvy*vy[i] < 0){ settled = 1; nvx = 0; nvy = 0; } }
+          vx[i] = nvx; vy[i] = nvy; px[i] += nvx*DT/PX; py[i] += nvy*DT/PY;
         }
         role[k*n+i] = B.ROLE_CODE[tg.role]||0;
       }
@@ -217,7 +222,7 @@
         if (onAt(i, t)){ const lo = (py[i] < 0.003 || py[i] > 0.997) && ctx.lineFree && ctx.lineFree(players[i].id, t)? -0.012 : 0.003; py[i] = Math.max(lo, Math.min(1 - lo, py[i])); }   // (stage C2b: a thrower may go up to 0.8 m over the touchline)
       }
       // facing: follows the direction of travel when moving, holds when still
-      for (let i=0;i<n;i++){ const sp = Math.sqrt((vx[i])*(vx[i]) + (vy[i])*(vy[i])); if (out[i].role==='jockey' && out.ball){ face[i] = turn(face[i], Math.atan2((out.ball.y - py[i])*PY, (out.ball.x - px[i])*PX)); } else if (sp > FACE_SPEED) face[i] = turn(face[i], Math.atan2(vy[i], vx[i])); }   // (stage C1: a man jockeying faces the ball as he backs off)
+      for (let i=0;i<n;i++){ const sp = Math.sqrt((vx[i])*(vx[i]) + (vy[i])*(vy[i])); if (ctx.qb1 && out[i].face!==undefined) face[i] = turn(face[i], out[i].face); else if (out[i].role==='jockey' && out.ball){ face[i] = turn(face[i], Math.atan2((out.ball.y - py[i])*PY, (out.ball.x - px[i])*PX)); } else if (sp > FACE_SPEED) face[i] = turn(face[i], Math.atan2(vy[i], vx[i])); }   // (stage C1: a man jockeying faces the ball as he backs off)
       // referee
       { const r = out.ref; const rd = Math.sqrt(((r.x - rpx)*PX)**2 + ((r.y - rpy)*PY)**2); if (refMoving){ if (rd < PULL_UP) refMoving = 0; } else if (rd > SET_OFF) refMoving = 1; steer(rpx, rpy, rvx, rvy, r.x, r.y, refMoving? r.band : 0); rvx = nvx; rvy = nvy; rpx += rvx*DT/PX; rpy += rvy*DT/PY; rpx = Math.max(0.01, Math.min(0.99, rpx)); rpy = Math.max(0.01, Math.min(0.99, rpy)); if (Math.sqrt((rvx)*(rvx) + (rvy)*(rvy)) > FACE_SPEED) rface = turn(rface, Math.atan2(rvy, rvx)); }
     }
@@ -226,15 +231,40 @@
     const outP = players.map(()=>({ x:0, y:0, vx:0, vy:0, speed:0, facing:0, role:'shape' }));
     const ref = { x:0, y:0, vx:0, vy:0, facing:0 };
     const lerpAngle = (a, b, u) => { let d = b - a; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI; return a + d*u; };
+    // Stage Q, Q-b1: the speed through tick j, for the smooth path (none at a man's first or last tick, beside a cut, or where
+    // he is at rest on either side of it)
+    // (a man about to play the ball, or playing it, keeps the straight path between ticks that every contact was made to: carrier,
+    // receiver, set piece, shielding; and so does anyone whose part in a contact the record names, as he is a receiver then)
+    const EXACT = new Uint8Array(B.ROLES.length); for (const r of ['carrier', 'receiver', 'setPiece', 'shield']) EXACT[B.ROLE_CODE[r]] = 1;
+    const MONO = 2.0, SMOOTH = !!ctx.qb1, cutTick = new Uint8Array(ticks + 1); for (const c of cuts){ const j = Math.ceil(c/DT - 1e-9); if (j >= 0 && j <= ticks) cutTick[j] = 1; }
+    function tangent(j, i, ax){ if (j <= 0 || j >= ticks - 1 || cutTick[j] || cutTick[j + 1]) return 0; const A = ax==='x'? X : Y, P = ax==='x'? PX : PY;
+      const a = A[(j-1)*n+i], b = A[j*n+i], c = A[(j+1)*n+i];
+      const qa = Math.hypot((X[j*n+i] - X[(j-1)*n+i])*PX, (Y[j*n+i] - Y[(j-1)*n+i])*PY), qb = Math.hypot((X[(j+1)*n+i] - X[j*n+i])*PX, (Y[(j+1)*n+i] - Y[j*n+i])*PY);
+      if (qa < 0.02 || qb < 0.02) return 0; return (c - a)/(2*DT); }
     function sample(t){
       const tt = Math.max(0, Math.min(t, (ticks-2)*DT)); const k = Math.floor(tt/DT); const u = (tt - k*DT)/DT;
       const base0 = k*n, base1 = (k+1)*n;
       // never interpolate across a cut: hold the last tick before it
       let cutBetween = false; for (const c of cuts){ if (c > k*DT && c <= (k+1)*DT && c > tt){ cutBetween = true; break; } }
+      const celeb = SMOOTH && (ctx.windowAt(tt) || {}).kind==='celebration';   // (Stage Q, Q-b1: a celebration keeps the paths it was choreographed with: a high five meets palm to palm)
       for (let i=0;i<n;i++){
         const x0 = X[base0+i], y0 = Y[base0+i], x1 = X[base1+i], y1 = Y[base1+i];
         const o = outP[i];
         if (cutBetween){ o.x = x0; o.y = y0; o.vx = 0; o.vy = 0; o.facing = F[base0+i]; }
+        else if (SMOOTH && !celeb && !EXACT[role[base0+i]] && !(tangent(k, i, 'x')===0 && tangent(k, i, 'y')===0 && tangent(k + 1, i, 'x')===0 && tangent(k + 1, i, 'y')===0)){   // (a step from rest to rest, a man settling on his spot, is drawn as before)
+          // Stage Q, Q-b1 (John, 12 December 2026: acceleration, deceleration and the transitions between speeds): between two
+          // planning ticks the path is a curve through both with the speed carried smoothly across them, rather than a straight
+          // line whose speed changes in a step four times a second. A man is exactly where he was at every tick; one at rest at
+          // either end of a tick starts or stops there smoothly (no creeping either side of it).
+          // (each speed is held to what the step itself allows, axis by axis, so the curve never overshoots the tick and comes back:
+          // no backwards creep, and a man slowing to a stop slows all the way)
+          const dx = (x1 - x0)/DT, dy = (y1 - y0)/DT, lim = (m, d) => (d===0 || m*d <= 0)? 0 : Math.sign(m)*Math.min(Math.abs(m), MONO*Math.abs(d));
+          const mx0 = lim(tangent(k, i, 'x'), dx), my0 = lim(tangent(k, i, 'y'), dy), mx1 = lim(tangent(k + 1, i, 'x'), dx), my1 = lim(tangent(k + 1, i, 'y'), dy);
+          const u2 = u*u, u3 = u2*u, h00 = 2*u3 - 3*u2 + 1, h10 = u3 - 2*u2 + u, h01 = -2*u3 + 3*u2, h11 = u3 - u2;
+          const d00 = 6*u2 - 6*u, d10 = 3*u2 - 4*u + 1, d01 = -6*u2 + 6*u, d11 = 3*u2 - 2*u;
+          o.x = h00*x0 + h10*DT*mx0 + h01*x1 + h11*DT*mx1; o.y = h00*y0 + h10*DT*my0 + h01*y1 + h11*DT*my1;
+          o.vx = (d00*x0 + d10*DT*mx0 + d01*x1 + d11*DT*mx1)/DT; o.vy = (d00*y0 + d10*DT*my0 + d01*y1 + d11*DT*my1)/DT;
+          o.facing = lerpAngle(F[base0+i], F[base1+i], u); }
         else { o.x = x0 + (x1-x0)*u; o.y = y0 + (y1-y0)*u; o.vx = (x1-x0)/DT; o.vy = (y1-y0)/DT; o.facing = lerpAngle(F[base0+i], F[base1+i], u); }
         o.speed = Math.sqrt((o.vx*PX)*(o.vx*PX) + (o.vy*PY)*(o.vy*PY));
         o.role = B.ROLES[role[base0+i]]||'shape';

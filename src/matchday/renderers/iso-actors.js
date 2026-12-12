@@ -18,10 +18,19 @@
   // a step and a half a second and each picture was held for over a metre of travel, which read as gliding.) A cycle
   // is two steps. Running, he takes about three steps a second at a jog rising to three and a half flat out; walking,
   // about two. `cycle(movement, speed)` is the metres one cycle covers, held within the range the pictures suit.
+  const STOP_FRAMES = { 1: 1, 5: 1 }, STOP_T = 0.3, STOP_RATE = 1.6;   // Stage Q, Q-b1: the library's walk has its feet together in pictures 1 and 5; the step is finished within 0.3 s, at 1.6 cycles a second
+  const QB1_CAD = { walk: 1.15, run: 1.15, fast: 1.3, from: 6.0, to: 6.6 };   // Stage Q, Q-b1: how much quicker the feet turn over (walking; running; flat out, from 6 m/s to 6.6)
   const GAIT = {
     run:  { base: 1.40, perMs: 0.045, min: 1.5, max: STRIDE_M*0.75*6 },   // cycles a second = base + perMs * speed; flat out is the old 4.05 m
     walk: { base: 0.85, perMs: 0.10,  min: 0.9, max: STRIDE_M*0.7*4 },
-    cycle(mv, v){ const g = mv==='walk'? GAIT.walk : GAIT.run; const sp = Math.max(0, v||0); return Math.max(g.min, Math.min(g.max, sp/(g.base + g.perMs*sp))); },
+    // Stage Q, Q-b1 (John, 12 December 2026: walking, jogging, running and sprinting stride timing): the library's pictures
+    // take shorter steps than a footballer at these speeds, so at the cadence above the planted foot slides. A little quicker
+    // feet take most of it out while staying within a footballer's own range: walking about 2.3 steps a second at 1.6 m/s,
+    // jogging about 3.6 at 3.6 m/s, flat out about 4.5 (QB1_CAD; MD.STYLE.qb1Cadence, a review setting, replaces it).
+    cycle(mv, v){ const g = mv==='walk'? GAIT.walk : GAIT.run; const sp = Math.max(0, v||0); const c = Math.max(g.min, Math.min(g.max, sp/(g.base + g.perMs*sp)));
+      if (!(MD.STYLE && MD.STYLE.qb1!==false)) return c;
+      const k = MD.STYLE.qb1Cadence || (mv==='walk'? QB1_CAD.walk : QB1_CAD.run + (QB1_CAD.fast - QB1_CAD.run)*Math.max(0, Math.min(1, (sp - QB1_CAD.from)/(QB1_CAD.to - QB1_CAD.from))));
+      return c/k; },
     // how far through its cycle a stride is, for an actor's state: the distance he has just moved is turned into a
     // share of a cycle at the speed he is moving, and added up (so a change of speed never makes the legs jump)
     advance(a, moved, mv, v){
@@ -65,6 +74,13 @@
     // a style with its own walk, run and sprint start (the Blender library; iso-moves.js) is drawn in those, by the same
     // distance covered; the painted library is drawn as it always was
     const lib = MD.isoMoves? MD.isoMoves.active() : null; if (lib && lib.moves.walk && !peek) MD.isoMoves.settle(a, mv);
+    // Stage Q, Q-b1 (John, 12 December 2026: players coming to a natural stop): a man who stops walking finishes the step he is
+    // in, his feet coming together, rather than his legs jumping to the standing picture wherever the step had got to: the
+    // walk carries on in place to the walk's next feet-together picture (STOP_FRAMES), for at most STOP_T
+    if (!peek && QB1() && lib && lib.moves.walk){ if (mv==='walk'){ a.stopT = null; a.walked = true; } else if (mv==='idle' && a.walked){ if (a.stopT===null || a.stopT===undefined){ a.stopT = t; a.stopCyc = a.cyc || 0; }
+        const n = lib.poses[lib.moves.walk], c = a.stopCyc + Math.max(0, t - a.stopT)*STOP_RATE, f = Math.floor((c - Math.floor(c))*n) % n;
+        if (t - a.stopT < STOP_T && !STOP_FRAMES[f] && !STOP_FRAMES[Math.floor(((a.stopCyc - Math.floor(a.stopCyc)))*n) % n]) return { pose: lib.moves.walk, frame: f, lift };
+        a.walked = false; } else if (mv!=='idle') a.walked = false; }
     if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); if (lib && lib.moves.walk){ const q = MD.isoMoves.walk(lib, a); pose = q.pose; frame = q.frame; } }
     else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, peek? null : pl, a, t); pose = q.pose; frame = q.frame; } }
     const ph = pl.actionPhase||0; const d = pl.actionDetail||{}; const v = d.variant||0;
@@ -191,6 +207,40 @@
   // the world angle from a player towards a point (normalised scene coordinates), in metre space
   const angleTo = (pl, pt) => Math.atan2((pt.y - pl.y)*DIM.W, (pt.x - pl.x)*DIM.L);
 
+  // The heading a man is drawn facing (one of eight on screen). An action with an aim (a pass, a shot, a header, a tackle, a
+  // trap) faces it. Otherwise, as before Q-b1, the movement's facing, once he moves faster than a shuffle.
+  // Stage Q, Q-b1 (John, 12 December 2026: no snapping between directions, players turning towards the ball where appropriate):
+  // the drawn heading is an angle that turns at a footballer's rate rather than jumping. As an aimed action ends he turns from
+  // where he played the ball; standing, he turns gently to face the play, so that he sets off already facing about the right
+  // way; moving slowly he faces where he goes, except a man of the side without the ball stepping back or across, who keeps
+  // facing it. Turning towards an aim is still immediate, so the ball is struck exactly as before.
+  const AIMED = { pass:1, shoot:1, volley:1, header:1, dive:1, catch:1, tackle:1, block:1, receive:1, chest:1, thigh:1, throw:1, placed:1, chip:1, glance:1, divehead:1, bicycle:1, punch:1, tip:1, smother:1, highfive:1 };
+  const QB1 = () => !!(MD.STYLE && MD.STYLE.qb1!==false);
+  const TURN = { move: 12, stand: 4.5, near: 1.0 };   // radians a second moving and standing; the ball nearer than this (metres) is not turned to
+  const turnTo = (cur, target, max) => { let d = target - cur; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI; if (d > max) d = max; else if (d < -max) d = -max; let f = cur + d; if (f > Math.PI) f -= 2*Math.PI; else if (f < -Math.PI) f += 2*Math.PI; return f; };
+  function heading(pl, a, t, ctx, cut){
+    const act = pl.action||'none';
+    if (pl.aim && AIMED[act] && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){   // (the action's own aim: a man playing the ball where he stands has none)
+      const ang = angleTo(pl, pl.aim) + (act==='bicycle'? Math.PI : 0);
+      a.dir = PR.dir8(ang, a.dir, 0.05); a.ang = ang; a.ht = t;   // face the ball for a kick, a trap, a block; fly towards it for a dive or a slide (stage C2c: an overhead kick with his back to where it goes)
+      return 'aim';
+    }
+    if (!QB1()){ if (pl.facingAngle!==undefined && (pl.speedMs > 0.2 || act!=='none')) a.dir = PR.dir8(pl.facingAngle, a.dir, HYST); return 'move'; }
+    const dt = (cut || a.ht===undefined || t < a.ht || t - a.ht > 0.6)? null : t - a.ht; a.ht = t;
+    const v = pl.speedMs||0, ball = ctx && ctx.ball; let target = a.ang, rate = TURN.move;
+    const ballAng = ball && Math.hypot((ball.x - pl.x)*DIM.L, (ball.y - pl.y)*DIM.W) > TURN.near? angleTo(pl, ball) : undefined;
+    const asWalking = STANDING[act] && v >= 0.7;   // (an action drawn walking while he is still on the move, a man in dismay walking away, faces where he walks)
+    if ((act!=='none' && !asWalking) || pl.intent==='jockey' || pl.intent==='shield' || (pl.hasBall && v < 0.5)){ if (pl.facingAngle!==undefined) target = pl.facingAngle; }   // (the man on the ball, slow or still, faces as the play has him: shielding it, looking up)
+    else if (v >= 0.5){ const va = Math.atan2((pl.vy||0)*DIM.W, (pl.vx||0)*DIM.L); target = va;
+      const watch = ballAng!==undefined && ctx.poss && pl.teamId!==ctx.poss && PR.angleDiff(va, ballAng) > Math.PI/2 && v < (a.watch? 1.6 : 1.2); a.watch = watch; if (watch) target = ballAng; }   // stepping back or across, watching the ball (from under 1.2 m/s until over 1.6, so he does not flick between the two)
+    else if (v > 0.2){ a.watch = false; if (pl.facingAngle!==undefined) target = pl.facingAngle; }
+    else if (ballAng!==undefined){ target = ballAng; rate = TURN.stand; }
+    if (target===undefined) target = pl.facingAngle!==undefined? pl.facingAngle : (SP.HEADING[a.dir]||0);
+    a.ang = (a.ang===undefined || dt===null)? target : turnTo(a.ang, target, rate*dt);
+    a.dir = PR.dir8(a.ang, a.dir, HYST);
+    return 'move';
+  }
+
   // one actor (player or referee) -> item
   function actorItem(kind, pl, kit, variant, st, t, cam, spr){
     const a = st.anim[kind+':'+(pl.id||'ref')] || (st.anim[kind+':'+(pl.id||'ref')] = { dir:'S', dist:0, lx: pl.x, ly: pl.y });
@@ -199,12 +249,10 @@
     // at the fastest playback)
     const moved = Math.hypot((pl.x - a.lx)*DIM.L, (pl.y - a.ly)*DIM.W); if (!st.sceneCut && moved < 12){ a.dist += moved; GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;
     const act = pl.action||'none';
-    if (pl.aim && (act==='pass' || act==='shoot' || act==='volley' || act==='header' || act==='dive' || act==='catch' || act==='tackle' || act==='block' || act==='receive' || act==='chest' || act==='thigh' || act==='throw' || act==='placed' || act==='chip' || act==='glance' || act==='divehead' || act==='bicycle' || act==='punch' || act==='tip' || act==='smother' || act==='highfive') && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){
-      a.dir = PR.dir8(angleTo(pl, pl.aim) + (act==='bicycle'? Math.PI : 0), a.dir, 0.05);   // face the ball for a kick, a trap, a block; fly towards it for a dive or a slide (stage C2c: an overhead kick with his back to where it goes)
-    } else if (pl.facingAngle!==undefined && (pl.speedMs > 0.2 || act!=='none')) a.dir = PR.dir8(pl.facingAngle, a.dir, HYST);
+    heading(pl, a, t, st.qb1Ctx, kind!=='player' || st.sceneCut);
     const dv = (pl.actionDetail && pl.actionDetail.variant)||0;
-    if (act==='booked' || act==='dismay' || (act==='celebrate' && (dv===0 || dv===3))) a.dir = 'S';
-    else if (act==='celebrate' && dv===2 && (pl.actionPhase||0) >= 0.45 && pl.aim){ a.dir = PR.dir8(angleTo(pl, pl.aim), a.dir, 0.05); }   // the knee slide faces the crowd
+    if (act==='booked' || act==='dismay' || (act==='celebrate' && (dv===0 || dv===3))){ a.dir = 'S'; if (QB1()) a.ang = SP.HEADING.S; }
+    else if (act==='celebrate' && dv===2 && (pl.actionPhase||0) >= 0.45 && pl.aim){ a.dir = PR.dir8(angleTo(pl, pl.aim), a.dir, 0.05); if (QB1()) a.ang = angleTo(pl, pl.aim); }   // the knee slide faces the crowd
     const pf = kind==='ref'? refPose(pl, a) : kind==='line'? linePose(pl, a) : poseFor(pl, a, t); const pose = pf.pose, lift = pf.lift;
     // a pose is asked for by a frame it has: an action taken while walking or running came with the stride's frame, which a
     // one-frame pose (set, poke, block, booked, kneel, the referee's card) does not have, so the painted picture was not
@@ -256,7 +304,7 @@
   function build(scene, teams, st, now, cam, spr){
     const items = [], shadows = []; const t = scene.t||0;
     const home = teams.home, away = teams.away; const kits = kitsFor(teams);
-    let carrier = null;
+    let carrier = null; const holder = scene.players.find(q => q.hasBall && !q.sentOff); st.qb1Ctx = { ball: scene.ball, poss: holder? holder.teamId : null };   // (Stage Q, Q-b1: what a man standing turns to)
     for (const pl of scene.players){
       if (pl.sentOff) continue;                                 // off the pitch: not drawn
       const kit = pl.teamId===home.id? home.kit : away.kit;
@@ -284,5 +332,5 @@
     return { items, shadows };
   }
 
-  MD.iso.actors = { build, poseFor, refPose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, GAIT, HYST, ZONE, JUMP };
+  MD.iso.actors = { build, heading, QB1_CAD, poseFor, refPose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, GAIT, HYST, ZONE, JUMP };
 })(typeof window!=='undefined'? window : globalThis);

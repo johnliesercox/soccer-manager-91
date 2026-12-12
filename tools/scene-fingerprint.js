@@ -17,6 +17,8 @@ const MD = globalThis.Matchday;
 if (process.argv.includes('--no-d')) MD.STYLE.d = false;
 // Stage D, D-b: --no-db draws them with D-b off (MD.STYLE.db): no appeal, consultation or confrontation, so the scenes are D-a's
 if (process.argv.includes('--no-db')) MD.STYLE.db = false;
+// Stage Q, Q-b1: --no-qb1 draws them with Q-b1 off (MD.STYLE.qb1, its development switch), so the scenes are the Q-a closing build's
+if (process.argv.includes('--no-qb1')) MD.STYLE.qb1 = false;
 const h = s => { let a = 2166136261; for (let i = 0; i < s.length; i++){ a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(16); };
 const N = +arg('matches', 8), seed = +arg('seed', 77);
 const caps = []; const st = E.newGame({ seed, userClub: 3 });

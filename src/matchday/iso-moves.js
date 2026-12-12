@@ -393,6 +393,10 @@
   //   The first stride: a man who has just played the ball sets off again on the stride nearest to how the action left his
   //   feet, not wherever his cycle happened to be (the cycle is turned to it, as it is when he sets off from standing).
   const LEAD = 0.05;
+  const HOLD_MAX = 0.45;   // Stage Q, Q-b1: metres of travel an action's still picture is held for (1: the picture itself; 2: a kick, whose frame 1 is the strike and is never replaced)
+  const CAP = { touch: 1, feint: 1, turn: 1, kick: 2, shoot: 2 };
+  const KICK_AT = 0.55, KICK_S = 0.83;   // a kick's cue: the strike picture from phase 0.55, the cue lasting about 0.83 s (scene.js)
+  const t0 = pl => 0;   // (run() is asked without a man, so the sprint start is not noted twice; its time is not read)
   const feetApart = (p, q) => Math.hypot(p.footL[0] - q.footL[0], p.footL[2] - q.footL[2]) + Math.hypot(p.footR[0] - q.footR[0], p.footR[2] - q.footR[2]);
   const nearest = {};
   function nearestFrame(lib, from, frame, to){
@@ -429,8 +433,19 @@
     if (pl && lib.poses.jockey){ const ph = pl.actionPhase || 0;
       if (pl.action && C1_ACTION[pl.action] && lib.poses[C1_ACTION[pl.action]] && !(pl.action==='lunge' && (pl.speedMs || 0) > 1.6) && !((pl.action==='chest' || pl.action==='thigh') && ph >= 0.45 && (pl.speedMs || 0) > 1.2)){   /* the lunge only once he has planted; the chest and the thigh until the ball drops, then only while he is set (moving off with it, his legs go) */ const n = lib.poses[C1_ACTION[pl.action]]; out.pose = C1_ACTION[pl.action]; out.frame = Math.min(n - 1, Math.floor(ph*n)); }
       else if (!pl.action || pl.action==='none'){
-        if (pl.intent==='jockey' && (pl.speedMs || 0) < 5.5){ out.pose = 'jockey'; out.frame = Math.floor(frac(a)*4) % 4; }
+        if ((pl.intent==='jockey' || (pl.intent==='shield' && MD.STYLE && MD.STYLE.qb1!==false)) && (pl.speedMs || 0) < 5.5){ out.pose = 'jockey'; out.frame = Math.floor(frac(a)*4) % 4; }   // (Stage Q, Q-b1: shielding the ball, side-on and low as well)
         else if (out.pose===lib.moves.run && (pl.speedMs || 0) >= SPRINT_V && lib.poses.sprint){ out.pose = 'sprint'; out.frame = Math.floor(frac(a)*10) % 10; } } }
+    // Stage Q, Q-b1 (John, 12 December 2026: a carrier sliding rather than running): a ball action's picture that has no
+    // movement of its own (the dribbling touch, the feint, the turn, a pass's or a shot's wind-up and follow-through) is held
+    // for no more than HOLD_MAX of travel while he is moving; then his running or walking stride carries on until the
+    // action's next picture is due. The picture he strikes the ball in is never touched, so every contact is as it was.
+    if (pl && MD.STYLE && MD.STYLE.qb1!==false && CAP[out.pose] && !(CAP[out.pose]===2 && out.frame===1) && (pl.speedMs || 0) >= 1.0){
+      const sig = out.pose + ':' + out.frame; if (a.capSig!==sig){ a.capSig = sig; a.capFrom = a.dist || 0; }
+      // a kick's wind-up comes at the end of his run to the ball, not the start: his stride carries on until he is within
+      // HOLD_MAX of the strike, so he goes from his stride to the wind-up to the strike, as he always did, without gliding
+      const windUp = CAP[out.pose]===2 && out.frame===0, toStrike = windUp? Math.max(0, KICK_AT - (pl.actionPhase || 0))*KICK_S*(pl.speedMs || 0) : 0;
+      if (windUp? toStrike > HOLD_MAX : (a.dist || 0) - a.capFrom > HOLD_MAX){ const q = (pl.movement==='walk' && lib.moves.walk)? M.walk(lib, a) : M.run(lib, null, a, t0(pl)); out.pose = q.pose; out.frame = q.frame; out.lift = 0; } }
+    else if (!(pl && CAP[out.pose])) a.capSig = null;
     const loco2 = loco || out.pose==='sprint';
     if (loco2 && !loco && a.was){ const n = lib.poses[out.pose], k = nearestFrame(lib, a.was.pose, a.was.frame, out.pose); a.cyc = Math.floor(a.cyc || 0) + (k + 0.02)/n; out.frame = k; a.was = null; }
     if (loco){ if (a.was){ const n = lib.poses[out.pose], k = nearestFrame(lib, a.was.pose, a.was.frame, out.pose); a.cyc = Math.floor(a.cyc || 0) + (k + 0.02)/n; out.frame = k; a.was = null; } }
@@ -438,6 +453,7 @@
   }
   const M = MD.isoMoves = {
     settle,
+    HOLD_MAX, CAP,
     SOURCE: Object.fromEntries(Object.entries(SOURCE).map(([k, v]) => [k, v[0]])), RULE: { RISE, FAST, WINDOW, HOLD_M, EASE, STEP_OFF, WALK_TURN, LEAD, PARRY_LOW, PARRY_HIGH, SPRINT_V }, BETWEEN,
     B2: Object.fromEntries(Object.entries(B2).map(([k, v]) => [k, v[0]])),      // the poses of stage B2, with their frame counts
     B3: Object.fromEntries(Object.entries(B3).map(([k, v]) => [k, v[0]])),      // and of the close of stage B3: the full-length dive and carrying the ball

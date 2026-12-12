@@ -2,7 +2,7 @@
 
 Opened 7 December 2026, at John's instruction of 16:00 that day (his message is recorded in his words at the end of `MATCHDAY-STAGE-C2D.md`).
 
-**Stage Q is under way.** Stage D is closed (`7099096`, `1.8.0-matchday4c1`). **Q-a is closed** (12 December 2026) at `c4c0a94`, build `1.8.0-qa3` (`MATCHDAY-STAGE-Q-A.md`; `MATCHDAY-STAGE-Q-A2.md`, section 11). **Q-b1 (football movement and natural player behaviour) is under way**, authorised alone by John (11 December 2026, 22:21); it stops at its checkpoint before Q-b2. Stage Q is in four checkpoints (Q-a reliability, Q-b visual and interface polish in five parts, Q-c optimisation, Q-d acceptance). This list collects what Stage Q looks at. Defects that affect results, statistics, saved games or progression are not held here: they are investigated when found.
+**Stage Q is under way.** Stage D is closed (`7099096`, `1.8.0-matchday4c1`). **Q-a is closed** (12 December 2026) at `c4c0a94`, build `1.8.0-qa3` (`MATCHDAY-STAGE-Q-A.md`; `MATCHDAY-STAGE-Q-A2.md`, section 11). **Q-b1 (football movement and natural player behaviour) is at its checkpoint** (12 December 2026, build `1.8.0-matchday-qb1`, `MATCHDAY-STAGE-Q-B1.md`), waiting for John's technical and visual acceptance on his Galaxy; Q-b2 is not authorised until he is satisfied. Stage Q is in four checkpoints (Q-a reliability, Q-b visual and interface polish in five parts, Q-c optimisation, Q-d acceptance). This list collects what Stage Q looks at. Defects that affect results, statistics, saved games or progression are not held here: they are investigated when found.
 
 ## Where Stage Q sits
 
@@ -43,9 +43,9 @@ From John's own playing of the game (his message of 11 December 2026, 09:29, rec
 
 | # | What John sees | Same as | Proposed checkpoint |
 |---|---|---|---|
-| V01 | Players sometimes moving but facing the wrong direction: review facing, turning and animation selection | | Q-b1 |
-| V02 | Players still occasionally slide across the screen when carrying the ball rather than running naturally | | Q-b1 |
-| V03 | A player in possession sometimes stops doing anything while another runs into position to receive the ball: review his movement, shielding, turning and interaction with team-mates | | Q-b1 |
+| V01 | Players sometimes moving but facing the wrong direction: review facing, turning and animation selection | | Q-b1. **At the Q-b1 checkpoint (12 December 2026):** sudden swings 0 a match (from about 60 in the highlights); genuine wrong facing 96 to 100% fewer (`MATCHDAY-STAGE-Q-B1.md`, 2.2). Awaiting John's visual acceptance |
+| V02 | Players still occasionally slide across the screen when carrying the ball rather than running naturally | | Q-b1. **At the Q-b1 checkpoint:** the carrier on an unchanging picture under 0.1% (from about 2%); general foot slide 12 to 15% less, short of the 40 to 50% John asked to investigate: the pictures' steps are short for the speeds; options A (quicker feet) and B (longer-stride artwork) for his decision (`MATCHDAY-STAGE-Q-B1.md`, section 4) |
+| V03 | A player in possession sometimes stops doing anything while another runs into position to receive the ball: review his movement, shielding, turning and interaction with team-mates | | Q-b1. **At the Q-b1 checkpoint:** he shields, turns away, takes touches or looks up; team-mates show and opponents mark; unnatural stationary possession 92 to 95% fewer in the highlights, 84 to 93% over whole matches |
 | V04 | Sometimes a highlight shows nothing particularly interesting: review how highlights are selected and prioritised | | Q-b2 |
 | V05 | Too many routine fouls are shown, even near the halfway line and leading to nothing: a routine foul should not automatically warrant a highlight | | Q-b2 |
 | V06 | Some offside clips show nothing entertaining: prefer meaningful attacks, players through on goal, disallowed goals or genuinely interesting offside traps | | Q-b2 |
@@ -56,14 +56,14 @@ From John's own playing of the game (his message of 11 December 2026, 09:29, rec
 | V11 | A player concedes a corner from near his own halfway line | Q2 | Q-a: the picture only (located); Q-b2 |
 | V12 | Potential unflagged offsides in open play: distinguish the position when the ball is played from when it is received | Q9 | Q-b4 |
 | V13 | The linesman's flag pole at the smaller picture sizes | Q10 | Q-b4 |
-| V14 | The game sometimes appears to freeze or hesitate: tell performance freezes apart from players standing still because of the football sequence | Q5, Q6 (performance) | Q-b1 (the football kind), Q-c (the performance kind) |
+| V14 | The game sometimes appears to freeze or hesitate: tell performance freezes apart from players standing still because of the football sequence | Q5, Q6 (performance) | Q-b1 (the football kind), Q-c (the performance kind). **At the Q-b1 checkpoint:** the football kind (collective standing around) 90 to 98% fewer in the highlights, 99 to 100% over whole matches; the performance kind stays with Q-c |
 | V15 | Review the half-time management interface | | Q-b5 (John's changes to follow) |
 | V16 | Review the matchday interface, viewing options, navigation and transitions | | Q-b5 |
 | V17 | Review the management screens: squads, tactics, tables, transfers, finances and statistics | | Q-b5 |
 | V18 | Whether extending the stadium artwork would allow camera approach B without the dark backdrop: an option to assess, not an instruction to make artwork | Q11 | Q-b4 (assessment for John's decision) |
 | V19 | Substitutions on a phone: the man going off and the substitute clearly identifiable without wide zoom-outs | Q12 | Q-b4 |
 
-Also from John's message, for Q-b: the connected passages of football (his section 6) and players returning to their places after every kind of stoppage, not only consultations and confrontations (Q-b1).
+Also from John's message, for Q-b: the connected passages of football (his section 6) and players returning to their places after every kind of stoppage, not only consultations and confrontations (Q-b1). **At the Q-b1 checkpoint:** every kind of stoppage reviewed; needless sprinting in stoppages under 2% (from about 20%), men jogging without a reason at a throw-in 3.3 to 3.6 (from about 16); penalties and offsides left as they were (`MATCHDAY-STAGE-Q-B1.md`, 2.3).
 
 ## Lists that Stage Q will also sweep
 

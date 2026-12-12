@@ -6360,7 +6360,7 @@ if (typeof module!=='undefined') module.exports = Engine;
   const BAND = { STILL:0, WALK:1.6, JOG:3.6, RUN:6.0, SPRINT:8.0 };   // m/s
   const dm = (ax, ay, bx, by) => { const dx = (ax-bx)*PX, dy = (ay-by)*PY; return Math.sqrt(dx*dx + dy*dy); };   // (Math.hypot is several times slower in V8)
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const ROLES = ['shape','carrier','receiver','support','press','cover','line','zone','keeper','set','setPiece','off','ref','jockey','recover','runner'];   // (jockey, recover: stage C1)
+  const ROLES = ['shape','carrier','receiver','support','press','cover','line','zone','keeper','set','setPiece','off','ref','jockey','recover','runner','shield'];   // (shield: Stage Q, Q-b1, the man on the ball holding it off a challenger)   // (jockey, recover: stage C1)
   const ROLE_CODE = {}; ROLES.forEach((r,i)=>{ ROLE_CODE[r] = i; });
 
   // ctx: see scene.js. pos: current positions [{x,y}]. mem: planner memory across ticks.
@@ -6370,7 +6370,9 @@ if (typeof module!=='undefined') module.exports = Engine;
     const n = players.length;
     const ball = ctx.ballAt(t);
     const next = ball.to;                                  // next ball keyframe
-    const P = ball.team || mem.lastTeam || H; const D = P===H? A : H;
+    // (Stage Q, Q-b1: once the ball has gone out, both sides play to the restart it gives from the moment it goes, not from
+    // the moment the taker picks it up: nobody waits for the throw to be collected to know whose it is)
+    const P = (ctx.qb1 && ball.from && ball.from.out && ball.to && ball.to.team)? ball.to.team : (ball.team || mem.lastTeam || H); const D = P===H? A : H;
     if (mem.lastTeam!==P){ mem.possSince = t; mem.lastTeam = P; }
     const possAge = t - (mem.possSince||0);
     const anchors = ctx.anchorsAt(t);
@@ -6459,7 +6461,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       const l = ctx.foulsBy[id]; if (!l) return null; for (const f of l) if (tt >= f.from - 8 && tt <= f.t) return f; return null; }
     for (let i=0;i<n;i++){
       const pl = players[i]; const o = out[i];
-      let tx, ty, band = BAND.JOG, role = 'shape'; o.tight = false;
+      let tx, ty, band = BAND.JOG, role = 'shape'; o.tight = false; if (ctx.qb1) o.face = undefined;
       if (ctx.downAt && ctx.downAt(pl.id, t) && !ctx.offAtIdx(i, t)){ tx = pos[i].x; ty = pos[i].y; band = BAND.STILL; role = 'set'; }   // stage B2: a goalkeeper down after a dive gets up where he is
       else if (ctx.offAtIdx(i, t)){ const spot = ctx.offSpot(pl.id); tx = spot.x; ty = spot.y; band = (ctx.walkOff && ctx.walkOff(pl.id) && dm(pos[i].x, pos[i].y, tx, ty) < 20)? BAND.WALK : BAND.JOG; role = 'off'; }   // (Stage S, S-d: a man taken off walks the last of the way)
       else if (win && win.targets[pl.id]){ const tg = win.targets[pl.id]; tx = tg.x; ty = tg.y; band = win.band && win.band[pl.id]? win.band[pl.id] : BAND.RUN; role = 'setPiece'; o.tight = !!(win.tight && win.tight[pl.id]); }   // tight: a man in a wall, who stands shoulder to shoulder with the next (stage B2)
@@ -6478,7 +6480,12 @@ if (typeof module!=='undefined') module.exports = Engine;
         // not carried past it, the ball having then to come back to him: a shot is struck from its own spot, which never moves)
         let brake = ctx.c2d && launching && k1.shot && k1.sox!==undefined && !still && dm(pos[i].x, pos[i].y, k1.x + k1.sox, k1.y + k1.soy) < (pos[i].v||0)*(pos[i].v||0)/10 + 0.6;
         if (ctx.c2d && launching && k1.shot){ const bm = mem.brake || (mem.brake = {}); if (brake) bm[pl.id] = k1.idx; else brake = bm[pl.id]===k1.idx; }   // (once he has started for it, he keeps to it)
-        if (launching && k1.sox!==undefined && (k1.t - t < (runIn? 1.5 : 1.0) || still || brake)){ tx = k1.x + k1.sox; ty = k1.y + k1.soy; if (still || ctx.c2) band = (ctx.c2d && dm(pos[i].x, pos[i].y, tx, ty) > 10)? BAND.SPRINT : BAND.RUN; }   // (stage C2d: still well short of a ball he has to get to, he goes flat out until he is near it)   // (stage C2a: he comes on to it at a run, not flat out, so that he is set as he strikes it rather than carried past it)
+        if (launching && k1.sox!==undefined && (k1.t - t < (runIn? 1.5 : 1.0) || still || brake)){ tx = k1.x + k1.sox; ty = k1.y + k1.soy; if (still || ctx.c2) band = (ctx.c2d && dm(pos[i].x, pos[i].y, tx, ty) > 10)? BAND.SPRINT : BAND.RUN; }
+        const whistle = ctx.qb1 && ((ctx.cutTimes && ctx.cutTimes.find(c => c > t && (!k1 || c <= k1.t))) || (!k1 && ctx.end > t? ctx.end : 0));   // he has it as the half (or the match) ends
+        if (ctx.qb1 && ball.from && (whistle || (k1 && k1.kind!=='restart'))){   // (Stage Q, Q-b1: hold())
+          const spot = whistle? { x: ball.from.x, y: ball.from.y, idx: ball.from.idx, t: whistle + HOLD_END } : k1;
+          if (spot.t - t > HOLD_END && (whistle || (k1 && ((dm(ball.from.x, ball.from.y, k1.x, k1.y) < HOLD_NEAR && ((launching && k1.carrier===pl.id) || (k1.carrier!==pl.id && (k1.tackle || k1.block)) || (k1.kind==='hold' && k1.carrier===pl.id))) || (k1.kind==='hold' && !k1.carrier && dm(ball.from.x, ball.from.y, k1.x, k1.y) < 2*HOLD_NEAR))))){   // (or in a foul on him there; or in play stopped with the ball still his)   // (the hold ends in his pass from the same spot, or in his losing it there to a challenge)
+            const ct = ball.from.controlT || ball.from.t; if (t - ct > HOLD_START){ const h = hold(ctx, t, pos, i, pl, spot, ct, s1, s2); if (h){ tx = h.x; ty = h.y; band = h.band; role = h.role; o.face = h.face; } } } }   // (stage C2d: still well short of a ball he has to get to, he goes flat out until he is near it)   // (stage C2a: he comes on to it at a run, not flat out, so that he is set as he strikes it rather than carried past it)
       }
       // the man who has just struck it holds his follow-through for a moment rather than sprinting off at the instant of
       // the kick (the plan for the launch tick would otherwise move him before the ball has left his foot)
@@ -6594,8 +6601,106 @@ if (typeof module!=='undefined') module.exports = Engine;
           else if (ax(o.x) > line - 2.5/PX){ o.x = ab(line - 2.5/PX); if (o.band < BAND.RUN) o.band = BAND.RUN; } }
         // and he keeps beyond the deepest of them as they are now (a back man still on his way up to the line is not left level with him)
         if (O.follow && deepest >= 0){ const o = out[ai], want = deepest + (O.margin + 0.6)/PX; if (ax(o.x) < want){ o.x = ab(Math.min(0.97, want)); o.band = BAND.SPRINT; } } } }
+    if (ctx.qb1 && !(win && (win.off || win.kind==='celebration')) && !offsideAt(ctx, t)) natural(ctx, t, pos, out, ball, win, players, n, roleOf, P);   // (an offside's own scene keeps the paces it was given, the line having to step up in time; and a celebration its choreography)
     out.press = press; out.cover = cover; out.possession = P; out.ball = ball;
     return out;
+  }
+
+  // Stage Q, Q-b1 (John, 12 December 2026): men off the ball move at the pace the football asks of them. Nobody jogs a
+  // couple of metres to a place: the pace rises with the distance, from a walk, and each man's own pace differs a little,
+  // so that a side does not move as one at exactly the same speed. While the ball is dead a man heading for his place goes
+  // at the pace that gets him there by the restart (a walk when there is time, faster only when there is not), and once
+  // there he stops (the viewer turns him to the ball). The restart itself is never moved, and nobody with a part in it (a
+  // set piece's own men, the taker, the man it goes to, a man coming off) is touched.
+  // Stage Q, Q-b1 (John, 12 December 2026: the man on the ball behaving as the football asks): a man the record has holding
+  // the ball where he took it, until he plays it from the same spot, does what a footballer does with that time, by the
+  // circumstances, and not the same thing every time (chosen by the hold, so a moment always looks the same when replayed):
+  // with a man on him he shields it (his back to the challenger, the ball on his far side, shuffling to keep between them)
+  // or turns away from him into space; with nobody close he takes a touch into space, or looks up, turning to his options.
+  // The last HOLD_END of the hold is the game's own (he sets himself on the spot he strikes from), so the pass, its moment
+  // and its spot are exactly as before. The ball at his feet goes where he goes (scene.js displayedBall).
+  const HOLD_START = 0.5, HOLD_END = 1.1, HOLD_SPELL = 1.6, HOLD_NEAR = 2.5;   // (a hold: he plays it, or loses it, within HOLD_NEAR metres of where he took it)
+  const TOUCH_M = 0.7, LOOK_PACE = 0.45, LOOK_T = 0.65;   // (looking up, his feet adjust under him slowly, keeping his eyes on his options)   // metres from the spot a touch takes the ball while he holds it
+  function hold(ctx, t, pos, i, pl, k1, ct, s1, s2){
+    const n = ctx.players.length, ph = t - ct; const bx = k1.x, by = k1.y;
+    // a long hold is a run of short spells (HOLD_SPELL each), each with its own choice, so he never settles into one thing
+    const spell = Math.floor(ph/HOLD_SPELL), hh = k => MD.hashString(ctx.p.matchId + ':hold:' + k1.idx + ':' + k) % 100, h = hh(spell);
+    let opp = -1, dO = 1e9; for (let j=0;j<n;j++){ const q = ctx.players[j]; if (q.teamId===pl.teamId || q.role==='GK' || (ctx.offAtIdx && ctx.offAtIdx(j, t))) continue; const d = dm(pos[j].x, pos[j].y, bx, by); if (d < dO){ dO = d; opp = j; } }
+    const at = (ux, uy, m) => ({ x: clamp(bx + ux*m/PX, 0.005, 0.995), y: clamp(by + uy*m/PY, 0.005, 0.995) });
+    let ux = 1, uy = 0; if (opp >= 0){ const dx = (pos[opp].x - bx)*PX, dy = (pos[opp].y - by)*PY, d = Math.hypot(dx, dy) || 1; ux = dx/d; uy = dy/d; }
+    const awayAng = Math.atan2(-uy, -ux);
+    // where a touch in spell k takes the ball: a stride from the spot, away from the nearest challenger give or take
+    const touch = k => { const a = awayAng + ((hh(k) % 7) - 3)*0.45; return at(Math.cos(a), Math.sin(a), TOUCH_M); };
+    const nk = ctx.keys[k1.idx + 1]; const ri = nk && nk.carrier && nk.carrier!==pl.id && ctx.index[nk.carrier]!==undefined && ctx.players[ctx.index[nk.carrier]].teamId===pl.teamId? ctx.index[nk.carrier] : undefined;
+    const opts = [ri, s1 >= 0? s1 : undefined, s2 >= 0? s2 : undefined].filter(j => j!==undefined && j!==i);
+    const lookAt = () => { if (!opts.length) return awayAng; const j = opts[Math.floor(ph/LOOK_T + h) % opts.length]; return Math.atan2((pos[j].y - pos[i].y)*PY, (pos[j].x - pos[i].x)*PX); };
+    if (opp >= 0 && dO < 4 && h < 55){ const side = 0.35*Math.sin(ph*Math.PI/1.3 + h); const p = at(ux, uy, 0.35); return { x: clamp(p.x + (-uy)*side/PX, 0.005, 0.995), y: clamp(p.y + ux*side/PY, 0.005, 0.995), band: BAND.WALK, role: 'shield', face: awayAng }; }
+    if (h < 70 || !opts.length){   // a touch to a new spot (turning away from a challenger, or into space), facing where he takes it, then up to look
+      const p = touch(spell), d = dm(pos[i].x, pos[i].y, p.x, p.y);
+      return { x: p.x, y: p.y, band: BAND.WALK, role: 'carrier', face: d > 0.3? Math.atan2((p.y - pos[i].y)*PY, (p.x - pos[i].x)*PX) : lookAt() }; }
+    // looking up: turning to his options in turn, the man he will pass to first, with a small step each time
+    const fa = lookAt(), fx = Math.cos(fa), fy = Math.sin(fa); const step = (Math.floor(ph/LOOK_T) % 2)? 0.2 : -0.2; const p = at(-fx, -fy, 0.3);
+    return { x: clamp(p.x + (-fy)*step/PX, 0.005, 0.995), y: clamp(p.y + fx*step/PY, 0.005, 0.995), band: LOOK_PACE, role: 'carrier', face: fa };
+  }
+
+  // (an offside's scene and the eight seconds that build up to it, whichever window the moment answers to: its line and its man keep
+  // exactly the paces and places they were given, so the man is beyond the line by the margin the scene asks)
+  function offsideAt(ctx, t){ const L = ctx.qb1Off || (ctx.qb1Off = (ctx.windows || []).filter(w => w.kind==='offside')); for (const w of L) if (t >= w.from - 8 && t <= w.to) return true; return false; }
+  const FREE = { shape: 1, line: 1, zone: 1, support: 1, cover: 1, press: 1, drift: 1 };
+  const ARRIVED = 1.5;      // metres: in a stoppage, a man this close to his place is there
+  const PACED = { corner: 1, freekick: 1, throw: 1 }, SETUP = { award: 1, gather: 1, place: 1, wait: 1, fetch: 1, carry: 1, back: 1 }, SET_EARLY = { freekick: 1.1, corner: 0.3, throw: 0.3 }, WALL_EARLY = 2.0;   // (a free kick's men are in their places a second before the kick, a wall two seconds before; at a corner or a throw they arrive as it is taken)
+  const FAR = 20;          // metres from the ball beyond which a man has no part in a restart
+  const DUTY = 5.0;         // m/s: the most a man of the defending side hurrying back to defend a set piece near his goal is given
+  function natural(ctx, t, pos, out, ball, win, players, n, roleOf, P){
+    const halt = !!(ctx.haltAt && ctx.haltAt(t));
+    // stopped: the ball dead, placed, held for a throw or a change, or play waiting for a restart (a free kick being set up)
+    const stopped = ball.state==='dead' || !!ball.placed || halt || !!(ball.from && ball.from.throwCollect) || !!(ball.to && ball.to.kind==='restart') || !!(ball.from && ball.from.kind==='hold' && !ball.from.carrier) || !!(ball.from && ball.from.kind==='restart' && !ball.from.throwin && ball.to && ball.to.kind==='launch');   // (the last two: the whistle has gone for a foul; a free kick given and waiting to be taken)
+    let left = 3, restart = null;   // the restart: the ball played again (a throw's release; for the rest the kick itself)
+    if (stopped){ let k = ball.to; while (k && !(k.kind==='launch' || (k.kind==='restart' && k.throwin)) && ctx.keys[k.idx + 1]) k = ctx.keys[k.idx + 1]; if (k && (k.kind==='launch' || k.kind==='restart')){ restart = k; left = Math.max(0.6, k.t - t - 0.5); } }
+    const pace = ctx.qb1Pace || (ctx.qb1Pace = {});
+    for (let i=0;i<n;i++){ const pl = players[i], o = out[i];
+      const set = o.role==='setPiece' && !!win && PACED[win.kind] && !(win.phase && !SETUP[win.phase]), wall = set && !!(win.tight && win.tight[pl.id]);   // (a set piece's men while it is being set up; never a wall, a celebration, an offside's line, the kick itself)
+      if (!(FREE[o.role] || ((set || o.role==='runner') && stopped)) || roleOf(i)==='GK' || (restart && restart.carrier===pl.id) || (!set && win && win.targets && win.targets[pl.id])) continue;
+      const v = pace[pl.id] || (pace[pl.id] = 0.88 + 0.24*(MD.hashString(ctx.p.matchId + ':pace:' + pl.id) % 100)/100);
+      const d = dm(pos[i].x, pos[i].y, o.x, o.y);
+      if (stopped){ if (o.band===BAND.STILL) continue;
+        if (d < ARRIVED && !set){ o.x = pos[i].x; o.y = pos[i].y; o.band = BAND.STILL; continue; }
+        // the pace that has him there by the restart, from a walk; never more than a jog (he carries on after it, if need be)
+        // unless he is defending a set piece near his own goal; and never faster than the move asked of him
+        const need = d/(set? Math.max(0.6, left - (wall? WALL_EARLY : (SET_EARLY[win.kind] || 0))) : left), dir = ctx.dirAt(pl.teamId, t), own = dir===1? o.x : 1 - o.x;
+        const duty = pl.teamId!==P && own < 0.3;
+        const far = !set && dm(pos[i].x, pos[i].y, ball.x, ball.y) >= FAR;   // well away from the ball, he has no part in the restart: he walks to his place (a set piece's own men, a box filling for a long throw, go at the pace that has them there)
+        const cap = (set && win.kind==='throw')? (o.band || BAND.JOG) : Math.min(o.band || BAND.JOG, duty? DUTY : far? BAND.WALK*1.3*v : BAND.JOG*v);   // (the box filling for a long throw may go as fast as it asks, when it needs to: the throw comes quickly)
+        o.band = Math.min(cap, Math.max(BAND.WALK*0.8*v, need*1.3)); }
+      else if (o.band===BAND.JOG && o.role!=='press' && o.role!=='drift') o.band = v*clamp(0.6*d, BAND.WALK, BAND.JOG);
+    }
+    if (!stopped) around(ctx, t, pos, out, ball, players, n, roleOf, P, pace);
+  }
+  // Stage Q, Q-b1 (John, 12 December 2026: "a collective interaction between players"): while a man holds the ball, the play
+  // around him goes on. The nearest of his team-mates (SHOW of them) keep making themselves available, checking a couple of
+  // metres across the pitch and back (across only, so nobody strays offside); the man of the other side nearest each of them
+  // goes with him, goal-side; and the man closing the ball down keeps with the man on it as he moves it. Nobody with a part in
+  // what comes next (the man the pass is for, a runner, a set piece) is touched.
+  const SHOW = 3, SHOW_M = 2.0, SHOW_T = 4.0, MARK_M = 1.8, SLOW = 1.5;
+  function around(ctx, t, pos, out, ball, players, n, roleOf, P, pace){
+    const k0 = ball.from, k1 = ball.to;
+    if (ball.state!=='controlled' || !ball.carrier || !k0 || !k1 || ball.placed) return;
+    const ct = k0.controlT || k0.t; if (t - ct < HOLD_START || k1.t - t < 0.6) return;
+    const ci = ctx.index[ball.carrier]; if (ci===undefined) return; const cp = pos[ci];
+    if ((cp.v || 0) > SLOW) return;   // (a man running with it takes the play with him; this is for a man on the ball at a walk or standing)
+    const D = players[ci].teamId===P? null : P;   // (the side on the ball is the carrier's)
+    const mine = players[ci].teamId; const takeId = k1.kind==='launch' && ctx.keys[k1.idx + 1]? ctx.keys[k1.idx + 1].carrier : null;
+    const cand = []; for (let j=0;j<n;j++){ if (j===ci || players[j].teamId!==mine || roleOf(j)==='GK' || players[j].id===takeId) continue; const r = out[j].role; if (r!=='support' && r!=='shape') continue; cand.push([dm(pos[j].x, pos[j].y, cp.x, cp.y), j]); }
+    cand.sort((a, b) => a[0] - b[0]); const used = {};
+    for (const [, j] of cand.slice(0, SHOW)){ const o = out[j], pl = players[j], v = pace[pl.id] || 1;
+      const h = MD.hashString(ctx.p.matchId + ':show:' + pl.id) % 100, off = SHOW_M*(0.75 + h/200)*Math.sin((t - ct)*2*Math.PI/(SHOW_T*(0.8 + h/250)) + h);   // (each man his own size and rhythm of movement)
+      o.y = clamp(o.y + off/PY, 0.02, 0.98); o.band = BAND.JOG*v*0.85;
+      // the nearest man of the other side goes with him, goal-side
+      let best = -1, bd = 12; for (let q=0;q<n;q++){ if (players[q].teamId===mine || roleOf(q)==='GK' || used[q]) continue; const r = out[q].role; if (r!=='line' && r!=='zone' && r!=='cover') continue; const d = dm(pos[q].x, pos[q].y, pos[j].x, pos[j].y); if (d < bd){ bd = d; best = q; } }
+      if (best >= 0){ used[best] = 1; const g = ctx.dirAt(players[best].teamId, t)===1? 0 : 1, gx = (g - pos[j].x)*PX, gy = (0.5 - pos[j].y)*PY, gd = Math.hypot(gx, gy) || 1;
+        const ob = out[best]; ob.x = clamp(pos[j].x + gx/gd*MARK_M/PX, 0.01, 0.99); ob.y = clamp(o.y + gy/gd*MARK_M/PY, 0.01, 0.99); ob.band = BAND.JOG*(pace[players[best].id] || 1); } }
+    // the man closing him down keeps with him as he moves the ball (on a hold where he took it; otherwise he is already following the ball)
+    if (dm(k0.x, k0.y, k1.x, k1.y) < 0.3) for (let q=0;q<n;q++){ if (players[q].teamId===mine || out[q].role!=='press') continue; const o = out[q]; o.x = clamp(o.x + (cp.x - k0.x)*0.8, 0.01, 0.99); o.y = clamp(o.y + (cp.y - k0.y)*0.8, 0.01, 0.99); }
   }
 
   MD.behaviour = { plan, BAND, PX, PY, dm, ROLES, ROLE_CODE };
@@ -6625,7 +6730,7 @@ if (typeof module!=='undefined') module.exports = Engine;
   const SEP_MAX = 0.15;          // metres per tick an actor can be nudged (keeps speeds honest)
   const TURN_RATE = 9.0;         // radians per second a facing may turn
   const SET_OFF = 1.0, PULL_UP = 0.3;   // metres: a man who has stopped sets off only once his target is this far away, and stops this close (no creeping after a drifting shape target)
-  const PRECISE = { carrier: 1, receiver: 1, setPiece: 1, off: 1 };   // roles steered to the point regardless
+  const PRECISE = { carrier: 1, receiver: 1, setPiece: 1, off: 1, shield: 1 };   // (shield: Stage Q, Q-b1, the man on the ball)   // roles steered to the point regardless
   const FACE_SPEED = 1.2;        // m/s above which movement sets the facing
   const PX = B.PX, PY = B.PY;
 
@@ -6763,6 +6868,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       k.x = Math.max(0.01, Math.min(0.99, k.x - ux*move/PX)); k.y = Math.max(0.01, Math.min(0.99, k.y - uy*move/PY)); k.late = move; MD.interactions.standLaunch(ctx.keys, k.idx);
     }
 
+    const SETTLE_M = 0.5; let settled = 0, focusWin = null;
     placeAll(0);
     const moving = new Uint8Array(n); let refMoving = 0;
     let cutIdx = 0;
@@ -6774,6 +6880,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       while (nextLaunch < launches.length && launches[nextLaunch].t <= t + DT){ reaim(launches[nextLaunch], t); nextLaunch++; }
       while (nextLate < lates.length && lates[nextLate].at <= t + DT){ late(lates[nextLate], t); nextLate++; }
       for (let i=0;i<n;i++){ pos[i].x = px[i]; pos[i].y = py[i]; }
+      let focus = null; if (ctx.qb1){ const w = ctx.windowAt(t); if (w && w.kind==='celebration' && w.style===2 && w.focusId){ focus = w.focusId; if (focusWin!==w){ focusWin = w; settled = 0; } } }
       if (ctx.c2d) for (let i=0;i<n;i++) pos[i].v = Math.sqrt(vx[i]*vx[i] + vy[i]*vy[i]);   // (stage C2d: the planner knows how fast each man is going)
       pos.ref = { x: rpx, y: rpy };
       // the positions at this tick are the ones the plan is made from; the step below takes everyone to the next tick
@@ -6795,7 +6902,10 @@ if (typeof module!=='undefined') module.exports = Engine;
             if (moving[i]){ if (d < PULL_UP) moving[i] = 0; } else if (d > SET_OFF) moving[i] = 1;
             if (!moving[i]) band = 0;
           } else moving[i] = 1;
-          steer(px[i], py[i], vx[i], vy[i], tg.x, tg.y, band); vx[i] = nvx; vy[i] = nvy; px[i] += nvx*DT/PX; py[i] += nvy*DT/PY;
+          steer(px[i], py[i], vx[i], vy[i], tg.x, tg.y, band);
+          // (Stage Q, Q-b1: the scorer whose knee slide carries him a stride past his spot stops there rather than stepping back to it)
+          if (focus===players[i].id){ const near = Math.hypot((tg.x - px[i])*PX, (tg.y - py[i])*PY) < SETTLE_M; if (!near) settled = 0; else if (settled || nvx*vx[i] + nvy*vy[i] < 0){ settled = 1; nvx = 0; nvy = 0; } }
+          vx[i] = nvx; vy[i] = nvy; px[i] += nvx*DT/PX; py[i] += nvy*DT/PY;
         }
         role[k*n+i] = B.ROLE_CODE[tg.role]||0;
       }
@@ -6820,7 +6930,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         if (onAt(i, t)){ const lo = (py[i] < 0.003 || py[i] > 0.997) && ctx.lineFree && ctx.lineFree(players[i].id, t)? -0.012 : 0.003; py[i] = Math.max(lo, Math.min(1 - lo, py[i])); }   // (stage C2b: a thrower may go up to 0.8 m over the touchline)
       }
       // facing: follows the direction of travel when moving, holds when still
-      for (let i=0;i<n;i++){ const sp = Math.sqrt((vx[i])*(vx[i]) + (vy[i])*(vy[i])); if (out[i].role==='jockey' && out.ball){ face[i] = turn(face[i], Math.atan2((out.ball.y - py[i])*PY, (out.ball.x - px[i])*PX)); } else if (sp > FACE_SPEED) face[i] = turn(face[i], Math.atan2(vy[i], vx[i])); }   // (stage C1: a man jockeying faces the ball as he backs off)
+      for (let i=0;i<n;i++){ const sp = Math.sqrt((vx[i])*(vx[i]) + (vy[i])*(vy[i])); if (ctx.qb1 && out[i].face!==undefined) face[i] = turn(face[i], out[i].face); else if (out[i].role==='jockey' && out.ball){ face[i] = turn(face[i], Math.atan2((out.ball.y - py[i])*PY, (out.ball.x - px[i])*PX)); } else if (sp > FACE_SPEED) face[i] = turn(face[i], Math.atan2(vy[i], vx[i])); }   // (stage C1: a man jockeying faces the ball as he backs off)
       // referee
       { const r = out.ref; const rd = Math.sqrt(((r.x - rpx)*PX)**2 + ((r.y - rpy)*PY)**2); if (refMoving){ if (rd < PULL_UP) refMoving = 0; } else if (rd > SET_OFF) refMoving = 1; steer(rpx, rpy, rvx, rvy, r.x, r.y, refMoving? r.band : 0); rvx = nvx; rvy = nvy; rpx += rvx*DT/PX; rpy += rvy*DT/PY; rpx = Math.max(0.01, Math.min(0.99, rpx)); rpy = Math.max(0.01, Math.min(0.99, rpy)); if (Math.sqrt((rvx)*(rvx) + (rvy)*(rvy)) > FACE_SPEED) rface = turn(rface, Math.atan2(rvy, rvx)); }
     }
@@ -6829,15 +6939,40 @@ if (typeof module!=='undefined') module.exports = Engine;
     const outP = players.map(()=>({ x:0, y:0, vx:0, vy:0, speed:0, facing:0, role:'shape' }));
     const ref = { x:0, y:0, vx:0, vy:0, facing:0 };
     const lerpAngle = (a, b, u) => { let d = b - a; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI; return a + d*u; };
+    // Stage Q, Q-b1: the speed through tick j, for the smooth path (none at a man's first or last tick, beside a cut, or where
+    // he is at rest on either side of it)
+    // (a man about to play the ball, or playing it, keeps the straight path between ticks that every contact was made to: carrier,
+    // receiver, set piece, shielding; and so does anyone whose part in a contact the record names, as he is a receiver then)
+    const EXACT = new Uint8Array(B.ROLES.length); for (const r of ['carrier', 'receiver', 'setPiece', 'shield']) EXACT[B.ROLE_CODE[r]] = 1;
+    const MONO = 2.0, SMOOTH = !!ctx.qb1, cutTick = new Uint8Array(ticks + 1); for (const c of cuts){ const j = Math.ceil(c/DT - 1e-9); if (j >= 0 && j <= ticks) cutTick[j] = 1; }
+    function tangent(j, i, ax){ if (j <= 0 || j >= ticks - 1 || cutTick[j] || cutTick[j + 1]) return 0; const A = ax==='x'? X : Y, P = ax==='x'? PX : PY;
+      const a = A[(j-1)*n+i], b = A[j*n+i], c = A[(j+1)*n+i];
+      const qa = Math.hypot((X[j*n+i] - X[(j-1)*n+i])*PX, (Y[j*n+i] - Y[(j-1)*n+i])*PY), qb = Math.hypot((X[(j+1)*n+i] - X[j*n+i])*PX, (Y[(j+1)*n+i] - Y[j*n+i])*PY);
+      if (qa < 0.02 || qb < 0.02) return 0; return (c - a)/(2*DT); }
     function sample(t){
       const tt = Math.max(0, Math.min(t, (ticks-2)*DT)); const k = Math.floor(tt/DT); const u = (tt - k*DT)/DT;
       const base0 = k*n, base1 = (k+1)*n;
       // never interpolate across a cut: hold the last tick before it
       let cutBetween = false; for (const c of cuts){ if (c > k*DT && c <= (k+1)*DT && c > tt){ cutBetween = true; break; } }
+      const celeb = SMOOTH && (ctx.windowAt(tt) || {}).kind==='celebration';   // (Stage Q, Q-b1: a celebration keeps the paths it was choreographed with: a high five meets palm to palm)
       for (let i=0;i<n;i++){
         const x0 = X[base0+i], y0 = Y[base0+i], x1 = X[base1+i], y1 = Y[base1+i];
         const o = outP[i];
         if (cutBetween){ o.x = x0; o.y = y0; o.vx = 0; o.vy = 0; o.facing = F[base0+i]; }
+        else if (SMOOTH && !celeb && !EXACT[role[base0+i]] && !(tangent(k, i, 'x')===0 && tangent(k, i, 'y')===0 && tangent(k + 1, i, 'x')===0 && tangent(k + 1, i, 'y')===0)){   // (a step from rest to rest, a man settling on his spot, is drawn as before)
+          // Stage Q, Q-b1 (John, 12 December 2026: acceleration, deceleration and the transitions between speeds): between two
+          // planning ticks the path is a curve through both with the speed carried smoothly across them, rather than a straight
+          // line whose speed changes in a step four times a second. A man is exactly where he was at every tick; one at rest at
+          // either end of a tick starts or stops there smoothly (no creeping either side of it).
+          // (each speed is held to what the step itself allows, axis by axis, so the curve never overshoots the tick and comes back:
+          // no backwards creep, and a man slowing to a stop slows all the way)
+          const dx = (x1 - x0)/DT, dy = (y1 - y0)/DT, lim = (m, d) => (d===0 || m*d <= 0)? 0 : Math.sign(m)*Math.min(Math.abs(m), MONO*Math.abs(d));
+          const mx0 = lim(tangent(k, i, 'x'), dx), my0 = lim(tangent(k, i, 'y'), dy), mx1 = lim(tangent(k + 1, i, 'x'), dx), my1 = lim(tangent(k + 1, i, 'y'), dy);
+          const u2 = u*u, u3 = u2*u, h00 = 2*u3 - 3*u2 + 1, h10 = u3 - 2*u2 + u, h01 = -2*u3 + 3*u2, h11 = u3 - u2;
+          const d00 = 6*u2 - 6*u, d10 = 3*u2 - 4*u + 1, d01 = -6*u2 + 6*u, d11 = 3*u2 - 2*u;
+          o.x = h00*x0 + h10*DT*mx0 + h01*x1 + h11*DT*mx1; o.y = h00*y0 + h10*DT*my0 + h01*y1 + h11*DT*my1;
+          o.vx = (d00*x0 + d10*DT*mx0 + d01*x1 + d11*DT*mx1)/DT; o.vy = (d00*y0 + d10*DT*my0 + d01*y1 + d11*DT*my1)/DT;
+          o.facing = lerpAngle(F[base0+i], F[base1+i], u); }
         else { o.x = x0 + (x1-x0)*u; o.y = y0 + (y1-y0)*u; o.vx = (x1-x0)/DT; o.vy = (y1-y0)/DT; o.facing = lerpAngle(F[base0+i], F[base1+i], u); }
         o.speed = Math.sqrt((o.vx*PX)*(o.vx*PX) + (o.vy*PY)*(o.vy*PY));
         o.role = B.ROLES[role[base0+i]]||'shape';
@@ -7264,7 +7399,9 @@ if (typeof module!=='undefined') module.exports = Engine;
   // (in the air at v, then along the ground at about 0.55 v on average: a*D/(T*ua)*0.55 = (1-a)*D/(T*(1-ua)))
   const bounceUa = a => 0.55*a/(1 - 0.45*a);
   const ANIM_ALIAS = { punch:'catch', tip:'dive', smother:'dive', scramble:'getup', highfive:'celebrate', pass:'kick', shoot:'shoot', volley:'volley', header:'header', dive:'dive', catch:'catch', getup:'getup', tackle:'slide', block:'block', receive:'receive', feint:'feint', lunge:'lunge', turn:'turn', touch:'touch', chest:'chest', thigh:'thigh', throw:'throw', throwrun:'throwrun', placed:'kick', chip:'chip', glance:'glance', divehead:'divehead', bicycle:'bicycle', set:'set', celebrate:'celebrate', booked:'booked', dismay:'dismay' };
-  const movementOf = s => s < 0.5? 'idle' : s < 2.4? 'walk' : s < 4.8? 'jog' : s < 7.2? 'run' : 'sprint';
+  const movementOf = s => s < (QB1_STEP()? 0.25 : 0.5)? 'idle' : s < 2.4? 'walk' : s < 4.8? 'jog' : s < 7.2? 'run' : 'sprint';
+  // (Stage Q, Q-b1: a man moving slowly is drawn stepping from a quarter of a metre a second, not standing and sliding over the grass)
+  const QB1_STEP = () => (MD.stageDOn? MD.stageDOn() : true) && !(MD.STYLE && MD.STYLE.qb1===false);
 
   function lastIndex(arr, t, get){ // last i with get(arr[i]) <= t, binary search
     let lo = 0, hi = arr.length-1, ans = -1;
@@ -7358,6 +7495,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     // goes into the net (never a GOAL: the score counts GOAL events only); the goalkeeper takes it out and brings it to the
     // spot. Neither is a shot in the record.
     const DON = MD.stageDOn? MD.stageDOn() : !(MD.STYLE && MD.STYLE.d===false);
+    const QB1ON = DON && !(MD.STYLE && MD.STYLE.qb1===false), QB1_SEE = 0.6;   // Stage Q, Q-b1 (John, 12 December 2026): natural movement
     const incCarries = [];   // (a goal disallowed: the goalkeeper's ball in his hands, from the net to the free kick)
     const incEvents = DON? p.events.filter(e => (e.type===EV.OFFSIDE || e.type===EV.NO_GOAL) && e.recv && e.spot) : [];
     // Stage D, D-b: the appeals, consultations and confrontations (the timeline's, from the record)
@@ -7572,6 +7710,9 @@ if (typeof module!=='undefined') module.exports = Engine;
     // possession changes with the eased value each blend starts from, so a quick turnover never jumps
     const possChanges = [];
     for (let i=0;i<keys.length;i++){ if (keys[i].team && (i===0 || keys[i].team!==keys[i-1].team)) possChanges.push({ t: keys[i].t, team: keys[i].team }); }
+    // Stage Q, Q-b1 (John, 12 December 2026): when the ball goes out, the sides take up the shape of the restart it gives once
+    // they see it go (QB1_SEE after), not when the taker picks it up, so nobody turns round together a second before it is taken
+    if (QB1ON) for (const c of possChanges){ const i = keys.findIndex(k => k.t===c.t && k.team===c.team); const pk = i > 0? keys[i-1] : null; if (pk && pk.out && c.t - pk.t > QB1_SEE) c.t = pk.t + QB1_SEE; }
     { let sH = 0.5, sA = 0.5; for (let i=0;i<possChanges.length;i++){ const c = possChanges[i]; if (i>0){ const pc = possChanges[i-1]; const u = smooth((c.t - pc.t)/POSSESSION_EASE); sH = lerp(pc.startH, pc.team===H? 1 : 0, u); sA = lerp(pc.startA, pc.team===A? 1 : 0, u); } c.startH = sH; c.startA = sA; } }
     const attackAt = (teamId, t) => { const i = lastIndex(possChanges, t, c=>c.t); if (i<0) return 0.5; const c = possChanges[i]; const u = smooth((t - c.t)/POSSESSION_EASE); return lerp(teamId===H? c.startH : c.startA, c.team===teamId? 1 : 0, u); };
     const carries = {}; for (const pl of players) carries[pl.id] = [];
@@ -8155,6 +8296,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     ctx.c1 = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false));   
     ctx.c2 = C2ON;   // stage C2a
     ctx.c2d = C2ON && !(MD.STYLE && MD.STYLE.c2d===false);   // stage C2d   // stage C1 switched on (it builds on B2: with B2 off, the pictures of the earlier stages)
+    ctx.qb1 = (MD.stageDOn? MD.stageDOn() : true) && !(MD.STYLE && MD.STYLE.qb1===false);   // Stage Q, Q-b1 (John, 12 December 2026): natural movement (trajectories.js, behaviour.js)
     // stage C1, a man taken on: from jockeyFrom the defender backs off in front of him; at the moment they meet the attacker
     // cuts past (the defender lunges, is left, and turns to chase back), turns back with it, or is tackled (the TACKLE does that)
     const takeOns = p.events.filter(e => e.type===EV.TAKE_ON && index[e.playerId]!==undefined && index[e.defenderId]!==undefined && e.at)
@@ -10539,6 +10681,10 @@ if (typeof module!=='undefined') module.exports = Engine;
   //   The first stride: a man who has just played the ball sets off again on the stride nearest to how the action left his
   //   feet, not wherever his cycle happened to be (the cycle is turned to it, as it is when he sets off from standing).
   const LEAD = 0.05;
+  const HOLD_MAX = 0.45;   // Stage Q, Q-b1: metres of travel an action's still picture is held for (1: the picture itself; 2: a kick, whose frame 1 is the strike and is never replaced)
+  const CAP = { touch: 1, feint: 1, turn: 1, kick: 2, shoot: 2 };
+  const KICK_AT = 0.55, KICK_S = 0.83;   // a kick's cue: the strike picture from phase 0.55, the cue lasting about 0.83 s (scene.js)
+  const t0 = pl => 0;   // (run() is asked without a man, so the sprint start is not noted twice; its time is not read)
   const feetApart = (p, q) => Math.hypot(p.footL[0] - q.footL[0], p.footL[2] - q.footL[2]) + Math.hypot(p.footR[0] - q.footR[0], p.footR[2] - q.footR[2]);
   const nearest = {};
   function nearestFrame(lib, from, frame, to){
@@ -10575,8 +10721,19 @@ if (typeof module!=='undefined') module.exports = Engine;
     if (pl && lib.poses.jockey){ const ph = pl.actionPhase || 0;
       if (pl.action && C1_ACTION[pl.action] && lib.poses[C1_ACTION[pl.action]] && !(pl.action==='lunge' && (pl.speedMs || 0) > 1.6) && !((pl.action==='chest' || pl.action==='thigh') && ph >= 0.45 && (pl.speedMs || 0) > 1.2)){   /* the lunge only once he has planted; the chest and the thigh until the ball drops, then only while he is set (moving off with it, his legs go) */ const n = lib.poses[C1_ACTION[pl.action]]; out.pose = C1_ACTION[pl.action]; out.frame = Math.min(n - 1, Math.floor(ph*n)); }
       else if (!pl.action || pl.action==='none'){
-        if (pl.intent==='jockey' && (pl.speedMs || 0) < 5.5){ out.pose = 'jockey'; out.frame = Math.floor(frac(a)*4) % 4; }
+        if ((pl.intent==='jockey' || (pl.intent==='shield' && MD.STYLE && MD.STYLE.qb1!==false)) && (pl.speedMs || 0) < 5.5){ out.pose = 'jockey'; out.frame = Math.floor(frac(a)*4) % 4; }   // (Stage Q, Q-b1: shielding the ball, side-on and low as well)
         else if (out.pose===lib.moves.run && (pl.speedMs || 0) >= SPRINT_V && lib.poses.sprint){ out.pose = 'sprint'; out.frame = Math.floor(frac(a)*10) % 10; } } }
+    // Stage Q, Q-b1 (John, 12 December 2026: a carrier sliding rather than running): a ball action's picture that has no
+    // movement of its own (the dribbling touch, the feint, the turn, a pass's or a shot's wind-up and follow-through) is held
+    // for no more than HOLD_MAX of travel while he is moving; then his running or walking stride carries on until the
+    // action's next picture is due. The picture he strikes the ball in is never touched, so every contact is as it was.
+    if (pl && MD.STYLE && MD.STYLE.qb1!==false && CAP[out.pose] && !(CAP[out.pose]===2 && out.frame===1) && (pl.speedMs || 0) >= 1.0){
+      const sig = out.pose + ':' + out.frame; if (a.capSig!==sig){ a.capSig = sig; a.capFrom = a.dist || 0; }
+      // a kick's wind-up comes at the end of his run to the ball, not the start: his stride carries on until he is within
+      // HOLD_MAX of the strike, so he goes from his stride to the wind-up to the strike, as he always did, without gliding
+      const windUp = CAP[out.pose]===2 && out.frame===0, toStrike = windUp? Math.max(0, KICK_AT - (pl.actionPhase || 0))*KICK_S*(pl.speedMs || 0) : 0;
+      if (windUp? toStrike > HOLD_MAX : (a.dist || 0) - a.capFrom > HOLD_MAX){ const q = (pl.movement==='walk' && lib.moves.walk)? M.walk(lib, a) : M.run(lib, null, a, t0(pl)); out.pose = q.pose; out.frame = q.frame; out.lift = 0; } }
+    else if (!(pl && CAP[out.pose])) a.capSig = null;
     const loco2 = loco || out.pose==='sprint';
     if (loco2 && !loco && a.was){ const n = lib.poses[out.pose], k = nearestFrame(lib, a.was.pose, a.was.frame, out.pose); a.cyc = Math.floor(a.cyc || 0) + (k + 0.02)/n; out.frame = k; a.was = null; }
     if (loco){ if (a.was){ const n = lib.poses[out.pose], k = nearestFrame(lib, a.was.pose, a.was.frame, out.pose); a.cyc = Math.floor(a.cyc || 0) + (k + 0.02)/n; out.frame = k; a.was = null; } }
@@ -10584,6 +10741,7 @@ if (typeof module!=='undefined') module.exports = Engine;
   }
   const M = MD.isoMoves = {
     settle,
+    HOLD_MAX, CAP,
     SOURCE: Object.fromEntries(Object.entries(SOURCE).map(([k, v]) => [k, v[0]])), RULE: { RISE, FAST, WINDOW, HOLD_M, EASE, STEP_OFF, WALK_TURN, LEAD, PARRY_LOW, PARRY_HIGH, SPRINT_V }, BETWEEN,
     B2: Object.fromEntries(Object.entries(B2).map(([k, v]) => [k, v[0]])),      // the poses of stage B2, with their frame counts
     B3: Object.fromEntries(Object.entries(B3).map(([k, v]) => [k, v[0]])),      // and of the close of stage B3: the full-length dive and carrying the ball
@@ -11894,10 +12052,19 @@ if (typeof module!=='undefined') module.exports = Engine;
   // a step and a half a second and each picture was held for over a metre of travel, which read as gliding.) A cycle
   // is two steps. Running, he takes about three steps a second at a jog rising to three and a half flat out; walking,
   // about two. `cycle(movement, speed)` is the metres one cycle covers, held within the range the pictures suit.
+  const STOP_FRAMES = { 1: 1, 5: 1 }, STOP_T = 0.3, STOP_RATE = 1.6;   // Stage Q, Q-b1: the library's walk has its feet together in pictures 1 and 5; the step is finished within 0.3 s, at 1.6 cycles a second
+  const QB1_CAD = { walk: 1.15, run: 1.15, fast: 1.3, from: 6.0, to: 6.6 };   // Stage Q, Q-b1: how much quicker the feet turn over (walking; running; flat out, from 6 m/s to 6.6)
   const GAIT = {
     run:  { base: 1.40, perMs: 0.045, min: 1.5, max: STRIDE_M*0.75*6 },   // cycles a second = base + perMs * speed; flat out is the old 4.05 m
     walk: { base: 0.85, perMs: 0.10,  min: 0.9, max: STRIDE_M*0.7*4 },
-    cycle(mv, v){ const g = mv==='walk'? GAIT.walk : GAIT.run; const sp = Math.max(0, v||0); return Math.max(g.min, Math.min(g.max, sp/(g.base + g.perMs*sp))); },
+    // Stage Q, Q-b1 (John, 12 December 2026: walking, jogging, running and sprinting stride timing): the library's pictures
+    // take shorter steps than a footballer at these speeds, so at the cadence above the planted foot slides. A little quicker
+    // feet take most of it out while staying within a footballer's own range: walking about 2.3 steps a second at 1.6 m/s,
+    // jogging about 3.6 at 3.6 m/s, flat out about 4.5 (QB1_CAD; MD.STYLE.qb1Cadence, a review setting, replaces it).
+    cycle(mv, v){ const g = mv==='walk'? GAIT.walk : GAIT.run; const sp = Math.max(0, v||0); const c = Math.max(g.min, Math.min(g.max, sp/(g.base + g.perMs*sp)));
+      if (!(MD.STYLE && MD.STYLE.qb1!==false)) return c;
+      const k = MD.STYLE.qb1Cadence || (mv==='walk'? QB1_CAD.walk : QB1_CAD.run + (QB1_CAD.fast - QB1_CAD.run)*Math.max(0, Math.min(1, (sp - QB1_CAD.from)/(QB1_CAD.to - QB1_CAD.from))));
+      return c/k; },
     // how far through its cycle a stride is, for an actor's state: the distance he has just moved is turned into a
     // share of a cycle at the speed he is moving, and added up (so a change of speed never makes the legs jump)
     advance(a, moved, mv, v){
@@ -11941,6 +12108,13 @@ if (typeof module!=='undefined') module.exports = Engine;
     // a style with its own walk, run and sprint start (the Blender library; iso-moves.js) is drawn in those, by the same
     // distance covered; the painted library is drawn as it always was
     const lib = MD.isoMoves? MD.isoMoves.active() : null; if (lib && lib.moves.walk && !peek) MD.isoMoves.settle(a, mv);
+    // Stage Q, Q-b1 (John, 12 December 2026: players coming to a natural stop): a man who stops walking finishes the step he is
+    // in, his feet coming together, rather than his legs jumping to the standing picture wherever the step had got to: the
+    // walk carries on in place to the walk's next feet-together picture (STOP_FRAMES), for at most STOP_T
+    if (!peek && QB1() && lib && lib.moves.walk){ if (mv==='walk'){ a.stopT = null; a.walked = true; } else if (mv==='idle' && a.walked){ if (a.stopT===null || a.stopT===undefined){ a.stopT = t; a.stopCyc = a.cyc || 0; }
+        const n = lib.poses[lib.moves.walk], c = a.stopCyc + Math.max(0, t - a.stopT)*STOP_RATE, f = Math.floor((c - Math.floor(c))*n) % n;
+        if (t - a.stopT < STOP_T && !STOP_FRAMES[f] && !STOP_FRAMES[Math.floor(((a.stopCyc - Math.floor(a.stopCyc)))*n) % n]) return { pose: lib.moves.walk, frame: f, lift };
+        a.walked = false; } else if (mv!=='idle') a.walked = false; }
     if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); if (lib && lib.moves.walk){ const q = MD.isoMoves.walk(lib, a); pose = q.pose; frame = q.frame; } }
     else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, peek? null : pl, a, t); pose = q.pose; frame = q.frame; } }
     const ph = pl.actionPhase||0; const d = pl.actionDetail||{}; const v = d.variant||0;
@@ -12067,6 +12241,40 @@ if (typeof module!=='undefined') module.exports = Engine;
   // the world angle from a player towards a point (normalised scene coordinates), in metre space
   const angleTo = (pl, pt) => Math.atan2((pt.y - pl.y)*DIM.W, (pt.x - pl.x)*DIM.L);
 
+  // The heading a man is drawn facing (one of eight on screen). An action with an aim (a pass, a shot, a header, a tackle, a
+  // trap) faces it. Otherwise, as before Q-b1, the movement's facing, once he moves faster than a shuffle.
+  // Stage Q, Q-b1 (John, 12 December 2026: no snapping between directions, players turning towards the ball where appropriate):
+  // the drawn heading is an angle that turns at a footballer's rate rather than jumping. As an aimed action ends he turns from
+  // where he played the ball; standing, he turns gently to face the play, so that he sets off already facing about the right
+  // way; moving slowly he faces where he goes, except a man of the side without the ball stepping back or across, who keeps
+  // facing it. Turning towards an aim is still immediate, so the ball is struck exactly as before.
+  const AIMED = { pass:1, shoot:1, volley:1, header:1, dive:1, catch:1, tackle:1, block:1, receive:1, chest:1, thigh:1, throw:1, placed:1, chip:1, glance:1, divehead:1, bicycle:1, punch:1, tip:1, smother:1, highfive:1 };
+  const QB1 = () => !!(MD.STYLE && MD.STYLE.qb1!==false);
+  const TURN = { move: 12, stand: 4.5, near: 1.0 };   // radians a second moving and standing; the ball nearer than this (metres) is not turned to
+  const turnTo = (cur, target, max) => { let d = target - cur; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI; if (d > max) d = max; else if (d < -max) d = -max; let f = cur + d; if (f > Math.PI) f -= 2*Math.PI; else if (f < -Math.PI) f += 2*Math.PI; return f; };
+  function heading(pl, a, t, ctx, cut){
+    const act = pl.action||'none';
+    if (pl.aim && AIMED[act] && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){   // (the action's own aim: a man playing the ball where he stands has none)
+      const ang = angleTo(pl, pl.aim) + (act==='bicycle'? Math.PI : 0);
+      a.dir = PR.dir8(ang, a.dir, 0.05); a.ang = ang; a.ht = t;   // face the ball for a kick, a trap, a block; fly towards it for a dive or a slide (stage C2c: an overhead kick with his back to where it goes)
+      return 'aim';
+    }
+    if (!QB1()){ if (pl.facingAngle!==undefined && (pl.speedMs > 0.2 || act!=='none')) a.dir = PR.dir8(pl.facingAngle, a.dir, HYST); return 'move'; }
+    const dt = (cut || a.ht===undefined || t < a.ht || t - a.ht > 0.6)? null : t - a.ht; a.ht = t;
+    const v = pl.speedMs||0, ball = ctx && ctx.ball; let target = a.ang, rate = TURN.move;
+    const ballAng = ball && Math.hypot((ball.x - pl.x)*DIM.L, (ball.y - pl.y)*DIM.W) > TURN.near? angleTo(pl, ball) : undefined;
+    const asWalking = STANDING[act] && v >= 0.7;   // (an action drawn walking while he is still on the move, a man in dismay walking away, faces where he walks)
+    if ((act!=='none' && !asWalking) || pl.intent==='jockey' || pl.intent==='shield' || (pl.hasBall && v < 0.5)){ if (pl.facingAngle!==undefined) target = pl.facingAngle; }   // (the man on the ball, slow or still, faces as the play has him: shielding it, looking up)
+    else if (v >= 0.5){ const va = Math.atan2((pl.vy||0)*DIM.W, (pl.vx||0)*DIM.L); target = va;
+      const watch = ballAng!==undefined && ctx.poss && pl.teamId!==ctx.poss && PR.angleDiff(va, ballAng) > Math.PI/2 && v < (a.watch? 1.6 : 1.2); a.watch = watch; if (watch) target = ballAng; }   // stepping back or across, watching the ball (from under 1.2 m/s until over 1.6, so he does not flick between the two)
+    else if (v > 0.2){ a.watch = false; if (pl.facingAngle!==undefined) target = pl.facingAngle; }
+    else if (ballAng!==undefined){ target = ballAng; rate = TURN.stand; }
+    if (target===undefined) target = pl.facingAngle!==undefined? pl.facingAngle : (SP.HEADING[a.dir]||0);
+    a.ang = (a.ang===undefined || dt===null)? target : turnTo(a.ang, target, rate*dt);
+    a.dir = PR.dir8(a.ang, a.dir, HYST);
+    return 'move';
+  }
+
   // one actor (player or referee) -> item
   function actorItem(kind, pl, kit, variant, st, t, cam, spr){
     const a = st.anim[kind+':'+(pl.id||'ref')] || (st.anim[kind+':'+(pl.id||'ref')] = { dir:'S', dist:0, lx: pl.x, ly: pl.y });
@@ -12075,12 +12283,10 @@ if (typeof module!=='undefined') module.exports = Engine;
     // at the fastest playback)
     const moved = Math.hypot((pl.x - a.lx)*DIM.L, (pl.y - a.ly)*DIM.W); if (!st.sceneCut && moved < 12){ a.dist += moved; GAIT.advance(a, moved, pl.movement, pl.speedMs); } a.lx = pl.x; a.ly = pl.y;
     const act = pl.action||'none';
-    if (pl.aim && (act==='pass' || act==='shoot' || act==='volley' || act==='header' || act==='dive' || act==='catch' || act==='tackle' || act==='block' || act==='receive' || act==='chest' || act==='thigh' || act==='throw' || act==='placed' || act==='chip' || act==='glance' || act==='divehead' || act==='bicycle' || act==='punch' || act==='tip' || act==='smother' || act==='highfive') && Math.hypot((pl.aim.x - pl.x)*DIM.L, (pl.aim.y - pl.y)*DIM.W) > 0.4){
-      a.dir = PR.dir8(angleTo(pl, pl.aim) + (act==='bicycle'? Math.PI : 0), a.dir, 0.05);   // face the ball for a kick, a trap, a block; fly towards it for a dive or a slide (stage C2c: an overhead kick with his back to where it goes)
-    } else if (pl.facingAngle!==undefined && (pl.speedMs > 0.2 || act!=='none')) a.dir = PR.dir8(pl.facingAngle, a.dir, HYST);
+    heading(pl, a, t, st.qb1Ctx, kind!=='player' || st.sceneCut);
     const dv = (pl.actionDetail && pl.actionDetail.variant)||0;
-    if (act==='booked' || act==='dismay' || (act==='celebrate' && (dv===0 || dv===3))) a.dir = 'S';
-    else if (act==='celebrate' && dv===2 && (pl.actionPhase||0) >= 0.45 && pl.aim){ a.dir = PR.dir8(angleTo(pl, pl.aim), a.dir, 0.05); }   // the knee slide faces the crowd
+    if (act==='booked' || act==='dismay' || (act==='celebrate' && (dv===0 || dv===3))){ a.dir = 'S'; if (QB1()) a.ang = SP.HEADING.S; }
+    else if (act==='celebrate' && dv===2 && (pl.actionPhase||0) >= 0.45 && pl.aim){ a.dir = PR.dir8(angleTo(pl, pl.aim), a.dir, 0.05); if (QB1()) a.ang = angleTo(pl, pl.aim); }   // the knee slide faces the crowd
     const pf = kind==='ref'? refPose(pl, a) : kind==='line'? linePose(pl, a) : poseFor(pl, a, t); const pose = pf.pose, lift = pf.lift;
     // a pose is asked for by a frame it has: an action taken while walking or running came with the stride's frame, which a
     // one-frame pose (set, poke, block, booked, kneel, the referee's card) does not have, so the painted picture was not
@@ -12132,7 +12338,7 @@ if (typeof module!=='undefined') module.exports = Engine;
   function build(scene, teams, st, now, cam, spr){
     const items = [], shadows = []; const t = scene.t||0;
     const home = teams.home, away = teams.away; const kits = kitsFor(teams);
-    let carrier = null;
+    let carrier = null; const holder = scene.players.find(q => q.hasBall && !q.sentOff); st.qb1Ctx = { ball: scene.ball, poss: holder? holder.teamId : null };   // (Stage Q, Q-b1: what a man standing turns to)
     for (const pl of scene.players){
       if (pl.sentOff) continue;                                 // off the pitch: not drawn
       const kit = pl.teamId===home.id? home.kit : away.kit;
@@ -12160,7 +12366,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     return { items, shadows };
   }
 
-  MD.iso.actors = { build, poseFor, refPose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, GAIT, HYST, ZONE, JUMP };
+  MD.iso.actors = { build, heading, QB1_CAD, poseFor, refPose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, GAIT, HYST, ZONE, JUMP };
 })(typeof window!=='undefined'? window : globalThis);
 
 // ============================================================================
@@ -13250,7 +13456,7 @@ const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs'
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-qa3';   // a development build: milestone 4, Stage Q, the Q-a closeout: Q13's bench correction adopted (John, 11 December 2026, 22:21; CFG.SUBS.FILL_BENCH on), on 1.8.0-qa2. Not deployed
+const APP_VERSION = '1.8.0-matchday-qb1';   // a development build: milestone 4, Stage Q, the Q-b1 checkpoint: natural movement and player behaviour (John, 12 December 2026), on 1.8.0-qa3, with its developer review options. Not deployed
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -13836,7 +14042,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       ${st.jobOffer!==null? `<section class="card">${jobOfferPanel()}</section>` : ''}
       <div class="grid2 q4" style="grid-template-columns:repeat(4,1fr);margin-top:12px"><button class="b" data-a="fixtures" style="padding:12px 4px;text-align:center">${ic('cal')}Fixtures</button><button class="b" data-a="results" style="padding:12px 4px;text-align:center">${ic('bars')}Results</button><button class="b" data-a="saves" style="padding:12px 4px;text-align:center">${ic('save')}Saves</button><button class="b danger ${S.confirmResign?'on':''}" data-a="resign" style="padding:12px 4px;text-align:center">${ic('exit')}${S.confirmResign?'Really?':'Resign'}</button></div>
       </div><div>
-      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button><p class="dim" style="margin-top:10px">Or penalty shoot-outs, by how they were decided.</p><button class="b" data-a="soreview">${ic('ball')}Review shoot-outs</button><p class="dim" style="margin-top:10px">Or how the players move and play the ball: taking men on, running with it, long balls bouncing, chest and thigh control, deflections.</p><button class="b" data-a="mvreview">${ic('ball')}Review actions</button></section>` : ''}
+      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button><p class="dim" style="margin-top:10px">Or penalty shoot-outs, by how they were decided.</p><button class="b" data-a="soreview">${ic('ball')}Review shoot-outs</button><p class="dim" style="margin-top:10px">Or how the players move and play the ball: taking men on, running with it, long balls bouncing, chest and thigh control, deflections.</p><button class="b" data-a="mvreview">${ic('ball')}Review actions</button><p class="dim" style="margin-top:10px">Q-b1 movement (for comparing; takes effect from the next match you watch): natural movement is <b>${qb1Opt().on? 'on' : 'off'}</b>; stride timing is <b>${({ std: 'Q-b1', quick: 'quicker', old: 'as before Q-b1' })[qb1Opt().cad]}</b>.</p><button class="b" data-a="qb1toggle">${ic('ball')}Natural movement ${qb1Opt().on? 'off' : 'on'}</button><button class="b" data-a="qb1cad">${ic('ball')}Change stride timing</button></section>` : ''}
       ${devBuild() && tacticsOn() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Judge the match pictures one style against another.</p><button class="b" data-a="stylepreview">${ic('ball')}Preview: compare two styles</button></section>` : ''}
       <section class="card nw"><h2>News</h2>${news.length? `<ul class="news">${news.map(n=>`<li class="${n.kind==='warn'?'warn':''}"><span class="dim">Wk ${n.w}</span> ${esc(n.text)}</li>`).join('')}</ul>` : '<p class="dim">Nothing yet.</p>'}</section>
       <p class="dim mgr" style="margin-top:14px"><span class="who">${ic('user')}Manager: ${esc(st.managerName)}.</span> <button class="b small" data-a="help" style="display:inline;width:auto;margin-top:6px">${ic('help')}How to play</button> ${multi()? `<button class="b small danger ${S.confirmRetire?'on':''}" data-a="retire" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmRetire?'Really retire? Tap again':'Retire from the game'}</button>` : `<button class="b small danger ${S.confirmQuit?'on':''}" data-a="quit" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmQuit?'Really abandon? Tap again':'Abandon this game'}</button>`}</p>
@@ -14774,6 +14980,14 @@ const devBuild = () => /-dev/.test(APP_VERSION);
 // a friendly (result, injuries, cards, fitness) reaches the game in hand, and nothing is saved. Not shown in a release: only
 // a version with "-dev" or "-matchday" in its name has the button, and the actions do nothing in any other.
 const reviewBuild = () => /-dev|-matchday/.test(APP_VERSION);
+// Stage Q, Q-b1 (John, 12 December 2026: developer-only review options): in a development build the natural movement can be
+// switched off, and the stride timing set to quicker feet or to the timing before Q-b1, to compare them on the phone. Kept in
+// this browser only; a release build never reads it.
+const QB1_KEY = 'sm91-qb1-review';
+function qb1Opt(){ let o = null; try{ o = JSON.parse(localStorage.getItem(QB1_KEY) || 'null'); }catch(e){ o = null; } return Object.assign({ on: true, cad: 'std' }, o || {}); }
+function qb1Apply(o){ if (!window.Matchday || !Matchday.STYLE) return; Matchday.STYLE.qb1 = o.on? undefined : false; Matchday.STYLE.qb1Cadence = o.cad==='quick'? 1.3 : o.cad==='old'? 1.0 : undefined; }
+function qb1Save(o){ try{ localStorage.setItem(QB1_KEY, JSON.stringify(o)); }catch(e){} qb1Apply(o); }
+if (reviewBuild()) qb1Apply(qb1Opt());
 const FK_WANT = [['goal', 'A goal'], ['saved', 'A save'], ['post', 'Off a post'], ['bar', 'Off the crossbar'], ['wide', 'Wide'], ['over', 'Over the bar'], ['wall', 'Into the wall'], ['card', 'With a card for the foul'], ['handball', 'Given for handball']];
 const FK_HOW = [[0, 'Any'], [1, 'Curled'], [2, 'Up and over the wall'], [3, 'Driven']];
 const fkKindOf = e => e.outcome==='woodwork'? (e.aim===1? 'bar' : 'post') : e.outcome==='wide'? (e.aim===1? 'over' : 'wide') : e.outcome;
@@ -15062,6 +15276,8 @@ async function act(a, d){
     case 'so-want': if (reviewBuild() && S.sor && !S.sor.busy){ S.sor.want = d.v; S.sor.note = ''; render(); } break;
     case 'so-find': if (reviewBuild() && S.sor && !multi()) findShootOut(); break;
     case 'mvreview': if (reviewBuild() && !multi()){ S.from = 'home'; go('mvreview'); } break;
+    case 'qb1toggle': if (reviewBuild()){ const o = qb1Opt(); o.on = !o.on; qb1Save(o); render(); } break;   // (Stage Q, Q-b1: development builds only)
+    case 'qb1cad': if (reviewBuild()){ const o = qb1Opt(); o.cad = ({ std: 'quick', quick: 'old', old: 'std' })[o.cad] || 'std'; qb1Save(o); render(); } break;
     case 'mv-want': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.want = d.v; S.mvr.note = ''; render(); } break;
     case 'mv-out': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.out = d.v; S.mvr.note = ''; render(); } break;   // stage C2c
     case 'mv-trig': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.trigger = d.v==='1'; S.mvr.note = ''; render(); } break;

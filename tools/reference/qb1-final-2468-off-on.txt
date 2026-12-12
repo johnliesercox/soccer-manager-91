@@ -1,0 +1,66 @@
+Q-b1 audit: seed 2468, substitution rules off, Q-b1 switch on; 12 matches (90.0 minutes each, 86.5 of them open play)
+
+== The sample (open-play windows), scaled to a whole match: 120.0 minutes measured, 113.6 of open play
+Sudden direction changes, a match: unexplained 0.0 (); explained, into an action: 733.5
+Facing: 1588748 moving pictures; the way he goes 76.79%, one heading off 21.39%; legitimate: facing the aim of an action 0.45%, sideways, watching the ball 0.37%, backing away, watching the ball 0.33%, jockeying 0.11%, the man a pass is for, facing the ball 0.01%; unexplained 0.55%
+  genuine wrong-facing spells (0.3 s or more): 3.0 a match (median 0.47 s, longest 0.60 s; over 0.5 s 0.8 a match); responsive turns kept apart 2380.3 a match
+Sliding: with the ball, 0.000% of 4658 m on an unchanging picture (none); without, 0.001%
+  slow creep (also measured): under 1 m/s, 0.33% of 3459 m covered on an unchanging picture (over 0.3 m at a time)
+  foot slide per metre on the walking and running pictures: 0.307 m (with the ball 0.252, without 0.308); by picture: stride 0.237 (95839 m), walk 0.373 (83396 m), accel 0.487 (7712 m), sprint 0.243 (1509 m)
+Stationary possession: the man on the ball still a second or more 13.7 a match (median 1.3 s; an opponent within 3 m in 56%); unnatural (nothing football drawn for a second or more) 7.6 a match
+  drawn meanwhile: idle 22 s, kick (pass) 2 s, walk (receive) 2 s, receive (receive) 1 s, walk 1 s, shoot (shoot) 0 s, kick_b (pass) 0 s, shoot_b (shoot) 0 s
+Collective inactivity (open play, two men or fewer moving, a second or more, the keeper not holding): 0.0 a match, 0.0 s a match; with the keeper holding (kept apart) 3.8 s a match
+  facing {"match":"s1-w2-21-28-league","t":584.56,"seconds":0.6,"speed":0.75,"intent":"carrier","pose":"turn"}
+  holding {"match":"s1-w1-2-14-league","t":2828.02,"seconds":1,"shown":"idle"}
+  holding {"match":"s1-w1-15-7-league","t":2848.29,"seconds":3.27,"shown":"walk (receive), walk, idle"}
+  holding {"match":"s1-w1-15-7-league","t":3388.79,"seconds":3,"shown":"walk (receive), receive (receive), idle"}
+  holding {"match":"s1-w1-15-7-league","t":3687.31,"seconds":3.2,"shown":"walk (receive), walk, idle"}
+  holding {"match":"s1-w1-39-35-league","t":1148.26,"seconds":1.27,"shown":"walk (receive), receive (receive), idle"}
+  holding {"match":"s1-w1-39-35-league","t":5382.27,"seconds":1.27,"shown":"walk (receive), receive (receive), idle"}
+  holding {"match":"s1-w1-58-54-league","t":4816.3,"seconds":1.47,"shown":"walk (receive), receive (receive), idle"}
+  holding {"match":"s1-w2-8-11-league","t":865.81,"seconds":2.47,"shown":"walk (receive), receive (receive), idle"}
+  holding {"match":"s1-w2-21-28-league","t":603.56,"seconds":1,"shown":"idle"}
+  holding {"match":"s1-w2-21-28-league","t":4260.27,"seconds":1,"shown":"idle"}
+
+== The highlights (every passage shown at the highlights pace), per match: 45.4 minutes measured, 33.7 of open play
+Sudden direction changes, a match: unexplained 0.0 (); explained, into an action: 32.2
+Facing: 452646 moving pictures; the way he goes 75.52%, one heading off 22.53%; legitimate: facing the aim of an action 0.49%, sideways, watching the ball 0.35%, backing away, watching the ball 0.31%, jockeying 0.27%, the man a pass is for, facing the ball 0.01%; unexplained 0.52%
+  genuine wrong-facing spells (0.3 s or more): 0.2 a match (median 0.40 s, longest 0.40 s; over 0.5 s 0.0 a match); responsive turns kept apart 63.3 a match
+Sliding: with the ball, 0.000% of 898 m on an unchanging picture (none); without, 0.000%
+  slow creep (also measured): under 1 m/s, 0.28% of 975 m covered on an unchanging picture (over 0.3 m at a time)
+  foot slide per metre on the walking and running pictures: 0.310 m (with the ball 0.264, without 0.310); by picture: stride 0.247 (30133 m), walk 0.375 (21976 m), accel 0.483 (2940 m), sprint 0.240 (843 m)
+Stationary possession: the man on the ball still a second or more 2.6 a match (median 1.1 s; an opponent within 3 m in 74%); unnatural (nothing football drawn for a second or more) 0.6 a match
+  drawn meanwhile: idle 23 s, kick (pass) 4 s, walk 3 s, shoot (shoot) 3 s, receive (receive) 2 s, walk (receive) 1 s, kick (placed) 1 s, kick_b (pass) 1 s
+Collective inactivity (open play, two men or fewer moving, a second or more, the keeper not holding): 0.1 a match, 0.1 s a match; with the keeper holding (kept apart) 0.3 s a match
+  holding {"match":"s1-w1-15-7-league","t":1568.07,"seconds":1,"shown":"idle"}
+  holding {"match":"s1-w1-15-7-league","t":5395.27,"seconds":1.27,"shown":"walk, idle"}
+  holding {"match":"s1-w1-23-31-league","t":4283.27,"seconds":3,"shown":"idle, shoot (shoot), shoot_b (shoot)"}
+  holding {"match":"s1-w1-39-35-league","t":463.29,"seconds":1.47,"shown":"walk (receive), receive (receive), idle"}
+  holding {"match":"s1-w1-49-53-league","t":2905.07,"seconds":1,"shown":"idle"}
+  holding {"match":"s1-w2-21-28-league","t":624.27,"seconds":1.93,"shown":"walk, idle, shoot (shoot), shoot_b (shoot)"}
+  holding {"match":"s1-w2-38-34-league","t":5396.27,"seconds":1.27,"shown":"walk, idle"}
+  still {"match":"s1-w2-30-20-league","seconds":1.27,"t":2698.7333333333263,"ball":"controlled","carrier":"carrier"}
+
+== Stoppages, every one in the matches (two seconds or more; from the second second; a kind seen fewer than 20 times is marked *, too few to judge)
+  kind              count  mean    sprinting (needless)   standing  at 3.6 m/s   running at the restart (no reason)   far men rushing back, time allowing   all setting off together
+  throw-in            212    6.4 s     3.3% (2.8%)         40%       8%         3.8 (3.1)                          0.0% of 3149                       0%
+  goal kick            60    3.1 s     0.0% (0.0%)          7%       1%         5.2 (4.9)                          0.0% of 1023                       0%
+  goal                 33   12.2 s     0.0% (0.0%)         70%      29%         1.0 (0.0)                          0.0% of 451                       100%
+  corner *             18    5.4 s     0.0% (0.0%)         24%       9%         5.6 (5.6)                          0.0% of 267                       0%
+  free kick *           6   15.7 s     0.0% (0.0%)         33%       3%         0.2 (0.2)                          0.0% of 53                       0%
+  booking *             3   18.0 s     0.0% (0.0%)         34%       2%         0.7 (0.0)                          0.0% of 21                       0%
+  goal disallowed *     1   13.6 s     0.0% (0.0%)         53%       0%         0.0 (0.0)                          0.0% of 14                       0%
+  other *               1   10.0 s    15.0% (15.0%)         62%       1%         5.0 (4.0)                          0.0% of 13                       0%
+  penalty *             1   31.8 s    20.0% (20.0%)         56%      27%         0.0 (0.0)                          0.0% of 3                       100%
+  all kinds           335            2.2% (1.9%)         43%       9%         3.8 (3.2)                          0.0% of 4994                       10%
+
+== Stoppages, those whose restart is shown in the highlights (two seconds or more; from the second second; a kind seen fewer than 20 times is marked *, too few to judge)
+  kind              count  mean    sprinting (needless)   standing  at 3.6 m/s   running at the restart (no reason)   far men rushing back, time allowing   all setting off together
+  corner *             13    5.4 s     0.0% (0.0%)         23%       9%         6.3 (6.3)                          0.0% of 193                       0%
+  goal kick *          13    3.0 s     0.0% (0.0%)          7%       2%         4.7 (4.4)                          0.0% of 223                       0%
+  throw-in *            3   13.6 s    35.0% (33.3%)         55%       1%         0.3 (0.3)                          0.0% of 40                       0%
+  free kick *           2   17.0 s     0.0% (0.0%)         35%       1%         0.0 (0.0)                          0.0% of 15                       0%
+  other *               1   10.0 s    15.0% (15.0%)         62%       1%         5.0 (4.0)                          0.0% of 13                       0%
+  penalty *             1   31.8 s    20.0% (20.0%)         56%      27%         0.0 (0.0)                          0.0% of 3                       100%
+  booking *             1   18.0 s     0.0% (0.0%)         37%       1%         0.0 (0.0)                          0.0% of 7                       0%
+  all kinds            34            4.1% (4.0%)         37%       7%         4.4 (4.2)                          0.0% of 494                       3%

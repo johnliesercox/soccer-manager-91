@@ -130,3 +130,227 @@ node tools/movement-audit.js --matches 12 --seed 1991
 ```
 
 The outputs are in `tools/reference/qb1-before-*.txt` and `.json`, `footslip-D-qa3.txt` and `movement-audit-qa3-*.txt`. Each sample takes about 25 minutes.
+
+## 5. John's decision, 12 December 2026, about 11:05
+
+John agreed the direction with considerably more ambitious targets and two acceptance requirements (technical and visual). His message, in his words:
+
+> Thanks for completing the Q-b1 baseline measurements before making any changes.
+>
+> I've reviewed the report, and the findings are consistent with several of the issues I've observed whilst playing the game.
+>
+> I'm happy with the overall proposed direction, but I would like us to be considerably more ambitious with our targets.
+>
+> We're now in the final visual polish stage before commercial release, and natural player movement is a particularly important part of the overall quality of the game.
+>
+> I don't simply want to reduce the frequency of visibly unnatural behaviour. Wherever practical, I want to eliminate it.
+>
+> ### 1. Revised movement targets
+>
+> I'd like us to work towards the following targets:
+>
+> | Measurement | Revised target |
+> |---|---|
+> | Unexplained sudden direction changes | Fewer than 3 per match |
+> | Genuine wrong-facing spells | At least a 90% reduction |
+> | Longest genuine wrong-facing spell | No longer than 0.5 seconds |
+> | Ball-carrying distance covered by an unchanging picture | Below 0.1% |
+> | General foot sliding | Investigate a 40–50% reduction |
+> | Unnatural stationary possession | At least a 90% reduction |
+> | Unexplained collective inactivity | At least a 90% reduction |
+> | Players jogging immediately before a throw-in | Four or fewer, unless they have a legitimate reason |
+> | Unnecessary sprinting during stoppages | Below 5% |
+> | Distant players unnecessarily rushing back before restarts | Below 2%, where sufficient time is available |
+>
+> Please recalculate the baseline using the newly agreed measurement definitions before making any changes.
+>
+> These are deliberately ambitious objectives.
+>
+> I appreciate that some may prove difficult to achieve within the existing animation architecture. If so, please explain the limitations, what has been attempted and what alternatives are available.
+>
+> I don't want the targets relaxed simply because an initial implementation falls short.
+>
+> Equally, I don't want artificial behaviour introduced purely to satisfy a numerical measurement.
+>
+> ### 2. Facing and turning
+>
+> Please proceed with correcting sudden direction changes following football actions and when players start moving from a stationary position.
+>
+> Please retain legitimate football movements, including:
+>
+> - Defenders jockeying or backing away.
+> - Players moving sideways whilst watching the ball.
+> - Players turning towards an intended pass or shot.
+> - Players adjusting their body position before receiving the ball.
+>
+> As the proposed definition recognises additional legitimate defensive movements, please recalculate the existing baseline before making behaviour changes.
+>
+> I want measured improvements to reflect actual changes to the game rather than changes in how incidents are classified.
+>
+> Natural turns should remain responsive without snapping between directions or interfering with the timing of football actions.
+>
+> ### 3. Sliding and foot movement
+>
+> Sliding remains one of the most noticeable visual issues when watching the game.
+>
+> I want us to aim for a substantial improvement, rather than simply ensuring the current foot-sliding measurements don't deteriorate.
+>
+> Please investigate:
+>
+> - Synchronisation between animation cycles and distance travelled.
+> - Walking, jogging, running and sprinting stride timing.
+> - Acceleration and deceleration.
+> - Transitions between movement speeds.
+> - Players coming to a natural stop.
+> - Movement whilst controlling the ball.
+> - The touch and feint animation cycles.
+>
+> I'd like us to investigate whether a 40–50% reduction in general foot sliding is achievable.
+>
+> Please use the existing Blender D2 artwork wherever possible.
+>
+> However, if there is a fundamentally better approach to the animation timing or movement system, I'd like to understand it rather than automatically accepting the limitations of our current implementation.
+>
+> If further improvements require additional artwork or more substantial architectural changes, please present the options and expected benefits before proceeding.
+>
+> ### 4. Stationary possession and natural football behaviour
+>
+> I want the ball carrier to behave according to the actual football circumstances.
+>
+> Having an opponent within three metres doesn't necessarily mean shielding the ball is always the appropriate response.
+>
+> Depending on the circumstances, I'd like to see the player:
+>
+> - Shielding possession.
+> - Turning away from pressure.
+> - Taking a small controlled touch into available space.
+> - Looking up for a passing opportunity.
+> - Adjusting his body position before passing.
+> - Briefly holding possession for a believable football reason.
+>
+> Please avoid replacing repetitive idle animations with repetitive shielding animations.
+>
+> I'd also like nearby teammates and opponents to react naturally.
+>
+> Players should make themselves available for the ball where appropriate, whilst defenders close down, mark opponents or maintain their defensive shape.
+>
+> The football needs to look like a collective interaction between players rather than individual players waiting for their next predetermined instruction.
+>
+> Please establish a measurable baseline for genuinely unnatural stationary possession and collective inactivity before making changes.
+>
+> I would like to aim for at least a 90% reduction in both.
+>
+> Legitimate stationary positions should remain. I don't want players moving unnecessarily simply to improve the figures.
+>
+> Please ensure that repositioning intended receivers doesn't introduce unrealistic acceleration, teleporting, offside inconsistencies or changes to the intended football action.
+>
+> The timing and identity of the existing pass must remain unchanged.
+>
+> ### 5. Stoppages and restarts
+>
+> I'd like players to:
+>
+> - Return to position at different, appropriate speeds.
+> - Slow down naturally as they approach their intended position.
+> - Stop moving when they have arrived.
+> - Turn towards the ball where appropriate.
+> - Continue marking opponents or making themselves available for the restart.
+>
+> Please avoid situations where most players jog at exactly the same speed for several seconds, or everyone stands still and then starts moving simultaneously.
+>
+> Please review all types of stoppages, including goal kicks, goals, substitutions, injuries, bookings, dismissals and half-time restarts.
+>
+> Players who have a legitimate reason to continue moving should still do so.
+>
+> I don't want to delay restarts unnecessarily or prevent quick restarts simply to ensure everyone has reached a particular position.
+>
+> Please retain the existing restart timing and player-eligibility safeguards.
+>
+> ### 6. Related movement and contact issues
+>
+> Please retain the proposed larger contact audit for the rarer issues, including:
+>
+> - First-time shots struck before the pass arrives.
+> - The ball not being correctly positioned before a kick.
+> - Clearance wind-up animations.
+> - Running blocks.
+> - Penalty takers carrying the ball whilst running.
+> - The foot movement when a player stops walking.
+>
+> Please retain all existing contact tolerances and integrated C1 movement safeguards.
+>
+> I don't want smoother animation transitions to compromise the accuracy of ball contact or reduce the natural frequency of dribbling, running and attacking movement.
+>
+> ### 7. Technical and visual acceptance
+>
+> This is particularly important.
+>
+> Whilst I appreciate the value of the numerical measurements and regression tests, ultimately I need to judge the improvements by watching the football myself.
+>
+> I want Q-b1 to have two separate acceptance requirements:
+>
+> **Technical acceptance:** substantial measured improvements against the agreed baseline, with all existing integrity and regression safeguards retained.
+>
+> **Visual acceptance:** I watch several matches on my Galaxy and am satisfied that the players move, turn, react and interact naturally.
+>
+> Achieving the numerical targets alone does not mean Q-b1 is complete.
+>
+> If I'm still regularly seeing players sliding, facing the wrong direction or standing around unnaturally, then we need to investigate further, even if the automated measurements pass.
+>
+> Equally, if a particular measurement falls slightly short but the football looks excellent, we can review whether the measurement is appropriately reflecting the visual experience.
+>
+> I'm comfortable with further iterations within Q-b1 if necessary.
+>
+> Natural player movement is a fundamental part of the game, and I'd rather spend the additional effort getting it right than move prematurely into Q-b2.
+>
+> ### 8. Measurement and safeguards
+>
+> Please use the same matches and measurement definitions for the before-and-after comparisons.
+>
+> I'd also like an additional independent sample after the changes to ensure the improvements are not specific to the matches used during development.
+>
+> Please include testing with the substitution rules enabled and disabled, particularly around injuries, substitutions, half-time formation changes and restarts.
+>
+> Where sample counts are small, particularly for penalties and other relatively uncommon stoppages, please avoid drawing conclusions from insufficient examples.
+>
+> Please ensure the measurements also reflect the passages that actually appear in the highlights, as these represent the football that I and our eventual customers will see.
+>
+> Please proceed with Q-b1 behind its development switch.
+>
+> The underlying match engine, gameplay balance, official match records, saved games, results and statistics must remain unchanged.
+>
+> Please retain the existing movement, contact, camera, replay, first-half integrity and player-eligibility safeguards.
+>
+> Please continue measuring performance against the Q-a baseline, including both the unslowed and six-times-slowed environments.
+>
+> No dedicated optimisation is authorised at this stage.
+>
+> ### 9. Q-b1 checkpoint
+>
+> Please provide:
+>
+> - Playable offline previews with substitution rules on and off.
+> - Developer-only review options for the corrected movement behaviour where useful.
+> - Before-and-after movement measurements.
+> - The additional independent sample.
+> - Separate measurements of the behaviour shown in highlights.
+> - Contact and stoppage audits.
+> - Performance comparisons.
+> - Full regression results.
+> - The exact checkpoint commit and build reference.
+>
+> Please preserve the Q-a closing build and all previous checkpoints.
+>
+> There is no need to produce video recordings.
+>
+> I will undertake the visual review myself.
+>
+> Please stop at the Q-b1 checkpoint and allow me to play several games before deciding whether further improvements are required.
+>
+> Q-b2 is not authorised until I am satisfied with Q-b1.
+>
+> The functional feature freeze and existing production controls remain in force.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> Please proceed with Q-b1 on this basis.
