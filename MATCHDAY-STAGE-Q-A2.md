@@ -198,6 +198,25 @@ What I would ask for later:
 
 **Preserved:** `16eb625` (`1.8.0-qa1`) with its report commit `0274f28`; `5dc65cc` (`1.8.0-qa2`) with its report commit `e158b94`.
 
+## 11. Q-a closed (12 December 2026)
+
+**Q8 verified on John's Galaxy** (12 December 2026, 09:21 and 09:22; his screenshots kept as `tools/reference/q8-galaxy-check-*.jpg`):
+* **Stage D copy** (`1.8.0-matchday4c1`): 42 weeks played in 2,557 ms; Arsenal 0-3 Manchester City found; the four departed men gone from the game's list. "Building the match view: FAILS (Cannot read properties of undefined (reading 'id'))": the defect.
+* **Q-a copy** (`1.8.0-qa2`): 42 weeks in 2,503 ms; the same match and the same four men. "Building the match view: SUCCEEDS. 25 players drawn; the departed men are drawn as: Jason Wood No. 1, Nigel Heywood No. 7, Adrian McAllister No. 1, Micky Dwyer No. 9": the correction.
+
+John: "Here are the 2 tests which work as you intended. Please continue with Q-b1." **Q8 is resolved**: no longer release-blocking.
+
+**Q-a is formally closed at commit `c4c0a94`, build `1.8.0-qa3`.** (The Q8 check copy was built from `1.8.0-qa2`. The viewer's Q8 code, `src/matchday/capture.js`, is identical in `1.8.0-qa3`: the closeout changed only the bench switch, two suites, the version and documents.)
+
+**Preserved:**
+* `16eb625` (`1.8.0-qa1`) with `0274f28`;
+* `5dc65cc` (`1.8.0-qa2`) with `e158b94`;
+* `c4c0a94` (`1.8.0-qa3`) with `cd422b9`.
+
+**Still open, for Q-c:** the setup-time exception (Q5) and the phone performance exception (Q6). Every other backlog decision is unchanged.
+
+**Next:** Q-b1 only, as John authorised on 11 December 2026, 22:21.
+
 ## John's message of 11 December 2026, 17:00, in his words
 
 > Thanks for completing Q-a and providing the detailed checkpoint report and device benchmark files.

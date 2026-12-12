@@ -4,7 +4,9 @@ A phone-first football management game in the spirit of the 1991 Amiga originals
 
 Live at https://johnliesercox.github.io/soccer-manager-91/
 
-**Stage Q, the Q-a closeout (11 December 2026, after John's approval at 22:21): build `1.8.0-qa3`, Q13's bench correction adopted (`MATCHDAY-STAGE-Q-A2.md`, section 10).** Q-a closes once John has checked Q8 on his Galaxy; then Q-b1 only is authorised.
+**Stage Q: Q-a closed (12 December 2026) at `c4c0a94`, build `1.8.0-qa3`; Q8 verified on John's Galaxy and resolved. Q-b1 (football movement and natural player behaviour) under way, measurement first.**
+
+**Before that:** **Stage Q, the Q-a closeout (11 December 2026, after John's approval at 22:21): build `1.8.0-qa3`, Q13's bench correction adopted (`MATCHDAY-STAGE-Q-A2.md`, section 10).** Q-a closes once John has checked Q8 on his Galaxy; then Q-b1 only is authorised.
 
 **Before that:** **Stage Q, checkpoint Q-a continued (11 December 2026, after John's review at 17:00): `MATCHDAY-STAGE-Q-A2.md`, build `1.8.0-qa2`.** John's Galaxy figures are recorded as the initial real-device baseline; the six-times stand-in is shown to model a phone about six times slower than his; Q8 check copies for his phone; Q13's bench correction built behind a switch (off), measured, for his decision. Q-a closes once Q8 is verified and Q13 settled; Q-b1 is not authorised.
 
