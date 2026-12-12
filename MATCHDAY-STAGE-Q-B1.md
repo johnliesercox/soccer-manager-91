@@ -1,6 +1,6 @@
 # Stage Q, checkpoint Q-b1: football movement and natural player behaviour
 
-12 December 2026. Build `1.8.0-matchday-qb1`, on branch `milestone-4-matchday`. For John's review on his Galaxy. Q-b2 is not started. Nothing is merged, deployed or tagged.
+12 December 2026. Build `1.8.0-matchday-qb1`, checkpoint commit `b363312` on branch `milestone-4-matchday` (this line added by the documents-only commit after it). For John's review on his Galaxy. Q-b2 is not started. Nothing is merged, deployed or tagged.
 
 John's instructions of 12 December 2026 (about 11:05) are recorded in his words in `MATCHDAY-STAGE-Q-B1-MEASURES.md`, section 5. That document also holds the first measurements and the definitions he agreed.
 
