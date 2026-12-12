@@ -1,0 +1,31 @@
+Q-b1 audit: seed 1717, 12 matches, 20 windows of 30 s each, 15 pictures a second; 113 minutes of open play measured
+V01 facing: 1301470 moving pictures of outfield men; facing the way he goes 66.36%, one heading off 28.36%; two or more off:
+  deliberate    0.56% of moving pictures; episodes of 0.3 s or more: 46.4 a match (half the ones seen last 0.33 s or less, the longest 1.9 s)
+  drifting      1.12% of moving pictures; episodes of 0.3 s or more: 25.9 a match (half the ones seen last 1.00 s or less, the longest 5.5 s)
+  turning       3.58% of moving pictures; episodes of 0.3 s or more: 52.0 a match (half the ones seen last 0.33 s or less, the longest 1.1 s)
+  other         0.01% of moving pictures; episodes of 0.3 s or more: 0.0 a match (half the ones seen last 0.00 s or less, the longest 0.3 s)
+  snaps (three or more headings at once, no action, no cut): 79.4 a match (other 46.3, as an action facing the ball ends 33.1)
+    {"match":"s1-w1-2-14-league","t":25.53,"id":"45","from":"SW","to":"E","go":"SW","speed":1.8,"pose":"walk","intent":"receiver","action":"none"}
+    {"match":"s1-w1-2-14-league","t":30.53,"id":"48","from":"N","to":"S","go":"W","speed":1.8,"pose":"walk","intent":"receiver","action":"none"}
+    {"match":"s1-w1-2-14-league","t":35.53,"id":"45","from":"W","to":"E","go":"N","speed":1.8,"pose":"walk","intent":"support","action":"none"}
+    {"match":"s1-w1-2-14-league","t":40,"id":"48","from":"NE","to":"S","go":"W","speed":1.62,"pose":"walk","intent":"support","action":"none"}
+    {"match":"s1-w1-2-14-league","t":303.52,"id":"236","from":"NE","to":"W","go":"NW","speed":1.8,"pose":"walk","intent":"receiver","action":"none"}
+    {"match":"s1-w1-2-14-league","t":309.52,"id":"233","from":"SW","to":"N","go":"W","speed":1.8,"pose":"walk","intent":"support","action":"none"}
+    {"match":"s1-w1-2-14-league","t":604.3,"id":"232","from":"SW","to":"N","go":"NW","speed":1,"pose":"walk","intent":"receiver","action":"none"}
+    {"match":"s1-w1-2-14-league","t":884.55,"id":"236","from":"E","to":"W","go":"NW","speed":1.8,"pose":"walk","intent":"support","action":"none"}
+    {"match":"s1-w1-2-14-league","t":1144.26,"id":"40","from":"W","to":"E","go":"W","speed":0.6,"pose":"walk","intent":"carrier","action":"none"}
+    {"match":"s1-w1-2-14-league","t":1155.53,"id":"48","from":"W","to":"E","go":"S","speed":1.6,"pose":"walk","intent":"receiver","action":"none"}
+    {"match":"s1-w1-2-14-league","t":1166.26,"id":"48","from":"NE","to":"S","go":"E","speed":1.8,"pose":"walk","intent":"support","action":"none"}
+    {"match":"s1-w1-2-14-league","t":1433.51,"id":"40","from":"SW","to":"E","go":"E","speed":1.8,"pose":"walk","intent":"support","action":"none"}
+  two or more off, by what the man was doing: shape 1.53%, carrier (with the ball) 0.96%, zone 0.79%, line 0.70%, receiver 0.44%, support 0.32%, press 0.25%, cover 0.13%
+V02 with the ball   : foot slide on walking and running pictures 0.310 m a metre; 4419 m moving; covered while the picture did not change (over 0.6 m at a time) 2.25%; pictures changed 5.05 a metre; gliding by picture: touch 62 m, feint 21 m, turn 9 m, kick 7 m, shoot 1 m
+V02 without the ball: foot slide on walking and running pictures 0.351 m a metre; 245505 m moving; covered while the picture did not change (over 0.6 m at a time) 0.01%; pictures changed 4.27 a metre; gliding by picture: kick 16 m, jockey 8 m, slide 7 m, feint 3 m, touch 1 m, accel 1 m
+V03 the man with the ball standing for a second or more in open play: 5.8 a match (median 1.9 s; 2.8 a match of 2 s or more); an opponent within 3 m in 94.29%; the man to receive his pass running into place meanwhile in 12.86%; his picture meanwhile: kick (pass) 280 s, idle 244 s, kick_b (pass) 34 s, receive (receive) 22 s, turn (turn) 2 s, receive_b (receive) 1 s
+V14 open play with almost nobody moving, a second or more: 5.4 a match, 10.3 s a match (median 1.7 s); the ball meanwhile: controlled 17.2 s a match, travelling in the air 2.9 s a match
+stoppages (ball dead two seconds or more; from its second second): count  mean length   men sprinting   standing   running just before the restart   far men (20 m+) still running back (4 m/s+) then
+  throw          237      6.4 s       26.87%      16.60%       16.64 men                1.04%
+  offside        146      4.9 s       21.19%      33.67%        5.47 men                1.68%
+  other           50      3.1 s       19.86%       9.11%       10.18 men                5.06%
+  freekick        18     17.9 s       34.54%      57.10%        6.33 men               17.06%
+  corner          14      7.1 s       68.35%      31.83%        8.14 men               16.41%
+  penalty          6     31.2 s       80.00%      55.68%        5.00 men               16.13%
