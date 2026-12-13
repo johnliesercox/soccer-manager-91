@@ -80,7 +80,7 @@ Now a corner follows a save, a block, a deflection or a clearance by a named man
 | Where the last touch is made, typically | 5 to 9 m from the goal line | 1.6 to 4.8 m |
 | How far the ball then travels | about 31 m | about 8 m |
 
-**The permanent safeguard** is `test-corners.js`, nine checks over 67 corners: the last touch is a save, block, deflection or clearance by a man of the defending side who is within reach of the ball; the ball crosses the goal line and not the touchline; it lies still where it went until the cut; at the cut every man with a place in the corner is in it and nobody else is moved; the corner is taken from the side the ball went out on.
+**The permanent safeguard** is `test-corners.js`, nine checks over the 62 corners of 60 matches, rules off and on: the last touch is a save, block, deflection or clearance by a man of the defending side who is within reach of the ball; the ball crosses the goal line and not the touchline; it lies still where it went until the cut; at the cut every man with a place in the corner is in it and nobody else is moved; the corner is taken from the side the ball went out on.
 
 ### 2.3 Q18: contacts
 
@@ -219,7 +219,7 @@ Each chance is given a worth from four things: how good the chance was (how clos
 | Average distance of the attempts shown | 18.4 to 20.2 m | 15.7 to 16.9 m |
 | Against the woodwork | 79 to 89% | 91 to 96% |
 
-**Are dangerous chances overlooked?** A chance worth 4.2 or more must not be missed: **all are shown, in all 360 matches** (1.6 to 2.6 a match). At first I had capped these at nine a match; the checkpoint's measures found one match with eleven that lost two, so the cap is gone. The chances shown are worth 4.3 to 4.8 on average; those left out 1.4.
+**Are dangerous chances overlooked?** A chance worth 4.2 or more must not be missed: **all are shown, in all 360 matches** (1.6 to 2.6 a match). At first I had capped these at nine a match; the checkpoint's measures found one match with eleven that lost two, so the limit is now sixteen, and no match in the 360 leaves one out. The chances shown are worth 4.3 to 4.8 on average; those left out 1.4.
 
 **How many are shown:** 3.3 to 4.0 chances a match beside the goals, of about 16 that a match has.
 
@@ -256,13 +256,13 @@ All six were built together, with no prototype round, and all use the pictures t
 
 **Established sequences are kept:** direct free kicks, penalties, long throws and the rest are as they were.
 
-**The tactical plans still show in the passages.** A side that shoots on sight shoots from the edge of the area at the end of a break or a worked throw; a side that works it in takes it into the area. Without that, the new passages had flattened the difference between the two plans from 19.3 points to 15.7 (the agreed limit is 18); with it, it is 20.3.
+**The tactical plans still show in the passages.** A side that shoots on sight shoots from the edge of the area at the end of a break or a worked throw; a side that works it in takes it into the area. Without that, the new passages had flattened the difference between the two plans from 19.3 points to under 16 (the agreed limit is 18); with it, it is 20.6 in the safeguard's sample (33.5% of shots from outside the area for a side that works it in, 54.1% for one that shoots on sight).
 
 **The safeguard** is `test-passages.js`, twelve checks over 90 matches with rules off and on.
 
 ## 6. The record
 
-* **Nothing is manufactured.** Each of the 864 attempts drawn in the safeguard's 90 matches that is not a goal is one of its taker's recorded shots, on target or off as the record has it. Every goal is the record's, by its scorer, in its minute. The cards, substitutions and injuries are the record's and no others.
+* **Nothing is manufactured.** Each of the 862 attempts drawn in the safeguard's 90 matches that is not a goal is one of its taker's recorded shots, on target or off as the record has it. Every goal is the record's, by its scorer, in its minute. The cards, substitutions and injuries are the record's and no others.
 * **Nothing crosses a change in the match's state.** Of 516 passages, none runs across half-time, none has a substitution, an injury, a dismissal or a stoppage inside it, and none has a card but the booking its own free kick is given for.
 * **Everyone in a passage is on the pitch** at the time, and the events are in the order they happen.
 * **The first half is immutable once settled,** and watched, skipped and unwatched matches give identical official records: the existing suites for these pass unchanged (`test-subs-reload.js`, `test-presentation-only.js`, `test-match-records.js`, `test-record.js`).
