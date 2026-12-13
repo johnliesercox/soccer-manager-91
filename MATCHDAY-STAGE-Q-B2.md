@@ -1,6 +1,6 @@
 # Stage Q, checkpoint Q-b2: the corrections, the pace, the highlights and the six passages, in one build
 
-13 December 2026. Build `1.8.0-matchday-qb2`, checkpoint commit `TBD-COMMIT` on branch `milestone-4-matchday`. For John's visual assessment. Q-b3 is not started. Nothing is merged, deployed or tagged. Every earlier checkpoint is kept as it was, and so is the archived artwork.
+13 December 2026. Build `1.8.0-matchday-qb2`, checkpoint commit `1fd2643` on branch `milestone-4-matchday`. For John's visual assessment. Q-b3 is not started. Nothing is merged, deployed or tagged. Every earlier checkpoint is kept as it was, and so is the archived artwork.
 
 John's brief for this checkpoint (13 December 2026, 15:32) is recorded in his words in `MATCHDAY-STAGE-Q-B2-BRIEF.md`. The proposal it answers is `MATCHDAY-STAGE-Q-B2-PROPOSAL.md`.
 
