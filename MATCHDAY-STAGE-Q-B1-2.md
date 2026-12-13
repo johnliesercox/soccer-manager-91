@@ -130,7 +130,7 @@ The safeguards you named are kept. He is always within 2.4 metres of where the r
 * **Longest shielding** is 1.80 seconds in every sample, highlights and windows alike, and he is drawn shielding for less than half the time he was (85 to 139 seconds in each sample's highlights, from 216 to 270). I have erred on the side of variety: there is now no shielding sequence of two seconds or more at all, legitimate or not. A man kept on the ball a long time with a challenger on his back could fairly shield for longer than that. If on your Galaxy the shields look too brief, how long one may last, and how many there may be in a long spell, are two numbers, not a rebuild.
 * **Possessions that look stuck in the highlights**: 0, 2, 2 and 2 in twelve matches. I looked at each. They are possessions of five and a half to eleven seconds in which the record keeps the man in one place, and he goes over the same ground three times while taking touches and looking up. None repeats a run of pictures three times, and none has a shield that changes direction more than once. They are the limit of what can be done without moving where the record has the ball.
 * **The challenger standing**: 22 to 24% of the time in the highlights, from 52 to 53%.
-* **Unnatural stationary possession and collective inactivity** in the highlights are lower again (table 7, section 6).
+* **Unnatural stationary possession** in the highlights is lower again: 0.2 to 0.3 a match, from 0.4 to 0.6 at the first checkpoint. **Collective inactivity** in the highlights is about where it was, at 0.1 to 0.3 a match (table 7, section 6).
 
 ## 3. Longer strides: the prototype of Option B
 
@@ -416,7 +416,7 @@ Three, all mine:
 2. **The header.** The first report said one header of 182 was drawn 33 degrees off its line. Run again on the first checkpoint's own commit, all 182 pass and that header is 0 degrees off. The figure came from the code one step before the commit.
 3. **Collective inactivity over whole matches at the first checkpoint** was 1.5, 0.8, 0.8 and 0.8 episodes a match, not 0.0, 0.0, 0.0 and 0.8.
 
-The second and third have the same cause: I made the last change before the first checkpoint's commit after those two measures had been run, and did not run them again. For this checkpoint every measure and the full regression were run after the last change to the code and artwork, and the first report now carries a note saying so.
+The second and third have the same cause: I made the last change before the first checkpoint's commit after those two measures had been run, and did not run them again. For this checkpoint every measure and the full regression were run after the last change to the code and artwork. The first report now carries a note of all three corrections at its head; its figures are left as they were written.
 
 **The screenshots.** The two Galaxy screenshots that were committed by mistake at `d103107` and removed at the first checkpoint hold nothing sensitive: the time, the battery level, part of a file address ("content://com.google"), and the game's own check screen. So, as you said, the history is left as it is.
 
