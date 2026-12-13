@@ -30,6 +30,11 @@ const goalTimes = pres.events.filter(e => e.type===MD.EVENT.GOAL).map(e => e.mat
 const allSegs = MD.createPlayback(pres, { onFrame(){}, onEvent(){}, onEnd(){} }).timeMap().segs;
 const inPlay = t => segs.some(g => !g.ff && t > g.a + 0.2 && t < g.b);   // a goal shown in a highlight of the half played
 function play(w, h, ahead){
+  // (Stage Q, Q-b2, 13 December 2026, a justified change to this harness: each run starts its clock at the same instant. The clock
+  // is a sum of sixtieths of a second, and a name tag waits exactly twelve of them (200 ms) before it appears: summed from another
+  // start, twelve sixtieths come to a hair under 200 or a hair over, so the same tag appeared a frame apart in the two runs and
+  // the pictures compared below differed by its fading in. Until Q-b2 no compared frame had a tag fading in. Nothing drawn differs.)
+  clock = 5000;
   size = { w, h }; const r = def.create({ style: 'none' }); r.mount(el, pres); r.setCamera('close');
   const out = { cuts: [], inner: [], ffFrames: [], playFrames: 0, multi: 0, worst: 0, most: 0, pictures: [], camMoved: 0, waves: 0, scorer: 0, goalFrames: [], scorerFrames: [] }; let prepFor = null, waveFor = null;
   // the view is told what the match screen tells it, by the same rule (MD.lookAhead): a goal a few seconds off, and

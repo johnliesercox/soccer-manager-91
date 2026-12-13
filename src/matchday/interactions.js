@@ -159,6 +159,42 @@
     if (u < 1 - ramp) return vmax*(ramp/2 + (u - ramp));
     const r = 1 - u; return 1 - vmax*r*r/(2*ramp);
   }
+  // Stage Q, Q-b2, Q1 (John, 13 December 2026: "correct the trajectory of shots that go over or wide of the goal, ensuring the ball
+  // doesn't abruptly drop to the ground or roll through the net"). A shot that misses goes on as a ball does: from the pace and the
+  // height it had as its flight ended, under gravity, until it comes down or reaches the front of the terrace behind the goal (some
+  // four metres behind the line: the grass beyond it is three and a half). One over the bar stays above the bar until it is past the
+  // back of the net and drops at the foot of the terrace; one wide of a post stays wide of it, bounces once and rolls to a stop. It
+  // never turns back across the line of the post, never passes through the net and never changes height except as a ball falls.
+  // Until Q-b2 it was put on the ground in one frame where its flight ended, a stride short of the line, and rolled on along its line
+  // of flight, which for a shot over the bar is into the goal.
+  const Q1 = { POST: 3.66, BAR: 2.44, NET: 1.9, WALL: 4.1, G: 9.8 };
+  function missPath(ctx, keys, i, k0){
+    if (k0.q1) return k0.q1;
+    const pk = keys[i-1]; let vx = 0, vy = 0, vz = 0;
+    if (pk && pk.kind==='launch' && k0.t - pk.t > 0.15){ const a = ballAt(ctx, k0.t - 0.06), b = ballAt(ctx, k0.t - 0.01); vx = (b.x - a.x)*DIM.L/0.05; vy = (b.y - a.y)*DIM.W/0.05; vz = (b.z - a.z)*3/0.05; }
+    const gx = k0.x > 0.5? 1 : 0, sgn = gx? 1 : -1, over = k0.miss==='over';
+    let vh = Math.hypot(vx, vy); if (vh < 1 || vx*sgn <= 0){ vx = sgn*12; vy = 0; vh = 12; }
+    const sp0 = Math.max(9, Math.min(24, vh)); vx *= sp0/vh; vy *= sp0/vh; if (vx*sgn < 5) vx = sgn*5;
+    const z0 = Math.max(0, (k0.z1||0)*3), dLine = Math.max(0, (gx - k0.x)*sgn*DIM.L), y0 = (k0.y - 0.5)*DIM.W, side = y0 >= 0? 1 : -1;
+    if (over){ const tau = (dLine + Q1.NET + 0.3)/Math.abs(vx); vz = Math.min(8, Math.max(vz, (Q1.BAR + 0.35 - z0 + 0.5*Q1.G*tau*tau)/tau)); }   // above the bar until it is past the back of the net
+    else { vz = Math.max(-6, Math.min(3, vz));
+      if (Math.abs(y0) >= Q1.POST){ const tn = (dLine + Q1.NET)/Math.abs(vx); if (side*(y0 + vy*tn) < Q1.POST + 0.35) vy = side*(Q1.POST + 0.35 - Math.abs(y0))/tn; } }   // wide of the post, and it stays wide of it
+    const sp = Math.hypot(vx, vy), ux = vx/sp, uy = vy/sp;
+    const tg = (vz + Math.sqrt(vz*vz + 2*Q1.G*z0))/Q1.G, tw = (dLine + Q1.WALL)/Math.abs(vx), sMax = (dLine + Q1.WALL - 0.3)*sp/Math.abs(vx);
+    let f;
+    if (tw <= tg){
+      // it reaches the terrace first: it stops there and drops at its foot
+      const zw = z0 + vz*tw - 0.5*Q1.G*tw*tw, vw = Math.min(0, vz - Q1.G*tw)*0.4, td = (vw + Math.sqrt(vw*vw + 2*Q1.G*zw))/Q1.G, hb = Math.min(0.3, 0.1*zw);
+      f = tau => { if (tau <= tw) return [sp*tau, z0 + vz*tau - 0.5*Q1.G*tau*tau]; const a = tau - tw, back = 0.35*Math.min(1, a/Math.max(0.2, td));
+        if (a <= td) return [sp*tw - back, zw + vw*a - 0.5*Q1.G*a*a]; const b2 = a - td; return [sp*tw - back, b2 < 0.3? hb*Math.sin(Math.PI*b2/0.3) : 0]; };
+    } else {
+      // it comes down first: one low bounce, and it rolls to a stop short of the terrace
+      const sg = sp*tg, v1 = sp*0.55, dec = 7, ts = v1/dec, vb = Math.min(2.4, 0.35*Math.abs(vz - Q1.G*tg)), tb = 2*vb/Q1.G;
+      f = tau => { if (tau <= tg) return [Math.min(sMax, sp*tau), Math.max(0, z0 + vz*tau - 0.5*Q1.G*tau*tau)]; const a = tau - tg, c = Math.min(a, ts);
+        return [Math.min(sMax, sg + v1*c - 0.5*dec*c*c), a < tb? Math.max(0, vb*a - 0.5*Q1.G*a*a) : 0]; };
+    }
+    return (k0.q1 = { f, ux, uy });
+  }
   function ballAt(ctx, t){
     const keys = ctx.keys;
     const i = ctx.lastIndex(keys, t, k=>k.t);
@@ -202,6 +238,10 @@
     // its pace (behind the goal, towards the boards) and lies there until the restart places it on its spot. It never
     // rolls back into play to be collected (it used to drift to the next key, so a wide shot came back off the boards
     // to a defender's feet)
+    if (k0.out && k0.miss && !k0.touch && MD.stageQb2On && MD.stageQb2On()){   // (Stage Q, Q-b2, Q1: missPath above)
+      const q = missPath(ctx, keys, i, k0), m = q.f(Math.max(0, t - k0.t));
+      return { x: k0.x + q.ux*m[0]/DIM.L, y: Math.max(0, Math.min(1, k0.y + q.uy*m[0]/DIM.W)), z: Math.max(0, m[1])/3, carrier: null, team: k0.team, state: 'dead', inFlight: false, from: k0, to: k1, progress: 0 };
+    }
     if (k0.out){
       if (k0.rx===undefined && k0.touch){ k0.rx = k0.restX!==undefined? k0.restX : k0.x; k0.ry = k0.restY!==undefined? k0.restY : k0.y; }   // stage C2b: over the touchline, to where the thrower will find it
       if (k0.rx===undefined){

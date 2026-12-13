@@ -55,7 +55,14 @@ for (const v of VIEWS){
         T.frames++; T.all = (T.all||0) + 1;
         const pts = s.frame || [];
         const whats = new Set(pts.map(q=>q.what));
-        if (whats.has('scorer')) T.frames--; else if (visible({ x: s.ball.x, y: s.ball.y, z: Math.max(0, s.ball.z||0)*PR.BALL_Z_M }, cam, v.w, v.h, P)) T.ballIn++;   // through a celebration the scorer matters, not the ball in the net
+        // Stage Q, Q-b2 (13 December 2026), a justified addition: a card shown away from the ball (a man sent off for an offence
+        // behind the referee's back, the ball held for the restart thirty metres off). John: "Straight red cards and second yellow
+        // cards resulting in a dismissal must always be shown." Until Q-b2 a phone kept the ball and showed neither the referee nor
+        // the man sent off (7% of those frames at the Q-b1 closeout). The scene now frames the two of them and marks the moments
+        // (frame.away); through them, as through a celebration, it is they who matter and not the ball or the man holding it,
+        // so those frames are left out of the ball's count and the carrier's. They are counted in the booking check below.
+        const away = !!pts.away; if (away) T.away = (T.away||0) + 1;
+        if (whats.has('scorer') || away) T.frames--; else if (visible({ x: s.ball.x, y: s.ball.y, z: Math.max(0, s.ball.z||0)*PR.BALL_Z_M }, cam, v.w, v.h, P)) T.ballIn++;   // through a celebration the scorer matters, not the ball in the net
         const allIn = names => pts.filter(q=>names.includes(q.what)).every(q=>visible(q, cam, v.w, v.h, P));
         if (whats.has('striker') && whats.has('post')){ T.shotFrames++; if (allIn(['striker','post'])) T.shotIn++; }
         // the moments that matter in a shot: the strike (the striker and the ball) and the arrival (the ball and both posts)
@@ -68,12 +75,13 @@ for (const v of VIEWS){
         if (whats.has('challenger')){ T.tackleFrames++; if (allIn(['challenger','carrier'])) T.tackleIn++; }
         // never an empty pitch: at least one player in view every frame, and the man on the ball whenever there is one
         if (!s.players.some(q => !q.sentOff && visible({ x: q.x, y: q.y, z: 0 }, cam, v.w, v.h, P))) T.empty++;
-        if (s.ball.carrierId){ const c = s.players.find(q=>q.id===s.ball.carrierId); T.carrierFrames++; if (c && visible({ x: c.x, y: c.y, z: 0 }, cam, v.w, v.h, P)) T.carrierIn++; }
+        if (s.ball.carrierId && !away){ const c = s.players.find(q=>q.id===s.ball.carrierId); T.carrierFrames++; if (c && visible({ x: c.x, y: c.y, z: 0 }, cam, v.w, v.h, P)) T.carrierIn++; }
       }
     }
   }
   const pct = (a, b) => b? (100*a/b).toFixed(1)+'%' : 'n/a';
   console.log(`${v.name} ${v.w}x${v.h}: ${T.windows} highlights (${T.wide} at the wider scale), ${T.frames} frames: ball in view ${pct(T.ballIn, T.frames)}, shots: striker and ball at the strike ${pct(T.strikesIn, T.strikes)} of ${T.strikes}, both posts at the arrival ${pct(T.arrivalsIn, T.arrivals)} of ${T.arrivals}, striker and both posts throughout ${pct(T.shotIn, T.shotFrames)} of ${T.shotFrames} frames, bookings (offender and referee) ${pct(T.cardIn, T.cardFrames)} of ${T.cardFrames}, celebrations (scorer) ${pct(T.celebIn, T.celebFrames)} of ${T.celebFrames}, challenges (both men) ${pct(T.tackleIn, T.tackleFrames)} of ${T.tackleFrames}; max pan ${T.maxStep.toFixed(1)} px per frame, over the cap ${T.overCap} frames; scale cuts ${T.pCuts} (${T.pCutsOdd} away from a goal), celebration frames at the close scale ${pct(T.celebClose, T.celebFrames)}; frames with no player in view ${T.empty}, man on the ball in view ${pct(T.carrierIn, T.carrierFrames)}`);
+  console.log(`   ${v.name}: frames of a card shown away from the ball ${T.away||0} (left out of the ball's count and the carrier's; Q-b2)`);
   console.log(`   ${v.name}: frames looking past the D-b edge of the ground ${T.past||0} of ${T.all} (at most ${Math.round(T.pastMax||0)} px)`);
   console.log(`   ${v.name}: frames with no player in view ${T.empty} of ${T.all} (${(1000*T.empty/T.all).toFixed(2)} in a thousand); both posts at the arrival ${T.arrivalsIn} of ${T.arrivals}`);   // the two figures the phone camera sits near its limit on, printed always (the tactics lean is judged by them, style by style)
   ok(T.ballIn >= T.frames*0.995, `${v.name}: the ball is in view in at least 99.5% of frames`);

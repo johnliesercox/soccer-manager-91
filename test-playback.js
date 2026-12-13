@@ -26,6 +26,20 @@ for (const p of samples){
   const pb = MD.createPlayback(p, { onEvent: e => seen.push(e), onEnd: () => ended++, onFrame: (s) => { frames++; if (s < lastSecond) monotonic = false; lastSecond = s; const sn = sc.getSceneAt(s); if (sn.score.home<lastScore.home || sn.score.away<lastScore.away) scoreBack = true; lastScore = sn.score; } });
   const map = pb.timeMap();
   const soReal = map.segs.filter(x => x.so).reduce((n, x) => n + (x.b - x.a)/x.rate, 0);   // (stage B4: a shoot-out is a programme of its own after the match, at the plain highlights pace)
+  // Stage Q, Q-b2 (13 December 2026), a justified change. Until Q-b2 every match was fitted to a set length (50 to 128 seconds; 152
+  // with extra time) by playing its football faster or slower. John: "the football should no longer be played faster simply to
+  // squeeze more highlights into a predetermined viewing duration", and "A particularly entertaining match with several goals and
+  // significant chances should naturally take longer to watch than a quiet goalless draw." So with Q-b2 the football is played at
+  // the one pace chosen, and a match is as long to watch as its football is: this asks that every highlight is at that pace, and
+  // that the length is within what the programme can make (a goalless match with nothing worth showing is the kick-off and the two
+  // whistles, a quarter of a minute; eight goals, some four and a half minutes; test-programme.js holds the programme itself).
+  // The old limits are still asked of the old rule, on the same match, with Q-b2 off.
+  if (map.qb2){
+    ok(map.realDuration - soReal > 15 && map.realDuration - soReal < (p.official.extra? 400 : 320) && soReal < 300, 'real duration '+map.realDuration.toFixed(0)+'s for '+p.matchId+(soReal? ' (the shoot-out '+soReal.toFixed(0)+'s)' : '')+' (Q-b2: as long as its football, at the pace chosen)');
+    ok(map.segs.filter(x => !x.ff && !x.so).every(x => Math.abs(x.rate - map.qb2.pace) < 1e-9), 'Q-b2: every highlight is played at the one pace ('+map.qb2.pace+') for '+p.matchId);
+    MD.STYLE.qb2 = false; const was = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS); delete MD.STYLE.qb2; const wasSo = was.segs.filter(x => x.so).reduce((n, x) => n + (x.b - x.a)/x.rate, 0);
+    ok(!was.qb2 && was.realDuration - wasSo > 50 && was.realDuration - wasSo < (p.official.extra? 152 : 128), 'with Q-b2 off, the old rule: real duration '+was.realDuration.toFixed(0)+'s for '+p.matchId);
+  } else
   ok(map.realDuration - soReal > 50 && map.realDuration - soReal < (p.official.extra? 152 : 128) && soReal < 300, 'real duration '+map.realDuration.toFixed(0)+'s for '+p.matchId+(soReal? ' (the shoot-out '+soReal.toFixed(0)+'s)' : ''));
   if (soReal) ok(map.segs.filter(x => x.so && !x.cut).every(x => x.rate===MD.PLAYBACK_DEFAULTS.highlightRate), 'the shoot-out plays at the plain highlights pace');
   ok(map.segs.every((s,i)=>i===0 || s.a===map.segs[i-1].b), 'segments contiguous');

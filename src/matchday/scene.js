@@ -118,7 +118,7 @@
     const keys = [];
     const key = (t, pos, carrier, team, kind, extra) => { const k = { t, x: pos.x, y: pos.y, carrier: (carrier && !offSoFar.has(carrier))? carrier : null, team: team||null, kind: kind||'hold' }; if (extra) Object.assign(k, extra); keys.push(k); return k; };
     const centre = { x:0.5, y:0.5 };
-    const cornerKeys = [], goalKeys = [], fkKeys = [], penKeys = [], soKeys = [], throwKeys = [];
+    const cornerKeys = [], goalKeys = [], fkKeys = [], penKeys = [], soKeys = [], throwKeys = [], fkdKeys = [];
     const z = pt => (pt && pt.z)? pt.z : 0;
     const flight = (e, extraLaunch, extraArrive, arriveCarrier, arriveTeam, arriveKind) => {
       const d = e.duration||0;
@@ -134,6 +134,7 @@
     // spot. Neither is a shot in the record.
     const DON = MD.stageDOn? MD.stageDOn() : !(MD.STYLE && MD.STYLE.d===false);
     const QB1ON = DON && !(MD.STYLE && MD.STYLE.qb1===false), QB1_SEE = 0.6;   // Stage Q, Q-b1 (John, 12 December 2026): natural movement
+    const QB2ON = !!(MD.stageQb2On && MD.stageQb2On());   // Stage Q, Q-b2 (John, 13 December 2026, 15:32)
     const incCarries = [];   // (a goal disallowed: the goalkeeper's ball in his hands, from the net to the free kick)
     const incEvents = DON? p.events.filter(e => (e.type===EV.OFFSIDE || e.type===EV.NO_GOAL) && e.recv && e.spot) : [];
     // Stage D, D-b: the appeals, consultations and confrontations (the timeline's, from the record)
@@ -145,10 +146,21 @@
     // it happened, once the card is shown, for the free kick there)
     const offBallKeys = e => { const vt = other(e.teamId), kb = Math.round((e.fk.at - 4.2)*10)/10, back = Math.max(0.9, Math.min(2.2, Math.hypot((e.fk.spot.x - e.ballAt.x)*B.PX, (e.fk.spot.y - e.ballAt.y)*B.PY)/9));
       key(e.whistleAt + 0.3, e.ballAt, e.holderId, e.holderTeamId, 'hold', { eventId: e.id }); void vt; void kb; void back; };   // (the ball is then knocked to the spot by the timeline's own pass)
+    const offsidePlace = {};   // (Stage Q, Q-b2, Q19: when each offside's free kick is placed)
     const offsideKeys = e => {
       const def = other(e.teamId), back = Math.max(0.9, Math.min(2.0, Math.hypot((e.spot.x - e.recv.x)*B.PX, (e.spot.y - e.recv.y)*B.PY)/9)), kb = Math.round((e.whistleAt + 1.4)*10)/10;
       if (e.fk) key(e.fk.at, e.fk.spot, e.fk.takerId, e.teamId, 'restart', { eventId: e.id + ':fk' });   // (the free kick it came from: placed where the foul was)
       key(e.whistleAt + 0.3, e.recv, e.playerId, e.teamId, 'hold', { eventId: e.id });
+      // Stage Q, Q-b2, Q19 (John, 13 December 2026: "so that the ball is placed and the free kick taken naturally"). The ball is
+      // knocked back to the spot and lies there, nobody's; the man who takes the free kick comes to it, puts it down with his hand
+      // (placeFrom to placeTo) and plays it. Until Q-b2 it was passed to his feet and he stood over it for three seconds or more.
+      if (QB2ON && e.takerId){ const arr = Math.round((kb + back)*10)/10, an = anchorsAt(e.whistleAt)[e.takerId], ad = dirAt(def, e.whistleAt), far = an? Math.hypot(((ad===1? an.x : 1 - an.x) - e.spot.x)*B.PX, (an.y - e.spot.y)*B.PY) : 12;
+        // (he puts it down two seconds before he plays it: down to it, up, a look, and it is gone. He comes to it in time for that and
+        // no sooner, so that he is not left standing over a ball he has already placed, nor beside one he has yet to)
+        const placeFrom = Math.round(Math.max(arr + 0.4, Math.min(e.restartAt - 1.6, e.restartAt - 2.0))*10)/10, placeTo = placeFrom + 1.3;
+        flight({ id: e.id + ':back', matchSecond: arr, from: e.recv, to: e.spot, duration: back, playerId: e.playerId, teamId: e.teamId }, { arc: 0.3 }, { loose: true }, null, def);
+        key(Math.round((placeFrom + 0.7)*10)/10, e.spot, e.takerId, def, 'restart', { eventId: e.id, freekick: true, offsideFk: true });
+        offsidePlace[e.id] = { arr, placeFrom, placeTo, far }; return; }
       flight({ id: e.id + ':back', matchSecond: Math.round((kb + back)*10)/10, from: e.recv, to: e.spot, duration: back, playerId: e.playerId, teamId: e.teamId }, { arc: 0.3 }, {}, e.takerId, def);
       key(Math.max(kb + back + 0.6, e.restartAt - 1.0), e.spot, e.takerId, def, 'restart', { eventId: e.id });
     };
@@ -215,9 +227,12 @@
         case EV.KICK_OFF: case EV.SECOND_HALF: case EV.ET_START: key(e.matchSecond, centre, e.playerId||kicker(e.teamId), e.teamId, 'restart', Object.assign({ eventId: e.id }, (e.type!==EV.KICK_OFF || e.matchSecond > 0)? { cut:true } : {})); break;   // every restart from the centre but the first is a cut: everyone is placed for it
         case EV.PASS: case EV.RUN: if (e.out){ flight(e, { arc: 1 }, { out: true, touch: true }, null, e.teamId); break; }   // stage C2b: over the touchline
           flight(e, { arc: 1 }, {}, e.type===EV.RUN? e.playerId : e.toPlayerId, e.teamId); break;
-        case EV.CROSS: flight(e, { arc: e.low? 0.35 : 1.3, cross: true }, { aerial: true, catch: !!e.catch }, e.toPlayerId, e.toTeamId||e.teamId); break;   // (stage C2c: a cross driven in low, for a diving header)
+        case EV.CROSS: flight(e, Object.assign({ arc: e.low? 0.35 : 1.3, cross: true }, (QB2ON && e.flick && e.headAs)? { fin: e.headAs } : {}), { aerial: true, catch: !!e.catch }, e.toPlayerId, e.toTeamId||e.teamId); break;   // (Stage Q, Q-b2: a header flicked on is a glancing header, met facing the ball as it comes)   // (stage C2c: a cross driven in low, for a diving header)
         case EV.INTERCEPTION: flight(e, { arc: 0.9 }, { intercept: true }, e.toPlayerId, other(e.teamId)); break;
         case EV.DEFLECTION: {
+          // Stage Q, Q-b2, Q2: put behind where the contact sends it. Tipped over the bar it goes on over it as a shot over the bar does
+          // (interactions.js missPath); otherwise it crosses the goal line wide of the post and lies a stride behind it
+          if (QB2ON && e.out==='goal'){ if (e.over) flight(e, { arc: 0.4, parry: true }, { out: true, miss: 'over' }, null, e.teamId); else flight(e, { arc: 0.25, parry: true }, { out: true, behind: true }, null, e.teamId); break; }
           // off the woodwork to the keeper's hand: he dives and pushes it on (a parry where the ball reaches him)
           if (e.keeperId){ flight(e, { arc: 0.5 }, { save: true, parried: true, rebound: true }, e.keeperId, e.teamId); break; }
           // a rebound falls to whoever plays it next (a follow-up shot, a hacked clearance) within a couple of seconds
@@ -249,13 +264,19 @@
           break; }
         case EV.PENALTY: { const d = e.pen || {}; if (e.foulAt && d.foulT!==undefined) key(Math.round((d.foulT + penCollectOf(e))*10)/10, e.foulAt, e.playerId, e.teamId, 'hold', { penCollect: true, eventId: e.id });
           penKeys.push(key(e.matchSecond, e.at, e.playerId, e.teamId, 'restart', { penalty: true, eventId: e.id })); break; }
-        case EV.CORNER: cornerKeys.push(key(e.matchSecond, e.at, e.playerId||anyOf(e.teamId,'MID'), e.teamId, 'restart', { corner:true, eventId: e.id })); break;
+        // (Stage Q, Q-b2, Q2: the ball went out where it was put behind, so the corner is a cut, as it is on television: the picture
+        // goes to the flag a little before the corner is given, with the taker putting the ball down in the quadrant)
+        case EV.CORNER: cornerKeys.push(key((QB2ON && e.behind)? Math.round((e.matchSecond - 1.2)*10)/10 : e.matchSecond, e.at, e.playerId||anyOf(e.teamId,'MID'), e.teamId, 'restart', Object.assign({ corner:true, eventId: e.id }, (QB2ON && e.behind)? { cut: true, setCut: 'corner', behind: true } : {}))); break;
         case EV.GOAL_KICK: key(e.matchSecond, e.at, e.playerId||gkOf[e.teamId]||null, e.teamId, 'restart', { eventId: e.id }); break;
         case EV.TACKLE: key(e.matchSecond, e.at, e.playerId, e.teamId, 'hold', { tackle:true, slide: !!e.slide, eventId: e.id }); break;
         case EV.TAKE_ON: if (e.outcome!=='tackled' && e.at) key(e.matchSecond, e.at, e.playerId, e.teamId, 'hold', { takeOn: e.outcome, eventId: e.id }); break;   // stage C1: the point he meets his man (he cuts past him, or turns back), on his run with the ball
-        case EV.CLEARANCE: if (e.from && e.to && e.out) flight(e, { arc: 0.9, clearance: true }, { out: true, touch: true }, null, e.teamId);   // stage C2b: over the touchline
-          else if (e.from && e.to) flight(e, { arc: 0.9, clearance: true }, { loose: true }, e.toPlayerId||null, e.teamId); else key(e.matchSecond, e.at, e.playerId, e.teamId, 'hold', { eventId: e.id }); break;
-        case EV.FOUL: key(e.matchSecond, e.at, null, e.teamId, 'hold', { eventId: e.id }); break;
+        case EV.CLEARANCE: if (QB2ON && e.from && e.to && e.out==='goal') flight(e, { arc: e.technique==='header'? 0.7 : 0.5, clearance: true }, { out: true, behind: true }, null, e.teamId);   // (Stage Q, Q-b2, Q2: headed or hooked behind, over the goal line)
+          else if (e.from && e.to && e.out) flight(e, { arc: 0.9, clearance: true }, { out: true, touch: true }, null, e.teamId);   // stage C2b: over the touchline
+          else if (e.from && e.to) flight(e, { arc: 0.9, clearance: true }, { loose: true }, e.toPlayerId||null, (QB2ON && e.toTeamId) || e.teamId); else key(e.matchSecond, e.at, e.playerId, e.teamId, 'hold', { eventId: e.id }); break;   // (Stage Q, Q-b2: a header out that drops to a man of the other side is his side's ball)
+        case EV.FOUL: key(e.matchSecond, e.at, null, e.teamId, 'hold', { eventId: e.id });
+          // Stage Q, Q-b2, passage 1: a free kick delivered into the box. The ball is put down where the foul was by the man who takes it
+          if (QB2ON && e.fkd && index[e.fkd.takerId]!==undefined) fkdKeys.push(key(Math.round((e.fkd.kickAt - 1.5)*10)/10, e.fkd.spot, e.fkd.takerId, e.fkd.teamId, 'restart', { eventId: e.id, freekick: true, fkd: true }));
+          break;
         case EV.OFFSIDE: if (DON && e.recv && e.spot) offsideKeys(e); break;
         case EV.NO_GOAL: if (DON && e.from && e.to) noGoalKeys(e); break;
         case EV.OFF_BALL: if (DBON && e.ballAt && e.fk) offBallKeys(e); break;   // (Stage D, D-b)
@@ -344,6 +365,11 @@
     }
     MD.interactions.standOffsets(keys); MD.interactions.presetControl(keys);
     const cutTimes = keys.filter(k=>k.cut).map(k=>k.t);
+    // (Stage Q, Q-b2, Q2: a cut that is not a kick-off. The ball has gone behind off a defender; the picture cuts to the corner being
+    // placed, as a broadcast does while the ball is fetched. The camera treats it as any cut; the movement planner puts the men who
+    // have a place at the corner in it (the taker at the quadrant, the box filled, the keeper on his line) instead of on their
+    // kick-off spots, and leaves everyone else where he is.)
+    const kickCuts = keys.filter(k => k.cut && !k.setCut).map(k => k.t), setCuts = keys.filter(k => k.setCut).map(k => ({ t: k.t, kind: k.setCut }));
     const cutFloor = t => { let f = 0; for (const c of cutTimes){ if (c<=t) f = c; else break; } return f; };
     // possession changes with the eased value each blend starts from, so a quick turnover never jumps
     const possChanges = [];
@@ -359,6 +385,7 @@
     // ---- set pieces: target spots and speed bands for a window of time ----
     const windows = [];
     const jitter = (seed, i) => ((MD.hashString(seed+':'+i) % 1000)/1000 - 0.5);
+    const cornerCarries = [];   // (Stage Q, Q-b2, Q2: the ball in the corner taker's hands as the picture cuts to him)
     for (const ck of cornerKeys){
       const kick = keys[ck.idx+1]; const kickAt = kick? Math.min(kick.t, ck.t + 12) : ck.t + 8;
       const att = ck.team, def = other(att), t = ck.t;
@@ -376,14 +403,65 @@
       // whoever meets the corner (an attacker, a defender heading clear, the keeper claiming) waits where it will land
       const met = keys[ck.idx+2];
       if (kick && met && met.kind==='arrive' && met.carrier){ targets[met.carrier] = MD.interactions.standOf(met); band[met.carrier] = B.BAND.RUN; }
+      // (Stage Q, Q-b2, passage 6: and the man a flick-on or a header back across goal is for, or the man at the edge of the area
+      // the defence's header drops to: each where that ball will come to him, a second or so after the corner lands)
+      if (QB2ON && kick && met && met.kind==='arrive') for (let j2 = ck.idx + 3; j2 <= ck.idx + 5; j2++){ const k2 = keys[j2]; if (!k2 || k2.t > met.t + 1.7) break; if (k2.kind==='arrive' && k2.carrier && k2.carrier!==met.carrier && k2.carrier!==ck.carrier && k2.carrier!==gkOf[def] && !k2.out && !k2.save){ targets[k2.carrier] = MD.interactions.standOf(k2); band[k2.carrier] = B.BAND.RUN; } }
       // stage C2a: and a man who blocks the shot that comes from it takes his place goal-side of where it will be struck from, so
       // that he is there to block it rather than running in from his marking position as it is struck
       const sh = keys[ck.idx+3], bl = keys[ck.idx+4];
-      if (C2ON && kick && met && sh && sh.kind==='launch' && sh.shot && bl && bl.block && !bl.line && bl.carrier && bl.carrier!==met.carrier && bl.t - kickAt < 6){ targets[bl.carrier] = { x: bl.x, y: bl.y }; band[bl.carrier] = B.BAND.RUN; }
+      if (C2ON && kick && met && sh && sh.kind==='launch' && sh.shot && bl && bl.block && (!bl.line || QB2ON) && bl.carrier && bl.carrier!==met.carrier && bl.t - kickAt < 6){ targets[bl.carrier] = { x: bl.x, y: bl.y }; band[bl.carrier] = B.BAND.RUN; }   // (Stage Q, Q-b2: and a man who clears it off the line is on the line, as a man on the post is at a corner)
       // nobody takes up a corner position while the ball is still in play: the window opens at the last touch
       let j = ck.idx - 1; while (j > 0 && !keys[j].carrier) j--;
       const deadAt = keys[j].t;
-      windows.push({ from: Math.max(t - 7, deadAt + 0.3), to: kickAt + 0.4, targets, band, anim: {}, kind:'corner' });
+      // (Stage Q, Q-b2, Q2: after the cut he has the ball in his hands and puts it down in the quadrant, then stands up to take it)
+      const canim = {}; if (ck.behind && ck.carrier && kickAt - t >= 1.8){ const w0 = Math.max(t - 7, deadAt + 0.3); cornerCarries.push({ id: ck.carrier, from: t - 0.02, held: t, until: t + 0.45, down: t + 0.95, spot: { x: ck.x, y: ck.y }, throwin: true });
+        canim[ck.carrier] = [{ from: t - w0, to: t + 1.15 - w0, action: 'place', extra: {}, aim: { x: ck.x, y: ck.y } }]; }
+      windows.push({ from: Math.max(t - 7, deadAt + 0.3), to: kickAt + 0.4, targets, band, anim: canim, kind:'corner' });
+    }
+    // ---- Stage Q, Q-b2, passage 1: a free kick delivered into the penalty area ----
+    // From a second and a half after the foul (after the card, when there is one): the man who takes it comes to the ball, puts it
+    // down and stands up to it; the attacking side's big men go up into the area, each with a marker goal-side, the keeper on his
+    // line, two men wait at the edge of the area for what comes out, and one of the defending side stands ten yards off the ball.
+    // Whoever the kick is for starts short of where it will land and comes on to it as it is struck.
+    for (const fk of fkdKeys){
+      const e = evById[fk.eventId]; if (!e || !e.fkd) continue;
+      const kick = keys.slice(fk.idx + 1).find(k => k.kind==='launch' && k.carrier===fk.carrier); if (!kick || kick.t - fk.t > 4) continue;
+      const att = fk.team, def = other(att), t = fk.t, kickAt = kick.t, d = dirAt(att, t), gx = d===1? 1 : 0;
+      const card = p.events.find(x => x.type===EV.CARD && x.matchSecond >= e.matchSecond && x.matchSecond <= e.matchSecond + 4);
+      const w0 = Math.max(e.matchSecond + 1.5, card? card.matchSecond + 2.8 : 0); if (kickAt - w0 < 2.5) continue;
+      const targets = {}, band = {}, anim = {};
+      // (one window: at any moment the scene follows the window that began last)
+      const stand = { x: Math.max(0.005, Math.min(0.995, fk.x + (d===1? -1 : 1)*0.6/B.PX)), y: fk.y }; targets[fk.carrier] = (kick.sox!==undefined)? MD.interactions.standOf(kick) : stand; band[fk.carrier] = B.BAND.RUN;
+      const placeFrom = Math.max(w0 + 0.8, kickAt - 3.2), placeTo = Math.min(kickAt - 1.0, placeFrom + 1.3);
+      anim[fk.carrier] = [{ from: placeFrom - w0, to: placeTo - w0, action: 'place', extra: {}, aim: { x: fk.x, y: fk.y } }];
+      const attackers = teamOf(att).filter(x => x.role!=='GK' && x.id!==fk.carrier && !offAt(x.id, t));
+      const box = attackers.filter(x => x.role==='FWD').concat(attackers.filter(x => x.role==='DEF').slice(0, 2)).concat(attackers.filter(x => x.role==='MID').slice(0, 1)).slice(0, 5);
+      // the line they wait on: level with the edge of the area or the ball, whichever is nearer the goal line, never beyond the ball
+      const ballAx = d===1? fk.x : 1 - fk.x, lineAx = Math.min(0.9, Math.max(0.855, ballAx + 0.02));
+      box.forEach((pl, i) => { const ax = lineAx + jitter(p.matchId + 'f' + e.id, i)*0.025, y = 0.37 + i*0.065 + jitter(p.matchId + 'fy' + e.id, i)*0.03; targets[pl.id] = toAbs(att, t, ax, y); band[pl.id] = B.BAND.RUN; });
+      attackers.filter(x => !box.includes(x) && x.role!=='DEF').slice(0, 2).forEach((pl, i) => { targets[pl.id] = toAbs(att, t, 0.775, i? 0.64 : 0.36); band[pl.id] = B.BAND.JOG; });
+      const defenders = teamOf(def).filter(x => x.role!=='GK' && !offAt(x.id, t));
+      // (the man a headed clearance is for waits out for it, a few strides goal-side of where it will drop, and is not one of the
+      // markers: as a marker he stood in the area, the ball was sent to him there instead, and the header left on a line of its
+      // own, up to 68 degrees from the one recorded: three headers of 227 in the audit's 80 matches)
+      const met = keys[kick.idx + 1];
+      const outFor = (() => { if (!met || met.kind!=='arrive' || !met.carrier || met.carrier===gkOf[def] || !byId[met.carrier] || byId[met.carrier].teamId!==def) return null;
+        const hd = keys[met.idx + 1]; if (!hd || hd.kind!=='launch' || hd.carrier!==met.carrier || !hd.clearance || hd.t - met.t > 0.6) return null;
+        const dr = keys[hd.idx + 1]; if (!dr || dr.kind!=='arrive' || !dr.carrier || dr.carrier===met.carrier || dr.carrier===gkOf[def] || !byId[dr.carrier] || byId[dr.carrier].teamId!==def || offAt(dr.carrier, t)) return null;
+        return dr; })();
+      if (outFor){ targets[outFor.carrier] = { x: Math.max(0.01, Math.min(0.99, outFor.x + (gx? 1 : -1)*2.5/B.PX)), y: outFor.y }; band[outFor.carrier] = B.BAND.RUN; }
+      const markers = defenders.filter(x => x.role!=='FWD' && !(outFor && x.id===outFor.carrier)).slice(0, 6);
+      markers.forEach((pl, i) => { const b = box[i % Math.max(1, box.length)], tg = b? targets[b.id] : null; if (!tg) return; const jx = jitter(p.matchId + 'g' + e.id, i)*0.008;
+        targets[pl.id] = { x: Math.max(0.01, Math.min(0.99, tg.x + (gx? 1 : -1)*(1.4/B.PX + (i >= box.length? 2.2/B.PX : 0)) + jx)), y: Math.max(0.03, Math.min(0.97, tg.y + (i >= box.length? 0.03 : 0.008)*(i % 2? 1 : -1))) }; band[pl.id] = B.BAND.RUN; });
+      // one man ten yards off the ball, on its line to the near post
+      { const np = { x: gx, y: 0.5 + (fk.y < 0.5? -1 : 1)*3.66/B.PY }, vx = (np.x - fk.x)*B.PX, vy = (np.y - fk.y)*B.PY, vl = Math.hypot(vx, vy) || 1, off = defenders.find(x => !targets[x.id] && x.role!=='DEF') || defenders.find(x => !targets[x.id]);
+        if (off && vl > 14){ targets[off.id] = { x: fk.x + vx/vl*9.15/B.PX, y: fk.y + vy/vl*9.15/B.PY }; band[off.id] = B.BAND.RUN; } }
+      if (gkOf[def]){ targets[gkOf[def]] = toAbs(def, t, 0.03, 0.5 + (fk.y < 0.5? -0.02 : 0.02)); band[gkOf[def]] = B.BAND.JOG; }
+      // whoever it is for (an attacker to head or volley it, a defender to head it away, the keeper to claim it): a few strides short of where it will land, to come on to it
+      if (met && met.kind==='arrive' && met.carrier && met.carrier!==gkOf[def]){ const sp = MD.interactions.standOf(met), mine = byId[met.carrier] && byId[met.carrier].teamId===att, back = mine? (gx? -1 : 1)*3.5/B.PX : 0;   // (an attacker comes on to it; a defender heads it away from where he stands, goal-side of it)
+        targets[met.carrier] = { x: Math.max(0.01, Math.min(0.99, sp.x + back)), y: sp.y }; band[met.carrier] = B.BAND.RUN; }
+      else if (met && met.kind==='arrive' && met.carrier){ targets[met.carrier] = toAbs(def, t, 0.035, 0.5); band[met.carrier] = B.BAND.JOG; }
+      windows.push({ from: w0, to: kickAt + 0.3, targets, band, anim, kind: 'fkd' });
     }
     // ---- stage C2b: a throw-in ----
     // From the ball going out: the thrower runs to where it lies over the line, picks it up, brings it to where it went out and
@@ -464,6 +542,7 @@
     const handCarries = [];                                              // the close of stage B3: a ball in a man's hands, { id, from, held, until, down, spot }
     handCarries.push(...throwCarries);                                   // (stage C2b: the thrower's)
     handCarries.push(...incCarries);                                     // (Stage D, D-a: a goalkeeper's after a goal disallowed)
+    handCarries.push(...cornerCarries);                                  // (Stage Q, Q-b2, Q2: a corner taker's, put down in the quadrant)
     const carryAt = t => { for (const c of handCarries) if (t >= c.from && t <= c.down) return c; return null; };
     for (const fk of fkKeys){
       const e = evById[fk.eventId], d = e && e.fk; const kick = keys.slice(fk.idx+1).find(k => k.kind==='launch' && k.fkShot);
@@ -830,6 +909,13 @@
       const cr = incCarries.find(c => c.id===e.takerId && Math.abs(c.held - ((e.decideAt || e.whistleAt) + 4.6)) < 0.01), tg = {}, bd = {};
       if (e.type===EV.NO_GOAL && cr){ tg[cr.id] = cr.inNet; bd[cr.id] = B.BAND.RUN; }
       windows.push({ from: w0, to: e.type===EV.NO_GOAL && cr? cr.held : w0 + span, targets: tg, band: bd, anim, kind: e.type===EV.NO_GOAL? 'nogoal' : 'offside', phase: 'protest', incId: e.id });
+      // (Stage Q, Q-b2, Q19: the man who takes the free kick comes to the ball where it lies, a stride on his own goal's side of it,
+      // goes down to put it on its spot, and stands up to play it)
+      { const q = offsidePlace[e.id]; if (q && e.type===EV.OFFSIDE && index[e.takerId]!==undefined){ const back = dirAt(def, e.restartAt)===1? -1 : 1, st = { x: Math.max(0.005, Math.min(0.995, e.spot.x + back*0.6/B.PX)), y: e.spot.y };
+          // (he makes his way to it in the time there is: at a walk when it is near, a jog or a run when it is not, from about where his
+          // place in the side's shape has him, so that he gets to it as he is to put it down and not seconds before)
+          const f0 = w0 + 0.2;
+          windows.push({ from: f0, to: q.placeTo, targets: { [e.takerId]: st }, band: { [e.takerId]: B.BAND.RUN }, by: { [e.takerId]: q.placeFrom - 0.3 }, anim: { [e.takerId]: [{ from: q.placeFrom - f0, to: q.placeTo - f0, action: 'place', extra: {}, aim: { x: e.spot.x, y: e.spot.y } }] }, kind: 'offside', phase: 'place', incId: e.id }); } }
       if (e.type===EV.NO_GOAL && cr) windows.push({ from: cr.held, to: cr.down, targets: { [cr.id]: { x: cr.spot.x + (cr.spot.x > 0.5? 0.4 : -0.4)/B.PX, y: cr.spot.y } }, band: { [cr.id]: B.BAND.JOG }, anim: { [cr.id]: [{ from: 0, to: cr.down - cr.held, action: 'carry', extra: {} }] }, kind: 'nogoal', phase: 'carry', incId: e.id });
     }
     // ---- Stage D, D-b: the referee and his linesman, appeals, confrontations ----
@@ -914,10 +1000,14 @@
     for (const e of incEvents) if (e.reason==='foul' && e.keeperId) (downs[e.keeperId] = downs[e.keeperId] || []).push([e.strikeAt + 0.1, e.strikeAt + 2.4]);   // (Stage D: a goalkeeper bundled over stays down, then gets up)
     for (const e of injuries) (downs[e.playerId] = downs[e.playerId] || []).push([e.matchSecond, e.until - (e.leaves? 8 : 2)]);   // (Stage S, S-d: a man injured stays down where he fell, then gets up)
     for (const id of Object.keys(downs0)) (downs[id] = downs[id] || []).push(...downs0[id]);   // (Stage D, D-b)
+    // (Stage Q, Q-b2: a man down after a diving header or an overhead kick stays where he came down until he is up, whatever
+    // begins meanwhile. A corner won off his header now begins to be set while he is still on the ground, and its window, the
+    // later one, had him sliding to his place in it as he got up)
+    if (QB2ON) for (const k of keys){ const end = downOf(k); if (end) (downs[k.carrier] = downs[k.carrier] || []).push([k.t + (k.fin==='diving'? 0.5 : 0.05), end]); }
     const downAt = (id, t) => { const l = downs[id]; if (!l) return false; for (const d of l) if (t >= d[0] && t <= d[1]) return true; return false; };
     const halts = SUBS? p.events.filter(e => e.type===EV.STOPPAGE).map(e => [e.matchSecond, e.until]) : [];
     const subMoments = SUBS? p.events.filter(e => (e.type===EV.SUBSTITUTION && e.why!=='half-time') || e.type===EV.INJURY).map(e => e.type===EV.INJURY? { from: e.matchSecond, to: e.until - 3, who: [[e.playerId, 'hard']] } : { from: e.matchSecond - 0.5, to: e.matchSecond + 9, who: [[e.onId, 'hard'], [e.playerId, 'must']] }) : [];
-    const ctx = { p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot,
+    const ctx = { p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes: kickCuts, setCuts, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot,
       haltAt: SUBS? (t => halts.some(h => t >= h[0] && t <= h[1])) : null, isOnIdx: SUBS? ((i, t) => !offAt(players[i].id, t)) : null, walkOff: SUBS? (id => outTime[id]!==undefined || onTime[id]!==undefined) : null,
       extraCues: (SUBS || incCues.length || dbCues.length)? incCues.concat(dbCues, SUBS? injuries.flatMap(e => { const up = e.until - (e.leaves? 8 : 2); return [{ id: e.playerId, from: e.matchSecond, to: up - 1.2, action: 'dismay', extra: { variant: 1 } }, { id: e.playerId, from: up - 1.2, to: up, action: 'getup', extra: {} }]; }) : []) : null, dirAt, attackAt, lastIndex };
     ctx.ballAt = t => MD.interactions.ballAt(ctx, t);
@@ -928,7 +1018,7 @@
     // fouls: the offender runs at the man on the ball and brings him down where the ball is; the victim goes down
     const fouls = p.events.filter(e=>e.type===EV.FOUL && e.playerId!==null && e.playerId!==undefined && index[e.playerId]!==undefined && e.at).map(e=>{ const b = ctx.ballAt(e.matchSecond - 0.05); return { t: e.matchSecond, from: e.matchSecond - (e.handball? 0 : (byId[e.playerId].role==='GK' && !(MD.STYLE && MD.STYLE.b2===false))? 4.4 : 3.2),   /* stage B2: a goalkeeper comes out of his area for it, so he sets off sooner */ to: e.matchSecond + 0.3, x: e.at.x, y: e.at.y, playerId: e.playerId, victimId: e.setPiece? (e.handball? null : (e.victimId!==undefined && e.victimId!==null && index[e.victimId]!==undefined? e.victimId : null)) : ((b.carrier && b.carrier!==e.playerId)? b.carrier : null), handball: !!e.handball, mild: !!e.mild }; });   /* (mild: Stage D, D-b, a bookable foul: a trip, not a slide) */
     const foulAt = t => { const i = lastIndex(fouls, t, f=>f.from); const f = i>=0? fouls[i] : null; return (f && t<=f.to)? f : null; };
-    const cards = p.events.filter(e=>e.type===EV.CARD && e.playerId!==null && e.playerId!==undefined && index[e.playerId]!==undefined).map(e=>{ const f = fouls.filter(x=>x.playerId===e.playerId && x.t <= e.matchSecond && e.matchSecond - x.t < 8).pop(); return { from: Math.max(e.matchSecond - 4.5, f? f.t + 0.7 : -1), to: e.matchSecond + (e.second? 3.4 : 2.7), playerId: e.playerId }; });
+    const cards = p.events.filter(e=>e.type===EV.CARD && e.playerId!==null && e.playerId!==undefined && index[e.playerId]!==undefined).map(e=>{ const f = fouls.filter(x=>x.playerId===e.playerId && x.t <= e.matchSecond && e.matchSecond - x.t < 8).pop(); return { from: Math.max(e.matchSecond - 4.5, f? f.t + 0.7 : -1), to: e.matchSecond + (e.second? 3.4 : 2.7), playerId: e.playerId, t: e.matchSecond }; });
     const cardAt = t => { const i = lastIndex(cards, t, c=>c.from); const c = i>=0? cards[i] : null; return (c && t<=c.to)? c : null; };
     ctx.fouls = fouls; ctx.foulAt = foulAt; ctx.cardAt = cardAt;
     // Stage Q, Q-b1, second iteration: a man standing for his card, or down (on his knees after being fouled or brought down,
@@ -1250,6 +1340,10 @@
         else { add(posAt(sk.carrier, t), 'striker'); for (const g of goalPosts(gx)) pts.push(Object.assign({ what: 'post', weight: 'must' }, g)); }
       }
       if (k0 && (k0.save || k0.post || k0.kind==='goal' || (k0.out && k0.miss)) && t - k0.t < 1.2){ const gx = k0.x > 0.5? 1 : 0; for (const g of goalPosts(gx)) pts.push(Object.assign({ what: 'post', weight: 'must' }, g)); if (k0.carrier) add(posAt(k0.carrier, t), 'keeper'); }
+      // (Stage Q, Q-b2, Q1 and Q2: the ball now lies where it went, some metres behind the goal line, until the goal kick or the
+      // corner. On a narrow stage that could be a picture of grass and a ball: the goalkeeper whose goal it is, who is the nearest
+      // man to it, is kept in the picture with it when the two fit)
+      if (QB2ON && !celebrating && ball.state==='dead' && (ball.x < 0 || ball.x > 1)){ const end = ball.x > 1? 1 : -1, def = dirAt(H, t)===end? A : H; add(posAt(gkOf[def], t), 'keeper'); }
       // a cross or a corner in the air: where it is going, and the goalmouth if it costs nothing
       if (ball.inFlight && k0 && k0.cross && k1){ add({ x: k1.x, y: k1.y }, 'landing'); const gx = k1.x > 0.5? 1 : 0; for (const g of goalPosts(gx)) pts.push(Object.assign({ what: 'post', weight: 'nice' }, g)); }
       // a challenge: the man coming in, from a second before to half a second after
@@ -1258,7 +1352,14 @@
       // a foul and the card that follows
       const foul = foulAt(t); const card = cardAt(t);
       if (foul){ add(posAt(foul.playerId, t), 'offender'); if (foul.victimId) add(posAt(foul.victimId, t), 'victim'); }
-      if (card){ add(posAt(card.playerId, t), 'offender'); const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee' }); }
+      if (card){ add(posAt(card.playerId, t), 'offender'); const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee' });
+        // Stage Q, Q-b2 (John, 13 December 2026: "Straight red cards and second yellow cards resulting in a dismissal must always be
+        // shown"). A card is nearly always shown where the ball is. When it is not (a man sent off for something behind the referee's
+        // back, the ball held thirty metres away for the restart) a narrow stage kept the ball and showed neither the referee nor the
+        // man he was sending off. While such a card is shown, the two of them are what is framed and the ball only if it fits; then,
+        // as the card goes back in his pocket, the picture pans back to the ball before play goes on (frame.away marks these moments)
+        if (QB2ON && card.t!==undefined){ const oq = posAt(card.playerId, t); if (oq && Math.hypot((oq.x - ball.x)*B.PX, (oq.y - ball.y)*B.PY) > 18){ const back = t > card.t + 1.9;
+          for (const q of pts){ const his = q.what==='offender' || q.what==='referee'; q.weight = back? (q.what==='ball'? 'must' : 'nice') : (his? 'must' : 'nice'); } pts.away = true; } } }
       // Stage S, S-d: play stopped for an injury or a change: the man down; the substitute coming on and the man going off
       for (const mo of subMoments) if (t >= mo.from && t <= mo.to){ for (const q of pts) q.weight = 'nice'; for (const [id, w] of mo.who){ const q = posAt(id, t); if (q) pts.push({ x: q.x, y: q.y, z: 1.8, what: 'change', weight: w }); } }
       // Stage D, D-a: an offside. From a second and a half before the ball is played: the man caught offside and the defender on

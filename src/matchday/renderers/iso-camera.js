@@ -168,6 +168,20 @@
     return job;
   }
 
+  // Stage Q, Q-b2 (Q1: a shot that misses flies on to the foot of the terrace behind the goal instead of dropping on the goal line).
+  // The ground is a diamond, and the view is kept over it one axis at a time: asked to look at a ball lying behind the right-hand
+  // goal, a large view is pushed back up by the ground's edge and the ball is left below the picture, though a view a little to
+  // one side could have held it (the edge slopes). So when the edge has pushed the ball out, the nearest view to the left or the
+  // right that does hold it is aimed at instead; the camera pans to it as it pans to anything, within its cap. Nothing changes
+  // when the ball is already in the picture, nor with Q-b2 off.
+  const qb2Cam = () => !!(MD.stageQb2On && MD.stageQb2On());
+  function holdIn(cx, cy, wanted, hp, w, h, P){
+    const mx = w*0.03, my = h*0.04, inside = c => Math.abs(hp.sx - c.cx) <= w/2 - mx && Math.abs(hp.sy - c.cy) <= h/2 - my;
+    if (inside({ cx, cy })) return { cx, cy };
+    for (let s = 8; s <= w/2 - mx; s += 8) for (const dir of [-1, 1]){ const k = keepIn(wanted.cx + dir*s, wanted.cy, hp, w, h, mx, my), c = clampToGround(k.cx, k.cy, w, h, P); if (inside(c)) return c; }
+    return { cx, cy };
+  }
+
   function update(state, scene, w, h, mode, dtReal, snap, followP, zooming){
     if (mode==='whole'){
       const cam = PR.fit(w, h, DIM.runoff + 1.5);
@@ -207,7 +221,9 @@
     for (const q of pts) if (q.weight==='nice'){ const n = narrow(iv, q); if (n) iv = n; }
     if (isFinite(iv.x0) || isFinite(iv.x1)) cx = Math.max(iv.x0, Math.min(iv.x1, cx));
     if (isFinite(iv.y0) || isFinite(iv.y1)) cy = Math.max(iv.y0, Math.min(iv.y1, cy));
+    const wanted = { cx, cy };
     ({ cx, cy } = clampToGround(cx, cy, w, h, P));
+    if (hard.length && qb2Cam()){ const c = holdIn(cx, cy, wanted, hard[0], w, h, P); cx = c.cx; cy = c.cy; }
     // Stage B2: a zoom (the renderer's wider phone camera for a long free kick) changes the scale without a cut: the spring's
     // position and speed, which are in pixels at the old scale, are carried over to the new one
     if (zooming && state.cx!==undefined && state.lastP && state.lastP!==P && state.w===w && state.h===h){ const f = P/state.lastP; state.cx *= f; state.cy *= f; state.vx *= f; state.vy *= f; state.lastP = P; }

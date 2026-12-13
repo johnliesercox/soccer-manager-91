@@ -13,7 +13,7 @@
 //  and the ball's heading in the first fifth of a second after contact
 //  against the flight it is meant to be on.
 //
-//    node tools/ball-audit.js [--matches 20] [--seed 1991] [--json out.json] [--worst 6]
+//    node tools/ball-audit.js [--matches 20] [--seed 1991] [--json out.json] [--worst 6] [--no-qb2]
 //
 //  Prints a table per contact class and the worst cases; --json writes the
 //  whole measurement set (test-ball-contact.js reads the same functions).
@@ -109,7 +109,8 @@ function contactsOf(p){
     const launch = Math.round((e.matchSecond - e.duration)*100)/100;
     const strikes = isShot(e.type) || e.type===EV.PASS || e.type===EV.CROSS || e.type===EV.CLEARANCE;
     if (strikes && e.playerId){
-      const cls = (e.finish && FIN_CLASS[e.finish]) || (e.technique==='header'? 'header' : e.technique==='volley'? 'volley' : e.technique==='throw'? 'throw' : e.technique==='punch'? 'punch' : 'kick');
+      // (Stage Q, Q-b2: a corner flicked on at the near post is a glancing header that is not a shot; the event says how it is headed, e.headAs)
+      const cls = (e.finish && FIN_CLASS[e.finish]) || (e.headAs && FIN_CLASS[e.headAs]) || (e.technique==='header'? 'header' : e.technique==='volley'? 'volley' : e.technique==='throw'? 'throw' : e.technique==='punch'? 'punch' : 'kick');
       out.push({ cls, t: launch, playerId: e.playerId, e, phase: 'launch' });
     }
     if (e.type===EV.SHOT_SAVED && e.keeperId) out.push({ cls: e.gk==='tipover'? 'tip' : e.gk==='smother'? 'smother' : e.gk==='fist'? 'punch' : e.save==='catch'? 'catch' : 'parry', t: e.matchSecond, playerId: e.keeperId, e, phase: 'arrive' });   // (stage C2d: how he made it)
@@ -184,6 +185,7 @@ function matches(seed, n, club){
 if (require.main === module){
   const arg = (k, d) => { const i = process.argv.indexOf('--'+k); return i>=0? process.argv[i+1] : d; };
   const N = +arg('matches', 20), seed = +arg('seed', 1991), worstN = +arg('worst', 6), jsonOut = arg('json', ''); const club = arg('club', ''); const rare = arg('rare', '');
+  if (process.argv.includes('--no-qb2')) MD.STYLE.qb2 = false;   // (Stage Q, Q-b2: the Q-b1 closing build's picture, for comparison)
   if (rare){ MD.DEV_BUILD = true; MD.DEV_RARE = rare; }   // stage C2c: the development trigger (every shot whose circumstances allow it takes that finish), to measure the rare finishes' contacts; never in the game's release build
   const pres = matches(seed, N, club===''? undefined : +club); const rows = [];
   for (const p of pres) rows.push(...auditMatch(p));

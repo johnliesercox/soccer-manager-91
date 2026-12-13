@@ -184,7 +184,10 @@ console.log('8. with D-b switched off');
 { E.CFG.SUBS.on = false; const st = E.newGame({ seed: 1997, managers: ['Probe'], gameId: 'off' }); let none = true, same = true, n = 0;
   for (let w = 0; w < 3; w++){ const ms = E.advanceWeek(st); unsack(st);
     for (const m of ms.slice(0, 10)){ if (!m.stats) continue; const cap = MD.capture(st, m, st.lastWeekInfo); MD.STYLE.db = false; const pOff = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); MD.STYLE.db = true;
-      const bare = MD.withTimeline(Object.assign({}, cap, { official: Object.assign({}, cap.official, { drama: undefined }) })); n++;
+      /* (Stage Q, Q-b2, a justified change: Q-b2 is built on D-b and goes off with it, so with D-b's switch off the timeline is also
+         without Q-b2's corrections (a corner's last contact, for one). The match drawn "without the record's D-b list" is therefore
+         built with Q-b2 off as well, so that the two are compared like for like; what is held is unchanged: D-b off draws nothing of D-b.) */
+      MD.STYLE.qb2 = false; const bare = MD.withTimeline(Object.assign({}, cap, { official: Object.assign({}, cap.official, { drama: undefined }) })); delete MD.STYLE.qb2; n++;
       if (pOff.events.some(e => e.type===EV.CONSULT || e.type===EV.APPEAL || e.type===EV.CONFRONTATION || e.type===EV.OFF_BALL || e.type===EV.DECISION)) none = false;
       const fp = p => JSON.stringify(p.events.map(e => [e.type, e.matchSecond, e.playerId || null]));
       if (fp(pOff) !== fp(bare)) same = false; } } MD.STYLE.db = true;

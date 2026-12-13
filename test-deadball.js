@@ -98,26 +98,52 @@ for (const p of matches(2, 1991)){
 }
 // and between a miss (or a deflection behind) and its restart the ball lies dead where it went out: nobody carries it,
 // it does not roll back into play, it moves no more than its run-on
+//
+// Stage Q, Q-b2 (13 December 2026), two justified changes to this part, each for a correction John asked for; with Q-b2 off the
+// part is run again exactly as it was, and must still pass:
+//   1. Q1 ("ensuring the ball doesn't abruptly drop to the ground or roll through the net"). Until Q-b2 a shot that missed was
+//      dropped where it crossed the line, so "no more than its run-on" was 4.5 m from that point. It now flies on along the line
+//      it was struck on to the foot of the terrace behind the goal, and from an angle that is further than 4.5 m from where it
+//      crossed (up to about 7 m). The same 4.5 m is now asked of how far behind the goal line it goes; and it must keep to its
+//      own line of flight (within a metre and a half of it), and lie still once it is there (half a metre in all, from two and a
+//      half seconds after the shot). A deflection behind is measured as before.
+//   2. Q2 ("corners result from a believable save, block, deflection or clearance ... The ball should cross the goal line where
+//      the contact actually sends it"). The ball now lies where the contact sent it and the picture cuts to the corner being
+//      taken (the scene's set cut, 1.2 s before the kick). That cut is the restart being set: the dead-ball spell ends there.
 const D = { spells: 0, moved: 0, live: 0 };
-for (const p of matches(2, 7)){
-  const scene = MD.createScene(p); const ev = p.events; const H = p.teams.home.id, A = p.teams.away.id;
+const QB2 = !!(MD.stageQb2On && MD.stageQb2On());
+function deadSpells(list, qb2){
+ for (const p of list){
+  const scene = MD.createScene(p); const ev = p.events; const H = p.teams.home.id, A = p.teams.away.id; const cuts = qb2? (scene.cutTimes || []) : [];
   for (let i=0;i<ev.length;i++){
     const e = ev[i];
     const miss = e.type===EV.SHOT_WIDE; const behind = e.type===EV.DEFLECTION && !e.rebound && !e.keeperId && e.to && (e.to.x < 0.002 || e.to.x > 0.998);
     if (!miss && !behind) continue;
     let until = null; for (let j=i+1;j<ev.length;j++){ const x = ev[j]; if (RESTART.has(x.type) || BREAK.has(x.type)){ until = x.matchSecond; break; } if (BALL.has(x.type)){ until = x.matchSecond - (x.duration||0); break; } }
     if (until===null) continue;
-    D.spells++; let worst = 0, liveAt = null;
+    { const c = cuts.find(x => x > e.matchSecond + 0.05 && x <= until + 1e-9); if (c!==undefined) until = c; }   // (Q-b2, 2: the cut to the corner being taken)
+    D.spells++; let worst = 0, liveAt = null, deep = 0, offLine = 0, rest = null, drift = 0;
+    const flown = qb2 && miss && e.from, fx = flown? (e.to.x - e.from.x)*105 : 0, fy = flown? (e.to.y - e.from.y)*68 : 0, fl = Math.hypot(fx, fy) || 1;
     for (let t = e.matchSecond + 1.0; t < until - 0.05; t += 0.1){
       const b = scene.getSceneAt(t).ball; const d = Math.hypot((b.x - e.to.x)*105, (b.y - e.to.y)*68); if (d > worst) worst = d;
+      if (flown){ const dx = (b.x - e.to.x)*105, dy = (b.y - e.to.y)*68; deep = Math.max(deep, e.to.x > 0.5? (b.x - 1)*105 : -b.x*105); offLine = Math.max(offLine, Math.abs(dx*fy - dy*fx)/fl);
+        if (t >= e.matchSecond + 2.5){ if (!rest) rest = b; else drift = Math.max(drift, Math.hypot((b.x - rest.x)*105, (b.y - rest.y)*68)); } }
       if ((b.state!=='dead' || b.carrierId) && liveAt===null) liveAt = { t, state: b.state, carrier: b.carrierId };
     }
-    const where = `scene ${p.teams.home.name} v ${p.teams.away.name} ${Math.floor(e.matchSecond/60)}:${String(Math.round(e.matchSecond%60)).padStart(2,'0')} (${e.type}${e.miss? ' '+e.miss : ''})`;
-    if (!ok(worst <= 4.5, `${where}: the dead ball moved ${worst.toFixed(1)} m before the restart ${(until - e.matchSecond).toFixed(1)}s later`)) D.moved++;
+    const where = `scene ${p.teams.home.name} v ${p.teams.away.name} ${Math.floor(e.matchSecond/60)}:${String(Math.round(e.matchSecond%60)).padStart(2,'0')} (${e.type}${e.miss? ' '+e.miss : ''})${qb2? '' : ' [Q-b2 off]'}`;
+    if (flown){ if (!ok(deep <= 4.5 && offLine <= 1.5 && drift <= 0.5, `${where}: the dead ball went ${deep.toFixed(1)} m behind the line, ${offLine.toFixed(1)} m off its line of flight, and moved ${drift.toFixed(1)} m once it lay there, before the restart ${(until - e.matchSecond).toFixed(1)}s later`)) D.moved++; if (deep > D.deep) D.deep = deep; if (offLine > D.offLine) D.offLine = offLine; if (drift > D.drift) D.drift = drift; }
+    else if (!ok(worst <= 4.5, `${where}: the dead ball moved ${worst.toFixed(1)} m before the restart ${(until - e.matchSecond).toFixed(1)}s later`)) D.moved++;
     if (!ok(!liveAt, liveAt? `${where}: the ball was ${liveAt.state}${liveAt.carrier? ' by '+liveAt.carrier : ''} at ${liveAt.t.toFixed(1)}s, before the restart at ${until}` : '')) D.live++;
   }
+ }
 }
-console.log(`scene: ${D.spells} dead-ball spells after a miss: ${D.moved} where the ball moved, ${D.live} where it was live or carried before the restart`);
+D.deep = 0; D.offLine = 0; D.drift = 0;
+deadSpells(matches(2, 7), QB2);
+console.log(`scene: ${D.spells} dead-ball spells after a miss: ${D.moved} where the ball moved, ${D.live} where it was live or carried before the restart${QB2? ` (a miss flies on: the furthest ${D.deep.toFixed(1)} m behind the line, ${D.offLine.toFixed(1)} m off its line, ${D.drift.toFixed(1)} m once at rest)` : ''}`);
+if (QB2){ const was = { spells: D.spells, moved: D.moved, live: D.live }; D.spells = 0; D.moved = 0; D.live = 0;
+  MD.STYLE.qb2 = false; deadSpells(matches(2, 7), false); delete MD.STYLE.qb2;
+  console.log(`scene, Q-b2 off, the part as it was: ${D.spells} dead-ball spells after a miss: ${D.moved} where the ball moved, ${D.live} where it was live or carried before the restart`);
+  D.spells = was.spells; D.moved = was.moved; D.live = was.live; }
 console.log(`scene: ${S.samples} samples, ${S.outSpans} spells out of play, ${S.carriedOut} carried while out, ${S.backInPlay} came back without a restart, furthest ${S.maxOutMetres.toFixed(1)} m beyond the line`);
 console.log(`${checks} checks, ${fails} failures`);
 console.log(fails? 'DEAD BALL TESTS FAILED' : 'ALL DEAD BALL TESTS PASSED'); process.exit(fails? 1 : 0);

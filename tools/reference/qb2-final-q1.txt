@@ -1,0 +1,19 @@
+A. the record against itself
+  rules off, seed 1991: 43 weeks, 1268 matches; score not matching its scorers 0; a club's table change not explained by its matches 0 of 5504; a man's goals not explained by the scorers 0 of 88116
+  rules off, seed 1992: 43 weeks, 1268 matches; score not matching its scorers 0; a club's table change not explained by its matches 0 of 5504; a man's goals not explained by the scorers 0 of 88116
+  rules on, seed 1994: 43 weeks, 1268 matches; score not matching its scorers 0; a club's table change not explained by its matches 0 of 5504; a man's goals not explained by the scorers 0 of 88110
+B. the picture: 632 shots that are not goals; 139 goals; 9 goals disallowed (9 of them in the net)
+  SHOT_BLOCKED: crossed wide of a post: 7
+  SHOT_BLOCKED: did not reach the line: 109
+  SHOT_POST: crossed wide of a post: 6
+  SHOT_POST: did not reach the line: 78
+  SHOT_SAVED: crossed wide of a post: 4
+  SHOT_SAVED: did not reach the line: 147
+  SHOT_WIDE (over): crossed over the bar: 103
+  SHOT_WIDE (over): crossed wide of a post: 9
+  SHOT_WIDE (wide): crossed wide of a post: 169
+  goals, drawn: {"goal: crossed between the posts, under the bar":139,"disallowed goal: crossed between the posts, under the bar":9}
+  the ball enters the goal (behind the line, between the posts, under the bar, inside the net): {}
+  ... and comes to rest there: {}
+  the ball drops to the ground in one frame as the run-on begins: {}
+  cases to look at: 0

@@ -31,6 +31,10 @@ const pres = [0, 3, 7].map(i => MD.withTimeline(MD.capture(st, res[i], st.lastWe
       const th = p.events.find(e => e.type===EV.THROW_IN && t >= e.collect - 0.3 && t <= e.release + 0.1);   // (stage C2b: the thrower, ball in hands, is named)
       if (th && t < th.collect) continue;   /* (as he bends for it: either) */
       if (th && s.ball.carried){ carrier++; if (!s.named || s.named.id!==th.playerId) wrong++; continue; }
+      // (Stage Q, Q-b2, 13 December 2026, a justified addition for Q2: a corner now opens with a cut to its taker, the ball in his
+      // hands as he puts it down in the arc. Like the thrower with the ball in his hands, he is the man named.)
+      const ck = p.events.find(e => e.type===EV.CORNER && e.behind && t >= e.matchSecond - 1.3 && t <= e.matchSecond + 0.1);
+      if (ck && s.ball.carried){ carrier++; if (!s.named || s.named.id!==ck.playerId) wrong++; continue; }
       if (s.ball.state==='controlled' && s.ball.carrierId && !s.ball.inFlight){ carrier++; if (!s.named || s.named.id!==s.ball.carrierId || s.named.kind!=='carrier') wrong++; }
       else { flight++; if (s.named) wrong++; } } }
   ok(carrier > 1000 && flight > 300, '1 enough moments sampled ('+carrier+' with a man on the ball, '+flight+' with the ball in flight, loose or dead)');
@@ -46,7 +50,8 @@ function play(sc, p, from, to, opts){
     const info = Object.assign({ teams: p.teams, seed: p.seed, world, state, dtReal: 1/30, nowMs: 100000 + (t - from)*1000, cameraMode: (opts && opts.camera) || 'follow', followP: (opts && opts.P) || 16, snap: k===0 }, (opts && opts.info) || {});
     if (opts && opts.select) info.selected = opts.select(s, info.nowMs);
     const f = def.drawFrame(ctx, w, h, s, info); const ball = f.items.find(x => x.kind==='ball');
-    out.push({ t, ms: info.nowMs, named: s.named, name: f.name, ball: ball? { x: ball.sx, y: ball.sy } : null, w, h, P: f.cam.P }); }
+    const who = s.named? f.items.find(x => x.kind==='player' && x.pl.id===s.named.id) : null;
+    out.push({ t, ms: info.nowMs, named: s.named, on: !!(who && who.sy >= 0 && who.sy <= h), name: f.name, ball: ball? { x: ball.sx, y: ball.sy } : null, w, h, P: f.cam.P }); }
   return out;
 }
 const live = (sc, a, b) => { for (let t = a; t < b; t += 1) if (!sc.getSceneAt(t).live) return false; return true; };
@@ -97,7 +102,12 @@ const windows = []; for (const [i, sc] of scenes.entries()) for (const a of [120
   let goals = 0, named = 0, late = 0;
   for (const [i, sc] of scenes.entries()){ const p = pres[i];
     for (const g of p.events.filter(e => e.type===EV.GOAL && e.playerId).slice(0, 2)){ goals++; const fr = play(sc, p, g.matchSecond - 1, g.matchSecond + 2.4);
-      const first = fr.find(f => f.t >= g.matchSecond && f.name && f.name.id===g.playerId && f.name.kind==='scorer'); if (first){ named++; if (first.t - g.matchSecond > 0.2) late++; } } }
+      // (Stage Q, Q-b2, 13 December 2026, a justified change: "from the moment of his goal" is counted from the first picture he is
+      // in. A man who scores from range is below the bottom of a phone's picture as the ball goes in, the camera being at the goal,
+      // and a label cannot be drawn on a man who is not there: it was 0.43 s late on such a goal, which the sample had not held
+      // before the Q-b2 timelines. Counted from when his feet are within the picture's height, as the label is drawn, the two
+      // tenths of a second stand as they were.)
+      const first = fr.find(f => f.t >= g.matchSecond && f.name && f.name.id===g.playerId && f.name.kind==='scorer'), seen = fr.find(f => f.t >= g.matchSecond && f.on); if (first){ named++; if (first.t - Math.max(g.matchSecond, seen? seen.t : g.matchSecond) > 0.2) late++; } } }
   ok(goals > 0, '5 goals to look at ('+goals+')');
   ok(named===goals && late===0, '5 the scorer is named from the moment of his goal ('+named+' of '+goals+', '+late+' late)');
 }

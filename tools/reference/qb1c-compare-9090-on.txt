@@ -1,0 +1,67 @@
+Q-b2 baseline: seed 9090, substitution rules on, 60 matches (3.0 goals a match)
+
+== The programme
+  highlights a match: mean 14.2, median 14, from 9 to 22
+  match time shown: mean 267.7 s (median 263.4, from 130.4 to 505.8)
+  time to watch a match at normal speed, without replays: mean 104.9 s (median 102.6, from 72.0 to 261.4); of it in highlights 93.7 s
+  goal replays: 3.0 a match, 17.5 s a match (5.9 s each); with them a match takes 122.4 s on average, 273.9 s at most
+  the pace of the football in a highlight (match seconds a real second; 1.0 would be life speed): mean 2.83, median 2.80, from 2.13 to 3.50; matches at 1.7: 0%, over 2.0: 100%, over 2.5: 93%
+  by goals in the match:
+    0 or 1      15 matches: 12.2 highlights, 81.6 s to watch (+ 3.7 s of replays), pace 2.65
+    2 or 3      22 matches: 14.9 highlights, 110.4 s to watch (+ 15.7 s of replays), pace 2.80
+    4 or 5      18 matches: 14.1 highlights, 110.3 s to watch (+ 25.2 s of replays), pace 2.85
+    6 or more    5 matches: 17.4 highlights, 131.2 s to watch (+ 39.0 s of replays), pace 3.36
+
+== What is shown: each highlight by its main reason (a match)
+  a goal                                         3.0 a match    12.6 s each to watch    37.2 s a match (40% of the highlights' time)
+  a booking                                      2.3 a match     4.2 s each to watch     9.4 s a match (10% of the highlights' time)
+  a whistle (kick-off, half-time, full time)     2.8 a match     3.2 s each to watch     8.9 s a match (10% of the highlights' time)
+  a substitution                                 1.9 a match     4.2 s each to watch     7.8 s a match (8% of the highlights' time)
+  a shot saved                                   1.0 a match     7.0 s each to watch     6.7 s a match (7% of the highlights' time)
+  a direct free kick at goal                     0.4 a match    14.4 s each to watch     6.3 s a match (7% of the highlights' time)
+  a shot against the woodwork                    0.8 a match     6.0 s each to watch     4.6 s a match (5% of the highlights' time)
+  a shot blocked                                 0.6 a match     6.4 s each to watch     3.7 s a match (4% of the highlights' time)
+  a shot wide or over                            0.3 a match     6.3 s each to watch     1.9 s a match (2% of the highlights' time)
+  an injury                                      0.5 a match     3.2 s each to watch     1.7 s a match (2% of the highlights' time)
+  an offside                                     0.3 a match     6.6 s each to watch     1.6 s a match (2% of the highlights' time)
+  a goal disallowed                              0.1 a match    11.1 s each to watch     1.3 s a match (1% of the highlights' time)
+  a penalty appeal turned down                   0.1 a match     8.1 s each to watch     0.7 s a match (1% of the highlights' time)
+  a long throw, no shot                          0.1 a match     7.3 s each to watch     0.6 s a match (1% of the highlights' time)
+  a red card                                     0.1 a match     6.4 s each to watch     0.4 s a match (0% of the highlights' time)
+  a tackle or an interception, no shot           0.1 a match     4.5 s each to watch     0.3 s a match (0% of the highlights' time)
+  the referee asks his linesman                  0.0 a match     8.7 s each to watch     0.3 s a match (0% of the highlights' time)
+  a penalty not scored                           0.0 a match    14.9 s each to watch     0.2 s a match (0% of the highlights' time)
+  an offence off the ball                        0.0 a match     3.4 s each to watch     0.1 s a match (0% of the highlights' time)
+  highlights with no goal attempt and no major decision: 8.0 a match, 31.1 s a match (33% of the highlights' time)
+
+== Bookings (yellow cards shown): 2.4 a match
+  where the foul was: an end third 60%, the middle third 40%
+  what came of it: nothing 89%, a direct free kick at goal 8%, a goal attempt 3%
+  a highlight of their own (the card's eleven seconds and nothing else): 88% of them, 3.9 s each to watch, 8.1 s a match
+  routine (nothing came of it): 2.1 a match; of those in the middle third 44%
+
+== Passages: the 361 highlights with a goal attempt (6.0 a match)
+  attempts in one highlight: one 86%, two 13%, three or more 1%
+  how each attempt shown came about: open play, passes 66%, a direct free kick 9%, a rebound or second attempt 8%, a cross from open play 7%, a penalty 5%, a corner 4%, a long throw 1%
+  before the first attempt: 17.4 match seconds (6.0 s to watch; a goal's highlight 8.1 s, the others 4.0 s)
+  after the last attempt: 9.7 match seconds (3.4 s to watch; a goal's 3.8 s, the others 3.0 s)
+  how the highlight ends: a goal 49%, a goal kick 14%, cleared 11%, play goes on 10%, the keeper holds it 9%, a corner given 7%
+  highlights with a restart in them (a corner, a throw-in, a free kick or a foul): 29%
+
+== Goal attempts that are not goals: 9.8 a match, shown 4.0 (41%)
+  saved                    2.5 a match, shown 65%
+  wide or over             4.0 a match, shown 13%
+  against the woodwork     1.4 a match, shown 84%
+  blocked                  2.0 a match, shown 37%
+  by where it was struck from (the middle of the goal; penalties left out):
+    inside 11 m (about the penalty spot)           0.5 a match, shown 60%
+    11 to 18 m (the rest of the area's depth)      2.8 a match, shown 50%
+    18 to 25 m                                     4.0 a match, shown 35%
+    25 m or more                                   2.4 a match, shown 34%
+    the attempts shown were struck from 20.2 m on average, those left out from 22.3 m; left out though struck from inside 11 m: 0.2 a match; shown though from 25 m or more and neither saved nor off the woodwork: 0.2 a match
+
+== Corners (Q2): 1.0 a match, 79% of them in a highlight
+  the last leg of the ball before the corner: DEFLECTION, no player 95%, CLEARANCE 5%
+  what came before that: SHOT_BLOCKED 43%, SHOT_SAVED 28%, CLEARANCE 12%, DEFLECTION 12%, CROSS 5%
+  that last leg starts 11.2 m from the goal line on average (median 5.9); from 20 m or more 19%, from 40 m or more 9% (0.1 a match); its length 31.9 m on average, 30 m or more 74%
+  the ball goes out at the corner flag itself (within 3% of both lines): 100%

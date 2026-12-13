@@ -132,13 +132,22 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
   console.log(`0-0: ${len(quiet).toFixed(0)}s real, ${hl(quiet).toFixed(1)} highlights; 5+ goals: ${len(busy).toFixed(0)}s, ${hl(busy).toFixed(1)} highlights`);
   ok(len(quiet) < len(busy) - 10, 'a goalless match is over sooner than a goal-laden one');
   ok(hl(quiet) < hl(busy), 'and shows fewer incidents');
-  let varied = 0, spread = 0, n = 0, dramaOk = 0, dramaN = 0, routine = 0;
+  let varied = 0, spread = 0, n = 0, dramaOk = 0, dramaN = 0, routine = 0, cardsShown = 0, cardsTold = 0;
   for (const p of pres.slice(0, 60)){
     const map = MD.buildTimeMap(p, O);
     const map2 = MD.buildTimeMap(p, O);
     ok(JSON.stringify(map.segs)===JSON.stringify(map2.segs), 'selection is deterministic '+p.matchId);
     // every goal, card and whistle sits in a highlight
-    for (const e of p.events) if (e.type===EV.GOAL || e.type===EV.CARD || e.type===EV.KICK_OFF || e.type===EV.HALF_TIME || e.type===EV.FULL_TIME){ const seg = map.segs.find(s=>e.matchSecond>=s.a && e.matchSecond<=s.b); ok(seg && !seg.ff, e.type+' inside a highlight '+p.matchId); }
+    // Stage Q, Q-b2 (13 December 2026), a justified change. John: "I'd also like routine bookings in the middle third that lead to
+    // nothing meaningful to be omitted as standalone highlights. However, please ensure the manager is still clearly informed of the
+    // booking through the commentary, appropriate card indicator, match log and player information." and "Straight red cards and
+    // second yellow cards resulting in a dismissal must always be shown." So a card is inside a highlight, as before, or it is a
+    // booking the programme tells: one it lists as told (map.qb2.told), a yellow card that sends nobody off, shown as it comes out
+    // in a notice of its own in the fast-forward. A red card, a second yellow and every other event here is inside a highlight.
+    for (const e of p.events) if (e.type===EV.GOAL || e.type===EV.CARD || e.type===EV.KICK_OFF || e.type===EV.HALF_TIME || e.type===EV.FULL_TIME){ const seg = map.segs.find(s=>e.matchSecond>=s.a && e.matchSecond<=s.b);
+      const told = !!(e.type===EV.CARD && e.card!=='red' && !e.second && map.qb2 && map.qb2.told.some(x => x.at===e.matchSecond && x.playerId===e.playerId) && seg && seg.ff && seg.notice);
+      if (e.type===EV.CARD){ if (told) cardsTold++; else cardsShown++; }
+      ok((seg && !seg.ff) || told, e.type+' inside a highlight'+(map.qb2? ', or a booking told in a notice of its own' : '')+' '+p.matchId); }
     // a chosen chance is shown whole: its first event and its last are inside the same highlight window
     for (const c of map.chances){
       const evs = p.events.filter(e=>e.chanceId===c.id); if (!evs.length) continue;
@@ -207,7 +216,12 @@ const isShot = e => e.type===EV.SHOT_SAVED || e.type===EV.SHOT_WIDE || e.type===
         if (!(last && (last.type===EV.SHOT_WIDE || (last.type===EV.DEFLECTION && !last.keeperId && !last.rebound)))) note('goalkick-chain', `${p.matchId} ${e.matchSecond} after ${last && last.type}`);
       }
       // a live ball never lands beyond the lines (stage C2b: except one played over the touchline for a throw-in, marked out: 'touch')
-      if (e.to && e.out!=='touch' && !(e.type===EV.SHOT_WIDE || e.type===EV.DEFLECTION || e.type===EV.GOAL || e.type===EV.SHOT_POST || e.type===EV.SHOT_SAVED || e.type===EV.SHOT_BLOCKED || e.type===EV.SHOOTOUT_SHOT || e.type===EV.NO_GOAL)){   /* (Stage D, D-a, a justified addition: a goal disallowed ends in the net, as a goal does) */   // (B4: a shoot-out kick ends at the goal, as a shot does)
+      /* (Stage Q, Q-b2, Q2, a justified addition: a defender's header or clearance that goes behind for a corner now ends on the goal
+         line where he sent it, marked out: 'goal', instead of at the corner flag: John, 13 December 2026, "The ball should cross the
+         goal line where the contact actually sends it, rather than automatically travelling towards the corner flag." It is allowed
+         only when a corner to the other side is the next thing that happens; test-corners.js holds the rest.) */
+      const behindForCorner = e.out==='goal' && (() => { const nx = p.events[p.events.indexOf(e) + 1]; return !!(nx && nx.type===EV.CORNER && nx.behind && nx.teamId!==e.teamId); })();
+      if (e.to && e.out!=='touch' && !behindForCorner && !(e.type===EV.SHOT_WIDE || e.type===EV.DEFLECTION || e.type===EV.GOAL || e.type===EV.SHOT_POST || e.type===EV.SHOT_SAVED || e.type===EV.SHOT_BLOCKED || e.type===EV.SHOOTOUT_SHOT || e.type===EV.NO_GOAL)){   /* (Stage D, D-a, a justified addition: a goal disallowed ends in the net, as a goal does) */   // (B4: a shoot-out kick ends at the goal, as a shot does)
         if (e.to.x <= 0.001 || e.to.x >= 0.999 || e.to.y <= 0.001 || e.to.y >= 0.999) note('live-out', `${p.matchId} ${e.type} ${JSON.stringify(e.to)}`);
       }
       prev = { pt: e.to || e.at, t: e.matchSecond, type: e.type };

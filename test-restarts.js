@@ -20,7 +20,7 @@ function matches(){
   return out;
 }
 
-const T = { kickoffs: 0, goals: 0, corners: 0, flags: new Set(), cornerSides: 0, wrongSide: 0, cornerBallMax: 0, cornerDrift: 0, untaken: 0, takerMax: 0, kickoffDrift: 0, celebLate: 0, offHalf: 0, inCircle: 0, wrongTaker: 0, noCut: 0, ballOff: 0, ballMoved: 0, quick: 0 };
+const T = { kickoffs: 0, goals: 0, corners: 0, flags: new Set(), cornerSides: 0, wrongSide: 0, cornerBallMax: 0, cornerDrift: 0, untaken: 0, takerMax: 0, kickoffDrift: 0, celebLate: 0, offHalf: 0, inCircle: 0, wrongTaker: 0, noCut: 0, ballOff: 0, ballMoved: 0, quick: 0, setCorners: 0, setNotBehind: 0, setMoved: 0 };
 for (const p of matches()){
   const scene = MD.createScene(p); const H = p.teams.home.id, A = p.teams.away.id; const other = id => id===H? A : H;
   const keys = scene.keyframes; const goals = p.events.filter(e=>e.type===EV.GOAL);
@@ -65,8 +65,16 @@ for (const p of matches()){
     const outKey = keys[k.idx-1];
     if (outKey){ T.cornerSides++; if ((outKey.y < 0.5) !== (k.y < 0.5)) T.wrongSide++; }
     // the ball inside the arc from the moment it is dead until the kick, and still
-    let first = null;
-    for (let t = outKey? outKey.t + 0.05 : k.t; t <= kickT - 0.05; t += 0.25){
+    //
+    // Stage Q, Q-b2 (13 December 2026), a justified change for the correction John asked for (Q2: "The ball should cross the goal
+    // line where the contact actually sends it, rather than automatically travelling towards the corner flag"). Until Q-b2 the ball
+    // was sent to the flag by whatever put it behind, so it was in the arc from the moment it was dead. It now goes behind where
+    // the save, block or clearance sends it and lies there; the picture then cuts to the corner being taken, with the ball in the
+    // arc (the scene's set cut, which the corner's key carries). So for such a corner the arc is asked for from the cut, and until
+    // the cut the ball is asked to lie still behind the goal line where it went. A corner without the cut is measured as before.
+    let first = null; const set = !!k.setCut;
+    if (set && outKey){ T.setCorners++; let lay = null; for (let t = outKey.t + 0.6; t <= k.t - 0.05; t += 0.25){ const b = scene.getSceneAt(t).ball; if (!(b.x < 0 || b.x > 1)) T.setNotBehind++; if (lay===null) lay = b; else if (dm(lay, b) > 0.5) T.setMoved++; } }
+    for (let t = set? k.t + 0.02 : (outKey? outKey.t + 0.05 : k.t); t <= kickT - 0.05; t += 0.25){
       const s = scene.getSceneAt(t); const d = dm(s.ball, flag); T.cornerBallMax = Math.max(T.cornerBallMax, d);
       if (first===null) first = s.ball; else if (dm(first, s.ball) > 0.2) T.cornerDrift++;
     }
@@ -92,6 +100,7 @@ ok(T.flags.size===4, 'corners are taken at all four flags ('+T.flags.size+')');
 ok(T.wrongSide===0, 'the corner is at the flag on the side the ball went out ('+T.wrongSide+' wrong)');
 ok(T.cornerBallMax <= 1.0, 'the ball lies inside the one-metre arc from the moment it is dead until the kick (furthest '+T.cornerBallMax.toFixed(2)+' m)');
 ok(T.cornerDrift===0, 'the ball is still at the flag until the kick ('+T.cornerDrift+' moved)');
+ok(T.setNotBehind===0 && T.setMoved===0, 'Q-b2: until the cut to the corner the ball lies still behind the goal line where it went ('+T.setCorners+' corners with the cut: not behind the line on '+T.setNotBehind+' samples, moved on '+T.setMoved+')');
 ok(T.takerMax <= 1.0, 'the taker is at the ball when he kicks it (furthest '+T.takerMax.toFixed(2)+' m)');
 // Cured in Milestone 4, Stage A2 (30 November 2026): a corner is no longer given when the whistle would come before it could be
 // taken (it was about one corner in four hundred; tools/defect-audit.js counts it over thousands of matches).

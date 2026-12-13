@@ -19,12 +19,24 @@
 //                     a player made it, how far the ball then travelled to go out, and where it crossed the line
 //
 //   node tools/qb2-baseline.js [--seed 4242] [--matches 40] [--subs on|off] [--json out.json] [--root <a checkout>] [--list]
+//                              [--no-qb2] [--pace old|2|1.7|1.5]
+//
+// Since the Q-b2 checkpoint (John, 13 December 2026, 15:32: "Please repeat the existing baseline measurements and include an
+// independent sample, with substitution rules enabled and disabled") the same measures are taken of the Q-b2 programme, every one
+// by the definition it had when the baseline was taken, and a section is added for what Q-b2 brings: the time to watch at each
+// pace offered, the highlights' time divided into information the manager must have and football, the bookings told and not
+// shown, the chances by what they are worth and whether any worth showing is left out, and the connected passages by kind.
+// --no-qb2 measures the Q-b1 closing build's programme (MD.STYLE.qb2 = false); --pace the pace the programme is measured at
+// (the default is the build's own, 1.7). One change to a baseline measure, made on 13 December 2026 and said here: a corner's
+// last leg "by no player" now reads the man in the event's byId or keeperId as well as its playerId (Q-b2 names the man whose
+// contact puts the ball behind in byId; the baseline's events had none, so its figures are as they were).
 const path = require('path'), fs = require('fs');
 const args = process.argv.slice(2); const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0? args[i + 1] : d; };
 const ROOT = path.resolve(opt('root', path.join(__dirname, '..'))); const SEED = +opt('seed', 4242), MATCHES = +opt('matches', 40), SUBS = opt('subs', 'off') === 'on', JSONOUT = opt('json', ''), LIST = args.includes('--list');
 const E = require(path.join(ROOT, 'engine.js')); globalThis.Engine = E; globalThis.window = undefined;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene', 'playback']) require(path.join(ROOT, 'src', 'matchday', f + '.js'));
-const MD = globalThis.Matchday, EV = MD.EVENT; globalThis.__sm91StyleOverride = { home: { m: 0, p: 0, r: 0, s: 0 }, away: { m: 0, p: 0, r: 0, s: 0 } };
+const MD = globalThis.Matchday, EV = MD.EVENT; if (args.includes('--no-qb2')) MD.STYLE.qb2 = false; { const v = opt('pace', ''); if (v) MD.STYLE.qb2Pace = v==='old'? 'old' : +v; }
+globalThis.__sm91StyleOverride = { home: { m: 0, p: 0, r: 0, s: 0 }, away: { m: 0, p: 0, r: 0, s: 0 } };
 const L = 105, W = 68; const SHOTS = new Set([EV.SHOT_SAVED, EV.SHOT_WIDE, EV.SHOT_BLOCKED, EV.SHOT_POST]); const isShot = e => SHOTS.has(e.type) || e.type === EV.GOAL;
 const med = a => { const b = a.slice().sort((x, y) => x - y); return b.length? b[b.length >> 1] : 0; }, sum = a => a.reduce((x, y) => x + y, 0), mean = a => a.length? sum(a)/a.length : 0;
 const f1 = x => (+x).toFixed(1), pct = (x, n) => n? (100*x/n).toFixed(0) + '%' : '-';
@@ -67,7 +79,9 @@ function sourceOf(evs, shot, prevShot){
 }
 const zoneOf = (e, p) => { if (!e || !e.at) return 'unknown'; const x = e.at.x; const third = x < 1/3 || x > 2/3; const d = Math.min(x, 1 - x)*L; return d < 18? 'within 18 m of a goal line' : third? 'an end third' : 'the middle third'; };
 
-const out = { meta: { seed: SEED, subs: SUBS, matches: 0 }, programme: [], reasons: {}, bookings: [], passages: [], leftOut: {}, sources: {}, shown: {}, all: {}, corners: [] };
+const out = { meta: { seed: SEED, subs: SUBS, matches: 0, qb2: !!(MD.stageQb2On && MD.stageQb2On()), pace: MD.qb2Pace? MD.qb2Pace() : null }, programme: [], reasons: {}, bookings: [], passages: [], leftOut: {}, sources: {}, shown: {}, all: {}, corners: [],
+  q: { paces: {}, told: 0, toldReal: 0, cardsAll: 0, cardsFull: 0, cardsShort: 0, cands: [], psg: {}, kindsShown: [], drawn: {} } };
+const PACES = [['old', 'the existing rule'], [2, '2.0'], [1.7, '1.7'], [1.5, '1.5']];
 E.CFG.SUBS.on = SUBS; const st = E.newGame({ seed: SEED, userClub: 3 });
 outer: for (let w = 0; w < 30; w++){ const res = E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; }
   for (let i = 0; i < res.length; i += 3){ if (out.meta.matches >= MATCHES) break outer;
@@ -77,6 +91,18 @@ outer: for (let w = 0; w < 30; w++){ const res = E.advanceWeek(st); if (st.gameO
     const shownMatch = sum(wins.map(g => g.b - g.a)), shownReal = sum(wins.map(g => (g.b - g.a)/g.rate));
     out.programme.push({ match: p.matchId, goals, highlights: wins.length, shownMatchSeconds: shownMatch, watchSeconds: map.realDuration, highlightWatchSeconds: shownReal, pace: map.highlightRate, replays: (map.replays || []).length, replaySeconds: map.replaySeconds || 0, extra: !!p.official.extra });
     const inAny = e => wins.some(g => e.matchSecond >= g.a && e.matchSecond <= g.b);
+    // ---- Q-b2: the time to watch at each pace offered; the bookings told; the chances by their worth; the passages by kind
+    if (map.qb2){ const Q = out.q, keep = MD.STYLE.qb2Pace;
+      for (const [pc] of PACES){ MD.STYLE.qb2Pace = pc; const m2 = MD.createPlayback(p, { replays: true }).timeMap(); (Q.paces[pc] || (Q.paces[pc] = [])).push({ goals, watch: m2.realDuration, replays: m2.replaySeconds || 0, pace: m2.highlightRate }); } MD.STYLE.qb2Pace = keep;
+      const notices = map.segs.filter(g => g.ff && g.notice); Q.told += map.qb2.told.length; Q.toldReal += sum(notices.map(g => (g.b - g.a)/g.rate));
+      for (const c of p.events.filter(e => e.type === EV.CARD && e.card === 'yellow')){ Q.cardsAll++; const g = wins.find(w => c.matchSecond >= w.a && c.matchSecond <= w.b); if (g){ if (g.b - g.a <= 6.5) Q.cardsShort++; else Q.cardsFull++; } }
+      for (const c of map.qb2.candidates) Q.cands.push({ value: c.value, shown: c.shown, why: (c.parts.why || []).join(', ') || 'a shot', floor: map.qb2.floor });
+      const kinds = new Set(); for (const e of p.events){ if (!e.psg) continue; const k = e.psg.replace(/^corner-.*/, 'corner'); const ch = e.chanceId? p.events.filter(x => x.chanceId === e.chanceId && x.matchSecond >= e.matchSecond) : [e];
+        // (a goal on the break is tagged twice, on the tackle it starts from and on the goal: counted once, at the goal)
+        if (e.psg === 'counter' && e.type !== EV.GOAL && !e.chanceId) continue;
+        if (e.type === EV.GOAL && e.psg !== 'counter' && p.events.some(x => x !== e && x.chanceId === e.chanceId && x.psg && x.psg.replace(/^corner-.*/, 'corner') === k)) continue;   // (and a goal from any other passage carries the passage's tag as well as the event that began it: counted once, at its beginning)
+        const R = Q.psg[k] || (Q.psg[k] = { n: 0, shown: 0, goal: 0, attempt: 0, none: 0 }); R.n++; const sh = inAny(e) && inAny(ch[ch.length - 1] || e); if (sh){   /* (shown: from the event that begins it to the last of its chance, both inside a highlight) */ R.shown++; kinds.add(k); if (e.type === EV.GOAL || ch.some(x => x.type === EV.GOAL)) R.goal++; else if (ch.some(x => SHOTS.has(x.type))) R.attempt++; else R.none++; } }
+      Q.kindsShown.push(kinds.size); for (const k in (p.events.passages || {})) Q.drawn[k] = (Q.drawn[k] || 0) + p.events.passages[k]; }
     // every goal attempt of the match, shown or not
     for (const e of p.events){ if (!SHOTS.has(e.type) || e.so) continue; const k = e.type === EV.SHOT_POST? 'against the woodwork' : e.type === EV.SHOT_SAVED? 'saved' : e.type === EV.SHOT_BLOCKED? 'blocked' : 'wide or over';
       out.all[k] = (out.all[k] || 0) + 1; if (inAny(e)) out.shown[k] = (out.shown[k] || 0) + 1; else out.leftOut[k] = (out.leftOut[k] || 0) + 1;
@@ -86,7 +112,7 @@ outer: for (let w = 0; w < 30; w++){ const res = E.advanceWeek(st); if (st.gameO
     p.events.forEach((e, i) => { if (e.type !== EV.CORNER || e.so) return; let k = i - 1; while (k >= 0 && !(p.events[k].from && p.events[k].to) && e.matchSecond - p.events[k].matchSecond < 12) k--; const last = k >= 0? p.events[k] : null; if (!last || !last.from || e.matchSecond - last.matchSecond > 12){ out.corners.push({ match: p.matchId, t: e.matchSecond, last: 'unknown' }); return; }
       let b = k - 1; while (b >= 0 && !(p.events[b].from && p.events[b].to)) b--; const before = b >= 0 && last.matchSecond - p.events[b].matchSecond < 8? p.events[b] : null;
       const leg = Math.hypot((last.to.x - last.from.x)*L, (last.to.y - last.from.y)*W), fromLine = Math.min(last.from.x, 1 - last.from.x)*L, atFlag = (last.to.y < 0.03 || last.to.y > 0.97) && (last.to.x < 0.03 || last.to.x > 0.97);
-      out.corners.push({ match: p.matchId, t: e.matchSecond, last: last.type + (last.playerId? '' : ', no player'), before: before? before.type : null, leg, fromLine, atFlag, shown: inAny(e) }); });
+      out.corners.push({ match: p.matchId, t: e.matchSecond, last: last.type + ((last.playerId || last.byId || last.keeperId)? '' : ', no player'), before: before? before.type : null, leg, fromLine, atFlag, shown: inAny(e) }); });
     for (const g of wins){ const evs = p.events.filter(e => e.matchSecond >= g.a - 0.01 && e.matchSecond <= g.b + 0.01 && !e.so); const reason = reasonOf(evs), real = (g.b - g.a)/g.rate;
       const R = out.reasons[reason] || (out.reasons[reason] = { n: 0, real: 0, match: 0 }); R.n++; R.real += real; R.match += g.b - g.a;
       if (LIST) console.log(p.matchId, g.a.toFixed(0) + '-' + g.b.toFixed(0), real.toFixed(1) + ' s', reason, '|', evs.filter(e => e.type !== EV.PASS).map(e => e.type + (e.card? ':' + e.card : '')).join(' ').slice(0, 200));
@@ -139,4 +165,33 @@ for (const k of Object.keys(out.all)) console.log(`  ${k.padEnd(22)} ${f1(out.al
   console.log(`  the last leg of the ball before the corner: ${by(c => c.last)}`); console.log(`  what came before that: ${by(c => c.before || 'nothing in the eight seconds before')}`);
   console.log(`  that last leg starts ${f1(mean(K.map(c => c.fromLine)))} m from the goal line on average (median ${f1(med(K.map(c => c.fromLine)))}); from 20 m or more ${pct(K.filter(c => c.fromLine >= 20).length, K.length)}, from 40 m or more ${pct(K.filter(c => c.fromLine >= 40).length, K.length)} (${f1(K.filter(c => c.fromLine >= 40).length/n)} a match); its length ${f1(mean(K.map(c => c.leg)))} m on average, 30 m or more ${pct(K.filter(c => c.leg >= 30).length, K.length)}`);
   console.log(`  the ball goes out at the corner flag itself (within 3% of both lines): ${pct(K.filter(c => c.atFlag).length, K.length)}`); }
+// ---- Q-b2
+if (out.meta.qb2 && Object.keys(out.q.paces).length){ const Q = out.q;
+  console.log(`\n== Q-b2: the time to watch a match at each pace offered (normal speed; the same programme at every pace)`);
+  for (const [pc, lab] of PACES){ const A = Q.paces[pc] || [], T = A.map(x => x.watch + x.replays); if (!A.length) continue;
+    console.log(`  ${(pc === 'old'? 'the existing rule (as fast as it takes to fit)' : lab + ' times real-life speed').padEnd(46)} mean ${f1(mean(T)).padStart(5)} s with replays (${f1(mean(A.map(x => x.watch)))} without), median ${f1(med(T))}, from ${f1(Math.min(...T))} to ${f1(Math.max(...T))}; the football's pace ${mean(A.map(x => x.pace)).toFixed(2)}`);
+    console.log(`      by goals: ${[['0 or 1', 0, 1], ['2 or 3', 2, 3], ['4 or 5', 4, 5], ['6 or more', 6, 99]].map(([l2, lo, hi]) => { const q = A.filter(x => x.goals >= lo && x.goals <= hi); return q.length? `${l2}: ${f1(mean(q.map(x => x.watch + x.replays)))} s` : null; }).filter(Boolean).join('; ')}`); }
+  const INFO = ['a booking', 'a whistle (kick-off, half-time, full time)', 'a red card', 'a substitution', 'an injury', 'the referee asks his linesman', 'a confrontation', 'an offence off the ball'];
+  const NOATT = ['an offside', 'a penalty appeal turned down', 'a long throw, no shot', 'a tackle or an interception, no shot', 'open play, nothing else'];
+  const info = RT.filter(([k]) => INFO.includes(k)), noatt = RT.filter(([k]) => NOATT.includes(k)), foot = RT.filter(([k]) => !INFO.includes(k) && !NOATT.includes(k));
+  const r = L2 => sum(L2.map(([, x]) => x.real))/n;
+  console.log(`\n== Q-b2: information the manager must have, and football (seconds to watch a match, at the pace measured: ${out.meta.pace})`);
+  console.log(`  information: ${f1(r(info) + Q.toldReal/n)} s a match (${info.map(([k, x]) => `${k} ${f1(x.real/n)}`).join(', ')}${Q.told? `, bookings told in a fast-forward ${f1(Q.toldReal/n)}` : ''})`);
+  console.log(`  football with a goal attempt or a goal: ${f1(r(foot))} s a match (${pct(r(foot), r(info) + r(noatt) + r(foot))} of the highlights' time)`);
+  console.log(`  football with no goal attempt: ${f1(r(noatt))} s a match (${noatt.map(([k, x]) => `${k} ${f1(x.real/n)} s, ${f1(x.n/n)} a match`).join('; ') || 'none'})`);
+  console.log(`\n== Q-b2: bookings (${f1(Q.cardsAll/n)} yellow cards a match)`);
+  console.log(`  shown within a longer highlight (a passage, a free kick, a penalty, a confrontation): ${f1(Q.cardsFull/n)} a match; shown short, the foul and the card: ${f1(Q.cardsShort/n)}; told and not shown (the middle third, nothing came of it): ${f1(Q.told/n)} a match, ${Q.told? f1(Q.toldReal/Q.told) : '-'} s of notice each`);
+  const C = Q.cands, fl = C.length? C[0].floor : 0, AL = (MD.QB2_PROGRAMME || {}).always || 99;
+  console.log(`\n== Q-b2: chances (the passages a match had that are not goals, penalties or direct free kicks): ${f1(C.length/n)} a match, shown ${f1(C.filter(c => c.shown).length/n)}`);
+  for (const [lab, lo, hi] of [['worth less than the floor (' + fl + ')', -1, fl], ['from the floor to ' + AL, fl, AL], [AL + ' or more (must not be missed)', AL, 99]]){ const q = C.filter(c => c.value >= lo && c.value < hi); console.log(`  ${lab.padEnd(38)} ${f1(q.length/n).padStart(5)} a match, shown ${pct(q.filter(c => c.shown).length, q.length)}`); }
+  { const miss = C.filter(c => !c.shown && c.value >= AL); console.log(`  worth ${AL} or more and not shown: ${miss.length} in ${n} matches${miss.length? ' (only in a match with more than ' + ((MD.QB2_PROGRAMME || {}).hardMax || '?') + ' of them): ' + miss.slice(0, 4).map(c => c.value + ' ' + c.why).join('; ') : ''}`);
+    const sh = C.filter(c => c.shown); console.log(`  what the chances shown were worth: mean ${mean(sh.map(c => c.value)).toFixed(2)}, the least ${sh.length? Math.min(...sh.map(c => c.value)).toFixed(2) : '-'}; those left out: mean ${mean(C.filter(c => !c.shown).map(c => c.value)).toFixed(2)}`);
+    const zero = P.filter((x, i) => true).length; void zero; }
+  console.log(`\n== Q-b2: connected passages (each: how many a match was given, how many of them a highlight shows, and what came of those shown)`);
+  const NAMES = { freekick: '1. a free kick delivered into the area', throwin: '2. a throw-in worked into a cross or a shot', second: '3. a block dropping loose: a second attempt or a scramble', takeon: '4. a defender beaten, then the chance', counter: '5. a break from a tackle or an interception', corner: '6. a corner with a shape (near post, far post, second ball)' };
+  for (const k of ['freekick', 'throwin', 'second', 'takeon', 'counter', 'corner']){ const R = Q.psg[k] || { n: 0, shown: 0, goal: 0, attempt: 0, none: 0 };
+    console.log(`  ${NAMES[k].padEnd(58)} ${f1(R.n/n).padStart(4)} a match, shown ${f1(R.shown/n).padStart(4)} (a goal ${R.goal}, an attempt ${R.attempt}, neither ${R.none})`); }
+  console.log(`  kinds of passage in one match's highlights: mean ${f1(mean(Q.kindsShown))}; matches showing none ${pct(Q.kindsShown.filter(x => x === 0).length, n)}, one ${pct(Q.kindsShown.filter(x => x === 1).length, n)}, two ${pct(Q.kindsShown.filter(x => x === 2).length, n)}, three or more ${pct(Q.kindsShown.filter(x => x >= 3).length, n)}`);
+  if (Q.drawn.cornerNear !== undefined) console.log(`  corners by shape, a match: to the near post ${f1((Q.drawn.cornerNear || 0)/n)}, to the far post ${f1((Q.drawn.cornerFar || 0)/n)}, the second ball ${f1((Q.drawn.cornerSecond || 0)/n)}`);
+}
 if (JSONOUT) fs.writeFileSync(JSONOUT, JSON.stringify(out));

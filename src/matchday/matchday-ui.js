@@ -224,7 +224,7 @@
           if (la.target!==undefined && v.prepFor!==la.target){ v.prepFor = la.target; try { v.renderer.prepare(scene.getSceneAt(la.target), { segment: la.seg, sceneAt: tt => scene.getSceneAt(tt) }); } catch(e){} }
         }
       },
-      onLine: (l) => { if (comm) comm.textContent = l.text; },
+      onLine: (l) => { if (comm) comm.textContent = l.text; if (l.badge==='flag' && !v.skipping) badge(`<span class="sw flag"></span>THE FLAG IS UP`, 1600); },   // (Stage Q, Q-b2, V10: the flag before a goal disallowed, noted as it goes up)
       onEvent: (e) => {
         const s = scene.getSceneAt(e.matchSecond);
         const line = lineFor(e, s.score);

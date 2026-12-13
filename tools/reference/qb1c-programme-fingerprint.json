@@ -1,0 +1,98 @@
+[
+ {
+  "id": "s1-w1-3-2-league",
+  "subs": false,
+  "events": "b4156e61",
+  "scene": "c837a8ee",
+  "programme": "d41037fc",
+  "lines": "83c62dde"
+ },
+ {
+  "id": "s1-w1-15-1-league",
+  "subs": false,
+  "events": "38224caf",
+  "scene": "43a3dcb",
+  "programme": "2dcbec4a",
+  "lines": "3a54867e"
+ },
+ {
+  "id": "s1-w1-22-21-league",
+  "subs": false,
+  "events": "47c4d54",
+  "scene": "4221e524",
+  "programme": "b118a438",
+  "lines": "11539a39"
+ },
+ {
+  "id": "s1-w1-33-47-league",
+  "subs": false,
+  "events": "8e3c1d7d",
+  "scene": "5969eaf5",
+  "programme": "cbdea4fb",
+  "lines": "44e7f5f1"
+ },
+ {
+  "id": "s1-w1-54-60-league",
+  "subs": false,
+  "events": "f91b214a",
+  "scene": "46d9eb7e",
+  "programme": "41d3ac31",
+  "lines": "947d327c"
+ },
+ {
+  "id": "s1-w2-12-3-league",
+  "subs": false,
+  "events": "900237fc",
+  "scene": "a591c72d",
+  "programme": "929dbb8c",
+  "lines": "4e561df2"
+ },
+ {
+  "id": "s1-w1-11-7-league",
+  "subs": true,
+  "events": "c4fa0a08",
+  "scene": "1c33f2e3",
+  "programme": "5e683979",
+  "lines": "e50ecdaa"
+ },
+ {
+  "id": "s1-w1-12-13-league",
+  "subs": true,
+  "events": "5a08bc32",
+  "scene": "785f3398",
+  "programme": "7ee24093",
+  "lines": "a1cef429"
+ },
+ {
+  "id": "s1-w1-29-16-league",
+  "subs": true,
+  "events": "53720e9d",
+  "scene": "2ce22cb2",
+  "programme": "d690d381",
+  "lines": "2e146f95"
+ },
+ {
+  "id": "s1-w1-46-47-league",
+  "subs": true,
+  "events": "52b669fc",
+  "scene": "de3d8c38",
+  "programme": "7050b9be",
+  "lines": "84f1ace7"
+ },
+ {
+  "id": "s1-w1-55-63-league",
+  "subs": true,
+  "events": "89f22921",
+  "scene": "b894e2a3",
+  "programme": "47f0b840",
+  "lines": "380adc2f"
+ },
+ {
+  "id": "s1-w2-5-11-league",
+  "subs": true,
+  "events": "10692d02",
+  "scene": "f0556d60",
+  "programme": "63c40b8d",
+  "lines": "40b68949"
+ }
+]

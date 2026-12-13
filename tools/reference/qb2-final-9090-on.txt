@@ -1,0 +1,99 @@
+Q-b2 baseline: seed 9090, substitution rules on, 60 matches (3.0 goals a match)
+
+== The programme
+  highlights a match: mean 13.5, median 13, from 7 to 21
+  match time shown: mean 211.3 s (median 214.7, from 81.3 to 404.9)
+  time to watch a match at normal speed, without replays: mean 144.9 s (median 143.3, from 60.4 to 309.7); of it in highlights 124.3 s
+  goal replays: 3.0 a match, 17.4 s a match (5.9 s each); with them a match takes 162.3 s on average, 322.2 s at most
+  the pace of the football in a highlight (match seconds a real second; 1.0 would be life speed): mean 1.70, median 1.70, from 1.70 to 1.70; matches at 1.7: 100%, over 2.0: 0%, over 2.5: 0%
+  by goals in the match:
+    0 or 1      15 matches: 10.1 highlights, 86.4 s to watch (+ 3.8 s of replays), pace 1.70
+    2 or 3      22 matches: 14.0 highlights, 148.8 s to watch (+ 15.5 s of replays), pace 1.70
+    4 or 5      18 matches: 14.6 highlights, 165.0 s to watch (+ 25.0 s of replays), pace 1.70
+    6 or more    5 matches: 17.4 highlights, 230.3 s to watch (+ 39.4 s of replays), pace 1.70
+
+== What is shown: each highlight by its main reason (a match)
+  a goal                                         3.0 a match    17.5 s each to watch    51.9 s a match (42% of the highlights' time)
+  a substitution                                 1.9 a match     6.9 s each to watch    12.9 s a match (10% of the highlights' time)
+  a direct free kick at goal                     0.4 a match    23.0 s each to watch    10.0 s a match (8% of the highlights' time)
+  a whistle (kick-off, half-time, full time)     2.9 a match     3.1 s each to watch     9.1 s a match (7% of the highlights' time)
+  a shot saved                                   0.8 a match    10.6 s each to watch     8.9 s a match (7% of the highlights' time)
+  a shot against the woodwork                    0.8 a match     8.4 s each to watch     6.6 s a match (5% of the highlights' time)
+  a shot wide or over                            0.5 a match     8.6 s each to watch     4.6 s a match (4% of the highlights' time)
+  an offside                                     0.6 a match     7.5 s each to watch     4.2 s a match (3% of the highlights' time)
+  a shot blocked                                 0.4 a match     9.5 s each to watch     4.0 s a match (3% of the highlights' time)
+  a booking                                      1.2 a match     3.1 s each to watch     3.7 s a match (3% of the highlights' time)
+  an injury                                      0.5 a match     5.3 s each to watch     2.8 s a match (2% of the highlights' time)
+  a penalty appeal turned down                   0.2 a match    10.8 s each to watch     2.2 s a match (2% of the highlights' time)
+  a goal disallowed                              0.1 a match    16.2 s each to watch     1.9 s a match (2% of the highlights' time)
+  a red card                                     0.1 a match    11.8 s each to watch     0.8 s a match (1% of the highlights' time)
+  the referee asks his linesman                  0.0 a match    13.8 s each to watch     0.5 s a match (0% of the highlights' time)
+  a penalty not scored                           0.0 a match    23.4 s each to watch     0.4 s a match (0% of the highlights' time)
+  highlights with no goal attempt and no major decision: 7.3 a match, 34.9 s a match (28% of the highlights' time)
+
+== Bookings (yellow cards shown): 1.5 a match
+  where the foul was: an end third 97%, the middle third 3%
+  what came of it: nothing 71%, a goal attempt 16%, a direct free kick at goal 13%
+  a highlight of their own (the card's eleven seconds and nothing else): 0% of them, 0.0 s each to watch, 0.0 s a match
+  routine (nothing came of it): 1.1 a match; of those in the middle third 2%
+
+== Passages: the 359 highlights with a goal attempt (6.0 a match)
+  attempts in one highlight: one 83%, two 16%, three or more 1%
+  how each attempt shown came about: open play, passes 54%, a direct free kick 9%, a rebound or second attempt 9%, a cross from open play 8%, a corner 7%, a penalty 5%, a man taken on 4%, a throw-in 4%, a free kick played in 1%, a long throw 0%
+  before the first attempt: 13.5 match seconds (8.0 s to watch; a goal's highlight 9.9 s, the others 6.0 s)
+  after the last attempt: 9.0 match seconds (5.3 s to watch; a goal's 6.5 s, the others 4.1 s)
+  how the highlight ends: a goal 50%, a goal kick 22%, cleared 12%, play goes on 6%, the keeper holds it 5%, a corner given 5%
+  highlights with a restart in them (a corner, a throw-in, a free kick or a foul): 38%
+
+== Goal attempts that are not goals: 10.2 a match, shown 4.1 (40%)
+  saved                    2.6 a match, shown 56%
+  against the woodwork     1.2 a match, shown 96%
+  blocked                  1.9 a match, shown 30%
+  wide or over             4.5 a match, shown 20%
+  by where it was struck from (the middle of the goal; penalties left out):
+    inside 11 m (about the penalty spot)           0.8 a match, shown 94%
+    11 to 18 m (the rest of the area's depth)      3.2 a match, shown 53%
+    18 to 25 m                                     3.9 a match, shown 31%
+    25 m or more                                   2.3 a match, shown 18%
+    the attempts shown were struck from 16.9 m on average, those left out from 23.0 m; left out though struck from inside 11 m: 0.1 a match; shown though from 25 m or more and neither saved nor off the woodwork: 0.0 a match
+
+== Corners (Q2): 1.1 a match, 77% of them in a highlight
+  the last leg of the ball before the corner: DEFLECTION 77%, CLEARANCE 23%
+  what came before that: SHOT_BLOCKED 45%, SHOT_SAVED 30%, CROSS 17%, DEFLECTION 8%
+  that last leg starts 5.9 m from the goal line on average (median 4.8); from 20 m or more 0%, from 40 m or more 0% (0.0 a match); its length 8.4 m on average, 30 m or more 0%
+  the ball goes out at the corner flag itself (within 3% of both lines): 0%
+
+== Q-b2: the time to watch a match at each pace offered (normal speed; the same programme at every pace)
+  the existing rule (as fast as it takes to fit) mean 111.2 s with replays (93.7 without), median 112.9, from 57.6 to 249.4; the football's pace 2.56
+      by goals: 0 or 1: 73.5 s; 2 or 3: 113.5 s; 4 or 5: 126.3 s; 6 or more: 159.4 s
+  2.0 times real-life speed                      mean 143.3 s with replays (125.9 without), median 143.7, from 53.2 to 279.4; the football's pace 2.00
+      by goals: 0 or 1: 79.5 s; 2 or 3: 144.9 s; 4 or 5: 168.2 s; 6 or more: 238.6 s
+  1.7 times real-life speed                      mean 162.3 s with replays (144.9 without), median 162.7, from 60.4 to 322.2; the football's pace 1.70
+      by goals: 0 or 1: 90.3 s; 2 or 3: 164.4 s; 4 or 5: 190.0 s; 6 or more: 269.8 s
+  1.5 times real-life speed                      mean 179.2 s with replays (161.8 without), median 179.5, from 66.8 to 360.2; the football's pace 1.50
+      by goals: 0 or 1: 99.8 s; 2 or 3: 181.7 s; 4 or 5: 209.4 s; 6 or more: 297.5 s
+
+== Q-b2: information the manager must have, and football (seconds to watch a match, at the pace measured: 1.7)
+  information: 31.3 s a match (a substitution 12.9, a whistle (kick-off, half-time, full time) 9.1, a booking 3.7, an injury 2.8, a red card 0.8, the referee asks his linesman 0.5, bookings told in a fast-forward 1.5)
+  football with a goal attempt or a goal: 88.2 s a match (71% of the highlights' time)
+  football with no goal attempt: 6.4 s a match (an offside 4.2 s, 0.6 a match; a penalty appeal turned down 2.2 s, 0.2 a match)
+
+== Q-b2: bookings (2.4 yellow cards a match)
+  shown within a longer highlight (a passage, a free kick, a penalty, a confrontation): 0.3 a match; shown short, the foul and the card: 1.2; told and not shown (the middle third, nothing came of it): 0.9 a match, 1.7 s of notice each
+
+== Q-b2: chances (the passages a match had that are not goals, penalties or direct free kicks): 14.9 a match, shown 3.3
+  worth less than the floor (2.8)         10.5 a match, shown 0%
+  from the floor to 4.2                    2.6 a match, shown 60%
+  4.2 or more (must not be missed)         1.7 a match, shown 100%
+  worth 4.2 or more and not shown: 0 in 60 matches
+  what the chances shown were worth: mean 4.31, the least 2.81; those left out: mean 1.33
+
+== Q-b2: connected passages (each: how many a match was given, how many of them a highlight shows, and what came of those shown)
+  1. a free kick delivered into the area                      1.1 a match, shown  0.4 (a goal 9, an attempt 13, neither 2)
+  2. a throw-in worked into a cross or a shot                 2.0 a match, shown  0.3 (a goal 0, an attempt 15, neither 2)
+  3. a block dropping loose: a second attempt or a scramble   0.3 a match, shown  0.1 (a goal 0, an attempt 3, neither 4)
+  4. a defender beaten, then the chance                       0.6 a match, shown  0.3 (a goal 11, an attempt 6, neither 0)
+  5. a break from a tackle or an interception                 1.0 a match, shown  0.4 (a goal 12, an attempt 14, neither 0)
+  6. a corner with a shape (near post, far post, second ball)  0.7 a match, shown  0.5 (a goal 3, an attempt 17, neither 10)
+  kinds of passage in one match's highlights: mean 1.7; matches showing none 17%, one 32%, two 28%, three or more 23%
+  corners by shape, a match: to the near post 0.1, to the far post 0.2, the second ball 0.2

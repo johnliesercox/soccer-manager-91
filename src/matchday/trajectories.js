@@ -72,6 +72,13 @@
       }
       rpx = 0.5; rpy = 0.62; rvx = rvy = 0; rface = -Math.PI/2;
     }
+    // (Stage Q, Q-b2, Q2) a cut to a set piece being placed: the men with a place in it are put there, standing; the rest stay where they are
+    function placeSet(c){
+      const w = ctx.windowAt(c.t); if (!w || w.kind!==c.kind || !w.targets) return;
+      const b = ctx.ballAt(c.t);
+      for (let i=0;i<n;i++){ const tg = w.targets[players[i].id]; if (!tg || !onAt(i, c.t)) continue;
+        px[i] = tg.x; py[i] = tg.y; vx[i] = vy[i] = 0; face[i] = Math.atan2((b.y - tg.y)*PY, (b.x - tg.x)*PX); }
+    }
     // steer a velocity towards a target within a band, with acceleration and braking limits
     let nvx = 0, nvy = 0;
     function steer(x, y, cvx, cvy, tx, ty, band){
@@ -108,6 +115,7 @@
     const reachIn = (T, v0) => { const UP = 5.0, DOWN = ACCEL*0.9, VE = 2.0, VM = B.BAND.SPRINT; let best = 0;
       for (let vp = Math.max(v0, VE); vp <= VM + 1e-9; vp += 0.25){ const t1 = (vp - v0)/UP, t3 = (vp - VE)/DOWN; if (t1 + t3 > T) break; best = (v0 + vp)/2*t1 + vp*(T - t1 - t3) + (vp + VE)/2*t3; }
       return best || Math.max(VE*T, v0*T - 0.5*DOWN*T*T); };   // (already too fast to slow in time: what he covers braking all the way)
+    const QB2 = !!(MD.stageQb2On && MD.stageQb2On());   // Stage Q, Q-b2
     function reaim(k, t){
       const a = ctx.keys[k.idx+1]; if (!a || a.kind!=='arrive' || !a.carrier) return;
       const i = ctx.index[a.carrier]; if (i===undefined || !onAt(i, t)) return;
@@ -136,7 +144,17 @@
       // stage C1: and a challenge or clearance by the other side on him straight after (within three seconds of the ball
       // reaching him) is made where he now is, not where the ball was first aimed (a man was asked to clear a ball fifteen
       // metres from him). Never a shot, and only with stage C1 on.
-      if (ctx.c1){ const kk = ctx.keys[j]; if (kk && kk.carrier && kk.carrier!==a.carrier && !kk.shot && !kk.cut && kk.kind!=='restart' && (kk.kind==='hold' || kk.kind==='launch') && kk.t - a.t < 3){ kk.x = Math.max(0.01, Math.min(0.99, kk.x + ddx)); kk.y = Math.max(0.01, Math.min(0.99, kk.y + ddy)); } }
+      if (ctx.c1){ const kk = ctx.keys[j]; if (kk && kk.carrier && kk.carrier!==a.carrier && !kk.shot && !kk.cut && kk.kind!=='restart' && (kk.kind==='hold' || kk.kind==='launch') && kk.t - a.t < 3){ kk.x = Math.max(0.01, Math.min(0.99, kk.x + ddx)); kk.y = Math.max(0.01, Math.min(0.99, kk.y + ddy));
+        // Stage Q, Q-b2, Q18 (John, 13 December 2026: "correct the discontinuity following a penalty appeal being turned down"). The
+        // man who wins it there plays it on from there: what he does with the ball straight after (his clearance, his pass) moves with
+        // the challenge when he has no time to bring the ball to where it was first aimed (more than a walk of 2.2 m/s from the
+        // moment he has it). Until Q-b2 only the challenge moved: after an appeal turned down the clearance 1.5 s later still started
+        // where the pass into the area had been aimed, up to seven metres off, the ball slid there at over 8 m/s and the man who
+        // "kicked" it was drawn 4.46 m from it (the worst contact of the audit).
+        if (QB2 && kk.kind==='hold'){ const far = Math.hypot(ddx*PX, ddy*PY);
+          for (let j2 = j + 1; j2 < ctx.keys.length; j2++){ const k2 = ctx.keys[j2]; if (k2.carrier!==kk.carrier || k2.kind==='restart' || k2.cut || k2.shot || (k2.kind!=='hold' && k2.kind!=='launch')) break;
+            if (far <= 2.2*Math.max(0.2, k2.t - (kk.controlT || kk.t) - 0.4)) break;
+            k2.x = Math.max(0.01, Math.min(0.99, k2.x + ddx)); k2.y = Math.max(0.01, Math.min(0.99, k2.y + ddy)); if (k2.kind==='launch'){ if (ctx.c2d) MD.interactions.standLaunch(ctx.keys, k2.idx); break; } } } } }
     }
 
     // stage C2d (the kick contacts): a challenge made on the man with the ball by a man of the other side who cannot get there in
@@ -163,12 +181,13 @@
     const SETTLE_M = 0.5; let settled = 0, focusWin = null;
     placeAll(0);
     const moving = new Uint8Array(n); let refMoving = 0;
-    let cutIdx = 0;
-    const cuts = ctx.cutTimes;
+    let cutIdx = 0, setIdx = 0;
+    const cuts = ctx.cutTimes, sets = ctx.setCuts || [];
     for (let k=0;k<ticks;k++){
       const t = k*DT;
       // a new period: everyone is placed, not run, to the kick-off (the camera cuts here too)
       while (cutIdx < cuts.length && cuts[cutIdx] <= t){ placeAll(cuts[cutIdx]); cutIdx++; mem.press = mem.cover = undefined; }
+      while (setIdx < sets.length && sets[setIdx].t <= t){ placeSet(sets[setIdx]); setIdx++; mem.press = mem.cover = undefined; }
       while (nextLaunch < launches.length && launches[nextLaunch].t <= t + DT){ reaim(launches[nextLaunch], t); nextLaunch++; }
       while (nextLate < lates.length && lates[nextLate].at <= t + DT){ late(lates[nextLate], t); nextLate++; }
       for (let i=0;i<n;i++){ pos[i].x = px[i]; pos[i].y = py[i]; }
@@ -240,6 +259,7 @@
     // receiver, set piece, shielding; and so does anyone whose part in a contact the record names, as he is a receiver then)
     const EXACT = new Uint8Array(B.ROLES.length); for (const r of ['carrier', 'receiver', 'setPiece', 'shield']) EXACT[B.ROLE_CODE[r]] = 1;
     const MONO = 2.0, SMOOTH = !!ctx.qb1, cutTick = new Uint8Array(ticks + 1); for (const c of cuts){ const j = Math.ceil(c/DT - 1e-9); if (j >= 0 && j <= ticks) cutTick[j] = 1; }
+    const setT = sets.map(c => c.t); for (const c of setT){ const j = Math.ceil(c/DT - 1e-9); if (j >= 0 && j <= ticks) cutTick[j] = 1; }   // (Stage Q, Q-b2: nor across a cut to a set piece)
     function tangent(j, i, ax){ if (j <= 0 || j >= ticks - 1 || cutTick[j] || cutTick[j + 1]) return 0; const A = ax==='x'? X : Y, P = ax==='x'? PX : PY;
       const a = A[(j-1)*n+i], b = A[j*n+i], c = A[(j+1)*n+i];
       const qa = Math.hypot((X[j*n+i] - X[(j-1)*n+i])*PX, (Y[j*n+i] - Y[(j-1)*n+i])*PY), qb = Math.hypot((X[(j+1)*n+i] - X[j*n+i])*PX, (Y[(j+1)*n+i] - Y[j*n+i])*PY);
@@ -249,11 +269,14 @@
       const base0 = k*n, base1 = (k+1)*n;
       // never interpolate across a cut: hold the last tick before it
       let cutBetween = false; for (const c of cuts){ if (c > k*DT && c <= (k+1)*DT && c > tt){ cutBetween = true; break; } }
+      // (Stage Q, Q-b2: a cut to a set piece: before it within the tick, where he was; from it, where it put him: nobody slides between the two)
+      let cutAfter = false; if (!cutBetween) for (const c of setT){ if (c > k*DT && c <= (k+1)*DT){ if (c > tt) cutBetween = true; else cutAfter = true; break; } }
       const celeb = SMOOTH && (ctx.windowAt(tt) || {}).kind==='celebration';   // (Stage Q, Q-b1: a celebration keeps the paths it was choreographed with: a high five meets palm to palm)
       for (let i=0;i<n;i++){
         const x0 = X[base0+i], y0 = Y[base0+i], x1 = X[base1+i], y1 = Y[base1+i];
         const o = outP[i];
         if (cutBetween){ o.x = x0; o.y = y0; o.vx = 0; o.vy = 0; o.facing = F[base0+i]; }
+        else if (cutAfter){ o.x = x1; o.y = y1; o.vx = 0; o.vy = 0; o.facing = F[base1+i]; }
         else if (SMOOTH && !celeb && !EXACT[role[base0+i]] && !(tangent(k, i, 'x')===0 && tangent(k, i, 'y')===0 && tangent(k + 1, i, 'x')===0 && tangent(k + 1, i, 'y')===0)){   // (a step from rest to rest, a man settling on his spot, is drawn as before)
           // Stage Q, Q-b1 (John, 12 December 2026: acceleration, deceleration and the transitions between speeds): between two
           // planning ticks the path is a curve through both with the speed carried smoothly across them, rather than a straight

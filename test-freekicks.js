@@ -53,7 +53,7 @@ ok(kicks.some(k => k.card), 'free kicks with a card for the foul are in the samp
 
 console.log('3. the highlights');
 {
-  let shown = 0, hiddenOk = 0, hidden = 0, cardsShown = 0, cards = 0, seen = 0;
+  let shown = 0, hiddenOk = 0, hidden = 0, cardsShown = 0, cardsTold = 0, cards = 0, seen = 0;
   for (const p of pres.slice(0, 50)){
     const map = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS); const hl = s => map.segs.some(g => !g.ff && s >= g.a - 0.01 && s <= g.b + 0.01);
     for (const g of p.events.filter(e => e.type === EV.FREE_KICK)){
@@ -61,11 +61,17 @@ console.log('3. the highlights');
       if (g.shown !== false){ seen++; if (hl(foul.matchSecond) && hl(kick.matchSecond - kick.duration) && hl(kick.matchSecond) && hl(kick.matchSecond + 2.5)) shown++; }
       else { hidden++; const inGoalOrCard = p.events.some(e => (e.type === EV.GOAL || e.type === EV.CARD) && Math.abs(e.matchSecond - kick.matchSecond) < 45);
         if (!map.chances.some(c => c.id === kick.chanceId) && (inGoalOrCard || !hl(kick.matchSecond))) hiddenOk++; } }
-    for (const c of p.events.filter(e => e.type === EV.CARD)){ cards++; if (hl(c.matchSecond)) cardsShown++; }
+    // (Stage Q, Q-b2, 13 December 2026, a justified change. John: "I'd also like routine bookings in the middle third that lead to
+    // nothing meaningful to be omitted as standalone highlights. However, please ensure the manager is still clearly informed of the
+    // booking" and "Straight red cards and second yellow cards resulting in a dismissal must always be shown." A card is shown, or
+    // it is a booking the programme tells: a yellow card that sends nobody off, listed as told, with a notice of its own in the
+    // fast-forward. The card for a free kick's foul is in that free kick's highlight when the free kick is shown.)
+    for (const c of p.events.filter(e => e.type === EV.CARD)){ cards++; if (hl(c.matchSecond)) cardsShown++;
+      else if (map.qb2 && c.card !== 'red' && !c.second && map.qb2.told.some(x => x.at === c.matchSecond && x.playerId === c.playerId) && map.segs.some(g => g.ff && g.notice && c.matchSecond >= g.a && c.matchSecond <= g.b)) cardsTold++; }
   }
   ok(seen > 15 && shown === seen, `every free kick that ends in a goal, a save, the post or the bar is shown from the foul to after the kick (${shown} of ${seen})`);
   ok(hidden > 20 && hiddenOk === hidden, `none that goes wide, over or into the wall is picked as a highlight (${hiddenOk} of ${hidden}; one is seen only where a goal or a card nearby is being shown anyway)`);
-  ok(cards > 50 && cardsShown === cards, `every card is shown, the cards for those free kicks' fouls included (${cardsShown} of ${cards})`);
+  ok(cards > 50 && cardsShown + cardsTold === cards, `every card is shown, the cards for those free kicks' fouls included (${cardsShown} of ${cards}${cardsTold? '; ' + cardsTold + ' more are routine bookings told in a notice of their own, Q-b2' : ''})`);
 }
 {
   let drawn = 0, rec = 0, over = 0; for (const p of pres){ over += p.events.overdrawn || 0; }

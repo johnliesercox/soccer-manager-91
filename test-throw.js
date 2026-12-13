@@ -78,17 +78,33 @@ console.log('3. the play');
 }
 
 console.log('4. how often (200 matches)');
-{ const st = E.newGame({ seed: 2026, userClub: 3 }); let n = 0, rout = 0, lng = 0, mostLong = 0, noLong = 0, inAttack = 0, chance = 0, routineInChance = 0, extraChance = 0, none = 0, shownLong = 0, shownRoutine = 0, matchesShowing = 0;
+// Stage Q, Q-b2 (13 December 2026), two justified changes to this part, each for something John asked for:
+//   * "Ordinary attacking throw-ins leading to crosses or shots" (his list of connected passages, 2). A routine throw in the last
+//     third may now be worked into a cross or a shot (the event says so: psg 'throwin'), and is then part of that chance and may
+//     be seen in its highlight. Every other routine throw is, as before, part of no chance and in no highlight.
+//   * The floor he agreed to ("Nothing below it is shown to fill a programme: a tackle with no shot, a long throw headed clear...").
+//     A long throw is now shown when something comes of it (an attempt follows in the same highlight), and not otherwise: fewer
+//     than before, so the lower limit of "now and then" is one in fifty matches instead of one in ten. With Q-b2 off the old
+//     programme, on the same matches, is still asked for one in ten to six in ten.
+const QB2 = !!(MD.stageQb2On && MD.stageQb2On()), SHOT_T = new Set([EV.GOAL, EV.SHOT_SAVED, EV.SHOT_WIDE, EV.SHOT_POST, EV.SHOT_BLOCKED, EV.NO_GOAL]);
+{ const st = E.newGame({ seed: 2026, userClub: 3 }); let n = 0, rout = 0, lng = 0, mostLong = 0, noLong = 0, inAttack = 0, chance = 0, routineInChance = 0, extraChance = 0, none = 0, shownLong = 0, shownRoutine = 0, matchesShowing = 0, worked = 0, shownWorked = 0, shownLongBare = 0, shownLongOld = 0, shownRoutineOld = 0;
   while (n < 200){ const res = E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; st.clubs[st.userClub].confidence = E.CFG.CONF_START; st.clubs[st.userClub].overdraftWeeks = 0; }
     for (const m of res){ if (n >= 200) break; n++; const p = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); let k = 0; const lm = p.events.filter(e => e.type===EV.THROW_IN && e.long); mostLong = Math.max(mostLong, lm.length); if (!lm.length) noLong++; inAttack += lm.filter(e => e.inChance).length;
-      for (const e of p.events){ if (e.type!==EV.THROW_IN) continue; k++; if (!e.long){ rout++; if (e.chanceId) routineInChance++; } else { lng++; if (e.outcome==='chance'){ chance++; if (!e.chanceId) extraChance++; } } }
+      for (const e of p.events){ if (e.type!==EV.THROW_IN) continue; k++; if (!e.long){ rout++; if (QB2 && e.psg==='throwin') worked++; else if (e.chanceId) routineInChance++; } else { lng++; if (e.outcome==='chance'){ chance++; if (!e.chanceId) extraChance++; } } }
       { const segs = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS).segs.filter(x => !x.ff); let any = false;
-        for (const e of p.events) if (e.type===EV.THROW_IN && segs.some(x => e.release >= x.a && e.release < x.b)){ any = true; if (e.long) shownLong++; else shownRoutine++; } if (any) matchesShowing++; }
+        for (const e of p.events) if (e.type===EV.THROW_IN){ const g = segs.find(x => e.release >= x.a && e.release < x.b); if (!g) continue; any = true;
+          if (e.long){ shownLong++; if (QB2 && !p.events.some(x => SHOT_T.has(x.type) && x.matchSecond > e.release && x.matchSecond <= g.b + 0.01)) shownLongBare++; } else if (QB2 && e.psg==='throwin') shownWorked++; else shownRoutine++; } if (any) matchesShowing++;
+        if (QB2){ MD.STYLE.qb2 = false; const old = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS).segs.filter(x => !x.ff); delete MD.STYLE.qb2; for (const e of p.events) if (e.type===EV.THROW_IN && old.some(x => e.release >= x.a && e.release < x.b)){ if (e.long) shownLongOld++; else if (e.psg!=='throwin') shownRoutineOld++; } } }
       if (!k) none++; } }
   ok(rout/n >= 8 && rout/n <= 25, `routine throws ${ (rout/n).toFixed(1) } a match (${none} matches with no throw-in at all)`);
   ok(lng/n >= 0.4 && lng/n <= 1.5 && mostLong <= 3 && noLong/n >= 0.25 && inAttack/lng >= 0.2, `long throws ${(lng/n).toFixed(2)} a match, at most ${mostLong} in one (no more than three, John 22:17), ${noLong} of ${n} matches with none, ${(100*inAttack/lng).toFixed(0)}% of them part of an attacking chance the match was making`);
   ok(chance/n > 0 && chance/n < 0.6 && extraChance===0, `long throws making a chance ${(chance/n).toFixed(2)} a match (${chance} in ${n}), each one a chance the match was making (${extraChance} not)`);
-  ok(routineInChance===0, `no routine throw is part of a chance, so none is a highlight of its own (${routineInChance})`);
+  ok(routineInChance===0, `no routine throw is part of a chance, so none is a highlight of its own (${routineInChance})${QB2? ', but one worked into a cross or a shot: ' + (worked/n).toFixed(2) + ' a match' : ''}`);
+  if (QB2){
+    ok(worked/n >= 0.8 && worked/n <= 3, `Q-b2: a throw-in in the last third is worked into a cross or a shot ${(worked/n).toFixed(2)} times a match (between 0.8 and 3), and is seen in ${(shownWorked/n).toFixed(2)} highlights a match`);
+    ok(shownRoutine===0 && shownLongBare===0 && shownLong/n >= 0.02 && shownLong/n <= 0.6, `in the highlights: a long throw when something comes of it (${(shownLong/n).toFixed(2)} a match, ${shownLong - shownLongBare} of ${shownLong} with an attempt after it; in ${matchesShowing} of ${n} matches a throw of some kind is seen), a routine throw never as a highlight (${shownRoutine})`);
+    ok(shownRoutineOld===0 && shownLongOld/n >= 0.1 && shownLongOld/n <= 0.6, `with Q-b2 off, the old programme on the same matches: a long throw now and then (${(shownLongOld/n).toFixed(2)} a match), a routine throw never as a highlight (${shownRoutineOld})`);
+  } else
   ok(shownRoutine===0 && shownLong/n >= 0.1 && shownLong/n <= 0.6, `in the highlights: a long throw now and then (${(shownLong/n).toFixed(2)} a match, in ${matchesShowing} of ${n} matches), a routine throw never as a highlight (${shownRoutine})`);
 }
 
