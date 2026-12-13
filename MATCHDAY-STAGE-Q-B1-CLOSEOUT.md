@@ -1,6 +1,6 @@
 # Stage Q, checkpoint Q-b1, the closeout: the full set of longer strides, the archive, and the final figures
 
-13 December 2026. Build `1.8.0-matchday-qb1c`, checkpoint commit `TBD-COMMIT` on branch `milestone-4-matchday` (this line added by the documents-only commit after it). For John's short final visual check of the completed stride set. Q-b2 is not started: its proposal is `MATCHDAY-STAGE-Q-B2-PROPOSAL.md`, for approval. Nothing is merged, deployed or tagged. The earlier Q-b1 checkpoints are kept as they were: `b363312` with `23dff04` (build `1.8.0-matchday-qb1`), and `d2b2f89` with `6fd6571` and `ab37969` (build `1.8.0-matchday-qb1b`).
+13 December 2026. Build `1.8.0-matchday-qb1c`, checkpoint commit `557a20d` on branch `milestone-4-matchday` (this line added by the documents-only commit after it). For John's short final visual check of the completed stride set. Q-b2 is not started: its proposal is `MATCHDAY-STAGE-Q-B2-PROPOSAL.md`, for approval. Nothing is merged, deployed or tagged. The earlier Q-b1 checkpoints are kept as they were: `b363312` with `23dff04` (build `1.8.0-matchday-qb1`), and `d2b2f89` with `6fd6571` and `ab37969` (build `1.8.0-matchday-qb1b`).
 
 John's approval of the second iteration and his instructions for this closeout (13 December 2026, 08:48) are recorded in his words in `MATCHDAY-STAGE-Q-B1-MEASURES.md`, section 8. Section 9 of that document records the revised definition he approved and how it was applied.
 
