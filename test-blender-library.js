@@ -67,6 +67,16 @@ const metas = {}; for (const spr of [24, 16, 12]) metas[spr] = J(`${D}/blender-$
   const lead = j => { const d = j.footL[0] - j.footR[0]; return Math.abs(d) <= 0.1? 0 : Math.sign(d); }; let clash = 0;
   for (let i = 0; i < 240; i++){ const u = i/240; const a = lead(MV.source('walk8', Math.floor(u*8))), b = lead(MV.source('stride', Math.floor(u*12))), c = lead(MV.source('accel', Math.floor(u*6))); if ((a && b && a !== b) || (b && c && b !== c)) clash++; }
   ok(clash === 0, 'the walk, the run and the sprint start keep the same foot forward at every point of the cycle (no change of feet on a change of pace)');
+  // Stage Q, Q-b1, second iteration (12 December 2026; a check added with the pictures it checks, none altered): the longer
+  // strides the game chooses between by speed keep the same foot forward too, each taken at its own turn (iso-moves.js QSETS),
+  // against each other, the library's walk and run, and the sprint start; and every limb in them keeps its own length
+  { const sets = MV.QSETS.map(q => ({ name: q.pose || (q.move === 'walk'? 'walk8' : 'stride'), turn: q.turn || 0 })).concat([{ name: 'accel', turn: 0 }]); let clashQ = 0, pairs = 0;
+    const pic = (s, u) => { const n = MV.SOURCE[s.name]; return MV.source(s.name, ((Math.floor(u*n) + s.turn) % n + n) % n); };
+    for (let x = 0; x < sets.length; x++) for (let y = x + 1; y < sets.length; y++){ pairs++; for (let i = 0; i < 240; i++){ const a = lead(pic(sets[x], i/240)), b = lead(pic(sets[y], i/240)); if (a && b && a !== b) clashQ++; } }
+    ok(MV.QSETS.length === 6 && pairs === 21 && clashQ === 0, `the longer strides (the walk, the trot, the jog, the run and the sprint the game chooses between by speed) keep the same foot forward at every point of the cycle, with each other and with the sprint start (${pairs} pairs, ${clashQ} clashes)`);
+    let stretch = 0, limbs = 0; const len = (j, a, b) => Math.hypot(j[a][0] - j[b][0], j[a][1] - j[b][1], j[a][2] - j[b][2]);
+    for (const [name, count] of Object.entries(MV.Q)) for (let f = 0; f < count; f++){ const j = MV.source(name, f); for (const sd of ['L', 'R']){ stretch = Math.max(stretch, Math.abs(len(j, 'hip' + sd, 'knee' + sd) - 0.45), Math.abs(len(j, 'knee' + sd, 'foot' + sd) - 0.45), Math.abs(len(j, 'sh' + sd, 'el' + sd) - 0.272), Math.abs(len(j, 'el' + sd, 'hand' + sd) - 0.224)); limbs += 4; } }
+    ok(stretch < 0.012 && limbs >= 400, `in the longer strides and the stop every thigh, shin, upper arm and forearm keeps its own length (${limbs} limbs, the largest difference ${(stretch*1000).toFixed(1)} mm): a long stride lowers the hips, it does not stretch a leg`); }
   // a ball action's key pictures are the game's own skeletons, untouched, so the ball is struck where it always was: the
   // joints file holds the game's pose for each, and the half-way picture has both feet no lower than in either key picture
   { const SP = globalThis.Matchday.isoSprites; let off = 0, n2 = 0, sunk = 0;

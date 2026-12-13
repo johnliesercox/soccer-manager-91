@@ -1,0 +1,144 @@
+== before Q-b1 (the switch off), 4242, rules off
+seed 4242: 12 whole matches (actual, every picture): still a second or more 46.3 a match, unnatural 39.3 a match
+ 156 arrive -> launch; same man true
+ 135 hold -> launch; same man true
+  52 arrive -> hold(tackle); same man false
+  45 arrive(offside ball back) -> restart; same man true
+  31 hold -> hold(tackle); same man false
+   9 arrive -> hold; same man true
+   7 arrive -> launch(shot); same man true
+   6 hold -> undefined; same man false
+   6 restart -> launch; same man true
+   6 arrive -> restart; same man false
+   6 arrive -> undefined; same man false
+   5 hold -> restart; same man false
+   5 arrive -> launch; same man false
+   1 arrive -> restart; same man true
+   1 hold -> hold; same man false
+
+== before Q-b1 (the switch off), 1717, rules off
+seed 1717: 12 whole matches (actual, every picture): still a second or more 53.8 a match, unnatural 44.6 a match
+ 169 arrive -> launch; same man true
+ 153 hold -> launch; same man true
+  58 arrive -> hold(tackle); same man false
+  58 arrive(offside ball back) -> restart; same man true
+  37 hold -> hold(tackle); same man false
+  14 arrive -> hold; same man true
+   8 arrive -> launch(shot); same man true
+   7 restart -> launch; same man true
+   6 hold -> undefined; same man false
+   5 arrive -> undefined; same man false
+   5 hold -> restart; same man false
+   5 arrive -> restart; same man false
+   4 arrive -> launch; same man false
+   3 arrive -> hold; same man false
+   1 hold -> restart; same man true
+   1 arrive -> restart; same man true
+   1 hold -> hold; same man false
+
+== before Q-b1 (the switch off), 2468, rules off
+seed 2468: 12 whole matches (actual, every picture): still a second or more 49.3 a match, unnatural 40.9 a match
+ 152 hold -> launch; same man true
+ 140 arrive -> launch; same man true
+  58 arrive -> hold(tackle); same man false
+  55 arrive(offside ball back) -> restart; same man true
+  29 hold -> hold(tackle); same man false
+  10 arrive -> launch(shot); same man true
+   8 arrive -> undefined; same man false
+   7 arrive -> hold; same man true
+   7 arrive -> restart; same man false
+   6 restart -> launch; same man true
+   5 hold -> restart; same man false
+   5 arrive -> launch; same man false
+   4 arrive -> hold; same man false
+   4 hold -> undefined; same man false
+   1 hold -> hold; same man false
+
+== before Q-b1 (the switch off), 4242, rules on
+seed 4242: 12 whole matches (actual, every picture): still a second or more 55.3 a match, unnatural 46.7 a match
+ 193 arrive -> launch; same man true
+ 125 hold -> launch; same man true
+  78 arrive -> hold(tackle); same man false
+  58 arrive(offside ball back) -> restart; same man true
+  29 arrive -> hold; same man true
+  23 hold -> hold(tackle); same man false
+  12 arrive -> launch; same man false
+   8 arrive -> undefined; same man false
+   7 restart -> launch; same man true
+   7 arrive -> restart; same man false
+   6 arrive -> launch(shot); same man true
+   4 arrive -> hold; same man false
+   4 hold -> restart; same man false
+   3 hold -> undefined; same man false
+   2 hold -> hold; same man true
+   1 arrive -> restart; same man true
+
+== first checkpoint (b363312), 4242, rules off
+seed 4242: 12 whole matches (actual, every picture): still a second or more 17.3 a match, unnatural 6.8 a match
+  45 arrive(offside ball back) -> restart; same man true
+  17 arrive -> hold(tackle); same man false
+  11 arrive -> launch; same man true
+   4 hold -> launch; same man true
+   2 arrive -> restart; same man false
+   2 arrive -> hold; same man false
+   1 arrive -> launch; same man false
+
+== first checkpoint (b363312), 1717, rules off
+seed 1717: 12 whole matches (actual, every picture): still a second or more 19.9 a match, unnatural 7.4 a match
+  58 arrive(offside ball back) -> restart; same man true
+  15 arrive -> hold(tackle); same man false
+  11 arrive -> launch; same man true
+   3 arrive -> launch; same man false
+   1 arrive -> hold; same man false
+   1 hold -> launch; same man true
+
+== first checkpoint (b363312), 2468, rules off
+seed 2468: 12 whole matches (actual, every picture): still a second or more 19.7 a match, unnatural 7.3 a match
+  55 arrive(offside ball back) -> restart; same man true
+  14 arrive -> hold(tackle); same man false
+   9 arrive -> launch; same man true
+   2 hold -> launch; same man true
+   2 hold -> undefined; same man false
+   2 arrive -> launch(shot); same man true
+   2 arrive -> launch; same man false
+   1 arrive -> hold; same man false
+
+== first checkpoint (b363312), 4242, rules on
+seed 4242: 12 whole matches (actual, every picture): still a second or more 22.0 a match, unnatural 9.0 a match
+  58 arrive(offside ball back) -> restart; same man true
+  21 arrive -> launch; same man true
+  13 arrive -> hold(tackle); same man false
+   8 arrive -> launch; same man false
+   3 arrive -> restart; same man false
+   3 arrive -> undefined; same man false
+   1 hold -> launch; same man true
+   1 arrive -> hold; same man true
+
+== second iteration, 4242, rules off
+seed 4242: 12 whole matches (actual, every picture): still a second or more 36.7 a match, unnatural 4.9 a match
+  45 arrive(offside ball back) -> restart; same man true
+   9 arrive -> hold; same man true
+   4 arrive -> launch; same man true
+   1 arrive -> hold; same man false
+
+== second iteration, 1717, rules off
+seed 1717: 12 whole matches (actual, every picture): still a second or more 40.9 a match, unnatural 6.4 a match
+  58 arrive(offside ball back) -> restart; same man true
+  15 arrive -> hold; same man true
+   4 arrive -> launch; same man true
+
+== second iteration, 2468, rules off
+seed 2468: 12 whole matches (actual, every picture): still a second or more 38.8 a match, unnatural 5.7 a match
+  55 arrive(offside ball back) -> restart; same man true
+   7 arrive -> hold; same man true
+   3 arrive -> launch; same man true
+   2 arrive -> launch(shot); same man true
+   1 arrive -> restart; same man false
+
+== second iteration, 4242, rules on
+seed 4242: 12 whole matches (actual, every picture): still a second or more 47.0 a match, unnatural 6.5 a match
+  58 arrive(offside ball back) -> restart; same man true
+  17 arrive -> hold; same man true
+   2 arrive -> launch; same man true
+   1 hold -> hold; same man true
+

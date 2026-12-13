@@ -1,0 +1,104 @@
+{
+ "meta": {
+  "root": "(this repository)",
+  "seed": 2468,
+  "subs": false,
+  "qb1": false,
+  "matches": 12,
+  "ruleInHeading": false,
+  "highlightSecondsPerMatch": 227.12777777768076
+ },
+ "movingInAGesturePlayerSecondsPerMatch": 52.56111111111111,
+ "wrongPlayerSecondsPerMatch": 40.47777777777778,
+ "spellsPerMatch": 20.166666666666668,
+ "spellsOver05PerMatch": 17.916666666666668,
+ "median": 1.6666666666666667,
+ "longest": 10.4,
+ "byKindPlayerSecondsPerMatch": {
+  "celebrating, drawn walking or running (after a goal)": 14.516666666666666,
+  "in dismay, drawn walking or running (after a goal)": 10.766666666666666,
+  "in dismay, drawn walking or running (in play)": 7.927777777777777,
+  "in dismay, drawn walking or running (a stoppage)": 4.805555555555555,
+  "celebrating, in the gesture (after a goal)": 1.461111111111111,
+  "celebrating, drawn walking or running (a stoppage)": 0.3888888888888889,
+  "in dismay, in the gesture (in play)": 0.3111111111111111,
+  "in dismay, in the gesture (after a goal)": 0.12777777777777777,
+  "shown a card, in the gesture (in play)": 0.08888888888888889,
+  "in dismay, in the gesture (a stoppage)": 0.06666666666666667,
+  "celebrating, in the gesture (a stoppage)": 0.016666666666666666
+ },
+ "examples": [
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 1093.07,
+   "seconds": 2.4,
+   "what": "in dismay, in the gesture (in play)"
+  },
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 1753.53,
+   "seconds": 1.93,
+   "what": "in dismay, drawn walking or running (in play)"
+  },
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 2765.56,
+   "seconds": 2.6,
+   "what": "in dismay, drawn walking or running (in play)"
+  },
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 3750.87,
+   "seconds": 2.2,
+   "what": "in dismay, drawn walking or running (after a goal)"
+  },
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 3750.87,
+   "seconds": 2.67,
+   "what": "in dismay, drawn walking or running (after a goal)"
+  },
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 3754.53,
+   "seconds": 2.53,
+   "what": "celebrating, drawn walking or running (after a goal)"
+  },
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 3754.53,
+   "seconds": 3.27,
+   "what": "celebrating, drawn walking or running (after a goal)"
+  },
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 3754.53,
+   "seconds": 6,
+   "what": "celebrating, drawn walking or running (after a goal)"
+  },
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 3990.87,
+   "seconds": 2.2,
+   "what": "in dismay, drawn walking or running (after a goal)"
+  },
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 3993.47,
+   "seconds": 3.33,
+   "what": "celebrating, drawn walking or running (after a goal)"
+  },
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 4230.87,
+   "seconds": 2.67,
+   "what": "in dismay, drawn walking or running (after a goal)"
+  },
+  {
+   "match": "s1-w1-2-14-league",
+   "t": 4233.07,
+   "seconds": 2.47,
+   "what": "celebrating, drawn walking or running (after a goal)"
+  }
+ ]
+}

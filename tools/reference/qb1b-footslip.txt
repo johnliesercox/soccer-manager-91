@@ -1,0 +1,54 @@
+8 matches, 60 three-second windows each, 30 pictures a second (cadence)
+            share   speed   steps/s   held: mean    95%     foot slide: a step   per metre
+walk        64%   1.65    1.97      0.12 m   0.18 m       0.12 m       0.17 m
+jog         31%   3.25    2.94      0.18 m   0.26 m       0.25 m       0.25 m
+run          4%   5.80    3.26      0.33 m   0.60 m       0.64 m       0.43 m
+sprint       0%   7.89    3.94      0.44 m   0.79 m       0.75 m       0.46 m
+changes of movement              count   feet jump   leading foot changes sides
+a ball action to a ball action                  175    0.23 m      31%
+a ball action to accel                           14    0.27 m      7%
+a ball action to idle                          3699    0.07 m      0%
+a ball action to qjog                            45    0.41 m      58%
+a ball action to qrun                            14    0.47 m      43%
+a ball action to qsprint                          2    0.63 m      50%
+a ball action to qwalk                          334    0.14 m      5%
+a ball action to runcheer                         2    0.18 m      0%
+a ball action to stride                         109    0.36 m      44%
+a ball action to walk                           847    0.08 m      1%
+accel to a ball action                           14    0.27 m      29%
+accel to qjog                                   133    0.18 m      0%
+accel to qrun                                   439    0.23 m      0%
+accel to qsprint                                122    0.32 m      0%
+accel to qwalk                                    2    0.12 m      0%
+accel to stride                                  33    0.13 m      0%
+idle to a ball action                           185    0.20 m      0%
+idle to qwalk                                   152    0.31 m      0%
+idle to walk                                   4041    0.05 m      0%
+qjog to a ball action                            62    0.44 m      58%
+qjog to accel                                   427    0.15 m      0%
+qjog to qrun                                    588    0.17 m      10%
+qjog to qwalk                                    24    0.14 m      0%
+qjog to stride                                 3598    0.17 m      9%
+qrun to a ball action                            18    0.53 m      56%
+qrun to accel                                   419    0.27 m      0%
+qrun to qjog                                    714    0.24 m      11%
+qrun to qsprint                                  22    0.16 m      0%
+qrun to stride                                    6    0.33 m      0%
+qsprint to a ball action                          2    0.37 m      0%
+qsprint to accel                                 70    0.33 m      0%
+qsprint to qrun                                  82    0.21 m      2%
+qwalk to a ball action                          741    0.19 m      9%
+qwalk to qjog                                    58    0.17 m      3%
+qwalk to stride                                6452    0.21 m      25%
+qwalk to walk                                  5207    0.15 m      7%
+runcheer to a ball action                         8    0.15 m      0%
+stride to a ball action                         124    0.33 m      32%
+stride to accel                                   1    0.07 m      0%
+stride to qjog                                 3700    0.11 m      0%
+stride to qwalk                                6543    0.13 m      0%
+stride to walk                                   71    0.16 m      0%
+walk to a ball action                          4481    0.09 m      1%
+walk to qwalk                                  5620    0.17 m      0%
+walk to stride                                   52    0.15 m      0%
+within a ball action, a change of picture      6262    0.10 m      0%
+pictures the game asked this style for: 960960 times, 218 different (pose, frame, outfield or goalkeeper); not in its library: 0

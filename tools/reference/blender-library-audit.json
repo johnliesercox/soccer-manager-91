@@ -1,12 +1,12 @@
 {
 "what": "The Blender player library, audit baseline (tools/blender-library/audit.py). Separate from the painted library's audits.",
-"pictures": 25296,
+"pictures": 33000,
 "counts": {
-"patterns": 27,
-"whole": 1080,
-"kit": 912,
-"face": 311,
-"head": 210,
+"patterns": 38,
+"whole": 1212,
+"kit": 948,
+"face": 314,
+"head": 211,
 "feet": 69
 },
 "measures": {
@@ -15,22 +15,23 @@
 0.699,
 1.409
 ],
-"pictures": 8432
+"pictures": 11000
 },
 "16": {
 "headAreaAgainstStanding": [
 0.614,
 1.462
 ],
-"pictures": 8432
+"pictures": 11000
 },
 "12": {
 "headAreaAgainstStanding": [
 0.625,
 1.6
 ],
-"pictures": 8432
-}
+"pictures": 11000
+},
+"rendersChecked": 2448
 },
 "findings": [
 {
@@ -2960,6 +2961,125 @@
 "said": "gloves on an outfield player"
 },
 {
+"check": "whole",
+"size": 24,
+"picture": "flagwave|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "face",
+"size": 24,
+"picture": "flagwave|0|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|1|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|1|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "flagwave|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
 "check": "kit",
 "size": 24,
 "picture": "glance|1|0",
@@ -4078,6 +4198,139 @@
 "picture": "gk|punch|1|2",
 "heading": "W",
 "said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 24,
+"picture": "gk|push|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "qrun|10|0",
+"heading": "W",
+"said": "83 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "qrun|10|1",
+"heading": "W",
+"said": "83 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "qrun|10|2",
+"heading": "W",
+"said": "83 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|qrun|10|0",
+"heading": "W",
+"said": "83 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|qrun|10|1",
+"heading": "W",
+"said": "83 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|qrun|10|2",
+"heading": "W",
+"said": "83 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "qsprint|3|0",
+"heading": "W",
+"said": "84 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "qsprint|4|0",
+"heading": "NW",
+"said": "20 socks pixels against 68 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "qsprint|3|1",
+"heading": "W",
+"said": "84 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "qsprint|4|1",
+"heading": "NW",
+"said": "20 socks pixels against 68 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "qsprint|3|2",
+"heading": "W",
+"said": "84 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "qsprint|4|2",
+"heading": "NW",
+"said": "20 socks pixels against 68 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|qsprint|3|0",
+"heading": "W",
+"said": "84 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|qsprint|4|0",
+"heading": "NW",
+"said": "20 socks pixels against 68 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|qsprint|3|1",
+"heading": "W",
+"said": "84 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|qsprint|4|1",
+"heading": "NW",
+"said": "20 socks pixels against 68 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|qsprint|3|2",
+"heading": "W",
+"said": "84 socks pixels against 29 standing"
+},
+{
+"check": "kit",
+"size": 24,
+"picture": "gk|qsprint|4|2",
+"heading": "NW",
+"said": "20 socks pixels against 68 standing"
 },
 {
 "check": "kit",
@@ -7986,6 +8239,139 @@
 "said": "gloves on an outfield player"
 },
 {
+"check": "whole",
+"size": 16,
+"picture": "flagwave|0|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "face",
+"size": 16,
+"picture": "flagwave|0|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "head",
+"size": 16,
+"picture": "flagwave|0|0",
+"heading": "E",
+"said": "head of 36 pixels against 49 standing"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|0|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|0|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|0|0",
+"heading": "SW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|0|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|0|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|0|0",
+"heading": "NE",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|1|0",
+"heading": "SE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|1|0",
+"heading": "NW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "flagwave|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
 "check": "kit",
 "size": 16,
 "picture": "glance|1|0",
@@ -9216,6 +9602,69 @@
 "picture": "gk|punch|1|2",
 "heading": "W",
 "said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|push|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|push|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 16,
+"picture": "gk|push|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "qsprint|4|0",
+"heading": "NW",
+"said": "8 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "qsprint|4|1",
+"heading": "NW",
+"said": "8 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "qsprint|4|2",
+"heading": "NW",
+"said": "8 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|qsprint|4|0",
+"heading": "NW",
+"said": "8 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|qsprint|4|1",
+"heading": "NW",
+"said": "8 socks pixels against 30 standing"
+},
+{
+"check": "kit",
+"size": 16,
+"picture": "gk|qsprint|4|2",
+"heading": "NW",
+"said": "8 socks pixels against 30 standing"
 },
 {
 "check": "whole",
@@ -14930,6 +15379,111 @@
 "said": "gloves on an outfield player"
 },
 {
+"check": "face",
+"size": 12,
+"picture": "flagwave|0|0",
+"heading": "E",
+"said": "0 eye pixels, 1 to 2 expected"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|0|0",
+"heading": "S",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|0|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|0|0",
+"heading": "W",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|0|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|0|0",
+"heading": "NW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|0|0",
+"heading": "N",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|0|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|1|0",
+"heading": "E",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|1|0",
+"heading": "S",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|1|0",
+"heading": "SW",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|1|0",
+"heading": "W",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|1|0",
+"heading": "NW",
+"said": "2 pieces"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|1|0",
+"heading": "N",
+"said": "gloves on an outfield player"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "flagwave|1|0",
+"heading": "NE",
+"said": "gloves on an outfield player"
+},
+{
 "check": "whole",
 "size": 12,
 "picture": "fulldive|1|2",
@@ -16458,6 +17012,692 @@
 {
 "check": "whole",
 "size": 12,
+"picture": "gk|push|0|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|push|0|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|push|0|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|2|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|3|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|8|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|9|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|2|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|3|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|8|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|9|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|2|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|3|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|8|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qjog|9|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "qrun|1|0",
+"heading": "E",
+"said": "stripes cover 19% of the shirt"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qrun|6|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "qrun|7|0",
+"heading": "W",
+"said": "stripes cover 81% of the shirt"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "qrun|1|1",
+"heading": "E",
+"said": "stripes cover 19% of the shirt"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qrun|6|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "qrun|7|1",
+"heading": "W",
+"said": "stripes cover 81% of the shirt"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "qrun|1|2",
+"heading": "E",
+"said": "stripes cover 17% of the shirt"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "qrun|5|2",
+"heading": "W",
+"said": "stripes cover 81% of the shirt"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qrun|6|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "qrun|7|2",
+"heading": "W",
+"said": "stripes cover 83% of the shirt"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "qrun|11|2",
+"heading": "E",
+"said": "stripes cover 19% of the shirt"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qrun|3|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qrun|6|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qrun|9|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qrun|3|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qrun|6|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qrun|9|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qrun|3|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qrun|6|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qrun|9|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "qsprint|4|0",
+"heading": "NW",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "qsprint|4|0",
+"heading": "N",
+"said": "4 socks pixels against 14 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "qsprint|4|1",
+"heading": "NW",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "qsprint|4|1",
+"heading": "N",
+"said": "4 socks pixels against 14 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "qsprint|4|2",
+"heading": "NW",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "qsprint|4|2",
+"heading": "N",
+"said": "4 socks pixels against 14 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qsprint|2|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|qsprint|4|0",
+"heading": "NW",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|qsprint|4|0",
+"heading": "N",
+"said": "4 socks pixels against 14 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qsprint|7|0",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qsprint|2|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|qsprint|4|1",
+"heading": "NW",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|qsprint|4|1",
+"heading": "N",
+"said": "4 socks pixels against 14 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qsprint|7|1",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qsprint|2|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|qsprint|4|2",
+"heading": "NW",
+"said": "3 socks pixels against 16 standing"
+},
+{
+"check": "kit",
+"size": 12,
+"picture": "gk|qsprint|4|2",
+"heading": "N",
+"said": "4 socks pixels against 14 standing"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qsprint|7|2",
+"heading": "N",
+"said": "no glove"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qstop|0|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qstop|2|0",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qstop|2|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qstop|0|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qstop|2|1",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qstop|2|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qstop|0|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qstop|2|2",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qstop|2|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qstop|0|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qstop|2|0",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qstop|2|0",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qstop|0|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qstop|2|1",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qstop|2|1",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qstop|0|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qstop|2|2",
+"heading": "NW",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qstop|2|2",
+"heading": "NE",
+"said": "no boots"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "qwalk|0|0",
+"heading": "E",
+"said": "stripes cover 18% of the shirt"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|4|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|5|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|10|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|11|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "qwalk|0|1",
+"heading": "E",
+"said": "stripes cover 18% of the shirt"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|4|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|5|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|10|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|11|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "patterns",
+"size": 12,
+"picture": "qwalk|0|2",
+"heading": "E",
+"said": "stripes cover 18% of the shirt"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|4|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|5|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|10|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "qwalk|11|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|4|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|5|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|10|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|11|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|4|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|5|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|10|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|11|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|4|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|5|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|10|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|qwalk|11|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
 "picture": "scramble|0|0",
 "heading": "SE",
 "said": "no boots"
@@ -17167,6 +18407,48 @@
 "size": 12,
 "picture": "gk|sprint|1|2",
 "heading": "NE",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "squareup|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "squareup|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "squareup|0|2",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|squareup|0|0",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|squareup|0|1",
+"heading": "N",
+"said": "no boots"
+},
+{
+"check": "whole",
+"size": 12,
+"picture": "gk|squareup|0|2",
+"heading": "N",
 "said": "no boots"
 },
 {

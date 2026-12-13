@@ -22,7 +22,7 @@
   const SEP_MAX = 0.15;          // metres per tick an actor can be nudged (keeps speeds honest)
   const TURN_RATE = 9.0;         // radians per second a facing may turn
   const SET_OFF = 1.0, PULL_UP = 0.3;   // metres: a man who has stopped sets off only once his target is this far away, and stops this close (no creeping after a drifting shape target)
-  const PRECISE = { carrier: 1, receiver: 1, setPiece: 1, off: 1, shield: 1 };   // (shield: Stage Q, Q-b1, the man on the ball)   // roles steered to the point regardless
+  const PRECISE = { carrier: 1, receiver: 1, setPiece: 1, off: 1, shield: 1, contain: 1 };   // (shield: Stage Q, Q-b1, the man on the ball; contain: the man on him, who goes with every move of it)   // roles steered to the point regardless
   const FACE_SPEED = 1.2;        // m/s above which movement sets the facing
   const PX = B.PX, PY = B.PY;
 
@@ -203,7 +203,7 @@
       }
       // separation: nudge pairs apart a little (never more than SEP_MAX per tick), carrier stays put
       const ball = out.ball || ctx.ballAt(t);
-      const bx = SEPARATION/PX, by = SEPARATION/PY;
+      const bx = SEPARATION/PX, by = SEPARATION/PY; const stood = ctx.qb1 && ctx.stoodAt? ctx.stoodAt : null;
       for (let i=0;i<n;i++){
         if (!onAt(i, t)) continue;
         const xi = px[i], yi = py[i];
@@ -215,8 +215,11 @@
           if (out[i].tight && out[j].tight) continue;                                   // two men of one wall: shoulder to shoulder is where they belong (stage B2)
           const push = Math.min(SEP_MAX, (SEPARATION - d)*0.5); const ux = dxm/d, uy = dym/d;
           const iFixed = ball.carrier===players[i].id, jFixed = ball.carrier===players[j].id;
-          if (!iFixed){ const m = jFixed? Math.min(SEP_MAX, push*2) : push; px[i] -= ux*m/PX; py[i] -= uy*m/PY; }
-          if (!jFixed){ const m = iFixed? Math.min(SEP_MAX, push*2) : push; px[j] += ux*m/PX; py[j] += uy*m/PY; }
+          // (Q-b1, second iteration: nor is a man standing for his card, or down, pushed along. The other man is nudged as he was
+          // before, no harder: he goes round at the pace he was pushed at when the two of them were pushed apart)
+          const iStood = !iFixed && stood && stood(players[i].id, t), jStood = !jFixed && stood && stood(players[j].id, t);
+          if (!iFixed && !iStood){ const m = jFixed? Math.min(SEP_MAX, push*2) : push; px[i] -= ux*m/PX; py[i] -= uy*m/PY; }
+          if (!jFixed && !jStood){ const m = iFixed? Math.min(SEP_MAX, push*2) : push; px[j] += ux*m/PX; py[j] += uy*m/PY; }
         }
         px[i] = Math.max(0.003, Math.min(0.997, px[i]));
         if (onAt(i, t)){ const lo = (py[i] < 0.003 || py[i] > 0.997) && ctx.lineFree && ctx.lineFree(players[i].id, t)? -0.012 : 0.003; py[i] = Math.max(lo, Math.min(1 - lo, py[i])); }   // (stage C2b: a thrower may go up to 0.8 m over the touchline)

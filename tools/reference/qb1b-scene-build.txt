@@ -1,0 +1,9 @@
+phase25 qa3 round 1: createScene 414ms per match
+phase25 qb1 round 1: createScene 537ms per match
+phase25 qb1b round 1: createScene 576ms per match
+phase25 qa3 round 2: createScene 414ms per match
+phase25 qb1 round 2: createScene 537ms per match
+phase25 qb1b round 2: createScene 569ms per match
+phase25 qa3 round 3: createScene 425ms per match
+phase25 qb1 round 3: createScene 542ms per match
+phase25 qb1b round 3: createScene 573ms per match

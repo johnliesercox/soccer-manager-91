@@ -1,0 +1,40 @@
+Q-b1 prolonged possession and shielding: seed 4242, substitution rules off, Q-b1 on; 12 matches
+
+== The highlights (actual: every passage shown at the highlights pace, whole): 43.1 minutes, 31.3 of open play
+Prolonged possessions (2 s or more within 3 m): 225 (18.8 a match); median 2.9 s, longest 9.4 s; 4 s or more 84, 6 s or more 27
+Shielding: in 62 of them, 90.9 s in all; longest unbroken sequence 1.80 s; sequences of 2 s or more 0; most changes of direction in one sequence 1
+Repetition: most passes over the same ground in one possession 2; most times the same run of pictures comes round 2
+Loops (looks stuck): 0 (0.00 a match), of which while shielding 0; legitimate prolonged shielding sequences 0
+Around him: he is under 0.3 m/s for 26% of it; the nearest man of the other side is within 4 m and standing for 22%; team-mates within 18 m on the move, on average 1.4
+       s1-w1-50-61-league 4334.01 man 985: 8.33 s, shielding 1.47 s (longest 1.47), changes 3 (most in a sequence 1), same ground 2, same pictures 1; nearest opponent 4.2 m; aaiwwwqwwwaaqwwwqiSSSSwwa
+       s1-w2-39-45-league 5056.04 man 733: 9.4 s, shielding 1.27 s (longest 1.27), changes 4 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 3.4 m; aawwqiwwqSSSSwawqwwwqaawwwwaa
+       s1-w1-28-20-league 484.07 man 464: 8.2 s, shielding 2.73 s (longest 1.47), changes 5 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 2.1 m; aawwwqSSSSSwwqwwwqSSSwwww
+       s1-w1-50-61-league 2693.07 man 815: 6.93 s, shielding 0.73 s (longest 0.73), changes 5 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 2.4 m; aaiwwwwaaqwwqaawqwqSS
+       s1-w1-26-19-league 4101.07 man 319: 6.2 s, shielding 1 s (longest 1), changes 4 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 3.5 m; aaiwwqwwwqSSSwwwwaa
+       s1-w2-2-14-league 3848.07 man 234: 5.07 s, shielding 0 s (longest 0), changes 3 (most in a sequence 0), same ground 2, same pictures 1; nearest opponent 1.9 m; aaawaawwwwqwwqaa
+       s1-w1-14-1-league 2783.07 man 240: 4 s, shielding 0 s (longest 0), changes 4 (most in a sequence 0), same ground 2, same pictures 1; nearest opponent 2.4 m; aaiawqwwqwqa
+       s1-w1-14-1-league 4268.07 man 24: 4 s, shielding 0 s (longest 0), changes 3 (most in a sequence 0), same ground 2, same pictures 1; nearest opponent 2.1 m; aaiwwwaaaqww
+       s1-w1-47-37-league 5287.05 man 760: 4 s, shielding 1.27 s (longest 1.27), changes 2 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 1.5 m; aaiSSSwwqwqw
+       s1-w1-47-37-league 663.53 man 762: 3 s, shielding 1 s (longest 1), changes 3 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 1.9 m; awwSSSrwa
+       s1-w1-9-15-league 5390 man 156: 9 s, shielding 3.33 s (longest 1.8), changes 2 (most in a sequence 1), same ground 0, same pictures 1; nearest opponent 1.8 m; wSSSSSSawqwwqSSSSSwawqwwqwa
+       s1-w1-26-19-league 2691 man 317: 9 s, shielding 3.2 s (longest 1.73), changes 3 (most in a sequence 1), same ground 0, same pictures 1; nearest opponent 2.1 m; aaiwqiSSSSaaaqwwqiSSSSSaaqw
+
+== The sample (actual: 20 thirty-second windows a match): 120.0 minutes, 115.5 of open play
+Prolonged possessions (2 s or more within 3 m): 907 (75.6 a match); median 2.8 s, longest 9.9 s; 4 s or more 148, 6 s or more 7
+Shielding: in 84 of them, 96.3 s in all; longest unbroken sequence 1.80 s; sequences of 2 s or more 0; most changes of direction in one sequence 1
+Repetition: most passes over the same ground in one possession 3; most times the same run of pictures comes round 1
+Loops (looks stuck): 1 (0.08 a match), of which while shielding 1; legitimate prolonged shielding sequences 0
+Around him: he is under 0.3 m/s for 11% of it; the nearest man of the other side is within 4 m and standing for 23%; team-mates within 18 m on the move, on average 1.3
+Whole-match estimate (the sample scaled by open-play time): 677.1 prolonged possessions a match, 0.75 loops a match (0.75 while shielding)
+  LOOP s1-w1-50-61-league 1150.06 man 809: 4 s, shielding 1.47 s (longest 1.47), changes 5 (most in a sequence 1), same ground 3, same pictures 1; nearest opponent 1.8 m; aaiSSSSwawww   [over the same ground 3 times]
+       s1-w1-50-61-league 3965.55 man 812: 9.87 s, shielding 2.47 s (longest 1.47), changes 2 (most in a sequence 1), same ground 2, same pictures 1; nearest opponent 1.8 m; wawSSSSaawqwqqwawqwwwSSSwwwqia
+       s1-w1-14-1-league 2282.06 man 240: 4.8 s, shielding 1.73 s (longest 1.73), changes 4 (most in a sequence 1), same ground 2, same pictures 1; nearest opponent 1.7 m; aawSSSSSwwwwwaa
+       s1-w1-28-20-league 3130.54 man 464: 8.8 s, shielding 3 s (longest 1.53), changes 3 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 1.9 m; aaqSSSSaawqwwwqSSSSSwwwwqaa
+       s1-w2-26-18-league 2550.04 man 298: 5 s, shielding 1.53 s (longest 1.53), changes 3 (most in a sequence 0), same ground 2, same pictures 1; nearest opponent 2.9 m; aawwqSSSSwwwwww
+       s1-w1-26-19-league 3950.02 man 313: 4.8 s, shielding 0 s (longest 0), changes 4 (most in a sequence 0), same ground 2, same pictures 1; nearest opponent 6.9 m; aawwqiwwqwwwqaa
+       s1-w1-47-37-league 579.03 man 602: 4.8 s, shielding 1 s (longest 1), changes 1 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 2 m; aawwwwwwqSSSwaa
+       s1-w1-47-37-league 3961.02 man 599: 4 s, shielding 1.27 s (longest 1.27), changes 3 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 1.1 m; aawSSSaawwww
+       s1-w1-47-37-league 3136.01 man 600: 3.53 s, shielding 0 s (longest 0), changes 2 (most in a sequence 0), same ground 2, same pictures 1; nearest opponent 4.1 m; aawwwwqwwwa
+       s1-w2-30-21-league 4813.5 man 494: 3.47 s, shielding 0.73 s (longest 0.73), changes 2 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 1.9 m; aawSSwwwqaa
+       s1-w1-47-37-league 2563.51 man 602: 3.33 s, shielding 1.47 s (longest 1.47), changes 2 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 1.8 m; aawSSSSwwa
+       s1-w1-50-61-league 1717.56 man 980: 3.27 s, shielding 1.47 s (longest 1.47), changes 2 (most in a sequence 1), same ground 1, same pictures 1; nearest opponent 1.8 m; aawSSSSwwa

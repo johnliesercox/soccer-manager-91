@@ -354,3 +354,196 @@ John agreed the direction with considerably more ambitious targets and two accep
 > Nothing is to be merged into main, deployed or tagged without my explicit approval.
 >
 > Please proceed with Q-b1 on this basis.
+
+## 6. John's review of the checkpoint, 12 December 2026, 18:18
+
+John played the checkpoint build (`b363312`, `1.8.0-matchday-qb1`) on his Galaxy, comparing natural movement on and off, and read the checkpoint report. His message in full, as he wrote it. It is the instruction for the second iteration of Q-b1, reported in `MATCHDAY-STAGE-Q-B1-2.md`.
+
+> Firstly, I want to sincerely thank you for the eight hours you've spent on this.
+>
+> I've been playing the game on my Galaxy and comparing Natural movement on and off, and there is a very noticeable visual improvement.
+>
+> The players look considerably more natural, and the football itself feels much more believable.
+>
+> I appreciate the amount of effort that has gone into achieving these improvements, particularly given the ambitious targets we set. I'm really pleased with the progress.
+>
+> I've also reviewed the detailed checkpoint report and have the following feedback and decisions.
+>
+> ### 1. Q-b1: Overall progress
+>
+> I'm very happy with the improvements achieved so far.
+>
+> The reductions in sudden direction changes, incorrect facing, stationary possession, collective inactivity and unnecessary movement during stoppages are particularly encouraging.
+>
+> I'm glad we set ourselves the more ambitious targets rather than settling for a 50% improvement.
+>
+> More importantly, I can see a substantial difference when watching the game myself.
+>
+> I'd like to preserve commit `b363312`, build `1.8.0-matchday-qb1`, together with the report-only commit `23dff04`.
+>
+> However, I'd like to undertake one further focused iteration before formally closing Q-b1.
+>
+> ### 2. My visual feedback: Shielding the ball
+>
+> My only noticeable issue whilst playing was that, in a couple of scenes, a player appeared to become stuck in a repeating loop whilst shielding the ball.
+>
+> I'm guessing this may have been because another player was taking a while to get into position to receive the pass, although I appreciate that may not be the actual cause.
+>
+> Please investigate whether the player is repeatedly selecting the same shielding behaviour because the surrounding circumstances remain unchanged.
+>
+> I'd like prolonged possession to develop naturally, with the player potentially shielding, turning, adjusting his position, taking a controlled touch or looking for a passing opportunity.
+>
+> Nearby teammates and opponents should also react appropriately.
+>
+> I don't want us to replace unnatural stationary possession with repetitive shielding behaviour that looks equally unnatural.
+>
+> Please investigate the longest and most repetitive shielding sequences across a representative sample of highlights.
+>
+> I'd like to distinguish between legitimate prolonged shielding and a player appearing to be stuck in an animation or behaviour loop.
+>
+> Please retain the existing pass timing, player identity, ball contact and match-record safeguards.
+>
+> There is no need to change the underlying match engine to achieve this.
+>
+> ### 3. Foot sliding: Option B approved
+>
+> I'd like to pursue Option B: longer-stride walking and running pictures through our approved Blender D2 pipeline.
+>
+> I appreciate the improvement achievable through quicker feet, but I would prefer to address the underlying mismatch between stride length and player movement speed rather than compensate by making the players' legs move unnaturally quickly.
+>
+> Please retain Option A as a development comparison for now.
+>
+> I'd like you to produce a limited prototype of the longer-stride walking and running animations before rendering the complete library.
+>
+> Please also investigate whether we can improve the transition from walking to standing, including a suitable frame with both feet grounded where appropriate.
+>
+> My preference is for:
+>
+> - Natural walking, jogging and running cadence.
+> - Appropriate stride lengths.
+> - Reduced foot sliding.
+> - Smooth transitions between movement speeds.
+> - Natural acceleration and deceleration.
+> - Players coming to a believable stop.
+> - Consistency when moving with and without the ball.
+>
+> Please retain the existing Blender D2 model, proportions, kits, graphical style and approved rendering settings.
+>
+> Only the relevant movement poses should change.
+>
+> The estimated 60–80% reduction in foot sliding is encouraging, but please treat this as an estimate until it has been measured and visually assessed.
+>
+> I don't want the players taking exaggerated strides simply to achieve the numerical target.
+>
+> Once we are satisfied with the prototype, we can approve rendering the full set of applicable pictures.
+>
+> There is no need to reopen the wider animation library.
+>
+> ### 4. Remaining movement measurements
+>
+> I'm comfortable with the reported 0.6-second wrong-facing spell where the player is legitimately performing a drag-back.
+>
+> That is an example of a numerical exception which may represent correct football behaviour.
+>
+> Please retain the original measurement and document the reason, rather than changing the definition to make the test pass.
+>
+> The reduction in stationary possession across whole matches is slightly below our target in some samples.
+>
+> Please see whether the shielding-loop investigation also helps address these remaining cases.
+>
+> I'm comfortable with legitimate pauses when controlling the ball or preparing to pass.
+>
+> I don't want unnatural movement introduced solely to achieve a numerical target.
+>
+> Please also retain the existing contact safeguards and check the isolated header regression.
+>
+> The pre-existing worst kick identified in the contact audit should remain in the visual backlog for investigation during Q-b2 if it hasn't already been recorded.
+>
+> ### 5. Performance
+>
+> I accept the additional setup-time cost for the time being because the visual improvement is significant.
+>
+> However, please record the measured 15–35% increase explicitly in the Q-c optimisation backlog, together with the additional planner work you have identified.
+>
+> Please continue monitoring the performance cost of the new movement behaviour and any revised artwork.
+>
+> Our existing performance thresholds and provisional optimisation targets remain unchanged.
+>
+> There is no dedicated optimisation work authorised at this stage.
+>
+> ### 6. Regression
+>
+> I'm pleased that the existing regression safeguards identified the side effects during development and that you corrected the behaviour rather than weakening the tests.
+>
+> Please retain the original offside margin requirement and all existing contact and movement safeguards.
+>
+> Following the remaining Q-b1 corrections, please complete a full regression run against the final code and artwork.
+>
+> I'd like the final checkpoint to have a complete regression result rather than relying solely on individual suites rerun following the last corrections.
+>
+> Please retain the known setup-time exception for Q-c.
+>
+> ### 7. Repository screenshots and measurement correction
+>
+> Thank you for highlighting both issues transparently.
+>
+> I'm comfortable with the screenshots having been removed from the current repository.
+>
+> Assuming they contain no sensitive information, there is no need to rewrite the repository history or force-push simply to remove them from the earlier commit.
+>
+> Please retain the corrected movement measurements and clearly distinguish between sampled windows, estimated whole-match figures and actual highlights.
+>
+> ### 8. Q-b1 further iteration
+>
+> Please keep this next iteration focused on:
+>
+> - Investigating and correcting the repetitive shielding behaviour.
+> - Prototyping the longer-stride walking and running animations.
+> - Improving the walking-to-standing transition where practical.
+> - Retaining the existing movement improvements and contact accuracy.
+>
+> Please provide a playable offline preview so I can assess the revised movement on my Galaxy before approving the full artwork update and final Q-b1 closeout.
+>
+> As previously agreed, the numerical measurements are important, but my own visual assessment remains an essential part of the acceptance process.
+>
+> I'm extremely encouraged by what I've seen so far.
+>
+> Q-b2 is not authorised until we have completed this further Q-b1 review.
+>
+> The functional feature freeze and existing production controls remain in force.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> There is no need to produce video recordings.
+>
+> Once again, thank you sincerely for the time and effort you've put into this. The difference is very noticeable when watching the football, and I really appreciate the work that has gone into achieving it.
+
+## 7. The second iteration (12 December 2026): what is kept, what is added, and a correction to my tool
+
+Nothing in the agreed definitions or targets has changed. This section records three things for the second iteration (`MATCHDAY-STAGE-Q-B1-2.md`).
+
+### 7.1 Kept as agreed: the drag-back spell
+
+Over whole matches the longest genuine wrong-facing spell is 0.53 s on one sample and 0.60 s on another, against the target of 0.5 s. Both are a man pulling the ball back with his sole while still facing forward: correct football, counted because the drag-back has no aim for the definition to excuse. John (12 December 2026, 18:18): "Please retain the original measurement and document the reason, rather than changing the definition to make the test pass." The measurement is unchanged and still reports them. In the highlights every sample is within 0.5 s.
+
+### 7.2 A correction to my tool: three gestures were not read as they are drawn
+
+The agreed definition (section 3.1) is about how a man is **drawn**. Since 14 November 2026 the viewer has drawn three gestures facing the camera whichever way the man was facing: a man shown a card, a man in dismay, and a celebration with the arms aloft or in the group hug. It did so after choosing his heading, and whatever he was doing. `tools/qb1-audit.js` took the heading from the step before that. So a man in one of these gestures who was walking or running, and was drawn walking or running facing the camera whichever way he went, was read by the tool as facing the way he went. That was my error in writing the tool, not a property of the definition, and it affected every facing figure reported up to the first checkpoint, before and after alike.
+
+What follows from it:
+
+* **The figures already reported stand as what the tool read**, and are kept, labelled "as read". Beside them the second report gives the same samples **as drawn**, for the build before Q-b1, for the first checkpoint and for the second iteration (`--as-drawn`). The comparisons before and after remain like for like in both readings.
+* **The definition is not changed.** Reading the picture as it is drawn is what the definition always said. The correction makes the earlier builds' figures worse, not better.
+* **The viewer is corrected** in the second iteration (the rule is now for a man standing in the gesture; a man drawn walking or running faces where he goes), and the rule now sits inside the viewer's own heading function, so the tool reads the new build as drawn without any option.
+* Open play is only part of it: most of these pictures are after a goal, which the agreed measure does not count (the ball is dead). `tools/qb1-front-audit.js` counts them over the whole of every highlight, as an addition to the agreed measures.
+
+### 7.3 Added beside the agreed measures (none replaces one)
+
+| Addition | What it is | Why |
+|---|---|---|
+| `tools/qb1-hold-audit.js` | Prolonged possession (2 s or more within 3 m), shielding sequences, changes of direction, passes over the same ground, the same run of pictures coming round again on the same spot, loops, legitimate prolonged shielding | John's shielding-loop investigation (section 6, his part 2) |
+| Foot slide "on the grass" and "in the air" | The agreed foot-slide figure takes the lower foot as planted in every picture, so a running stride's flight counts as slide. The two parts are reported beside the agreed figure, which is unchanged | To show what the longer strides change and what the figure cannot show |
+| `tools/qb1-audit.js --as-drawn`, `--stride old`, `--library` | The correction of 7.2; the first checkpoint's pictures and timing in this build; another index of pictures | Like-for-like comparisons |
+| `tools/qb1-front-audit.js` | The three camera gestures on a moving man, over the whole of every highlight, as drawn | 7.2 |
+
+In every table of the second report, three kinds of figure are kept apart and labelled: **actual highlights** (every passage shown at the highlights pace, measured whole), **sampled windows** (20 thirty-second windows of each match, measured whole), and **whole-match estimates** (the sampled windows scaled by each match's open-play time).

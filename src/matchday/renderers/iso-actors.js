@@ -18,6 +18,7 @@
   // a step and a half a second and each picture was held for over a metre of travel, which read as gliding.) A cycle
   // is two steps. Running, he takes about three steps a second at a jog rising to three and a half flat out; walking,
   // about two. `cycle(movement, speed)` is the metres one cycle covers, held within the range the pictures suit.
+  const QSTOP_T = 0.34, QSTOP_WIDE = 0.18;   // Stage Q, Q-b1, second iteration: coming to a stand takes a third of a second: the last step held, then the back foot drawn up
   const STOP_FRAMES = { 1: 1, 5: 1 }, STOP_T = 0.3, STOP_RATE = 1.6;   // Stage Q, Q-b1: the library's walk has its feet together in pictures 1 and 5; the step is finished within 0.3 s, at 1.6 cycles a second
   const QB1_CAD = { walk: 1.15, run: 1.15, fast: 1.3, from: 6.0, to: 6.6 };   // Stage Q, Q-b1: how much quicker the feet turn over (walking; running; flat out, from 6 m/s to 6.6)
   const GAIT = {
@@ -37,7 +38,9 @@
       // stage C1: a man setting off from standing starts his stride at its first picture whenever the frame falls (the men
       // now get going more sharply, and where in the stride the first frame caught him used to depend on its timing)
       if (MD.STYLE && MD.STYLE.c1!==false && MD.STYLE.b2!==false){ if (!mv || mv==='idle'){ a.still = true; return a.cyc||0; } if (a.still){ a.still = false; a.cyc = Math.floor(a.cyc||0); return a.cyc; } }
-      if (mv && mv!=='idle') a.cyc = (a.cyc||0) + moved/GAIT.cycle(mv, v); return a.cyc||0; },
+      // (Stage Q, Q-b1, second iteration: where the style holds the longer strides, the legs turn at the rate that covers the ground
+      // the picture's feet are made for at his speed; iso-moves.js qcycle)
+      if (mv && mv!=='idle'){ const q = (MD.isoMoves && MD.isoMoves.qcycle)? MD.isoMoves.qcycle(a, v) : 0; a.cyc = (a.cyc||0) + moved/(q || GAIT.cycle(mv, v)); } return a.cyc||0; },
     // fixed: true draws the legs as they were before Milestone 4 Stage A2 (one stride length at every speed), which is how
     // the tests show that nothing else in the pictures has moved
     fixed: false,
@@ -77,12 +80,17 @@
     // Stage Q, Q-b1 (John, 12 December 2026: players coming to a natural stop): a man who stops walking finishes the step he is
     // in, his feet coming together, rather than his legs jumping to the standing picture wherever the step had got to: the
     // walk carries on in place to the walk's next feet-together picture (STOP_FRAMES), for at most STOP_T
-    if (!peek && QB1() && lib && lib.moves.walk){ if (mv==='walk'){ a.stopT = null; a.walked = true; } else if (mv==='idle' && a.walked){ if (a.stopT===null || a.stopT===undefined){ a.stopT = t; a.stopCyc = a.cyc || 0; }
-        const n = lib.poses[lib.moves.walk], c = a.stopCyc + Math.max(0, t - a.stopT)*STOP_RATE, f = Math.floor((c - Math.floor(c))*n) % n;
-        if (t - a.stopT < STOP_T && !STOP_FRAMES[f] && !STOP_FRAMES[Math.floor(((a.stopCyc - Math.floor(a.stopCyc)))*n) % n]) return { pose: lib.moves.walk, frame: f, lift };
-        a.walked = false; } else if (mv!=='idle') a.walked = false; }
-    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); if (lib && lib.moves.walk){ const q = MD.isoMoves.walk(lib, a); pose = q.pose; frame = q.frame; } }
-    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, peek? null : pl, a, t); pose = q.pose; frame = q.frame; } }
+    if (!peek && QB1() && lib && lib.moves.walk){ if (mv==='walk'){ a.stopT = null; a.stopLead = null; a.walked = true; } else if (mv==='idle' && a.walked){ if (a.stopT===null || a.stopT===undefined){ a.stopT = t; a.stopCyc = a.cyc || 0; }
+        // (second iteration, John: "a suitable frame with both feet grounded where appropriate": where the style has it, he comes to
+        // a stand on the step he was taking: both feet on the grass a short pace apart, the back foot drawn up, then standing)
+        if (lib.poses.qstop && MD.isoMoves.qOn && MD.isoMoves.qOn()){ if (a.stopLead===undefined || a.stopLead===null) a.stopLead = MD.isoMoves.lead(lib, a);
+          if (t - a.stopT < QSTOP_T && (!pl.action || pl.action==='none')) return { pose: 'qstop', frame: (a.stopLead==='L'? 0 : 2) + (t - a.stopT < QSTOP_WIDE? 0 : 1), lift };
+          a.walked = false; a.stopLead = null; }
+        else { const n = lib.poses[lib.moves.walk], c = a.stopCyc + Math.max(0, t - a.stopT)*STOP_RATE, f = Math.floor((c - Math.floor(c))*n) % n;
+          if (t - a.stopT < STOP_T && !STOP_FRAMES[f] && !STOP_FRAMES[Math.floor(((a.stopCyc - Math.floor(a.stopCyc)))*n) % n]) return { pose: lib.moves.walk, frame: f, lift };
+          a.walked = false; } } else if (mv!=='idle') a.walked = false; }
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); if (lib && lib.moves.walk){ const q = MD.isoMoves.walk(lib, a, pl.speedMs); pose = q.pose; frame = q.frame; } }
+    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = runFrame(SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, peek? null : pl, a, t, pl.speedMs); pose = q.pose; frame = q.frame; } }
     const ph = pl.actionPhase||0; const d = pl.actionDetail||{}; const v = d.variant||0;
     const moving = (pl.speedMs||0) >= 0.7;
     const act = pl.action||'none'; const dv = (pl.actionDetail && pl.actionDetail.variant)||0;
@@ -153,7 +161,7 @@
       case 'lunge': if ((pl.speedMs || 0) <= 1.6) pose = 'block'; break;
       case 'squareup': pose = 'appeal'; break;   // Stage D, D-b: the Blender library has its own squaring up and push (iso-moves.js); the painted library has the man appeal, and stretch to block for the push
       case 'push': pose = 'block'; break;
-      case 'chest': case 'thigh': if (ph < 0.45 || (pl.speedMs || 0) <= 1.2){ pose = 'receive'; frame = ph < 0.45? 0 : 1; } break;
+      case 'chest': case 'thigh': if (ph < 0.45 || (pl.speedMs || 0) <= (QB1()? 0.7 : 1.2)){ pose = 'receive'; frame = ph < 0.45? 0 : 1; } break;   // (Q-b1, second iteration: once the ball has dropped his legs go from 0.7 m/s, as for any standing picture)
       case 'throw': pose = 'celebrate'; frame = 0; break;   // stage C2b: the painted library throws in with its arms raised
       case 'throwrun': pose = 'runcheer'; break;            // and runs up with them raised   // stage C2a: the painted library brings a dropping ball down with its first touch   // a man still carried along by his pace keeps his legs going: only a man who has planted is drawn stretching
       case 'booked': pose = 'booked'; break;
@@ -166,8 +174,8 @@
     let pose = 'idle', frame = 0;
     const mv = r.movement || 'idle';
     const lib = MD.isoMoves? MD.isoMoves.active() : null; if (lib && lib.moves.walk) MD.isoMoves.settle(a, mv);
-    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); if (lib && lib.moves.walk){ const q = MD.isoMoves.walk(lib, a); pose = q.pose; frame = q.frame; } }
-    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, null, a); pose = q.pose; frame = q.frame; } }   // the referee keeps to the run: no sprint start
+    if (mv==='walk'){ pose = 'walk'; frame = GAIT.frame(a, SP.POSES.walk, true); if (lib && lib.moves.walk){ const q = MD.isoMoves.walk(lib, a, r.speedMs); pose = q.pose; frame = q.frame; } }
+    else if (mv==='jog' || mv==='run' || mv==='sprint'){ pose = 'run'; frame = GAIT.frame(a, SP.POSES.run); if (lib && lib.moves.run){ const q = MD.isoMoves.run(lib, null, a, undefined, r.speedMs); pose = q.pose; frame = q.frame; } }   // the referee keeps to the run: no sprint start
     if (r.signal==='yellow' || r.signal==='red') pose = 'card';
     else if (r.signal==='whistle') pose = 'whistle';
     else if (r.signal==='goal' || r.signal==='penalty') pose = 'point';   // (stage B3: pointing to the spot)
@@ -187,10 +195,10 @@
     if (l.flag==='point') return own? { pose: 'flagpoint', frame: l.point||0 } : { pose: 'point', frame: 0 };
     if (mv==='walk' || ((mv==='jog' || mv==='run') && l.speedMs <= 3.5)){
       if (own) return { pose: 'flagside', frame: Math.floor(((a.dist||0)/1.1) % 4) };
-      if (lib && lib.moves.walk) return MD.isoMoves.walk(lib, a); return { pose: 'walk', frame: GAIT.frame(a, SP.POSES.walk, true) }; }
+      if (lib && lib.moves.walk) return MD.isoMoves.walk(lib, a, l.speedMs); return { pose: 'walk', frame: GAIT.frame(a, SP.POSES.walk, true) }; }
     if (mv==='jog' || mv==='run' || mv==='sprint'){
-      if (own){ const n = MD.isoMoves.count('flagrun'); return { pose: 'flagrun', frame: lib && lib.moves.run? MD.isoMoves.run(lib, null, a).frame % n : GAIT.frame(a, n) }; }
-      if (lib && lib.moves.run) return MD.isoMoves.run(lib, null, a); return { pose: 'run', frame: GAIT.frame(a, SP.POSES.run) }; }
+      if (own){ const n = MD.isoMoves.count('flagrun'); return { pose: 'flagrun', frame: GAIT.frame(a, n) }; }   // (its own twelve pictures, at the point of the cycle he has reached, whatever a player's run is drawn in)
+      if (lib && lib.moves.run) return MD.isoMoves.run(lib, null, a, undefined, l.speedMs); return { pose: 'run', frame: GAIT.frame(a, SP.POSES.run) }; }
     return { pose: own? 'flagidle' : 'idle', frame: 0 };
   }
 
@@ -216,6 +224,8 @@
   // facing it. Turning towards an aim is still immediate, so the ball is struck exactly as before.
   const AIMED = { pass:1, shoot:1, volley:1, header:1, dive:1, catch:1, tackle:1, block:1, receive:1, chest:1, thigh:1, throw:1, placed:1, chip:1, glance:1, divehead:1, bicycle:1, punch:1, tip:1, smother:1, highfive:1 };
   const QB1 = () => !!(MD.STYLE && MD.STYLE.qb1!==false);
+  // the gestures made to the camera (since 14 November 2026): a man shown a card, a man in dismay, arms aloft and the group hug
+  const FRONT = (act, dv) => act==='booked' || act==='dismay' || (act==='celebrate' && (dv===0 || dv===3));
   const TURN = { move: 12, stand: 4.5, near: 1.0 };   // radians a second moving and standing; the ball nearer than this (metres) is not turned to
   const turnTo = (cur, target, max) => { let d = target - cur; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI; if (d > max) d = max; else if (d < -max) d = -max; let f = cur + d; if (f > Math.PI) f -= 2*Math.PI; else if (f < -Math.PI) f += 2*Math.PI; return f; };
   function heading(pl, a, t, ctx, cut){
@@ -230,7 +240,12 @@
     const v = pl.speedMs||0, ball = ctx && ctx.ball; let target = a.ang, rate = TURN.move;
     const ballAng = ball && Math.hypot((ball.x - pl.x)*DIM.L, (ball.y - pl.y)*DIM.W) > TURN.near? angleTo(pl, ball) : undefined;
     const asWalking = STANDING[act] && v >= 0.7;   // (an action drawn walking while he is still on the move, a man in dismay walking away, faces where he walks)
-    if ((act!=='none' && !asWalking) || pl.intent==='jockey' || pl.intent==='shield' || (pl.hasBall && v < 0.5)){ if (pl.facingAngle!==undefined) target = pl.facingAngle; }   // (the man on the ball, slow or still, faces as the play has him: shielding it, looking up)
+    // (second iteration: the gestures made to the camera are made to it standing. They used to be turned to it after this
+    // function, at once and whatever the man was doing, so a man in dismay walking back, or one running to the huddle with
+    // his arms up, was drawn walking or running facing the camera whichever way he went, and no measure taken from this
+    // function saw it. Now a man drawn walking or running faces where he goes, and turns to the camera as he stands.)
+    if (FRONT(act, (pl.actionDetail && pl.actionDetail.variant)||0) && !asWalking) target = SP.HEADING.S;
+    else if ((act!=='none' && !asWalking) || pl.intent==='jockey' || pl.intent==='shield' || pl.intent==='contain' || (pl.hasBall && v < 0.5)){ if (pl.facingAngle!==undefined) target = pl.facingAngle; }   // (the man on the ball, slow or still, faces as the play has him: shielding it, looking up)
     else if (v >= 0.5){ const va = Math.atan2((pl.vy||0)*DIM.W, (pl.vx||0)*DIM.L); target = va;
       const watch = ballAng!==undefined && ctx.poss && pl.teamId!==ctx.poss && PR.angleDiff(va, ballAng) > Math.PI/2 && v < (a.watch? 1.6 : 1.2); a.watch = watch; if (watch) target = ballAng; }   // stepping back or across, watching the ball (from under 1.2 m/s until over 1.6, so he does not flick between the two)
     else if (v > 0.2){ a.watch = false; if (pl.facingAngle!==undefined) target = pl.facingAngle; }
@@ -251,7 +266,7 @@
     const act = pl.action||'none';
     heading(pl, a, t, st.qb1Ctx, kind!=='player' || st.sceneCut);
     const dv = (pl.actionDetail && pl.actionDetail.variant)||0;
-    if (act==='booked' || act==='dismay' || (act==='celebrate' && (dv===0 || dv===3))){ a.dir = 'S'; if (QB1()) a.ang = SP.HEADING.S; }
+    if (FRONT(act, dv)){ if (!QB1()) a.dir = 'S'; }   // (with Q-b1 on, heading() has turned him to the camera, if he is standing for it)
     else if (act==='celebrate' && dv===2 && (pl.actionPhase||0) >= 0.45 && pl.aim){ a.dir = PR.dir8(angleTo(pl, pl.aim), a.dir, 0.05); if (QB1()) a.ang = angleTo(pl, pl.aim); }   // the knee slide faces the crowd
     const pf = kind==='ref'? refPose(pl, a) : kind==='line'? linePose(pl, a) : poseFor(pl, a, t); const pose = pf.pose, lift = pf.lift;
     // a pose is asked for by a frame it has: an action taken while walking or running came with the stride's frame, which a
@@ -332,5 +347,5 @@
     return { items, shadows };
   }
 
-  MD.iso.actors = { build, heading, QB1_CAD, poseFor, refPose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, GAIT, HYST, ZONE, JUMP };
+  MD.iso.actors = { build, heading, FRONT, frontInHeading: true, QB1_CAD, poseFor, refPose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, GAIT, HYST, ZONE, JUMP };
 })(typeof window!=='undefined'? window : globalThis);

@@ -1,0 +1,34 @@
+8 matches, 60 three-second windows each, 30 pictures a second (cadence)
+            share   speed   steps/s   held: mean    95%     foot slide: a step   per metre
+walk        64%   1.65    2.30      0.17 m   0.23 m       0.25 m       0.41 m
+jog         31%   3.24    3.40      0.15 m   0.25 m       0.17 m       0.21 m
+run          4%   5.80    3.77      0.29 m   0.59 m       0.62 m       0.50 m
+sprint       0%   7.89    5.11      0.35 m   0.54 m       0.51 m       0.42 m
+changes of movement              count   feet jump   leading foot changes sides
+a ball action to a ball action                   51    0.18 m      6%
+a ball action to accel                           14    0.39 m      71%
+a ball action to idle                           221    0.10 m      0%
+a ball action to runcheer                         2    0.18 m      0%
+a ball action to sprint                           1    0.72 m      100%
+a ball action to stride                         133    0.36 m      43%
+a ball action to walk                           548    0.18 m      6%
+accel to a ball action                           10    0.36 m      40%
+accel to sprint                                 128    0.23 m      9%
+accel to stride                                 595    0.17 m      0%
+accel to walk                                     2    0.13 m      0%
+idle to a ball action                           224    0.20 m      0%
+idle to walk                                   4663    0.05 m      0%
+runcheer to a ball action                         5    0.21 m      0%
+runcheer to walk                                  3    0.29 m      33%
+sprint to a ball action                           2    0.68 m      100%
+sprint to accel                                  77    0.20 m      0%
+sprint to stride                                 84    0.18 m      5%
+stride to a ball action                         137    0.36 m      45%
+stride to accel                                 839    0.10 m      0%
+stride to sprint                                 33    0.17 m      15%
+stride to walk                                 5152    0.16 m      0%
+walk to a ball action                           560    0.29 m      32%
+walk to idle                                   4293    0.15 m      0%
+walk to stride                                 5129    0.16 m      0%
+within a ball action, a change of picture      1826    0.13 m      0%
+pictures the game asked this style for: 960960 times, 151 different (pose, frame, outfield or goalkeeper); not in its library: 0

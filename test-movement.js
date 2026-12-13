@@ -104,7 +104,14 @@ console.log('5. the pictures');
   ok(Object.keys(C1).every(k => LIB.poses[k]===C1[k]) && LIB.lock==='58a929fcc820', 'the Blender library holds the C1 poses (' + Object.entries(C1).map(([k, v]) => k + ' ' + v).join(', ') + '), rendered from the locked model (' + LIB.lock + ')');
   const ACT = MD.iso.actors, was = MD.isoAssets.library;
   const pose = (pl, lib) => { MD.isoAssets.library = () => lib; const o = ACT.poseFor(Object.assign({ action: 'none', actionPhase: 0, movement: 'idle', speedMs: 0 }, pl), { dir: 'S', cyc: 0.3, dist: 0 }, 0); MD.isoAssets.library = was; return o.pose; };
+  // (Stage Q, Q-b1, second iteration, a justified change: TESTING-BACKLOG.md, section 19. The longer-stride prototype John asked
+  // for draws a man flat out in its own sprint (`qsprint`) and a man running in its own run (`qrun`), so the picture's name is no
+  // longer `sprint`. The check as it was written still holds for the library's own pictures, which the prototype keeps beside the
+  // new ones: it is made, word for word, with the longer strides switched off; and the same is asked of the longer strides.)
+  MD.STYLE.qb1Stride = false;
   ok(pose({ movement: 'sprint', speedMs: 7.5 }, LIB)==='sprint' && pose({ movement: 'run', speedMs: 5.5 }, LIB)!=='sprint', 'a man flat out is drawn in the sprint, a man running in the run');
+  delete MD.STYLE.qb1Stride;
+  ok(pose({ movement: 'sprint', speedMs: 7.5 }, LIB)==='qsprint' && pose({ movement: 'run', speedMs: 5.5 }, LIB)==='qrun', 'and with the longer strides (the prototype) a man flat out is drawn in the longer sprint, a man running in the longer run');
   ok(pose({ intent: 'jockey', movement: 'walk', speedMs: 2 }, LIB)==='jockey', 'a defender jockeying is drawn side-on and low');
   ok(['feint', 'turn', 'touch'].every(a => pose({ action: a, actionPhase: 0.5, movement: 'jog', speedMs: 3.5 }, LIB)===a) && pose({ action: 'lunge', actionPhase: 0.5, movement: 'walk', speedMs: 1.0 }, LIB)==='lunge', 'the feint, the turn, the lunge and the dribbling touch have their own pictures');
   ok(pose({ action: 'lunge', actionPhase: 0.5, movement: 'jog', speedMs: 3.5 }, LIB)!=='lunge' && pose({ action: 'lunge', actionPhase: 0.5, movement: 'jog', speedMs: 3.5 }, null)!=='block', 'a defender still carried along by his pace keeps his legs going: the lunge is drawn once he has planted');

@@ -1,0 +1,459 @@
+{
+ "meta": {
+  "seed": 4242,
+  "subs": false,
+  "qb1": false,
+  "asDrawn": true,
+  "matches": 12,
+  "openMinutes": 1034.3499999990918,
+  "matchMinutes": 1080.0399999990502,
+  "hlMinutes": 43.10111111108198,
+  "hlOpenMinutes": 31.283333333337847
+ },
+ "views": {
+  "sample": {
+   "minutesMeasured": 120,
+   "openMinutesMeasured": 115.5,
+   "suddenChangesPerMatch": {
+    "unexplained": 0,
+    "byKind": {
+     "explained: into an action": 638.2736388878217
+    }
+   },
+   "facing": {
+    "movingPictures": 1595407,
+    "aligned": 0.7699508652024217,
+    "oneOff": 0.21178232262989946,
+    "legitimate": {
+     "facing the aim of an action": 0.004464064655601988,
+     "sideways, watching the ball": 0.0037150394852222663,
+     "backing away, watching the ball": 0.0031108049544724325,
+     "the man a pass is for, facing the ball": 0.0001241062625399036,
+     "jockeying": 0.0014272220192088915
+    },
+    "unexplainedShare": 0.005425574790633362,
+    "genuineSpellsPerMatch": 2.239434485144141,
+    "genuineMedian": 0.3333333333333333,
+    "genuineLongest": 0.4,
+    "genuineOver05PerMatch": 0,
+    "responsiveTurnsPerMatch": 2355.1386002099216,
+    "genuineSeconds": 1.0666666666666667
+   },
+   "sliding": {
+    "withBall": {
+     "metres": 4713.702341412268,
+     "unchangingShare": 0,
+     "byPose": {},
+     "footSlidePerMetre": 0.2577752661174753
+    },
+    "without": {
+     "metres": 239731.57853436779,
+     "unchangingShare": 0.00000789549093506717,
+     "byPose": {
+      "slide": 1.8927985051674443
+     },
+     "footSlidePerMetre": 0.30950340917037256
+    },
+    "footSlidePerMetre": 0.3085894852469466,
+    "footSlideOnGrassPerMetre": 0.3080077183410636,
+    "footSlideInAirPerMetre": 0.0007603330196378299,
+    "byGait": {
+     "stride": {
+      "metres": 92534,
+      "slidePerMetre": 0.2356870966550397,
+      "onGrassPerMetre": 0.2356479139259882,
+      "inAirPerMetre": 0.00003918272905150894
+     },
+     "walk": {
+      "metres": 85220,
+      "slidePerMetre": 0.3729234215125426,
+      "onGrassPerMetre": 0.3729234215125426,
+      "inAirPerMetre": 0
+     },
+     "accel": {
+      "metres": 7623,
+      "slidePerMetre": 0.48602045530258287,
+      "onGrassPerMetre": 0.48437207849838415,
+      "inAirPerMetre": 0.0022339433465969768
+     },
+     "sprint": {
+      "metres": 1219,
+      "slidePerMetre": 0.23545577502336007,
+      "onGrassPerMetre": 0.15966942750033675,
+      "inAirPerMetre": 0.09946316085990672
+     }
+    },
+    "slowCreepShare": 0.002087463491935013
+   },
+   "possession": {
+    "stillSpellsPerMatch": 37.32390808573569,
+    "unnaturalPerMatch": 0.7464781617147137,
+    "median": 1.1333333333333333,
+    "pressured": 0.7,
+    "shownSeconds": {
+     "walk": 7.200000000000001,
+     "idle": 28.333333333333336,
+     "kick (pass)": 20.799999999999994,
+     "kick_b (pass)": 1.9333333333333331,
+     "walk (pass)": 0.06666666666666667,
+     "walk (receive)": 0.6,
+     "receive (receive)": 0.8,
+     "kick (placed)": 0.9333333333333333,
+     "kick_b (placed)": 0.06666666666666667
+    }
+   },
+   "inactivity": {
+    "episodesPerMatch": 2.239434485144141,
+    "secondsPerMatch": 2.338964906706103,
+    "keeperHoldingSecondsPerMatch": 1.4431911126484462
+   }
+  },
+  "highlights": {
+   "minutesMeasured": 43.1,
+   "openMinutesMeasured": 31.3,
+   "suddenChangesPerMatch": {
+    "unexplained": 0,
+    "byKind": {
+     "explained: into an action": 29.166666666666664
+    }
+   },
+   "facing": {
+    "movingPictures": 424423,
+    "aligned": 0.7611863636042344,
+    "oneOff": 0.21906447105835453,
+    "legitimate": {
+     "facing the aim of an action": 0.004921976424463331,
+     "sideways, watching the ball": 0.003593113474057721,
+     "backing away, watching the ball": 0.0029734486585317006,
+     "jockeying": 0.003084187237732168,
+     "the man a pass is for, facing the ball": 0.00011073857920046746
+    },
+    "unexplainedShare": 0.005065700963425639,
+    "genuineSpellsPerMatch": 0,
+    "genuineMedian": 0,
+    "genuineLongest": 0,
+    "genuineOver05PerMatch": 0,
+    "responsiveTurnsPerMatch": 60.666666666666664,
+    "genuineSeconds": 0
+   },
+   "sliding": {
+    "withBall": {
+     "metres": 937.0587312385712,
+     "unchangingShare": 0,
+     "byPose": {},
+     "footSlidePerMetre": 0.2811629303960603
+    },
+    "without": {
+     "metres": 68854.06090007482,
+     "unchangingShare": 0,
+     "byPose": {},
+     "footSlidePerMetre": 0.3062919156388212
+    },
+    "footSlidePerMetre": 0.30602843548008896,
+    "footSlideOnGrassPerMetre": 0.3046151178966351,
+    "footSlideInAirPerMetre": 0.0018231251845409547,
+    "byGait": {
+     "stride": {
+      "metres": 28537,
+      "slidePerMetre": 0.24362818310536377,
+      "onGrassPerMetre": 0.24354258044984234,
+      "inAirPerMetre": 0.00008560265552134998
+     },
+     "walk": {
+      "metres": 20113,
+      "slidePerMetre": 0.3726112675172256,
+      "onGrassPerMetre": 0.3726035191047619,
+      "inAirPerMetre": 0.000011437729824285342
+     },
+     "accel": {
+      "metres": 2727,
+      "slidePerMetre": 0.48515588454610925,
+      "onGrassPerMetre": 0.48293325203113213,
+      "inAirPerMetre": 0.002958323384955333
+     },
+     "sprint": {
+      "metres": 757,
+      "slidePerMetre": 0.24400428627167792,
+      "onGrassPerMetre": 0.1581274936482436,
+      "inAirPerMetre": 0.11134640479935573
+     }
+    },
+    "slowCreepShare": 0.001383441039036934
+   },
+   "possession": {
+    "stillSpellsPerMatch": 3.083333333333333,
+    "unnaturalPerMatch": 0.08333333333333333,
+    "median": 1.2,
+    "pressured": 0.7027027027027027,
+    "shownSeconds": {
+     "walk (receive)": 1.7333333333333332,
+     "receive (receive)": 2.9333333333333336,
+     "idle": 19.333333333333332,
+     "shoot (shoot)": 2.1333333333333333,
+     "shoot_b (shoot)": 0.3333333333333333,
+     "kick (pass)": 9.866666666666669,
+     "kick_b (pass)": 1.4,
+     "walk": 3.1333333333333333,
+     "kick (placed)": 3.1999999999999997,
+     "kick_b (placed)": 0.3333333333333333,
+     "walk (pass)": 0.2
+    }
+   },
+   "inactivity": {
+    "episodesPerMatch": 0.08333333333333333,
+    "secondsPerMatch": 0.08888888888888888,
+    "keeperHoldingSecondsPerMatch": 0.9666666666666648
+   }
+  }
+ },
+ "stoppages": {
+  "all": {
+   "throw-in": {
+    "n": 243,
+    "meanSeconds": 6.123456790120854,
+    "sprintedShare": 0.021604938271604937,
+    "needlessSprintShare": 0.020164609053497942,
+    "standingShare": 0.3743657331136738,
+    "jog36Share": 0.08101169159469139,
+    "runningPerRestart": 4.053497942386831,
+    "runningNoReasonPerRestart": 3.337448559670782,
+    "farWithTime": 3612,
+    "rushingShare": 0,
+    "togetherShare": 0.00411522633744856,
+    "few": false
+   },
+   "goal kick": {
+    "n": 56,
+    "meanSeconds": 3.0428571428557274,
+    "sprintedShare": 0,
+    "needlessSprintShare": 0,
+    "standingShare": 0.07434701492537313,
+    "jog36Share": 0.018139675501360475,
+    "runningPerRestart": 5.285714285714286,
+    "runningNoReasonPerRestart": 4.803571428571429,
+    "farWithTime": 932,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": false
+   },
+   "goal": {
+    "n": 30,
+    "meanSeconds": 12.219999999993645,
+    "sprintedShare": 0.0016666666666666668,
+    "needlessSprintShare": 0,
+    "standingShare": 0.7102347983142685,
+    "jog36Share": 0.2811136505298151,
+    "runningPerRestart": 1,
+    "runningNoReasonPerRestart": 0,
+    "farWithTime": 383,
+    "rushingShare": 0,
+    "togetherShare": 1,
+    "few": false
+   },
+   "corner": {
+    "n": 17,
+    "meanSeconds": 5.470588235291901,
+    "sprintedShare": 0.011764705882352941,
+    "needlessSprintShare": 0,
+    "standingShare": 0.29552845528455285,
+    "jog36Share": 0.08290055779957684,
+    "runningPerRestart": 6.176470588235294,
+    "runningNoReasonPerRestart": 6.176470588235294,
+    "farWithTime": 245,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "free kick": {
+    "n": 14,
+    "meanSeconds": 15.157142857134545,
+    "sprintedShare": 0,
+    "needlessSprintShare": 0,
+    "standingShare": 0.31362244897959185,
+    "jog36Share": 0.07961049580019326,
+    "runningPerRestart": 0.5714285714285714,
+    "runningNoReasonPerRestart": 0.2857142857142857,
+    "farWithTime": 119,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "booking": {
+    "n": 2,
+    "meanSeconds": 19.299999999982447,
+    "sprintedShare": 0.05,
+    "needlessSprintShare": 0.05,
+    "standingShare": 0.46187845303867403,
+    "jog36Share": 0.15862422997946612,
+    "runningPerRestart": 0,
+    "runningNoReasonPerRestart": 0,
+    "farWithTime": 10,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "penalty": {
+    "n": 2,
+    "meanSeconds": 22.599999999990587,
+    "sprintedShare": 0.05,
+    "needlessSprintShare": 0.05,
+    "standingShare": 0.6009302325581395,
+    "jog36Share": 0.42657342657342656,
+    "runningPerRestart": 0.5,
+    "runningNoReasonPerRestart": 0,
+    "farWithTime": 6,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "offside": {
+    "n": 1,
+    "meanSeconds": 5.199999999995271,
+    "sprintedShare": 0.3,
+    "needlessSprintShare": 0.25,
+    "standingShare": 0.4875,
+    "jog36Share": 0.08780487804878048,
+    "runningPerRestart": 3,
+    "runningNoReasonPerRestart": 2,
+    "farWithTime": 13,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "goal disallowed": {
+    "n": 1,
+    "meanSeconds": 15.599999999985812,
+    "sprintedShare": 0,
+    "needlessSprintShare": 0,
+    "standingShare": 0.375,
+    "jog36Share": 0,
+    "runningPerRestart": 1,
+    "runningNoReasonPerRestart": 1,
+    "farWithTime": 15,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "__all": {
+    "n": 366,
+    "sprintedShare": 0.01639344262295082,
+    "needlessSprintShare": 0.014617486338797813,
+    "runningNoReasonPerRestart": 3.2568306010928962,
+    "rushingShare": 0,
+    "standingShare": 0.41151029295328584,
+    "jog36Share": 0.09754292729688367,
+    "togetherShare": 0.08469945355191257
+   }
+  },
+  "highlights": {
+   "goal kick": {
+    "n": 15,
+    "meanSeconds": 3.053333333332178,
+    "sprintedShare": 0,
+    "needlessSprintShare": 0,
+    "standingShare": 0.07191780821917808,
+    "jog36Share": 0.012177121771217712,
+    "runningPerRestart": 5,
+    "runningNoReasonPerRestart": 4.466666666666667,
+    "farWithTime": 253,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "corner": {
+    "n": 13,
+    "meanSeconds": 5.630769230766952,
+    "sprintedShare": 0.011538461538461539,
+    "needlessSprintShare": 0,
+    "standingShare": 0.32372013651877135,
+    "jog36Share": 0.07166288165531164,
+    "runningPerRestart": 5.538461538461538,
+    "runningNoReasonPerRestart": 5.538461538461538,
+    "farWithTime": 200,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "free kick": {
+    "n": 5,
+    "meanSeconds": 15.039999999989083,
+    "sprintedShare": 0,
+    "needlessSprintShare": 0,
+    "standingShare": 0.3173410404624277,
+    "jog36Share": 0.07451312447078746,
+    "runningPerRestart": 1.2,
+    "runningNoReasonPerRestart": 0.8,
+    "farWithTime": 47,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "penalty": {
+    "n": 2,
+    "meanSeconds": 22.599999999990587,
+    "sprintedShare": 0.05,
+    "needlessSprintShare": 0.05,
+    "standingShare": 0.6009302325581395,
+    "jog36Share": 0.42657342657342656,
+    "runningPerRestart": 0.5,
+    "runningNoReasonPerRestart": 0,
+    "farWithTime": 6,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "booking": {
+    "n": 1,
+    "meanSeconds": 20.599999999981264,
+    "sprintedShare": 0.1,
+    "needlessSprintShare": 0.1,
+    "standingShare": 0.5804123711340207,
+    "jog36Share": 0.35995085995085996,
+    "runningPerRestart": 0,
+    "runningNoReasonPerRestart": 0,
+    "farWithTime": 3,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "offside": {
+    "n": 1,
+    "meanSeconds": 5.199999999995271,
+    "sprintedShare": 0.3,
+    "needlessSprintShare": 0.25,
+    "standingShare": 0.4875,
+    "jog36Share": 0.08780487804878048,
+    "runningPerRestart": 3,
+    "runningNoReasonPerRestart": 2,
+    "farWithTime": 13,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "throw-in": {
+    "n": 1,
+    "meanSeconds": 14.000000000003183,
+    "sprintedShare": 0.3,
+    "needlessSprintShare": 0.3,
+    "standingShare": 0.5461538461538461,
+    "jog36Share": 0.01864406779661017,
+    "runningPerRestart": 1,
+    "runningNoReasonPerRestart": 1,
+    "farWithTime": 15,
+    "rushingShare": 0,
+    "togetherShare": 0,
+    "few": true
+   },
+   "__all": {
+    "n": 38,
+    "sprintedShare": 0.025,
+    "needlessSprintShare": 0.019736842105263157,
+    "runningNoReasonPerRestart": 3.8421052631578947,
+    "rushingShare": 0,
+    "standingShare": 0.3772419627749577,
+    "jog36Share": 0.11703572884119005,
+    "togetherShare": 0
+   }
+  }
+ }
+}

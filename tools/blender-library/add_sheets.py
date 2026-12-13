@@ -42,7 +42,7 @@ def pack(cells):
     for k in keys:
         ims = cells[k]; half = max(max(fx, im.shape[1] - fx) for im, (fx, fy) in ims.values()); up = max(fy for im, (fx, fy) in ims.values()); down = max(im.shape[0] - fy for im, (fx, fy) in ims.values())
         sized.append((k, 2*half, up + down, up))
-    width = max(cw for k, cw, ch, up in sized)*len(BUILD.DIRS); rows = []; y = 0; x = 0; shelf = 0
+    width = max(cw for k, cw, ch, up in sized)*len(BUILD.DIRS)*BUILD.ACROSS; rows = []; y = 0; x = 0; shelf = 0   # (two of the widest row across: build_sheets.py ACROSS)
     for k, cw, ch, up in sized:
         if x and x + cw*len(BUILD.DIRS) > width: y += shelf; x = 0; shelf = 0
         rows.append([k, y, cw, ch, up, x]); x += cw*len(BUILD.DIRS); shelf = max(shelf, ch)
@@ -83,11 +83,13 @@ def main():
         back = np.array(Image.open(png).convert('RGBA')); assert np.array_equal(back, sh), 'the packed sheet does not read back as it was written'
         out = dict(meta); out['poses'] = { p: counts[p] for p in sorted(counts, key=lambda p: (BUILD.ORDER.index(p) if p in BUILD.ORDER else len(BUILD.ORDER), p)) }
         out['officials'] = sorted(officials); out['rows'] = rows
+        out['moves'] = { k: v for k, v in BUILD.MOVES.items() if v in counts }   # (Stage Q, Q-b1: movements added with their pictures are named, as build_sheets.py names them)
         json.dump(out, open(os.path.join(a.out, f'blender-{spr}.json'), 'w'), separators=(',', ':'))
         report['sizes'][spr] = { 'rows': len(rows), 'pictures': len(rows)*len(BUILD.DIRS), 'added': added, 'kept': len(before)*len(BUILD.DIRS), 'sheet': [int(width), int(height)], 'pngBytes': os.path.getsize(png), 'figurePixels': px, 'sha256': hashlib.sha256(open(png, 'rb').read()).hexdigest() }
         print(spr, report['sizes'][spr], said)
     if a.report: json.dump(report, open(a.report, 'w'), indent=1)
     if a.reference:
         ref = os.path.join(ROOT, 'tools/reference/blender-library-sheets.json'); old = json.load(open(ref))
-        json.dump(dict(old, lock=report['lock'], sizes={ k: dict(v) for k, v in report['sizes'].items() }, officials=old.get('officials', "Stage D, D-a: the match officials added by tools/blender-library/add_sheets.py (every earlier picture kept pixel for pixel)"), stageDb="Stage D, D-b: squaring up and the push (every figure), the flag waved and play on (the officials), added by tools/blender-library/add_sheets.py (every earlier picture kept pixel for pixel)"), open(ref, 'w'), indent=1)
+        json.dump(dict(old, lock=report['lock'], sizes={ k: dict(v) for k, v in report['sizes'].items() }, officials=old.get('officials', "Stage D, D-a: the match officials added by tools/blender-library/add_sheets.py (every earlier picture kept pixel for pixel)"), stageDb=old.get('stageDb', "Stage D, D-b: squaring up and the push (every figure), the flag waved and play on (the officials), added by tools/blender-library/add_sheets.py (every earlier picture kept pixel for pixel)"),
+                       stageQb1="Stage Q, Q-b1's second iteration (12 December 2026): the prototype of the longer strides (qwalk, qjog, qrun, qsprint) and the stop from a walk (qstop), every figure, added by tools/blender-library/add_sheets.py (every earlier picture kept pixel for pixel; the sheets packed two rows across from here on, build_sheets.py ACROSS)"), open(ref, 'w'), indent=1)
 if __name__ == '__main__': main()

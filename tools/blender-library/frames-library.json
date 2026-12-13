@@ -1,5 +1,5 @@
 {
- "what": "The Blender player library (model D2, approved by John on 3 December 2026): every grid to render, by checkpoint. Rendered by tools/blender-library/render.sh, which holds the locked settings; turned into the game's sheets by tools/blender-library/build_sheets.py. Each pose is rendered for the three hairstyles and for a goalkeeper (gloves) in the three hairstyles. Checkpoint 1: standing (idle), walking (walk8, eight frames, in the game as 'walk'), the run (stride, twelve frames) and the sprint start (accel, six). Checkpoint 2: the ball actions, each key picture the game's own (kick, shoot, receive, poke, slide, block, getup, header, volley) and the picture half way between each two (name_b). Checkpoint 3: everything else the game shows a player, a goalkeeper or the referee doing (set, dive, parry, catch, celebrate, runcheer, kneeslide, hug, booked, dismay, kneel, appeal, whistle, card, point), with half-way pictures for the dive, the parry, the catch and the knee slide. A grid marked wide is rendered in a cell twice as wide: the slide and getting up, which lie along the ground, and the four whose striking leg reaches past a normal cell (the poke, the shot's follow-through, the volley's strike); tools/blender-library/audit.py reports any render that touches the edge of its cell. A goalkeeper's sprint start (two grids of three) is wide as well from 4 December 2026: his larger glove reaches the side of a normal cell. Checkpoint 4 is Milestone 4, stage B2 (5 December 2026): the goalkeeper's way down to a low save (lowdive) and his waist-height parry (parrymid), and the free kick's pictures: standing in a wall (wall), the wall jumping (wallup, two frames), placing the ball (place) and waiting to take it (ready). Checkpoint 5 is the close of Milestone 4, stage B3 (John, 5 December 2026, 18:43): the goalkeeper's full-length dive (fulldive, five frames: the take-off, rising, full length in the air, the landing, gathering himself; wide), and carrying the ball in the hands: bending to pick it up (pickup, wide: his hands reach past a normal cell), standing with it (carry) and walking with it (carrywalk, eight frames). Checkpoint 6 is Milestone 4, stage C1 (John, 6 December 2026): a sprint of its own (sprint, ten frames, a longer reach and more lean than the run; wide, as its stride reaches past a normal cell), the dribbling touch (touch), the feint (feint, two frames: the dip and the cut; wide), turning back with the ball (turn; wide), the defender's jockey (jockey, four frames of side-on shuffling; wide) and the beaten lunge (lunge; wide). Checkpoint 7 (stage C2a, 6 December 2026): a dropping ball controlled on the chest (chest, two frames: meeting it leaning back, and the cushion) and on the thigh (thigh, two frames: the thigh raised level, and the leg coming down), rendered wide as they reach out of the standing figure's cell. Checkpoint 8 (stage C2b, 6 December 2026): the throw-in (throw, three frames: the ball behind the head, the release, the follow-through; both feet down) and a long throw's run-up (throwrun, six frames: the legs of a jog, the ball held above the head), rendered wide. Checkpoint 9 (stage C2c, 6 December 2026): the finishes: the chip (chip, three frames: the plant, the foot under the ball leaning back, a short high follow-through), the glancing header (glance, three frames: the header's own with the head turned), the diving header (divehead, three frames: the take-off, flat out in the air at the contact, down on the chest) and the overhead kick (bicycle, four frames: the take-off leaning back, on his back in the air with the kicking leg up at the contact, coming down, landed), rendered wide. Checkpoint 10 (stage C2d, 7 December 2026): the goalkeeper's punch (punch, three frames: rising with the fists drawn up, both fists at full reach above his head at the contact, landing), his fingertips over the bar (tip, three frames: the take-off back, one arm at full stretch above his head at the contact, falling away), the smother (smother, three frames: going down sideways, lying across the ball with the arms round it at the contact, gathered), the scramble up off the ground (scramble, two frames: on his hands and knees, rising and driving across) and the high five (highfive, two frames: the hand drawn up, the palm met in front of him), rendered wide.",
+ "what": "The Blender player library (model D2, approved by John on 3 December 2026): every grid to render, by checkpoint. Rendered by tools/blender-library/render.sh, which holds the locked settings; turned into the game's sheets by tools/blender-library/build_sheets.py. Each pose is rendered for the three hairstyles and for a goalkeeper (gloves) in the three hairstyles. Checkpoint 1: standing (idle), walking (walk8, eight frames, in the game as 'walk'), the run (stride, twelve frames) and the sprint start (accel, six). Checkpoint 2: the ball actions, each key picture the game's own (kick, shoot, receive, poke, slide, block, getup, header, volley) and the picture half way between each two (name_b). Checkpoint 3: everything else the game shows a player, a goalkeeper or the referee doing (set, dive, parry, catch, celebrate, runcheer, kneeslide, hug, booked, dismay, kneel, appeal, whistle, card, point), with half-way pictures for the dive, the parry, the catch and the knee slide. A grid marked wide is rendered in a cell twice as wide: the slide and getting up, which lie along the ground, and the four whose striking leg reaches past a normal cell (the poke, the shot's follow-through, the volley's strike); tools/blender-library/audit.py reports any render that touches the edge of its cell. A goalkeeper's sprint start (two grids of three) is wide as well from 4 December 2026: his larger glove reaches the side of a normal cell. Checkpoint 4 is Milestone 4, stage B2 (5 December 2026): the goalkeeper's way down to a low save (lowdive) and his waist-height parry (parrymid), and the free kick's pictures: standing in a wall (wall), the wall jumping (wallup, two frames), placing the ball (place) and waiting to take it (ready). Checkpoint 5 is the close of Milestone 4, stage B3 (John, 5 December 2026, 18:43): the goalkeeper's full-length dive (fulldive, five frames: the take-off, rising, full length in the air, the landing, gathering himself; wide), and carrying the ball in the hands: bending to pick it up (pickup, wide: his hands reach past a normal cell), standing with it (carry) and walking with it (carrywalk, eight frames). Checkpoint 6 is Milestone 4, stage C1 (John, 6 December 2026): a sprint of its own (sprint, ten frames, a longer reach and more lean than the run; wide, as its stride reaches past a normal cell), the dribbling touch (touch), the feint (feint, two frames: the dip and the cut; wide), turning back with the ball (turn; wide), the defender's jockey (jockey, four frames of side-on shuffling; wide) and the beaten lunge (lunge; wide). Checkpoint 7 (stage C2a, 6 December 2026): a dropping ball controlled on the chest (chest, two frames: meeting it leaning back, and the cushion) and on the thigh (thigh, two frames: the thigh raised level, and the leg coming down), rendered wide as they reach out of the standing figure's cell. Checkpoint 8 (stage C2b, 6 December 2026): the throw-in (throw, three frames: the ball behind the head, the release, the follow-through; both feet down) and a long throw's run-up (throwrun, six frames: the legs of a jog, the ball held above the head), rendered wide. Checkpoint 9 (stage C2c, 6 December 2026): the finishes: the chip (chip, three frames: the plant, the foot under the ball leaning back, a short high follow-through), the glancing header (glance, three frames: the header's own with the head turned), the diving header (divehead, three frames: the take-off, flat out in the air at the contact, down on the chest) and the overhead kick (bicycle, four frames: the take-off leaning back, on his back in the air with the kicking leg up at the contact, coming down, landed), rendered wide. Checkpoint 10 (stage C2d, 7 December 2026): the goalkeeper's punch (punch, three frames: rising with the fists drawn up, both fists at full reach above his head at the contact, landing), his fingertips over the bar (tip, three frames: the take-off back, one arm at full stretch above his head at the contact, falling away), the smother (smother, three frames: going down sideways, lying across the ball with the arms round it at the contact, gathered), the scramble up off the ground (scramble, two frames: on his hands and knees, rising and driving across) and the high five (highfive, two frames: the hand drawn up, the palm met in front of him), rendered wide. Checkpoint Q-b1 (Stage Q, Q-b1's second iteration, 12 December 2026): the prototype of the longer strides John asked for: the walk (qwalk, twelve frames), the jog (qjog, twelve), the run (qrun, twelve) and the sprint (qsprint, ten), each cut to the length of step a footballer takes at that pace, with every limb at its own length, and coming to a stand from a walk with both feet on the grass (qstop, four frames); the running cycles rendered wide. These groups are also in frames-strides.json, from which add_sheets.py --players adds them to the sheets.",
  "names": {
   "walk8": "walk"
  },
@@ -6285,6 +6285,1533 @@
    "wide": true,
    "gk": true,
    "checkpoint": "D-b"
+  },
+  {
+   "stem": "qwalk-0+qwalk-1",
+   "frames": [
+    "qwalk:0",
+    "qwalk:1"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-0+qwalk-1-h1",
+   "frames": [
+    "qwalk:0",
+    "qwalk:1"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-0+qwalk-1-h2",
+   "frames": [
+    "qwalk:0",
+    "qwalk:1"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-0+qwalk-1-gk",
+   "frames": [
+    "qwalk:0",
+    "qwalk:1"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-0+qwalk-1-gk-h1",
+   "frames": [
+    "qwalk:0",
+    "qwalk:1"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-0+qwalk-1-gk-h2",
+   "frames": [
+    "qwalk:0",
+    "qwalk:1"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-2+qwalk-3",
+   "frames": [
+    "qwalk:2",
+    "qwalk:3"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-2+qwalk-3-h1",
+   "frames": [
+    "qwalk:2",
+    "qwalk:3"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-2+qwalk-3-h2",
+   "frames": [
+    "qwalk:2",
+    "qwalk:3"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-2+qwalk-3-gk",
+   "frames": [
+    "qwalk:2",
+    "qwalk:3"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-2+qwalk-3-gk-h1",
+   "frames": [
+    "qwalk:2",
+    "qwalk:3"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-2+qwalk-3-gk-h2",
+   "frames": [
+    "qwalk:2",
+    "qwalk:3"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-4+qwalk-5",
+   "frames": [
+    "qwalk:4",
+    "qwalk:5"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-4+qwalk-5-h1",
+   "frames": [
+    "qwalk:4",
+    "qwalk:5"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-4+qwalk-5-h2",
+   "frames": [
+    "qwalk:4",
+    "qwalk:5"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-4+qwalk-5-gk",
+   "frames": [
+    "qwalk:4",
+    "qwalk:5"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-4+qwalk-5-gk-h1",
+   "frames": [
+    "qwalk:4",
+    "qwalk:5"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-4+qwalk-5-gk-h2",
+   "frames": [
+    "qwalk:4",
+    "qwalk:5"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-6+qwalk-7",
+   "frames": [
+    "qwalk:6",
+    "qwalk:7"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-6+qwalk-7-h1",
+   "frames": [
+    "qwalk:6",
+    "qwalk:7"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-6+qwalk-7-h2",
+   "frames": [
+    "qwalk:6",
+    "qwalk:7"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-6+qwalk-7-gk",
+   "frames": [
+    "qwalk:6",
+    "qwalk:7"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-6+qwalk-7-gk-h1",
+   "frames": [
+    "qwalk:6",
+    "qwalk:7"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-6+qwalk-7-gk-h2",
+   "frames": [
+    "qwalk:6",
+    "qwalk:7"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-8+qwalk-9",
+   "frames": [
+    "qwalk:8",
+    "qwalk:9"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-8+qwalk-9-h1",
+   "frames": [
+    "qwalk:8",
+    "qwalk:9"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-8+qwalk-9-h2",
+   "frames": [
+    "qwalk:8",
+    "qwalk:9"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-8+qwalk-9-gk",
+   "frames": [
+    "qwalk:8",
+    "qwalk:9"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-8+qwalk-9-gk-h1",
+   "frames": [
+    "qwalk:8",
+    "qwalk:9"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-8+qwalk-9-gk-h2",
+   "frames": [
+    "qwalk:8",
+    "qwalk:9"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-10+qwalk-11",
+   "frames": [
+    "qwalk:10",
+    "qwalk:11"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-10+qwalk-11-h1",
+   "frames": [
+    "qwalk:10",
+    "qwalk:11"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-10+qwalk-11-h2",
+   "frames": [
+    "qwalk:10",
+    "qwalk:11"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-10+qwalk-11-gk",
+   "frames": [
+    "qwalk:10",
+    "qwalk:11"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-10+qwalk-11-gk-h1",
+   "frames": [
+    "qwalk:10",
+    "qwalk:11"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qwalk-10+qwalk-11-gk-h2",
+   "frames": [
+    "qwalk:10",
+    "qwalk:11"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-0+qjog-1",
+   "frames": [
+    "qjog:0",
+    "qjog:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-0+qjog-1-h1",
+   "frames": [
+    "qjog:0",
+    "qjog:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-0+qjog-1-h2",
+   "frames": [
+    "qjog:0",
+    "qjog:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-0+qjog-1-gk",
+   "frames": [
+    "qjog:0",
+    "qjog:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-0+qjog-1-gk-h1",
+   "frames": [
+    "qjog:0",
+    "qjog:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-0+qjog-1-gk-h2",
+   "frames": [
+    "qjog:0",
+    "qjog:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-2+qjog-3",
+   "frames": [
+    "qjog:2",
+    "qjog:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-2+qjog-3-h1",
+   "frames": [
+    "qjog:2",
+    "qjog:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-2+qjog-3-h2",
+   "frames": [
+    "qjog:2",
+    "qjog:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-2+qjog-3-gk",
+   "frames": [
+    "qjog:2",
+    "qjog:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-2+qjog-3-gk-h1",
+   "frames": [
+    "qjog:2",
+    "qjog:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-2+qjog-3-gk-h2",
+   "frames": [
+    "qjog:2",
+    "qjog:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-4+qjog-5",
+   "frames": [
+    "qjog:4",
+    "qjog:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-4+qjog-5-h1",
+   "frames": [
+    "qjog:4",
+    "qjog:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-4+qjog-5-h2",
+   "frames": [
+    "qjog:4",
+    "qjog:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-4+qjog-5-gk",
+   "frames": [
+    "qjog:4",
+    "qjog:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-4+qjog-5-gk-h1",
+   "frames": [
+    "qjog:4",
+    "qjog:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-4+qjog-5-gk-h2",
+   "frames": [
+    "qjog:4",
+    "qjog:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-6+qjog-7",
+   "frames": [
+    "qjog:6",
+    "qjog:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-6+qjog-7-h1",
+   "frames": [
+    "qjog:6",
+    "qjog:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-6+qjog-7-h2",
+   "frames": [
+    "qjog:6",
+    "qjog:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-6+qjog-7-gk",
+   "frames": [
+    "qjog:6",
+    "qjog:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-6+qjog-7-gk-h1",
+   "frames": [
+    "qjog:6",
+    "qjog:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-6+qjog-7-gk-h2",
+   "frames": [
+    "qjog:6",
+    "qjog:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-8+qjog-9",
+   "frames": [
+    "qjog:8",
+    "qjog:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-8+qjog-9-h1",
+   "frames": [
+    "qjog:8",
+    "qjog:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-8+qjog-9-h2",
+   "frames": [
+    "qjog:8",
+    "qjog:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-8+qjog-9-gk",
+   "frames": [
+    "qjog:8",
+    "qjog:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-8+qjog-9-gk-h1",
+   "frames": [
+    "qjog:8",
+    "qjog:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-8+qjog-9-gk-h2",
+   "frames": [
+    "qjog:8",
+    "qjog:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-10+qjog-11",
+   "frames": [
+    "qjog:10",
+    "qjog:11"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-10+qjog-11-h1",
+   "frames": [
+    "qjog:10",
+    "qjog:11"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-10+qjog-11-h2",
+   "frames": [
+    "qjog:10",
+    "qjog:11"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-10+qjog-11-gk",
+   "frames": [
+    "qjog:10",
+    "qjog:11"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-10+qjog-11-gk-h1",
+   "frames": [
+    "qjog:10",
+    "qjog:11"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qjog-10+qjog-11-gk-h2",
+   "frames": [
+    "qjog:10",
+    "qjog:11"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-0+qrun-1",
+   "frames": [
+    "qrun:0",
+    "qrun:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-0+qrun-1-h1",
+   "frames": [
+    "qrun:0",
+    "qrun:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-0+qrun-1-h2",
+   "frames": [
+    "qrun:0",
+    "qrun:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-0+qrun-1-gk",
+   "frames": [
+    "qrun:0",
+    "qrun:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-0+qrun-1-gk-h1",
+   "frames": [
+    "qrun:0",
+    "qrun:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-0+qrun-1-gk-h2",
+   "frames": [
+    "qrun:0",
+    "qrun:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-2+qrun-3",
+   "frames": [
+    "qrun:2",
+    "qrun:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-2+qrun-3-h1",
+   "frames": [
+    "qrun:2",
+    "qrun:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-2+qrun-3-h2",
+   "frames": [
+    "qrun:2",
+    "qrun:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-2+qrun-3-gk",
+   "frames": [
+    "qrun:2",
+    "qrun:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-2+qrun-3-gk-h1",
+   "frames": [
+    "qrun:2",
+    "qrun:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-2+qrun-3-gk-h2",
+   "frames": [
+    "qrun:2",
+    "qrun:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-4+qrun-5",
+   "frames": [
+    "qrun:4",
+    "qrun:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-4+qrun-5-h1",
+   "frames": [
+    "qrun:4",
+    "qrun:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-4+qrun-5-h2",
+   "frames": [
+    "qrun:4",
+    "qrun:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-4+qrun-5-gk",
+   "frames": [
+    "qrun:4",
+    "qrun:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-4+qrun-5-gk-h1",
+   "frames": [
+    "qrun:4",
+    "qrun:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-4+qrun-5-gk-h2",
+   "frames": [
+    "qrun:4",
+    "qrun:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-6+qrun-7",
+   "frames": [
+    "qrun:6",
+    "qrun:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-6+qrun-7-h1",
+   "frames": [
+    "qrun:6",
+    "qrun:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-6+qrun-7-h2",
+   "frames": [
+    "qrun:6",
+    "qrun:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-6+qrun-7-gk",
+   "frames": [
+    "qrun:6",
+    "qrun:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-6+qrun-7-gk-h1",
+   "frames": [
+    "qrun:6",
+    "qrun:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-6+qrun-7-gk-h2",
+   "frames": [
+    "qrun:6",
+    "qrun:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-8+qrun-9",
+   "frames": [
+    "qrun:8",
+    "qrun:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-8+qrun-9-h1",
+   "frames": [
+    "qrun:8",
+    "qrun:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-8+qrun-9-h2",
+   "frames": [
+    "qrun:8",
+    "qrun:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-8+qrun-9-gk",
+   "frames": [
+    "qrun:8",
+    "qrun:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-8+qrun-9-gk-h1",
+   "frames": [
+    "qrun:8",
+    "qrun:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-8+qrun-9-gk-h2",
+   "frames": [
+    "qrun:8",
+    "qrun:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-10+qrun-11",
+   "frames": [
+    "qrun:10",
+    "qrun:11"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-10+qrun-11-h1",
+   "frames": [
+    "qrun:10",
+    "qrun:11"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-10+qrun-11-h2",
+   "frames": [
+    "qrun:10",
+    "qrun:11"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-10+qrun-11-gk",
+   "frames": [
+    "qrun:10",
+    "qrun:11"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-10+qrun-11-gk-h1",
+   "frames": [
+    "qrun:10",
+    "qrun:11"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qrun-10+qrun-11-gk-h2",
+   "frames": [
+    "qrun:10",
+    "qrun:11"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-0+qsprint-1",
+   "frames": [
+    "qsprint:0",
+    "qsprint:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-0+qsprint-1-h1",
+   "frames": [
+    "qsprint:0",
+    "qsprint:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-0+qsprint-1-h2",
+   "frames": [
+    "qsprint:0",
+    "qsprint:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-0+qsprint-1-gk",
+   "frames": [
+    "qsprint:0",
+    "qsprint:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-0+qsprint-1-gk-h1",
+   "frames": [
+    "qsprint:0",
+    "qsprint:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-0+qsprint-1-gk-h2",
+   "frames": [
+    "qsprint:0",
+    "qsprint:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-2+qsprint-3",
+   "frames": [
+    "qsprint:2",
+    "qsprint:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-2+qsprint-3-h1",
+   "frames": [
+    "qsprint:2",
+    "qsprint:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-2+qsprint-3-h2",
+   "frames": [
+    "qsprint:2",
+    "qsprint:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-2+qsprint-3-gk",
+   "frames": [
+    "qsprint:2",
+    "qsprint:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-2+qsprint-3-gk-h1",
+   "frames": [
+    "qsprint:2",
+    "qsprint:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-2+qsprint-3-gk-h2",
+   "frames": [
+    "qsprint:2",
+    "qsprint:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-4+qsprint-5",
+   "frames": [
+    "qsprint:4",
+    "qsprint:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-4+qsprint-5-h1",
+   "frames": [
+    "qsprint:4",
+    "qsprint:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-4+qsprint-5-h2",
+   "frames": [
+    "qsprint:4",
+    "qsprint:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-4+qsprint-5-gk",
+   "frames": [
+    "qsprint:4",
+    "qsprint:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-4+qsprint-5-gk-h1",
+   "frames": [
+    "qsprint:4",
+    "qsprint:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-4+qsprint-5-gk-h2",
+   "frames": [
+    "qsprint:4",
+    "qsprint:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-6+qsprint-7",
+   "frames": [
+    "qsprint:6",
+    "qsprint:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-6+qsprint-7-h1",
+   "frames": [
+    "qsprint:6",
+    "qsprint:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-6+qsprint-7-h2",
+   "frames": [
+    "qsprint:6",
+    "qsprint:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-6+qsprint-7-gk",
+   "frames": [
+    "qsprint:6",
+    "qsprint:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-6+qsprint-7-gk-h1",
+   "frames": [
+    "qsprint:6",
+    "qsprint:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-6+qsprint-7-gk-h2",
+   "frames": [
+    "qsprint:6",
+    "qsprint:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-8+qsprint-9",
+   "frames": [
+    "qsprint:8",
+    "qsprint:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-8+qsprint-9-h1",
+   "frames": [
+    "qsprint:8",
+    "qsprint:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-8+qsprint-9-h2",
+   "frames": [
+    "qsprint:8",
+    "qsprint:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-8+qsprint-9-gk",
+   "frames": [
+    "qsprint:8",
+    "qsprint:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-8+qsprint-9-gk-h1",
+   "frames": [
+    "qsprint:8",
+    "qsprint:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qsprint-8+qsprint-9-gk-h2",
+   "frames": [
+    "qsprint:8",
+    "qsprint:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-0+qstop-1",
+   "frames": [
+    "qstop:0",
+    "qstop:1"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-0+qstop-1-h1",
+   "frames": [
+    "qstop:0",
+    "qstop:1"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-0+qstop-1-h2",
+   "frames": [
+    "qstop:0",
+    "qstop:1"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-0+qstop-1-gk",
+   "frames": [
+    "qstop:0",
+    "qstop:1"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-0+qstop-1-gk-h1",
+   "frames": [
+    "qstop:0",
+    "qstop:1"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-0+qstop-1-gk-h2",
+   "frames": [
+    "qstop:0",
+    "qstop:1"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-2+qstop-3",
+   "frames": [
+    "qstop:2",
+    "qstop:3"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-2+qstop-3-h1",
+   "frames": [
+    "qstop:2",
+    "qstop:3"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-2+qstop-3-h2",
+   "frames": [
+    "qstop:2",
+    "qstop:3"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-2+qstop-3-gk",
+   "frames": [
+    "qstop:2",
+    "qstop:3"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-2+qstop-3-gk-h1",
+   "frames": [
+    "qstop:2",
+    "qstop:3"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1"
+  },
+  {
+   "stem": "qstop-2+qstop-3-gk-h2",
+   "frames": [
+    "qstop:2",
+    "qstop:3"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1"
   }
  ]
 }

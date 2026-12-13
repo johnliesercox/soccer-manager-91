@@ -1,0 +1,2 @@
+8 matches, 60 three-second windows each, 30 pictures a second
+  walking to standing, straight                  4293 times   mean 0.15 m   largest 0.18

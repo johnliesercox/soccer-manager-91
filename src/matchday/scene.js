@@ -931,6 +931,11 @@
     const cards = p.events.filter(e=>e.type===EV.CARD && e.playerId!==null && e.playerId!==undefined && index[e.playerId]!==undefined).map(e=>{ const f = fouls.filter(x=>x.playerId===e.playerId && x.t <= e.matchSecond && e.matchSecond - x.t < 8).pop(); return { from: Math.max(e.matchSecond - 4.5, f? f.t + 0.7 : -1), to: e.matchSecond + (e.second? 3.4 : 2.7), playerId: e.playerId }; });
     const cardAt = t => { const i = lastIndex(cards, t, c=>c.from); const c = i>=0? cards[i] : null; return (c && t<=c.to)? c : null; };
     ctx.fouls = fouls; ctx.foulAt = foulAt; ctx.cardAt = cardAt;
+    // Stage Q, Q-b1, second iteration: a man standing for his card, or down (on his knees after being fouled or brought down,
+    // or hurt), keeps his ground: a man walking past goes round him, and the man on the ball goes by him (trajectories.js),
+    // where they used to push him along the grass in his gesture. Goalkeepers down after a save are left as they were.
+    ctx.stoodAt = (id, t) => { const c = cardAt(t); if (c && c.playerId===id) return true; if (byId[id].role!=='GK' && downAt(id, t)) return true;
+      const i = lastIndex(fouls, t, f=>f.from); for (let j = i; j >= 0 && j > i - 3; j--){ const f = fouls[j]; if (f.victimId===id && t >= f.t + 0.05 && t <= f.t + 2.4) return true; } return false; };
     ctx.c1 = !(MD.STYLE && (MD.STYLE.c1===false || MD.STYLE.b2===false));   
     ctx.c2 = C2ON;   // stage C2a
     ctx.c2d = C2ON && !(MD.STYLE && MD.STYLE.c2d===false);   // stage C2d   // stage C1 switched on (it builds on B2: with B2 off, the pictures of the earlier stages)

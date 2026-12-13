@@ -1,0 +1,49 @@
+Q-b1 audit: seed 2468, substitution rules off, Q-b1 switch off; 12 matches (90.0 minutes each, 86.5 of them open play)
+
+== The sample (open-play windows), scaled to a whole match: 120.0 minutes measured, 113.6 of open play
+Sudden direction changes, a match: unexplained 0.0 (); explained, into an action: 648.0
+Facing: 1578342 moving pictures; the way he goes 76.88%, one heading off 21.32%; legitimate: facing the aim of an action 0.44%, sideways, watching the ball 0.37%, backing away, watching the ball 0.31%, jockeying 0.15%, the man a pass is for, facing the ball 0.01%; unexplained 0.52%
+  genuine wrong-facing spells (0.3 s or more): 2.3 a match (median 0.47 s, longest 0.60 s; over 0.5 s 0.8 a match); responsive turns kept apart 2301.1 a match
+Sliding: with the ball, 0.000% of 4665 m on an unchanging picture (none); without, 0.005%
+  slow creep (also measured): under 1 m/s, 0.27% of 3387 m covered on an unchanging picture (over 0.3 m at a time)
+  foot slide per metre on the walking and running pictures: 0.196 m (with the ball 0.164, without 0.197); by picture: qwalk 0.073 (64912 m), stride 0.247 (48881 m), qjog 0.182 (46492 m), walk 0.357 (7145 m), accel 0.539 (9273 m), qsprint 0.329 (1712 m), qrun 0.306 (14545 m)
+  also measured, the same slide in its two parts: while that foot is on the grass 0.170 m a metre, while it is in the air (coming down to land, or just lifted: it is still the lower foot) 0.041; by picture: qwalk 0.073 / 0.003, stride 0.221 / 0.032, qjog 0.152 / 0.063, walk 0.352 / 0.006, accel 0.508 / 0.049, qsprint 0.192 / 0.179, qrun 0.179 / 0.174
+Stationary possession: the man on the ball still a second or more 35.8 a match (median 1.1 s; an opponent within 3 m in 87%); unnatural (nothing football drawn for a second or more) 3.8 a match
+  drawn meanwhile: idle 21 s, kick (pass) 19 s, qstop 14 s, walk 2 s, kick_b (pass) 2 s, receive (receive) 1 s, shoot (shoot) 0 s, shoot_b (shoot) 0 s
+Collective inactivity (open play, two men or fewer moving, a second or more, the keeper not holding): 2.3 a match, 2.9 s a match; with the keeper holding (kept apart) 3.1 s a match
+
+== The highlights (every passage shown at the highlights pace), per match: 45.4 minutes measured, 33.7 of open play
+Sudden direction changes, a match: unexplained 0.0 (); explained, into an action: 28.8
+Facing: 452528 moving pictures; the way he goes 75.65%, one heading off 22.41%; legitimate: facing the aim of an action 0.48%, jockeying 0.36%, sideways, watching the ball 0.33%, backing away, watching the ball 0.27%, the man a pass is for, facing the ball 0.01%; unexplained 0.49%
+  genuine wrong-facing spells (0.3 s or more): 0.0 a match (median 0.00 s, longest 0.00 s; over 0.5 s 0.0 a match); responsive turns kept apart 61.4 a match
+Sliding: with the ball, 0.000% of 942 m on an unchanging picture (none); without, 0.000%
+  slow creep (also measured): under 1 m/s, 0.33% of 974 m covered on an unchanging picture (over 0.3 m at a time)
+  foot slide per metre on the walking and running pictures: 0.212 m (with the ball 0.169, without 0.212); by picture: qjog 0.185 (15502 m), qwalk 0.077 (16290 m), stride 0.250 (13957 m), accel 0.533 (3672 m), qrun 0.307 (5243 m), walk 0.352 (1955 m), qsprint 0.331 (926 m)
+  also measured, the same slide in its two parts: while that foot is on the grass 0.180 m a metre, while it is in the air (coming down to land, or just lifted: it is still the lower foot) 0.049; by picture: qjog 0.156 / 0.063, qwalk 0.075 / 0.005, stride 0.221 / 0.035, accel 0.503 / 0.045, qrun 0.177 / 0.176, walk 0.347 / 0.006, qsprint 0.190 / 0.183
+Stationary possession: the man on the ball still a second or more 3.6 a match (median 1.1 s; an opponent within 3 m in 84%); unnatural (nothing football drawn for a second or more) 0.3 a match
+  drawn meanwhile: idle 18 s, qstop 12 s, kick (pass) 12 s, shoot (shoot) 3 s, receive (receive) 3 s, kick (placed) 2 s, kick_b (pass) 2 s, shoot_b (shoot) 1 s
+Collective inactivity (open play, two men or fewer moving, a second or more, the keeper not holding): 0.3 a match, 0.4 s a match; with the keeper holding (kept apart) 0.3 s a match
+
+== Stoppages, every one in the matches (two seconds or more; from the second second; a kind seen fewer than 20 times is marked *, too few to judge)
+  kind              count  mean    sprinting (needless)   standing  at 3.6 m/s   running at the restart (no reason)   far men rushing back, time allowing   all setting off together
+  throw-in            212    6.4 s     3.3% (2.9%)         40%       8%         3.8 (3.1)                          0.0% of 3151                       0%
+  goal kick            60    3.1 s     0.0% (0.0%)          7%       1%         5.2 (5.0)                          0.0% of 1024                       0%
+  goal                 33   12.2 s     0.0% (0.0%)         70%      29%         1.0 (0.0)                          0.0% of 451                       100%
+  corner *             18    5.4 s     0.0% (0.0%)         24%       9%         5.6 (5.6)                          0.0% of 267                       0%
+  free kick *           6   15.7 s     0.0% (0.0%)         33%       3%         0.2 (0.2)                          0.0% of 53                       0%
+  booking *             3   18.0 s     0.0% (0.0%)         34%       2%         0.7 (0.0)                          0.0% of 21                       0%
+  goal disallowed *     1   13.6 s     0.0% (0.0%)         52%       0%         0.0 (0.0)                          0.0% of 14                       0%
+  other *               1   10.0 s    15.0% (15.0%)         63%       1%         6.0 (4.0)                          0.0% of 13                       0%
+  penalty *             1   31.8 s    20.0% (20.0%)         56%      27%         0.0 (0.0)                          0.0% of 3                       100%
+  all kinds           335            2.2% (1.9%)         43%       9%         3.8 (3.2)                          0.0% of 4997                       10%
+
+== Stoppages, those whose restart is shown in the highlights (two seconds or more; from the second second; a kind seen fewer than 20 times is marked *, too few to judge)
+  kind              count  mean    sprinting (needless)   standing  at 3.6 m/s   running at the restart (no reason)   far men rushing back, time allowing   all setting off together
+  corner *             13    5.4 s     0.0% (0.0%)         23%       9%         6.3 (6.3)                          0.0% of 193                       0%
+  goal kick *          13    3.0 s     0.0% (0.0%)          7%       2%         4.8 (4.5)                          0.0% of 223                       0%
+  throw-in *            3   13.6 s    36.7% (35.0%)         54%       1%         0.3 (0.3)                          0.0% of 40                       0%
+  free kick *           2   17.0 s     0.0% (0.0%)         36%       2%         0.0 (0.0)                          0.0% of 15                       0%
+  other *               1   10.0 s    15.0% (15.0%)         63%       1%         6.0 (4.0)                          0.0% of 13                       0%
+  penalty *             1   31.8 s    20.0% (20.0%)         56%      27%         0.0 (0.0)                          0.0% of 3                       100%
+  booking *             1   18.0 s     0.0% (0.0%)         37%       1%         0.0 (0.0)                          0.0% of 7                       0%
+  all kinds            34            4.3% (4.1%)         37%       7%         4.5 (4.3)                          0.0% of 494                       3%

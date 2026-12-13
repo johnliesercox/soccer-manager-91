@@ -33,7 +33,11 @@ import blender_sheet_r as BS
 import iso_pack
 DIRS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE']
 ORDER = ['idle', 'walk', 'stride', 'accel', 'kick', 'kick_b', 'shoot', 'shoot_b', 'receive', 'receive_b', 'poke', 'slide', 'slide_b', 'block', 'getup', 'getup_b', 'header', 'header_b', 'volley', 'volley_b', 'set', 'dive', 'dive_b', 'parry', 'parry_b', 'catch', 'catch_b', 'celebrate', 'runcheer', 'kneeslide', 'kneeslide_b', 'hug', 'booked', 'dismay', 'kneel', 'appeal', 'whistle', 'card', 'point']   # rows in this order, then any other pose by name
-MOVES = { 'walk': 'walk', 'run': 'stride', 'start': 'accel' }    # which pose the style draws for walking, running and a sprint start
+MOVES = { 'walk': 'walk', 'run': 'stride', 'start': 'accel', 'walk2': 'qwalk', 'jog2': 'qjog', 'run2': 'qrun', 'sprint2': 'qsprint' }    # which pose the style draws for walking, running and a sprint start; and (Stage Q, Q-b1's second iteration) its longer strides, chosen between by speed (src/matchday/iso-moves.js QSETS)
+ACROSS = 2    # Stage Q, Q-b1's second iteration: a sheet is two of its widest row across (it was one). The largest sheet had grown to
+              # 54,585 pixels tall and the longer strides would have taken it past 70,000; an image over 65,535 pixels in one
+              # dimension is not one to rely on every phone's browser to read. Two across, it is about 35,000 tall. Pictures only
+              # move on the sheet: each row's place is in the index, and add_sheets.py checks every picture pixel for pixel.
 LOCK = os.path.join(HERE, 'model-d2.lock.json')
 def lock_id():
     return json.load(open(LOCK))['id'] if os.path.exists(LOCK) else 'unlocked'
@@ -60,7 +64,7 @@ def main():
         for k in keys:
             ims = cells[k]; half = max(max(fx, im.shape[1] - fx) for im, (fx, fy) in ims.values()); up = max(fy for im, (fx, fy) in ims.values()); down = max(im.shape[0] - fy for im, (fx, fy) in ims.values())
             sized.append((k, 2*half, up + down, up))
-        width = max(cw for k, cw, ch, up in sized)*len(DIRS); rows = []; y = 0; x = 0; shelf = 0
+        width = max(cw for k, cw, ch, up in sized)*len(DIRS)*ACROSS; rows = []; y = 0; x = 0; shelf = 0
         for k, cw, ch, up in sized:
             if x and x + cw*len(DIRS) > width: y += shelf; x = 0; shelf = 0
             rows.append([k, y, cw, ch, up, x]); x += cw*len(DIRS); shelf = max(shelf, ch)

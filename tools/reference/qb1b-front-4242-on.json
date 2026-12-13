@@ -1,0 +1,28 @@
+{
+ "meta": {
+  "root": "(this repository)",
+  "seed": 4242,
+  "subs": true,
+  "qb1": true,
+  "matches": 12,
+  "ruleInHeading": true,
+  "highlightSecondsPerMatch": 242.8611111109998
+ },
+ "movingInAGesturePlayerSecondsPerMatch": 49.49444444444444,
+ "wrongPlayerSecondsPerMatch": 2.522222222222222,
+ "spellsPerMatch": 1.1666666666666667,
+ "spellsOver05PerMatch": 0.5833333333333334,
+ "median": 0.5333333333333333,
+ "longest": 0.5333333333333333,
+ "byKindPlayerSecondsPerMatch": {
+  "celebrating, in the gesture (after a goal)": 1.4111111111111112,
+  "celebrating, drawn walking or running (after a goal)": 0.4388888888888889,
+  "in dismay, in the gesture (in play)": 0.1722222222222222,
+  "in dismay, drawn walking or running (in play)": 0.15555555555555556,
+  "in dismay, in the gesture (after a goal)": 0.14444444444444446,
+  "in dismay, in the gesture (a stoppage)": 0.07222222222222223,
+  "in dismay, drawn walking or running (a stoppage)": 0.06666666666666667,
+  "in dismay, drawn walking or running (after a goal)": 0.06111111111111111
+ },
+ "examples": []
+}
