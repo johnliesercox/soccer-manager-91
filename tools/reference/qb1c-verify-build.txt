@@ -1,0 +1,10 @@
+ok   offline, opened from the file with the network off: a new game starts and a match plays with no error
+ok   offline: every player picture came from the Blender library (2932 of 2932; 2932 kept ready, 18.3 MB)
+ok   offline: the game was saved on the device, and after closing and opening the file again, still offline, it offers to continue (105063 characters saved)
+ok   offline: the continued game is the one that was being played (its manager is there)
+ok   a game started and saved by the painted build (112135 characters)
+ok   the Blender build, opened on the same saved game, offers to continue and has not altered it: the same text to the byte
+ok   the Blender build continues the painted build's game (its manager is there) with no error
+ok   in the continued game the match is drawn from the Blender library alone (2148 of 2148)
+ok   what the Blender build then saves has the same format and the same parts as what the painted build saved (format 4: analytics,app,clubs,cupWinners,cups,cur,euro,euroSel,fixtures,form,freeAgents,gameId,gameOver,honour)
+THE DEFAULT BUILD IS VERIFIED

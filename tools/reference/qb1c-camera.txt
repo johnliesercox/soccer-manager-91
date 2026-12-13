@@ -1,0 +1,13 @@
+/home/claude/soccer-manager-91: frames with no player in view 135 of 178559 (0.76 in a thousand)
+  s1-w1-15-5-league 1662.63: 7 frames, ball travelling in flight, set piece -, nearest man to the ball 9.9 m, scale 12
+  s1-w1-21-22-league 567.65: 4 frames, ball travelling in flight, set piece -, nearest man to the ball 9.8 m, scale 12
+  s1-w1-21-22-league 940.63: 4 frames, ball travelling in flight, set piece -, nearest man to the ball 10.1 m, scale 12
+  s1-w1-33-41-league 3669.12: 34 frames, ball travelling in flight, set piece -, nearest man to the ball 12.4 m, scale 16
+  s1-w1-48-63-league 5.05: 8 frames, ball travelling in flight, set piece -, nearest man to the ball 7.7 m, scale 16
+  s1-w1-48-63-league 2383.42: 4 frames, ball travelling in flight, set piece -, nearest man to the ball 12.2 m, scale 16
+  s1-w2-6-9-league 2247.62: 8 frames, ball travelling in flight, set piece -, nearest man to the ball 10.4 m, scale 12
+  s1-w2-6-9-league 2531.22: 4 frames, ball travelling in flight, set piece -, nearest man to the ball 7.7 m, scale 16
+  s1-w2-12-14-league 2705.12: 19 frames, ball travelling in flight, set piece -, nearest man to the ball 8.5 m, scale 16
+  s1-w2-12-14-league 4804.70: 8 frames, ball travelling in flight, set piece -, nearest man to the ball 8.9 m, scale 12
+  s1-w2-26-29-league 2704.68: 29 frames, ball travelling in flight, set piece -, nearest man to the ball 7.7 m, scale 16
+  s1-w2-26-29-league 4811.68: 6 frames, ball travelling in flight, set piece -, nearest man to the ball 9.5 m, scale 12

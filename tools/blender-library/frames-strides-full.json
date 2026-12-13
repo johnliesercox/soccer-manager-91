@@ -1,0 +1,1733 @@
+{
+ "what": "Stage Q, Q-b1, the closeout (13 December 2026; John: 'I approve completing the longer-stride artwork through our existing locked Blender D2 pipeline. Please proceed with: the sprint start; walking with the ball in the hands; the long throw-in run-up; the linesman's run; a matching trot animation; any small adjustments required to ensure natural transitions between the approved movement cycles'): the rest of the longer strides. The trot (qtrot, twelve frames), the sprint start (qaccel, eight), the long walk and the jog with the ball held in both hands (qcarry and qcarryjog, twelve each) and a long throw's run-up (qthrowrun, twelve), for every figure (three hairstyles, outfield and goalkeeper), rendered by render.sh (the locked model D2 and its settings; the running cycles in wide cells) and added to the sheets by add_sheets.py --players. The linesman's run (flagjog, twelve frames) is in frames-officials.json and is rendered by render-officials.sh. The same groups are in frames-library.json (checkpoint 'Q-b1 closeout'). Their skeletons are in src/matchday/iso-moves.js (QX).",
+ "groups": [
+  {
+   "stem": "qtrot-0+qtrot-1",
+   "frames": [
+    "qtrot:0",
+    "qtrot:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-0+qtrot-1-h1",
+   "frames": [
+    "qtrot:0",
+    "qtrot:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-0+qtrot-1-h2",
+   "frames": [
+    "qtrot:0",
+    "qtrot:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-0+qtrot-1-gk",
+   "frames": [
+    "qtrot:0",
+    "qtrot:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-0+qtrot-1-gk-h1",
+   "frames": [
+    "qtrot:0",
+    "qtrot:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-0+qtrot-1-gk-h2",
+   "frames": [
+    "qtrot:0",
+    "qtrot:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-2+qtrot-3",
+   "frames": [
+    "qtrot:2",
+    "qtrot:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-2+qtrot-3-h1",
+   "frames": [
+    "qtrot:2",
+    "qtrot:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-2+qtrot-3-h2",
+   "frames": [
+    "qtrot:2",
+    "qtrot:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-2+qtrot-3-gk",
+   "frames": [
+    "qtrot:2",
+    "qtrot:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-2+qtrot-3-gk-h1",
+   "frames": [
+    "qtrot:2",
+    "qtrot:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-2+qtrot-3-gk-h2",
+   "frames": [
+    "qtrot:2",
+    "qtrot:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-4+qtrot-5",
+   "frames": [
+    "qtrot:4",
+    "qtrot:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-4+qtrot-5-h1",
+   "frames": [
+    "qtrot:4",
+    "qtrot:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-4+qtrot-5-h2",
+   "frames": [
+    "qtrot:4",
+    "qtrot:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-4+qtrot-5-gk",
+   "frames": [
+    "qtrot:4",
+    "qtrot:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-4+qtrot-5-gk-h1",
+   "frames": [
+    "qtrot:4",
+    "qtrot:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-4+qtrot-5-gk-h2",
+   "frames": [
+    "qtrot:4",
+    "qtrot:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-6+qtrot-7",
+   "frames": [
+    "qtrot:6",
+    "qtrot:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-6+qtrot-7-h1",
+   "frames": [
+    "qtrot:6",
+    "qtrot:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-6+qtrot-7-h2",
+   "frames": [
+    "qtrot:6",
+    "qtrot:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-6+qtrot-7-gk",
+   "frames": [
+    "qtrot:6",
+    "qtrot:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-6+qtrot-7-gk-h1",
+   "frames": [
+    "qtrot:6",
+    "qtrot:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-6+qtrot-7-gk-h2",
+   "frames": [
+    "qtrot:6",
+    "qtrot:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-8+qtrot-9",
+   "frames": [
+    "qtrot:8",
+    "qtrot:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-8+qtrot-9-h1",
+   "frames": [
+    "qtrot:8",
+    "qtrot:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-8+qtrot-9-h2",
+   "frames": [
+    "qtrot:8",
+    "qtrot:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-8+qtrot-9-gk",
+   "frames": [
+    "qtrot:8",
+    "qtrot:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-8+qtrot-9-gk-h1",
+   "frames": [
+    "qtrot:8",
+    "qtrot:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-8+qtrot-9-gk-h2",
+   "frames": [
+    "qtrot:8",
+    "qtrot:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-10+qtrot-11",
+   "frames": [
+    "qtrot:10",
+    "qtrot:11"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-10+qtrot-11-h1",
+   "frames": [
+    "qtrot:10",
+    "qtrot:11"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-10+qtrot-11-h2",
+   "frames": [
+    "qtrot:10",
+    "qtrot:11"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-10+qtrot-11-gk",
+   "frames": [
+    "qtrot:10",
+    "qtrot:11"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-10+qtrot-11-gk-h1",
+   "frames": [
+    "qtrot:10",
+    "qtrot:11"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qtrot-10+qtrot-11-gk-h2",
+   "frames": [
+    "qtrot:10",
+    "qtrot:11"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-0+qaccel-1",
+   "frames": [
+    "qaccel:0",
+    "qaccel:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-0+qaccel-1-h1",
+   "frames": [
+    "qaccel:0",
+    "qaccel:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-0+qaccel-1-h2",
+   "frames": [
+    "qaccel:0",
+    "qaccel:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-0+qaccel-1-gk",
+   "frames": [
+    "qaccel:0",
+    "qaccel:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-0+qaccel-1-gk-h1",
+   "frames": [
+    "qaccel:0",
+    "qaccel:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-0+qaccel-1-gk-h2",
+   "frames": [
+    "qaccel:0",
+    "qaccel:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-2+qaccel-3",
+   "frames": [
+    "qaccel:2",
+    "qaccel:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-2+qaccel-3-h1",
+   "frames": [
+    "qaccel:2",
+    "qaccel:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-2+qaccel-3-h2",
+   "frames": [
+    "qaccel:2",
+    "qaccel:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-2+qaccel-3-gk",
+   "frames": [
+    "qaccel:2",
+    "qaccel:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-2+qaccel-3-gk-h1",
+   "frames": [
+    "qaccel:2",
+    "qaccel:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-2+qaccel-3-gk-h2",
+   "frames": [
+    "qaccel:2",
+    "qaccel:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-4+qaccel-5",
+   "frames": [
+    "qaccel:4",
+    "qaccel:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-4+qaccel-5-h1",
+   "frames": [
+    "qaccel:4",
+    "qaccel:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-4+qaccel-5-h2",
+   "frames": [
+    "qaccel:4",
+    "qaccel:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-4+qaccel-5-gk",
+   "frames": [
+    "qaccel:4",
+    "qaccel:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-4+qaccel-5-gk-h1",
+   "frames": [
+    "qaccel:4",
+    "qaccel:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-4+qaccel-5-gk-h2",
+   "frames": [
+    "qaccel:4",
+    "qaccel:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-6+qaccel-7",
+   "frames": [
+    "qaccel:6",
+    "qaccel:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-6+qaccel-7-h1",
+   "frames": [
+    "qaccel:6",
+    "qaccel:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-6+qaccel-7-h2",
+   "frames": [
+    "qaccel:6",
+    "qaccel:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-6+qaccel-7-gk",
+   "frames": [
+    "qaccel:6",
+    "qaccel:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-6+qaccel-7-gk-h1",
+   "frames": [
+    "qaccel:6",
+    "qaccel:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qaccel-6+qaccel-7-gk-h2",
+   "frames": [
+    "qaccel:6",
+    "qaccel:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-0+qcarry-1",
+   "frames": [
+    "qcarry:0",
+    "qcarry:1"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-0+qcarry-1-h1",
+   "frames": [
+    "qcarry:0",
+    "qcarry:1"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-0+qcarry-1-h2",
+   "frames": [
+    "qcarry:0",
+    "qcarry:1"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-0+qcarry-1-gk",
+   "frames": [
+    "qcarry:0",
+    "qcarry:1"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-0+qcarry-1-gk-h1",
+   "frames": [
+    "qcarry:0",
+    "qcarry:1"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-0+qcarry-1-gk-h2",
+   "frames": [
+    "qcarry:0",
+    "qcarry:1"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-2+qcarry-3",
+   "frames": [
+    "qcarry:2",
+    "qcarry:3"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-2+qcarry-3-h1",
+   "frames": [
+    "qcarry:2",
+    "qcarry:3"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-2+qcarry-3-h2",
+   "frames": [
+    "qcarry:2",
+    "qcarry:3"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-2+qcarry-3-gk",
+   "frames": [
+    "qcarry:2",
+    "qcarry:3"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-2+qcarry-3-gk-h1",
+   "frames": [
+    "qcarry:2",
+    "qcarry:3"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-2+qcarry-3-gk-h2",
+   "frames": [
+    "qcarry:2",
+    "qcarry:3"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-4+qcarry-5",
+   "frames": [
+    "qcarry:4",
+    "qcarry:5"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-4+qcarry-5-h1",
+   "frames": [
+    "qcarry:4",
+    "qcarry:5"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-4+qcarry-5-h2",
+   "frames": [
+    "qcarry:4",
+    "qcarry:5"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-4+qcarry-5-gk",
+   "frames": [
+    "qcarry:4",
+    "qcarry:5"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-4+qcarry-5-gk-h1",
+   "frames": [
+    "qcarry:4",
+    "qcarry:5"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-4+qcarry-5-gk-h2",
+   "frames": [
+    "qcarry:4",
+    "qcarry:5"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-6+qcarry-7",
+   "frames": [
+    "qcarry:6",
+    "qcarry:7"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-6+qcarry-7-h1",
+   "frames": [
+    "qcarry:6",
+    "qcarry:7"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-6+qcarry-7-h2",
+   "frames": [
+    "qcarry:6",
+    "qcarry:7"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-6+qcarry-7-gk",
+   "frames": [
+    "qcarry:6",
+    "qcarry:7"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-6+qcarry-7-gk-h1",
+   "frames": [
+    "qcarry:6",
+    "qcarry:7"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-6+qcarry-7-gk-h2",
+   "frames": [
+    "qcarry:6",
+    "qcarry:7"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-8+qcarry-9",
+   "frames": [
+    "qcarry:8",
+    "qcarry:9"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-8+qcarry-9-h1",
+   "frames": [
+    "qcarry:8",
+    "qcarry:9"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-8+qcarry-9-h2",
+   "frames": [
+    "qcarry:8",
+    "qcarry:9"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-8+qcarry-9-gk",
+   "frames": [
+    "qcarry:8",
+    "qcarry:9"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-8+qcarry-9-gk-h1",
+   "frames": [
+    "qcarry:8",
+    "qcarry:9"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-8+qcarry-9-gk-h2",
+   "frames": [
+    "qcarry:8",
+    "qcarry:9"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-10+qcarry-11",
+   "frames": [
+    "qcarry:10",
+    "qcarry:11"
+   ],
+   "hair": 0,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-10+qcarry-11-h1",
+   "frames": [
+    "qcarry:10",
+    "qcarry:11"
+   ],
+   "hair": 1,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-10+qcarry-11-h2",
+   "frames": [
+    "qcarry:10",
+    "qcarry:11"
+   ],
+   "hair": 2,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-10+qcarry-11-gk",
+   "frames": [
+    "qcarry:10",
+    "qcarry:11"
+   ],
+   "hair": 0,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-10+qcarry-11-gk-h1",
+   "frames": [
+    "qcarry:10",
+    "qcarry:11"
+   ],
+   "hair": 1,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarry-10+qcarry-11-gk-h2",
+   "frames": [
+    "qcarry:10",
+    "qcarry:11"
+   ],
+   "hair": 2,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-0+qcarryjog-1",
+   "frames": [
+    "qcarryjog:0",
+    "qcarryjog:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-0+qcarryjog-1-h1",
+   "frames": [
+    "qcarryjog:0",
+    "qcarryjog:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-0+qcarryjog-1-h2",
+   "frames": [
+    "qcarryjog:0",
+    "qcarryjog:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-0+qcarryjog-1-gk",
+   "frames": [
+    "qcarryjog:0",
+    "qcarryjog:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-0+qcarryjog-1-gk-h1",
+   "frames": [
+    "qcarryjog:0",
+    "qcarryjog:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-0+qcarryjog-1-gk-h2",
+   "frames": [
+    "qcarryjog:0",
+    "qcarryjog:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-2+qcarryjog-3",
+   "frames": [
+    "qcarryjog:2",
+    "qcarryjog:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-2+qcarryjog-3-h1",
+   "frames": [
+    "qcarryjog:2",
+    "qcarryjog:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-2+qcarryjog-3-h2",
+   "frames": [
+    "qcarryjog:2",
+    "qcarryjog:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-2+qcarryjog-3-gk",
+   "frames": [
+    "qcarryjog:2",
+    "qcarryjog:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-2+qcarryjog-3-gk-h1",
+   "frames": [
+    "qcarryjog:2",
+    "qcarryjog:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-2+qcarryjog-3-gk-h2",
+   "frames": [
+    "qcarryjog:2",
+    "qcarryjog:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-4+qcarryjog-5",
+   "frames": [
+    "qcarryjog:4",
+    "qcarryjog:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-4+qcarryjog-5-h1",
+   "frames": [
+    "qcarryjog:4",
+    "qcarryjog:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-4+qcarryjog-5-h2",
+   "frames": [
+    "qcarryjog:4",
+    "qcarryjog:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-4+qcarryjog-5-gk",
+   "frames": [
+    "qcarryjog:4",
+    "qcarryjog:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-4+qcarryjog-5-gk-h1",
+   "frames": [
+    "qcarryjog:4",
+    "qcarryjog:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-4+qcarryjog-5-gk-h2",
+   "frames": [
+    "qcarryjog:4",
+    "qcarryjog:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-6+qcarryjog-7",
+   "frames": [
+    "qcarryjog:6",
+    "qcarryjog:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-6+qcarryjog-7-h1",
+   "frames": [
+    "qcarryjog:6",
+    "qcarryjog:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-6+qcarryjog-7-h2",
+   "frames": [
+    "qcarryjog:6",
+    "qcarryjog:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-6+qcarryjog-7-gk",
+   "frames": [
+    "qcarryjog:6",
+    "qcarryjog:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-6+qcarryjog-7-gk-h1",
+   "frames": [
+    "qcarryjog:6",
+    "qcarryjog:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-6+qcarryjog-7-gk-h2",
+   "frames": [
+    "qcarryjog:6",
+    "qcarryjog:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-8+qcarryjog-9",
+   "frames": [
+    "qcarryjog:8",
+    "qcarryjog:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-8+qcarryjog-9-h1",
+   "frames": [
+    "qcarryjog:8",
+    "qcarryjog:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-8+qcarryjog-9-h2",
+   "frames": [
+    "qcarryjog:8",
+    "qcarryjog:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-8+qcarryjog-9-gk",
+   "frames": [
+    "qcarryjog:8",
+    "qcarryjog:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-8+qcarryjog-9-gk-h1",
+   "frames": [
+    "qcarryjog:8",
+    "qcarryjog:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-8+qcarryjog-9-gk-h2",
+   "frames": [
+    "qcarryjog:8",
+    "qcarryjog:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-10+qcarryjog-11",
+   "frames": [
+    "qcarryjog:10",
+    "qcarryjog:11"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-10+qcarryjog-11-h1",
+   "frames": [
+    "qcarryjog:10",
+    "qcarryjog:11"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-10+qcarryjog-11-h2",
+   "frames": [
+    "qcarryjog:10",
+    "qcarryjog:11"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-10+qcarryjog-11-gk",
+   "frames": [
+    "qcarryjog:10",
+    "qcarryjog:11"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-10+qcarryjog-11-gk-h1",
+   "frames": [
+    "qcarryjog:10",
+    "qcarryjog:11"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qcarryjog-10+qcarryjog-11-gk-h2",
+   "frames": [
+    "qcarryjog:10",
+    "qcarryjog:11"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-0+qthrowrun-1",
+   "frames": [
+    "qthrowrun:0",
+    "qthrowrun:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-0+qthrowrun-1-h1",
+   "frames": [
+    "qthrowrun:0",
+    "qthrowrun:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-0+qthrowrun-1-h2",
+   "frames": [
+    "qthrowrun:0",
+    "qthrowrun:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-0+qthrowrun-1-gk",
+   "frames": [
+    "qthrowrun:0",
+    "qthrowrun:1"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-0+qthrowrun-1-gk-h1",
+   "frames": [
+    "qthrowrun:0",
+    "qthrowrun:1"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-0+qthrowrun-1-gk-h2",
+   "frames": [
+    "qthrowrun:0",
+    "qthrowrun:1"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-2+qthrowrun-3",
+   "frames": [
+    "qthrowrun:2",
+    "qthrowrun:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-2+qthrowrun-3-h1",
+   "frames": [
+    "qthrowrun:2",
+    "qthrowrun:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-2+qthrowrun-3-h2",
+   "frames": [
+    "qthrowrun:2",
+    "qthrowrun:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-2+qthrowrun-3-gk",
+   "frames": [
+    "qthrowrun:2",
+    "qthrowrun:3"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-2+qthrowrun-3-gk-h1",
+   "frames": [
+    "qthrowrun:2",
+    "qthrowrun:3"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-2+qthrowrun-3-gk-h2",
+   "frames": [
+    "qthrowrun:2",
+    "qthrowrun:3"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-4+qthrowrun-5",
+   "frames": [
+    "qthrowrun:4",
+    "qthrowrun:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-4+qthrowrun-5-h1",
+   "frames": [
+    "qthrowrun:4",
+    "qthrowrun:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-4+qthrowrun-5-h2",
+   "frames": [
+    "qthrowrun:4",
+    "qthrowrun:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-4+qthrowrun-5-gk",
+   "frames": [
+    "qthrowrun:4",
+    "qthrowrun:5"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-4+qthrowrun-5-gk-h1",
+   "frames": [
+    "qthrowrun:4",
+    "qthrowrun:5"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-4+qthrowrun-5-gk-h2",
+   "frames": [
+    "qthrowrun:4",
+    "qthrowrun:5"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-6+qthrowrun-7",
+   "frames": [
+    "qthrowrun:6",
+    "qthrowrun:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-6+qthrowrun-7-h1",
+   "frames": [
+    "qthrowrun:6",
+    "qthrowrun:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-6+qthrowrun-7-h2",
+   "frames": [
+    "qthrowrun:6",
+    "qthrowrun:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-6+qthrowrun-7-gk",
+   "frames": [
+    "qthrowrun:6",
+    "qthrowrun:7"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-6+qthrowrun-7-gk-h1",
+   "frames": [
+    "qthrowrun:6",
+    "qthrowrun:7"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-6+qthrowrun-7-gk-h2",
+   "frames": [
+    "qthrowrun:6",
+    "qthrowrun:7"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-8+qthrowrun-9",
+   "frames": [
+    "qthrowrun:8",
+    "qthrowrun:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-8+qthrowrun-9-h1",
+   "frames": [
+    "qthrowrun:8",
+    "qthrowrun:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-8+qthrowrun-9-h2",
+   "frames": [
+    "qthrowrun:8",
+    "qthrowrun:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-8+qthrowrun-9-gk",
+   "frames": [
+    "qthrowrun:8",
+    "qthrowrun:9"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-8+qthrowrun-9-gk-h1",
+   "frames": [
+    "qthrowrun:8",
+    "qthrowrun:9"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-8+qthrowrun-9-gk-h2",
+   "frames": [
+    "qthrowrun:8",
+    "qthrowrun:9"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-10+qthrowrun-11",
+   "frames": [
+    "qthrowrun:10",
+    "qthrowrun:11"
+   ],
+   "hair": 0,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-10+qthrowrun-11-h1",
+   "frames": [
+    "qthrowrun:10",
+    "qthrowrun:11"
+   ],
+   "hair": 1,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-10+qthrowrun-11-h2",
+   "frames": [
+    "qthrowrun:10",
+    "qthrowrun:11"
+   ],
+   "hair": 2,
+   "wide": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-10+qthrowrun-11-gk",
+   "frames": [
+    "qthrowrun:10",
+    "qthrowrun:11"
+   ],
+   "hair": 0,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-10+qthrowrun-11-gk-h1",
+   "frames": [
+    "qthrowrun:10",
+    "qthrowrun:11"
+   ],
+   "hair": 1,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  },
+  {
+   "stem": "qthrowrun-10+qthrowrun-11-gk-h2",
+   "frames": [
+    "qthrowrun:10",
+    "qthrowrun:11"
+   ],
+   "hair": 2,
+   "wide": true,
+   "gk": true,
+   "checkpoint": "Q-b1 closeout"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+8 matches, 60 three-second windows each, 30 pictures a second
+  walking to the last step (both feet down)      4878 times   mean 0.09 m   largest 0.24
+  the last step to the back foot drawn up        4165 times   mean 0.09 m   largest 0.09
+  setting off again before he has stood           778 times   mean 0.05 m   largest 0.37
+  the back foot drawn up to standing             3464 times   mean 0.07 m   largest 0.07
+  seconds the stop takes                         3460 times   mean 0.37 s   largest 1.87

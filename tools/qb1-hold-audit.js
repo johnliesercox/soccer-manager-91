@@ -35,7 +35,7 @@ for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', '
 for (const f of ['sprites.js', 'renderers/iso-projection.js', 'iso-sprites.js', 'iso-moves.js', 'iso-assets.js', 'renderers/iso-pitch.js', 'renderers/iso-stadium.js', 'renderers/iso-actors.js']) if (fs.existsSync(path.join(ROOT, 'src/matchday', f))) require(path.join(ROOT, 'src/matchday', f));
 const MD = globalThis.Matchday, EV = MD.EVENT; const ACT = MD.iso.actors, PR = MD.iso.projection, GAIT = ACT.GAIT; const L = 105, W = 68;
 if (opt('qb1')) MD.STYLE.qb1 = opt('qb1') === 'on'; if (opt('hold')) MD.STYLE.qb1Hold = opt('hold') === 'on';
-const LIB = JSON.parse(fs.readFileSync(opt('library', path.join(ROOT, 'assets/matchday/isometric/D/blender-24.json')), 'utf8')); MD.isoAssets.library = () => LIB;
+const LIB = (f => f === 'compare'? require(path.join(ROOT, 'tools/blender-library/compare-index.js'))(ROOT, 24) : JSON.parse(fs.readFileSync(f, 'utf8')))(opt('library', path.join(ROOT, 'assets/matchday/isometric/D/blender-24.json')));   // (--library compare: the comparison library, tools/blender-library/compare-index.js) MD.isoAssets.library = () => LIB;
 globalThis.__sm91StyleOverride = { home: { m: 0, p: 0, r: 0, s: 0 }, away: { m: 0, p: 0, r: 0, s: 0 } };
 const FPS = 15, DT = 1/FPS, WIN = 30, WARM = 5, MIN = 2.0, REACH = 3.0;
 const dm = (a, b) => Math.hypot((a.x - b.x)*L, (a.y - b.y)*W);

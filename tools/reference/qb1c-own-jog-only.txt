@@ -1,0 +1,6 @@
+6 whole matches of seed 4242, every picture at 15 a second; the game as built
+the referee                    113492 m in 25990 s (4.4 m/s)  steps a second 3.00  foot slide 0.219 m a metre (on the grass 0.085)  drawn in qrun 50%, qwalk 17%, qjog 16%, qtrot 12%, qsprint 5%, walk 1%
+the linesman's run              9433 m in 1905 s (5.0 m/s)  steps a second 3.70  foot slide 0.263 m a metre (on the grass 0.142)  drawn in flagjog 100%
+the sprint start               51806 m in 9079 s (5.7 m/s)  steps a second 5.23  foot slide 0.156 m a metre (on the grass 0.026)  drawn in qaccel 100%
+the ball in his hands, moving     85 m in   42 s (2.0 m/s)  steps a second 2.02  foot slide 0.133 m a metre (on the grass 0.089)  drawn in qcarry 78%, qcarryjog 22%
+a long throw's run-up             18 m in    7 s (2.6 m/s)  steps a second 2.40  foot slide 0.146 m a metre (on the grass 0.033)  drawn in qthrowrun 55%, qcarryjog 29%, qcarry 16%  | wrists to the ball: mean 0.15 m, median 0.19, worst 0.56

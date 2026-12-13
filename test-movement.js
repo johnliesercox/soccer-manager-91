@@ -101,7 +101,14 @@ console.log('4. movement');
 console.log('5. the pictures');
 { require('./src/matchday/sprites.js'); require('./src/matchday/renderers/iso-projection.js'); require('./src/matchday/iso-sprites.js'); require('./src/matchday/iso-moves.js'); require('./src/matchday/iso-assets.js'); require('./src/matchday/renderers/iso-actors.js');
   const LIB = JSON.parse(fs.readFileSync(path.join(__dirname, 'assets/matchday/isometric/D/blender-24.json'), 'utf8')); const C1 = MD.isoMoves.C1;
-  ok(Object.keys(C1).every(k => LIB.poses[k]===C1[k]) && LIB.lock==='58a929fcc820', 'the Blender library holds the C1 poses (' + Object.entries(C1).map(([k, v]) => k + ' ' + v).join(', ') + '), rendered from the locked model (' + LIB.lock + ')');
+  // (Stage Q, Q-b1, the closeout, 13 December 2026, a justified change: TESTING-BACKLOG.md, section 20. John: "please remove
+  // genuinely superseded and unused artwork from the normal build, whilst preserving the previous assets and checkpoints for
+  // historical comparisons". C1's sprint is one of the pictures the longer strides replaced: it is in the archive now
+  // (assets/matchday/archive/D), not in the game's sheets. The checks that name it are made, word for word, on the two
+  // together, the comparison library (tools/blender-library/compare-index.js); and the game's own sheets are checked beside them.)
+  const LIBC = require('./tools/blender-library/compare-index.js')(__dirname, 24);
+  ok(Object.keys(C1).every(k => LIBC.poses[k]===C1[k]) && LIBC.lock==='58a929fcc820', 'the Blender library holds the C1 poses (' + Object.entries(C1).map(([k, v]) => k + ' ' + v).join(', ') + '), rendered from the locked model (' + LIBC.lock + ')');
+  ok(Object.keys(C1).every(k => k==='sprint'? !LIB.poses[k] : LIB.poses[k]===C1[k]) && LIB.poses.qsprint===10 && LIB.lock==='58a929fcc820', 'and the game\'s own sheets hold every one of them but the sprint, which the longer sprint replaced (it is kept in the archive)');
   const ACT = MD.iso.actors, was = MD.isoAssets.library;
   const pose = (pl, lib) => { MD.isoAssets.library = () => lib; const o = ACT.poseFor(Object.assign({ action: 'none', actionPhase: 0, movement: 'idle', speedMs: 0 }, pl), { dir: 'S', cyc: 0.3, dist: 0 }, 0); MD.isoAssets.library = was; return o.pose; };
   // (Stage Q, Q-b1, second iteration, a justified change: TESTING-BACKLOG.md, section 19. The longer-stride prototype John asked
@@ -109,9 +116,11 @@ console.log('5. the pictures');
   // longer `sprint`. The check as it was written still holds for the library's own pictures, which the prototype keeps beside the
   // new ones: it is made, word for word, with the longer strides switched off; and the same is asked of the longer strides.)
   MD.STYLE.qb1Stride = false;
-  ok(pose({ movement: 'sprint', speedMs: 7.5 }, LIB)==='sprint' && pose({ movement: 'run', speedMs: 5.5 }, LIB)!=='sprint', 'a man flat out is drawn in the sprint, a man running in the run');
+  ok(pose({ movement: 'sprint', speedMs: 7.5 }, LIBC)==='sprint' && pose({ movement: 'run', speedMs: 5.5 }, LIBC)!=='sprint', 'a man flat out is drawn in the sprint, a man running in the run');   // (the closeout: on the comparison library, which holds the sprint)
+  ok(pose({ movement: 'sprint', speedMs: 7.5 }, LIB)==='qsprint' && pose({ movement: 'jog', speedMs: 2.6 }, LIB)==='qtrot', 'the game\'s own sheets hold nothing else to run in, so the longer strides are drawn there whatever the comparison switch says');
   delete MD.STYLE.qb1Stride;
   ok(pose({ movement: 'sprint', speedMs: 7.5 }, LIB)==='qsprint' && pose({ movement: 'run', speedMs: 5.5 }, LIB)==='qrun', 'and with the longer strides (the prototype) a man flat out is drawn in the longer sprint, a man running in the longer run');
+  ok(pose({ movement: 'jog', speedMs: 2.6 }, LIB)==='qtrot' && pose({ movement: 'jog', speedMs: 3.6 }, LIB)==='qjog' && pose({ movement: 'walk', speedMs: 1.6 }, LIB)==='qwalk' && pose({ movement: 'walk', speedMs: 0.9 }, LIB)==='walk', 'the full set (the closeout): the short walk, the long walk, the longer trot and the jog, each at its own pace');
   ok(pose({ intent: 'jockey', movement: 'walk', speedMs: 2 }, LIB)==='jockey', 'a defender jockeying is drawn side-on and low');
   ok(['feint', 'turn', 'touch'].every(a => pose({ action: a, actionPhase: 0.5, movement: 'jog', speedMs: 3.5 }, LIB)===a) && pose({ action: 'lunge', actionPhase: 0.5, movement: 'walk', speedMs: 1.0 }, LIB)==='lunge', 'the feint, the turn, the lunge and the dribbling touch have their own pictures');
   ok(pose({ action: 'lunge', actionPhase: 0.5, movement: 'jog', speedMs: 3.5 }, LIB)!=='lunge' && pose({ action: 'lunge', actionPhase: 0.5, movement: 'jog', speedMs: 3.5 }, null)!=='block', 'a defender still carried along by his pace keeps his legs going: the lunge is drawn once he has planted');

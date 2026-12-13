@@ -24,7 +24,8 @@ for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', '
 for (const f of ['sprites.js', 'renderers/iso-projection.js', 'iso-sprites.js', 'iso-moves.js', 'iso-assets.js', 'renderers/iso-pitch.js', 'renderers/iso-stadium.js', 'renderers/iso-actors.js']) if (fs.existsSync(path.join(ROOT, 'src/matchday', f))) (0, eval)(fs.readFileSync(path.join(ROOT, 'src/matchday', f), 'utf8'));
 const MD = globalThis.Matchday; const ACT = MD.iso.actors, SP = MD.isoSprites; const GAIT = ACT.GAIT || null;
 const STYLE = opt('style', ''), LIBRARY = opt('library', STYLE? path.join(ROOT, 'assets/matchday/isometric', STYLE, 'blender-24.json') : '');
-const LIB = LIBRARY? JSON.parse(fs.readFileSync(LIBRARY, 'utf8')) : null; if (LIB){ if (!MD.isoMoves) throw new Error('this checkout has no iso-moves.js'); MD.isoAssets.library = () => LIB; }
+const LIB = LIBRARY? (f => f === 'compare'? require(path.join(ROOT, 'tools/blender-library/compare-index.js'))(ROOT, 24) : JSON.parse(fs.readFileSync(f, 'utf8')))(LIBRARY) : null;   // (--library compare: the comparison library, the game's pictures with the ones the longer strides replaced beside them; with --stride old it is drawn in those)
+if (opt('stride') === 'old') MD.STYLE.qb1Stride = false; if (LIB){ if (!MD.isoMoves) throw new Error('this checkout has no iso-moves.js'); MD.isoAssets.library = () => LIB; }
 const poseOf = (name, frame) => (LIB && MD.isoMoves)? MD.isoMoves.pose(name, frame) : SP.pose(name, frame); const countOf = name => (LIB && LIB.poses[name]) || SP.POSES[name] || 1;
 const LOCO = { run: 1, walk: 1, runcheer: 1 }; if (LIB) for (const k of Object.values(LIB.moves)) LOCO[k] = 1; if (LIB && LIB.poses && LIB.poses.sprint) LOCO.sprint = 1;   // (stage C1: the sprint is a movement of its own)
 globalThis.__sm91StyleOverride = { home: { m: 0, p: 0, r: 0, s: 0 }, away: { m: 0, p: 0, r: 0, s: 0 } };

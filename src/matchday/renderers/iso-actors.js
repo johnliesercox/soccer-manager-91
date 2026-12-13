@@ -40,7 +40,7 @@
       if (MD.STYLE && MD.STYLE.c1!==false && MD.STYLE.b2!==false){ if (!mv || mv==='idle'){ a.still = true; return a.cyc||0; } if (a.still){ a.still = false; a.cyc = Math.floor(a.cyc||0); return a.cyc; } }
       // (Stage Q, Q-b1, second iteration: where the style holds the longer strides, the legs turn at the rate that covers the ground
       // the picture's feet are made for at his speed; iso-moves.js qcycle)
-      if (mv && mv!=='idle'){ const q = (MD.isoMoves && MD.isoMoves.qcycle)? MD.isoMoves.qcycle(a, v) : 0; a.cyc = (a.cyc||0) + moved/(q || GAIT.cycle(mv, v)); } return a.cyc||0; },
+      if (mv && mv!=='idle'){ const q = (MD.isoMoves && MD.isoMoves.qcycle)? MD.isoMoves.qcycle(a, v) : 0; a.cyc = (a.cyc||0) + moved/(q || GAIT.cycle(mv, v)); } return a.cyc||0; },   // (the closeout: a man last drawn in a picture with legs of its own, a.own, is turned at that picture's cycle; iso-moves.js QOWN)
     // fixed: true draws the legs as they were before Milestone 4 Stage A2 (one stride length at every speed), which is how
     // the tests show that nothing else in the pictures has moved
     fixed: false,
@@ -66,6 +66,7 @@
   // choice of pose is poseBase, unchanged; asked again at another phase of the same action (peek: nothing is remembered),
   // it tells iso-moves when the next key picture is due. The painted library is drawn by poseBase alone.
   function poseFor(pl, a, t){
+    a.own = null;   // (the closeout: noted afresh with each picture, by iso-moves.js, when it is one with legs of its own)
     const out = poseBase(pl, a, t, false); const lib = MD.isoMoves? MD.isoMoves.active() : null;
     if (lib && MD.isoMoves.refine) MD.isoMoves.refine(lib, a, out, pl, ph => poseBase(Object.assign(Object.create(pl), { actionPhase: ph }), Object.assign({}, a), t, true));
     return out;
@@ -189,7 +190,7 @@
   // without the linesmen's own pictures he is drawn as the referee is, his raised flag as the referee's card.
   function linePose(l, a){
     const lib = MD.isoMoves? MD.isoMoves.active() : null, own = !!(MD.isoMoves && MD.isoMoves.count('flagup'));
-    const mv = l.movement || 'idle'; if (lib && lib.moves.walk) MD.isoMoves.settle(a, mv);
+    const mv = l.movement || 'idle'; if (lib && lib.moves.walk) MD.isoMoves.settle(a, mv); a.own = null;
     if (l.flag==='wave') return (MD.isoMoves && MD.isoMoves.count('flagwave'))? { pose: 'flagwave', frame: l.wave||0 } : own? { pose: 'flagup', frame: 0 } : { pose: 'card', frame: 0 };   // (Stage D, D-b: waved, to call the referee)
     if (l.flag==='up') return own? { pose: 'flagup', frame: 0 } : { pose: 'card', frame: 0 };
     if (l.flag==='point') return own? { pose: 'flagpoint', frame: l.point||0 } : { pose: 'point', frame: 0 };
@@ -197,7 +198,8 @@
       if (own) return { pose: 'flagside', frame: Math.floor(((a.dist||0)/1.1) % 4) };
       if (lib && lib.moves.walk) return MD.isoMoves.walk(lib, a, l.speedMs); return { pose: 'walk', frame: GAIT.frame(a, SP.POSES.walk, true) }; }
     if (mv==='jog' || mv==='run' || mv==='sprint'){
-      if (own){ const n = MD.isoMoves.count('flagrun'); return { pose: 'flagrun', frame: GAIT.frame(a, n) }; }   // (its own twelve pictures, at the point of the cycle he has reached, whatever a player's run is drawn in)
+      if (own){ const q = lib && MD.isoMoves.ownPose? MD.isoMoves.ownPose(lib, a, l.speedMs, 'flag') : null; if (q){ a.own = 'flag'; return q; }   // (the closeout: the jog's legs, the flag held down, at their own cycle)
+        const n = MD.isoMoves.count('flagrun'); if (n) return { pose: 'flagrun', frame: GAIT.frame(a, n) }; }   // (a library from before the closeout: its own twelve pictures, at the point of the cycle he has reached, whatever a player's run is drawn in)
       if (lib && lib.moves.run) return MD.isoMoves.run(lib, null, a, undefined, l.speedMs); return { pose: 'run', frame: GAIT.frame(a, SP.POSES.run) }; }
     return { pose: own? 'flagidle' : 'idle', frame: 0 };
   }
@@ -347,5 +349,5 @@
     return { items, shadows };
   }
 
-  MD.iso.actors = { build, heading, FRONT, frontInHeading: true, QB1_CAD, poseFor, refPose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, GAIT, HYST, ZONE, JUMP };
+  MD.iso.actors = { build, heading, FRONT, frontInHeading: true, QB1_CAD, poseFor, refPose, linePose, goalmouthDepth, kitsFor, KEEPER_COLOURS, REFEREE_COLOURS, STRIDE_M, GAIT, HYST, ZONE, JUMP };
 })(typeof window!=='undefined'? window : globalThis);

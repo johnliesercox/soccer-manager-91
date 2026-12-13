@@ -162,6 +162,8 @@ for (const [pose, n] of Object.entries(MD.isoMoves.D)) NEW[pose] = [n, f => MD.i
 for (const [pose, n] of Object.entries(MD.isoMoves.DB)) NEW[pose] = [n, f => MD.isoMoves.source(pose, f)];
 // ---- Stage Q, Q-b1, second iteration (12 December 2026): the longer-stride walk, jog, run and sprint, and the stop from a walk (src/matchday/iso-moves.js, Q)
 for (const [pose, n] of Object.entries(MD.isoMoves.Q)) NEW[pose] = [n, f => MD.isoMoves.source(pose, f)];
+// ---- Stage Q, Q-b1, the closeout (13 December 2026): the full set of longer strides: the trot, the sprint start, the walk and the jog with the ball in the hands, a long throw's run-up, the linesman's run at a jog and at a run (src/matchday/iso-moves.js, QX)
+for (const [pose, n] of Object.entries(MD.isoMoves.QX)) NEW[pose] = [n, f => MD.isoMoves.source(pose, f)];
 const out = { headings: {}, dirs: PR.DIRS, poses: {}, new: {} };
 for (const d of PR.DIRS) out.headings[d] = SP.HEADING[d];
 for (const [pose, n] of Object.entries(SP.POSES)) for (let f=0; f<n; f++) out.poses[pose+':'+f] = { pose, frame: f, joints: SP.pose(pose, f) };

@@ -61,6 +61,7 @@ const ART_CHANGED = [           // the painted art a stage has deliberately chan
   /^assets\/matchday\/isometric\/(A|B|E)\/players-(24|16|12)\.json$/,                                    // Stage R correction 1: the manifests name that scale (patternScale) and nothing else in them changes
   /^assets\/matchday\/isometric\/D\/(inherit|blender-(24|16|12)\.(png|json))$/,                             // Stage R (John, 3 Dec): the Blender player library, model D2, a NEW style beside the painted one; nothing of style E is changed by it
   /^assets\/matchday\/isometric\/B\/piece-boards-(24|16|12)\.(png|json)$/,                                // A2 closeout: the advertising boards replaced (the licence check of 1 December): our own Blender boards with marks of our own drawing, styled through the style E route with no depth estimator (John's choice, painter pair 4, 2 Dec)
+  /^assets\/matchday\/archive\/D\/blender-(24|16|12)\.(png|json)$/,                                      // Stage Q, Q-b1, the closeout (John, 13 December 2026: "please remove genuinely superseded and unused artwork from the normal build, whilst preserving the previous assets and checkpoints for historical comparisons"): the Blender pictures the longer strides replaced, moved out of style D's sheets into an archive of their own, pixel for pixel (tools/blender-library/retire_sheets.py). No build reads this folder; nothing of styles A, B or E is changed by it
 ];
 
 ok(REF.commit === '747543d' && /^[0-9a-f]{32}$/.test(REF.engine), 'the reference is the Milestone 3 checkpoint, 747543d');

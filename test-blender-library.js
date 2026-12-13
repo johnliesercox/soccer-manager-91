@@ -28,13 +28,25 @@ const lock = J(LIB + '/model-d2.lock.json');
 
 // ---- the library ----
 const metas = {}; for (const spr of [24, 16, 12]) metas[spr] = J(`${D}/blender-${spr}.json`);
+// Stage Q, Q-b1, the closeout (13 December 2026; justified changes, TESTING-BACKLOG.md, section 20). John: "please remove
+// genuinely superseded and unused artwork from the normal build, whilst preserving the previous assets and checkpoints for
+// historical comparisons". The pictures the full set of longer strides replaced (RETIRED: the run, the sprint start, the
+// sprint, walking with the ball in the hands, a long throw's run-up, the linesman's run) are no longer in the game's sheets;
+// they are in the archive (assets/matchday/archive/D, tools/blender-library/retire_sheets.py), pixel for pixel. Each check below that named
+// one of them is kept word for word and made on the two together (the comparison library, compare-index.js); beside it the
+// game's own sheets are checked for what they now hold, and the archive for what it keeps.
+const ARCH = 'assets/matchday/archive/D'; const RETIRED = { stride: 12, accel: 6, sprint: 10, carrywalk: 8, throwrun: 6, flagrun: 12 };
+const compareIndex = require(R(LIB + '/compare-index.js')); const cmetas = {}, ametas = {}; for (const spr of [24, 16, 12]){ cmetas[spr] = compareIndex(__dirname, spr); ametas[spr] = J(`${ARCH}/blender-${spr}.json`); }
 { const m = metas[24]; const HAIRS = [0, 1, 2]; let missing = [], cells = 0;
   // Stage D, D-a (a justified change, MATCHDAY-STAGE-D-A.md): the match officials' poses (the referee's raised arm, the linesmen
   // with their flags) are drawn for the referee's figure only, the outfield figure in hairstyle 0, so the index names them as
   // officials' poses and they are whole for that figure; every player's pose is still whole for three hairstyles and both figures
   const OFFICIAL = new Set(m.officials || []);
-  ok([24, 16, 12].every(spr => JSON.stringify(metas[spr].officials || []) === JSON.stringify(m.officials || [])) && ['armup', 'flagidle', 'flagpoint', 'flagrun', 'flagside', 'flagup'].every(p => OFFICIAL.has(p)) && [...OFFICIAL].every(p => !/^(idle|walk|stride|accel)$/.test(p)),
-    `the officials' poses are named as such at the three sizes: ${[...OFFICIAL].join(', ')} (Stage D, D-a: for the referee's figure only)`);
+  { const mc = cmetas[24], OFFICIAL = new Set(mc.officials || []);   // (the closeout: on the comparison library, which holds the linesman's old run)
+    ok([24, 16, 12].every(spr => JSON.stringify(cmetas[spr].officials || []) === JSON.stringify(mc.officials || [])) && ['armup', 'flagidle', 'flagpoint', 'flagrun', 'flagside', 'flagup'].every(p => OFFICIAL.has(p)) && [...OFFICIAL].every(p => !/^(idle|walk|stride|accel)$/.test(p)),
+      `the officials' poses are named as such at the three sizes: ${[...OFFICIAL].join(', ')} (Stage D, D-a: for the referee's figure only)`); }
+  ok([24, 16, 12].every(spr => JSON.stringify(metas[spr].officials || []) === JSON.stringify(m.officials || [])) && ['armup', 'flagidle', 'flagpoint', 'flagjog', 'flagqrun', 'flagside', 'flagup'].every(p => OFFICIAL.has(p)) && !OFFICIAL.has('flagrun') && [...OFFICIAL].every(p => !/^(idle|walk|qtrot|qaccel)$/.test(p)),
+    `in the game's own sheets the linesman runs on the longer strides (flagjog, and flagqrun from 4.5 m/s): ${[...OFFICIAL].join(', ')}`);
   for (const spr of [24, 16, 12]){ const keys = new Set(metas[spr].rows.map(r => r[0]));
     for (const [pose, n] of Object.entries(metas[spr].poses)) for (let f = 0; f < n; f++) for (const h of OFFICIAL.has(pose)? [0] : HAIRS) for (const pre of OFFICIAL.has(pose)? [''] : ['', 'gk|']){ const k = `${pre}${pose}|${f}|${h}`; cells += 8; if (!keys.has(k)) missing.push(spr + ':' + k); }
     ok(metas[spr].lock === lock.id && metas[spr].model === 'd2', `the size ${spr} sheet was made under the lock ${lock.id}`);
@@ -42,7 +54,17 @@ const metas = {}; for (const spr of [24, 16, 12]) metas[spr] = J(`${D}/blender-$
     const png = fs.readFileSync(R(`${D}/blender-${spr}.png`)); const w = png.readUInt32BE(16), h = png.readUInt32BE(20); const fit = metas[spr].rows.every(([k, y, cw, ch, feet, x]) => y >= 0 && y + ch <= h && x >= 0 && x + cw*8 <= w && feet > 0 && feet <= ch); const stacked = metas[spr].rows.every((r, i, a) => a.every((q, j) => j <= i || q[1] >= r[1] + r[3] || r[1] >= q[1] + q[3] || q[5] >= r[5] + r[2]*8 || r[5] >= q[5] + q[2]*8));
     ok(fit && stacked, `the size ${spr} sheet (${w} x ${h}) holds every row its index names, none over another`); }
   ok(missing.length === 0, `every pose is whole: ${Object.entries(m.poses).map(([p, n]) => p + ' ' + n).join(', ')} frames, each for three hairstyles, outfield and goalkeeper, eight headings, three sizes (${cells} pictures)` + (missing.length? ' | missing: ' + missing.slice(0, 6).join(', ') : ''));
-  ok(m.moves.walk === 'walk' && m.moves.run === 'stride' && m.moves.start === 'accel' && m.poses.walk === 8 && m.poses.stride === 12 && m.poses.accel === 6 && m.poses.idle === 1, 'checkpoint 1 is all there: standing, the eight-frame walk, the twelve-frame run and the six-frame sprint start');
+  { const m = cmetas[24];   // (the closeout: on the comparison library)
+    ok(m.moves.walk === 'walk' && m.moves.run === 'stride' && m.moves.start === 'accel' && m.poses.walk === 8 && m.poses.stride === 12 && m.poses.accel === 6 && m.poses.idle === 1, 'checkpoint 1 is all there: standing, the eight-frame walk, the twelve-frame run and the six-frame sprint start'); }
+  ok(m.moves.walk === 'walk' && m.moves.run === 'qtrot' && m.moves.start === 'qaccel' && m.poses.walk === 8 && m.poses.qtrot === 12 && m.poses.qaccel === 8 && m.poses.idle === 1 && Object.keys(RETIRED).every(p => !m.poses[p]),
+    'the game\'s own sheets run on the longer strides: standing, the eight-frame walk, the twelve-frame longer trot and the eight-frame longer sprint start; none of the pictures they replaced (' + Object.keys(RETIRED).join(', ') + ') is in them');
+  // the archive: exactly the retired poses, each whole (three hairstyles, outfield and goalkeeper; the linesman's run for the
+  // referee's figure), the same at the three sizes, made under the lock, its files the ones recorded
+  { const a = ametas[24]; const AO = new Set(a.officials || []); let lost = [], n = 0;
+    for (const spr of [24, 16, 12]){ const keys = new Set(ametas[spr].rows.map(r => r[0])); for (const [pose, c] of Object.entries(ametas[spr].poses)) for (let f = 0; f < c; f++) for (const h of AO.has(pose)? [0] : [0, 1, 2]) for (const pre of AO.has(pose)? [''] : ['', 'gk|']){ n += 8; if (!keys.has(`${pre}${pose}|${f}|${h}`)) lost.push(spr + ':' + pose); } }
+    const ref = J('tools/reference/blender-library-sheets.json');
+    ok(JSON.stringify(Object.keys(a.poses).sort()) === JSON.stringify(Object.keys(RETIRED).sort()) && Object.entries(RETIRED).every(([p, c]) => a.poses[p] === c) && lost.length === 0 && [24, 16, 12].every(spr => ametas[spr].lock === lock.id && JSON.stringify(ametas[spr].poses) === JSON.stringify(a.poses) && ref.archive && sha(`${ARCH}/blender-${spr}.png`) === ref.archive[spr].sha256) && a.moves.run === 'stride' && a.moves.start === 'accel' && AO.has('flagrun'),
+      `the archive keeps every picture the longer strides replaced (${Object.entries(a.poses).map(([p, c]) => p + ' ' + c).join(', ')}: ${n/3} pictures a size), each whole, made under the lock ${lock.id}, the three files the ones recorded` + (lost.length? ' | lost: ' + lost.slice(0, 6).join(', ') : '')); }
   const ACTIONS = { kick: 4, shoot: 4, receive: 2, poke: 1, slide: 2, block: 1, getup: 2, header: 3, volley: 3 }, BETWEEN = { kick: 3, shoot: 3, volley: 2, header: 2, receive: 1, slide: 1, getup: 1 };
   ok(Object.entries(ACTIONS).every(([p, n]) => m.poses[p] === n) && Object.entries(BETWEEN).every(([p, n]) => m.poses[p + '_b'] === n), 'checkpoint 2 is all there: every ball action in the game\'s own number of key pictures (pass 4, shot 4, touch 2, poke 1, slide 2, block 1, getting up 2, header 3, volley 3) and one picture half way between each two');
   // complete: every picture the game can ask of a player, a goalkeeper or the referee is in the library, so the Blender style
@@ -70,13 +92,32 @@ const metas = {}; for (const spr of [24, 16, 12]) metas[spr] = J(`${D}/blender-$
   // Stage Q, Q-b1, second iteration (12 December 2026; a check added with the pictures it checks, none altered): the longer
   // strides the game chooses between by speed keep the same foot forward too, each taken at its own turn (iso-moves.js QSETS),
   // against each other, the library's walk and run, and the sprint start; and every limb in them keeps its own length
-  { const sets = MV.QSETS.map(q => ({ name: q.pose || (q.move === 'walk'? 'walk8' : 'stride'), turn: q.turn || 0 })).concat([{ name: 'accel', turn: 0 }]); let clashQ = 0, pairs = 0;
+  // (the closeout, a justified change: the trot is now the longer trot where the library holds it, and the library's run where it
+  // does not (QSETS' `or`). The check as it was written is made on the cycles it was written for: the trot as the library's run.)
+  { const sets = MV.QSETS.map(q => q.or === 'run'? { name: 'stride', turn: 0 } : ({ name: q.pose || (q.move === 'walk'? 'walk8' : 'stride'), turn: q.turn || 0 })).concat([{ name: 'accel', turn: 0 }]); let clashQ = 0, pairs = 0;
     const pic = (s, u) => { const n = MV.SOURCE[s.name]; return MV.source(s.name, ((Math.floor(u*n) + s.turn) % n + n) % n); };
     for (let x = 0; x < sets.length; x++) for (let y = x + 1; y < sets.length; y++){ pairs++; for (let i = 0; i < 240; i++){ const a = lead(pic(sets[x], i/240)), b = lead(pic(sets[y], i/240)); if (a && b && a !== b) clashQ++; } }
     ok(MV.QSETS.length === 6 && pairs === 21 && clashQ === 0, `the longer strides (the walk, the trot, the jog, the run and the sprint the game chooses between by speed) keep the same foot forward at every point of the cycle, with each other and with the sprint start (${pairs} pairs, ${clashQ} clashes)`);
     let stretch = 0, limbs = 0; const len = (j, a, b) => Math.hypot(j[a][0] - j[b][0], j[a][1] - j[b][1], j[a][2] - j[b][2]);
     for (const [name, count] of Object.entries(MV.Q)) for (let f = 0; f < count; f++){ const j = MV.source(name, f); for (const sd of ['L', 'R']){ stretch = Math.max(stretch, Math.abs(len(j, 'hip' + sd, 'knee' + sd) - 0.45), Math.abs(len(j, 'knee' + sd, 'foot' + sd) - 0.45), Math.abs(len(j, 'sh' + sd, 'el' + sd) - 0.272), Math.abs(len(j, 'el' + sd, 'hand' + sd) - 0.224)); limbs += 4; } }
-    ok(stretch < 0.012 && limbs >= 400, `in the longer strides and the stop every thigh, shin, upper arm and forearm keeps its own length (${limbs} limbs, the largest difference ${(stretch*1000).toFixed(1)} mm): a long stride lowers the hips, it does not stretch a leg`); }
+    ok(stretch < 0.012 && limbs >= 400, `in the longer strides and the stop every thigh, shin, upper arm and forearm keeps its own length (${limbs} limbs, the largest difference ${(stretch*1000).toFixed(1)} mm): a long stride lowers the hips, it does not stretch a leg`);
+    // the closeout (checks added with the pictures they check): the full set. The longer trot, the longer sprint start and the
+    // pictures with legs of their own (the ball in the hands walking and at a jog, a long throw's run-up, the linesman's run)
+    // keep the same foot forward as every other cycle at every point of the game's cycle, each taken at its own turn
+    const full = MV.QSETS.map(q => ({ name: q.pose || 'walk8', turn: q.turn || 0 })).concat(Object.values(MV.QOWN).flat().map(q => ({ name: q.pose, turn: q.turn || 0 }))); let clashF = 0, pairsF = 0;
+    for (let x = 0; x < full.length; x++) for (let y = x + 1; y < full.length; y++){ pairsF++; for (let i = 0; i < 240; i++){ const a = lead(pic(full[x], i/240)), b = lead(pic(full[y], i/240)); if (a && b && a !== b) clashF++; } }
+    ok(full.length === 12 && pairsF === 66 && clashF === 0 && full.every(q => MV.SOURCE[q.name]), `the full set (${full.map(q => q.name).join(', ')}) keeps the same foot forward at every point of the cycle (${pairsF} pairs, ${clashF} clashes)`);
+    // every leg in them keeps its own length; so do the arms of the trot and the sprint start (the arms that hold the ball or the
+    // flag are placed where the game draws the ball and where the flag was, as in the pictures they replace)
+    let stretchX = 0, limbsX = 0;
+    for (const [name, count] of Object.entries(MV.QX)) for (let f = 0; f < count; f++){ const j = MV.source(name, f); for (const sd of ['L', 'R']){ stretchX = Math.max(stretchX, Math.abs(len(j, 'hip' + sd, 'knee' + sd) - 0.45), Math.abs(len(j, 'knee' + sd, 'foot' + sd) - 0.45)); limbsX += 2;
+      if (name === 'qtrot' || name === 'qaccel'){ stretchX = Math.max(stretchX, Math.abs(len(j, 'sh' + sd, 'el' + sd) - 0.272), Math.abs(len(j, 'el' + sd, 'hand' + sd) - 0.224)); limbsX += 2; } } }
+    ok(stretchX < 0.012 && limbsX >= 300 && Object.keys(MV.QX).length === 7, `in the full set every thigh and shin keeps its own length, and every upper arm and forearm of the trot and the sprint start (${limbsX} limbs, the largest difference ${(stretchX*1000).toFixed(1)} mm)`);
+    // a long throw's run-up: his wrists are under the ball where the game draws it above his head (0.2 m behind him, 2.15 m up),
+    // as near it as they are in the throw's own first picture; the picture it replaced held its hands 0.44 m from it
+    const BALL = [-0.20, 0, 2.15], gap = (name, f) => Math.max(...['L', 'R'].map(sd => { const h = MV.source(name, f)['hand' + sd]; return Math.hypot(h[0] - BALL[0], h[1] - BALL[1], h[2] - BALL[2]); }));
+    let worst = 0; for (let f = 0; f < MV.SOURCE.qthrowrun; f++) worst = Math.max(worst, gap('qthrowrun', f));
+    ok(worst <= gap('throw', 0) + 0.03 && gap('throwrun', 0) > 0.4, `the run-up's wrists are within ${worst.toFixed(2)} m of the middle of the ball above his head at every step (the throw's first picture: ${gap('throw', 0).toFixed(2)} m; the picture it replaced: ${gap('throwrun', 0).toFixed(2)} m)`); }
   // a ball action's key pictures are the game's own skeletons, untouched, so the ball is struck where it always was: the
   // joints file holds the game's pose for each, and the half-way picture has both feet no lower than in either key picture
   { const SP = globalThis.Matchday.isoSprites; let off = 0, n2 = 0, sunk = 0;

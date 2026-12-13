@@ -1,0 +1,28 @@
+{
+ "meta": {
+  "root": "/home/claude/soccer-manager-91",
+  "seed": 4242,
+  "subs": false,
+  "qb1": true,
+  "matches": 12,
+  "ruleInHeading": true,
+  "highlightSecondsPerMatch": 215.5055555554691
+ },
+ "movingInAGesturePlayerSecondsPerMatch": 41.27777777777778,
+ "wrongPlayerSecondsPerMatch": 2.0611111111111113,
+ "spellsPerMatch": 0.9166666666666666,
+ "spellsOver05PerMatch": 0.3333333333333333,
+ "median": 0.4666666666666667,
+ "longest": 0.6,
+ "byKindPlayerSecondsPerMatch": {
+  "celebrating, in the gesture (after a goal)": 1.0888888888888888,
+  "celebrating, drawn walking or running (after a goal)": 0.26666666666666666,
+  "in dismay, drawn walking or running (in play)": 0.16666666666666666,
+  "in dismay, in the gesture (after a goal)": 0.16111111111111112,
+  "in dismay, in the gesture (in play)": 0.15555555555555556,
+  "in dismay, drawn walking or running (after a goal)": 0.11666666666666665,
+  "in dismay, in the gesture (a stoppage)": 0.06111111111111111,
+  "in dismay, drawn walking or running (a stoppage)": 0.044444444444444446
+ },
+ "examples": []
+}

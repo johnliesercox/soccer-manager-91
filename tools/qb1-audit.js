@@ -55,11 +55,15 @@ for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', '
 for (const f of ['sprites.js', 'renderers/iso-projection.js', 'iso-sprites.js', 'iso-moves.js', 'iso-assets.js', 'renderers/iso-pitch.js', 'renderers/iso-stadium.js', 'renderers/iso-actors.js']) if (fs.existsSync(path.join(ROOT, 'src/matchday', f))) require(path.join(ROOT, 'src/matchday', f));
 const MD = globalThis.Matchday, EV = MD.EVENT; const ACT = MD.iso.actors, PR = MD.iso.projection, GAIT = ACT.GAIT; const L = 105, W = 68;
 if (opt('qb1')) MD.STYLE.qb1 = opt('qb1') === 'on'; if (opt('cadence')) MD.STYLE.qb1Cadence = +opt('cadence');   // (--cadence: a trial of quicker strides, for the report)
-const LIB = JSON.parse(fs.readFileSync(opt('library', path.join(ROOT, 'assets/matchday/isometric/D/blender-24.json')), 'utf8')); MD.isoAssets.library = () => LIB;   // (--library: another index of the style's pictures)
-if (opt('stride')) MD.STYLE.qb1Stride = opt('stride') === 'long'? undefined : false;   // (--stride old: the first checkpoint's walking and running pictures)
+// (--library: another index of the style's pictures. --library compare: the comparison library, the game's pictures with the
+// ones the longer strides replaced beside them, tools/blender-library/compare-index.js. --stride old, the first checkpoint's
+// walking and running pictures, needs them, so it reads the comparison library where the checkout has an archive.)
+const OLD_STRIDE = !!opt('stride') && opt('stride') !== 'long', HAS_ARCHIVE = fs.existsSync(path.join(ROOT, 'assets/matchday/archive/D/blender-24.json'));
+const LIB = (f => f === 'compare'? require(path.join(ROOT, 'tools/blender-library/compare-index.js'))(ROOT, 24) : JSON.parse(fs.readFileSync(f, 'utf8')))(opt('library', OLD_STRIDE && HAS_ARCHIVE? 'compare' : path.join(ROOT, 'assets/matchday/isometric/D/blender-24.json'))); MD.isoAssets.library = () => LIB;
+if (opt('stride')) MD.STYLE.qb1Stride = OLD_STRIDE? false : undefined;
 globalThis.__sm91StyleOverride = { home: { m: 0, p: 0, r: 0, s: 0 }, away: { m: 0, p: 0, r: 0, s: 0 } };
 const FPS = 15, DT = 1/FPS, WIN = 30, WARM = 5;
-const LOCO = { walk: 1, stride: 1, sprint: 1, accel: 1, carrywalk: 1, qwalk: 1, qjog: 1, qrun: 1, qsprint: 1 };   // (the pictures a man walks and runs in; the last four are the longer strides of Q-b1's second iteration, named here so that their feet are measured as the others' are)
+const LOCO = { walk: 1, stride: 1, sprint: 1, accel: 1, carrywalk: 1, qwalk: 1, qjog: 1, qrun: 1, qsprint: 1, qtrot: 1, qaccel: 1, qcarry: 1, qcarryjog: 1 };   // (the pictures a man walks and runs in; qwalk to qsprint are the longer strides of Q-b1's second iteration, named here so that their feet are measured as the others' are; the last four are the closeout's, each in the place of one already measured: the trot for the run, the sprint start, and the ball in the hands walking and at a jog for carrywalk)
 const GRASS = 0.08;   // metres: a foot whose joint is this low is on the grass (a standing foot's is at 0.05)
 const feetCache = {}; const feet = (pose, frame) => { const k = pose + ':' + frame; if (!feetCache[k]){ const j = MD.isoMoves.pose(pose, frame % (LIB.poses[pose] || 1)); feetCache[k] = { L: j.footL, R: j.footR }; } return feetCache[k]; };
 const AIMED = new Set(['pass', 'shoot', 'volley', 'header', 'dive', 'catch', 'tackle', 'block', 'receive', 'chest', 'thigh', 'throw', 'placed', 'chip', 'glance', 'divehead', 'bicycle', 'punch', 'tip', 'smother', 'highfive']);
@@ -89,7 +93,8 @@ function newView(){ return { minutes: 0, allMinutes: 0, snaps: {}, snapEx: [], f
   poss: { spells: 0, unnatural: 0, seconds: [], shown: {}, pressured: 0, unnaturalEx: [] }, still: { episodes: [], keeper: 0 } }; }
 const V = { sample: newView(), highlights: newView() };
 const STOP = { all: {}, highlights: {} };
-const META = { seed: SEED, subs: SUBS, qb1: MD.STYLE.qb1 === true, asDrawn: AS_DRAWN || !!(ACT.frontInHeading && MD.STYLE.qb1 !== false), matches: 0, openMinutes: 0, matchMinutes: 0, hlMinutes: 0, hlOpenMinutes: 0 };
+const META = { seed: SEED, subs: SUBS, qb1: MD.STYLE.qb1 === true, qb1Switch: MD.STYLE.qb1 === false? 'off' : MD.STYLE.qb1 === true? 'on' : 'default',   // (the header used to read "switch off" for a build left at its default, which from the first checkpoint is on: corrected at the closeout, 13 December 2026)
+   asDrawn: AS_DRAWN || !!(ACT.frontInHeading && MD.STYLE.qb1 !== false), matches: 0, openMinutes: 0, matchMinutes: 0, hlMinutes: 0, hlOpenMinutes: 0 };
 
 // the record's windows in which the ball is held and play is stopped, though the scene shows no set piece: a stoppage for an
 // injury or a change (Stage S), and each kick-off until the ball is played
@@ -98,6 +103,15 @@ function deadWindows(p, scene){ const w = [];
     if (e.type === EV.KICK_OFF || e.type === EV.SECOND_HALF || e.type === EV.ET_START){ let t = e.matchSecond; for (; t < e.matchSecond + 6; t += 0.1){ const s = scene.getSceneAt(t); if (s.ball && s.ball.state === 'travelling') break; } w.push([e.matchSecond - 0.01, t]); } }
   return w; }
 const inW = (w, t) => w.some(x => t >= x[0] && t < x[1]);
+// The free-kick taker waiting over the ball after an offside (John, 13 December 2026: "I'm happy for the free-kick taker
+// waiting over the ball to be classified as a legitimate stoppage rather than unnatural stationary possession. Please apply the
+// revised definition consistently to both the before and after measurements and retain the original figures for
+// transparency."). From the whistle until the free kick is played, a spell of the man the record names as its taker standing
+// over the ball is a stoppage, not stationary possession. Both figures are always given: the revised one, and the original
+// one (every such spell counted, as every figure before 13 December was). No other measure is touched.
+function offsideWaits(p, scene){ const w = [];
+  for (const e of p.events) if (e.type === EV.OFFSIDE && e.restartAt){ const from = e.whistleAt || e.matchSecond; let t = Math.max(from, e.restartAt); for (; t < from + 30; t += 0.1){ const s = scene.getSceneAt(t); if (s.ball && s.ball.state === 'travelling') break; } w.push([from, t, String(e.takerId)]); }
+  return w; }
 
 // one picture of one view: every man's drawn heading and picture, then the measures
 function picture(v, s, t, A, counted, open, ex){ const carrier = s.players.find(q => q.hasBall && !q.sentOff); let movers = 0;
@@ -146,7 +160,7 @@ function picture(v, s, t, A, counted, open, ex){ const carrier = s.players.find(
   const holding = open && carrier && carrier.role !== 'GK' && s.ball.state === 'controlled' && carrier.speedMs < 0.3;
   if (holding){ const ac = A[carrier.id]; let r = ps && ps.id === carrier.id? ps : null;
     if (!r){ endPoss(v, ps, counted, ex); r = A.__poss = { id: carrier.id, n: 0, run: 0, longest: 0, shown: {}, press: false, t, sig: null }; }
-    r.n++; const inactive = ac.pose === 'idle' || ac.sig === r.sig; r.run = inactive? r.run + 1 : 0; if (r.run > r.longest) r.longest = r.run; r.sig = ac.sig;
+    r.n++; if (ex.waits && ex.waits.some(x => t >= x[0] && t < x[1] && x[2] === String(carrier.id))) r.wait = (r.wait || 0) + 1; const inactive = ac.pose === 'idle' || ac.sig === r.sig; r.run = inactive? r.run + 1 : 0; if (r.run > r.longest) r.longest = r.run; r.sig = ac.sig;
     const shown = ac.pose + (carrier.action && carrier.action !== 'none'? ' (' + carrier.action + ')' : ''); r.shown[shown] = (r.shown[shown] || 0) + 1;
     if (s.players.some(q => q.teamId !== carrier.teamId && !q.sentOff && dm(q, carrier) < 3)) r.press = true; r.counted = counted; }
   else if (ps){ endPoss(v, ps, counted, ex); A.__poss = null; }
@@ -158,7 +172,9 @@ function picture(v, s, t, A, counted, open, ex){ const carrier = s.players.find(
 function closeSpell(v, a, aligned, ex){ const sp = a.sp; if (!sp) return; a.sp = null; const d = sp.n*DT, speed = sp.v/sp.n;
   if (aligned && d <= 0.5 && speed >= 1.2){ v.facing.turns++; return; }
   if (d >= 0.3){ v.facing.genuine.push(d); if (v.facing.genuineEx.length < 12 && d >= 0.6) v.facing.genuineEx.push({ match: ex.match, t: +sp.t.toFixed(2), seconds: +d.toFixed(2), speed: +speed.toFixed(2), intent: sp.intent, pose: sp.pose }); } }
-function endPoss(v, r, counted, ex){ if (!r || !r.counted || r.n*DT < 1) return; const P = v.poss; P.spells++; P.seconds.push(r.n*DT); if (r.press) P.pressured++;
+function endPoss(v, r, counted, ex){ if (!r || !r.counted || r.n*DT < 1) return; const P = v.poss; P.spells0 = (P.spells0 || 0) + 1; if (r.longest*DT >= 1) P.unnatural0 = (P.unnatural0 || 0) + 1;   // (the original definition: every spell)
+  if ((r.wait || 0)*2 > r.n){ P.waits = (P.waits || 0) + 1; return; }   // (the revised definition: the taker's wait after an offside is a stoppage)
+  P.spells++; P.seconds.push(r.n*DT); if (r.press) P.pressured++;
   for (const [k, n] of Object.entries(r.shown)) P.shown[k] = (P.shown[k] || 0) + n*DT;
   if (r.longest*DT >= 1){ P.unnatural++; if (P.unnaturalEx.length < 10) P.unnaturalEx.push({ match: ex.match, t: +r.t.toFixed(2), seconds: +(r.n*DT).toFixed(2), shown: Object.keys(r.shown).join(', ') }); } }
 
@@ -205,7 +221,7 @@ outer: for (let w = 0; w < 8; w++){ const res = E.advanceWeek(st); if (st.gameOv
   for (let i = 0; i < res.length; i += 5){ if (META.matches >= MATCHES) break outer;
     let p; try { p = MD.withTimeline(MD.capture(st, res[i], st.lastWeekInfo)); } catch (e){ continue; }
     const scene = MD.createScene(p); const end = p.events[p.events.length - 1].matchSecond; META.matches++; const ex = { match: p.matchId };
-    const dead = deadWindows(p, scene);
+    const dead = deadWindows(p, scene); ex.waits = offsideWaits(p, scene);
     // an offside's own scene (Stage D, D-a) starts as the pass is played: until the whistle the ball is still in play
     const whistles = p.events.filter(e => e.type === EV.OFFSIDE).map(e => e.whistleAt || e.matchSecond); const beforeWhistle = t => whistles.some(w => t < w && w - t < 15);
     const isOpen = (s, t) => ballLive(s) && (!s.setPiece || (s.setPiece === 'offside' && beforeWhistle(t))) && !inW(dead, t);
@@ -225,7 +241,7 @@ const sum = a => a.reduce((x, y) => x + y, 0), med = a => { const b = a.slice().
 const pct = (x, n, d = 2) => n? (100*x/n).toFixed(d) + '%' : '-'; const f1 = x => (+x).toFixed(1);
 const out = { meta: META, views: {}, stoppages: {} };
 const openPerMatch = META.openMinutes/META.matches, matchMin = META.matchMinutes/META.matches;
-console.log(`Q-b1 audit: seed ${SEED}, substitution rules ${SUBS? 'on' : 'off'}, Q-b1 switch ${META.qb1? 'on' : 'off'}; ${META.matches} matches (${f1(matchMin)} minutes each, ${f1(openPerMatch)} of them open play)`);
+console.log(`Q-b1 audit: seed ${SEED}, substitution rules ${SUBS? 'on' : 'off'}, Q-b1 ${MD.STYLE.qb1 === false? 'switched off' : MD.STYLE.qb1 === true? 'switched on' : 'as the build has it (on from the first checkpoint)'}; ${META.matches} matches (${f1(matchMin)} minutes each, ${f1(openPerMatch)} of them open play)`);
 for (const [name, v] of Object.entries(V)){ if (name === 'highlights' && !HL) continue;
   // per match: the sample is scaled up by its share of each match; the highlights are measured whole
   const kOpen = name === 'sample'? (META.openMinutes/Math.max(1e-9, v.minutes))/META.matches : 1/META.matches;
@@ -242,7 +258,7 @@ for (const [name, v] of Object.entries(V)){ if (name === 'highlights' && !HL) co
       footSlideOnGrassPerMetre: ((v.carry.withBall.slideGrass || 0) + (v.carry.without.slideGrass || 0))/Math.max(1e-9, v.carry.withBall.slideDist + v.carry.without.slideDist),
       footSlideInAirPerMetre: ((v.carry.withBall.slideAir || 0) + (v.carry.without.slideAir || 0))/Math.max(1e-9, v.carry.withBall.slideDist + v.carry.without.slideDist),
       byGait: Object.fromEntries(Object.entries(v.carry.gait).map(([k, g]) => [k, { metres: +g.dist.toFixed(0), slidePerMetre: g.slide/Math.max(1e-9, g.dist), onGrassPerMetre: (g.grass || 0)/Math.max(1e-9, g.dist), inAirPerMetre: (g.air || 0)/Math.max(1e-9, g.dist) }])) },
-    possession: { stillSpellsPerMatch: v.poss.spells*kOpen, unnaturalPerMatch: v.poss.unnatural*kOpen, median: med(v.poss.seconds), pressured: v.poss.pressured/Math.max(1, v.poss.spells), shownSeconds: v.poss.shown },
+    possession: { stillSpellsPerMatch: v.poss.spells*kOpen, unnaturalPerMatch: v.poss.unnatural*kOpen, offsideWaitsPerMatch: (v.poss.waits || 0)*kOpen, original: { stillSpellsPerMatch: (v.poss.spells0 || 0)*kOpen, unnaturalPerMatch: (v.poss.unnatural0 || 0)*kOpen }, median: med(v.poss.seconds), pressured: v.poss.pressured/Math.max(1, v.poss.spells), shownSeconds: v.poss.shown },
     inactivity: { episodesPerMatch: v.still.episodes.length*kOpen, secondsPerMatch: sum(v.still.episodes)*kOpen, keeperHoldingSecondsPerMatch: v.still.keeper*kOpen } };
   console.log(`\n== ${name === 'sample'? 'The sample (open-play windows), scaled to a whole match' : 'The highlights (every passage shown at the highlights pace), per match'}: ${f1(v.allMinutes)} minutes measured, ${f1(v.minutes)} of open play`);
   console.log(`Sudden direction changes, a match: unexplained ${f1(o.suddenChangesPerMatch.unexplained)} (${Object.entries(o.suddenChangesPerMatch.byKind).filter(([k]) => !k.startsWith('explained')).sort((x, y) => y[1] - x[1]).map(([k, n]) => k + ' ' + f1(n)).join(', ')}); explained, into an action: ${f1(o.suddenChangesPerMatch.byKind['explained: into an action'] || 0)}`);
@@ -254,6 +270,7 @@ for (const [name, v] of Object.entries(V)){ if (name === 'highlights' && !HL) co
   console.log(`  foot slide per metre on the walking and running pictures: ${o.sliding.footSlidePerMetre.toFixed(3)} m (with the ball ${o.sliding.withBall.footSlidePerMetre.toFixed(3)}, without ${o.sliding.without.footSlidePerMetre.toFixed(3)}); by picture: ${Object.entries(o.sliding.byGait).map(([k, g]) => k + ' ' + g.slidePerMetre.toFixed(3) + ' (' + g.metres + ' m)').join(', ')}`);
   console.log(`  also measured, the same slide in its two parts: while that foot is on the grass ${o.sliding.footSlideOnGrassPerMetre.toFixed(3)} m a metre, while it is in the air (coming down to land, or just lifted: it is still the lower foot) ${o.sliding.footSlideInAirPerMetre.toFixed(3)}; by picture: ${Object.entries(o.sliding.byGait).map(([k, g]) => k + ' ' + g.onGrassPerMetre.toFixed(3) + ' / ' + g.inAirPerMetre.toFixed(3)).join(', ')}`);
   console.log(`Stationary possession: the man on the ball still a second or more ${f1(o.possession.stillSpellsPerMatch)} a match (median ${med(v.poss.seconds).toFixed(1)} s; an opponent within 3 m in ${pct(v.poss.pressured, v.poss.spells, 0)}); unnatural (nothing football drawn for a second or more) ${f1(o.possession.unnaturalPerMatch)} a match`);
+  console.log(`  (the definition as revised on 13 December 2026: the free-kick taker waiting over the ball after an offside, ${f1(o.possession.offsideWaitsPerMatch)} a match, is a stoppage. The original definition, which counted it: still ${f1(o.possession.original.stillSpellsPerMatch)} a match, unnatural ${f1(o.possession.original.unnaturalPerMatch)} a match)`);
   console.log(`  drawn meanwhile: ${Object.entries(v.poss.shown).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => k + ' ' + n.toFixed(0) + ' s').join(', ')}`);
   console.log(`Collective inactivity (open play, two men or fewer moving, a second or more, the keeper not holding): ${f1(o.inactivity.episodesPerMatch)} a match, ${f1(o.inactivity.secondsPerMatch)} s a match; with the keeper holding (kept apart) ${f1(o.inactivity.keeperHoldingSecondsPerMatch)} s a match`);
   if (EXAMPLES){ for (const x of v.snapEx) console.log('  sudden ' + JSON.stringify(x)); for (const x of F.genuineEx) console.log('  facing ' + JSON.stringify(x)); for (const x of v.poss.unnaturalEx) console.log('  holding ' + JSON.stringify(x)); for (const x of (v.still.ex || [])) console.log('  still ' + JSON.stringify(x)); } }

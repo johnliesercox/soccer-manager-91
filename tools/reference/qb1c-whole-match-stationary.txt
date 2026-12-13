@@ -1,0 +1,172 @@
+== seed 4242: before Q-b1 (the Q-a closing scenes)
+seed 4242: 12 whole matches (actual, every picture): still a second or more 46.3 a match, unnatural 39.3 a match (original definition; 471 in all), of which the free-kick taker's wait after an offside 3.8 a match (45); revised definition 35.5 a match (426)
+ 156 arrive -> launch; same man true
+ 135 hold -> launch; same man true
+  52 arrive -> hold(tackle); same man false
+  45 arrive(offside ball back) -> restart; same man true
+  31 hold -> hold(tackle); same man false
+   9 arrive -> hold; same man true
+   7 arrive -> launch(shot); same man true
+   6 hold -> undefined; same man false
+   6 restart -> launch; same man true
+   6 arrive -> restart; same man false
+   6 arrive -> undefined; same man false
+   5 hold -> restart; same man false
+   5 arrive -> launch; same man false
+   1 arrive -> restart; same man true
+   1 hold -> hold; same man false
+
+== seed 4242: the first checkpoint (b363312)
+seed 4242: 12 whole matches (actual, every picture): still a second or more 17.3 a match, unnatural 6.8 a match (original definition; 82 in all), of which the free-kick taker's wait after an offside 3.8 a match (45); revised definition 3.1 a match (37)
+  45 arrive(offside ball back) -> restart; same man true
+  17 arrive -> hold(tackle); same man false
+  11 arrive -> launch; same man true
+   4 hold -> launch; same man true
+   2 arrive -> restart; same man false
+   2 arrive -> hold; same man false
+   1 arrive -> launch; same man false
+
+== seed 4242: the second checkpoint (d2b2f89)
+seed 4242: 12 whole matches (actual, every picture): still a second or more 36.7 a match, unnatural 4.9 a match (original definition; 59 in all), of which the free-kick taker's wait after an offside 3.8 a match (45); revised definition 1.2 a match (14)
+  45 arrive(offside ball back) -> restart; same man true
+   9 arrive -> hold; same man true
+   4 arrive -> launch; same man true
+   1 arrive -> hold; same man false
+
+== seed 4242: the closeout
+seed 4242: 12 whole matches (actual, every picture): still a second or more 36.7 a match, unnatural 4.9 a match (original definition; 59 in all), of which the free-kick taker's wait after an offside 3.8 a match (45); revised definition 1.2 a match (14)
+  45 arrive(offside ball back) -> restart; same man true
+   9 arrive -> hold; same man true
+   4 arrive -> launch; same man true
+   1 arrive -> hold; same man false
+
+== seed 1717: before Q-b1 (the Q-a closing scenes)
+seed 1717: 12 whole matches (actual, every picture): still a second or more 53.8 a match, unnatural 44.6 a match (original definition; 535 in all), of which the free-kick taker's wait after an offside 4.8 a match (58); revised definition 39.8 a match (477)
+ 169 arrive -> launch; same man true
+ 153 hold -> launch; same man true
+  58 arrive -> hold(tackle); same man false
+  58 arrive(offside ball back) -> restart; same man true
+  37 hold -> hold(tackle); same man false
+  14 arrive -> hold; same man true
+   8 arrive -> launch(shot); same man true
+   7 restart -> launch; same man true
+   6 hold -> undefined; same man false
+   5 arrive -> undefined; same man false
+   5 hold -> restart; same man false
+   5 arrive -> restart; same man false
+   4 arrive -> launch; same man false
+   3 arrive -> hold; same man false
+   1 hold -> restart; same man true
+   1 arrive -> restart; same man true
+   1 hold -> hold; same man false
+
+== seed 1717: the first checkpoint (b363312)
+seed 1717: 12 whole matches (actual, every picture): still a second or more 19.9 a match, unnatural 7.4 a match (original definition; 89 in all), of which the free-kick taker's wait after an offside 4.8 a match (58); revised definition 2.6 a match (31)
+  58 arrive(offside ball back) -> restart; same man true
+  15 arrive -> hold(tackle); same man false
+  11 arrive -> launch; same man true
+   3 arrive -> launch; same man false
+   1 arrive -> hold; same man false
+   1 hold -> launch; same man true
+
+== seed 1717: the second checkpoint (d2b2f89)
+seed 1717: 12 whole matches (actual, every picture): still a second or more 40.9 a match, unnatural 6.4 a match (original definition; 77 in all), of which the free-kick taker's wait after an offside 4.8 a match (58); revised definition 1.6 a match (19)
+  58 arrive(offside ball back) -> restart; same man true
+  15 arrive -> hold; same man true
+   4 arrive -> launch; same man true
+
+== seed 1717: the closeout
+seed 1717: 12 whole matches (actual, every picture): still a second or more 40.9 a match, unnatural 6.4 a match (original definition; 77 in all), of which the free-kick taker's wait after an offside 4.8 a match (58); revised definition 1.6 a match (19)
+  58 arrive(offside ball back) -> restart; same man true
+  15 arrive -> hold; same man true
+   4 arrive -> launch; same man true
+
+== seed 2468: before Q-b1 (the Q-a closing scenes)
+seed 2468: 12 whole matches (actual, every picture): still a second or more 49.3 a match, unnatural 40.9 a match (original definition; 491 in all), of which the free-kick taker's wait after an offside 4.6 a match (55); revised definition 36.3 a match (436)
+ 152 hold -> launch; same man true
+ 140 arrive -> launch; same man true
+  58 arrive -> hold(tackle); same man false
+  55 arrive(offside ball back) -> restart; same man true
+  29 hold -> hold(tackle); same man false
+  10 arrive -> launch(shot); same man true
+   8 arrive -> undefined; same man false
+   7 arrive -> hold; same man true
+   7 arrive -> restart; same man false
+   6 restart -> launch; same man true
+   5 hold -> restart; same man false
+   5 arrive -> launch; same man false
+   4 arrive -> hold; same man false
+   4 hold -> undefined; same man false
+   1 hold -> hold; same man false
+
+== seed 2468: the first checkpoint (b363312)
+seed 2468: 12 whole matches (actual, every picture): still a second or more 19.7 a match, unnatural 7.3 a match (original definition; 87 in all), of which the free-kick taker's wait after an offside 4.6 a match (55); revised definition 2.7 a match (32)
+  55 arrive(offside ball back) -> restart; same man true
+  14 arrive -> hold(tackle); same man false
+   9 arrive -> launch; same man true
+   2 hold -> launch; same man true
+   2 hold -> undefined; same man false
+   2 arrive -> launch(shot); same man true
+   2 arrive -> launch; same man false
+   1 arrive -> hold; same man false
+
+== seed 2468: the second checkpoint (d2b2f89)
+seed 2468: 12 whole matches (actual, every picture): still a second or more 38.8 a match, unnatural 5.7 a match (original definition; 68 in all), of which the free-kick taker's wait after an offside 4.6 a match (55); revised definition 1.1 a match (13)
+  55 arrive(offside ball back) -> restart; same man true
+   7 arrive -> hold; same man true
+   3 arrive -> launch; same man true
+   2 arrive -> launch(shot); same man true
+   1 arrive -> restart; same man false
+
+== seed 2468: the closeout
+seed 2468: 12 whole matches (actual, every picture): still a second or more 38.8 a match, unnatural 5.7 a match (original definition; 68 in all), of which the free-kick taker's wait after an offside 4.6 a match (55); revised definition 1.1 a match (13)
+  55 arrive(offside ball back) -> restart; same man true
+   7 arrive -> hold; same man true
+   3 arrive -> launch; same man true
+   2 arrive -> launch(shot); same man true
+   1 arrive -> restart; same man false
+
+== seed 4242, rules on: before Q-b1 (the Q-a closing scenes)
+seed 4242: 12 whole matches (actual, every picture): still a second or more 55.3 a match, unnatural 46.7 a match (original definition; 560 in all), of which the free-kick taker's wait after an offside 4.8 a match (58); revised definition 41.8 a match (502)
+ 193 arrive -> launch; same man true
+ 125 hold -> launch; same man true
+  78 arrive -> hold(tackle); same man false
+  58 arrive(offside ball back) -> restart; same man true
+  29 arrive -> hold; same man true
+  23 hold -> hold(tackle); same man false
+  12 arrive -> launch; same man false
+   8 arrive -> undefined; same man false
+   7 restart -> launch; same man true
+   7 arrive -> restart; same man false
+   6 arrive -> launch(shot); same man true
+   4 arrive -> hold; same man false
+   4 hold -> restart; same man false
+   3 hold -> undefined; same man false
+   2 hold -> hold; same man true
+   1 arrive -> restart; same man true
+
+== seed 4242, rules on: the first checkpoint (b363312)
+seed 4242: 12 whole matches (actual, every picture): still a second or more 22.0 a match, unnatural 9.0 a match (original definition; 108 in all), of which the free-kick taker's wait after an offside 4.8 a match (58); revised definition 4.2 a match (50)
+  58 arrive(offside ball back) -> restart; same man true
+  21 arrive -> launch; same man true
+  13 arrive -> hold(tackle); same man false
+   8 arrive -> launch; same man false
+   3 arrive -> restart; same man false
+   3 arrive -> undefined; same man false
+   1 hold -> launch; same man true
+   1 arrive -> hold; same man true
+
+== seed 4242, rules on: the second checkpoint (d2b2f89)
+seed 4242: 12 whole matches (actual, every picture): still a second or more 47.0 a match, unnatural 6.5 a match (original definition; 78 in all), of which the free-kick taker's wait after an offside 4.8 a match (58); revised definition 1.7 a match (20)
+  58 arrive(offside ball back) -> restart; same man true
+  17 arrive -> hold; same man true
+   2 arrive -> launch; same man true
+   1 hold -> hold; same man true
+
+== seed 4242, rules on: the closeout
+seed 4242: 12 whole matches (actual, every picture): still a second or more 47.0 a match, unnatural 6.5 a match (original definition; 78 in all), of which the free-kick taker's wait after an offside 4.8 a match (58); revised definition 1.7 a match (20)
+  58 arrive(offside ball back) -> restart; same man true
+  17 arrive -> hold; same man true
+   2 arrive -> launch; same man true
+   1 hold -> hold; same man true
+

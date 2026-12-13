@@ -417,6 +417,46 @@
     for (const k of QTOP) if (k!=='pelvis') j[k][0] += (near? 0.008 : 0.02)*(j[k][2] - j.pelvis[2])/0.54; return j; }
   const Q = { qwalk: [12, f => qgait(QG.qwalk, f)], qjog: [12, f => qgait(QG.qjog, f)], qrun: [12, f => qgait(QG.qrun, f)], qsprint: [10, f => qgait(QG.qsprint, f)], qstop: [4, qstop] };
   for (const k of Object.keys(Q)) SOURCE[k] = Q[k];
+  // ---- Stage Q, Q-b1, the closeout (John, 13 December 2026): the full set of longer strides ----
+  // "I approve completing the longer-stride artwork through our existing locked Blender D2 pipeline": the sprint start, walking
+  // with the ball in the hands, the long throw-in run-up, the linesman's run, a matching trot, and "any small adjustments
+  // required to ensure natural transitions between the approved movement cycles". "I'm comfortable retaining the existing very
+  // slow walk." "I don't want to reopen the wider animation library."
+  //   qtrot      twelve pictures, 2.05 m a cycle: the pace between the long walk and the jog. It was the library's run, whose
+  //              legs were stretched to its stride and whose feet passed each other a little before the long walk's do. A foot
+  //              is on the grass for five pictures, then a short flight
+  //   qaccel     eight pictures, 2.8 m a cycle: the first strides of a sprint, low and driving, the body well forward, a foot on
+  //              the grass for three (it was the library's start, six pictures of 1.5 m a cycle, timed to the run it led into)
+  //   qcarry     the long walk with the ball held in both hands at the waist; qcarryjog the jog with it
+  //   qthrowrun  the jog with the ball held above the head in both hands: a long throw's run-up once the ball has gone up (it
+  //              was one stride of six pictures over the whole run-up, however far he ran, the arms up from its first step
+  //              though the ball is at his waist for the first two fifths of it: those steps are now the jog with the ball
+  //              in his hands, qcarryjog). The game draws the ball 0.2 m behind him and 2.15 m up (scene.js, a throw-in's
+  //              carry), which the old picture's hands, straight up from a leaning trunk, were 0.4 m in front of; here he
+  //              runs upright and his arms go up and back to it, his wrists under the ball as they are in the throw's own
+  //              first picture
+  //   flagjog    the jog with the flag held down in the right hand: a linesman running along his line (an official's picture)
+  //   flagqrun   the run with the flag held down: a linesman running along his line at 4.5 m/s or more, which is over half of
+  //              the ground he covers at a run (measured: the jog's legs alone were at their limit there and slipped)
+  // The two new cycles are cut as the first four were (qgait). Each is turned round its own cycle (shift, in pictures) so that
+  // the same foot is ahead at every point of the game's cycle as in the long walk: a change of pace never changes feet. The
+  // other four are the long walk's and the jog's own legs, with the arms of the pictures they replace (the hands where the game
+  // draws the ball, the flag where it was), so they change with the walk and the jog picture for picture.
+  QG.qtrot = { n: 12, C: 2.05, off: 5/12, turn: 0.032, lean: 0.07, rise: [-0.03, -0.022, 0.05], arm: { mid: -0.08, swing: 0.5, bend: 1.15, more: 0.18, lag: 0.02 }, shift: -0.47,
+    foot: qflat(12, 2.05, 0.30, 5, 0.052).concat([[5/12, -0.50, 0.11], [6/12, -0.47, 0.25], [7/12, -0.29, 0.32], [8/12, -0.06, 0.27], [9/12, 0.16, 0.2], [10/12, 0.31, 0.14], [11/12, 0.37, 0.085], [1, 0.30, 0.052]]) };
+  QG.qaccel = { n: 8, C: 2.8, off: 3/8, turn: 0.045, lean: 0.27, rise: [-0.105, -0.02, 0.06], arm: { mid: -0.05, swing: 1.0, bend: 1.5, more: 0.3, lag: 0.02 }, shift: -0.77,
+    foot: qflat(8, 2.8, 0.27, 3, 0.06).concat([[3/8, -0.60, 0.16], [4/8, -0.42, 0.42], [5/8, -0.04, 0.44], [6/8, 0.30, 0.30], [7/8, 0.40, 0.13], [1, 0.27, 0.06]]) };
+  const qshifted = (G, f) => qgait(G, f + (G.shift || 0));
+  const QTHROW = Object.assign({}, QG.qjog, { lean: 0.04 }), BALL_UP = [-0.20, 2.15];   // (the ball above his head: metres behind him and up)
+  const overhead = j => { for (const [sd, y, out] of [['L', -0.13, -0.4], ['R', 0.13, 0.4]]){ const sh = j['sh' + sd]; reach(j, 'arm', sd, [BALL_UP[0] - sh[0], y - sh[1], BALL_UP[1] - 0.13 - sh[2]], [0, out, 0]); } return j; };
+  const QX = {
+    qtrot: [12, f => qshifted(QG.qtrot, f)], qaccel: [8, f => qshifted(QG.qaccel, f)],
+    qcarry: [12, f => holdBall(qgait(QG.qwalk, f))], qcarryjog: [12, f => holdBall(qgait(QG.qjog, f))],
+    qthrowrun: [12, f => overhead(qgait(QTHROW, f))],
+    flagjog: [12, f => { const j = qgait(QG.qjog, f); reach(j, 'arm', 'R', [0.4, 0.15, -1], [0.3, 0.2, 0]); return j; }],
+    flagqrun: [12, f => { const j = qgait(QG.qrun, f); reach(j, 'arm', 'R', [0.4, 0.15, -1], [0.3, 0.2, 0]); return j; }],
+  };
+  for (const k of Object.keys(QX)) SOURCE[k] = QX[k];
   // The game's choice between the cycles (Stage Q, Q-b1, second iteration), by the speed a man is moving at, where the style holds
   // the longer strides: each cycle from the speed its step suits, in order. A cycle's feet are made for C metres a cycle, and the
   // legs turn over at the rate that covers exactly that (speed / C), so the rate of steps follows from the speed and a foot on
@@ -430,20 +470,53 @@
   // `turn`: the faster a man runs, the sooner after a foot lands the other leg passes it. So that the same foot is ahead in every
   // cycle at every point of the game's cycle (a change of pace never changes feet), a faster cycle's pictures are taken a
   // picture or two behind: picture (the cycle's frame + turn). test-blender-library.js holds this for every pair.
-  const QSETS = [ { move: 'walk', C: 1.0, from: 0 }, { pose: 'qwalk', C: 1.56, from: 1.15 }, { move: 'run', C: 2.05, from: 2.05 }, { pose: 'qjog', C: 2.34, from: 3.1, hi: 1.8, turn: -1 }, { pose: 'qrun', C: 3.42, from: 4.5, turn: -2 }, { pose: 'qsprint', C: 3.9, from: 6.6, turn: -2 } ];
-  const QTURN = {}; for (const q of QSETS) if (q.pose) QTURN[q.pose] = q.turn || 0;
+  // (The closeout, 13 December 2026: the trot is the longer trot, qtrot, where the library holds it; `or` names the library's
+  // own move that a library from before the closeout is drawn in instead, as it was.)
+  const QSETS = [ { move: 'walk', C: 1.0, from: 0 }, { pose: 'qwalk', C: 1.56, from: 1.15 }, { pose: 'qtrot', or: 'run', C: 2.05, from: 2.05 }, { pose: 'qjog', C: 2.34, from: 3.1, hi: 1.8, turn: -1 }, { pose: 'qrun', C: 3.42, from: 4.5, turn: -2 }, { pose: 'qsprint', C: 3.9, from: 6.6, turn: -2 } ];
+  // The closeout: the pictures with legs of their own. A man with the ball in his hands, a man running up to a long throw, a
+  // man in the first strides of a sprint and a linesman running along his line are drawn in pictures of their own. Their legs
+  // turn at the cycle those pictures are cut to, not at the cycle of the pace they happen to be going at, so their feet hold
+  // the grass as everybody else's do. (Before, each was one fixed set of pictures turned at whatever the pace's cycle was.)
+  //   carry      qcarry, the long walk's legs (1.56 m a cycle), and from 2.4 m/s qcarryjog, the jog's (2.34 m)
+  //   throwrun   qthrowrun, the jog's legs: as many steps as the run-up is long (it was one stride over the whole run-up)
+  //   start      qaccel (2.8 m a cycle, at most 2.1 cycles a second)
+  //   flag       flagjog, the jog's legs, and from 4.5 m/s flagqrun, the run's (3.42 m)
+  const QOWN = {
+    carry: [ { pose: 'qcarry', C: 1.56, from: 0 }, { pose: 'qcarryjog', C: 2.34, from: 2.4, hi: 1.8, turn: -1 } ],
+    throwrun: [ { pose: 'qthrowrun', C: 2.34, from: 0, hi: 1.8, turn: -1 } ],
+    start: [ { pose: 'qaccel', C: 2.8, from: 0, hi: 2.1 } ],
+    flag: [ { pose: 'flagjog', C: 2.34, from: 0, hi: 1.8, turn: -1 }, { pose: 'flagqrun', C: 3.42, from: 4.5, turn: -2 } ],
+  };
+  const QTURN = {}; for (const q of QSETS.concat(...Object.values(QOWN))) if (q.pose) QTURN[q.pose] = q.turn || 0;
   const QHYST = 0.12;
-  const qOn = lib => !!lib && !!lib.poses && !!lib.poses.qwalk && !!lib.poses.qjog && !!lib.poses.qrun && !!lib.poses.qsprint && !!MD.STYLE && MD.STYLE.qb1!==false && MD.STYLE.qb1Stride!==false;
+  const QLOCO = { qwalk: 1, qtrot: 1, qjog: 1, qrun: 1, qsprint: 1, qaccel: 1 };
+  // The longer strides are drawn where the style holds them and they have not been switched off (the development build's
+  // comparison). A library whose own run is one of them holds nothing else to run in (the closeout: the pictures they
+  // replaced are no longer in the normal build; tools/blender-library/retire_sheets.py --compare puts them back for a comparison
+  // build), so there they are always drawn.
+  const qHas = lib => !!lib && !!lib.poses && !!lib.poses.qwalk && !!lib.poses.qjog && !!lib.poses.qrun && !!lib.poses.qsprint;
+  const qOnly = lib => !!lib.moves && !!QLOCO[lib.moves.run];
+  const qOn = lib => qHas(lib) && (qOnly(lib) || (!!MD.STYLE && MD.STYLE.qb1!==false && MD.STYLE.qb1Stride!==false));
+  const qname = (lib, s) => (s.pose && lib.poses[s.pose])? s.pose : lib.moves[s.or || s.move];
   function qset(a, v){ let k = a.qk; if (k===undefined){ k = 0; while (k + 1 < QSETS.length && v >= QSETS[k + 1].from) k++; }
     else { while (k + 1 < QSETS.length && v >= QSETS[k + 1].from + QHYST) k++; while (k > 0 && v < QSETS[k].from - QHYST) k--; }
     a.qk = k; return QSETS[k]; }
-  // the metres a cycle a man's legs are turned at (iso-actors GAIT.advance asks; 0: the style has no longer strides, or they are switched off)
-  function qcycle(a, v){ const lib = library(); if (!qOn(lib)) return 0; const s = qset(a, v || 0); return (s.hi && v/s.C > s.hi)? v/s.hi : s.C; }
+  // the set of a man in a picture with legs of its own (null: the library has no such picture, so he is drawn as he was)
+  function qownset(lib, a, v, own){ const S = QOWN[own]; if (!S || !lib.poses[S[0].pose]) return null;
+    let o = a.qo; if (!o || o.m!==own) o = a.qo = { m: own, k: undefined };
+    let k = o.k; const has = i => i < S.length && !!lib.poses[S[i].pose];
+    if (k===undefined){ k = 0; while (has(k + 1) && v >= S[k + 1].from) k++; }
+    else { while (has(k + 1) && v >= S[k + 1].from + QHYST) k++; while (k > 0 && v < S[k].from - QHYST) k--; }
+    o.k = k; return S[k]; }
+  // the metres a cycle a man's legs are turned at (iso-actors GAIT.advance asks; 0: the style has no longer strides, or they
+  // are switched off). A man last drawn in a picture with legs of its own (a.own, noted as his picture is chosen) is turned at
+  // that picture's cycle.
+  function qcycle(a, v){ const lib = library(); if (!qOn(lib)) return 0; const s = (a.own && qownset(lib, a, v || 0, a.own)) || qset(a, v || 0); return (s.hi && v/s.C > s.hi)? v/s.hi : s.C; }
   // (the set is chosen here too when the man's speed is given, as GAIT.advance chooses it: the picture asked for on the first
   // frame after a cut, before his legs have been turned, is then the one for the speed he is going at, not the one he was last in)
-  function qpose(lib, a, v){ if (v!==undefined && v!==null) qset(a, v); const s = QSETS[a.qk || 0], pose = s.pose || lib.moves[s.move], n = lib.poses[pose]; return { pose, frame: ((Math.floor(frac(a)*n) + (s.turn || 0)) % n + n) % n }; }
+  function qpose(lib, a, v){ if (v!==undefined && v!==null) qset(a, v); const s = QSETS[a.qk || 0], pose = qname(lib, s), n = lib.poses[pose]; return { pose, frame: ((Math.floor(frac(a)*n) + ((s.pose===pose && s.turn) || 0)) % n + n) % n }; }
+  function qownpose(lib, a, v, own){ const s = qownset(lib, a, v || 0, own); if (!s) return null; const n = lib.poses[s.pose]; return { pose: s.pose, frame: ((Math.floor(frac(a)*n) + (s.turn || 0)) % n + n) % n }; }
   const qfrac = (pose, k, n) => (((k - (QTURN[pose] || 0)) % n + n) % n + 0.02)/n;   // (the point of the cycle at which a picture of a cycle is shown)
-  const QLOCO = { qwalk: 1, qjog: 1, qrun: 1, qsprint: 1 };
   const C1_ACTION = { squareup: 'squareup', push: 'push', feint: 'feint', turn: 'turn', lunge: 'lunge', touch: 'touch', chest: 'chest', thigh: 'thigh', throw: 'throw', throwrun: 'throwrun', chip: 'chip', glance: 'glance', divehead: 'divehead', bicycle: 'bicycle', punch: 'punch', tip: 'tip', smother: 'smother', scramble: 'scramble', highfive: 'highfive' };   // (stage C2c: the chip, the glancing header, the diving header and the overhead kick)   // (with stage C2a's chest and thigh, and C2b's throw-in)   // (with stage C2a's chest and thigh)
   const SPRINT_V = 6.6;   // m/s from which a man flat out is drawn in the sprint (where the style has it)
   // The goalkeeper's parry by the height the ball arrives at, where the style has the pictures: below LOW along the ground
@@ -480,6 +553,7 @@
   //   The first stride: a man who has just played the ball sets off again on the stride nearest to how the action left his
   //   feet, not wherever his cycle happened to be (the cycle is turned to it, as it is when he sets off from standing).
   const LEAD = 0.05;
+  const THROWRUN_UP = 0.486;   // the point of a long throw's run-up at which the ball is half way from his waist to above his head (scene.js: a run-up of 1.8 s, the ball taken up over 0.35 s from 0.7 s into it)
   const HOLD_MAX = 0.45;   // Stage Q, Q-b1: metres of travel an action's still picture is held for (1: the picture itself; 2: a kick, whose frame 1 is the strike and is never replaced)
   const CAP = { touch: 1, feint: 1, turn: 1, kick: 2, shoot: 2 };
   const KICK_AT = 0.55, KICK_S = 0.83;   // a kick's cue: the strike picture from phase 0.55, the cue lasting about 0.83 s (scene.js)
@@ -515,10 +589,15 @@
       else if (pl.action==='pickup' && lib.poses.pickup){ out.pose = 'pickup'; out.frame = 0; }
       else if (pl.action==='carry' && lib.poses.carry){ const moving = (pl.speedMs || 0) >= 0.7;
         if (!moving){ out.pose = 'carry'; out.frame = 0; }
-        else if (lib.poses.carrywalk){ out.pose = 'carrywalk'; out.frame = Math.floor(frac(a)*8) % 8; } } }   // (its own eight pictures, at the point of the cycle he has reached, whatever the walk is drawn in)
+        else { const q = qOn(lib)? qownpose(lib, a, pl.speedMs, 'carry') : null;   // (the closeout: the long walk's legs, or the jog's, with the ball in his hands)
+          if (q){ out.pose = q.pose; out.frame = q.frame; a.own = 'carry'; }
+          else if (lib.poses.carrywalk){ out.pose = 'carrywalk'; out.frame = Math.floor(frac(a)*8) % 8; } } } }   // (a library from before the closeout: its own eight pictures, at the point of the cycle he has reached, whatever the walk is drawn in)
     // stage C1: the feint, the turn back, the beaten lunge, the dribbling touch; a defender jockeying; and a man flat out
     if (pl && lib.poses.jockey){ const ph = pl.actionPhase || 0;
-      if (pl.action && C1_ACTION[pl.action] && lib.poses[C1_ACTION[pl.action]] && !(pl.action==='lunge' && (pl.speedMs || 0) > 1.6) && !((pl.action==='chest' || pl.action==='thigh') && ph >= 0.45 && (pl.speedMs || 0) > ((MD.STYLE && MD.STYLE.qb1!==false)? 0.7 : 1.2))){   /* the lunge only once he has planted; the chest and the thigh until the ball drops, then only while he is set (moving off with it, his legs go; Stage Q, Q-b1, second iteration: from 0.7 m/s, the pace at which any standing picture gives way to his legs, where it was 1.2, so he no longer slides in the picture between the two) */ const n = lib.poses[C1_ACTION[pl.action]]; out.pose = C1_ACTION[pl.action]; out.frame = Math.min(n - 1, Math.floor(ph*n)); }
+      if (pl.action && C1_ACTION[pl.action] && lib.poses[C1_ACTION[pl.action]] && !(pl.action==='throwrun' && qOn(lib) && lib.poses.qthrowrun) && !(pl.action==='lunge' && (pl.speedMs || 0) > 1.6) && !((pl.action==='chest' || pl.action==='thigh') && ph >= 0.45 && (pl.speedMs || 0) > ((MD.STYLE && MD.STYLE.qb1!==false)? 0.7 : 1.2))){   /* the lunge only once he has planted; the chest and the thigh until the ball drops, then only while he is set (moving off with it, his legs go; Stage Q, Q-b1, second iteration: from 0.7 m/s, the pace at which any standing picture gives way to his legs, where it was 1.2, so he no longer slides in the picture between the two) */ const n = lib.poses[C1_ACTION[pl.action]]; out.pose = C1_ACTION[pl.action]; out.frame = Math.min(n - 1, Math.floor(ph*n)); }
+      else if (pl.action==='throwrun' && qOn(lib) && lib.poses.qthrowrun){   // (the closeout: a long throw's run-up, a step for every step he takes: with the ball in his hands at his waist until it goes up, then above his head)
+        const up = ph >= THROWRUN_UP, own = up? 'throwrun' : 'carry', q = (up || (pl.speedMs || 0) >= 0.7)? qownpose(lib, a, pl.speedMs, own) : null;
+        if (q){ out.pose = q.pose; out.frame = q.frame; a.own = own; } else if (lib.poses.carry){ out.pose = 'carry'; out.frame = 0; } }
       else if (!pl.action || pl.action==='none'){
         if ((pl.intent==='jockey' || ((pl.intent==='shield' || pl.intent==='contain') && MD.STYLE && MD.STYLE.qb1!==false)) && (pl.speedMs || 0) < 5.5){ out.pose = 'jockey'; out.frame = Math.floor(frac(a)*4) % 4; }   // (Stage Q, Q-b1: shielding the ball, side-on and low as well; and the man containing him)
         else if (out.pose===lib.moves.run && (pl.speedMs || 0) >= SPRINT_V && lib.poses.sprint){ out.pose = 'sprint'; out.frame = Math.floor(frac(a)*10) % 10; } } }
@@ -547,7 +626,7 @@
     C1: Object.fromEntries(Object.entries(C1).map(([k, v]) => [k, v[0]])),      // and of stage C1: the sprint, the dribbling touch, the feint, the turn, the jockey and the lunge
     C2: Object.fromEntries(Object.entries(C2).map(([k, v]) => [k, v[0]])),
     D: Object.fromEntries(Object.entries(D).map(([k, v]) => [k, v[0]])),
-    Q: Object.fromEntries(Object.entries(Q).map(([k, v]) => [k, v[0]])), QG,      // and of Stage Q, Q-b1's second iteration: the longer strides and the stop (QG: what each cycle is cut to)
+    Q: Object.fromEntries(Object.entries(Q).map(([k, v]) => [k, v[0]])), QG, QX: Object.fromEntries(Object.entries(QX).map(([k, v]) => [k, v[0]])),      // and of Stage Q, Q-b1's second iteration: the longer strides and the stop (QG: what each cycle is cut to)
     DB: Object.fromEntries(Object.entries(DB).map(([k, v]) => [k, v[0]])),      // and of Stage D, D-b: squaring up and the push (players), the flag waved and play on (officials)        // and of Stage D (D-a): the referee's raised arm and the linesman with his flag      // and of stage C2: the chest and the thigh (C2a), the throw-in and a long throw's run-up (C2b)
     refine,
     // null unless the style being drawn brings its own movement
@@ -557,18 +636,28 @@
     // the pose and frame of a man who is walking or running, for the active style (lib is active()'s answer)
     walk(lib, a, v){ if (qOn(lib)) return qpose(lib, a, v); const n = lib.poses[lib.moves.walk]; return { pose: lib.moves.walk, frame: Math.floor(frac(a)*n) % n }; },   // (Stage Q, Q-b1: by his speed, where the style holds the longer strides)
     run(lib, pl, a, t, v){
-      if (pl && lib.moves.start){ note(pl, a, t); if (a.start){ const n = lib.poses[lib.moves.start]; return { pose: lib.moves.start, frame: Math.floor(frac(a)*n) % n }; } }
+      if (pl && lib.moves.start){ note(pl, a, t);
+        // (The closeout: the longer sprint start, at its own cycle. It is a fast man's picture, low and driving: a man who has
+        // eased back under FAST, the speed a start is noted from, within its three metres is drawn in the stride of the pace
+        // he is now going at for the rest of them, not in a sprinter's crouch at a jog. A library from before the closeout
+        // shows its own sprint start exactly as it did: for the three metres, or until he slows below EASE.)
+        if (!a.start) a.eased = false; else if ((v!==undefined? v : (pl.speedMs || 0)) < FAST) a.eased = true;
+        if (a.start){
+          if (qOn(lib) && lib.poses.qaccel){ if (!a.eased){ const q = qownpose(lib, a, v!==undefined? v : pl.speedMs, 'start'); a.own = 'start'; return q; } }
+          else if (!QLOCO[lib.moves.start]){ const n = lib.poses[lib.moves.start]; return { pose: lib.moves.start, frame: Math.floor(frac(a)*n) % n }; } } }
       if (qOn(lib)) return qpose(lib, a, v!==undefined? v : (pl? pl.speedMs : undefined));
       const n = lib.poses[lib.moves.run]; return { pose: lib.moves.run, frame: Math.floor(frac(a)*n) % n };
     },
-    qcycle, qOn: () => qOn(library()), QSETS,
+    qcycle, qOn: () => qOn(library()), qOnly: () => { const lib = library(); return qHas(lib) && qOnly(lib); }, QSETS, QOWN,
+    // the picture with legs of its own for a man (the closeout; null: the style has none, or the longer strides are off)
+    ownPose(lib, a, v, own){ return qOn(lib)? qownpose(lib, a, v, own) : null; },
     // which foot is ahead in the picture a walking man is in (Stage Q, Q-b1: he comes to a stand on that step)
     lead(lib, a){ const q = M.walk(lib, a), j = M.pose(q.pose, q.frame); return j.footL[0] >= j.footR[0]? 'L' : 'R'; },
     // the painted library's picture nearest to one of the style's own, for the moment before the style's sheet has been
     // read: the same point of the cycle in the game's own walk or run
     fallback(pose, frame){
       const lib = library(); if (!lib || !lib.moves) return null; const n = (lib.poses && lib.poses[pose]) || 0; if (!n) return null;
-      const to = (pose===lib.moves.walk || pose==='qwalk')? 'walk' : (pose===lib.moves.run || pose===lib.moves.start || pose==='qjog' || pose==='qrun' || pose==='qsprint')? 'run' : null; if (!to) return null;
+      const to = (pose===lib.moves.walk || pose==='qwalk')? 'walk' : (pose===lib.moves.run || pose===lib.moves.start || QLOCO[pose])? 'run' : null; if (!to) return null;
       if (to===pose && SP.POSES[to]===n) return null; return { pose: to, frame: Math.floor(frame*SP.POSES[to]/n) % SP.POSES[to] };
     },
     // the skeleton of a pose as the style being drawn shows it (the game's own for every pose the style does not replace)

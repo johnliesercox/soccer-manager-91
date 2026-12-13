@@ -106,7 +106,13 @@ console.log('6. the scoreboard and the commentary');
 
 console.log('7. the full-length dive and carrying the ball');
 { const LIB = JSON.parse(fs.readFileSync(path.join(__dirname, 'assets/matchday/isometric/D/blender-24.json'), 'utf8'));
-  ok(LIB.poses.fulldive === 5 && LIB.poses.pickup === 1 && LIB.poses.carry === 1 && LIB.poses.carrywalk === 8 && LIB.lock === '58a929fcc820', 'the Blender library holds the full-length dive (five pictures) and the carrying pictures, rendered from the locked model (' + LIB.lock + ')');
+  // (Stage Q, Q-b1, the closeout, 13 December 2026, a justified change: TESTING-BACKLOG.md, section 20. Walking with the ball in
+  // the hands is now drawn on the longer strides (qcarry, and qcarryjog at a jog), as John approved, and the eight pictures it
+  // replaced (carrywalk) are in the archive, not the game's sheets. The checks that name carrywalk are made, word for word, on
+  // the comparison library with the longer strides off; the game's own sheets are checked beside them.)
+  const LIBC = require('./tools/blender-library/compare-index.js')(__dirname, 24);
+  ok(LIBC.poses.fulldive === 5 && LIBC.poses.pickup === 1 && LIBC.poses.carry === 1 && LIBC.poses.carrywalk === 8 && LIBC.lock === '58a929fcc820', 'the Blender library holds the full-length dive (five pictures) and the carrying pictures, rendered from the locked model (' + LIBC.lock + ')');
+  ok(LIB.poses.fulldive === 5 && LIB.poses.pickup === 1 && LIB.poses.carry === 1 && LIB.poses.qcarry === 12 && LIB.poses.qcarryjog === 12 && !LIB.poses.carrywalk && LIB.lock === '58a929fcc820', 'and the game\'s own sheets hold them with the longer strides\' carrying pictures (twelve walking, twelve at a jog) in place of the eight they replaced');
   const ACT = MD.iso.actors, was = MD.isoAssets.library;
   const pick = (det, ph, lib) => { MD.isoAssets.library = () => lib; const o = ACT.poseFor({ action: 'dive', actionPhase: ph, actionDetail: det, movement: 'idle', speedMs: 0 }, { dir: 'S', cyc: 0 }, 0); MD.isoAssets.library = was; return o; };
   const seq = [0.08, 0.15, 0.27, 0.38, 0.6, 0.85].map(ph => { const o = pick({ parry: true, z: 1.6/3, full: true }, ph, LIB); return o.pose + '/' + o.frame; });
@@ -118,8 +124,11 @@ console.log('7. the full-length dive and carrying the ball');
   // here is replaced by the measure of save variety fitted to each shot, test-save-variety.js; the checks of the dive itself above
   // and every penalty and shoot-out check below are unchanged)
   const move = (action, speed, lib) => { MD.isoAssets.library = () => lib; const o = ACT.poseFor({ action, actionPhase: 0.5, movement: speed > 0.7? 'walk' : 'idle', speedMs: speed }, { dir: 'S', cyc: 0.3 }, 0); MD.isoAssets.library = was; return o.pose; };
-  ok(move('carry', 0, LIB) === 'carry' && move('carry', 1.5, LIB) === 'carrywalk' && move('pickup', 0, LIB) === 'pickup', 'a man with the ball in his hands: standing with it, walking with it, bending to pick it up');
-  ok(move('carry', 1.5, null) !== 'carrywalk' && move('pickup', 0, null) === 'kneel', 'the painted style: walking, and down on one knee to pick it up (its ball is drawn at his feet)');
+  MD.STYLE.qb1Stride = false;
+  ok(move('carry', 0, LIBC) === 'carry' && move('carry', 1.5, LIBC) === 'carrywalk' && move('pickup', 0, LIBC) === 'pickup', 'a man with the ball in his hands: standing with it, walking with it, bending to pick it up');   // (the closeout: on the comparison library, the longer strides off)
+  delete MD.STYLE.qb1Stride;
+  ok(move('carry', 0, LIB) === 'carry' && move('carry', 1.5, LIB) === 'qcarry' && move('carry', 3.6, LIB) === 'qcarryjog' && move('pickup', 0, LIB) === 'pickup', 'and in the game\'s own sheets: standing with it, walking with it on the long walk\'s legs, jogging with it, bending to pick it up');
+  ok(move('carry', 1.5, null) !== 'carrywalk' && move('carry', 1.5, null) !== 'qcarry' && move('pickup', 0, null) === 'kneel', 'the painted style: walking, and down on one knee to pick it up (its ball is drawn at his feet)');
 }
 
 console.log('8. the developer-only shoot-out review');

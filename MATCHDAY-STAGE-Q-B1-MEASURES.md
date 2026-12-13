@@ -547,3 +547,206 @@ What follows from it:
 | `tools/qb1-front-audit.js` | The three camera gestures on a moving man, over the whole of every highlight, as drawn | 7.2 |
 
 In every table of the second report, three kinds of figure are kept apart and labelled: **actual highlights** (every passage shown at the highlights pace, measured whole), **sampled windows** (20 thirty-second windows of each match, measured whole), and **whole-match estimates** (the sampled windows scaled by each match's open-play time).
+
+## 8. John's approval of the second iteration, and his instructions for the closeout (13 December 2026, 08:48)
+
+Recorded in his words, complete.
+
+> Thank you once again for the considerable time and effort you've put into improving the natural movement of the players.
+>
+> I've been playing the latest build on my Galaxy and I'm extremely pleased with the results.
+>
+> The new natural movement looks excellent, shielding now looks natural, the longer strides look better, and I also approve the revised goal celebrations.
+>
+> There is a very noticeable improvement in the overall quality of the football compared with the game before Q-b1.
+>
+> ### 1. Q-b1: Visual approval
+>
+> I'm happy to formally approve the visual improvements delivered in this second iteration.
+>
+> Please preserve commit `d2b2f89`, build `1.8.0-matchday-qb1b`, and the subsequent documents-only commit `ab37969`, alongside the first Q-b1 checkpoint.
+>
+> I'm particularly pleased with:
+>
+> - Natural player movement and turning.
+> - The correction to the repetitive shielding behaviour.
+> - Longer, more natural strides.
+> - Players coming to a natural stop.
+> - Movement following stoppages.
+> - The correction to player facing during goal celebrations and other gestures.
+>
+> Thank you also for identifying and transparently correcting the limitations in the original facing measurements.
+>
+> Please retain the corrected measurements and the improved audit tools.
+>
+> ### 2. Longer strides: Full set approved
+>
+> I approve completing the longer-stride artwork through our existing locked Blender D2 pipeline.
+>
+> Please proceed with:
+>
+> - The sprint start.
+> - Walking with the ball in the hands.
+> - The long throw-in run-up.
+> - The linesman's run.
+> - A matching trot animation.
+> - Any small adjustments required to ensure natural transitions between the approved movement cycles.
+>
+> I'm comfortable retaining the existing very slow walk unless there is a specific visual or transition issue that justifies changing it.
+>
+> Please retain our existing player model, proportions, graphical style and rendering settings.
+>
+> I'm satisfied with the approximately 40–45% reduction in general foot sliding, particularly as the movement now looks considerably better when watching the game.
+>
+> There is no requirement to pursue your original 60–80% estimate simply to achieve a higher numerical improvement.
+>
+> I don't want to reopen the wider animation library.
+>
+> Once the full set is complete, please remove genuinely superseded and unused artwork from the normal build, whilst preserving the previous assets and checkpoints for historical comparisons.
+>
+> Please retain our development comparison options where practical, without requiring the final commercial build to carry unnecessary duplicate artwork.
+>
+> ### 3. Shielding: Approved
+>
+> I'm happy with the revised shielding behaviour.
+>
+> It now looks much more natural, and I haven't identified the previous repetitive loop during my latest playtesting.
+>
+> There is no need to make further changes simply because some legitimate shielding sequences could theoretically be longer.
+>
+> Please retain the current implementation and its regression safeguards.
+>
+> ### 4. Free-kick taker following an offside
+>
+> I'm happy for the free-kick taker waiting over the ball to be classified as a legitimate stoppage rather than unnatural stationary possession.
+>
+> A player waiting to restart the match is not the same as a player standing motionless during open play.
+>
+> Please apply the revised definition consistently to both the before and after measurements and retain the original figures for transparency.
+>
+> During Q-b2, I'd like us to consider whether presenting the restart with the ball placed, as with other free kicks, would look more natural.
+>
+> There is no need to change the offside sequence during the Q-b1 closeout.
+>
+> ### 5. Goal celebrations and camera gestures: Approved
+>
+> I'm happy with the correction to the players' facing during celebrations, dismay and bookings.
+>
+> Please retain it.
+>
+> There is no need to revert the correction or undertake a separate review.
+>
+> I'm also happy with the existing goal celebrations generally, so there is no requirement to develop further celebrations.
+>
+> Please retain Q20 as a minor presentation observation for Q-b2, rather than treating it as a requirement to reopen the celebration system.
+>
+> ### 6. Performance
+>
+> I accept the additional performance cost for now because the improvements in the football are significant.
+>
+> However, the 35–39% increase in scene construction time is substantial, and I want it to remain clearly documented in Q17.
+>
+> Please retain the measurements for the additional artwork, memory, frame pacing and planner work.
+>
+> Please continue monitoring these throughout Q-b2, Q-b3 and Q-b4.
+>
+> We will undertake dedicated optimisation once the visual and interface changes are complete, as previously agreed.
+>
+> All existing performance thresholds and provisional optimisation targets remain unchanged.
+>
+> ### 7. Q-b1: Final closeout
+>
+> Please complete the approved stride artwork and rerun the movement, contact, artwork and full regression checks against the final code and assets.
+>
+> Please retain the original match-engine, saved-game, first-half, camera, replay and player-eligibility safeguards.
+>
+> I'm happy for V01, V03 and the repetitive shielding issue to be marked as visually approved, with V02 completed following the final stride artwork verification.
+>
+> The technical performance element of V14 remains scheduled for Q-c.
+>
+> Please provide the final playable offline previews and closing report so I can undertake a short final visual check of the completed stride set.
+>
+> I don't anticipate requiring another substantial Q-b1 iteration unless the final artwork introduces a noticeable problem.
+>
+> ### 8. Q-b2: Preparation
+>
+> Following the Q-b1 closeout, I'm particularly keen to move into Q-b2.
+>
+> I'd like you to prepare the detailed implementation proposal for:
+>
+> - Improving highlight selection.
+> - Removing uninteresting and unnecessary highlights.
+> - Shortening routine bookings.
+> - Prioritising meaningful attacking passages.
+> - Connecting fouls, free kicks, throw-ins, crosses, shots, saves and rebounds into natural football sequences.
+> - Correcting the apparent goals not awarded, Q1.
+> - Correcting unrealistic corners, Q2.
+> - Investigating the outstanding ball-contact defect, Q18.
+> - Reviewing the presentation of offside restarts, Q19.
+> - Reviewing overall match viewing duration, including goal replays.
+>
+> I want us to approach this with the same ambition that we applied to Q-b1.
+>
+> The objective is not simply to improve the statistical selection of highlights. It is to make the football genuinely entertaining to watch.
+>
+> I will judge the success of Q-b2 primarily by playing the game and watching matches myself, alongside the technical measurements and regression safeguards.
+>
+> Please prepare the Q-b2 proposal for my approval. No Q-b2 implementation is authorised yet.
+>
+> ### 9. Production controls
+>
+> The functional feature freeze and all existing production controls remain in force.
+>
+> Everything remains on `milestone-4-matchday`, with production and previous checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> There is no need to produce video recordings.
+>
+> Once again, thank you sincerely for the effort you've put into Q-b1. I'm delighted with the improvement in the natural movement of the players, and I believe the time we've invested in this checkpoint has been extremely worthwhile.
+
+
+## 9. The closeout (13 December 2026): the revised definition applied to before and after, and the final figures
+
+### 9.1 The free-kick taker's wait after an offside is a stoppage
+
+John (section 8, his part 4): "I'm happy for the free-kick taker waiting over the ball to be classified as a legitimate stoppage rather than unnatural stationary possession. Please apply the revised definition consistently to both the before and after measurements and retain the original figures for transparency."
+
+**The revised definition.** Everything in the definition of unnatural stationary possession the baseline was measured by (section 2.3, agreed on 12 December) stands. One thing is added: after an offside, from the referee's whistle until the ball is next travelling after the restart, the man who takes the free kick is in a stoppage, as the taker of any other free kick is. A still spell of his that lies mostly inside that wait is counted as a wait and not as an unnatural stationary possession. Nothing else is excused: a spell of any other man, or of the same man outside the wait, is counted as before.
+
+**How it was applied.** `tools/qb1-audit.js` now finds each wait (`offsideWaits`) and reports both definitions from one pass over the same pictures: the original count, which is every figure reported so far, and the revised one. It was run on unchanged checkouts of each state with the same samples: before Q-b1 (the Q-a closing scenes), the first checkpoint (`b363312`), the second (`d2b2f89`) and the closeout. On every sample and every state the original figure it gives is exactly the one already reported, so the revised figures differ from them by the waits and by nothing else. The whole-match count below was made picture by picture over twelve whole matches of each sample (`tools/reference/qb1c-whole-match-stationary.txt` lists, for each state, what the spells that remain are).
+
+**C. Unnatural stationary possession over whole matches: actual (12 matches a sample, every picture).** Each cell: before Q-b1 → first checkpoint → second → the closeout.
+
+| A match | Seed 4242 | Seed 1717 | Seed 2468 (independent) | Seed 4242, rules on |
+|---|---|---|---|---|
+| Revised definition (the free-kick taker's wait after an offside is a stoppage) | 35.5 → 3.1 → 1.2 → **1.2** (96.7% fewer) | 39.8 → 2.6 → 1.6 → **1.6** (96.0% fewer) | 36.3 → 2.7 → 1.1 → **1.1** (97.0% fewer) | 41.8 → 4.2 → 1.7 → **1.7** (96.0% fewer) |
+| Original definition (the wait counted) | 39.3 → 6.8 → 4.9 → **4.9** (87.4% fewer) | 44.6 → 7.4 → 6.4 → **6.4** (85.6% fewer) | 40.9 → 7.3 → 5.7 → **5.7** (86.1% fewer) | 46.7 → 9.0 → 6.5 → **6.5** (86.0% fewer) |
+| The waits themselves | 3.8 → 3.8 → 3.8 → **3.8** | 4.8 → 4.8 → 4.8 → **4.8** | 4.6 → 4.6 → 4.6 → **4.6** | 4.8 → 4.8 → 4.8 → **4.8** |
+| Counted in the 12 matches, revised: | 426 → 37 → 14 → 14 | 477 → 31 → 19 → 19 | 436 → 32 → 13 → 13 | 502 → 50 → 20 → 20 |
+
+* **In the highlights the two definitions give the same figures** (95.3 to 98.1% fewer): an ordinary offside's highlight ends before the restart, so no wait is in them.
+* **Over whole matches the target of 90% fewer is met by the revised definition on every sample** (96.0 to 97.0% fewer, actual; the sampled estimate 91.0 to 98.2%). By the original definition it is 85.6 to 87.4% fewer, as reported at the second iteration, and that figure is kept in every table beside the revised one.
+* **The waits themselves are unchanged** by Q-b1: 3.8 to 4.8 a match before it, at both checkpoints and now. How the restart is shown (the ball placed, as at other free kicks) is for Q-b2 to consider (`STAGE-Q-BACKLOG.md`, Q19); nothing in the offside scene was changed at the closeout.
+* **What remains by the revised definition** (13 to 20 spells in twelve matches): almost all a man who has just received the ball and stands a second or so before playing it, or before a long ball forward; that file gives the kinds and their counts.
+
+### 9.2 The final figures
+
+The closing report (`MATCHDAY-STAGE-Q-B1-CLOSEOUT.md`, section 6) has every table, each cell giving before Q-b1, the first checkpoint, the second and the closeout, with actual highlights, sampled windows and whole-match estimates kept apart as before. All of it was measured after the last change to the code or the artwork. In one line each:
+
+| Target | Highlights (actual) | Whole matches |
+|---|---|---|
+| Sudden direction changes: fewer than 3 a match | 0.0 in every sample | 0.0 in every sample (estimate) |
+| Genuine wrong-facing spells: 90% fewer | 99.3 to 100% fewer, as drawn | 99.4 to 100% fewer (estimate) |
+| Longest wrong-facing spell: 0.5 s or less | 0.00, 0.00, 0.00 and 0.33 s | 0.40, 0.53, 0.60 and 0.00 s: the two over are the drag-back of 7.1, measured as agreed and kept |
+| Carrying the ball on an unchanging picture: below 0.1% | 0.00 to 0.06% | 0.00% |
+| Foot slide: investigate 40 to 50% less | 54.6 to 55.5% less | 57.5 to 58.3% less (sampled windows) |
+| Unnatural stationary possession: 90% fewer | 95.3 to 98.1% fewer | Revised: 96.0 to 97.0% fewer (actual). Original: 85.6 to 87.4% |
+| Unexplained collective inactivity: 90% fewer | 94.8 to 98.0% fewer | 95.0 to 96.0% fewer (estimate) |
+| Jogging without a reason as a throw-in is taken: four or fewer | 3.1 to 3.4 (actual, every throw-in) | |
+| Unnecessary sprinting in stoppages: below 5% | 1.5 to 2.1% (actual, every stoppage) | |
+| Distant players rushing back: below 2% | 0.0 to 0.1% (actual, every stoppage) | |
+
+### 9.3 What was not changed
+
+No target, threshold or tolerance. No definition other than the one John revised in 9.1, and for that one the original is still measured and reported. The drag-back spell of 7.1 is still counted. The foot-slide measure is the agreed one; its two parts (on the grass, in the air) are still given beside it and replace nothing.

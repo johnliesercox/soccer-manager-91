@@ -623,9 +623,16 @@ const money = n => (n<0?'-':'')+'£'+E.fmt(Math.abs(n));
 // script. It switches the rules on for that file only, keeps its saves apart from the game's, and sends nothing anywhere.
 const PREVIEW_SUBS = typeof window!=='undefined' && window.SM91_PREVIEW==='subs';
 if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
-const SAVE_KEY = PREVIEW_SUBS? 'sm91-subsprev-save' : 'sm91-save';
-const SLOT_PREFIX = PREVIEW_SUBS? 'sm91-subsprev-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qb1b';   // a development build: milestone 4, Stage Q, Q-b1's second iteration (John, 12 December 2026, 18:18): possession that develops instead of looping, and the prototype of the longer strides (Blender D2) with the stop from a walk, on the Q-b1 checkpoint 1.8.0-matchday-qb1, with its developer review options. Not deployed
+// The comparison build (Stage Q, Q-b1, the closeout; John, 13 December 2026: "Please retain our development comparison options
+// where practical, without requiring the final commercial build to carry unnecessary duplicate artwork"): another separate
+// file made by build.py (PREVIEW=compare), which carries the player pictures the longer strides replaced beside the game's,
+// so that its development card can still show them. The rules are the standard game's. Like the other preview it keeps its
+// saves apart from the game's and sends nothing anywhere.
+const PREVIEW_COMPARE = typeof window!=='undefined' && window.SM91_PREVIEW==='compare';
+const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : 'cmpprev';
+const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
+const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
+const APP_VERSION = '1.8.0-matchday-qb1c';   // a development build: milestone 4, Stage Q, the closeout of Q-b1 (John, 13 December 2026, 08:48): the full set of longer strides (the trot, the sprint start, the ball in the hands, a long throw's run-up, the linesman's run), with the pictures they replaced taken out of the build and kept for a separate comparison build, on the second Q-b1 checkpoint 1.8.0-matchday-qb1b, with its developer review options. Not deployed
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -703,9 +710,9 @@ const CHANGELOG = [
 const SEEN_KEY = 'sm91-seen-version';
 function seenVersion(){ try{ return localStorage.getItem(SEEN_KEY)||''; }catch(e){ return APP_VERSION; } }
 function markSeen(){ try{ localStorage.setItem(SEEN_KEY, APP_VERSION); }catch(e){} }
-const ANALYTICS_TOKEN = PREVIEW_SUBS? '' : 'f070e2a73ed4ad02f5341aa8b1f5b605';   // Mixpanel project token; empty means nothing is sent
+const ANALYTICS_TOKEN = PREVIEW_ANY? '' : 'f070e2a73ed4ad02f5341aa8b1f5b605';   // Mixpanel project token; empty means nothing is sent
 const ANALYTICS_HOST = 'https://api.mixpanel.com';
-const LADDER_URL = PREVIEW_SUBS? '' : 'https://sm91-ladder.john-liesercox.workers.dev';   // Cloudflare Worker for the shared ladder; empty means local hall of fame only
+const LADDER_URL = PREVIEW_ANY? '' : 'https://sm91-ladder.john-liesercox.workers.dev';   // Cloudflare Worker for the shared ladder; empty means local hall of fame only
 const LADDER_SECRET = '2a7f90e50ccfeefa95b4aac8af049fb6';
 // ---------- hall of fame and ladder ----------
 const HOF_KEY = 'sm91-hof', NICK_KEY = 'sm91-nick', LADDER_OPT = 'sm91-ladder';
@@ -826,7 +833,7 @@ async function importGame(file){
   try{ st = E.restore(st); }catch(e){ return 'That saved game could not be opened.'; }
   S.state = st; S.hasSave = true; S.pendingReview = false; S.results = null; clearManagerUI();
   await save(); return null; }
-const SLOT_INDEX = PREVIEW_SUBS? 'sm91-subsprev-slots' : 'sm91-slots';
+const SLOT_INDEX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slots' : 'sm91-slots';
 async function listSlots(){ try{ const raw = await Store.get(SLOT_INDEX); return raw? JSON.parse(raw) : []; }catch(e){ return []; } }
 async function saveSlot(name){
   const st = S.state; E.saveCurrent(st);
@@ -988,6 +995,7 @@ const SCREENS = {
   title(){
     return { main: `<div class="title"><div class="logo">Soccer<br>Manager <span>'91</span></div><div class="sub">Four divisions. Sixteen players. One overdraft.</div>
       ${PREVIEW_SUBS? `<p class="savewarn" role="note"><b>Preview: substitutions and half-time (Stage S, S-d).</b> Not the real game. Its saved games are kept apart from the game's, and it sends nothing anywhere. To try an existing career, export it to a file from the real game's Saved games and load it here from a file: it keeps a copy of the game as it was, and the substitution rules start from its next season.</p>` : ''}
+      ${PREVIEW_COMPARE? `<p class="savewarn" role="note"><b>Comparison build (Stage Q, Q-b1).</b> Not the real game. It carries the player pictures the longer strides replaced, so that the Development build card on the Home screen can show the movement as it was at the earlier Q-b1 checkpoints. Its saved games are kept apart from the game's, and it sends nothing anywhere.</p>` : ''}
       ${S.hasSave? `<button class="b" data-a="continue">Continue current game</button>`:''}
       ${S.slotCount? `<button class="b" data-a="saves">Load a saved game</button>` : `<button class="b" data-a="saves">Load a game from a file</button>`}
       ${S.storageOff? `<p class="savewarn" role="alert"><b>This browser is not keeping saved games.</b> It may be a private window, or storage may be switched off. You can still play; export your game to a file from Saved games to keep it.</p>` : ''}
@@ -1211,7 +1219,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       ${st.jobOffer!==null? `<section class="card">${jobOfferPanel()}</section>` : ''}
       <div class="grid2 q4" style="grid-template-columns:repeat(4,1fr);margin-top:12px"><button class="b" data-a="fixtures" style="padding:12px 4px;text-align:center">${ic('cal')}Fixtures</button><button class="b" data-a="results" style="padding:12px 4px;text-align:center">${ic('bars')}Results</button><button class="b" data-a="saves" style="padding:12px 4px;text-align:center">${ic('save')}Saves</button><button class="b danger ${S.confirmResign?'on':''}" data-a="resign" style="padding:12px 4px;text-align:center">${ic('exit')}${S.confirmResign?'Really?':'Resign'}</button></div>
       </div><div>
-      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button><p class="dim" style="margin-top:10px">Or penalty shoot-outs, by how they were decided.</p><button class="b" data-a="soreview">${ic('ball')}Review shoot-outs</button><p class="dim" style="margin-top:10px">Or how the players move and play the ball: taking men on, running with it, long balls bouncing, chest and thigh control, deflections.</p><button class="b" data-a="mvreview">${ic('ball')}Review actions</button><p class="dim" style="margin-top:10px">Q-b1 movement (for comparing; takes effect from the next match you watch): natural movement is <b>${qb1Opt().on? 'on' : 'off'}</b>; the strides are <b>${qb1Opt().stride==='old'? 'the first checkpoint\'s' : 'the longer ones (the prototype)'}</b>${qb1Opt().stride==='old'? `, timed <b>${({ std: 'as at the first checkpoint', quick: 'quicker (option A)', old: 'as before Q-b1' })[qb1Opt().cad]}</b>` : ''}.</p><button class="b" data-a="qb1toggle">${ic('ball')}Natural movement ${qb1Opt().on? 'off' : 'on'}</button><button class="b" data-a="qb1stride">${ic('ball')}${qb1Opt().stride==='old'? 'Longer strides on' : 'Longer strides off'}</button>${qb1Opt().stride==='old'? `<button class="b" data-a="qb1cad">${ic('ball')}Change stride timing</button>` : ''}</section>` : ''}
+      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button><p class="dim" style="margin-top:10px">Or penalty shoot-outs, by how they were decided.</p><button class="b" data-a="soreview">${ic('ball')}Review shoot-outs</button><p class="dim" style="margin-top:10px">Or how the players move and play the ball: taking men on, running with it, long balls bouncing, chest and thigh control, deflections.</p><button class="b" data-a="mvreview">${ic('ball')}Review actions</button><p class="dim" style="margin-top:10px">Q-b1 movement (for comparing; takes effect from the next match you watch): natural movement is <b>${qb1Opt().on? 'on' : 'off'}</b>${PREVIEW_COMPARE? `; the strides are <b>${qb1Opt().stride==='old'? 'the first checkpoint\'s' : 'the longer ones'}</b>${qb1Opt().stride==='old'? `, timed <b>${({ std: 'as at the first checkpoint', quick: 'quicker (option A)', old: 'as before Q-b1' })[qb1Opt().cad]}</b>` : ''}` : '; the strides are the longer ones (the pictures they replaced are in the separate comparison build only)'}.</p><button class="b" data-a="qb1toggle">${ic('ball')}Natural movement ${qb1Opt().on? 'off' : 'on'}</button>${PREVIEW_COMPARE? `<button class="b" data-a="qb1stride">${ic('ball')}${qb1Opt().stride==='old'? 'Longer strides on' : 'Longer strides off'}</button>${qb1Opt().stride==='old'? `<button class="b" data-a="qb1cad">${ic('ball')}Change stride timing</button>` : ''}` : ''}</section>` : ''}
       ${devBuild() && tacticsOn() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Judge the match pictures one style against another.</p><button class="b" data-a="stylepreview">${ic('ball')}Preview: compare two styles</button></section>` : ''}
       <section class="card nw"><h2>News</h2>${news.length? `<ul class="news">${news.map(n=>`<li class="${n.kind==='warn'?'warn':''}"><span class="dim">Wk ${n.w}</span> ${esc(n.text)}</li>`).join('')}</ul>` : '<p class="dim">Nothing yet.</p>'}</section>
       <p class="dim mgr" style="margin-top:14px"><span class="who">${ic('user')}Manager: ${esc(st.managerName)}.</span> <button class="b small" data-a="help" style="display:inline;width:auto;margin-top:6px">${ic('help')}How to play</button> ${multi()? `<button class="b small danger ${S.confirmRetire?'on':''}" data-a="retire" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmRetire?'Really retire? Tap again':'Retire from the game'}</button>` : `<button class="b small danger ${S.confirmQuit?'on':''}" data-a="quit" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmQuit?'Really abandon? Tap again':'Abandon this game'}</button>`}</p>
@@ -2154,7 +2162,7 @@ const reviewBuild = () => /-dev|-matchday/.test(APP_VERSION);
 // this browser only; a release build never reads it.
 const QB1_KEY = 'sm91-qb1-review';
 function qb1Opt(){ let o = null; try{ o = JSON.parse(localStorage.getItem(QB1_KEY) || 'null'); }catch(e){ o = null; } return Object.assign({ on: true, cad: 'std', stride: 'long' }, o || {}); }
-function qb1Apply(o){ if (!window.Matchday || !Matchday.STYLE) return; Matchday.STYLE.qb1 = o.on? undefined : false; Matchday.STYLE.qb1Cadence = o.cad==='quick'? 1.3 : o.cad==='old'? 1.0 : undefined; Matchday.STYLE.qb1Stride = o.stride==='old'? false : undefined; }   // (the longer strides, the second iteration's prototype, are on unless switched off)
+function qb1Apply(o){ if (!window.Matchday || !Matchday.STYLE) return; Matchday.STYLE.qb1 = o.on? undefined : false; const old = PREVIEW_COMPARE && o.stride==='old'; Matchday.STYLE.qb1Cadence = !old? undefined : o.cad==='quick'? 1.3 : o.cad==='old'? 1.0 : undefined; Matchday.STYLE.qb1Stride = old? false : undefined; }   // (the longer strides are on unless switched off, which only the comparison build can do: the closeout took the pictures they replaced out of the game's own build)
 function qb1Save(o){ try{ localStorage.setItem(QB1_KEY, JSON.stringify(o)); }catch(e){} qb1Apply(o); }
 if (reviewBuild()) qb1Apply(qb1Opt());
 const FK_WANT = [['goal', 'A goal'], ['saved', 'A save'], ['post', 'Off a post'], ['bar', 'Off the crossbar'], ['wide', 'Wide'], ['over', 'Over the bar'], ['wall', 'Into the wall'], ['card', 'With a card for the foul'], ['handball', 'Given for handball']];
@@ -2450,8 +2458,8 @@ async function act(a, d){
     case 'so-find': if (reviewBuild() && S.sor && !multi()) findShootOut(); break;
     case 'mvreview': if (reviewBuild() && !multi()){ S.from = 'home'; go('mvreview'); } break;
     case 'qb1toggle': if (reviewBuild()){ const o = qb1Opt(); o.on = !o.on; qb1Save(o); render(); } break;   // (Stage Q, Q-b1: development builds only)
-    case 'qb1stride': if (reviewBuild()){ const o = qb1Opt(); o.stride = o.stride==='old'? 'long' : 'old'; qb1Save(o); render(); } break;   // (Stage Q, Q-b1, second iteration: the longer strides or the first checkpoint's)
-    case 'qb1cad': if (reviewBuild()){ const o = qb1Opt(); o.cad = ({ std: 'quick', quick: 'old', old: 'std' })[o.cad] || 'std'; qb1Save(o); render(); } break;
+    case 'qb1stride': if (reviewBuild() && PREVIEW_COMPARE){ const o = qb1Opt(); o.stride = o.stride==='old'? 'long' : 'old'; qb1Save(o); render(); } break;   // (Stage Q, Q-b1, second iteration: the longer strides or the first checkpoint's)
+    case 'qb1cad': if (reviewBuild() && PREVIEW_COMPARE){ const o = qb1Opt(); o.cad = ({ std: 'quick', quick: 'old', old: 'std' })[o.cad] || 'std'; qb1Save(o); render(); } break;
     case 'mv-want': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.want = d.v; S.mvr.note = ''; render(); } break;
     case 'mv-out': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.out = d.v; S.mvr.note = ''; render(); } break;   // stage C2c
     case 'mv-trig': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.trigger = d.v==='1'; S.mvr.note = ''; render(); } break;

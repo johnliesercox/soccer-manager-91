@@ -4,6 +4,7 @@ Add pictures to the Blender library's sheets, keeping every picture already ther
 
   python3 tools/blender-library/add_sheets.py --refs <the folder a render wrote> --frames <its frames file>
                                               [--out assets/matchday/isometric/D] [--report out.json] [--reference]
+                                              [--players] [--only stem,stem]
 
 build_sheets.py makes the sheets from the whole library's renders. This adds the grids of another frames file (Stage D:
 the match officials, tools/blender-library/frames-officials.json) to the sheets as they are: each existing picture is
@@ -56,8 +57,11 @@ def pack(cells):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--refs', required=True); ap.add_argument('--frames', required=True); ap.add_argument('--out', default=os.path.join(ROOT, 'assets/matchday/isometric/D'))
     ap.add_argument('--report', default=''); ap.add_argument('--players', action='store_true', help='Stage D, D-b: the grids are players\' poses (every figure), not the officials\''); ap.add_argument('--reference', action='store_true', help='also write tools/reference/blender-library-sheets.json (the sheets as they now are)')
+    ap.add_argument('--only', default='', help='only these groups of the frames file (stems, comma separated): a file that lists groups already in the sheets, such as frames-officials.json, can then be used to add the new ones')
     a = ap.parse_args()
-    doc = json.load(open(a.frames)); groups = doc['groups']; report = { 'lock': BUILD.lock_id(), 'added': [g['stem'] for g in groups], 'sizes': {} }
+    doc = json.load(open(a.frames)); groups = doc['groups']
+    if a.only: want = a.only.split(','); groups = [g for g in groups if g['stem'] in want]; assert len(groups) == len(want), 'a group named with --only is not in the frames file'
+    report = { 'lock': BUILD.lock_id(), 'added': [g['stem'] for g in groups], 'sizes': {} }
     for spr in (24, 16, 12):
         meta, cells = read_sheet(a.out, spr); before = { k: { d: (im.copy(), f) for d, (im, f) in v.items() } for k, v in cells.items() }
         assert meta['lock'] == report['lock'], f"the size {spr} sheet was made under the lock {meta['lock']}, the lock now is {report['lock']}"
@@ -83,7 +87,7 @@ def main():
         back = np.array(Image.open(png).convert('RGBA')); assert np.array_equal(back, sh), 'the packed sheet does not read back as it was written'
         out = dict(meta); out['poses'] = { p: counts[p] for p in sorted(counts, key=lambda p: (BUILD.ORDER.index(p) if p in BUILD.ORDER else len(BUILD.ORDER), p)) }
         out['officials'] = sorted(officials); out['rows'] = rows
-        out['moves'] = { k: v for k, v in BUILD.MOVES.items() if v in counts }   # (Stage Q, Q-b1: movements added with their pictures are named, as build_sheets.py names them)
+        out['moves'] = BUILD.moves(counts)   # (Stage Q, Q-b1: movements added with their pictures are named, as build_sheets.py names them)
         json.dump(out, open(os.path.join(a.out, f'blender-{spr}.json'), 'w'), separators=(',', ':'))
         report['sizes'][spr] = { 'rows': len(rows), 'pictures': len(rows)*len(BUILD.DIRS), 'added': added, 'kept': len(before)*len(BUILD.DIRS), 'sheet': [int(width), int(height)], 'pngBytes': os.path.getsize(png), 'figurePixels': px, 'sha256': hashlib.sha256(open(png, 'rb').read()).hexdigest() }
         print(spr, report['sizes'][spr], said)

@@ -1,0 +1,10 @@
+build 1.8.0-qa3 subs preview (qa3-subs), 2026-12-13T12:36, screen 384x692 at 3.75, cores 2
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36
+calibration 359.5 ms (best of three)
+viewer setup (median): rules off, whole match 1749 ms; rules on, first half 1004 ms; rules on, whole match for the second half 2014 ms
+a week in the engine (median): rules off 32 ms; rules on, both steps 417 ms
+screens (median ms): bar: squad 52; bar: transfers 31; bar: table 50; bar: club 34; bar: home 33; season's statistics 41; Saves screen 45; save to a named slot 202; load it back 220; Play to the next screen 528
+first half: tap to first picture 1623 ms; 59.4 frames a second, typical 16.7 ms, slowest 5% 16.7, slowest 1% 16.8, worst 83.4 ms; slower than 30 a second 6 of 3566 (0.2%); memory 104 MB
+second half: tap to first picture 2579 ms; 58 frames a second, typical 16.7 ms, slowest 5% 16.8, slowest 1% 16.8, worst 1283.2 ms; slower than 30 a second 9 of 3481 (0.3%); memory 104 MB
+done
+seconds 206, rate 6

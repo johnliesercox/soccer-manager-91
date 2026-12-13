@@ -1,5 +1,5 @@
 {
- "what": "Stage D, D-a (9 December 2026): the match officials, rendered by render-officials.sh (the locked model D2 and its settings, with the flag of officials_figure.py) and added to the sheets by add_sheets.py. The referee and the linesmen are the outfield figure in the referee's colours, with the referee's hairstyle (0). Stage D, D-b (10 December 2026) added the flag waved to call the referee (flagwave) and the referee waving play on (playon).",
+ "what": "Stage D, D-a (9 December 2026): the match officials, rendered by render-officials.sh (the locked model D2 and its settings, with the flag of officials_figure.py) and added to the sheets by add_sheets.py. The referee and the linesmen are the outfield figure in the referee's colours, with the referee's hairstyle (0). Stage D, D-b (10 December 2026) added the flag waved to call the referee (flagwave) and the referee waving play on (playon). Stage Q, Q-b1, the closeout (13 December 2026) added the linesman's run on the longer strides, which replaces flagrun in the game: flagjog (the jog's legs, the flag held down) and, from 4.5 m/s, flagqrun (the run's legs, in a wide cell as the players' run is).",
  "groups": [
   {
    "stem": "off-armup",
@@ -73,6 +73,43 @@
    "stem": "off-playon",
    "frames": [
     "playon:0"
+   ],
+   "hair": 0,
+   "wide": true
+  },
+  {
+   "stem": "off-flagjog",
+   "frames": [
+    "flagjog:0",
+    "flagjog:1",
+    "flagjog:2",
+    "flagjog:3",
+    "flagjog:4",
+    "flagjog:5",
+    "flagjog:6",
+    "flagjog:7",
+    "flagjog:8",
+    "flagjog:9",
+    "flagjog:10",
+    "flagjog:11"
+   ],
+   "hair": 0
+  },
+  {
+   "stem": "off-flagqrun",
+   "frames": [
+    "flagqrun:0",
+    "flagqrun:1",
+    "flagqrun:2",
+    "flagqrun:3",
+    "flagqrun:4",
+    "flagqrun:5",
+    "flagqrun:6",
+    "flagqrun:7",
+    "flagqrun:8",
+    "flagqrun:9",
+    "flagqrun:10",
+    "flagqrun:11"
    ],
    "hair": 0,
    "wide": true

@@ -102,10 +102,20 @@ console.log('5. contacts, the pictures and the review');
   ok(thr.length > 100 && thr.every(r => r.actionOk && r.frameOk), `every throw is released from both hands above the head, in the throw's release picture (${thr.length} throws)`);
   ok(over.length===0, `every contact within its tolerance, the earlier classes' unchanged (${over.length} over: ${over.slice(0, 3).map(r => r.cls + ' ' + r.matchId + ' ' + r.t + ' ' + r.dist).join('; ')})`);
   const lib = JSON.parse(fs.readFileSync(path.join(__dirname, 'assets/matchday/isometric/D/blender-24.json'), 'utf8'));
-  ok(lib.poses.throw===3 && lib.poses.throwrun===6 && lib.lock==='58a929fcc820', `the throw (3 pictures) and the run-up (6) are in the Blender library, from the locked figure (${lib.lock})`);
+  // (Stage Q, Q-b1, the closeout, 13 December 2026, a justified change: TESTING-BACKLOG.md, section 20. A long throw's run-up is
+  // now drawn on the longer strides, as John approved: with the ball in his hands at his waist until it goes up (qcarry,
+  // qcarryjog), then above his head (qthrowrun). The six pictures it replaced (throwrun) are in the archive, not the game's
+  // sheets. The checks that name throwrun are made, word for word, on the comparison library with the longer strides off; the
+  // game's own sheets are checked beside them.)
+  const libc = require('./tools/blender-library/compare-index.js')(__dirname, 24);
+  ok(libc.poses.throw===3 && libc.poses.throwrun===6 && libc.lock==='58a929fcc820', `the throw (3 pictures) and the run-up (6) are in the Blender library, from the locked figure (${libc.lock})`);
+  ok(lib.poses.throw===3 && lib.poses.qthrowrun===12 && !lib.poses.throwrun && lib.lock==='58a929fcc820', `and the game's own sheets hold the throw (3 pictures) and the longer strides' run-up (12), from the locked figure (${lib.lock})`);
   require('./src/matchday/iso-assets.js'); require('./src/matchday/renderers/iso-actors.js'); const ACT = MD.iso.actors, was = MD.isoAssets.library;
   const pose = (pl, L) => { MD.isoAssets.library = () => L; const o = ACT.poseFor(Object.assign({ action: 'none', actionPhase: 0, movement: 'idle', speedMs: 0 }, pl), { dir: 'S', cyc: 0.3, dist: 0 }, 0); MD.isoAssets.library = was; return o.pose; };
-  ok(pose({ action: 'throw', actionPhase: 0.6 }, lib)==='throw' && pose({ action: 'throwrun', actionPhase: 0.3, movement: 'run', speedMs: 4 }, lib)==='throwrun', 'the thrower is drawn throwing, and running up with the ball above his head');
+  MD.STYLE.qb1Stride = false;
+  ok(pose({ action: 'throw', actionPhase: 0.6 }, libc)==='throw' && pose({ action: 'throwrun', actionPhase: 0.3, movement: 'run', speedMs: 4 }, libc)==='throwrun', 'the thrower is drawn throwing, and running up with the ball above his head');   // (the closeout: on the comparison library, the longer strides off)
+  delete MD.STYLE.qb1Stride;
+  ok(pose({ action: 'throw', actionPhase: 0.6 }, lib)==='throw' && pose({ action: 'throwrun', actionPhase: 0.3, movement: 'run', speedMs: 4 }, lib)==='qcarryjog' && pose({ action: 'throwrun', actionPhase: 0.7, movement: 'run', speedMs: 4 }, lib)==='qthrowrun' && pose({ action: 'throwrun', actionPhase: 0.1, movement: 'walk', speedMs: 1.8 }, lib)==='qcarry', 'and in the game\'s own sheets: throwing; running up with the ball in his hands at his waist while the game draws it there, and above his head once it has gone up');
   ok(pose({ action: 'throw', actionPhase: 0.6 }, null)==='celebrate' && pose({ action: 'throwrun', actionPhase: 0.3, movement: 'run', speedMs: 4 }, null)==='runcheer', 'the painted style raises its arms for both');
   const ui = fs.readFileSync(path.join(__dirname, 'ui.html'), 'utf8');
   ok(['throw', 'longthrow', 'longclear', 'longchance'].every(k => new RegExp(`\\['${k}', '`).test(ui)), 'Review actions has routine throws and long throws, cleared and making a chance');

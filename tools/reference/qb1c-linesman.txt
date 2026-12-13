@@ -1,0 +1,16 @@
+How fast a linesman is going when he moves (three whole matches, seed 4242)
+to 3.5 (side-steps)    25568 m 84.6% of his moving distance 
+3.5-4.2                1676 m 5.5% of his moving distance 36% of his running distance
+4.2-4.5                264 m 0.9% of his moving distance 6% of his running distance
+4.5-5.5                525 m 1.7% of his moving distance 11% of his running distance
+5.5-6.6                1102 m 3.6% of his moving distance 24% of his running distance
+6.6+                   1077 m 3.6% of his moving distance 23% of his running distance
+
+The headings a running linesman is drawn in
+13916 pictures of a linesman running in 3 matches; 488 changes between the jog and the run
+change heading NW      242 1.7%
+change heading SE      246 1.8%
+flagjog NW             3918 28.2%
+flagjog SE             3916 28.1%
+flagqrun NW            2857 20.5%
+flagqrun SE            3225 23.2%

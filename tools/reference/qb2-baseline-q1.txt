@@ -1,0 +1,30 @@
+A. the record against itself
+  rules off, seed 1991: 43 weeks, 1268 matches; score not matching its scorers 0; a club's table change not explained by its matches 0 of 5504; a man's goals not explained by the scorers 0 of 88116
+  rules off, seed 1992: 43 weeks, 1268 matches; score not matching its scorers 0; a club's table change not explained by its matches 0 of 5504; a man's goals not explained by the scorers 0 of 88116
+  rules on, seed 1994: 43 weeks, 1268 matches; score not matching its scorers 0; a club's table change not explained by its matches 0 of 5504; a man's goals not explained by the scorers 0 of 88110
+B. the picture: 604 shots that are not goals; 139 goals; 9 goals disallowed (9 of them in the net)
+  SHOT_BLOCKED: did not reach the line: 151
+  SHOT_POST: crossed wide of a post: 7
+  SHOT_POST: did not reach the line: 68
+  SHOT_SAVED: did not reach the line: 158
+  SHOT_WIDE (over): crossed between the posts, under the bar: 27
+  SHOT_WIDE (over): crossed over the bar: 59
+  SHOT_WIDE (over): crossed wide of a post: 6
+  SHOT_WIDE (wide): crossed wide of a post: 128
+  goals, drawn: {"goal: crossed between the posts, under the bar":139,"disallowed goal: crossed between the posts, under the bar":9}
+  the ball enters the goal (behind the line, between the posts, under the bar, inside the net): {"SHOT_WIDE (over)":86,"SHOT_WIDE (wide)":1}
+  ... and comes to rest there: {"SHOT_WIDE (over)":5}
+  the ball drops to the ground in one frame as the run-on begins: {"SHOT_WIDE (over)":62}
+  cases to look at: 87
+    {"match":"s1-w1-15-14-league","second":3377,"type":"SHOT_WIDE (over)","where":"crossed over the bar","entered":true,"restsInGoal":true,"snap":true}
+    {"match":"s1-w1-1-9-league","second":3058.1,"type":"SHOT_WIDE (over)","where":"crossed over the bar","entered":true,"restsInGoal":false,"snap":true}
+    {"match":"s1-w1-7-2-league","second":1843.1,"type":"SHOT_WIDE (over)","where":"crossed over the bar","entered":true,"restsInGoal":false,"snap":true}
+    {"match":"s1-w1-7-2-league","second":2114.1,"type":"SHOT_WIDE (over)","where":"crossed over the bar","entered":true,"restsInGoal":false,"snap":true}
+    {"match":"s1-w1-7-2-league","second":5306.8,"type":"SHOT_WIDE (over)","where":"crossed between the posts, under the bar","entered":true,"restsInGoal":false,"snap":false}
+    {"match":"s1-w1-3-13-league","second":2661.7,"type":"SHOT_WIDE (over)","where":"crossed over the bar","entered":true,"restsInGoal":false,"snap":true}
+    {"match":"s1-w1-3-13-league","second":3583.3,"type":"SHOT_WIDE (over)","where":"crossed over the bar","entered":true,"restsInGoal":false,"snap":true}
+    {"match":"s1-w1-5-10-league","second":1143.4,"type":"SHOT_WIDE (over)","where":"crossed over the bar","entered":true,"restsInGoal":false,"snap":true}
+    {"match":"s1-w1-5-10-league","second":4100.5,"type":"SHOT_WIDE (over)","where":"crossed between the posts, under the bar","entered":true,"restsInGoal":false,"snap":false}
+    {"match":"s1-w1-5-10-league","second":5385.9,"type":"SHOT_WIDE (over)","where":"crossed between the posts, under the bar","entered":true,"restsInGoal":false,"snap":false}
+    {"match":"s1-w1-4-12-league","second":241.3,"type":"SHOT_WIDE (over)","where":"crossed over the bar","entered":true,"restsInGoal":false,"snap":true}
+    {"match":"s1-w1-4-12-league","second":2653.8,"type":"SHOT_WIDE (over)","where":"crossed over the bar","entered":true,"restsInGoal":false,"snap":true}
