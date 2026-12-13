@@ -1,6 +1,6 @@
 # Stage Q, checkpoint Q-b1, second iteration: the shielding loop, longer strides (a prototype), coming to a stand, and a correction to the facing measure
 
-12 December 2026 (finished and committed in the first hour of 13 December). Build `1.8.0-matchday-qb1b`, checkpoint commit `TBD-COMMIT` on branch `milestone-4-matchday` (this line added by the documents-only commit after it). For John's review on his Galaxy. Q-b1 is not closed and Q-b2 is not started. Nothing is merged, deployed or tagged. The first checkpoint (`b363312`, build `1.8.0-matchday-qb1`, with `23dff04`) is kept as it was.
+12 December 2026 (finished and committed in the first hour of 13 December). Build `1.8.0-matchday-qb1b`, checkpoint commit `d2b2f89` on branch `milestone-4-matchday` (this line added by the documents-only commit after it). For John's review on his Galaxy. Q-b1 is not closed and Q-b2 is not started. Nothing is merged, deployed or tagged. The first checkpoint (`b363312`, build `1.8.0-matchday-qb1`, with `23dff04`) is kept as it was.
 
 John's instructions for this iteration (12 December 2026, 18:18) are recorded in his words in `MATCHDAY-STAGE-Q-B1-MEASURES.md`, section 6. Section 7 of that document records what is kept, what is added, and a correction to my tool.
 
