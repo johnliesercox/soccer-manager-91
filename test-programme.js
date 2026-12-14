@@ -16,7 +16,7 @@
 // identical official records."
 //
 // Over a sample of matches (substitution rules off and on) this suite holds that:
-//   A. the pace    1. the football is played at the pace chosen (2.0, 1.7 or 1.5 times real-life speed; 1.7 unless another is
+//   A. the pace    1. the football is played at the pace chosen (2.0, 1.7 or 1.5 times real-life speed; 2.0 unless another is
 //                     chosen), in every highlight of every match, however much the match shows: never faster to fit
 //                  2. the programme is the same at every pace, and a match takes what it shows divided by the pace, plus its
 //                     fast-forwards: so a match that shows more takes longer, and a busy match longer than a quiet one
@@ -40,6 +40,13 @@
 //                     consultation and confrontation of the record in the same minute by the same man (the second within its
 //                     minute at which the picture stages one of those is the picture's, and always was)
 //                 11. with Q-b2 off the programme is the Q-b1 closing build's (tools/qb2-fingerprint.js)
+//   F. the closeout of Q-b3 and Q-b4 (14 December 2026): the pace is its only change
+//                 12. at 1.7 the game is the Q-b4 checkpoint exactly (d95ee6e): every event, the scene every quarter second, the
+//                     programme, every commentary line, the officials, the camera's frame and who is off the pitch
+//                 13. at its own pace, 2.0, it is the closing build's reference, which differs from the Q-b4 one in the programme
+//                     part alone (the pace and the time a match takes to watch)
+//                 14. the game opens at 2.0 on the Development card, also over a pace saved by an earlier build (made when the
+//                     game began at 1.7); another pace chosen on the card is played, and is kept for the next visit
 const path = require('path'), ROOT = __dirname, cp = require('child_process');
 const E = require(path.join(ROOT, 'engine.js')); globalThis.Engine = E;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene', 'playback']) require(path.join(ROOT, 'src/matchday', f + '.js'));
@@ -62,7 +69,12 @@ console.log(`(${pres.length} matches, substitution rules off and on; ${mean(pres
 
 // ---------- A. the pace ----------
 console.log('A. the pace');
-{ ok(MD.stageQb2On() && MD.qb2Pace()===1.7, `Q-b2 is on, and the football is played at 1.7 times real-life speed unless another pace is chosen (${MD.qb2Pace()})`);
+// A change to this check, justified here (the closeout of Q-b3 and Q-b4, 14 December 2026). It held that the game's pace was 1.7,
+// which was John's choice of 13 December. On 14 December, having played both, he replaced it: "2.0× is the sweet spot for me...
+// Please make 2.0× the default highlight pace in the current build." So the check now holds that the pace is 2.0 unless another
+// is chosen. Nothing else in this suite is changed: the checks that name 1.7 below pass that pace themselves and still do, and
+// the comparison of a busy match with a quiet one is now made at the game's own pace as well, with the same margins.
+{ ok(MD.stageQb2On() && MD.qb2Pace()===2, `Q-b2 is on, and the football is played at 2.0 times real-life speed unless another pace is chosen (${MD.qb2Pace()})`);
   let wrong = 0, n = 0, differ = 0, formula = 0, worst = 0;
   const D = {};
   for (const pace of [2, 1.7, 1.5]){ D[pace] = [];
@@ -77,6 +89,9 @@ console.log('A. the pace');
   const q = D[1.7].filter(x => x.goals <= 1), b = D[1.7].filter(x => x.goals >= 4), s2 = D[1.7].slice().sort((x, y) => x.shown - y.shown), lo = s2.slice(0, Math.floor(s2.length/3)), hi = s2.slice(-Math.floor(s2.length/3));
   ok(q.length >= 5 && b.length >= 5 && mean(b.map(x => x.real)) > mean(q.map(x => x.real)) + 30 && mean(hi.map(x => x.real)) > mean(lo.map(x => x.real)) + 40,
     `   a busy match takes longer than a quiet one: ${mean(q.map(x => x.real)).toFixed(0)} s for the ${q.length} with a goal or none, ${mean(b.map(x => x.real)).toFixed(0)} s for the ${b.length} with four or more (at 1.7, before replays); the third that show least ${mean(lo.map(x => x.real)).toFixed(0)} s, the third that show most ${mean(hi.map(x => x.real)).toFixed(0)} s`);
+  { const q = D[2].filter(x => x.goals <= 1), b = D[2].filter(x => x.goals >= 4), s2 = D[2].slice().sort((x, y) => x.shown - y.shown), lo = s2.slice(0, Math.floor(s2.length/3)), hi = s2.slice(-Math.floor(s2.length/3));
+    ok(q.length >= 5 && b.length >= 5 && mean(b.map(x => x.real)) > mean(q.map(x => x.real)) + 30 && mean(hi.map(x => x.real)) > mean(lo.map(x => x.real)) + 40,
+      `   and at the game's own pace, 2.0, by the same margins: ${mean(q.map(x => x.real)).toFixed(0)} s for the ${q.length} with a goal or none, ${mean(b.map(x => x.real)).toFixed(0)} s for the ${b.length} with four or more (before replays); the third that show least ${mean(lo.map(x => x.real)).toFixed(0)} s, the third that show most ${mean(hi.map(x => x.real)).toFixed(0)} s`); }
   let oldBad = 0, oldSame = 0; const rates = [];
   for (const p of pres){ const m = mapAt(p, 'old'), base = mapAt(p, 1.7); rates.push(m.highlightRate); if (!(m.highlightRate >= 1.7 - 1e-9 && m.highlightRate <= O.ceilingRate + 1e-9) || !hl(m).every(s => s.rate===m.highlightRate)) oldBad++;
     if (JSON.stringify(hl(m).map(s => [s.a, s.b])) === JSON.stringify(hl(base).map(s => [s.a, s.b]))) oldSame++; }
@@ -169,4 +184,29 @@ console.log('E. integrity');
   let fp = ''; try { fp = cp.execFileSync(process.execPath, [path.join(ROOT, 'tools/qb2-fingerprint.js'), '--no-qb2', '--compare', path.join(ROOT, 'tools/reference/qb1c-programme-fingerprint.json')], { encoding: 'utf8', timeout: 600000 }); } catch (e){ fp = String(e.stdout || e.message); }
   ok(/^the same/m.test(fp), `11. with Q-b2 off every event, scene, programme and commentary line is the Q-b1 closing build's (${fp.trim().split('\n').pop().slice(0, 110)})`);
 }
-console.log(`\n${passes} passed, ${fails} failed`); process.exit(fails? 1 : 0);
+// ---------- F. the closeout of Q-b3 and Q-b4: the pace is its only change ----------
+console.log('F. the closeout of Q-b3 and Q-b4');
+{ const fpRun = args => { try { return cp.execFileSync(process.execPath, [path.join(ROOT, 'tools/qb2-fingerprint.js')].concat(args), { encoding: 'utf8', timeout: 600000 }); } catch (e){ return String((e.stdout || '') + (e.message || '')); } };
+  const at17 = fpRun(['--pace', '1.7', '--compare', path.join(ROOT, 'tools/reference/qb4-programme-fingerprint.json')]);
+  ok(/^the same: 12 matches/.test(at17.trim()) && /officials/.test(at17), `12. at 1.7 the game is the Q-b4 checkpoint exactly (${at17.trim().slice(0, 200)})`);
+  const own = fpRun(['--compare', path.join(ROOT, 'tools/reference/qb4b-programme-fingerprint.json')]);
+  const A = JSON.parse(require('fs').readFileSync(path.join(ROOT, 'tools/reference/qb4-programme-fingerprint.json'), 'utf8')), B = JSON.parse(require('fs').readFileSync(path.join(ROOT, 'tools/reference/qb4b-programme-fingerprint.json'), 'utf8'));
+  const parts = {}; A.forEach((x, i) => { for (const k of Object.keys(x)) if (!B[i] || B[i][k] !== x[k]) parts[k] = (parts[k] || 0) + 1; });
+  ok(/^the same: 12 matches/.test(own.trim()) && A.length === 12 && B.length === 12 && Object.keys(parts).join(',') === 'programme' && parts.programme === 12,
+    `13. at its own pace, 2.0, it is the closing build's reference, which differs from the Q-b4 one in the programme part alone (parts that differ: ${JSON.stringify(parts)})`); }
+// 14. the Development card, in the built game (the harness; nothing is drawn)
+(async () => {
+  try { const { boot } = require('./harness.js'), KEY = 'sm91-qb1-review';
+    const open = async saved => { const H = boot({ pre: w => { if (saved) w.localStorage.setItem(KEY, JSON.stringify(saved)); } }); await H.start(['John']); return H; };
+    const said = H => { const m = /the football is played at ([^.]*?\d\.\d times real-life speed)/.exec(H.text()); return m? m[1] : '(not said)'; };
+    const H1 = await open(null), H2 = await open({ on: true, pace: '1.7' });
+    const fresh = /^2\.0 times/.test(said(H1)) && H1.w.Matchday.qb2Pace()===2, over = /^2\.0 times/.test(said(H2)) && H2.w.Matchday.qb2Pace()===2;
+    await H2.click('[data-a="qb2pace"][data-v="1.7"]', 60); const chosen = /^1\.7 times/.test(said(H2)) && H2.w.Matchday.qb2Pace()===1.7, kept = JSON.parse(H2.w.localStorage.getItem(KEY) || '{}');
+    const H3 = await open(kept), again = /^1\.7 times/.test(said(H3)) && H3.w.Matchday.qb2Pace()===1.7;
+    await H3.click('[data-a="qb2pace"][data-v="2"]', 60); const back = /^2\.0 times/.test(said(H3)) && H3.w.Matchday.qb2Pace()===2;
+    ok(fresh && over && chosen && again && back && H1.errors.length + H2.errors.length + H3.errors.length === 0,
+      `14. the game opens at 2.0 on the Development card (${said(H1)}), also over a pace saved by an earlier build (${over}); 1.7 chosen on the card is played (${chosen}), is kept for the next visit (${again}), and 2.0 is a press away again (${back})`);
+    for (const H of [H1, H2, H3]) H.w.close();
+  } catch (e){ ok(false, '14. the Development card: ' + (e && e.message)); }
+  console.log(`\n${passes} passed, ${fails} failed`); process.exit(fails? 1 : 0);
+})();

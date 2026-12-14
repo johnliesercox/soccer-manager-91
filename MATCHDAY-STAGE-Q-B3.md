@@ -1,5 +1,7 @@
 # Stage Q, checkpoint Q-b3: spectacular moments at the frequencies John approved
 
+**Closed by John on 14 December 2026, 16:56** (`MATCHDAY-STAGE-Q-B3-B4-CLOSEOUT.md`): option B kept at the current frequencies, every diving header, overhead kick, bicycle kick and chip shown, a second overhead kick allowed within the limit of two moments. The report below is as it was written for his review.
+
 14 December 2026. Build `1.8.0-matchday-qb3`, checkpoint commit `5bab9b8` on branch `milestone-4-matchday`. For John's visual assessment, together with Q-b4, which follows it behind its own switch. Nothing is merged, deployed or tagged. Every earlier checkpoint is kept as it was. No artwork was made.
 
 The measurements John asked to see before any change, the three choices put to him and his answers are in `MATCHDAY-STAGE-Q-B3-MEASURES.md`. This report is what was built on that approval, and what it measures on the finished build.

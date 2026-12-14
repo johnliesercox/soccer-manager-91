@@ -1,5 +1,7 @@
 # Soccer Manager '91: artwork-defect backlog
 
+**14 December 2026: the Stage Q artwork review is `ARTWORK-REVIEW-STAGE-Q.md`.** It sets out everything still open in the artwork, from this file and from the lists that have grown up since (the Stage Q backlog, the Blender library's audit, the stadium), with a recommendation for each. This file is kept as it was: it is the painted library's, and the game no longer draws the painted players.
+
 Opened 19 November 2026, at the close of Milestone 0 (the hair fix, 1.7.1). John's decision that day: **no repainting as part of 1.7.1**; keep the findings here so a later, targeted art pass can be decided on its merits. Nothing in this file is authorised work.
 
 Everything here is a matter of the **painted player artwork** (Blender reference figures painted through Floyo, `ART-PIPELINE.md`). None of it is a colouring fault: the hair fix put the colours right and left the paintings as they were. All of it has been in the game since the painted art arrived in 1.6.0.

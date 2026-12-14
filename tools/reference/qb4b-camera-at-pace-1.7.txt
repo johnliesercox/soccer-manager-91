@@ -1,0 +1,37 @@
+The camera suite's measures with the football stepping at 1.7 match seconds a real second (the suite itself: 1)
+phone 360x640 336x396: 154 highlights (89 at the wider scale), 74052 frames: ball in view 99.8%, shots: striker and ball at the strike 100.0% of 112, both posts at the arrival 100.0% of 82, striker and both posts throughout 60.8% of 8017 frames, bookings (offender and referee) 92.5% of 3128, celebrations (scorer) 95.9% of 13924, challenges (both men) 100.0% of 1274; max pan 484.0 px per frame, over the cap 87 frames; scale cuts 38 (0 away from a goal), celebration frames at the close scale 89.1%; frames with no player in view 23, man on the ball in view 99.2%
+   phone 360x640: frames of a card shown away from the ball 278 (left out of the ball's count and the carrier's; Q-b2)
+   phone 360x640: frames in one of the camera's short cuts 283, whoever it is to in the picture in 283 (left out of the ball's count, the carrier's and the empty-pitch count; Q-b4)
+   phone 360x640: frames looking past the D-b edge of the ground 0 of 88537 (at most 0 px)
+   phone 360x640: frames with no player in view 23 of 88537 (0.26 in a thousand); both posts at the arrival 82 of 82
+   AT PACE 1.7, phone 360x640: over the pan cap 87 of 88537 frames (0.098%; the check allows 177): at a change of scale or one of the camera's cuts 0; a jump of more than four times the cap 7; a pan over the cap 80 (the largest 51.0 px in a frame against a cap of 13.6)
+phone 390x664 366x411: 154 highlights (83 at the wider scale), 74052 frames: ball in view 99.8%, shots: striker and ball at the strike 100.0% of 112, both posts at the arrival 100.0% of 82, striker and both posts throughout 65.8% of 8017 frames, bookings (offender and referee) 93.1% of 3128, celebrations (scorer) 96.0% of 13924, challenges (both men) 100.0% of 1274; max pan 475.0 px per frame, over the cap 75 frames; scale cuts 35 (0 away from a goal), celebration frames at the close scale 89.1%; frames with no player in view 7, man on the ball in view 99.5%
+   phone 390x664: frames of a card shown away from the ball 278 (left out of the ball's count and the carrier's; Q-b2)
+   phone 390x664: frames in one of the camera's short cuts 283, whoever it is to in the picture in 283 (left out of the ball's count, the carrier's and the empty-pitch count; Q-b4)
+   phone 390x664: frames looking past the D-b edge of the ground 0 of 88537 (at most 0 px)
+   phone 390x664: frames with no player in view 7 of 88537 (0.08 in a thousand); both posts at the arrival 82 of 82
+   AT PACE 1.7, phone 390x664: over the pan cap 75 of 88537 frames (0.085%; the check allows 177): at a change of scale or one of the camera's cuts 0; a jump of more than four times the cap 5; a pan over the cap 70 (the largest 58.0 px in a frame against a cap of 14.8)
+landscape 844x390 820x203: 154 highlights (107 at the wider scale), 74052 frames: ball in view 98.6%, shots: striker and ball at the strike 100.0% of 112, both posts at the arrival 89.0% of 82, striker and both posts throughout 42.4% of 8017 frames, bookings (offender and referee) 93.2% of 3128, celebrations (scorer) 93.7% of 13924, challenges (both men) 100.0% of 1274; max pan 516.2 px per frame, over the cap 10 frames; scale cuts 44 (0 away from a goal), celebration frames at the close scale 89.1%; frames with no player in view 49, man on the ball in view 97.8%
+   landscape 844x390: frames of a card shown away from the ball 278 (left out of the ball's count and the carrier's; Q-b2)
+   landscape 844x390: frames in one of the camera's short cuts 283, whoever it is to in the picture in 283 (left out of the ball's count, the carrier's and the empty-pitch count; Q-b4)
+   landscape 844x390: frames looking past the D-b edge of the ground 0 of 88537 (at most 0 px)
+   landscape 844x390: frames with no player in view 49 of 88537 (0.55 in a thousand); both posts at the arrival 73 of 82
+OPEN landscape 844x390: the ball is in view in at least 99.5% of frames
+OPEN landscape 844x390: both posts in view when the shot arrives (73 of 82)
+   AT PACE 1.7, landscape 844x390: over the pan cap 10 of 88537 frames (0.011%; the check allows 177): at a change of scale or one of the camera's cuts 0; a jump of more than four times the cap 2; a pan over the cap 8 (the largest 93.0 px in a frame against a cap of 33.1)
+OPEN landscape 844x390: the man on the ball in view (97.8%)
+desktop 1366x768 904x619: 154 highlights (52 at the wider scale), 74243 frames: ball in view 99.9%, shots: striker and ball at the strike 100.0% of 112, both posts at the arrival 100.0% of 82, striker and both posts throughout 94.4% of 8017 frames, bookings (offender and referee) 98.4% of 3128, celebrations (scorer) 99.6% of 13924, challenges (both men) 100.0% of 1274; max pan 488.0 px per frame, over the cap 14 frames; scale cuts 23 (0 away from a goal), celebration frames at the close scale 89.1%; frames with no player in view 0, man on the ball in view 99.8%
+   desktop 1366x768: frames of a card shown away from the ball 278 (left out of the ball's count and the carrier's; Q-b2)
+   desktop 1366x768: frames in one of the camera's short cuts 92, whoever it is to in the picture in 92 (left out of the ball's count, the carrier's and the empty-pitch count; Q-b4)
+   desktop 1366x768: frames looking past the D-b edge of the ground 0 of 88537 (at most 0 px)
+   desktop 1366x768: frames with no player in view 0 of 88537 (0.00 in a thousand); both posts at the arrival 82 of 82
+   AT PACE 1.7, desktop 1366x768: over the pan cap 14 of 88537 frames (0.016%; the check allows 177): at a change of scale or one of the camera's cuts 0; a jump of more than four times the cap 1; a pan over the cap 13 (the largest 99.0 px in a frame against a cap of 36.5)
+desktop 1920x1080 1164x756: 154 highlights (24 at the wider scale), 74243 frames: ball in view 99.9%, shots: striker and ball at the strike 100.0% of 112, both posts at the arrival 100.0% of 82, striker and both posts throughout 97.6% of 8017 frames, bookings (offender and referee) 99.1% of 3128, celebrations (scorer) 100.0% of 13924, challenges (both men) 100.0% of 1274; max pan 402.0 px per frame, over the cap 6 frames; scale cuts 9 (0 away from a goal), celebration frames at the close scale 89.1%; frames with no player in view 0, man on the ball in view 100.0%
+   desktop 1920x1080: frames of a card shown away from the ball 278 (left out of the ball's count and the carrier's; Q-b2)
+   desktop 1920x1080: frames in one of the camera's short cuts 92, whoever it is to in the picture in 92 (left out of the ball's count, the carrier's and the empty-pitch count; Q-b4)
+   desktop 1920x1080: frames looking past the D-b edge of the ground 0 of 88537 (at most 0 px)
+   desktop 1920x1080: frames with no player in view 0 of 88537 (0.00 in a thousand); both posts at the arrival 82 of 82
+   AT PACE 1.7, desktop 1920x1080: over the pan cap 6 of 88537 frames (0.007%; the check allows 177): at a change of scale or one of the camera's cuts 0; a jump of more than four times the cap 1; a pan over the cap 5 (the largest 126.0 px in a frame against a cap of 46.9)
+48 checks, 0 failures (3 open in phone landscape, reported above)
+ALL CAMERA TESTS PASSED
+exit 0

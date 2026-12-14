@@ -41,7 +41,12 @@ for (const p of samples){
     ok(!was.qb2 && was.realDuration - wasSo > 50 && was.realDuration - wasSo < (p.official.extra? 152 : 128), 'with Q-b2 off, the old rule: real duration '+was.realDuration.toFixed(0)+'s for '+p.matchId);
   } else
   ok(map.realDuration - soReal > 50 && map.realDuration - soReal < (p.official.extra? 152 : 128) && soReal < 300, 'real duration '+map.realDuration.toFixed(0)+'s for '+p.matchId+(soReal? ' (the shoot-out '+soReal.toFixed(0)+'s)' : ''));
-  if (soReal) ok(map.segs.filter(x => x.so && !x.cut).every(x => x.rate===MD.PLAYBACK_DEFAULTS.highlightRate), 'the shoot-out plays at the plain highlights pace');
+  // A change to this check, justified here (the closeout of Q-b3 and Q-b4, 14 December 2026). It held the shoot-out to the plain
+  // highlights pace by naming the old rule's constant, 1.7, which was also the Q-b2 pace until John replaced that with 2.0 on
+  // 14 December. Since Q-b2 the shoot-out is "played at the pace chosen" (MATCHDAY-STAGE-Q-B2.md, section 3), so with Q-b2 on
+  // it is held to that pace, whatever it is; and with Q-b2 off to the old rule's 1.7 exactly as before, now asked as well.
+  if (soReal){ ok(map.segs.filter(x => x.so && !x.cut).every(x => x.rate===(map.qb2? map.qb2.pace : MD.PLAYBACK_DEFAULTS.highlightRate)), 'the shoot-out plays at the plain highlights pace'+(map.qb2? ' (Q-b2: the one pace, '+map.qb2.pace+')' : ''));
+    if (map.qb2){ MD.STYLE.qb2 = false; const was = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS); delete MD.STYLE.qb2; ok(!was.qb2 && was.segs.some(x => x.so && !x.cut) && was.segs.filter(x => x.so && !x.cut).every(x => x.rate===MD.PLAYBACK_DEFAULTS.highlightRate), 'with Q-b2 off, the shoot-out plays at the old rule\'s plain pace (1.7)'); } }
   ok(map.segs.every((s,i)=>i===0 || s.a===map.segs[i-1].b), 'segments contiguous');
   ok(map.segs[map.segs.length-1].b===map.end, 'segments reach the end');
   // every goal sits inside a highlight window

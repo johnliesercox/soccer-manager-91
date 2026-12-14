@@ -37,6 +37,10 @@
 //                        overhead or bicycle kick about one in twenty-two), and a chip that misses is mostly not shown
 //                    15. with Q-b3 off every event, scene, programme and commentary line is the Q-b2 build's
 //                        (tools/qb2-fingerprint.js against tools/reference/qb2-programme-fingerprint.json)
+//                        A change to this check, justified here (the closeout of Q-b3 and Q-b4, 14 December 2026): John
+//                        made 2.0 the game's pace in place of 1.7. The reference was made when the game began at 1.7, and
+//                        its programme part holds the pace and the time a match takes to watch, so the comparison is now
+//                        made at that pace (--pace 1.7). What is compared, and that it must be the same, is unchanged.
 const path = require('path'), cp = require('child_process'), ROOT = __dirname;
 const E = require(path.join(ROOT, 'engine.js')); globalThis.Engine = E; globalThis.window = undefined;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene', 'playback']) require(path.join(ROOT, 'src', 'matchday', f + '.js'));
@@ -108,7 +112,7 @@ ok(onSubs.special > 400 && onSubs.specialShown === onSubs.special, `13. and rule
 console.log('E. the switch');
 { const off = season(6161, false, false), perDive = off.matches/Math.max(1, off.dive), perBike = off.matches/Math.max(1, off.bike);
   ok(perDive >= 7 && perDive <= 14 && perBike >= 12 && perBike <= 35 && off.chipMissShown < 0.4*off.chipMiss, `14. with Q-b3 off: a diving header one match in ${perDive.toFixed(1)} (one in ${(on.matches/on.dive).toFixed(1)} with it on), an overhead or bicycle kick one in ${perBike.toFixed(1)} (one in ${(on.matches/on.bike).toFixed(1)}); chips that did not score shown ${off.chipMissShown} of ${off.chipMiss}`);
-  let fp = ''; try { fp = cp.execFileSync(process.execPath, [path.join(ROOT, 'tools/qb2-fingerprint.js'), '--no-qb3', '--compare', path.join(ROOT, 'tools/reference/qb2-programme-fingerprint.json')], { encoding: 'utf8', timeout: 600000 }); } catch (e){ fp = String((e.stdout || '') + (e.message || '')); }
-  ok(/^the same/m.test(fp), `15. with Q-b3 off every event, scene, programme and commentary line is the Q-b2 build's (${fp.trim().split('\n').pop().slice(0, 110)})`);
+  let fp = ''; try { fp = cp.execFileSync(process.execPath, [path.join(ROOT, 'tools/qb2-fingerprint.js'), '--pace', '1.7', '--no-qb3', '--compare', path.join(ROOT, 'tools/reference/qb2-programme-fingerprint.json')], { encoding: 'utf8', timeout: 600000 }); } catch (e){ fp = String((e.stdout || '') + (e.message || '')); }
+  ok(/^the same/m.test(fp), `15. with Q-b3 off every event, scene, programme and commentary line is the Q-b2 build's, at the pace that build played at, 1.7 (${fp.trim().split('\n').pop().slice(0, 110)})`);
 }
 console.log(`\n${passes} passed, ${fails} failed`); process.exit(fails? 1 : 0);

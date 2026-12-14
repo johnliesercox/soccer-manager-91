@@ -27,7 +27,8 @@
 // pace offered, the highlights' time divided into information the manager must have and football, the bookings told and not
 // shown, the chances by what they are worth and whether any worth showing is left out, and the connected passages by kind.
 // --no-qb2 measures the Q-b1 closing build's programme (MD.STYLE.qb2 = false); --pace the pace the programme is measured at
-// (the default is the build's own, 1.7). One change to a baseline measure, made on 13 December 2026 and said here: a corner's
+// (the default is the build's own: 2.0 from the closeout of Q-b3 and Q-b4, 14 December 2026; it was 1.7, and the records made
+// before then say which pace they were made at). One change to a baseline measure, made on 13 December 2026 and said here: a corner's
 // last leg "by no player" now reads the man in the event's byId or keeperId as well as its playerId (Q-b2 names the man whose
 // contact puts the ball behind in byId; the baseline's events had none, so its figures are as they were).
 const path = require('path'), fs = require('fs');

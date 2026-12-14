@@ -49,6 +49,10 @@
 //     14. with Q-b4 off the game is the Q-b3 build exactly: every event, the scene every quarter second, the programme, every
 //         commentary line, and the officials, the camera's frame and who is off the pitch (tools/qb2-fingerprint.js against
 //         tools/reference/qb3-programme-fingerprint.json, which was made by that tool on the committed Q-b3 code, 5bab9b8)
+//         A change to this check, justified here (the closeout of Q-b3 and Q-b4, 14 December 2026): John made 2.0 the game's
+//         pace in place of 1.7. The reference was made when the game began at 1.7, and its programme part holds the pace and
+//         the time a match takes to watch, so the comparison is now made at that pace (--pace 1.7). What is compared, and
+//         that it must be the same in every part, is unchanged.
 const path = require('path'), ROOT = __dirname;
 const E = require(path.join(ROOT, 'engine.js')); globalThis.Engine = E; globalThis.window = undefined;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene', 'playback', 'sprites', 'renderers/canvas2d', 'renderers/pixelart', 'renderers/wireframe', 'renderers/iso-projection', 'iso-sprites', 'iso-assets', 'renderers/iso-pitch', 'renderers/iso-stadium', 'renderers/iso-camera', 'renderers/iso-actors', 'renderers/isometric']) require(path.join(ROOT, 'src', 'matchday', f + '.js'));
@@ -202,7 +206,7 @@ console.log('E. the switch');
       for (let tt = seg.a; tt <= seg.b; tt += 0.2){ const s = scene.getSceneAt(tt); if (s.frame && s.frame.shot) offered++; const P = CAM.chooseP(state, s, { a: seg.a, b: seg.b }, v.w, v.h, v.closeP, v.wideP, first); CAM.update(state, s, v.w, v.h, 'follow', 0.2, first, P); first = false; if (state.shot) taken++; } } }
   MD.STYLE.qb4 = undefined;
   ok(shots === 0 && offered === 0 && taken === 0, `13. with Q-b4 off the scene offers no cut (${shots}) and the camera takes none (${taken})`);
-  let fp = ''; try { fp = require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools/qb2-fingerprint.js'), '--no-qb4', '--compare', path.join(ROOT, 'tools/reference/qb3-programme-fingerprint.json')], { encoding: 'utf8', timeout: 600000 }); } catch (e){ fp = String((e.stdout || '') + (e.message || '')); }
-  ok(/^the same: 12 matches/.test(fp.trim()) && /officials/.test(fp), `14. with Q-b4 off the game is the Q-b3 build exactly (${fp.trim().slice(0, 240)})`);
+  let fp = ''; try { fp = require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools/qb2-fingerprint.js'), '--pace', '1.7', '--no-qb4', '--compare', path.join(ROOT, 'tools/reference/qb3-programme-fingerprint.json')], { encoding: 'utf8', timeout: 600000 }); } catch (e){ fp = String((e.stdout || '') + (e.message || '')); }
+  ok(/^the same: 12 matches/.test(fp.trim()) && /officials/.test(fp), `14. with Q-b4 off the game is the Q-b3 build exactly, at the pace that build played at, 1.7 (${fp.trim().slice(0, 240)})`);
 }
 console.log(`\n${passes} passed, ${fails} failed`); process.exit(fails? 1 : 0);

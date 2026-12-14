@@ -1,5 +1,7 @@
 # Stage Q, checkpoint Q-b4: the camera's short cuts, substitutions on a phone, offside positions, and three assessments
 
+**Closed by John on 14 December 2026, 16:56** (`MATCHDAY-STAGE-Q-B3-B4-CLOSEOUT.md`): the cuts and the timed run are kept as built; his four decisions are V13 into the artwork review, V18 parked, the rest of V12 for the final sweep, Q29 with the substitution rules' work. The report below is as it was written for his review.
+
 14 December 2026. Build `1.8.0-matchday-qb4`, checkpoint commit `d95ee6e` on branch `milestone-4-matchday`. For John's visual assessment, together with Q-b3 (`MATCHDAY-STAGE-Q-B3.md`, commit `5bab9b8`), as he approved on 14 December ("Yes, run on into Q-b4"). Nothing is merged, deployed or tagged. Every earlier checkpoint is kept as it was. **No artwork was made or changed.**
 
 The plan's row for this checkpoint (`MATCHDAY-STAGE-Q-PLAN.md`, section 7) has five items: V10 (the cut to the linesman's flag), V19 / Q12 (substitutions on a phone), V12 / Q9 (offside positions in open play), V13 / Q10 (the linesman's flag pole) and V18 / Q11 (camera approach B and the stadium artwork, an assessment). John also asked that the phone landscape camera exceptions be assessed here. All six are in this report. Three of them changed the build; three are assessments that need his decision before anything is done.

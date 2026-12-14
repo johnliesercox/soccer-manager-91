@@ -13,6 +13,14 @@
 // camera is asked to frame, neither of which was in the fingerprint. A fifth part, "officials", now holds them: the referee and
 // both linesmen, the camera's frame points, the man named, and who is off the pitch, every quarter second. It is compared only
 // against a reference that has it (the Q-b3 one, made by this tool on the Q-b3 code); the older references are compared as before.
+//
+// The Q-b3 and Q-b4 closeout (14 December 2026): John made 2.0 the game's pace in place of 1.7. The programme part of a fingerprint
+// holds the pace and the time a match takes to watch, so a build is compared with a reference at the pace the reference was made at:
+//   node tools/qb2-fingerprint.js --pace 1.7 --compare tools/reference/qb4-programme-fingerprint.json            (the Q-b4 checkpoint, d95ee6e: the pace is the closeout's only change)
+//   node tools/qb2-fingerprint.js --pace 1.7 --no-qb4 --compare tools/reference/qb3-programme-fingerprint.json   (and the same for --no-qb3 against the Q-b2 one)
+//   node tools/qb2-fingerprint.js --compare tools/reference/qb4b-programme-fingerprint.json                      (the closing build itself, at its own pace)
+// --no-qb2 needs no pace: with Q-b2 off the football is played by the rule there was before it. The Q-b4 reference was made by this
+// tool on the committed Q-b4 code before the pace was touched; the qb4b one on the closing code.
 'use strict';
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0? process.argv[i + 1] : d; };
@@ -22,6 +30,7 @@ const MD = globalThis.Matchday;
 if (process.argv.includes('--no-qb2')) MD.STYLE.qb2 = false;
 if (process.argv.includes('--no-qb3')) MD.STYLE.qb3 = false;   // Stage Q, Q-b3: with it off, the Q-b2 build exactly
 if (process.argv.includes('--no-qb4')) MD.STYLE.qb4 = false;   // Stage Q, Q-b4: with it off, the Q-b3 build exactly
+{ const v = arg('pace', ''); if (v) MD.STYLE.qb2Pace = v==='old'? 'old' : +v; }   // the closeout of Q-b3 and Q-b4: the pace a reference was made at (see above); without it, the build's own
 const h = s => { let a = 2166136261; for (let i = 0; i < s.length; i++){ a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(16); };
 const f6 = v => (typeof v === 'number' && isFinite(v))? +v.toFixed(6) : v;
 const N = +arg('matches', 6), seed = +arg('seed', 77), out = [];

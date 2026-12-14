@@ -134,8 +134,12 @@
   // own passage begins; a routine booking shortened to the foul and the card, or, in the middle third with nothing following,
   // left to the commentary, the card indicator and the match log; chances by how good they were, how they ended, the passage they
   // belong to and the state of the match, down to a floor and never below it to fill a programme; an offside only when it matters.
+  // The pace the game plays at unless another is chosen: 2.0 from the Q-b3 and Q-b4 closeout (John, 14 December 2026, having
+  // played both: "2.0× is the sweet spot for me. I initially preferred 1.7×, but after playing both, 1.7× felt slightly too slow.
+  // At 2.0× the football still looks convincing and there's enough time to see the animations properly."). It was 1.7 from the
+  // Q-b2 closeout (his choice of 13 December, which this replaces). Nothing else differs: the programme is the same at every pace.
   const QB2_PACES = { 2: 2.0, 1.7: 1.7, 1.5: 1.5 };
-  const QB2_DEFAULT_PACE = 1.7;
+  const QB2_DEFAULT_PACE = 2.0;
   const qb2Pace = () => { const v = MD.STYLE && MD.STYLE.qb2Pace; return v==='old'? 'old' : QB2_PACES[v] || QB2_DEFAULT_PACE; };
   const Q = {
     kickOff: 4.5, halfBefore: 2.5, halfAfter: 4.0,          // the whistles: the tap and the first pass; the half-time whistle and the restart

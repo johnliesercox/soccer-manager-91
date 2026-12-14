@@ -68,17 +68,22 @@ console.log('5. the highlights and the camera');
   // the B4 closeout (John, 21:00): a long sudden death cuts more of each taker's walk and of the carrying, kick by kick from the
   // thirteenth; the wait for the whistle, the run-up, the kick and the reactions are always shown whole, at the plain pace
   const long = pres.filter(p => p.events.filter(e => e.type === EV.SHOOTOUT_KICK).length > 12);
-  let cutEarly = 0, cutAction = 0, cutsN = 0, grows = true, saved = 0, pace = true;
+  // A change to this check, justified here (the closeout of Q-b3 and Q-b4, 14 December 2026). "The plain pace" was asked by naming
+  // the old rule's constant, 1.7, which was also the Q-b2 pace until John replaced that with 2.0 on 14 December. Since Q-b2 the
+  // shoot-out is "played at the pace chosen" (MATCHDAY-STAGE-Q-B2.md, section 3): so what is shown is held to that one pace with
+  // Q-b2 on, and to 1.7 with it off exactly as before (asked as well, below). The cuts and what they may touch are unchanged.
+  let cutEarly = 0, cutAction = 0, cutsN = 0, grows = true, saved = 0, pace = true, paceWas = true, plain = MD.PLAYBACK_DEFAULTS.highlightRate;
   for (const p of long){ const map = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS); const cuts = map.segs.filter(s => s.cut); cutsN += cuts.length;
-    if (map.segs.some(s => s.so && !s.cut && s.rate !== MD.PLAYBACK_DEFAULTS.highlightRate)) pace = false;
+    plain = map.qb2? map.qb2.pace : MD.PLAYBACK_DEFAULTS.highlightRate; if (map.segs.some(s => s.so && !s.cut && s.rate !== plain)) pace = false;
+    if (map.qb2){ MD.STYLE.qb2 = false; const was = MD.buildTimeMap(p, MD.PLAYBACK_DEFAULTS); delete MD.STYLE.qb2; if (was.qb2 || !was.segs.some(s => s.so && !s.cut) || was.segs.some(s => s.so && !s.cut && s.rate !== MD.PLAYBACK_DEFAULTS.highlightRate)) paceWas = false; }
     const ks = p.events.filter(e => e.type === EV.SHOOTOUT_KICK), sh = p.events.filter(e => e.type === EV.SHOOTOUT_SHOT); let last = -1;
     ks.forEach((k, i) => { const T = MD.penTiming(k.so, k.matchSecond, k.kickAt), nx = ks[i+1]? ks[i+1].matchSecond : Infinity;
       const mine = cuts.filter(c => c.a >= k.matchSecond && c.b <= nx); const len = mine.reduce((n, c) => n + c.b - c.a, 0);
       if (k.so.n <= 12 && mine.length) cutEarly++;
       if (cuts.some(c => c.b > T.runFrom - Math.min(T.pause, 3.6) - 0.05 && c.a < sh[i].matchSecond + 2.5)) cutAction++;
       if (k.so.n > 12){ if (len + 0.01 < last) grows = false; last = len; saved += len; } }); }
-  ok(long.length >= 3 && cutsN > 0 && cutEarly === 0 && grows, `in a long sudden death more of each taker's walk and carrying is cut, from the thirteenth kick on and never before (${long.length} shoot-outs of more than 12 kicks, ${cutsN} cuts, ${(saved/MD.PLAYBACK_DEFAULTS.highlightRate/60).toFixed(1)} minutes saved)`);
-  ok(cutAction === 0 && pace, 'no cut touches the wait for the whistle, the run-up, the kick, the dive or the reactions, and what is shown is at the plain pace');
+  ok(long.length >= 3 && cutsN > 0 && cutEarly === 0 && grows, `in a long sudden death more of each taker's walk and carrying is cut, from the thirteenth kick on and never before (${long.length} shoot-outs of more than 12 kicks, ${cutsN} cuts, ${(saved/plain/60).toFixed(1)} minutes saved at the pace of ${plain})`);
+  ok(cutAction === 0 && pace && paceWas, `no cut touches the wait for the whistle, the run-up, the kick, the dive or the reactions, and what is shown is at the plain pace (the one pace, ${plain}; with Q-b2 off the old rule's 1.7)`);
   // Skip (John: "ensure that skipping always displays the correct final shoot-out score and winning team"), pressed part-way through the shoot-out
   let skipBad = 0; if (!globalThis.requestAnimationFrame){ globalThis.requestAnimationFrame = () => 1; globalThis.cancelAnimationFrame = () => {}; }
   for (const p of sample.concat(long)){ const seen = []; const pb = MD.createPlayback(p, { onEvent: e => seen.push(e) }); pb.seek(p.events.find(e => e.type === EV.SHOOTOUT_KICK).kickAt + 30); pb.play(); pb.skip(); const st = pb.state(); const so = p.official.shootOut;
