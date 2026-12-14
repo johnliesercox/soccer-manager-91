@@ -4,7 +4,7 @@ John watched both previews on 14 December and closed both checkpoints at 16:56. 
 
 * **Q-b3** is closed at its checkpoint, commit `5bab9b8`, build `1.8.0-matchday-qb3` (`MATCHDAY-STAGE-Q-B3.md`).
 * **Q-b4** is closed at its checkpoint, commit `d95ee6e`, build `1.8.0-matchday-qb4` (`MATCHDAY-STAGE-Q-B4.md`).
-* **The closing build** is commit `TBD-COMMIT`, build `1.8.0-matchday-qb4b`: the Q-b4 checkpoint with the pace made 2.0, and nothing else. Both checkpoints and every earlier one are kept as they were.
+* **The closing build** is commit `6d7974d`, build `1.8.0-matchday-qb4b`: the Q-b4 checkpoint with the pace made 2.0, and nothing else. Both checkpoints and every earlier one are kept as they were.
 * Everything is on `milestone-4-matchday`. Nothing is merged into main, deployed or tagged. The frozen branches and tags are unchanged.
 
 ## 1. John's message of 14 December 2026, 16:56, in his words
@@ -228,7 +228,7 @@ All in `STAGE-Q-BACKLOG.md`:
 ## 9. Where things stand
 
 * Q-b1, Q-b2, Q-b3 and Q-b4 are closed. Their checkpoints and comparison builds are kept: every switch on the Development card still shows the build before it, and the separate comparison build still shows the stride pictures of the first two Q-b1 checkpoints.
-* The closing build is `1.8.0-matchday-qb4b` at `TBD-COMMIT`.
+* The closing build is `1.8.0-matchday-qb4b` at `6d7974d`.
 * Next: John's decision on the scope of the artwork review. Then Q-b5 when his list is ready.
 * Nothing is merged into main, deployed or tagged.
 
