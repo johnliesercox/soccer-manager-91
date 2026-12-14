@@ -1,0 +1,15 @@
+seed 1717: 12 whole matches (actual, every picture): still a second or more 32.8 a match, unnatural 1.6 a match (original definition; 19 in all), of which the free-kick taker's wait after an offside 0.0 a match (0); revised definition 1.6 a match (19)
+  15 arrive -> hold; same man true
+   4 arrive -> launch; same man true
+seed 2468: 12 whole matches (actual, every picture): still a second or more 31.1 a match, unnatural 1.0 a match (original definition; 12 in all), of which the free-kick taker's wait after an offside 0.0 a match (0); revised definition 1.0 a match (12)
+   6 arrive -> hold; same man true
+   5 arrive -> launch; same man true
+   1 arrive -> launch(shot); same man true
+seed 4242: 12 whole matches (actual, every picture): still a second or more 32.8 a match, unnatural 1.0 a match (original definition; 12 in all), of which the free-kick taker's wait after an offside 0.0 a match (0); revised definition 1.0 a match (12)
+   9 arrive -> hold; same man true
+   3 arrive -> launch; same man true
+seed 4242: 12 whole matches (actual, every picture): still a second or more 37.2 a match, unnatural 2.4 a match (original definition; 29 in all), of which the free-kick taker's wait after an offside 0.0 a match (0); revised definition 2.4 a match (29)
+  19 arrive -> hold; same man true
+   7 arrive -> launch; same man true
+   2 arrive -> hold; same man false
+   1 hold -> hold; same man true
