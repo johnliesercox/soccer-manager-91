@@ -107,9 +107,10 @@
     const snap = !!info.snap || (info.sinceCut!==undefined && info.sinceCut < 0.02);
     if (snap) st.anim = {};
     const mode = info.cameraMode||'follow';
+    st.noShots = !!info.fastForward;   // (Stage Q, Q-b4: the camera's short cuts are for a highlight, never for a fast-forward)
     const cam = ISO.camera.update(st, scene, w, h, mode, dt, snap, info.followP, !!info.zoomed);
-    // a cut inside a highlight (the restart after a goal, the cut to the scorer) dips through black like the cut into one
-    if (st.snapped && (st.cutKind==='scene' || st.cutKind==='celebration') && !info.reducedMotion && !info.still) st.dipAt = now;
+    // a cut inside a highlight (the restart after a goal, the cut to the scorer; Q-b4: the cut to the linesman's flag or to a man coming off, and back) dips through black like the cut into one
+    if (st.snapped && (st.cutKind==='scene' || st.cutKind==='celebration' || st.cutKind==='shot') && !info.reducedMotion && !info.still) st.dipAt = now;
     const teams = info.teams; const home = teams.home, away = teams.away;
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = OUTSIDE; ctx.fillRect(0, 0, w, h);
@@ -187,12 +188,17 @@
     // the picture's sides, and is left out during a fast-forward and where the tapped player's own tag already names him.
     const nt = st.nameTag || (st.nameTag = { id: null, cand: null, candSince: 0, lastSeen: 0, shownSince: 0 }); let nameBox = null;
     {
-      const named = (info.names!==false && !info.fastForward && scene.named)? scene.named : null; const target = named? named.id : null;
+      let named = (info.names!==false && !info.fastForward && scene.named)? scene.named : null;
+      // (Stage Q, Q-b4: in one of the camera's short cuts the name shown is the name of the man the cut is to, the man going off
+      // or the substitute, and no name at all in a cut to the linesman: the man on the ball is out of the picture then, and
+      // his name slid to the picture's edge would read as the name of whoever the cut is to)
+      if (st.shot && scene.shot && scene.shot.id===st.shot) named = (info.names!==false && !info.fastForward && scene.shot.who)? { id: scene.shot.who, kind: scene.shot.kind==='off'? 'leaving' : 'substitute' } : null;
+      const target = named? named.id : null;
       if (target!==nt.cand){ nt.cand = target; nt.candSince = now; }
       if ((snap && !info.reducedMotion) || info.still){ if (nt.id!==target){ nt.id = target; nt.shownSince = now - NAME_TAG.fade; } nt.lastSeen = now; }
       else {
         if (target && target===nt.id) nt.lastSeen = now;
-        if (target && target!==nt.id && (now - nt.candSince >= NAME_TAG.appear || named.kind==='scorer')){ nt.id = target; nt.shownSince = now; nt.lastSeen = now; }
+        if (target && target!==nt.id && (now - nt.candSince >= NAME_TAG.appear || named.kind==='scorer' || named.kind==='leaving' || named.kind==='substitute')){ nt.id = target; nt.shownSince = now; nt.lastSeen = now; }
         if (nt.id && target!==nt.id && now - nt.lastSeen > NAME_TAG.linger) nt.id = null;
       }
       const it = nt.id && !(sel && sel.pl.id===nt.id)? items.find(x=>x.kind==='player' && x.pl.id===nt.id) : null;
@@ -254,6 +260,7 @@
     // and drops to the wider scale for a highlight that needs it (chosen by the camera at the cut)
     const wideP = () => (canvas && canvas.width >= 700? 16 : ISO.camera.FOLLOW_P), closeP = () => (canvas && canvas.width >= 700? 24 : 16);
     const followP = (scene, hud) => {
+      state.noShots = !!(hud && hud.fastForward);   // (Stage Q, Q-b4: no cut to the linesman or to a man coming off in a fast-forward; said before the scale is chosen)
       if (opts.followP) return opts.followP;
       if (cameraMode!=='close') return wideP();
       const snapNow = !!(hud && ((hud.sinceCut!==undefined && hud.sinceCut < 0.02) || hud.reducedMotion));

@@ -4469,6 +4469,15 @@ if (typeof module!=='undefined') module.exports = Engine;
   // outcome are the record's. On unless its switch is off or Q-b2 is off; with it off the game presents every match exactly as
   // the Q-b2 build did (tools/qb2-fingerprint.js --no-qb3 against tools/reference/qb2-programme-fingerprint.json, 1fd2643)
   const stageQb3On = () => stageQb2On() && STYLE.qb3!==false;
+  // Stage Q, Q-b4 (camera and artwork; the plan, MATCHDAY-STAGE-Q-PLAN.md section 7, and John, 11 December 2026: "Rather than
+  // necessarily widening the camera to include everyone, I'd like to consider whether a short, deliberate camera cut to the
+  // relevant participant would provide a clearer and more engaging experience. In particular, when a goal is disallowed for
+  // offside, briefly showing the linesman with his flag clearly raised"). On unless its switch is off or Q-b3 is off; with it
+  // off the game presents every match exactly as the Q-b3 build did (tools/qb2-fingerprint.js --no-qb4). What it switches:
+  // the camera's short cuts (scene.js shots, iso-camera.js shotOf), a man taken off drawn as he leaves and the substitute as
+  // he waits (scene.js offShown), and the man a pass is for timing his run to be onside as it is played (V12; behaviour.js
+  // onsideHold), which has a switch of its own for comparing, STYLE.qb4Onside = false
+  const stageQb4On = () => stageQb3On() && STYLE.qb4!==false;
   const STYLE = {
     on: true,
     PASS_BASE: [3.3, 2.15, 1.3],       // passes a spell wants start from this (Short, Mixed, Direct) plus 0 to 3 (never more than PASS_MAX, and never more
@@ -6766,7 +6775,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     return Object.freeze(out);
   }
 
-  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.stageDOn = stageDOn; MD.stageDbOn = stageDbOn; MD.stageQb2On = stageQb2On; MD.stageQb3On = stageQb3On; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
+  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.stageDOn = stageDOn; MD.stageDbOn = stageDbOn; MD.stageQb2On = stageQb2On; MD.stageQb3On = stageQb3On; MD.stageQb4On = stageQb4On; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
   MD.TIMELINE_GEOMETRY = { POST_Y, BAR_Z, HEAD_Z, VOLLEY_Z };
 })(typeof window!=='undefined'? window : globalThis);
 
@@ -6895,7 +6904,11 @@ if (typeof module!=='undefined') module.exports = Engine;
       const pl = players[i]; const o = out[i];
       let tx, ty, band = BAND.JOG, role = 'shape'; o.tight = false; if (ctx.qb1) o.face = undefined;
       if (ctx.downAt && ctx.downAt(pl.id, t) && !ctx.offAtIdx(i, t)){ tx = pos[i].x; ty = pos[i].y; band = BAND.STILL; role = 'set'; }   // stage B2: a goalkeeper down after a dive gets up where he is
-      else if (ctx.offAtIdx(i, t)){ const spot = ctx.offSpot(pl.id); tx = spot.x; ty = spot.y; band = (ctx.walkOff && ctx.walkOff(pl.id) && dm(pos[i].x, pos[i].y, tx, ty) < 20)? BAND.WALK : BAND.JOG; role = 'off'; }   // (Stage S, S-d: a man taken off walks the last of the way)
+      else if (ctx.offAtIdx(i, t)){ const spot = ctx.offSpot(pl.id); tx = spot.x; ty = spot.y; band = (ctx.walkOff && ctx.walkOff(pl.id) && dm(pos[i].x, pos[i].y, tx, ty) < 20)? BAND.WALK : BAND.JOG; role = 'off';   // (Stage S, S-d: a man taken off walks the last of the way)
+        // (Stage Q, Q-b4: a man taken off is now seen leaving, so he leaves at the pace that has him at the bench before play goes
+        // on: a walk when he is near it, a jog or a run from the far side; one going off hurt never faster than a quick jog
+        // (4.4 m/s: at a jog's 3.6 a hurt man on the far touchline was still a few metres short when play went on, measured))
+        const lv = ctx.leaveBy? ctx.leaveBy(pl.id) : null; if (lv){ const top = lv.hurt? 4.4 : BAND.RUN, d = dm(pos[i].x, pos[i].y, tx, ty); band = d < 0.5? BAND.WALK : t < lv.by? Math.min(top, Math.max(BAND.WALK, 1.1*d/Math.max(0.5, lv.by - t))) : top; } }
       else if (win && win.targets[pl.id]){ const tg = win.targets[pl.id]; tx = tg.x; ty = tg.y; band = win.band && win.band[pl.id]? win.band[pl.id] : BAND.RUN; role = 'setPiece'; o.tight = !!(win.tight && win.tight[pl.id]);
         // (Stage Q, Q-b2, Q19: a man with a time to be there by makes his way at the pace that has him there then, from a walk, and
         // never faster than the window lets him: the man walking over to take a free kick that is waiting for him)
@@ -6938,9 +6951,15 @@ if (typeof module!=='undefined') module.exports = Engine;
         const take = nextTake(i);
         if (take && take.t - t < 9){
           const spot = MD.interactions.standOf(take);           // where he stands so that his foot, head or hands meet the ball
-          const d = dm(pos[i].x, pos[i].y, spot.x, spot.y); const need = d/Math.max(0.2, take.t - t);
-          tx = spot.x; ty = spot.y; band = clamp(need*1.15, BAND.WALK, BAND.SPRINT); role = 'receiver';
-          if (need < BAND.WALK*0.6 && take.t - t > 3){ shapeFor(i); tx = (sx+spot.x)/2; ty = (sy+spot.y)/2; band = BAND.WALK; }   // no hurry yet
+          // (Stage Q, Q-b4, V12 / Q9: until the pass that is for him is played he comes no nearer the goal line than the offside
+          // line; he times his run. held: how far up the pitch he may be for now, and the moment the ball is played)
+          const held = ctx.qb4? onsideHold(ctx, t, i, pl, take, spot, pos, players, n, ball) : null, hx = held? held.x : spot.x, hy = held? held.y : spot.y;
+          // (held: he is restrained, never hurried. Short of his waiting place he comes on at the pace that would have had him at
+          // the ball on time, as he always did, and stops there if he reaches it before the ball is played; beyond it, he is
+          // back at it by then)
+          const d = dm(pos[i].x, pos[i].y, hx, hy); const need = (held && !held.back)? dm(pos[i].x, pos[i].y, spot.x, spot.y)/Math.max(0.2, take.t - t) : d/Math.max(0.2, (held? held.by : take.t) - t);
+          tx = hx; ty = hy; band = clamp(need*1.15, BAND.WALK, BAND.SPRINT); role = 'receiver';
+          if (need < BAND.WALK*0.6 && take.t - t > 3){ shapeFor(i); tx = (sx+hx)/2; ty = (sy+hy)/2; band = BAND.WALK; if (held) tx = held.dir===1? Math.min(tx, held.x) : Math.max(tx, held.x); }   // no hurry yet
         } else if (roleOf(i)==='GK'){
           const dir = pl.teamId===H? dirH : dirA; const gx = ownGoalX(i);
           const ballAx = dir===1? ball.x : 1-ball.x;                       // ball depth from this keeper's goal
@@ -7128,6 +7147,47 @@ if (typeof module!=='undefined') module.exports = Engine;
   // exactly the paces and places they were given, so the man is beyond the line by the margin the scene asks)
   // (true: in the scene itself, or building up to one whose line is not known here; otherwise, building up to one, its own
   // description: the side whose line it is, the man it catches, the back men who stand on the line)
+  // Stage Q, Q-b4 (V12 / Q9; John, 11 December 2026: "Distinguish between the player's position when the ball is played and
+  // when he receives it"). Measured before this (tools/qb4-offside-positions.js): the man a pass is for walks to where it
+  // will reach him well before it is played, and in the highlights one match in two or three showed a pass played to a man
+  // standing a metre or more beyond the second-last opponent, with nothing given. Only his position as the ball is played
+  // is an offence, so the correction is in his timing and nowhere else: while a pass by a man of his own side that is for
+  // him has not yet been played, he comes no nearer the goal line than the offside line (the second-last opponent, the ball
+  // or halfway, whichever is nearest the goal), less a stride; the moment it is played he runs on to it. Where the ball is to
+  // reach him further beyond the line than he can run while it flies, he is let that much nearer, so that he still meets it:
+  // the contact comes first (a first version that trusted him to run 5.5 m/s from a standing start put one scorer in 19,751
+  // kicks 0.75 m from his shot, outside the 0.6 m tolerance, which is not moved), and those are counted by the measure. The record, the pass, where it reaches him and when
+  // are untouched. Not for a throw-in, a goal kick or a corner (no offence is possible), nor in the build-up to an offside
+  // the record gives, whose man must be caught. Returns null when he need not be held.
+  // MARGIN: how far inside the line he waits (m). SETTLE: he is at his waiting place this long before the ball is played, so
+  // that he is standing as it is, not still arriving. SLACK: metres in hand on what he can cover while the ball is in the air.
+  // UP, DOWN, VE, VM: the planner's own reckoning of what a man can cover in a given time and still arrive under control
+  // (trajectories.js, reachIn: 5 m/s each second speeding up, braking at nine tenths of the limit, arriving at 2 m/s),
+  // with a run's pace at the top, not a sprint's.
+  const ONSIDE = { MARGIN: 0.6, SETTLE: 0.3, SLACK: 0.8, UP: 5.0, DOWN: 5.85, VE: 2.0, VM: 7.0 };
+  function onsideReach(T){ if (T <= 0) return 0; const { UP, DOWN, VE, VM } = ONSIDE;
+    const t1 = (VE + DOWN*T)/(UP + DOWN); if (t1 >= T) return 0.5*UP*T*T;                 // too short a time to need to brake
+    if (UP*t1 > VM){ const ta = VM/UP, tb = (VM - VE)/DOWN, tc = T - ta - tb; if (tc >= 0) return 0.5*UP*ta*ta + VM*tc + (VM + VE)/2*tb; }
+    return 0.5*UP*t1*t1 + (UP*t1 + VE)/2*(T - t1); }
+  function onsideHold(ctx, t, i, pl, take, spot, pos, players, n, ball){
+    // (the pass that is for him: the key before the one at which he takes the ball; or, when he strikes it first time, the one
+    // before that, the ball's arrival there being nobody's)
+    let lk = ctx.keys[take.idx - 1]; if (lk && lk.kind!=='launch' && !lk.carrier && take.kind==='launch' && take.t - lk.t < 0.6) lk = ctx.keys[lk.idx - 1];
+    if (!lk || lk.kind!=='launch' || lk.team!==pl.teamId || !lk.carrier || lk.carrier===pl.id || lk.t <= t || lk.technique==='throw' || lk.shot) return null;
+    // (no offence is possible straight from a goal kick, a corner or a throw-in: the ball played by the man who has just been given one)
+    const free = ctx.qb4Free || (ctx.qb4Free = (() => { const m = {}, EV = MD.EVENT, ev = ctx.events; for (let k = 1; k < ev.length; k++){ const q = ev[k - 1]; if ((q.type===EV.GOAL_KICK || q.type===EV.CORNER || q.type===EV.THROW_IN) && ev[k].playerId===q.playerId && ev[k].teamId===q.teamId) m[ev[k].id] = true; } return m; })());
+    if (free[lk.eventId]) return null;
+    const lead = offsideAt(ctx, t); if (lead===true || (lead && lead.att===pl.id)) return null;   // (an offside the record gives: its own scene, and in the build-up the man it catches)
+    const dir = ctx.dirAt(pl.teamId, t), ax = x => dir===1? x : 1 - x, spotAx = ax(spot.x), pAx = ax(pos[i].x);
+    let a = -1, b = -1; for (let j = 0; j < n; j++){ if (players[j].teamId===pl.teamId || ctx.offAtIdx(j, t)) continue; const v = ax(pos[j].x); if (v > a){ b = a; a = v; } else if (v > b) b = v; }
+    const line = Math.max(b, ax(ball.x), 0.5) - ONSIDE.MARGIN/PX; if (spotAx <= line) return null;
+    // where he waits: where his way to the ball crosses the line; or, already beyond it, back on it, working across towards where the ball will come
+    let hAx = line, hy = pAx < line - 1e-6? pos[i].y + (spot.y - pos[i].y)*(line - pAx)/(spotAx - pAx) : pos[i].y + (spot.y - pos[i].y)*0.5;
+    // and no further from the ball's landing than he can run while it is on its way: the contact comes first
+    const reach = Math.max(0, onsideReach(take.t - lk.t) - ONSIDE.SLACK), D = Math.hypot((spotAx - hAx)*PX, (spot.y - hy)*PY);
+    if (D > reach){ const k = D > 1e-6? reach/D : 0; hAx = spotAx - (spotAx - hAx)*k; hy = spot.y - (spot.y - hy)*k; }
+    return { x: dir===1? hAx : 1 - hAx, y: hy, by: lk.t - ONSIDE.SETTLE, dir, back: pAx > hAx + 0.2/PX };
+  }
   function offsideAt(ctx, t){ const L = ctx.qb1Off || (ctx.qb1Off = (ctx.windows || []).filter(w => w.kind==='offside'));
     let lead = null; for (const w of L){ if (t < w.from - 8 || t > w.to) continue; if (t >= w.from) return true; const o = w.off || (L.find(x => x.incId===w.incId && x.off) || {}).off; if (!o) return true; lead = lead || o; }
     return lead; }
@@ -8007,6 +8067,18 @@ if (typeof module!=='undefined') module.exports = Engine;
         else if (e.type===EV.INJURY){ injuries.push(e); if (e.leaves) outTime[e.playerId] = e.until - 8; } }
       for (const pl of players){ const sp = SUBS.spans[pl.id]; if (sp && sp[0] > 0 && onTime[pl.id]===undefined) onTime[pl.id] = Infinity; } }   // (one who never came on in this picture)
     const subOff = (id, t) => (outTime[id]!==undefined && t >= outTime[id]) || (onTime[id]!==undefined && t < onTime[id]);
+    // (Stage Q, Q-b4, V19: "so the player coming off and the substitute entering the pitch are clearly identifiable". Until now a man
+    // taken off was simply no longer drawn from the moment of the change, and the substitute was first drawn two seconds later.
+    // With Q-b4 the man going off is seen making his way to the bench until he is off the pitch, and the substitute is seen
+    // waiting at the touchline for two and a half seconds before he comes on. Both are off the pitch all the while, as far as
+    // the football is concerned: only the drawing changes, and the pace the man going off leaves at, which is now the pace
+    // that has him off a second before the stoppage for the change ends (behaviour.js). Not at half-time, when a change is
+    // simply there as the teams come out)
+    const QB4SUBS = !!(SUBS && MD.stageQb4On && MD.stageQb4On()), leaveWin = {}, waitWin = {};
+    if (QB4SUBS){ const stops = p.events.filter(e => e.type===EV.STOPPAGE && e.until!==undefined), ends = p.events.filter(e => e.type===EV.HALF_TIME || e.type===EV.FULL_TIME || e.type===EV.ET_HALF || e.type===EV.ET_END || e.type===EV.SECOND_HALF || e.type===EV.ET_START || e.type===EV.PENALTIES).map(e => e.matchSecond).sort((a, b) => a - b);   // (the kick-offs as well: a stoppage that runs past the end of a half leaves no whistle in the timeline, Q29)
+      for (const e of p.events) if (e.type===EV.SUBSTITUTION && e.why!=='half-time'){ const own = e.until!==undefined? e.until : e.matchSecond + 12, s = stops.find(x => x.matchSecond <= e.matchSecond && x.until >= e.matchSecond), end = ends.find(x => x >= e.matchSecond);
+        // (seen until he is off, and no later than a second after the whistle that ends the half he went off in; and off by then if he can be)
+        leaveWin[e.playerId] = { from: e.matchSecond, by: Math.min(Math.max(own, s? s.until : own), end!==undefined? end : Infinity) - 1, to: Math.min(e.matchSecond + 45, end!==undefined? end + 1 : Infinity), hurt: e.why==='injury' }; waitWin[e.onId] = { from: e.matchSecond - 2.5, to: e.matchSecond + 2 }; } }
     const offAt = (id, t) => (offTime[id]!==undefined && t >= offTime[id]) || (SUBS!==null && subOff(id, t));
     const benchOrder = {}; if (SUBS) for (const tid of [H, A]){ let k = 0; for (const pl of players) if (pl.teamId===tid && (onTime[pl.id]!==undefined || outTime[pl.id]!==undefined)) benchOrder[pl.id] = k++; }
     const offSpot = id => (SUBS && benchOrder[id]!==undefined && offTime[id]===undefined)? { x: (byId[id].teamId===H? 0.445 : 0.555) + (byId[id].teamId===H? -1 : 1)*0.012*benchOrder[id], y: 1.045 } : ({ x: byId[id].teamId===H? 0.3 : 0.7, y: 1.04 });
@@ -8067,6 +8139,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const DON = MD.stageDOn? MD.stageDOn() : !(MD.STYLE && MD.STYLE.d===false);
     const QB1ON = DON && !(MD.STYLE && MD.STYLE.qb1===false), QB1_SEE = 0.6;   // Stage Q, Q-b1 (John, 12 December 2026): natural movement
     const QB2ON = !!(MD.stageQb2On && MD.stageQb2On());   // Stage Q, Q-b2 (John, 13 December 2026, 15:32)
+    const QB4ON = !!(MD.stageQb4On && MD.stageQb4On());   // Stage Q, Q-b4: the camera's short cuts (the linesman's flag, a substitution on a phone)
     const incCarries = [];   // (a goal disallowed: the goalkeeper's ball in his hands, from the net to the free kick)
     const incEvents = DON? p.events.filter(e => (e.type===EV.OFFSIDE || e.type===EV.NO_GOAL) && e.recv && e.spot) : [];
     // Stage D, D-b: the appeals, consultations and confrontations (the timeline's, from the record)
@@ -8938,8 +9011,21 @@ if (typeof module!=='undefined') module.exports = Engine;
     if (QB2ON) for (const k of keys){ const end = downOf(k); if (end) (downs[k.carrier] = downs[k.carrier] || []).push([k.t + (k.fin==='diving'? 0.5 : 0.05), end]); }
     const downAt = (id, t) => { const l = downs[id]; if (!l) return false; for (const d of l) if (t >= d[0] && t <= d[1]) return true; return false; };
     const halts = SUBS? p.events.filter(e => e.type===EV.STOPPAGE).map(e => [e.matchSecond, e.until]) : [];
+    // (Stage Q, Q-b4: the camera's short cuts, listed here because the linesmen's flags are timed by them; the rest is by frameAt, below)
+    const shots = [];
+    if (QB4ON){
+      for (const e of incEvents){ if (e.flagAt===null || e.flagAt===undefined || !e.stood || e.reason==='foul') continue; const line = e.stood.x > 0.5? 0 : 1;
+        if (e.type===EV.NO_GOAL && e.intoNet) shots.push({ id: 'flag:' + e.id, kind: 'flag', from: e.intoNet + 0.25, to: e.intoNet + 2.85, line, eventId: e.id });
+        else if (e.type===EV.OFFSIDE) shots.push({ id: 'offside:' + e.id, kind: 'offside', from: e.whistleAt - 0.2, to: e.whistleAt + 1.6, line, phone: true, ifOut: true, eventId: e.id }); }
+      if (SUBS){ let busyTo = -1; for (const e of p.events){ if (e.type!==EV.SUBSTITUTION || e.why==='half-time' || e.matchSecond - 0.5 < busyTo) continue;   // (a second change in the same stoppage keeps the frame it had)
+        shots.push({ id: 'off:' + e.id, kind: 'off', from: e.matchSecond - 0.5, to: e.matchSecond + 3.4, who: e.playerId, phone: true, eventId: e.id }, { id: 'on:' + e.id, kind: 'on', from: e.matchSecond + 3.4, to: e.matchSecond + 9, who: e.onId, phone: true, eventId: e.id }); busyTo = e.matchSecond + 9; } }
+      shots.sort((a, b) => a.from - b.from);
+      for (let i = shots.length - 1; i > 0; i--) if (shots[i].from < shots[i - 1].to){ if (shots[i - 1].eventId===shots[i].eventId) shots[i - 1].to = shots[i].from; else shots.splice(i, 1); }   // (never two at once: the earlier one is kept)
+    }
+    const shotFor = eventId => shots.find(s => s.eventId===eventId) || null;
     const subMoments = SUBS? p.events.filter(e => (e.type===EV.SUBSTITUTION && e.why!=='half-time') || e.type===EV.INJURY).map(e => e.type===EV.INJURY? { from: e.matchSecond, to: e.until - 3, who: [[e.playerId, 'hard']] } : { from: e.matchSecond - 0.5, to: e.matchSecond + 9, who: [[e.onId, 'hard'], [e.playerId, 'must']] }) : [];
     const ctx = { p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes: kickCuts, setCuts, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot,
+      leaveBy: QB4SUBS? (id => leaveWin[id] || null) : null,
       haltAt: SUBS? (t => halts.some(h => t >= h[0] && t <= h[1])) : null, isOnIdx: SUBS? ((i, t) => !offAt(players[i].id, t)) : null, walkOff: SUBS? (id => outTime[id]!==undefined || onTime[id]!==undefined) : null,
       extraCues: (SUBS || incCues.length || dbCues.length)? incCues.concat(dbCues, SUBS? injuries.flatMap(e => { const up = e.until - (e.leaves? 8 : 2); return [{ id: e.playerId, from: e.matchSecond, to: up - 1.2, action: 'dismay', extra: { variant: 1 } }, { id: e.playerId, from: up - 1.2, to: up, action: 'getup', extra: {} }]; }) : []) : null, dirAt, attackAt, lastIndex };
     ctx.ballAt = t => MD.interactions.ballAt(ctx, t);
@@ -8962,6 +9048,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     ctx.c2 = C2ON;   // stage C2a
     ctx.c2d = C2ON && !(MD.STYLE && MD.STYLE.c2d===false);   // stage C2d   // stage C1 switched on (it builds on B2: with B2 off, the pictures of the earlier stages)
     ctx.qb1 = (MD.stageDOn? MD.stageDOn() : true) && !(MD.STYLE && MD.STYLE.qb1===false);   // Stage Q, Q-b1 (John, 12 December 2026): natural movement (trajectories.js, behaviour.js)
+    ctx.qb4 = QB4ON && !(MD.STYLE && MD.STYLE.qb4Onside===false);   // Stage Q, Q-b4 (V12 / Q9): a man a pass is for times his run to be onside as it is played (behaviour.js)
     // stage C1, a man taken on: from jockeyFrom the defender backs off in front of him; at the moment they meet the attacker
     // cuts past (the defender lunges, is left, and turns to chase back), turns back with it, or is tackled (the TACKLE does that)
     const takeOns = p.events.filter(e => e.type===EV.TAKE_ON && index[e.playerId]!==undefined && index[e.defenderId]!==undefined && e.at)
@@ -9121,10 +9208,14 @@ if (typeof module!=='undefined') module.exports = Engine;
     // The record's line is never moved by him: he is drawn only. Worked out a quarter-second at a time, as far as asked.
     const LINE = DON? (() => {
       const Y0 = [-1.5/B.PY, 1 + 1.5/B.PY], STEP = 0.25, VMAX = 9.0, tr = [[], []], flags = [[], []];
+      // (Stage Q, Q-b4: the flag stays up until the camera's cut to it is over; with Q-b4 off there is none and the times are as they were)
+      const cutEnd = e => { const s = shotFor(e.id); return s? s.to : -Infinity; };
       for (const e of incEvents){ if (e.flagAt===null || e.flagAt===undefined || !e.stood) continue; const j = e.stood.x > 0.5? 0 : 1, yy = j===0? e.stood.y : 1 - e.stood.y, pt = yy > 2/3? 0 : yy > 1/3? 1 : 2;
         if (e.decideAt){ const c = consultsDb.find(x => x.subject==='nogoal' && x.recordId===e.recordId); const st = c? c.startAt : e.whistleAt + 0.9;   // (Stage D, D-b: asked by the referee: the flag up until he comes, lowered as they talk, then held out at the decision)
-          flags[j].push({ from: e.playedAt, to: e.flagAt, flag: 'down' }, { from: e.flagAt, to: st + 0.8, flag: 'up' }, { from: st + 0.8, to: e.decideAt, flag: 'down' }, { from: e.decideAt, to: e.decideAt + 2.7, flag: 'point', point: pt }); continue; }
-        flags[j].push({ from: e.playedAt, to: e.flagAt, flag: 'down' }, { from: e.flagAt, to: e.whistleAt + 0.5, flag: 'up' }, { from: e.whistleAt + 0.5, to: e.whistleAt + 3.2, flag: 'point', point: pt }); }
+          const up = Math.max(st + 0.8, cutEnd(e));
+          flags[j].push({ from: e.playedAt, to: e.flagAt, flag: 'down' }, { from: e.flagAt, to: up, flag: 'up' }, { from: up, to: Math.max(up, e.decideAt), flag: 'down' }, { from: Math.max(up, e.decideAt), to: Math.max(up, e.decideAt) + 2.7, flag: 'point', point: pt }); continue; }
+        const up = Math.max(e.whistleAt + 0.5, cutEnd(e));
+        flags[j].push({ from: e.playedAt, to: e.flagAt, flag: 'down' }, { from: e.flagAt, to: up, flag: 'up' }, { from: up, to: up + 2.7, flag: 'point', point: pt }); }
       // Stage D, D-b: a consultation: he walks along his line to where the referee comes, flag down, until the decision; his flag waved
       // to call the referee for a penalty he saw, or for an offence behind the referee's back
       const meets = [[], []];
@@ -9171,13 +9262,16 @@ if (typeof module!=='undefined') module.exports = Engine;
         let x = q.x, y = q.y;
         const off = offAt(pl.id, t);
         if (off){ const sp = offSpot(pl.id); if (Math.hypot(x-sp.x, y-sp.y) < 0.002){ x = sp.x; y = sp.y; } }
+        // (Stage Q, Q-b4: off the pitch, but seen: leaving after a change until he is over the touchline or at the bench, or waiting
+        // to come on. For the 3.4 seconds of the cut to him he is drawn wherever he is: a man taken off beside the bench is seen stepping over the line)
+        let offShown; if (off && QB4SUBS){ const lw = leaveWin[pl.id], ww = waitWin[pl.id]; if (lw && t >= lw.from && t < lw.to){ const sp = offSpot(pl.id), M = 1.2; if (t < lw.from + 3.4 || (x*B.PX > -M && x*B.PX < B.PX + M && y*B.PY > -M && y*B.PY < B.PY + M && Math.hypot((x - sp.x)*B.PX, (y - sp.y)*B.PY) > 1.0)) offShown = 'leaving'; } else if (ww && t >= ww.from && t < ww.to) offShown = 'waiting'; }
         let action = 'none', actionPhase = 0, aim = null, actionDetail = null;
         const cl = cues[pl.id]; const ci = lastIndex(cl, t, c=>c.from);
         if (ci>=0 && t<=cl[ci].to){ const c = cl[ci]; action = c.action; actionPhase = (t - c.from)/Math.max(0.01, c.to - c.from); if (c.aimX!==undefined) aim = { x: c.aimX, y: c.aimY }; actionDetail = cueDetail(c); }
         const speed = q.speed; const movement = movementOf(speed);                      // a dismissed man walks off, he does not slide
         let facingAngle = q.facing;
         if (aim && action!=='celebrate' && action!=='booked'){ const d = Math.hypot((aim.y - y)*B.PY, (aim.x - x)*B.PX); if (d > 0.3) facingAngle = Math.atan2((aim.y - y)*B.PY, (aim.x - x)*B.PX) + (action==='bicycle'? Math.PI : 0); }   // (stage C2c: an overhead kick is struck with his back to where it goes)
-        return { id: pl.id, teamId: pl.teamId, name: pl.name, shirtNo: pl.shirtNo, role: roleAt(i, t), x, y, vx: q.vx, vy: q.vy, speedMs: speed, movement, facingAngle, action, actionPhase, actionDetail, anim: ANIM_ALIAS[action]||'idle', aim, intent: q.role, hasBall: ball.carrier===pl.id, sentOff: off };
+        return { id: pl.id, teamId: pl.teamId, name: pl.name, shirtNo: pl.shirtNo, role: roleAt(i, t), x, y, vx: q.vx, vy: q.vy, speedMs: speed, movement, facingAngle, action, actionPhase, actionDetail, anim: ANIM_ALIAS[action]||'idle', aim, intent: q.role, hasBall: ball.carrier===pl.id, sentOff: off, offShown };
       });
       // stage C1: the dribbling touch, drawn as he plays the ball on (the first seventh of each touch's stretch)
       if (ball.touchU!==undefined && ball.touchU >= 0 && ball.touchU < 0.14){ const q = out[index[ball.carrier]]; if (q && q.action==='none'){ q.action = 'touch'; q.actionPhase = ball.touchU/0.14; q.anim = 'touch'; } }
@@ -9196,7 +9290,7 @@ if (typeof module!=='undefined') module.exports = Engine;
         possession: ball.team, attackDir: { [H]: dirAt(H, t), [A]: dirAt(A, t) }, attack: { [H]: attackAt(H, t), [A]: attackAt(A, t) }, formations: SUBS? (setAt(t).anchors.formations || formations) : formations,
         ball: { x: ball.x, y: ball.y, z: ball.z, carried: !!ball.carried, feet: ball.feet || null, inFlight: ball.inFlight, carrierId: outHeld? null : ball.carrier, state: outHeld? 'dead' : ball.state, actionId: ball.from? (ball.from.eventId||null) : null },   // (stage C2b: a ball in the thrower's hands is out of play until it is thrown: dead, and nobody's at his feet)
         players: out, ref, lines: LINE? LINE(t) : null, setPiece: win? win.kind : null, crowd, contact,
-        celebration: celebrationCutAt(t), cameraInterest: interestAt(ball, t, win, flash), frame: frameAt(t), frameAt, lastCut: lastCutAt(t),   // frameAt: so the camera can look ahead when it chooses its scale
+        celebration: celebrationCutAt(t), cameraInterest: interestAt(ball, t, win, flash), frame: frameAt(t), frameAt, lastCut: lastCutAt(t), shot: shotAt(t),   // frameAt: so the camera can look ahead when it chooses its scale
         named: namedAt(ball, t), flash, live: phase==='firstHalf'||phase==='secondHalf'||phase==='extraTime1'||phase==='extraTime2',
         freeKick: fkSpanAt(t),   // stage B2: a direct free kick from its being given to some seconds after the kick, for the camera
       };
@@ -9221,7 +9315,30 @@ if (typeof module!=='undefined') module.exports = Engine;
     // the free kick the instant is part of, from its being given until four seconds after the ball arrives (time enough for a
     // camera that zoomed out for it to come back)
     function fkSpanAt(t){ for (const f of fkSpans) if (t >= f.given && t <= f.arriveAt + 4) return f; return null; }
-    function frameAt(t){
+    // ---- Stage Q, Q-b4: a short, deliberate cut to the one who matters ----
+    // John, 11 December 2026: "Rather than necessarily widening the camera to include everyone, I'd like to consider whether a
+    // short, deliberate camera cut to the relevant participant would provide a clearer and more engaging experience. In
+    // particular, when a goal is disallowed for offside, briefly showing the linesman with his flag clearly raised may be more
+    // effective than attempting to include both him and the attacking player in the same picture." And V19: "so the player
+    // coming off and the substitute entering the pitch are clearly identifiable without unnecessary wide zoom-outs".
+    // A cut here is the camera's alone: nothing in the scene is moved or placed for it, the clock runs on, and when it is over
+    // the picture is back where the play is. The scene says when and on whom; the camera (iso-camera.js) takes it or not:
+    //   flag      a goal disallowed for offside: from a quarter of a second after the ball is in the net, the linesman who
+    //             flagged, his flag up, for 2.6 match seconds (a second and a half at the game's pace). On every stage.
+    //   offside   an offside given in a highlight: the same linesman at the whistle, for 1.8 match seconds. On a phone only, and
+    //             only when he is not already in the picture.
+    //   off, on   a substitution: the man going off as he leaves, then the substitute coming on. On a phone only, where the two
+    //             are too far apart for one picture.
+    // The points of a cut replace the frame's own while it lasts; the frame itself (below) is as it was, for a stage that does
+    // not take the cut and for the camera's choice of scale. Never in a fast-forward. With Q-b4 off there are none.
+    const shotAt = t => { for (const s of shots){ if (s.from > t) break; if (t < s.to) return s; } return null; };
+    const shotPoints = (s, t) => { const pts = [];
+      if (s.line!==undefined){ const L = LINE? LINE(t)[s.line] : null; if (!L) return null; const y = Math.max(-0.03, Math.min(1.03, L.y));
+        pts.push({ x: L.x, y, z: 1.2, what: 'linesman', weight: 'hard' }, { x: L.x, y, z: 2.7, what: 'flag', weight: 'must' }); }
+      else { const q = posAt(s.who, t); if (!q) return null; pts.push({ x: q.x, y: Math.max(-0.03, Math.min(1.05, q.y)), z: 1.0, what: s.kind==='on'? 'substitute' : 'leaving', weight: 'hard' }); }
+      return { id: s.id, kind: s.kind, from: s.from, to: s.to, phone: !!s.phone, ifOut: !!s.ifOut, points: pts }; };
+    function frameAt(t){ const pts = frameBase(t); if (shots.length){ const s = shotAt(t), sp = s? shotPoints(s, t) : null; if (sp) pts.shot = sp; } return pts; }
+    function frameBase(t){
       const ball = ctx.ballAt(t); const win = celebrationAt(t, ball);
       const celebrating = !!win;
       const settled = celebrating && t - win.from > CELEB_CUT;
@@ -9300,7 +9417,8 @@ if (typeof module!=='undefined') module.exports = Engine;
       for (const e of incEvents){ if (t < e.playedAt - 1.5 || t > e.whistleAt + 2.5) continue;
         const aq = posAt(e.playerId, t); add(aq, 'offside', 'must');
         if (aq && t <= e.playedAt + 0.6){ const w = windows.find(x => x.incId===e.id && x.off); if (w){ let best = null, bd = 1e9; for (const id in w.off.backs){ const q = posAt(id, t); if (q){ const d = Math.abs(q.y - aq.y); if (d < bd){ bd = d; best = q; } } } add(best, 'line', 'nice'); } }
-        if (LINE && e.flagAt!==null && e.flagAt!==undefined && t >= e.flagAt - 0.3){ const L = LINE(t)[e.stood.x > 0.5? 0 : 1]; pts.push({ x: L.x, y: Math.max(-0.02, Math.min(1.02, L.y)), z: 1.8, what: 'linesman', weight: 'must' }); }
+        // (Stage Q, Q-b4: when a goal is disallowed the cut shows him, so the picture of the goalmouth need not be widened to hold him)
+        if (LINE && e.flagAt!==null && e.flagAt!==undefined && t >= e.flagAt - 0.3){ const L = LINE(t)[e.stood.x > 0.5? 0 : 1]; pts.push({ x: L.x, y: Math.max(-0.02, Math.min(1.02, L.y)), z: 1.8, what: 'linesman', weight: (QB4ON && e.type===EV.NO_GOAL && shotFor(e.id))? 'nice' : 'must' }); }
         if (e.reason==='foul' && t >= e.whistleAt - 0.3){ const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee', weight: 'must' }); } }
       // Stage D, D-b: while the referee asks his linesman, the two of them; a confrontation, the two men and the referee; an offence
       // behind the referee's back, the offender and the man he struck, and the linesman once his flag goes; an appeal, the man down
@@ -9328,7 +9446,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     // the camera's cuts are the scene's: every restart from the centre spot after the first (a half placed rather than run
     // to, the kick-off after a goal), where the picture cuts to the centre circle rather than whipping across the pitch
     const lastCutAt = t => { let c = -1; for (const x of cutTimes){ if (x <= t) c = x; else break; } return c; };
-    return { getSceneAt, frameAt, duration, keyframes: keys, anchors: anchorSets[0].anchors, anchorSets, phases, windows, formations, trajectory: traj, cutTimes, takeOns: ctx.takeOns, controls, throwIns: throwKeys.map(k => { const e = evById[k.eventId] || {}; return { t: e.release, ready: k.t, collect: e.collect, playerId: k.carrier, teamId: k.team, long: !!e.long, outcome: e.outcome || null, at: e.at }; }) };   // (takeOns: stage C1, the duels drawn as such)
+    return { shots: shots.map(s => ({ id: s.id, kind: s.kind, from: s.from, to: s.to, phone: !!s.phone, ifOut: !!s.ifOut, eventId: s.eventId, who: s.who || null })), getSceneAt, frameAt, duration, keyframes: keys, anchors: anchorSets[0].anchors, anchorSets, phases, windows, formations, trajectory: traj, cutTimes, takeOns: ctx.takeOns, controls, throwIns: throwKeys.map(k => { const e = evById[k.eventId] || {}; return { t: e.release, ready: k.t, collect: e.collect, playerId: k.carrier, teamId: k.team, long: !!e.long, outcome: e.outcome || null, at: e.at }; }) };   // (takeOns: stage C1, the duels drawn as such)
   }
 
   MD.createScene = createScene; MD.PHASE_LABEL = PHASE_LABEL;
@@ -9397,6 +9515,7 @@ if (typeof module!=='undefined') module.exports = Engine;
   const DC = () => !!(MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false);
   const QB2 = () => !!(MD.stageQb2On && MD.stageQb2On());   // Stage Q, Q-b2
   const QB3 = () => !!(MD.stageQb3On && MD.stageQb3On());   // Stage Q, Q-b3
+  const QB4 = () => !!(MD.stageQb4On && MD.stageQb4On());   // Stage Q, Q-b4
   const SHOTS = new Set([EV.SHOT_SAVED, EV.SHOT_WIDE, EV.SHOT_POST, EV.SHOT_BLOCKED]);
   function mergeWindows(w, end){
     w.sort((x,y)=>x.a-y.a);
@@ -9994,6 +10113,9 @@ if (typeof module!=='undefined') module.exports = Engine;
     const look = function(at, state){
       state = state || {}; let wave, target, seg = null;
       let inner = !state.segFF && scene.cutTimes? scene.cutTimes.find(x => x > at + 0.05 && x < at + 3.5) : undefined;
+      // (Stage Q, Q-b4: the camera's short cuts, to the linesman's flag or to a man coming off, and the cut back from each, are
+      // got ready for like any other cut inside a highlight, so that the ground under them is not painted in the one frame)
+      if (!state.segFF && scene.shots && scene.shots.length && QB4()){ let c; for (const s of scene.shots){ if (s.from > at + 3.5) break; for (const x of [s.from, s.to]) if (x > at + 0.05 && x < at + 3.5 && (c===undefined || x < c)) c = x; } if (c!==undefined && (inner===undefined || c < inner)) inner = c; }
       if (!state.segFF){
         const g = goalTimes.find(x => x > at - 1.5 && x < at + 4);
         if (g!==undefined && g > at) wave = g;
@@ -12944,9 +13066,30 @@ if (typeof module!=='undefined') module.exports = Engine;
 
   // Does everything the scene insists on seeing at these instants fit in a w x h view at scale P?
   const marginOf = pt => pt.weight==='hard'? MARGIN.ball : pt.tight? MARGIN.tight : pt.what==='post'? MARGIN.post : MARGIN.soft;   // tight: the men and the goal of a free kick (stage B2)
+  // ---- Stage Q, Q-b4: a short, deliberate cut to the one who matters (scene.js says when and on whom: frame.shot) ----
+  // While the scene offers a cut and this stage takes it, the cut's points are the frame, the picture is at the close scale, and
+  // the camera cuts to it and cuts back when it is over (a pan in place of a cut when what it shows is near where the picture
+  // already is, as with the scorer after a goal). A stage takes a cut unless it is for a phone only and this is not one (under
+  // 700 pixels wide, or under 320 high on one turned on its side, as for the free kick's zoom), or it is one to take only when
+  // its subject is out of the picture and he is in it as the cut begins (decided once, at that moment). Never in a
+  // fast-forward (state.noShots, set by the renderer). With Q-b4 off no cut is offered.
+  const qb4Cam = () => !!(MD.stageQb4On && MD.stageQb4On());
+  const phoneStage = (w, h) => w < 700 || h < 320;
+  function shotOf(state, scene, w, h){
+    const sh = scene && scene.frame && scene.frame.shot; if (!sh || !sh.points || !sh.points.length || state.noShots || !qb4Cam()) return null;
+    if (sh.phone && !phoneStage(w, h)) return null;
+    if (sh.ifOut){
+      if (state.shotSeen!==sh.id){ state.shotSeen = sh.id;
+        if (state.cx===undefined || !state.lastP || state.w!==w || state.h!==h) state.shotTake = true;
+        else { const q = screenOf(sh.points[0], state.lastP); state.shotTake = !(Math.abs(q.sx - state.cx) <= w/2 - w*MARGIN.soft[0] && Math.abs(q.sy - state.cy) <= h/2 - h*MARGIN.soft[1]); } }
+      if (!state.shotTake) return null; }
+    return sh;
+  }
   function fits(scene, times, w, h, P){
     for (const t of times){
-      const pts = scene.frameAt? scene.frameAt(t).filter(q=>q.weight!=='nice') : null; if (!pts || pts.length < 2) continue;
+      const fr = scene.frameAt? scene.frameAt(t) : null;
+      if (fr && fr.shot && !fr.shot.ifOut && (!fr.shot.phone || phoneStage(w, h)) && qb4Cam()) continue;   // (Stage Q, Q-b4: a moment shown in a cut of its own asks nothing of the highlight's scale)
+      const pts = fr? fr.filter(q=>q.weight!=='nice') : null; if (!pts || pts.length < 2) continue;
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const pt of pts){ const s = screenOf(pt, P); const m = marginOf(pt); x0 = Math.min(x0, s.sx - w*m[0]); x1 = Math.max(x1, s.sx + w*m[0]); y0 = Math.min(y0, s.sy - h*m[1]); y1 = Math.max(y1, s.sy + h*m[1]); }
       if (x1 - x0 > w || y1 - y0 > h) return false;
@@ -13024,6 +13167,7 @@ if (typeof module!=='undefined') module.exports = Engine;
   }
   const wideLosesBall = (scene, times, w, h, closeP, wideP) => h >= 0.4*w && times.some(t => !ballKept(scene, t, w, h, wideP) && ballKept(scene, t, w, h, closeP));
   function chooseP(state, scene, segment, w, h, closeP, wideP, snap){
+    if (shotOf(state, scene, w, h)) return closeP;   // (Stage Q, Q-b4: a cut to the linesman or to a man coming off is at the close scale; the highlight's own choice is kept for when it is over)
     const key = planKey(scene, segment, w, h, closeP);
     if (!snap && state.pKey===key && state.P) return state.P;
     if (!snap && state.P && state.pKey && state.pKey.indexOf('none:')!==0 && !segment) return state.P;
@@ -13068,10 +13212,11 @@ if (typeof module!=='undefined') module.exports = Engine;
     if (mode==='whole'){
       const cam = PR.fit(w, h, DIM.runoff + 1.5);
       cam.ox = Math.round(cam.ox); cam.oy = Math.round(cam.oy); cam.mode = 'whole';
-      state.cx = undefined; return cam;
+      state.cx = undefined; state.shot = null; state.lastShot = null; return cam;   // (Stage Q, Q-b4: the whole pitch is in view; no cut is taken)
     }
     const P = followP || FOLLOW_P;
-    const ci = scene.cameraInterest || { x: scene.ball.x, y: scene.ball.y, kind:'openPlay' };
+    const shot = shotOf(state, scene, w, h);   // (Stage Q, Q-b4)
+    const ci = shot? { x: shot.points[0].x, y: shot.points[0].y, kind: 'shot' } : (scene.cameraInterest || { x: scene.ball.x, y: scene.ball.y, kind:'openPlay' });
     const kind = ci.kind;
     // where to look: the interest, led towards where it is going
     let ix = ci.x, iy = ci.y;
@@ -13093,7 +13238,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     // centre the interest asks for is clamped into the intersection: the hard points' interval first (the ball, or the
     // scorer through a celebration; it always fits), narrowed by the must points when that leaves room, and by the
     // nice-to-haves when that still does.
-    const frame = scene.frame || []; const hard = [];
+    const frame = shot? shot.points : (scene.frame || []); const hard = [];
     const pts = frame.map(pt => ({ sp: screenOf(pt, P), mg: marginOf(pt), weight: pt.weight||'must' }));
     if (!frame.length){ pts.push({ sp: screenOf({ x: scene.ball.x, y: scene.ball.y, z: Math.max(0, scene.ball.z||0)*PR.BALL_Z_M }, P), mg: MARGIN.ball, weight: 'hard' }); }   // a scene without framing points: the ball
     const narrow = (iv, q) => { const lo = [q.sp.sx + w*q.mg[0] - w/2, q.sp.sy + h*q.mg[1] - h/2], hi = [q.sp.sx - w*q.mg[0] + w/2, q.sp.sy - h*q.mg[1] + h/2]; const n = { x0: Math.max(iv.x0, lo[0]), x1: Math.min(iv.x1, hi[0]), y0: Math.max(iv.y0, lo[1]), y1: Math.min(iv.y1, hi[1]) }; return (n.x0 <= n.x1 && n.y0 <= n.y1)? n : null; };
@@ -13116,8 +13261,10 @@ if (typeof module!=='undefined') module.exports = Engine;
     // the cut to the scorer: a cut when he is some way from the goalmouth the camera is on, a pan when he is near it
     const cel = scene.celebration; const celebCut = !!(cel && state.lastCelebCut!==cel.cut); if (cel) state.lastCelebCut = cel.cut;
     const far = state.cx!==undefined && Math.hypot(cx - state.cx, cy - state.cy) > 0.22*w;
-    state.snapped = !!(snap || sceneCut || (celebCut && far) || state.cx===undefined || state.w!==w || state.h!==h || state.lastP!==P);
-    state.cutKind = !state.snapped? null : snap? 'hud' : sceneCut? 'scene' : (celebCut && far)? 'celebration' : 'reset';
+    // (Stage Q, Q-b4) into a cut to the linesman or to a man coming off, and back out of it: a cut when it is some way off
+    const shotId = shot? shot.id : null, shotCut = (state.lastShot || null)!==shotId; state.lastShot = shotId; state.shot = shotId;
+    state.snapped = !!(snap || sceneCut || (celebCut && far) || (shotCut && far) || state.cx===undefined || state.w!==w || state.h!==h || state.lastP!==P);
+    state.cutKind = !state.snapped? null : snap? 'hud' : sceneCut? 'scene' : (celebCut && far)? 'celebration' : (shotCut && far)? 'shot' : 'reset';
     if (state.snapped){
       state.cx = cx; state.cy = cy; state.vx = 0; state.vy = 0; state.w = w; state.h = h; state.lastP = P;
     } else {
@@ -13137,7 +13284,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     return { P, ox: Math.round(w/2 - state.cx), oy: Math.round(h/2 - state.cy), mode: 'follow' };
   }
 
-  MD.iso.camera = { update, chooseP, planJob, fits, needP, fkZoom, ZOOM, clampToGround, FOLLOW_P, BOUNDS, EDGE: EDGE0, EDGE_B, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
+  MD.iso.camera = { shotOf, phoneStage, update, chooseP, planJob, fits, needP, fkZoom, ZOOM, clampToGround, FOLLOW_P, BOUNDS, EDGE: EDGE0, EDGE_B, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
 })(typeof window!=='undefined'? window : globalThis);
 
 // ============================================================================
@@ -13465,7 +13612,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const home = teams.home, away = teams.away; const kits = kitsFor(teams);
     let carrier = null; const holder = scene.players.find(q => q.hasBall && !q.sentOff); st.qb1Ctx = { ball: scene.ball, poss: holder? holder.teamId : null };   // (Stage Q, Q-b1: what a man standing turns to)
     for (const pl of scene.players){
-      if (pl.sentOff) continue;                                 // off the pitch: not drawn
+      if (pl.sentOff && !pl.offShown) continue;                 // off the pitch: not drawn (Stage Q, Q-b4: but for a man seen leaving after a change, or a substitute seen waiting to come on)
       const kit = pl.teamId===home.id? home.kit : away.kit;
       const gk = pl.role==='GK'? (pl.teamId===home.id? kits.homeGK : kits.awayGK) : kit;
       const it = actorItem('player', pl, gk, SP.variantFor(pl.id), st, t, cam, spr);
@@ -13603,9 +13750,10 @@ if (typeof module!=='undefined') module.exports = Engine;
     const snap = !!info.snap || (info.sinceCut!==undefined && info.sinceCut < 0.02);
     if (snap) st.anim = {};
     const mode = info.cameraMode||'follow';
+    st.noShots = !!info.fastForward;   // (Stage Q, Q-b4: the camera's short cuts are for a highlight, never for a fast-forward)
     const cam = ISO.camera.update(st, scene, w, h, mode, dt, snap, info.followP, !!info.zoomed);
-    // a cut inside a highlight (the restart after a goal, the cut to the scorer) dips through black like the cut into one
-    if (st.snapped && (st.cutKind==='scene' || st.cutKind==='celebration') && !info.reducedMotion && !info.still) st.dipAt = now;
+    // a cut inside a highlight (the restart after a goal, the cut to the scorer; Q-b4: the cut to the linesman's flag or to a man coming off, and back) dips through black like the cut into one
+    if (st.snapped && (st.cutKind==='scene' || st.cutKind==='celebration' || st.cutKind==='shot') && !info.reducedMotion && !info.still) st.dipAt = now;
     const teams = info.teams; const home = teams.home, away = teams.away;
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = OUTSIDE; ctx.fillRect(0, 0, w, h);
@@ -13683,12 +13831,17 @@ if (typeof module!=='undefined') module.exports = Engine;
     // the picture's sides, and is left out during a fast-forward and where the tapped player's own tag already names him.
     const nt = st.nameTag || (st.nameTag = { id: null, cand: null, candSince: 0, lastSeen: 0, shownSince: 0 }); let nameBox = null;
     {
-      const named = (info.names!==false && !info.fastForward && scene.named)? scene.named : null; const target = named? named.id : null;
+      let named = (info.names!==false && !info.fastForward && scene.named)? scene.named : null;
+      // (Stage Q, Q-b4: in one of the camera's short cuts the name shown is the name of the man the cut is to, the man going off
+      // or the substitute, and no name at all in a cut to the linesman: the man on the ball is out of the picture then, and
+      // his name slid to the picture's edge would read as the name of whoever the cut is to)
+      if (st.shot && scene.shot && scene.shot.id===st.shot) named = (info.names!==false && !info.fastForward && scene.shot.who)? { id: scene.shot.who, kind: scene.shot.kind==='off'? 'leaving' : 'substitute' } : null;
+      const target = named? named.id : null;
       if (target!==nt.cand){ nt.cand = target; nt.candSince = now; }
       if ((snap && !info.reducedMotion) || info.still){ if (nt.id!==target){ nt.id = target; nt.shownSince = now - NAME_TAG.fade; } nt.lastSeen = now; }
       else {
         if (target && target===nt.id) nt.lastSeen = now;
-        if (target && target!==nt.id && (now - nt.candSince >= NAME_TAG.appear || named.kind==='scorer')){ nt.id = target; nt.shownSince = now; nt.lastSeen = now; }
+        if (target && target!==nt.id && (now - nt.candSince >= NAME_TAG.appear || named.kind==='scorer' || named.kind==='leaving' || named.kind==='substitute')){ nt.id = target; nt.shownSince = now; nt.lastSeen = now; }
         if (nt.id && target!==nt.id && now - nt.lastSeen > NAME_TAG.linger) nt.id = null;
       }
       const it = nt.id && !(sel && sel.pl.id===nt.id)? items.find(x=>x.kind==='player' && x.pl.id===nt.id) : null;
@@ -13750,6 +13903,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     // and drops to the wider scale for a highlight that needs it (chosen by the camera at the cut)
     const wideP = () => (canvas && canvas.width >= 700? 16 : ISO.camera.FOLLOW_P), closeP = () => (canvas && canvas.width >= 700? 24 : 16);
     const followP = (scene, hud) => {
+      state.noShots = !!(hud && hud.fastForward);   // (Stage Q, Q-b4: no cut to the linesman or to a man coming off in a fast-forward; said before the scale is chosen)
       if (opts.followP) return opts.followP;
       if (cameraMode!=='close') return wideP();
       const snapNow = !!(hud && ((hud.sinceCut!==undefined && hud.sinceCut < 0.02) || hud.reducedMotion));
@@ -14588,7 +14742,7 @@ const PREVIEW_COMPARE = typeof window!=='undefined' && window.SM91_PREVIEW==='co
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : 'cmpprev';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qb3';   // a development build: milestone 4, Stage Q, the Q-b3 checkpoint (John, 14 December 2026): spectacular moments at the frequencies he approved once they were measured (a diving header from 40% of its opportunities, an overhead or bicycle kick from 50%, two of them allowed in a match, the limit of two moments a match kept), and every diving header, overhead kick, bicycle kick and chip shown whatever came of it. Behind its own switch on the Development card; with it off, the Q-b2 build (1.8.0-matchday-qb2, the corrections, the one pace, the choice of highlights and the six connected passages) exactly. The record, the engine, balance and saves are untouched
+const APP_VERSION = '1.8.0-matchday-qb4';   // a development build: milestone 4, Stage Q, the Q-b4 checkpoint (camera and artwork; John, 11 and 14 December 2026): the camera's short, deliberate cuts (to the linesman's raised flag when a goal is disallowed for offside, on every stage; on a phone, to the man going off and then the substitute at a change, and to the flag at an offside when the linesman is out of the picture), the man going off drawn as he leaves and named, and the man a pass is for timing his run to be onside as it is played (V12). Behind its own switch on the Development card; with it off, the Q-b3 build (1.8.0-matchday-qb3, spectacular moments at the approved frequencies) exactly. The record, the engine, balance and saves are untouched
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -15175,7 +15329,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       ${st.jobOffer!==null? `<section class="card">${jobOfferPanel()}</section>` : ''}
       <div class="grid2 q4" style="grid-template-columns:repeat(4,1fr);margin-top:12px"><button class="b" data-a="fixtures" style="padding:12px 4px;text-align:center">${ic('cal')}Fixtures</button><button class="b" data-a="results" style="padding:12px 4px;text-align:center">${ic('bars')}Results</button><button class="b" data-a="saves" style="padding:12px 4px;text-align:center">${ic('save')}Saves</button><button class="b danger ${S.confirmResign?'on':''}" data-a="resign" style="padding:12px 4px;text-align:center">${ic('exit')}${S.confirmResign?'Really?':'Resign'}</button></div>
       </div><div>
-      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button><p class="dim" style="margin-top:10px">Or penalty shoot-outs, by how they were decided.</p><button class="b" data-a="soreview">${ic('ball')}Review shoot-outs</button><p class="dim" style="margin-top:10px">Or how the players move and play the ball: taking men on, running with it, long balls bouncing, chest and thigh control, deflections.</p><button class="b" data-a="mvreview">${ic('ball')}Review actions</button><p class="dim" style="margin-top:10px">Q-b1 movement (for comparing; takes effect from the next match you watch): natural movement is <b>${qb1Opt().on? 'on' : 'off'}</b>${PREVIEW_COMPARE? `; the strides are <b>${qb1Opt().stride==='old'? 'the first checkpoint\'s' : 'the longer ones'}</b>${qb1Opt().stride==='old'? `, timed <b>${({ std: 'as at the first checkpoint', quick: 'quicker (option A)', old: 'as before Q-b1' })[qb1Opt().cad]}</b>` : ''}` : '; the strides are the longer ones (the pictures they replaced are in the separate comparison build only)'}.</p><button class="b" data-a="qb1toggle">${ic('ball')}Natural movement ${qb1Opt().on? 'off' : 'on'}</button>${PREVIEW_COMPARE? `<button class="b" data-a="qb1stride">${ic('ball')}${qb1Opt().stride==='old'? 'Longer strides on' : 'Longer strides off'}</button>${qb1Opt().stride==='old'? `<button class="b" data-a="qb1cad">${ic('ball')}Change stride timing</button>` : ''}` : ''}<p class="dim" style="margin-top:10px">Q-b2 football (for comparing; takes effect from the next match you watch): the Q-b2 highlights, passages and corrections are <b>${qb1Opt().qb2!==false? 'on' : 'off'}</b>${qb1Opt().qb2!==false? `, and the football is played at <b>${QB2_PACES.find(x => x[0]===qb2PaceOpt())[2]}</b>. The 1x, 2x and 4x buttons in the match work on top of this.` : ': matches are shown as at the Q-b1 closing build, with its own pace.'}</p>${qb1Opt().qb2!==false? QB2_PACES.map(x => `<button class="b${x[0]===qb2PaceOpt()? ' on' : ''}" data-a="qb2pace" data-v="${x[0]}" aria-pressed="${x[0]===qb2PaceOpt()}">${ic('ball')}${x[1]}</button>`).join('') : ''}<button class="b" data-a="qb2toggle">${ic('ball')}Q-b2 football ${qb1Opt().qb2!==false? 'off (show Q-b1)' : 'on'}</button>${qb1Opt().qb2!==false? `<p class="dim" style="margin-top:10px">Spectacular moments (Q-b3) are <b>${qb1Opt().qb3!==false? 'on' : 'off'}</b>${qb1Opt().qb3!==false? ': more diving headers and overhead kicks, as approved on 14 December, and every one of them shown.' : ': as often as at Q-b2.'} It applies to matches not yet played to the screen.</p><button class="b" data-a="qb3toggle">${ic('ball')}Q-b3 spectacular moments ${qb1Opt().qb3!==false? 'off (show Q-b2)' : 'on'}</button>` : ''}</section>` : ''}
+      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button><p class="dim" style="margin-top:10px">Or penalty shoot-outs, by how they were decided.</p><button class="b" data-a="soreview">${ic('ball')}Review shoot-outs</button><p class="dim" style="margin-top:10px">Or how the players move and play the ball: taking men on, running with it, long balls bouncing, chest and thigh control, deflections.</p><button class="b" data-a="mvreview">${ic('ball')}Review actions</button><p class="dim" style="margin-top:10px">Q-b1 movement (for comparing; takes effect from the next match you watch): natural movement is <b>${qb1Opt().on? 'on' : 'off'}</b>${PREVIEW_COMPARE? `; the strides are <b>${qb1Opt().stride==='old'? 'the first checkpoint\'s' : 'the longer ones'}</b>${qb1Opt().stride==='old'? `, timed <b>${({ std: 'as at the first checkpoint', quick: 'quicker (option A)', old: 'as before Q-b1' })[qb1Opt().cad]}</b>` : ''}` : '; the strides are the longer ones (the pictures they replaced are in the separate comparison build only)'}.</p><button class="b" data-a="qb1toggle">${ic('ball')}Natural movement ${qb1Opt().on? 'off' : 'on'}</button>${PREVIEW_COMPARE? `<button class="b" data-a="qb1stride">${ic('ball')}${qb1Opt().stride==='old'? 'Longer strides on' : 'Longer strides off'}</button>${qb1Opt().stride==='old'? `<button class="b" data-a="qb1cad">${ic('ball')}Change stride timing</button>` : ''}` : ''}<p class="dim" style="margin-top:10px">Q-b2 football (for comparing; takes effect from the next match you watch): the Q-b2 highlights, passages and corrections are <b>${qb1Opt().qb2!==false? 'on' : 'off'}</b>${qb1Opt().qb2!==false? `, and the football is played at <b>${QB2_PACES.find(x => x[0]===qb2PaceOpt())[2]}</b>. The 1x, 2x and 4x buttons in the match work on top of this.` : ': matches are shown as at the Q-b1 closing build, with its own pace.'}</p>${qb1Opt().qb2!==false? QB2_PACES.map(x => `<button class="b${x[0]===qb2PaceOpt()? ' on' : ''}" data-a="qb2pace" data-v="${x[0]}" aria-pressed="${x[0]===qb2PaceOpt()}">${ic('ball')}${x[1]}</button>`).join('') : ''}<button class="b" data-a="qb2toggle">${ic('ball')}Q-b2 football ${qb1Opt().qb2!==false? 'off (show Q-b1)' : 'on'}</button>${qb1Opt().qb2!==false? `<p class="dim" style="margin-top:10px">Spectacular moments (Q-b3) are <b>${qb1Opt().qb3!==false? 'on' : 'off'}</b>${qb1Opt().qb3!==false? ': more diving headers and overhead kicks, as approved on 14 December, and every one of them shown.' : ': as often as at Q-b2.'} It applies to matches not yet played to the screen.</p><button class="b" data-a="qb3toggle">${ic('ball')}Q-b3 spectacular moments ${qb1Opt().qb3!==false? 'off (show Q-b2)' : 'on'}</button>${qb1Opt().qb3!==false? `<p class="dim" style="margin-top:10px">Camera cuts and timed runs (Q-b4) are <b>${qb1Opt().qb4!==false? 'on' : 'off'}</b>${qb1Opt().qb4!==false? `: a short cut to the linesman's raised flag when a goal is disallowed for offside; on a phone, to the man going off and then the substitute at a change; and the man a pass is for waits onside until it is played (that part is <b>${qb1Opt().qb4o!==false? 'on' : 'off'}</b>).` : ': the camera and the runs are as at Q-b3.'} It applies to matches not yet played to the screen.</p><button class="b" data-a="qb4toggle">${ic('ball')}Q-b4 cuts and timed runs ${qb1Opt().qb4!==false? 'off (show Q-b3)' : 'on'}</button>${qb1Opt().qb4!==false? `<button class="b" data-a="qb4otoggle">${ic('ball')}Timed runs only: ${qb1Opt().qb4o!==false? 'off' : 'on'}</button>` : ''}` : ''}` : ''}</section>` : ''}
       ${devBuild() && tacticsOn() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Judge the match pictures one style against another.</p><button class="b" data-a="stylepreview">${ic('ball')}Preview: compare two styles</button></section>` : ''}
       <section class="card nw"><h2>News</h2>${news.length? `<ul class="news">${news.map(n=>`<li class="${n.kind==='warn'?'warn':''}"><span class="dim">Wk ${n.w}</span> ${esc(n.text)}</li>`).join('')}</ul>` : '<p class="dim">Nothing yet.</p>'}</section>
       <p class="dim mgr" style="margin-top:14px"><span class="who">${ic('user')}Manager: ${esc(st.managerName)}.</span> <button class="b small" data-a="help" style="display:inline;width:auto;margin-top:6px">${ic('help')}How to play</button> ${multi()? `<button class="b small danger ${S.confirmRetire?'on':''}" data-a="retire" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmRetire?'Really retire? Tap again':'Retire from the game'}</button>` : `<button class="b small danger ${S.confirmQuit?'on':''}" data-a="quit" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmQuit?'Really abandon? Tap again':'Abandon this game'}</button>`}</p>
@@ -16123,7 +16277,7 @@ function qb1Opt(){ let o = null; try{ o = JSON.parse(localStorage.getItem(QB1_KE
 // Q-b1"): the pace of the football, and Q-b2 as a whole on or off, on the same card and kept the same way.
 const QB2_PACES = [['old', 'Existing pace', 'the existing pace (as fast as it takes to fit a set length, 1.7 to 2.8 times real-life speed)'], ['2', '2.0 times real life', '2.0 times real-life speed'], ['1.7', '1.7 times real life', '1.7 times real-life speed'], ['1.5', '1.5 times real life', '1.5 times real-life speed']];
 const qb2PaceOpt = () => { const v = String(qb1Opt().pace || '1.7'); return QB2_PACES.some(x => x[0]===v)? v : '1.7'; };
-function qb1Apply(o){ if (!window.Matchday || !Matchday.STYLE) return; Matchday.STYLE.qb2 = o.qb2===false? false : undefined; Matchday.STYLE.qb3 = o.qb3===false? false : undefined; { const v = String(o.pace || ''); Matchday.STYLE.qb2Pace = v==='old'? 'old' : (v==='2' || v==='1.7' || v==='1.5')? +v : undefined; } Matchday.STYLE.qb1 = o.on? undefined : false; const old = PREVIEW_COMPARE && o.stride==='old'; Matchday.STYLE.qb1Cadence = !old? undefined : o.cad==='quick'? 1.3 : o.cad==='old'? 1.0 : undefined; Matchday.STYLE.qb1Stride = old? false : undefined; }   // (the longer strides are on unless switched off, which only the comparison build can do: the closeout took the pictures they replaced out of the game's own build)
+function qb1Apply(o){ if (!window.Matchday || !Matchday.STYLE) return; Matchday.STYLE.qb2 = o.qb2===false? false : undefined; Matchday.STYLE.qb3 = o.qb3===false? false : undefined; Matchday.STYLE.qb4 = o.qb4===false? false : undefined; Matchday.STYLE.qb4Onside = o.qb4o===false? false : undefined; { const v = String(o.pace || ''); Matchday.STYLE.qb2Pace = v==='old'? 'old' : (v==='2' || v==='1.7' || v==='1.5')? +v : undefined; } Matchday.STYLE.qb1 = o.on? undefined : false; const old = PREVIEW_COMPARE && o.stride==='old'; Matchday.STYLE.qb1Cadence = !old? undefined : o.cad==='quick'? 1.3 : o.cad==='old'? 1.0 : undefined; Matchday.STYLE.qb1Stride = old? false : undefined; }   // (the longer strides are on unless switched off, which only the comparison build can do: the closeout took the pictures they replaced out of the game's own build)
 function qb1Save(o){ try{ localStorage.setItem(QB1_KEY, JSON.stringify(o)); }catch(e){} qb1Apply(o); }
 if (reviewBuild()) qb1Apply(qb1Opt());
 const FK_WANT = [['goal', 'A goal'], ['saved', 'A save'], ['post', 'Off a post'], ['bar', 'Off the crossbar'], ['wide', 'Wide'], ['over', 'Over the bar'], ['wall', 'Into the wall'], ['card', 'With a card for the foul'], ['handball', 'Given for handball']];
@@ -16421,6 +16575,8 @@ async function act(a, d){
     case 'qb1toggle': if (reviewBuild()){ const o = qb1Opt(); o.on = !o.on; qb1Save(o); render(); } break;   // (Stage Q, Q-b1: development builds only)
     case 'qb2toggle': if (reviewBuild()){ const o = qb1Opt(); o.qb2 = o.qb2===false; qb1Save(o); render(); } break;   // (Stage Q, Q-b2: development builds only)
     case 'qb3toggle': if (reviewBuild()){ const o = qb1Opt(); o.qb3 = o.qb3===false; qb1Save(o); render(); } break;   // (Stage Q, Q-b3: development builds only)
+    case 'qb4toggle': if (reviewBuild()){ const o = qb1Opt(); o.qb4 = o.qb4===false; qb1Save(o); render(); } break;   // (Stage Q, Q-b4: development builds only)
+    case 'qb4otoggle': if (reviewBuild()){ const o = qb1Opt(); o.qb4o = o.qb4o===false; qb1Save(o); render(); } break;   // (the timed run of the man a pass is for, V12, on its own)
     case 'qb2pace': if (reviewBuild() && QB2_PACES.some(x => x[0]===d.v)){ const o = qb1Opt(); o.pace = d.v; qb1Save(o); render(); } break;
     case 'qb1stride': if (reviewBuild() && PREVIEW_COMPARE){ const o = qb1Opt(); o.stride = o.stride==='old'? 'long' : 'old'; qb1Save(o); render(); } break;   // (Stage Q, Q-b1, second iteration: the longer strides or the first checkpoint's)
     case 'qb1cad': if (reviewBuild() && PREVIEW_COMPARE){ const o = qb1Opt(); o.cad = ({ std: 'quick', quick: 'old', old: 'std' })[o.cad] || 'std'; qb1Save(o); render(); } break;

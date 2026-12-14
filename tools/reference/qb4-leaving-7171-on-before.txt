@@ -1,0 +1,9 @@
+Stage Q, Q-b4: the man going off (Q-b4 off: the Q-b3 build; seed 7171, 6 weeks, rules on)
+changes made in play: 345 (106 for an injury)
+how far he has to go to the bench: middle 35.8 m, the most 72.8 m
+the time from the change until play goes on: middle 15.0 s
+how long he is seen for after the change: middle 0.0 s, the most 0.0 s; not seen at all: 345
+his greatest speed as he leaves: middle 0.0 m/s, the most 0.0 m/s; over a jog (3.6): 0; hurt men over 2.6: 0
+no longer drawn while still on the pitch: 345 of 345
+changes made so late that the half ends before play could go on: 7 of 345 (he is seen until the half ends)
+still on the pitch, and drawn, when play goes on: 0 of 345; the latest any is still on the pitch: 0.0 s after the change

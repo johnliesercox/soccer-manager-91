@@ -93,6 +93,15 @@
   // outcome are the record's. On unless its switch is off or Q-b2 is off; with it off the game presents every match exactly as
   // the Q-b2 build did (tools/qb2-fingerprint.js --no-qb3 against tools/reference/qb2-programme-fingerprint.json, 1fd2643)
   const stageQb3On = () => stageQb2On() && STYLE.qb3!==false;
+  // Stage Q, Q-b4 (camera and artwork; the plan, MATCHDAY-STAGE-Q-PLAN.md section 7, and John, 11 December 2026: "Rather than
+  // necessarily widening the camera to include everyone, I'd like to consider whether a short, deliberate camera cut to the
+  // relevant participant would provide a clearer and more engaging experience. In particular, when a goal is disallowed for
+  // offside, briefly showing the linesman with his flag clearly raised"). On unless its switch is off or Q-b3 is off; with it
+  // off the game presents every match exactly as the Q-b3 build did (tools/qb2-fingerprint.js --no-qb4). What it switches:
+  // the camera's short cuts (scene.js shots, iso-camera.js shotOf), a man taken off drawn as he leaves and the substitute as
+  // he waits (scene.js offShown), and the man a pass is for timing his run to be onside as it is played (V12; behaviour.js
+  // onsideHold), which has a switch of its own for comparing, STYLE.qb4Onside = false
+  const stageQb4On = () => stageQb3On() && STYLE.qb4!==false;
   const STYLE = {
     on: true,
     PASS_BASE: [3.3, 2.15, 1.3],       // passes a spell wants start from this (Short, Mixed, Direct) plus 0 to 3 (never more than PASS_MAX, and never more
@@ -2390,6 +2399,6 @@
     return Object.freeze(out);
   }
 
-  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.stageDOn = stageDOn; MD.stageDbOn = stageDbOn; MD.stageQb2On = stageQb2On; MD.stageQb3On = stageQb3On; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
+  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.stageDOn = stageDOn; MD.stageDbOn = stageDbOn; MD.stageQb2On = stageQb2On; MD.stageQb3On = stageQb3On; MD.stageQb4On = stageQb4On; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
   MD.TIMELINE_GEOMETRY = { POST_Y, BAR_Z, HEAD_Z, VOLLEY_Z };
 })(typeof window!=='undefined'? window : globalThis);

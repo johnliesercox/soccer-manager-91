@@ -1,0 +1,61 @@
+Stage Q, Q-b4, V12 / Q9: offside positions in open play with nothing given (world 1717, 2 weeks, rules on; 64 matches)
+passes and crosses to a named man: 49515 (773.67 a match); straight from a throw-in, a goal kick or a corner and left out: 1572; he then has the ball: 47407; already given offside by the record and left out: 415
+in an offside position AS THE BALL IS PLAYED (the offence), by more than 0.3 m: 51 (0.80 a match; one pass in 930)
+   by 0.3 to 1 m: 11; 1 to 2 m: 15; 2 to 5 m: 21; over 5 m: 4; the most 7.30 m
+   of them followed by an attempt on goal within eight seconds: 1 (0 goals)
+IN THE HIGHLIGHTS THE MANAGER WATCHES: passes received 754 (11.78 a match); to a man in an offside position as the ball is played: 3 (0.05 a match, one match in 21.3 has one)
+   by 0.3 to 1 m: 1; 1 to 2 m: 0; 2 to 5 m: 1; over 5 m: 1; followed by an attempt: 1 (0 goals)
+beyond the second-last opponent AS IT REACHES HIM (Q9 as first counted; no offence in itself), by more than 0.3 m: 164 (2.56 a match; one pass in 289)
+   in the highlights: 44 (0.69 a match)
+   both: 37; offside when played but not beyond the line when it reaches him: 14; onside when played and beyond the line when it reaches him (no offence): 127
+   s1-w1-3-5-league 32' t 1926.8: PASS 53 to 63, 69.8 m; 7.30 m offside when played, 11.17 m beyond the line at arrival; then SHOT_SAVED; SHOWN
+   s1-w1-35-44-league 61' t 3676.8: PASS 571 to 573, 61 m; 5.19 m offside when played, 7.73 m beyond the line at arrival
+   s1-w2-29-27-league 72' t 4333.8: PASS 470 to 477, 61 m; 5.15 m offside when played, 5.07 m beyond the line at arrival
+   s1-w1-0-11-league 67' t 4030.2: CROSS 9 to 178, 33.3 m; 5.09 m offside when played, 3.57 m beyond the line at arrival
+   s1-w2-5-2-league 71' t 4271.4: CROSS 43 to 82, 39 m; 4.61 m offside when played, 5.30 m beyond the line at arrival
+   s1-w2-15-8-league 55' t 3354.3: PASS 140 to 144, 46.4 m; 4.57 m offside when played, 7.14 m beyond the line at arrival
+   s1-w2-12-10-league 58' t 3506.4: CROSS 204 to 162, 42.2 m; 4.50 m offside when played, 4.31 m beyond the line at arrival
+   s1-w2-29-27-league 62' t 3771.2: PASS 444 to 445, 54.4 m; 4.43 m offside when played, 6.16 m beyond the line at arrival
+   s1-w2-52-60-league 43' t 2589.5: CROSS 847 to 961, 24.6 m; 4.43 m offside when played, 1.42 m beyond the line at arrival
+   s1-w2-47-32-league 54' t 3277: CROSS 763 to 513, 48.5 m; 4.28 m offside when played, 3.91 m beyond the line at arrival
+   s1-w1-20-26-league 16' t 967.3: CROSS 429 to 322, 27.7 m; 4.11 m offside when played, 2.52 m beyond the line at arrival
+   s1-w1-49-57-league 38' t 2329.2: CROSS 795 to 914, 38.8 m; 3.98 m offside when played, 2.86 m beyond the line at arrival
+   s1-w1-2-14-league 72' t 4338.8: PASS 36 to 45, 70 m; 3.92 m offside when played, -0.65 m beyond the line at arrival
+   s1-w1-50-61-league 72' t 4329.1: PASS 810 to 816, 58.6 m; 3.92 m offside when played, 3.90 m beyond the line at arrival
+   s1-w1-8-7-league 74' t 4489.4: CROSS 144 to 113, 36.7 m; 3.82 m offside when played, 3.34 m beyond the line at arrival
+   s1-w2-29-27-league 66' t 4004.8: PASS 471 to 478, 60.9 m; 3.65 m offside when played, 2.72 m beyond the line at arrival
+   s1-w1-36-37-league 68' t 4111: PASS 580 to 589, 58.8 m; 3.57 m offside when played, 2.58 m beyond the line at arrival
+   s1-w1-13-9-league 53' t 3220.8: PASS 217 to 222, 45.5 m; 3.54 m offside when played, 5.38 m beyond the line at arrival
+   s1-w1-8-7-league 57' t 3435.9: PASS 131 to 141, 61.9 m; 3.17 m offside when played, 2.39 m beyond the line at arrival
+   s1-w1-28-29-league 55' t 3305.6: PASS 462 to 463, 22.3 m; 3.15 m offside when played, 1.31 m beyond the line at arrival; SHOWN
+   s1-w1-35-44-league 47' t 2818.8: PASS 571 to 576, 48.3 m; 2.45 m offside when played, 4.48 m beyond the line at arrival
+   s1-w1-27-21-league 81' t 4907.8: PASS 437 to 445, 62.7 m; 2.44 m offside when played, 1.46 m beyond the line at arrival
+   s1-w2-29-27-league 70' t 4245.8: PASS 442 to 445, 54.6 m; 2.15 m offside when played, 4.35 m beyond the line at arrival
+   s1-w1-36-37-league 65' t 3951.8: PASS 588 to 589, 57.2 m; 2.08 m offside when played, 2.14 m beyond the line at arrival
+   s1-w1-18-17-league 50' t 3039.8: PASS 275 to 286, 40.3 m; 2.02 m offside when played, 0.76 m beyond the line at arrival
+   s1-w2-5-2-league 70' t 4216: PASS 88 to 95, 37 m; 1.99 m offside when played, 1.92 m beyond the line at arrival
+   s1-w1-50-61-league 82' t 4948.8: PASS 807 to 816, 61.5 m; 1.98 m offside when played, 3.66 m beyond the line at arrival
+   s1-w2-48-50-league 15' t 921.8: PASS 774 to 783, 62.8 m; 1.98 m offside when played, 0.29 m beyond the line at arrival
+   s1-w2-48-50-league 59' t 3592.8: PASS 776 to 784, 41.4 m; 1.82 m offside when played, -0.46 m beyond the line at arrival
+   s1-w1-31-24-league 67' t 4037.8: PASS 502 to 504, 62.5 m; 1.74 m offside when played, -0.62 m beyond the line at arrival
+   s1-w1-36-37-league 82' t 4967.1: PASS 580 to 590, 61.7 m; 1.73 m offside when played, 1.82 m beyond the line at arrival
+   s1-w2-29-27-league 74' t 4471.8: PASS 476 to 477, 56.8 m; 1.65 m offside when played, -1.82 m beyond the line at arrival
+   s1-w1-35-44-league 74' t 4443.8: PASS 571 to 576, 42.4 m; 1.59 m offside when played, 2.02 m beyond the line at arrival
+   s1-w2-15-8-league 84' t 5048.9: PASS 139 to 144, 52.6 m; 1.57 m offside when played, 2.46 m beyond the line at arrival
+   s1-w1-53-56-league 68' t 4098.8: PASS 903 to 906, 71.5 m; 1.43 m offside when played, -1.02 m beyond the line at arrival
+   s1-w2-45-36-league 14' t 841.8: PASS 585 to 589, 58.3 m; 1.34 m offside when played, -0.32 m beyond the line at arrival
+   s1-w1-27-21-league 86' t 5191.2: PASS 438 to 445, 57.7 m; 1.28 m offside when played, 0.79 m beyond the line at arrival
+   s1-w2-48-50-league 57' t 3474.8: PASS 779 to 783, 34.9 m; 1.23 m offside when played, -1.40 m beyond the line at arrival
+   s1-w2-29-27-league 52' t 3123.8: PASS 470 to 477, 56.6 m; 1.15 m offside when played, -0.43 m beyond the line at arrival
+   s1-w2-29-27-league 80' t 4853.1: PASS 442 to 446, 47.9 m; 1.07 m offside when played, 5.29 m beyond the line at arrival
+   s1-w1-35-44-league 84' t 5049.8: PASS 567 to 573, 70.5 m; 0.93 m offside when played, 2.80 m beyond the line at arrival
+   s1-w1-20-26-league 50' t 3053.8: PASS 327 to 335, 58.8 m; 0.81 m offside when played, -2.49 m beyond the line at arrival
+   s1-w1-13-9-league 73' t 4428.2: PASS 220 to 222, 49.8 m; 0.74 m offside when played, 5.29 m beyond the line at arrival
+   s1-w2-29-27-league 51' t 3074.3: PASS 444 to 446, 56.6 m; 0.74 m offside when played, 2.43 m beyond the line at arrival
+   s1-w2-29-27-league 82' t 4945.2: PASS 474 to 477, 41.4 m; 0.59 m offside when played, 0.09 m beyond the line at arrival
+   s1-w1-8-7-league 51' t 3066.8: PASS 131 to 141, 59.9 m; 0.50 m offside when played, 0.64 m beyond the line at arrival
+   s1-w1-35-44-league 88' t 5321.8: PASS 571 to 576, 46.8 m; 0.49 m offside when played, 3.98 m beyond the line at arrival
+   s1-w2-59-49-league 85' t 5115.8: PASS 949 to 957, 59.1 m; 0.44 m offside when played, -5.88 m beyond the line at arrival; SHOWN
+   s1-w1-43-42-league 79' t 4774.8: PASS 698 to 703, 57.4 m; 0.42 m offside when played, 0.29 m beyond the line at arrival
+   s1-w2-4-13-league 22' t 1364.1: PASS 211 to 223, 58.6 m; 0.40 m offside when played, -1.10 m beyond the line at arrival
+   s1-w1-28-29-league 61' t 3694.8: PASS 476 to 478, 59 m; 0.38 m offside when played, 2.25 m beyond the line at arrival

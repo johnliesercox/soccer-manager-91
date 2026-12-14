@@ -75,6 +75,18 @@
         else if (e.type===EV.INJURY){ injuries.push(e); if (e.leaves) outTime[e.playerId] = e.until - 8; } }
       for (const pl of players){ const sp = SUBS.spans[pl.id]; if (sp && sp[0] > 0 && onTime[pl.id]===undefined) onTime[pl.id] = Infinity; } }   // (one who never came on in this picture)
     const subOff = (id, t) => (outTime[id]!==undefined && t >= outTime[id]) || (onTime[id]!==undefined && t < onTime[id]);
+    // (Stage Q, Q-b4, V19: "so the player coming off and the substitute entering the pitch are clearly identifiable". Until now a man
+    // taken off was simply no longer drawn from the moment of the change, and the substitute was first drawn two seconds later.
+    // With Q-b4 the man going off is seen making his way to the bench until he is off the pitch, and the substitute is seen
+    // waiting at the touchline for two and a half seconds before he comes on. Both are off the pitch all the while, as far as
+    // the football is concerned: only the drawing changes, and the pace the man going off leaves at, which is now the pace
+    // that has him off a second before the stoppage for the change ends (behaviour.js). Not at half-time, when a change is
+    // simply there as the teams come out)
+    const QB4SUBS = !!(SUBS && MD.stageQb4On && MD.stageQb4On()), leaveWin = {}, waitWin = {};
+    if (QB4SUBS){ const stops = p.events.filter(e => e.type===EV.STOPPAGE && e.until!==undefined), ends = p.events.filter(e => e.type===EV.HALF_TIME || e.type===EV.FULL_TIME || e.type===EV.ET_HALF || e.type===EV.ET_END || e.type===EV.SECOND_HALF || e.type===EV.ET_START || e.type===EV.PENALTIES).map(e => e.matchSecond).sort((a, b) => a - b);   // (the kick-offs as well: a stoppage that runs past the end of a half leaves no whistle in the timeline, Q29)
+      for (const e of p.events) if (e.type===EV.SUBSTITUTION && e.why!=='half-time'){ const own = e.until!==undefined? e.until : e.matchSecond + 12, s = stops.find(x => x.matchSecond <= e.matchSecond && x.until >= e.matchSecond), end = ends.find(x => x >= e.matchSecond);
+        // (seen until he is off, and no later than a second after the whistle that ends the half he went off in; and off by then if he can be)
+        leaveWin[e.playerId] = { from: e.matchSecond, by: Math.min(Math.max(own, s? s.until : own), end!==undefined? end : Infinity) - 1, to: Math.min(e.matchSecond + 45, end!==undefined? end + 1 : Infinity), hurt: e.why==='injury' }; waitWin[e.onId] = { from: e.matchSecond - 2.5, to: e.matchSecond + 2 }; } }
     const offAt = (id, t) => (offTime[id]!==undefined && t >= offTime[id]) || (SUBS!==null && subOff(id, t));
     const benchOrder = {}; if (SUBS) for (const tid of [H, A]){ let k = 0; for (const pl of players) if (pl.teamId===tid && (onTime[pl.id]!==undefined || outTime[pl.id]!==undefined)) benchOrder[pl.id] = k++; }
     const offSpot = id => (SUBS && benchOrder[id]!==undefined && offTime[id]===undefined)? { x: (byId[id].teamId===H? 0.445 : 0.555) + (byId[id].teamId===H? -1 : 1)*0.012*benchOrder[id], y: 1.045 } : ({ x: byId[id].teamId===H? 0.3 : 0.7, y: 1.04 });
@@ -135,6 +147,7 @@
     const DON = MD.stageDOn? MD.stageDOn() : !(MD.STYLE && MD.STYLE.d===false);
     const QB1ON = DON && !(MD.STYLE && MD.STYLE.qb1===false), QB1_SEE = 0.6;   // Stage Q, Q-b1 (John, 12 December 2026): natural movement
     const QB2ON = !!(MD.stageQb2On && MD.stageQb2On());   // Stage Q, Q-b2 (John, 13 December 2026, 15:32)
+    const QB4ON = !!(MD.stageQb4On && MD.stageQb4On());   // Stage Q, Q-b4: the camera's short cuts (the linesman's flag, a substitution on a phone)
     const incCarries = [];   // (a goal disallowed: the goalkeeper's ball in his hands, from the net to the free kick)
     const incEvents = DON? p.events.filter(e => (e.type===EV.OFFSIDE || e.type===EV.NO_GOAL) && e.recv && e.spot) : [];
     // Stage D, D-b: the appeals, consultations and confrontations (the timeline's, from the record)
@@ -1006,8 +1019,21 @@
     if (QB2ON) for (const k of keys){ const end = downOf(k); if (end) (downs[k.carrier] = downs[k.carrier] || []).push([k.t + (k.fin==='diving'? 0.5 : 0.05), end]); }
     const downAt = (id, t) => { const l = downs[id]; if (!l) return false; for (const d of l) if (t >= d[0] && t <= d[1]) return true; return false; };
     const halts = SUBS? p.events.filter(e => e.type===EV.STOPPAGE).map(e => [e.matchSecond, e.until]) : [];
+    // (Stage Q, Q-b4: the camera's short cuts, listed here because the linesmen's flags are timed by them; the rest is by frameAt, below)
+    const shots = [];
+    if (QB4ON){
+      for (const e of incEvents){ if (e.flagAt===null || e.flagAt===undefined || !e.stood || e.reason==='foul') continue; const line = e.stood.x > 0.5? 0 : 1;
+        if (e.type===EV.NO_GOAL && e.intoNet) shots.push({ id: 'flag:' + e.id, kind: 'flag', from: e.intoNet + 0.25, to: e.intoNet + 2.85, line, eventId: e.id });
+        else if (e.type===EV.OFFSIDE) shots.push({ id: 'offside:' + e.id, kind: 'offside', from: e.whistleAt - 0.2, to: e.whistleAt + 1.6, line, phone: true, ifOut: true, eventId: e.id }); }
+      if (SUBS){ let busyTo = -1; for (const e of p.events){ if (e.type!==EV.SUBSTITUTION || e.why==='half-time' || e.matchSecond - 0.5 < busyTo) continue;   // (a second change in the same stoppage keeps the frame it had)
+        shots.push({ id: 'off:' + e.id, kind: 'off', from: e.matchSecond - 0.5, to: e.matchSecond + 3.4, who: e.playerId, phone: true, eventId: e.id }, { id: 'on:' + e.id, kind: 'on', from: e.matchSecond + 3.4, to: e.matchSecond + 9, who: e.onId, phone: true, eventId: e.id }); busyTo = e.matchSecond + 9; } }
+      shots.sort((a, b) => a.from - b.from);
+      for (let i = shots.length - 1; i > 0; i--) if (shots[i].from < shots[i - 1].to){ if (shots[i - 1].eventId===shots[i].eventId) shots[i - 1].to = shots[i].from; else shots.splice(i, 1); }   // (never two at once: the earlier one is kept)
+    }
+    const shotFor = eventId => shots.find(s => s.eventId===eventId) || null;
     const subMoments = SUBS? p.events.filter(e => (e.type===EV.SUBSTITUTION && e.why!=='half-time') || e.type===EV.INJURY).map(e => e.type===EV.INJURY? { from: e.matchSecond, to: e.until - 3, who: [[e.playerId, 'hard']] } : { from: e.matchSecond - 0.5, to: e.matchSecond + 9, who: [[e.onId, 'hard'], [e.playerId, 'must']] }) : [];
     const ctx = { p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes: kickCuts, setCuts, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot,
+      leaveBy: QB4SUBS? (id => leaveWin[id] || null) : null,
       haltAt: SUBS? (t => halts.some(h => t >= h[0] && t <= h[1])) : null, isOnIdx: SUBS? ((i, t) => !offAt(players[i].id, t)) : null, walkOff: SUBS? (id => outTime[id]!==undefined || onTime[id]!==undefined) : null,
       extraCues: (SUBS || incCues.length || dbCues.length)? incCues.concat(dbCues, SUBS? injuries.flatMap(e => { const up = e.until - (e.leaves? 8 : 2); return [{ id: e.playerId, from: e.matchSecond, to: up - 1.2, action: 'dismay', extra: { variant: 1 } }, { id: e.playerId, from: up - 1.2, to: up, action: 'getup', extra: {} }]; }) : []) : null, dirAt, attackAt, lastIndex };
     ctx.ballAt = t => MD.interactions.ballAt(ctx, t);
@@ -1030,6 +1056,7 @@
     ctx.c2 = C2ON;   // stage C2a
     ctx.c2d = C2ON && !(MD.STYLE && MD.STYLE.c2d===false);   // stage C2d   // stage C1 switched on (it builds on B2: with B2 off, the pictures of the earlier stages)
     ctx.qb1 = (MD.stageDOn? MD.stageDOn() : true) && !(MD.STYLE && MD.STYLE.qb1===false);   // Stage Q, Q-b1 (John, 12 December 2026): natural movement (trajectories.js, behaviour.js)
+    ctx.qb4 = QB4ON && !(MD.STYLE && MD.STYLE.qb4Onside===false);   // Stage Q, Q-b4 (V12 / Q9): a man a pass is for times his run to be onside as it is played (behaviour.js)
     // stage C1, a man taken on: from jockeyFrom the defender backs off in front of him; at the moment they meet the attacker
     // cuts past (the defender lunges, is left, and turns to chase back), turns back with it, or is tackled (the TACKLE does that)
     const takeOns = p.events.filter(e => e.type===EV.TAKE_ON && index[e.playerId]!==undefined && index[e.defenderId]!==undefined && e.at)
@@ -1189,10 +1216,14 @@
     // The record's line is never moved by him: he is drawn only. Worked out a quarter-second at a time, as far as asked.
     const LINE = DON? (() => {
       const Y0 = [-1.5/B.PY, 1 + 1.5/B.PY], STEP = 0.25, VMAX = 9.0, tr = [[], []], flags = [[], []];
+      // (Stage Q, Q-b4: the flag stays up until the camera's cut to it is over; with Q-b4 off there is none and the times are as they were)
+      const cutEnd = e => { const s = shotFor(e.id); return s? s.to : -Infinity; };
       for (const e of incEvents){ if (e.flagAt===null || e.flagAt===undefined || !e.stood) continue; const j = e.stood.x > 0.5? 0 : 1, yy = j===0? e.stood.y : 1 - e.stood.y, pt = yy > 2/3? 0 : yy > 1/3? 1 : 2;
         if (e.decideAt){ const c = consultsDb.find(x => x.subject==='nogoal' && x.recordId===e.recordId); const st = c? c.startAt : e.whistleAt + 0.9;   // (Stage D, D-b: asked by the referee: the flag up until he comes, lowered as they talk, then held out at the decision)
-          flags[j].push({ from: e.playedAt, to: e.flagAt, flag: 'down' }, { from: e.flagAt, to: st + 0.8, flag: 'up' }, { from: st + 0.8, to: e.decideAt, flag: 'down' }, { from: e.decideAt, to: e.decideAt + 2.7, flag: 'point', point: pt }); continue; }
-        flags[j].push({ from: e.playedAt, to: e.flagAt, flag: 'down' }, { from: e.flagAt, to: e.whistleAt + 0.5, flag: 'up' }, { from: e.whistleAt + 0.5, to: e.whistleAt + 3.2, flag: 'point', point: pt }); }
+          const up = Math.max(st + 0.8, cutEnd(e));
+          flags[j].push({ from: e.playedAt, to: e.flagAt, flag: 'down' }, { from: e.flagAt, to: up, flag: 'up' }, { from: up, to: Math.max(up, e.decideAt), flag: 'down' }, { from: Math.max(up, e.decideAt), to: Math.max(up, e.decideAt) + 2.7, flag: 'point', point: pt }); continue; }
+        const up = Math.max(e.whistleAt + 0.5, cutEnd(e));
+        flags[j].push({ from: e.playedAt, to: e.flagAt, flag: 'down' }, { from: e.flagAt, to: up, flag: 'up' }, { from: up, to: up + 2.7, flag: 'point', point: pt }); }
       // Stage D, D-b: a consultation: he walks along his line to where the referee comes, flag down, until the decision; his flag waved
       // to call the referee for a penalty he saw, or for an offence behind the referee's back
       const meets = [[], []];
@@ -1239,13 +1270,16 @@
         let x = q.x, y = q.y;
         const off = offAt(pl.id, t);
         if (off){ const sp = offSpot(pl.id); if (Math.hypot(x-sp.x, y-sp.y) < 0.002){ x = sp.x; y = sp.y; } }
+        // (Stage Q, Q-b4: off the pitch, but seen: leaving after a change until he is over the touchline or at the bench, or waiting
+        // to come on. For the 3.4 seconds of the cut to him he is drawn wherever he is: a man taken off beside the bench is seen stepping over the line)
+        let offShown; if (off && QB4SUBS){ const lw = leaveWin[pl.id], ww = waitWin[pl.id]; if (lw && t >= lw.from && t < lw.to){ const sp = offSpot(pl.id), M = 1.2; if (t < lw.from + 3.4 || (x*B.PX > -M && x*B.PX < B.PX + M && y*B.PY > -M && y*B.PY < B.PY + M && Math.hypot((x - sp.x)*B.PX, (y - sp.y)*B.PY) > 1.0)) offShown = 'leaving'; } else if (ww && t >= ww.from && t < ww.to) offShown = 'waiting'; }
         let action = 'none', actionPhase = 0, aim = null, actionDetail = null;
         const cl = cues[pl.id]; const ci = lastIndex(cl, t, c=>c.from);
         if (ci>=0 && t<=cl[ci].to){ const c = cl[ci]; action = c.action; actionPhase = (t - c.from)/Math.max(0.01, c.to - c.from); if (c.aimX!==undefined) aim = { x: c.aimX, y: c.aimY }; actionDetail = cueDetail(c); }
         const speed = q.speed; const movement = movementOf(speed);                      // a dismissed man walks off, he does not slide
         let facingAngle = q.facing;
         if (aim && action!=='celebrate' && action!=='booked'){ const d = Math.hypot((aim.y - y)*B.PY, (aim.x - x)*B.PX); if (d > 0.3) facingAngle = Math.atan2((aim.y - y)*B.PY, (aim.x - x)*B.PX) + (action==='bicycle'? Math.PI : 0); }   // (stage C2c: an overhead kick is struck with his back to where it goes)
-        return { id: pl.id, teamId: pl.teamId, name: pl.name, shirtNo: pl.shirtNo, role: roleAt(i, t), x, y, vx: q.vx, vy: q.vy, speedMs: speed, movement, facingAngle, action, actionPhase, actionDetail, anim: ANIM_ALIAS[action]||'idle', aim, intent: q.role, hasBall: ball.carrier===pl.id, sentOff: off };
+        return { id: pl.id, teamId: pl.teamId, name: pl.name, shirtNo: pl.shirtNo, role: roleAt(i, t), x, y, vx: q.vx, vy: q.vy, speedMs: speed, movement, facingAngle, action, actionPhase, actionDetail, anim: ANIM_ALIAS[action]||'idle', aim, intent: q.role, hasBall: ball.carrier===pl.id, sentOff: off, offShown };
       });
       // stage C1: the dribbling touch, drawn as he plays the ball on (the first seventh of each touch's stretch)
       if (ball.touchU!==undefined && ball.touchU >= 0 && ball.touchU < 0.14){ const q = out[index[ball.carrier]]; if (q && q.action==='none'){ q.action = 'touch'; q.actionPhase = ball.touchU/0.14; q.anim = 'touch'; } }
@@ -1264,7 +1298,7 @@
         possession: ball.team, attackDir: { [H]: dirAt(H, t), [A]: dirAt(A, t) }, attack: { [H]: attackAt(H, t), [A]: attackAt(A, t) }, formations: SUBS? (setAt(t).anchors.formations || formations) : formations,
         ball: { x: ball.x, y: ball.y, z: ball.z, carried: !!ball.carried, feet: ball.feet || null, inFlight: ball.inFlight, carrierId: outHeld? null : ball.carrier, state: outHeld? 'dead' : ball.state, actionId: ball.from? (ball.from.eventId||null) : null },   // (stage C2b: a ball in the thrower's hands is out of play until it is thrown: dead, and nobody's at his feet)
         players: out, ref, lines: LINE? LINE(t) : null, setPiece: win? win.kind : null, crowd, contact,
-        celebration: celebrationCutAt(t), cameraInterest: interestAt(ball, t, win, flash), frame: frameAt(t), frameAt, lastCut: lastCutAt(t),   // frameAt: so the camera can look ahead when it chooses its scale
+        celebration: celebrationCutAt(t), cameraInterest: interestAt(ball, t, win, flash), frame: frameAt(t), frameAt, lastCut: lastCutAt(t), shot: shotAt(t),   // frameAt: so the camera can look ahead when it chooses its scale
         named: namedAt(ball, t), flash, live: phase==='firstHalf'||phase==='secondHalf'||phase==='extraTime1'||phase==='extraTime2',
         freeKick: fkSpanAt(t),   // stage B2: a direct free kick from its being given to some seconds after the kick, for the camera
       };
@@ -1289,7 +1323,30 @@
     // the free kick the instant is part of, from its being given until four seconds after the ball arrives (time enough for a
     // camera that zoomed out for it to come back)
     function fkSpanAt(t){ for (const f of fkSpans) if (t >= f.given && t <= f.arriveAt + 4) return f; return null; }
-    function frameAt(t){
+    // ---- Stage Q, Q-b4: a short, deliberate cut to the one who matters ----
+    // John, 11 December 2026: "Rather than necessarily widening the camera to include everyone, I'd like to consider whether a
+    // short, deliberate camera cut to the relevant participant would provide a clearer and more engaging experience. In
+    // particular, when a goal is disallowed for offside, briefly showing the linesman with his flag clearly raised may be more
+    // effective than attempting to include both him and the attacking player in the same picture." And V19: "so the player
+    // coming off and the substitute entering the pitch are clearly identifiable without unnecessary wide zoom-outs".
+    // A cut here is the camera's alone: nothing in the scene is moved or placed for it, the clock runs on, and when it is over
+    // the picture is back where the play is. The scene says when and on whom; the camera (iso-camera.js) takes it or not:
+    //   flag      a goal disallowed for offside: from a quarter of a second after the ball is in the net, the linesman who
+    //             flagged, his flag up, for 2.6 match seconds (a second and a half at the game's pace). On every stage.
+    //   offside   an offside given in a highlight: the same linesman at the whistle, for 1.8 match seconds. On a phone only, and
+    //             only when he is not already in the picture.
+    //   off, on   a substitution: the man going off as he leaves, then the substitute coming on. On a phone only, where the two
+    //             are too far apart for one picture.
+    // The points of a cut replace the frame's own while it lasts; the frame itself (below) is as it was, for a stage that does
+    // not take the cut and for the camera's choice of scale. Never in a fast-forward. With Q-b4 off there are none.
+    const shotAt = t => { for (const s of shots){ if (s.from > t) break; if (t < s.to) return s; } return null; };
+    const shotPoints = (s, t) => { const pts = [];
+      if (s.line!==undefined){ const L = LINE? LINE(t)[s.line] : null; if (!L) return null; const y = Math.max(-0.03, Math.min(1.03, L.y));
+        pts.push({ x: L.x, y, z: 1.2, what: 'linesman', weight: 'hard' }, { x: L.x, y, z: 2.7, what: 'flag', weight: 'must' }); }
+      else { const q = posAt(s.who, t); if (!q) return null; pts.push({ x: q.x, y: Math.max(-0.03, Math.min(1.05, q.y)), z: 1.0, what: s.kind==='on'? 'substitute' : 'leaving', weight: 'hard' }); }
+      return { id: s.id, kind: s.kind, from: s.from, to: s.to, phone: !!s.phone, ifOut: !!s.ifOut, points: pts }; };
+    function frameAt(t){ const pts = frameBase(t); if (shots.length){ const s = shotAt(t), sp = s? shotPoints(s, t) : null; if (sp) pts.shot = sp; } return pts; }
+    function frameBase(t){
       const ball = ctx.ballAt(t); const win = celebrationAt(t, ball);
       const celebrating = !!win;
       const settled = celebrating && t - win.from > CELEB_CUT;
@@ -1368,7 +1425,8 @@
       for (const e of incEvents){ if (t < e.playedAt - 1.5 || t > e.whistleAt + 2.5) continue;
         const aq = posAt(e.playerId, t); add(aq, 'offside', 'must');
         if (aq && t <= e.playedAt + 0.6){ const w = windows.find(x => x.incId===e.id && x.off); if (w){ let best = null, bd = 1e9; for (const id in w.off.backs){ const q = posAt(id, t); if (q){ const d = Math.abs(q.y - aq.y); if (d < bd){ bd = d; best = q; } } } add(best, 'line', 'nice'); } }
-        if (LINE && e.flagAt!==null && e.flagAt!==undefined && t >= e.flagAt - 0.3){ const L = LINE(t)[e.stood.x > 0.5? 0 : 1]; pts.push({ x: L.x, y: Math.max(-0.02, Math.min(1.02, L.y)), z: 1.8, what: 'linesman', weight: 'must' }); }
+        // (Stage Q, Q-b4: when a goal is disallowed the cut shows him, so the picture of the goalmouth need not be widened to hold him)
+        if (LINE && e.flagAt!==null && e.flagAt!==undefined && t >= e.flagAt - 0.3){ const L = LINE(t)[e.stood.x > 0.5? 0 : 1]; pts.push({ x: L.x, y: Math.max(-0.02, Math.min(1.02, L.y)), z: 1.8, what: 'linesman', weight: (QB4ON && e.type===EV.NO_GOAL && shotFor(e.id))? 'nice' : 'must' }); }
         if (e.reason==='foul' && t >= e.whistleAt - 0.3){ const r = traj.sample(t).ref; pts.push({ x: r.x, y: r.y, z: 1.8, what: 'referee', weight: 'must' }); } }
       // Stage D, D-b: while the referee asks his linesman, the two of them; a confrontation, the two men and the referee; an offence
       // behind the referee's back, the offender and the man he struck, and the linesman once his flag goes; an appeal, the man down
@@ -1396,7 +1454,7 @@
     // the camera's cuts are the scene's: every restart from the centre spot after the first (a half placed rather than run
     // to, the kick-off after a goal), where the picture cuts to the centre circle rather than whipping across the pitch
     const lastCutAt = t => { let c = -1; for (const x of cutTimes){ if (x <= t) c = x; else break; } return c; };
-    return { getSceneAt, frameAt, duration, keyframes: keys, anchors: anchorSets[0].anchors, anchorSets, phases, windows, formations, trajectory: traj, cutTimes, takeOns: ctx.takeOns, controls, throwIns: throwKeys.map(k => { const e = evById[k.eventId] || {}; return { t: e.release, ready: k.t, collect: e.collect, playerId: k.carrier, teamId: k.team, long: !!e.long, outcome: e.outcome || null, at: e.at }; }) };   // (takeOns: stage C1, the duels drawn as such)
+    return { shots: shots.map(s => ({ id: s.id, kind: s.kind, from: s.from, to: s.to, phone: !!s.phone, ifOut: !!s.ifOut, eventId: s.eventId, who: s.who || null })), getSceneAt, frameAt, duration, keyframes: keys, anchors: anchorSets[0].anchors, anchorSets, phases, windows, formations, trajectory: traj, cutTimes, takeOns: ctx.takeOns, controls, throwIns: throwKeys.map(k => { const e = evById[k.eventId] || {}; return { t: e.release, ready: k.t, collect: e.collect, playerId: k.carrier, teamId: k.team, long: !!e.long, outcome: e.outcome || null, at: e.at }; }) };   // (takeOns: stage C1, the duels drawn as such)
   }
 
   MD.createScene = createScene; MD.PHASE_LABEL = PHASE_LABEL;

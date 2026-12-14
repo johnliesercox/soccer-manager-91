@@ -61,6 +61,7 @@
   const DC = () => !!(MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false);
   const QB2 = () => !!(MD.stageQb2On && MD.stageQb2On());   // Stage Q, Q-b2
   const QB3 = () => !!(MD.stageQb3On && MD.stageQb3On());   // Stage Q, Q-b3
+  const QB4 = () => !!(MD.stageQb4On && MD.stageQb4On());   // Stage Q, Q-b4
   const SHOTS = new Set([EV.SHOT_SAVED, EV.SHOT_WIDE, EV.SHOT_POST, EV.SHOT_BLOCKED]);
   function mergeWindows(w, end){
     w.sort((x,y)=>x.a-y.a);
@@ -658,6 +659,9 @@
     const look = function(at, state){
       state = state || {}; let wave, target, seg = null;
       let inner = !state.segFF && scene.cutTimes? scene.cutTimes.find(x => x > at + 0.05 && x < at + 3.5) : undefined;
+      // (Stage Q, Q-b4: the camera's short cuts, to the linesman's flag or to a man coming off, and the cut back from each, are
+      // got ready for like any other cut inside a highlight, so that the ground under them is not painted in the one frame)
+      if (!state.segFF && scene.shots && scene.shots.length && QB4()){ let c; for (const s of scene.shots){ if (s.from > at + 3.5) break; for (const x of [s.from, s.to]) if (x > at + 0.05 && x < at + 3.5 && (c===undefined || x < c)) c = x; } if (c!==undefined && (inner===undefined || c < inner)) inner = c; }
       if (!state.segFF){
         const g = goalTimes.find(x => x > at - 1.5 && x < at + 4);
         if (g!==undefined && g > at) wave = g;

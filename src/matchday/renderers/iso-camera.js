@@ -62,9 +62,30 @@
 
   // Does everything the scene insists on seeing at these instants fit in a w x h view at scale P?
   const marginOf = pt => pt.weight==='hard'? MARGIN.ball : pt.tight? MARGIN.tight : pt.what==='post'? MARGIN.post : MARGIN.soft;   // tight: the men and the goal of a free kick (stage B2)
+  // ---- Stage Q, Q-b4: a short, deliberate cut to the one who matters (scene.js says when and on whom: frame.shot) ----
+  // While the scene offers a cut and this stage takes it, the cut's points are the frame, the picture is at the close scale, and
+  // the camera cuts to it and cuts back when it is over (a pan in place of a cut when what it shows is near where the picture
+  // already is, as with the scorer after a goal). A stage takes a cut unless it is for a phone only and this is not one (under
+  // 700 pixels wide, or under 320 high on one turned on its side, as for the free kick's zoom), or it is one to take only when
+  // its subject is out of the picture and he is in it as the cut begins (decided once, at that moment). Never in a
+  // fast-forward (state.noShots, set by the renderer). With Q-b4 off no cut is offered.
+  const qb4Cam = () => !!(MD.stageQb4On && MD.stageQb4On());
+  const phoneStage = (w, h) => w < 700 || h < 320;
+  function shotOf(state, scene, w, h){
+    const sh = scene && scene.frame && scene.frame.shot; if (!sh || !sh.points || !sh.points.length || state.noShots || !qb4Cam()) return null;
+    if (sh.phone && !phoneStage(w, h)) return null;
+    if (sh.ifOut){
+      if (state.shotSeen!==sh.id){ state.shotSeen = sh.id;
+        if (state.cx===undefined || !state.lastP || state.w!==w || state.h!==h) state.shotTake = true;
+        else { const q = screenOf(sh.points[0], state.lastP); state.shotTake = !(Math.abs(q.sx - state.cx) <= w/2 - w*MARGIN.soft[0] && Math.abs(q.sy - state.cy) <= h/2 - h*MARGIN.soft[1]); } }
+      if (!state.shotTake) return null; }
+    return sh;
+  }
   function fits(scene, times, w, h, P){
     for (const t of times){
-      const pts = scene.frameAt? scene.frameAt(t).filter(q=>q.weight!=='nice') : null; if (!pts || pts.length < 2) continue;
+      const fr = scene.frameAt? scene.frameAt(t) : null;
+      if (fr && fr.shot && !fr.shot.ifOut && (!fr.shot.phone || phoneStage(w, h)) && qb4Cam()) continue;   // (Stage Q, Q-b4: a moment shown in a cut of its own asks nothing of the highlight's scale)
+      const pts = fr? fr.filter(q=>q.weight!=='nice') : null; if (!pts || pts.length < 2) continue;
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const pt of pts){ const s = screenOf(pt, P); const m = marginOf(pt); x0 = Math.min(x0, s.sx - w*m[0]); x1 = Math.max(x1, s.sx + w*m[0]); y0 = Math.min(y0, s.sy - h*m[1]); y1 = Math.max(y1, s.sy + h*m[1]); }
       if (x1 - x0 > w || y1 - y0 > h) return false;
@@ -142,6 +163,7 @@
   }
   const wideLosesBall = (scene, times, w, h, closeP, wideP) => h >= 0.4*w && times.some(t => !ballKept(scene, t, w, h, wideP) && ballKept(scene, t, w, h, closeP));
   function chooseP(state, scene, segment, w, h, closeP, wideP, snap){
+    if (shotOf(state, scene, w, h)) return closeP;   // (Stage Q, Q-b4: a cut to the linesman or to a man coming off is at the close scale; the highlight's own choice is kept for when it is over)
     const key = planKey(scene, segment, w, h, closeP);
     if (!snap && state.pKey===key && state.P) return state.P;
     if (!snap && state.P && state.pKey && state.pKey.indexOf('none:')!==0 && !segment) return state.P;
@@ -186,10 +208,11 @@
     if (mode==='whole'){
       const cam = PR.fit(w, h, DIM.runoff + 1.5);
       cam.ox = Math.round(cam.ox); cam.oy = Math.round(cam.oy); cam.mode = 'whole';
-      state.cx = undefined; return cam;
+      state.cx = undefined; state.shot = null; state.lastShot = null; return cam;   // (Stage Q, Q-b4: the whole pitch is in view; no cut is taken)
     }
     const P = followP || FOLLOW_P;
-    const ci = scene.cameraInterest || { x: scene.ball.x, y: scene.ball.y, kind:'openPlay' };
+    const shot = shotOf(state, scene, w, h);   // (Stage Q, Q-b4)
+    const ci = shot? { x: shot.points[0].x, y: shot.points[0].y, kind: 'shot' } : (scene.cameraInterest || { x: scene.ball.x, y: scene.ball.y, kind:'openPlay' });
     const kind = ci.kind;
     // where to look: the interest, led towards where it is going
     let ix = ci.x, iy = ci.y;
@@ -211,7 +234,7 @@
     // centre the interest asks for is clamped into the intersection: the hard points' interval first (the ball, or the
     // scorer through a celebration; it always fits), narrowed by the must points when that leaves room, and by the
     // nice-to-haves when that still does.
-    const frame = scene.frame || []; const hard = [];
+    const frame = shot? shot.points : (scene.frame || []); const hard = [];
     const pts = frame.map(pt => ({ sp: screenOf(pt, P), mg: marginOf(pt), weight: pt.weight||'must' }));
     if (!frame.length){ pts.push({ sp: screenOf({ x: scene.ball.x, y: scene.ball.y, z: Math.max(0, scene.ball.z||0)*PR.BALL_Z_M }, P), mg: MARGIN.ball, weight: 'hard' }); }   // a scene without framing points: the ball
     const narrow = (iv, q) => { const lo = [q.sp.sx + w*q.mg[0] - w/2, q.sp.sy + h*q.mg[1] - h/2], hi = [q.sp.sx - w*q.mg[0] + w/2, q.sp.sy - h*q.mg[1] + h/2]; const n = { x0: Math.max(iv.x0, lo[0]), x1: Math.min(iv.x1, hi[0]), y0: Math.max(iv.y0, lo[1]), y1: Math.min(iv.y1, hi[1]) }; return (n.x0 <= n.x1 && n.y0 <= n.y1)? n : null; };
@@ -234,8 +257,10 @@
     // the cut to the scorer: a cut when he is some way from the goalmouth the camera is on, a pan when he is near it
     const cel = scene.celebration; const celebCut = !!(cel && state.lastCelebCut!==cel.cut); if (cel) state.lastCelebCut = cel.cut;
     const far = state.cx!==undefined && Math.hypot(cx - state.cx, cy - state.cy) > 0.22*w;
-    state.snapped = !!(snap || sceneCut || (celebCut && far) || state.cx===undefined || state.w!==w || state.h!==h || state.lastP!==P);
-    state.cutKind = !state.snapped? null : snap? 'hud' : sceneCut? 'scene' : (celebCut && far)? 'celebration' : 'reset';
+    // (Stage Q, Q-b4) into a cut to the linesman or to a man coming off, and back out of it: a cut when it is some way off
+    const shotId = shot? shot.id : null, shotCut = (state.lastShot || null)!==shotId; state.lastShot = shotId; state.shot = shotId;
+    state.snapped = !!(snap || sceneCut || (celebCut && far) || (shotCut && far) || state.cx===undefined || state.w!==w || state.h!==h || state.lastP!==P);
+    state.cutKind = !state.snapped? null : snap? 'hud' : sceneCut? 'scene' : (celebCut && far)? 'celebration' : (shotCut && far)? 'shot' : 'reset';
     if (state.snapped){
       state.cx = cx; state.cy = cy; state.vx = 0; state.vy = 0; state.w = w; state.h = h; state.lastP = P;
     } else {
@@ -255,5 +280,5 @@
     return { P, ox: Math.round(w/2 - state.cx), oy: Math.round(h/2 - state.cy), mode: 'follow' };
   }
 
-  MD.iso.camera = { update, chooseP, planJob, fits, needP, fkZoom, ZOOM, clampToGround, FOLLOW_P, BOUNDS, EDGE: EDGE0, EDGE_B, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
+  MD.iso.camera = { shotOf, phoneStage, update, chooseP, planJob, fits, needP, fkZoom, ZOOM, clampToGround, FOLLOW_P, BOUNDS, EDGE: EDGE0, EDGE_B, PAN_MAX, SHOT_PAN, OMEGA, MARGIN };
 })(typeof window!=='undefined'? window : globalThis);

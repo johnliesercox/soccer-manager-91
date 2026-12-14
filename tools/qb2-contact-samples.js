@@ -7,10 +7,11 @@
 // the line the ball leaves on, more than 25 degrees from the one recorded). The audit itself looks at eighty matches of one
 // world; this looks at any world, with the substitution rules off or on, and with Q-b2 off for comparison.
 //
-//   node tools/qb2-contact-samples.js <seed> <matches> <rules: 0|1> [--no-qb2] [--audit-sample]
+//   node tools/qb2-contact-samples.js <seed> <matches> <rules: 0|1> [--no-qb2] [--no-qb4] [--no-onside] [--audit-sample]
+// (Stage Q, Q-b4: --no-qb4 gives the Q-b3 build; --no-onside leaves Q-b4 on but for the timed run of the man a pass is for, V12)
 const path = require('path');
 const BA = require(path.join(__dirname, 'ball-audit.js')); const E = globalThis.Engine, MD = globalThis.Matchday;
-const seed = +process.argv[2] || 1991, N = +process.argv[3] || 40, subs = process.argv[4]==='1'; if (process.argv.includes('--no-qb2')) MD.STYLE.qb2 = false;
+const seed = +process.argv[2] || 1991, N = +process.argv[3] || 40, subs = process.argv[4]==='1'; if (process.argv.includes('--no-qb2')) MD.STYLE.qb2 = false; if (process.argv.includes('--no-qb4')) MD.STYLE.qb4 = false; if (process.argv.includes('--no-onside')) MD.STYLE.qb4Onside = false;
 // --audit-sample: the audit's own sample (the matches tools/ball-audit.js looks at for this world), counted the same exact way;
 // its table rounds each column to a whole per cent
 const OWN = process.argv.includes('--audit-sample');

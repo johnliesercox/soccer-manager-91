@@ -123,7 +123,14 @@ for (const [label, subs, seed, weeks] of [['off', false, 1993, 4], ['on', true, 
           if (!(mg > 0.3 && g.att > g.ball && g.att > 0.5)) R.line.push(`${p.matchId} ${e.minute}' ${e.how}: ${mg.toFixed(2)} m`);
           const j = e.stood.x > 0.5? 0 : 1, L = s.lines[j]; R.lineErr.push(Math.abs((g.ax(L.x) - Math.max(g.second, g.ball))*PX));
           const up = sc.getSceneAt((e.flagAt + e.whistleAt)/2); if (up.lines[j].flag!=='up' || up.lines[1 - j].flag!=='down') R.flagWrong++;
-          const pt = sc.getSceneAt((e.decideAt || e.whistleAt) + 1.5); if (pt.lines[j].flag!=='point') R.flagWrong++;   // (Stage D, D-b, a justified change: a goal disallowed after the referee consults his linesman is pointed to at the decision, decideAt; test-drama.js holds the consultation)
+          // (Stage Q, Q-b4, 14 December 2026, a justified change for V10, John, 11 December 2026: "when a goal is disallowed for offside,
+          // briefly showing the linesman with his flag clearly raised may be more effective". The camera now cuts to the linesman, and
+          // his flag stays up until that cut is over (2.6 seconds after the ball is in the net; 1.6 after the whistle for an offside)
+          // before he holds it out across the pitch. So the pointing is looked for half a second after the cut ends, where there is
+          // one, and a second and a half after the whistle as before where there is none: with Q-b4 off the scene has no cuts.)
+          const cut = (sc.shots || []).find(x => x.eventId===e.id), ptAt = Math.max((e.decideAt || e.whistleAt) + 1.5, cut? cut.to + 0.5 : 0);
+          const pt = sc.getSceneAt(ptAt); if (pt.lines[j].flag!=='point') R.flagWrong++;   // (Stage D, D-b, a justified change: a goal disallowed after the referee consults his linesman is pointed to at the decision, decideAt; test-drama.js holds the consultation)
+          if (cut && cut.kind==='flag' && sc.getSceneAt(cut.to - 0.1).lines[j].flag!=='up') R.flagWrong++;   // (and through the cut it is up)
           if (e.trap){ R.traps++; const s0 = sc.getSceneAt(e.playedAt - 1.6), g0 = geom(s0, e.teamId, e.playerId); if (g0.second > g.second + 1.5/PX) R.trapStep++; } }
         // the free kick: to the other side, from where he stood when the ball was played (an offside) or by the goalkeeper
         if (e.type===EV.OFFSIDE){ const s = sc.getSceneAt(e.restartAt - 0.4); R.restart.push(Math.hypot((s.ball.x - e.spot.x)*PX, (s.ball.y - e.spot.y)*PY) < 1.0 && s.ball.carrierId===e.takerId && s.possession!==e.teamId); }

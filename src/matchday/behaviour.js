@@ -123,7 +123,11 @@
       const pl = players[i]; const o = out[i];
       let tx, ty, band = BAND.JOG, role = 'shape'; o.tight = false; if (ctx.qb1) o.face = undefined;
       if (ctx.downAt && ctx.downAt(pl.id, t) && !ctx.offAtIdx(i, t)){ tx = pos[i].x; ty = pos[i].y; band = BAND.STILL; role = 'set'; }   // stage B2: a goalkeeper down after a dive gets up where he is
-      else if (ctx.offAtIdx(i, t)){ const spot = ctx.offSpot(pl.id); tx = spot.x; ty = spot.y; band = (ctx.walkOff && ctx.walkOff(pl.id) && dm(pos[i].x, pos[i].y, tx, ty) < 20)? BAND.WALK : BAND.JOG; role = 'off'; }   // (Stage S, S-d: a man taken off walks the last of the way)
+      else if (ctx.offAtIdx(i, t)){ const spot = ctx.offSpot(pl.id); tx = spot.x; ty = spot.y; band = (ctx.walkOff && ctx.walkOff(pl.id) && dm(pos[i].x, pos[i].y, tx, ty) < 20)? BAND.WALK : BAND.JOG; role = 'off';   // (Stage S, S-d: a man taken off walks the last of the way)
+        // (Stage Q, Q-b4: a man taken off is now seen leaving, so he leaves at the pace that has him at the bench before play goes
+        // on: a walk when he is near it, a jog or a run from the far side; one going off hurt never faster than a quick jog
+        // (4.4 m/s: at a jog's 3.6 a hurt man on the far touchline was still a few metres short when play went on, measured))
+        const lv = ctx.leaveBy? ctx.leaveBy(pl.id) : null; if (lv){ const top = lv.hurt? 4.4 : BAND.RUN, d = dm(pos[i].x, pos[i].y, tx, ty); band = d < 0.5? BAND.WALK : t < lv.by? Math.min(top, Math.max(BAND.WALK, 1.1*d/Math.max(0.5, lv.by - t))) : top; } }
       else if (win && win.targets[pl.id]){ const tg = win.targets[pl.id]; tx = tg.x; ty = tg.y; band = win.band && win.band[pl.id]? win.band[pl.id] : BAND.RUN; role = 'setPiece'; o.tight = !!(win.tight && win.tight[pl.id]);
         // (Stage Q, Q-b2, Q19: a man with a time to be there by makes his way at the pace that has him there then, from a walk, and
         // never faster than the window lets him: the man walking over to take a free kick that is waiting for him)
@@ -166,9 +170,15 @@
         const take = nextTake(i);
         if (take && take.t - t < 9){
           const spot = MD.interactions.standOf(take);           // where he stands so that his foot, head or hands meet the ball
-          const d = dm(pos[i].x, pos[i].y, spot.x, spot.y); const need = d/Math.max(0.2, take.t - t);
-          tx = spot.x; ty = spot.y; band = clamp(need*1.15, BAND.WALK, BAND.SPRINT); role = 'receiver';
-          if (need < BAND.WALK*0.6 && take.t - t > 3){ shapeFor(i); tx = (sx+spot.x)/2; ty = (sy+spot.y)/2; band = BAND.WALK; }   // no hurry yet
+          // (Stage Q, Q-b4, V12 / Q9: until the pass that is for him is played he comes no nearer the goal line than the offside
+          // line; he times his run. held: how far up the pitch he may be for now, and the moment the ball is played)
+          const held = ctx.qb4? onsideHold(ctx, t, i, pl, take, spot, pos, players, n, ball) : null, hx = held? held.x : spot.x, hy = held? held.y : spot.y;
+          // (held: he is restrained, never hurried. Short of his waiting place he comes on at the pace that would have had him at
+          // the ball on time, as he always did, and stops there if he reaches it before the ball is played; beyond it, he is
+          // back at it by then)
+          const d = dm(pos[i].x, pos[i].y, hx, hy); const need = (held && !held.back)? dm(pos[i].x, pos[i].y, spot.x, spot.y)/Math.max(0.2, take.t - t) : d/Math.max(0.2, (held? held.by : take.t) - t);
+          tx = hx; ty = hy; band = clamp(need*1.15, BAND.WALK, BAND.SPRINT); role = 'receiver';
+          if (need < BAND.WALK*0.6 && take.t - t > 3){ shapeFor(i); tx = (sx+hx)/2; ty = (sy+hy)/2; band = BAND.WALK; if (held) tx = held.dir===1? Math.min(tx, held.x) : Math.max(tx, held.x); }   // no hurry yet
         } else if (roleOf(i)==='GK'){
           const dir = pl.teamId===H? dirH : dirA; const gx = ownGoalX(i);
           const ballAx = dir===1? ball.x : 1-ball.x;                       // ball depth from this keeper's goal
@@ -356,6 +366,47 @@
   // exactly the paces and places they were given, so the man is beyond the line by the margin the scene asks)
   // (true: in the scene itself, or building up to one whose line is not known here; otherwise, building up to one, its own
   // description: the side whose line it is, the man it catches, the back men who stand on the line)
+  // Stage Q, Q-b4 (V12 / Q9; John, 11 December 2026: "Distinguish between the player's position when the ball is played and
+  // when he receives it"). Measured before this (tools/qb4-offside-positions.js): the man a pass is for walks to where it
+  // will reach him well before it is played, and in the highlights one match in two or three showed a pass played to a man
+  // standing a metre or more beyond the second-last opponent, with nothing given. Only his position as the ball is played
+  // is an offence, so the correction is in his timing and nowhere else: while a pass by a man of his own side that is for
+  // him has not yet been played, he comes no nearer the goal line than the offside line (the second-last opponent, the ball
+  // or halfway, whichever is nearest the goal), less a stride; the moment it is played he runs on to it. Where the ball is to
+  // reach him further beyond the line than he can run while it flies, he is let that much nearer, so that he still meets it:
+  // the contact comes first (a first version that trusted him to run 5.5 m/s from a standing start put one scorer in 19,751
+  // kicks 0.75 m from his shot, outside the 0.6 m tolerance, which is not moved), and those are counted by the measure. The record, the pass, where it reaches him and when
+  // are untouched. Not for a throw-in, a goal kick or a corner (no offence is possible), nor in the build-up to an offside
+  // the record gives, whose man must be caught. Returns null when he need not be held.
+  // MARGIN: how far inside the line he waits (m). SETTLE: he is at his waiting place this long before the ball is played, so
+  // that he is standing as it is, not still arriving. SLACK: metres in hand on what he can cover while the ball is in the air.
+  // UP, DOWN, VE, VM: the planner's own reckoning of what a man can cover in a given time and still arrive under control
+  // (trajectories.js, reachIn: 5 m/s each second speeding up, braking at nine tenths of the limit, arriving at 2 m/s),
+  // with a run's pace at the top, not a sprint's.
+  const ONSIDE = { MARGIN: 0.6, SETTLE: 0.3, SLACK: 0.8, UP: 5.0, DOWN: 5.85, VE: 2.0, VM: 7.0 };
+  function onsideReach(T){ if (T <= 0) return 0; const { UP, DOWN, VE, VM } = ONSIDE;
+    const t1 = (VE + DOWN*T)/(UP + DOWN); if (t1 >= T) return 0.5*UP*T*T;                 // too short a time to need to brake
+    if (UP*t1 > VM){ const ta = VM/UP, tb = (VM - VE)/DOWN, tc = T - ta - tb; if (tc >= 0) return 0.5*UP*ta*ta + VM*tc + (VM + VE)/2*tb; }
+    return 0.5*UP*t1*t1 + (UP*t1 + VE)/2*(T - t1); }
+  function onsideHold(ctx, t, i, pl, take, spot, pos, players, n, ball){
+    // (the pass that is for him: the key before the one at which he takes the ball; or, when he strikes it first time, the one
+    // before that, the ball's arrival there being nobody's)
+    let lk = ctx.keys[take.idx - 1]; if (lk && lk.kind!=='launch' && !lk.carrier && take.kind==='launch' && take.t - lk.t < 0.6) lk = ctx.keys[lk.idx - 1];
+    if (!lk || lk.kind!=='launch' || lk.team!==pl.teamId || !lk.carrier || lk.carrier===pl.id || lk.t <= t || lk.technique==='throw' || lk.shot) return null;
+    // (no offence is possible straight from a goal kick, a corner or a throw-in: the ball played by the man who has just been given one)
+    const free = ctx.qb4Free || (ctx.qb4Free = (() => { const m = {}, EV = MD.EVENT, ev = ctx.events; for (let k = 1; k < ev.length; k++){ const q = ev[k - 1]; if ((q.type===EV.GOAL_KICK || q.type===EV.CORNER || q.type===EV.THROW_IN) && ev[k].playerId===q.playerId && ev[k].teamId===q.teamId) m[ev[k].id] = true; } return m; })());
+    if (free[lk.eventId]) return null;
+    const lead = offsideAt(ctx, t); if (lead===true || (lead && lead.att===pl.id)) return null;   // (an offside the record gives: its own scene, and in the build-up the man it catches)
+    const dir = ctx.dirAt(pl.teamId, t), ax = x => dir===1? x : 1 - x, spotAx = ax(spot.x), pAx = ax(pos[i].x);
+    let a = -1, b = -1; for (let j = 0; j < n; j++){ if (players[j].teamId===pl.teamId || ctx.offAtIdx(j, t)) continue; const v = ax(pos[j].x); if (v > a){ b = a; a = v; } else if (v > b) b = v; }
+    const line = Math.max(b, ax(ball.x), 0.5) - ONSIDE.MARGIN/PX; if (spotAx <= line) return null;
+    // where he waits: where his way to the ball crosses the line; or, already beyond it, back on it, working across towards where the ball will come
+    let hAx = line, hy = pAx < line - 1e-6? pos[i].y + (spot.y - pos[i].y)*(line - pAx)/(spotAx - pAx) : pos[i].y + (spot.y - pos[i].y)*0.5;
+    // and no further from the ball's landing than he can run while it is on its way: the contact comes first
+    const reach = Math.max(0, onsideReach(take.t - lk.t) - ONSIDE.SLACK), D = Math.hypot((spotAx - hAx)*PX, (spot.y - hy)*PY);
+    if (D > reach){ const k = D > 1e-6? reach/D : 0; hAx = spotAx - (spotAx - hAx)*k; hy = spot.y - (spot.y - hy)*k; }
+    return { x: dir===1? hAx : 1 - hAx, y: hy, by: lk.t - ONSIDE.SETTLE, dir, back: pAx > hAx + 0.2/PX };
+  }
   function offsideAt(ctx, t){ const L = ctx.qb1Off || (ctx.qb1Off = (ctx.windows || []).filter(w => w.kind==='offside'));
     let lead = null; for (const w of L){ if (t < w.from - 8 || t > w.to) continue; if (t >= w.from) return true; const o = w.off || (L.find(x => x.incId===w.incId && x.off) || {}).off; if (!o) return true; lead = lead || o; }
     return lead; }

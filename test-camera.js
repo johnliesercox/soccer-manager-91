@@ -41,13 +41,20 @@ for (const v of VIEWS){
     const scene = MD.createScene(p); const pb = MD.createPlayback(p); const map = pb.timeMap();
     for (const seg of map.segs){
       if (seg.ff) continue; T.windows++;
-      const state = { anim: {} }; let first = true, lastOx = 0, lastOy = 0, lastP = null;
+      const state = { anim: {} }; let first = true, lastOx = 0, lastOy = 0, lastP = null, lastShot = null;
       for (let t = seg.a; t <= seg.b; t += 1/60){
         const s = scene.getSceneAt(t); const P = CAM.chooseP(state, s, { a: seg.a, b: seg.b }, v.w, v.h, v.closeP, v.wideP, first);   // every frame, as the game does
         if (first && P===v.wideP) T.wide++;
-        if (!first && P!==lastP){ T.pCuts++; if (!((s.celebration && Math.abs(s.celebration.cut - t) < 0.05) || (s.lastCut >= 0 && Math.abs(s.lastCut - t) < 0.05))) T.pCutsOdd++; }   // the scale changes only at a cut: to the scorer, or to the restart after him
-        lastP = P;
+        const pChanged = !first && P!==lastP; lastP = P;
         const cam = CAM.update(state, s, v.w, v.h, 'follow', 1/60, first, P);
+        // Stage Q, Q-b4 (14 December 2026), a justified addition. John, 11 December 2026: "Rather than necessarily widening the camera
+        // to include everyone, I'd like to consider whether a short, deliberate camera cut to the relevant participant would provide a
+        // clearer and more engaging experience. In particular, when a goal is disallowed for offside, briefly showing the linesman
+        // with his flag clearly raised". The camera now takes such cuts (the linesman's flag; on a phone, a substitution's two men
+        // and an offside's flag when the linesman is out of the picture): state.shot names the one being taken. A cut is at the
+        // close scale, so the scale may change as one begins and as it ends: those are cuts, like the cut to the scorer.
+        const shotNow = state.shot || null, atShot = shotNow!==lastShot; lastShot = shotNow;
+        if (pChanged){ T.pCuts++; if (!((s.celebration && Math.abs(s.celebration.cut - t) < 0.05) || (s.lastCut >= 0 && Math.abs(s.lastCut - t) < 0.05) || atShot)) T.pCutsOdd++; }   // the scale changes only at a cut: to the scorer, or to the restart after him (or, Q-b4, into or out of one of the camera's short cuts)
         if (!first && !state.snapped){ const step = Math.hypot(cam.ox - lastOx, cam.oy - lastOy); T.maxStep = Math.max(T.maxStep, step); if (step > CAM.PAN_MAX*CAM.SHOT_PAN*v.w/60 + 1.5) T.overCap++; } else T.cuts++;
         { const c = CAM.clampToGround(v.w/2 - cam.ox, v.h/2 - cam.oy, v.w, v.h, P); if (Math.hypot(c.cx - (v.w/2 - cam.ox), c.cy - (v.h/2 - cam.oy)) > 1.5) T.offGround = (T.offGround||0) + 1; }
         { const c = CAM.clampToGround(v.w/2 - cam.ox, v.h/2 - cam.oy, v.w, v.h, P, CAM.EDGE), d = Math.hypot(c.cx - (v.w/2 - cam.ox), c.cy - (v.h/2 - cam.oy)); if (d > 1.5){ T.past = (T.past||0) + 1; T.pastMax = Math.max(T.pastMax||0, d); } }   // (Stage D, D-c: frames that look past the edges the ground was drawn for at D-b, and by how many pixels at most)   // the view never leaves the painted ground
@@ -61,7 +68,11 @@ for (const v of VIEWS){
         // the man sent off (7% of those frames at the Q-b1 closeout). The scene now frames the two of them and marks the moments
         // (frame.away); through them, as through a celebration, it is they who matter and not the ball or the man holding it,
         // so those frames are left out of the ball's count and the carrier's. They are counted in the booking check below.
-        const away = !!pts.away; if (away) T.away = (T.away||0) + 1;
+        // (Q-b4: and through one of the camera's short cuts it is the man or the official the cut is to who matters. Those frames
+        // are left out of the ball's count, the carrier's and the empty-pitch count in the same way, and are held by their own
+        // check below: whoever the cut is to is in the picture in every frame of it. test-cuts.js holds the cuts themselves.)
+        const inShot = !!shotNow && !!pts.shot && pts.shot.id===shotNow; if (inShot){ T.shotCut = (T.shotCut||0) + 1; if (pts.shot.points.every(q => visible(q, cam, v.w, v.h, P))) T.shotCutIn = (T.shotCutIn||0) + 1; }
+        const away = !!pts.away || inShot; if (pts.away) T.away = (T.away||0) + 1;
         if (whats.has('scorer') || away) T.frames--; else if (visible({ x: s.ball.x, y: s.ball.y, z: Math.max(0, s.ball.z||0)*PR.BALL_Z_M }, cam, v.w, v.h, P)) T.ballIn++;   // through a celebration the scorer matters, not the ball in the net
         const allIn = names => pts.filter(q=>names.includes(q.what)).every(q=>visible(q, cam, v.w, v.h, P));
         if (whats.has('striker') && whats.has('post')){ T.shotFrames++; if (allIn(['striker','post'])) T.shotIn++; }
@@ -74,7 +85,7 @@ for (const v of VIEWS){
         if (whats.has('scorer')){ T.celebFrames++; if (allIn(['scorer'])) T.celebIn++; if (s.celebration && P===v.closeP) T.celebClose++; }
         if (whats.has('challenger')){ T.tackleFrames++; if (allIn(['challenger','carrier'])) T.tackleIn++; }
         // never an empty pitch: at least one player in view every frame, and the man on the ball whenever there is one
-        if (!s.players.some(q => !q.sentOff && visible({ x: q.x, y: q.y, z: 0 }, cam, v.w, v.h, P))) T.empty++;
+        if (!inShot && !s.players.some(q => !q.sentOff && visible({ x: q.x, y: q.y, z: 0 }, cam, v.w, v.h, P))) T.empty++;
         if (s.ball.carrierId && !away){ const c = s.players.find(q=>q.id===s.ball.carrierId); T.carrierFrames++; if (c && visible({ x: c.x, y: c.y, z: 0 }, cam, v.w, v.h, P)) T.carrierIn++; }
       }
     }
@@ -82,6 +93,7 @@ for (const v of VIEWS){
   const pct = (a, b) => b? (100*a/b).toFixed(1)+'%' : 'n/a';
   console.log(`${v.name} ${v.w}x${v.h}: ${T.windows} highlights (${T.wide} at the wider scale), ${T.frames} frames: ball in view ${pct(T.ballIn, T.frames)}, shots: striker and ball at the strike ${pct(T.strikesIn, T.strikes)} of ${T.strikes}, both posts at the arrival ${pct(T.arrivalsIn, T.arrivals)} of ${T.arrivals}, striker and both posts throughout ${pct(T.shotIn, T.shotFrames)} of ${T.shotFrames} frames, bookings (offender and referee) ${pct(T.cardIn, T.cardFrames)} of ${T.cardFrames}, celebrations (scorer) ${pct(T.celebIn, T.celebFrames)} of ${T.celebFrames}, challenges (both men) ${pct(T.tackleIn, T.tackleFrames)} of ${T.tackleFrames}; max pan ${T.maxStep.toFixed(1)} px per frame, over the cap ${T.overCap} frames; scale cuts ${T.pCuts} (${T.pCutsOdd} away from a goal), celebration frames at the close scale ${pct(T.celebClose, T.celebFrames)}; frames with no player in view ${T.empty}, man on the ball in view ${pct(T.carrierIn, T.carrierFrames)}`);
   console.log(`   ${v.name}: frames of a card shown away from the ball ${T.away||0} (left out of the ball's count and the carrier's; Q-b2)`);
+  console.log(`   ${v.name}: frames in one of the camera's short cuts ${T.shotCut||0}, whoever it is to in the picture in ${T.shotCutIn||0} (left out of the ball's count, the carrier's and the empty-pitch count; Q-b4)`);
   console.log(`   ${v.name}: frames looking past the D-b edge of the ground ${T.past||0} of ${T.all} (at most ${Math.round(T.pastMax||0)} px)`);
   console.log(`   ${v.name}: frames with no player in view ${T.empty} of ${T.all} (${(1000*T.empty/T.all).toFixed(2)} in a thousand); both posts at the arrival ${T.arrivalsIn} of ${T.arrivals}`);   // the two figures the phone camera sits near its limit on, printed always (the tactics lean is judged by them, style by style)
   ok(T.ballIn >= T.frames*0.995, `${v.name}: the ball is in view in at least 99.5% of frames`);
@@ -91,6 +103,7 @@ for (const v of VIEWS){
   ok(T.celebIn >= T.celebFrames*0.9, `${v.name}: the scorer in view through at least 90% of celebration frames`);
   ok(T.overCap <= T.all*0.002, `${v.name}: the camera stays within its pan cap (over on ${T.overCap} frames)`);
   ok(T.pCutsOdd===0, `${v.name}: the scale changes only at a cut (${T.pCutsOdd} elsewhere)`);
+  ok((T.shotCutIn||0)===(T.shotCut||0), `${v.name}: in one of the camera's short cuts, whoever it is to is in the picture in every frame (${T.shotCutIn||0} of ${T.shotCut||0}; Q-b4)`);
   ok(T.empty <= T.all*0.001, `${v.name}: no empty pitch: a frame with no player in view at most one time in a thousand (${T.empty}; a loose ball rolling clear for a moment on a narrow stage)`);
   ok(T.carrierIn >= T.carrierFrames*0.99, `${v.name}: the man on the ball in view (${pct(T.carrierIn, T.carrierFrames)})`);
   ok(!T.offGround, `${v.name}: the view never runs off the painted ground (${T.offGround||0} frames)`);

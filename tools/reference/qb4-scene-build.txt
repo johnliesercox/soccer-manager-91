@@ -1,0 +1,14 @@
+Stage Q, Q-b4: scene construction (test-phase25.js, createScene per match), 14 December 2026, read after the full regression had finished with nothing else running.
+Builds: qa3 = the Q-a closing build (1.8.0-qa3); qb3 = the Q-b3 checkpoint (1.8.0-matchday-qb3, 5bab9b8); qb4 = this build (1.8.0-matchday-qb4). Two rounds in turn, then two in the opposite order.
+phase25 qa3 round 1: createScene 461ms per match
+phase25 qb3 round 1: createScene 664ms per match
+phase25 qb4 round 1: createScene 632ms per match
+phase25 qa3 round 2: createScene 481ms per match
+phase25 qb3 round 2: createScene 658ms per match
+phase25 qb4 round 2: createScene 701ms per match
+phase25 reversed qb4 round 1: createScene 659ms per match
+phase25 reversed qb3 round 1: createScene 655ms per match
+phase25 reversed qa3 round 1: createScene 531ms per match
+phase25 reversed qb4 round 2: createScene 706ms per match
+phase25 reversed qb3 round 2: createScene 709ms per match
+phase25 reversed qa3 round 2: createScene 524ms per match

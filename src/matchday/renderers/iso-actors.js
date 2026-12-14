@@ -323,7 +323,7 @@
     const home = teams.home, away = teams.away; const kits = kitsFor(teams);
     let carrier = null; const holder = scene.players.find(q => q.hasBall && !q.sentOff); st.qb1Ctx = { ball: scene.ball, poss: holder? holder.teamId : null };   // (Stage Q, Q-b1: what a man standing turns to)
     for (const pl of scene.players){
-      if (pl.sentOff) continue;                                 // off the pitch: not drawn
+      if (pl.sentOff && !pl.offShown) continue;                 // off the pitch: not drawn (Stage Q, Q-b4: but for a man seen leaving after a change, or a substitute seen waiting to come on)
       const kit = pl.teamId===home.id? home.kit : away.kit;
       const gk = pl.role==='GK'? (pl.teamId===home.id? kits.homeGK : kits.awayGK) : kit;
       const it = actorItem('player', pl, gk, SP.variantFor(pl.id), st, t, cam, spr);

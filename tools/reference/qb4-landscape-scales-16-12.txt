@@ -1,0 +1,15 @@
+Stage Q, Q-b4: phone landscape, a stage 820x203 at 16 and 12 px a metre; 154 highlights of twelve matches (95 at the wider scale), 150476 frames
+the ball in view: 97.7% (2913 of 125846 frames without it; the check is 99.5%)
+    2437  bottom, the view at the edge of the ground
+     316  bottom, the view at the edge of the ground (the ball in the air)
+     156  left, the view still moving
+       3  bottom, the view still moving
+       1  top, the view still moving
+   spells without the ball: 57, the longest 3.37 s, half of them 0.60 s or shorter; a ball above the picture is 0 m up on average
+the man on the ball in view: 96.6% (2380 of 69088 frames without him; the check is 99%)
+    1743  bottom, the view at the edge of the ground; framed on: ball, carrier
+     321  bottom, the view at the edge of the ground; the goal framed (a shot, or a ball into the box)
+     156  left, the view still moving; framed on: ball, carrier, linesman, offender, victim
+     130  bottom, the view still moving; the goal framed (a shot, or a ball into the box)
+      30  bottom, the view at the edge of the ground; framed on: ball, carrier, linesman, referee
+frames with no player in view: 0 of 150476 (0.00 in a thousand; the check is one in a thousand)
