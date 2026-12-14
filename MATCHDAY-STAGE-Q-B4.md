@@ -102,7 +102,7 @@ A change made at half-time has no cut: the new man is simply there when the team
 
 ### 3.2 The man going off is now drawn, on every device
 
-This is the part I did not expect. Since Stage S a man taken off has been treated as off the pitch from the second of the change, and the renderer does not draw men who are off the pitch. He vanished where he stood. His walk to the bench was worked out but never seen. On a desktop the camera framed the place he had been.
+This is the part I did not expect. Since Stage S a man taken off has been treated as off the pitch from the second of the change, and the renderer does not draw men who are off the pitch. He vanished where he stood. His walk to the bench was worked out but never seen. On a desktop the camera followed where he was reckoned to be, with nobody there.
 
 With Q-b4:
 
@@ -303,7 +303,7 @@ Q-b4 did not move any of the three: they read the same in the Q-b3 regression.
 
 **Why the man on the ball is out of the picture (1,492 of 69,088 frames).** In 1,306 of them (88%) the picture is framed on the goal, for a shot or a ball into the box, and the man with the ball is below it. The stage is 203 pixels high, which at its scale is about 17 metres of pitch from top to bottom: it cannot hold the goal and a man out on the near side at once, and the camera keeps the goal.
 
-**What was tried.** Smaller scales make all three worse, as was found in November: at 20 and 14 pixels a metre the ball is in view 98.5% and an empty picture comes 2.2 times in a thousand; at 16 and 12, 97.7%. Approach B closes the first and leaves the second.
+**What was tried.** Smaller scales make the two open figures worse, as was found in November: at 20 and 14 pixels a metre the ball is in view 98.5% and the man on it 97.5%, and an empty picture comes 2.2 times in a thousand; at 16 and 12, 97.7% and 96.6% (with no empty picture at all). Approach B closes the first and leaves the second.
 
 **Where that leaves it.** The first exception is the painted ground's edge and goes with V18. The second is the shape of the stage: closing it would mean choosing the man on the ball over the goal on a short stage, which is a framing decision and not a fault. Both stay open and reported. I recommend leaving them, as you decided, unless V18 goes ahead.
 
@@ -389,7 +389,7 @@ The result and every statistic are right: this is the picture and the commentary
 
 ### 11.2 The flag is held up a little longer on every device
 
-Section 2.2. About a second longer at an offside, two at a goal disallowed. I think it reads better everywhere, but it is a change you did not ask for on a desktop, so I am saying so.
+Section 2.2. In match time about a second longer at an offside and two at a goal disallowed, which on the screen is a little over half a second and about a second. I think it reads better everywhere, but it is a change you did not ask for on a desktop, so I am saying so.
 
 ### 11.3 The man going off is visible on a desktop too
 
