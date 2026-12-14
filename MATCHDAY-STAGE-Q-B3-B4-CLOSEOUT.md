@@ -166,7 +166,7 @@ Three runs each, the builds alternating. Frames slower than 30 a second, in the 
 
 * **In the first half the closing build read more slow frames than the Q-b4 build in every one of the three runs,** about twice as many together, and two to three frames a second fewer. In the second half there is no such difference (the Q-b4 build's total holds one poor run).
 * **It is what a faster pace would do.** At 2.0 more football passes in a minute, so more cuts and more pictures made for the first time fall inside it. The first minute of a match is where most pictures are made for the first time.
-* **One reading of the closing build's six was 32 of 3,143, which is 1.02%: a shade over the provisional 1% line.** The Q-b4 build's worst today was 0.98%, and the Q-b3 build read 0.95% this morning. The line itself is not moved.
+* **One reading of the closing build's six was 32 of 3,143, which is 1.02%: a shade over the provisional 1% line.** The Q-b4 build's worst today was 0.98%, and the Q-b3 build read 0.95% earlier today. The line itself is not moved.
 * **It does not show unslowed,** which is the quick proxy for your Galaxy (5.2). The six-times stand-in is the stress test, not a real phone.
 
 So the pace has a measurable cost in slow frames on a heavily slowed processor at the start of a match, and none that I can measure otherwise. I do not think it is a reason to change your choice, but you asked to be told of costs before going further, so here it is. It belongs with Q-c's phone frame pacing. If you want to know before then whether it shows on a real phone, a bench copy on the Galaxy at both paces would settle it; say so and I will make one.
