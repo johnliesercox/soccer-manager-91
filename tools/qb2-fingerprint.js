@@ -6,6 +6,7 @@
 //
 //   node tools/qb2-fingerprint.js [--matches 6] [--seed 77] [--no-qb2] [--json out.json]
 //   node tools/qb2-fingerprint.js --no-qb2 --compare tools/reference/qb1c-programme-fingerprint.json
+//   node tools/qb2-fingerprint.js --no-qb3 --compare tools/reference/qb2-programme-fingerprint.json   (Q-b3 off is the Q-b2 build, 1fd2643)
 'use strict';
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0? process.argv[i + 1] : d; };
@@ -13,6 +14,7 @@ const E = require(path.join(ROOT, 'engine.js')); globalThis.Engine = E;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene', 'playback']) require(path.join(ROOT, 'src', 'matchday', f + '.js'));
 const MD = globalThis.Matchday;
 if (process.argv.includes('--no-qb2')) MD.STYLE.qb2 = false;
+if (process.argv.includes('--no-qb3')) MD.STYLE.qb3 = false;   // Stage Q, Q-b3: with it off, the Q-b2 build exactly
 const h = s => { let a = 2166136261; for (let i = 0; i < s.length; i++){ a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(16); };
 const f6 = v => (typeof v === 'number' && isFinite(v))? +v.toFixed(6) : v;
 const N = +arg('matches', 6), seed = +arg('seed', 77), out = [];

@@ -19,7 +19,7 @@
 //                     a player made it, how far the ball then travelled to go out, and where it crossed the line
 //
 //   node tools/qb2-baseline.js [--seed 4242] [--matches 40] [--subs on|off] [--json out.json] [--root <a checkout>] [--list]
-//                              [--no-qb2] [--pace old|2|1.7|1.5]
+//                              [--no-qb2] [--no-qb3] [--pace old|2|1.7|1.5]
 //
 // Since the Q-b2 checkpoint (John, 13 December 2026, 15:32: "Please repeat the existing baseline measurements and include an
 // independent sample, with substitution rules enabled and disabled") the same measures are taken of the Q-b2 programme, every one
@@ -35,7 +35,7 @@ const args = process.argv.slice(2); const opt = (k, d) => { const i = args.index
 const ROOT = path.resolve(opt('root', path.join(__dirname, '..'))); const SEED = +opt('seed', 4242), MATCHES = +opt('matches', 40), SUBS = opt('subs', 'off') === 'on', JSONOUT = opt('json', ''), LIST = args.includes('--list');
 const E = require(path.join(ROOT, 'engine.js')); globalThis.Engine = E; globalThis.window = undefined;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene', 'playback']) require(path.join(ROOT, 'src', 'matchday', f + '.js'));
-const MD = globalThis.Matchday, EV = MD.EVENT; if (args.includes('--no-qb2')) MD.STYLE.qb2 = false; { const v = opt('pace', ''); if (v) MD.STYLE.qb2Pace = v==='old'? 'old' : +v; }
+const MD = globalThis.Matchday, EV = MD.EVENT; if (args.includes('--no-qb2')) MD.STYLE.qb2 = false; if (args.includes('--no-qb3')) MD.STYLE.qb3 = false;   // (--no-qb3: Stage Q, Q-b3 off, the Q-b2 build) { const v = opt('pace', ''); if (v) MD.STYLE.qb2Pace = v==='old'? 'old' : +v; }
 globalThis.__sm91StyleOverride = { home: { m: 0, p: 0, r: 0, s: 0 }, away: { m: 0, p: 0, r: 0, s: 0 } };
 const L = 105, W = 68; const SHOTS = new Set([EV.SHOT_SAVED, EV.SHOT_WIDE, EV.SHOT_BLOCKED, EV.SHOT_POST]); const isShot = e => SHOTS.has(e.type) || e.type === EV.GOAL;
 const med = a => { const b = a.slice().sort((x, y) => x - y); return b.length? b[b.length >> 1] : 0; }, sum = a => a.reduce((x, y) => x + y, 0), mean = a => a.length? sum(a)/a.length : 0;

@@ -23,17 +23,21 @@
 //   A spectacular save    the goalkeeper's (timeline.js, the C2d pass): a tip over, a save at full stretch, a second save
 //                         after a parry. They share the match's limit of two with the diving header and the overhead kick.
 //
-//   node tools/qb3-spectacular.js [--seed 4242] [--subs on|off] [--json out.json]
-//        [--dive 0.17] [--bike 0.2] [--bikegoal 0.35] [--chip 0.22] [--max 2]
-// The last five replace the shares and the limit for this run only (MD.STYLE, in memory), to show what other values would
-// give. The limit of one overhead kick a match is written into finishes() and cannot be replaced from here.
+//   node tools/qb3-spectacular.js [--seed 4242] [--subs on|off] [--no-qb3] [--json out.json]
+//        [--dive 0.17] [--bike 0.2] [--bikegoal 0.35] [--chip 0.22] [--max 2] [--bikes 1]
+// --no-qb3 measures the game as it was before Q-b3 (the Q-b2 build). The last six replace the shares and the limits for this
+// run only (in memory), to show what other values would give; they replace whichever set is in force (Q-b3's, or the older).
 const path = require('path'), fs = require('fs');
 const args = process.argv.slice(2); const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0? args[i + 1] : d; };
 const ROOT = path.join(__dirname, '..'); const SEED = +opt('seed', 4242), SUBS = opt('subs', 'off') === 'on', JSONOUT = opt('json', '');
 const E = require(path.join(ROOT, 'engine.js')); globalThis.Engine = E; globalThis.window = undefined;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene', 'playback']) require(path.join(ROOT, 'src', 'matchday', f + '.js'));
 const MD = globalThis.Matchday, EV = MD.EVENT, STYLE = MD.STYLE; const PX = 105, PY = 68;
-const over = {}; for (const [k, key] of [['dive', 'DIVE_HEAD'], ['bike', 'BIKE'], ['bikegoal', 'BIKE_GOAL'], ['chip', 'CHIP'], ['max', 'SPECTACULAR_MAX']]) if (opt(k) !== undefined){ STYLE[key] = +opt(k); over[key] = +opt(k); }
+if (args.includes('--no-qb3')) STYLE.qb3 = false; const QB3ON = !!(MD.stageQb3On && MD.stageQb3On());
+// the values in force: Q-b3's own set where it is on (timeline.js, STYLE.QB3), the older ones where it is not
+const SET = QB3ON? STYLE.QB3 : STYLE;
+const over = {}; for (const [k, key, on] of [['dive', 'DIVE_HEAD', SET], ['bike', 'BIKE', SET], ['bikegoal', 'BIKE_GOAL', SET], ['chip', 'CHIP', STYLE], ['max', 'SPECTACULAR_MAX', STYLE], ['bikes', 'BIKES_MAX', SET]]) if (opt(k) !== undefined){ if (key === 'BIKES_MAX' && !QB3ON){ console.error('--bikes needs Q-b3 on: before it the limit of one overhead kick a match was written into the code'); process.exit(2); } on[key] = +opt(k); over[key] = +opt(k); }
+const BIKES_MAX = QB3ON? STYLE.QB3.BIKES_MAX : 1;
 const SHOT = /^SHOT_(SAVED|WIDE|BLOCKED|POST)$|^GOAL$/;
 const outcome = e => e.type === EV.GOAL? 'goal' : e.type === EV.SHOT_SAVED? 'saved' : e.type === EV.SHOT_BLOCKED? 'blocked' : e.type === EV.SHOT_POST? 'woodwork' : 'missed';
 const KINDS = ['diving', 'overhead', 'bicycle', 'chip', 'volley'];   // 'volley' is the ordinary volley; every volley is volley + overhead + bicycle
@@ -64,7 +68,7 @@ function measure(p, map){
       continue; }
     if (tech === 'volley'){
       const can = aerial && dist <= 16 && turn !== null && turn >= 70; const isBike = fin === 'bicycle' || fin === 'overhead';
-      opp('bike', can, isBike, bikes >= 1); if (isBike){ count(fin); spectacular++; bikes++; } else count('volley');
+      opp('bike', can, isBike, bikes >= BIKES_MAX); if (isBike){ count(fin); spectacular++; bikes++; } else count('volley');
       continue; }
     const through = !!(D && D.type === EV.PASS && dist >= 11 && dist <= 20 && Math.abs(S.from.y - 0.5)*PY < 12 && (S.type === EV.GOAL || (S.type === EV.SHOT_WIDE && (S.miss === 'over' || S.miss === 'wide')) || (S.type === EV.SHOT_POST && S.woodwork === 'bar'))
       && (!qb2 || Math.min(6, dist - 5)*Math.abs(goal.x - S.from.x)*PX/dist >= 4.6));
@@ -76,9 +80,10 @@ function measure(p, map){
   const total = (ev.spectacular || 0); if (total >= STYLE.SPECTACULAR_MAX) M.capMatches = 1;
   // how many a match has: the three finishes under the limit (a diving header, an overhead or bicycle kick); and with the keeper's saves
   const fins = M.diving.att + M.overhead.att + M.bicycle.att; M.per[Math.min(3, fins)] = 1; M.perAll[Math.min(4, fins + M.saves.all)] = 1;
+  M.most = fins + M.saves.all; M.mostBikes = M.overhead.att + M.bicycle.att;
   return M;
 }
-function add(T, M){ T.matches += M.matches; T.league += M.league; T.capMatches += M.capMatches; for (const k of KINDS) for (const f in M[k]) T[k][f] += M[k][f]; for (const k in M.opp) for (const f in M.opp[k]) T.opp[k][f] += M.opp[k][f]; for (const f in M.saves) T.saves[f] += M.saves[f]; for (let i = 0; i < M.per.length; i++) T.per[i] += M.per[i]; for (let i = 0; i < M.perAll.length; i++) T.perAll[i] += M.perAll[i]; }
+function add(T, M){ T.matches += M.matches; T.league += M.league; T.capMatches += M.capMatches; for (const k of KINDS) for (const f in M[k]) T[k][f] += M[k][f]; for (const k in M.opp) for (const f in M.opp[k]) T.opp[k][f] += M.opp[k][f]; for (const f in M.saves) T.saves[f] += M.saves[f]; for (let i = 0; i < M.per.length; i++) T.per[i] += M.per[i]; for (let i = 0; i < M.perAll.length; i++) T.perAll[i] += M.perAll[i]; T.most = Math.max(T.most || 0, M.most || 0); T.mostBikes = Math.max(T.mostBikes || 0, M.mostBikes || 0); }
 
 E.CFG.SUBS.on = SUBS; const st = E.newGame({ seed: SEED, userClub: 3 }); const season0 = st.season; let weeks = 0; const comps = {};
 while (st.season === season0 && weeks < 80){ const res = E.advanceWeek(st); weeks++; if (st.gameOver){ st.gameOver = null; st.sackOffer = null; }
@@ -92,9 +97,9 @@ const stat = f => { const v = list.map(f).sort((a, b) => a - b); const mean = v.
 const f1 = x => x.toFixed(1), f2 = x => x.toFixed(2), pc = (a, b) => b? Math.round(100*a/b) + '%' : 'n/a';
 const row = (label, f) => { const s = stat(f); return `  ${label.padEnd(44)} mean ${f1(s.mean).padStart(5)}   median ${String(s.median).padStart(3)}   lowest ${String(s.min).padStart(3)}   a tenth of seasons have ${String(s.p10).padStart(3)} or fewer, a tenth ${String(s.p90).padStart(3)} or more   highest ${String(s.max).padStart(3)}   seasons with none ${String(s.zero).padStart(3)} of ${n} (${pc(s.zero, n)}); one or none ${pc(s.le1, n)}`; };
 const NAME = { diving: 'Diving headers', overhead: 'Overhead kicks', bicycle: 'Bicycle kicks', chip: 'Chips over the keeper', volley: 'Ordinary volleys' };
-console.log(`Q-b3, spectacular moments as the game is today: world ${SEED}, substitution rules ${SUBS? 'on' : 'off'}, Q-b2 ${MD.stageQb2On && MD.stageQb2On()? 'on' : 'off'}; one whole season, ${weeks} weeks, ${all.matches} matches (${Object.keys(comps).sort().map(k => k + ' ' + comps[k]).join(', ')})${errors? '; ' + errors + ' matches could not be built' : ''}`);
+console.log(`Q-b3, spectacular moments: world ${SEED}, substitution rules ${SUBS? 'on' : 'off'}, Q-b3 ${QB3ON? 'on' : 'off (the game as at Q-b2)'}; one whole season, ${weeks} weeks, ${all.matches} matches (${Object.keys(comps).sort().map(k => k + ' ' + comps[k]).join(', ')})${errors? '; ' + errors + ' matches could not be built' : ''}`);
 if (Object.keys(over).length) console.log(`   WITH OTHER VALUES FOR THIS RUN ONLY: ${JSON.stringify(over)}`);
-console.log(`   the shares and limits in force: a diving header ${STYLE.DIVE_HEAD}, an overhead or bicycle kick ${STYLE.BIKE} (times ${STYLE.BIKE_GOAL} when the record makes it a goal), a chip ${STYLE.CHIP}; at most ${STYLE.SPECTACULAR_MAX} spectacular moments a match, one of them an overhead or bicycle kick`);
+console.log(`   the shares and limits in force: a diving header ${SET.DIVE_HEAD}, an overhead or bicycle kick ${SET.BIKE} (times ${SET.BIKE_GOAL} when the record makes it a goal), a chip ${STYLE.CHIP}; at most ${STYLE.SPECTACULAR_MAX} spectacular moments a match, ${BIKES_MAX} of them an overhead or bicycle kick`);
 console.log(`   check of this tool against the game: ${checked} finishes drawn, ${bad} of them not an opportunity by this tool's reading (must be 0)`);
 console.log(`\n== One club's season: ${n} clubs, each with every match of its own (${f1(stat(c => c.matches).mean)} matches a season on average, ${stat(c => c.matches).min} to ${stat(c => c.matches).max}); by either side`);
 console.log(' Attempts in the matches (whether shown or not):');
@@ -116,9 +121,10 @@ for (const k of KINDS){ const t = all[k]; console.log(`  ${NAME[k].padEnd(24)} $
 console.log(`  The goalkeeper's spectacular saves: ${all.saves.all} (a tip over ${all.saves.tipover}, at full stretch ${all.saves.full}, a second save ${all.saves.scramble}); shown ${all.saves.shown} (${pc(all.saves.shown, all.saves.all)})`);
 console.log(`\n== Opportunities: attempts whose circumstances allow the finish`);
 const OPN = { diving: 'A diving header (a header within 13 m from a low cross or pass)', bike: 'An overhead or bicycle kick (a volley within 16 m, the ball coming across him)', chip: 'A chip (through on goal, 11 to 20 m, the keeper off his line)' };
-for (const k of ['diving', 'bike', 'chip']){ const o = all.opp[k]; console.log(`  ${OPN[k]}: ${o.all} opportunities (one in ${o.all? f1(all.matches/o.all) : 'n/a'} matches, ${f1(o.all/Math.max(1, all.matches)*stat(c => c.matches).mean)} in a club's season); drawn so ${o.drawn} (${pc(o.drawn, o.all)}); drawn as an ordinary ${k === 'diving'? 'header' : k === 'bike'? 'volley' : 'shot'} ${o.all - o.drawn}: turned down by the share ${o.dice}, by the match's limit of ${STYLE.SPECTACULAR_MAX} ${o.cap}${k === 'bike'? ', by the limit of one overhead kick a match ' + o.capOne : ''}; of those drawn ordinary, shown in the highlights ${o.shownOrdinary}`); }
+for (const k of ['diving', 'bike', 'chip']){ const o = all.opp[k]; console.log(`  ${OPN[k]}: ${o.all} opportunities (one in ${o.all? f1(all.matches/o.all) : 'n/a'} matches, ${f1(o.all/Math.max(1, all.matches)*stat(c => c.matches).mean)} in a club's season); drawn so ${o.drawn} (${pc(o.drawn, o.all)}); drawn as an ordinary ${k === 'diving'? 'header' : k === 'bike'? 'volley' : 'shot'} ${o.all - o.drawn}: turned down by the share ${o.dice}, by the match's limit of ${STYLE.SPECTACULAR_MAX} ${o.cap}${k === 'bike'? ', by the limit of ' + BIKES_MAX + ' overhead kick' + (BIKES_MAX > 1? 's' : '') + ' a match ' + o.capOne : ''}; of those drawn ordinary, shown in the highlights ${o.shownOrdinary}`); }
 console.log(`  Matches that reach the limit of ${STYLE.SPECTACULAR_MAX} spectacular moments: ${all.capMatches} of ${all.matches} (${pc(all.capMatches, all.matches)})`);
 console.log(`\n== How many a match has`);
 console.log(`  A diving header, an overhead or a bicycle kick: none in ${pc(all.per[0], all.matches)} of matches, one in ${pc(all.per[1], all.matches)}, two in ${pc(all.per[2], all.matches)}, three or more in ${pc(all.per[3], all.matches)}`);
 console.log(`  Those and the goalkeeper's spectacular saves together: none in ${pc(all.perAll[0], all.matches)}, one in ${pc(all.perAll[1], all.matches)}, two in ${pc(all.perAll[2], all.matches)}, three in ${pc(all.perAll[3], all.matches)}, four or more in ${pc(all.perAll[4], all.matches)}`);
-if (JSONOUT) fs.writeFileSync(JSONOUT, JSON.stringify({ meta: { seed: SEED, subs: SUBS, weeks, matches: all.matches, comps, over, shares: { DIVE_HEAD: STYLE.DIVE_HEAD, BIKE: STYLE.BIKE, BIKE_GOAL: STYLE.BIKE_GOAL, CHIP: STYLE.CHIP, SPECTACULAR_MAX: STYLE.SPECTACULAR_MAX }, checked, bad, errors }, all, clubs: list.map(c => { const o = { id: c.id, name: c.name, div: c.div, matches: c.matches, league: c.league, saves: c.saves, opp: c.opp }; for (const k of KINDS) o[k] = c[k]; return o; }) }));
+console.log(`  The most in any one match: ${all.most} spectacular moments (finishes and saves); ${all.mostBikes} overhead or bicycle kicks`);
+if (JSONOUT) fs.writeFileSync(JSONOUT, JSON.stringify({ meta: { seed: SEED, subs: SUBS, weeks, matches: all.matches, comps, over, qb3: QB3ON, most: all.most, mostBikes: all.mostBikes, shares: { DIVE_HEAD: SET.DIVE_HEAD, BIKE: SET.BIKE, BIKE_GOAL: SET.BIKE_GOAL, CHIP: STYLE.CHIP, SPECTACULAR_MAX: STYLE.SPECTACULAR_MAX, BIKES_MAX }, checked, bad, errors }, all, clubs: list.map(c => { const o = { id: c.id, name: c.name, div: c.div, matches: c.matches, league: c.league, saves: c.saves, opp: c.opp }; for (const k of KINDS) o[k] = c[k]; return o; }) }));

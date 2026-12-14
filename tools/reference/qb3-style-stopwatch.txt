@@ -1,0 +1,14 @@
+Stage Q, Q-b3: the stopwatch of test-style.js, section 7 (a timeline builds in under 25 ms when a style of play is applied), 14 December 2026.
+In the full regression it read 45.1 ms and the suite took 627 s (199 s at Q-b2): picture and measuring jobs for Q-b4 were running on the same two-core machine at the time.
+Run alone afterwards on the same code (the regression's own copy): 91 checks pass; 13.5 ms with no lean, 22.1 ms leaning.
+Read in turn on a quiet machine (r35 = the Q-b2 checkpoint's copy, r36 = this build's):
+r35: 128 matches; a timeline builds in 13.3 ms with no lean and 23.5 ms leaning (the check asks under 25 ms)
+r36: 128 matches; a timeline builds in 13.1 ms with no lean and 23.0 ms leaning (the check asks under 25 ms)
+r35: 128 matches; a timeline builds in 12.5 ms with no lean and 20.1 ms leaning (the check asks under 25 ms)
+r36: 128 matches; a timeline builds in 10.2 ms with no lean and 18.8 ms leaning (the check asks under 25 ms)
+r35: 128 matches; a timeline builds in 10.3 ms with no lean and 21.4 ms leaning (the check asks under 25 ms)
+r36: 128 matches; a timeline builds in 11.7 ms with no lean and 21.8 ms leaning (the check asks under 25 ms)
+r36: 128 matches; a timeline builds in 11.2 ms with no lean and 22.2 ms leaning (the check asks under 25 ms)
+r35: 128 matches; a timeline builds in 10.0 ms with no lean and 18.8 ms leaning (the check asks under 25 ms)
+r36: 128 matches; a timeline builds in 10.2 ms with no lean and 22.6 ms leaning (the check asks under 25 ms)
+r35: 128 matches; a timeline builds in 10.0 ms with no lean and 21.0 ms leaning (the check asks under 25 ms)

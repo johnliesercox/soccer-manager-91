@@ -91,7 +91,12 @@ console.log('2. the circumstances make the save, and 3. how often (1,000 matches
   ok(f('tippost') > f('tipover') && f('punch') > f('fist') && f('tipover') > 0 && f('smother') > 0 && f('scramble') > 0, 'each kind seen; round the post more often than over the bar, punched crosses more often than punched shots');
   const sp = pm(perMatch.spect), spw = w(perMatch.spect)/N;
   ok(sp >= 0.12 && sp <= 0.35 && spw >= 1/7 && spw <= 1/3, `spectacular saves ${sp.toFixed(3)} a match, in ${(100*spw).toFixed(0)}% of matches (about one in ${(1/spw).toFixed(1)})`);
-  ok(Math.max(...perMatch.all) <= 2 && Math.max(...perMatch.bikes) <= 1, `never more than two spectacular moments in a match with the finishes counted (most ${Math.max(...perMatch.all)}), never more than one overhead kick (most ${Math.max(...perMatch.bikes)})`);
+  // (Stage Q, Q-b3. John, 14 December 2026, asked what should happen to the two limits once their effect had been measured:
+  // "Allow a second overhead kick" in a match; the limit of two spectacular moments stays. So with Q-b3 on, as the game is, two
+  // overhead kicks may be seen in a match; with it off the check is the one made since C2d, and test-finish.js still makes it
+  // on its own thousand matches.)
+  const BIKES = (MD.stageQb3On && MD.stageQb3On())? 2 : 1;
+  ok(Math.max(...perMatch.all) <= 2 && Math.max(...perMatch.bikes) <= BIKES, `never more than two spectacular moments in a match with the finishes counted (most ${Math.max(...perMatch.all)}), never more than ${BIKES===2? 'two overhead kicks' : 'one overhead kick'} (most ${Math.max(...perMatch.bikes)})`);
   // the C2c finishes exactly as they were: the keepers come after them and take only what room is left
   let sameFin = 0; for (const { on, off } of timelines(30, 77, { both: true })){ const fs2 = x => JSON.stringify(x.events.filter(e => e.finish).map(e => [e.id, e.finish])); if (fs2(on)===fs2(off)) sameFin++; }
   ok(sameFin===30, `the finishes exactly as at C2c in ${sameFin} of 30 matches`);

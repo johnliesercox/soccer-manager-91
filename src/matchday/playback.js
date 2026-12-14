@@ -60,6 +60,7 @@
 
   const DC = () => !!(MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false);
   const QB2 = () => !!(MD.stageQb2On && MD.stageQb2On());   // Stage Q, Q-b2
+  const QB3 = () => !!(MD.stageQb3On && MD.stageQb3On());   // Stage Q, Q-b3
   const SHOTS = new Set([EV.SHOT_SAVED, EV.SHOT_WIDE, EV.SHOT_POST, EV.SHOT_BLOCKED]);
   function mergeWindows(w, end){
     w.sort((x,y)=>x.a-y.a);
@@ -175,6 +176,11 @@
   function chanceValue(p, c, scoreAt){
     const shots = c.events.filter(e => SHOTS.has(e.type)), first = c.events[0];
     const parts = { chance: 0, ending: 0, passage: 0, match: 1, why: [] };
+    // (Stage Q, Q-b3. John, 14 December 2026, asked whether every diving header, overhead kick, bicycle kick and chip should be
+    // shown whatever came of it: "Yes, always show them". Until then a chip that missed was shown one time in nine. And the
+    // extra worth Q-b2 meant for a special finish looked for the diving header under a name it does not have and not for the
+    // overhead kick at all: with Q-b3 the four are named as the timeline names them. With Q-b3 off, as Q-b2 had it)
+    const qb3 = QB3(), special = e => qb3? (e.finish==='chip' || e.finish==='bicycle' || e.finish==='overhead' || e.finish==='diving') : (e.finish==='chip' || e.finish==='bicycle' || e.finish==='divehead');
     if (!shots.length){
       const off = c.events.find(e => e.type===EV.OFFSIDE), ap = c.events.find(e => e.type===EV.APPEAL && !e.consulted);
       if (off){ // an offside is shown only when it matters: he was through on goal, or a trap caught him in a real attack
@@ -190,7 +196,7 @@
     } else {
       let best = 0, bestE = 0;
       for (const e of shots){ const f = e.from || null, gx = f? (f.x > 0.5? 1 : 0) : 1, d = f? Math.hypot((f.x - gx)*105, (f.y - 0.5)*68) : 22;
-        let q = d < 9? 3.0 : d < 13? 2.4 : d < 18? 1.6 : d < 25? 0.9 : 0.4; if (e.technique==='header' && d < 11) q += 0.3; if (e.finish==='chip' || e.finish==='bicycle' || e.finish==='divehead') q += 0.4;
+        let q = d < 9? 3.0 : d < 13? 2.4 : d < 18? 1.6 : d < 25? 0.9 : 0.4; if (e.technique==='header' && d < 11) q += 0.3; if (special(e)) q += 0.4;
         let en = e.type===EV.SHOT_POST? 3.0 : (e.line || e.offLine)? 3.0 : e.type===EV.SHOT_SAVED? (e.save==='parry'? 2.2 + ((e.full || e.gk==='tipover' || e.gk==='tippost' || e.scramble)? 0.6 : 0) : (d < 13? 1.4 : 0.8)) : e.type===EV.SHOT_BLOCKED? (e.slide? 1.0 : 0.7) : (d < 13? 1.0 : 0.4);
         if (e.setPiece==='fk') q = Math.max(q, 1.2);
         if (q + en > best + bestE){ best = q; bestE = en; } }
@@ -211,6 +217,7 @@
     const sc = scoreAt(c.at), H = p.teams.home.id, mine = first.teamId===H? sc.home - sc.away : sc.away - sc.home, late = c.at >= P.regulation.end - 15*60;
     parts.match = Math.abs(sc.home - sc.away) >= 3? 0.8 : (late && mine <= 0 && mine >= -1)? 1.25 : (mine <= 0 && mine >= -1)? 1.08 : 1;
     parts.value = Math.round((parts.chance + parts.ending + parts.passage)*parts.match*100)/100;
+    if (qb3 && shots.some(special)){ parts.spectacular = true; parts.why.push('a spectacular attempt'); if (parts.value < Q.always) parts.value = Q.always; }   // (it must not be missed)
     return parts;
   }
   function buildProgramme(p, opts){
@@ -255,7 +262,14 @@
     // ---- the chances: valued, then taken from the top down to the floor ----
     const inMust = c => windows.some(x => c.at >= x.a - 8 && c.at <= x.b + 4);
     for (const c of all){ const seenP = new Set(); for (const e of c.events) if (e.psg && !seenP.has(e.psg)){ seenP.add(e.psg); c.tags.push('psg:' + e.psg.replace(/-.*/, '')); } }   // (the kind of passage counts towards the variety of what is shown)
-    const cands = all.filter(c => !inMust(c) && !c.hidden).map(c => { const v = chanceValue(p, c, scoreAt); c.q = v; return c; });
+    // (Stage Q, Q-b3. A chance within eight seconds of something that must be shown has always been taken as part of it and
+    // left out of the choosing. But when the chance is over before that highlight begins, it is not in it: a chip put wide at
+    // 89:47, with the final whistle's highlight opening at 89:55, was neither chosen nor shown. Rare: one spectacular attempt in
+    // 1,281 in the safeguard's two seasons. With Q-b3 a chance that must not be missed, as every spectacular attempt now is,
+    // is left out of the choosing only when a highlight really holds its attempt. With Q-b3 off, as it was)
+    const qb3p = QB3(), held = c => windows.some(x => c.at >= x.a && c.at <= x.b); let rescued = 0;
+    const cands = !qb3p? all.filter(c => !inMust(c) && !c.hidden).map(c => { const v = chanceValue(p, c, scoreAt); c.q = v; return c; })
+      : all.filter(c => !c.hidden).filter(c => { if (!inMust(c)){ c.q = chanceValue(p, c, scoreAt); return true; } if (held(c)) return false; const v = chanceValue(p, c, scoreAt); if (v.value < Q.always) return false; c.q = v; rescued++; return true; });
     const goals = goalsEv.length, maxChances = Math.max(3, Math.round(Q.maxChances - 0.5*goals));
     const picked = [], seen = {}, APPROACH = { cross: 1, corner: 1 };
     const note = (c, w) => { for (const tag of c.tags) if (!APPROACH[tag]) seen[tag] = (seen[tag] || 0) + w; };
@@ -319,7 +333,7 @@
     const replays = (MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false)? replaysOf(p, segs, end) : [];
     return { replays, replaySeconds: replays.reduce((s, r) => s + r.real, 0), segs, end: soRes? Math.max(end, soEnd) : end, realDuration, ffRate: Math.max(...gaps.map(g => g.rate), rate), highlightRate: rate, highlightSeconds: hl/rate, target: realDuration,
       highlights: windows.length, weight: counted, chances: picked.map(c => ({ id: c.id, at: c.at, score: c.q.value, tags: c.tags, parts: c.q })),
-      qb2: { pace, matchSeconds: hl, reasons: must.map(w => ({ why: w.why, a: w.a, b: w.b })).concat(list), told: quiet.map(e => ({ at: e.matchSecond, playerId: e.playerId })), candidates: cands.map(c => ({ id: c.id, at: c.at, value: c.q.value, shown: picked.includes(c), parts: c.q, tags: c.tags })), floor: Q.floor } };
+      qb2: { rescued, pace, matchSeconds: hl, reasons: must.map(w => ({ why: w.why, a: w.a, b: w.b })).concat(list), told: quiet.map(e => ({ at: e.matchSecond, playerId: e.playerId })), candidates: cands.map(c => ({ id: c.id, at: c.at, value: c.q.value, shown: picked.includes(c), parts: c.q, tags: c.tags })), floor: Q.floor } };
   }
 
   // ---- time map ----

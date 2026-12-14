@@ -4463,6 +4463,12 @@ if (typeof module!=='undefined') module.exports = Engine;
   // the choice of highlights and the connected passages. On unless its switch is off or a stage it is built on is off; with it off
   // the game presents every match exactly as the Q-b1 closing build did (tools/qb2-fingerprint.js against 557a20d)
   const stageQb2On = () => stageDbOn() && STYLE.dc!==false && STYLE.qb1!==false && STYLE.qb2!==false;
+  // Stage Q, Q-b3 (John, 14 December 2026: MATCHDAY-STAGE-Q-B3-MEASURES.md, section 5): spectacular moments at the frequencies he
+  // approved once they had been measured over 448 club seasons ("B: about 8 and 4 to 5"; "Allow a second overhead kick"; "Yes,
+  // always show them"). Only how a recorded attempt is struck, and whether it is shown: the attempt, its taker, its time and its
+  // outcome are the record's. On unless its switch is off or Q-b2 is off; with it off the game presents every match exactly as
+  // the Q-b2 build did (tools/qb2-fingerprint.js --no-qb3 against tools/reference/qb2-programme-fingerprint.json, 1fd2643)
+  const stageQb3On = () => stageQb2On() && STYLE.qb3!==false;
   const STYLE = {
     on: true,
     PASS_BASE: [3.3, 2.15, 1.3],       // passes a spell wants start from this (Short, Mixed, Direct) plus 0 to 3 (never more than PASS_MAX, and never more
@@ -4529,6 +4535,11 @@ if (typeof module!=='undefined') module.exports = Engine;
     BIKE_GOAL: 0.35,                   // and for a volley the record makes a goal, that share times this (an overhead kick goes in less often than a volley)
     CHIP: 0.22,                        // of shots through on goal (a pass played to him, 11 to 20 m out, not wide of the posts) that go in, over, wide or onto the bar, the share chipped over a keeper who comes out
     SPECTACULAR_MAX: 2,
+    // ---- Stage Q, Q-b3 (John, 14 December 2026). The same three shares as he approved them, and how many of a match's two
+    // spectacular moments may be overhead or bicycle kicks. A club's season (about 34 matches, by either side) had 3.6 diving
+    // headers and 1.5 overhead or bicycle kicks with the values above; with these, about 8 and 4 to 5. The limit of two moments
+    // a match (SPECTACULAR_MAX) and the chip's share are as they were. With qb3 false the values above are used, as at Q-b2
+    QB3: { DIVE_HEAD: 0.40, BIKE: 0.5, BIKE_GOAL: 0.6, BIKES_MAX: 2 },
     // ---- stage C2d (John, 7 December 2026, 10:08): goalkeeping, two celebrations and the kick contacts. With c2d false the viewer is
     // exactly C2c's (tools/c1-off-fingerprint.js c2doff, against the C2c closeout ad7a206)
     c2d: true,                // at most two spectacular moments a match (a diving header, an overhead kick), and one overhead kick (John, 16:19)
@@ -6609,8 +6620,12 @@ if (typeof module!=='undefined') module.exports = Engine;
   function finishes(p, events){
     const PX = 105, PY = 68; const m = (a, b) => ({ x: (b.x - a.x)*PX, y: (b.y - a.y)*PY });
     const ang = (u, v) => { const lu = Math.hypot(u.x, u.y), lv = Math.hypot(v.x, v.y); if (lu < 0.5 || lv < 0.5) return null; return Math.acos(Math.max(-1, Math.min(1, (u.x*v.x + u.y*v.y)/(lu*lv))))*180/Math.PI; };
-    const dev = MD.devRare(p), qb2 = stageQb2On();
-    let spectacular = 0, bikes = 0;
+    const dev = MD.devRare(p), qb2 = stageQb2On(), qb3 = stageQb3On();
+    // (Stage Q, Q-b3: the approved shares, and two overhead kicks where there was one. A match played in two halves, as one
+    // with a half-time decision is, has the first half's count carried into the second, so that the limits are the match's:
+    // until Q-b3 each half had limits of its own, and one such match in two hundred had three or four spectacular moments)
+    const DIVE = qb3? STYLE.QB3.DIVE_HEAD : STYLE.DIVE_HEAD, BIKE = qb3? STYLE.QB3.BIKE : STYLE.BIKE, BIKE_GOAL = qb3? STYLE.QB3.BIKE_GOAL : STYLE.BIKE_GOAL, BIKES_MAX = qb3? STYLE.QB3.BIKES_MAX : 1;
+    let spectacular = (qb3 && CARRY)? CARRY.spectacular : 0, bikes = (qb3 && CARRY)? CARRY.bikes : 0;
     for (let i = 0; i < events.length; i++){
       const S = events[i];
       if (!/^SHOT_(SAVED|WIDE|BLOCKED|POST)$|^GOAL$/.test(S.type) || !S.from || !S.to || S.fk || S.setPiece || S.pen) continue;
@@ -6628,12 +6643,12 @@ if (typeof module!=='undefined') module.exports = Engine;
         // lofted balls, and nobody dives to head one of those: the diving header keeps to the low driven ball it was made for, and
         // to its frequency, about one match in eight to ten. Those deliveries exist only with Q-b2 on)
         const can = room && aerial && (D.type===EV.CROSS || D.type===EV.PASS) && dist <= 13 && !(D.setPiece==='fkd' || D.flick || D.psg==='corner-far');
-        if (can && (dev==='diving' || rng() < STYLE.DIVE_HEAD)){ const z = (0.5 + 0.25*rng())/3; S.from = Object.assign({}, S.from, { z }); D.to = Object.assign({}, D.to, { z }); D.low = true; S.finish = 'diving'; spectacular++; continue; }
+        if (can && (dev==='diving' || rng() < DIVE)){ const z = (0.5 + 0.25*rng())/3; S.from = Object.assign({}, S.from, { z }); D.to = Object.assign({}, D.to, { z }); D.low = true; S.finish = 'diving'; spectacular++; continue; }
         S.finish = turn!==null && turn < 25? 'flick' : turn!==null && turn < 60? 'glance' : 'header'; continue;
       }
       if (tech==='volley'){
-        const can = room && bikes < 1 && aerial && dist <= 16 && turn!==null && turn >= 70;
-        if (can && (dev==='bicycle' || rng() < STYLE.BIKE*(S.type===EV.GOAL? STYLE.BIKE_GOAL : 1))){ const z = (1.45 + 0.3*rng())/3; S.from = Object.assign({}, S.from, { z }); D.to = Object.assign({}, D.to, { z }); S.finish = turn >= 115? 'bicycle' : 'overhead'; spectacular++; bikes++; continue; }
+        const can = room && bikes < BIKES_MAX && aerial && dist <= 16 && turn!==null && turn >= 70;
+        if (can && (dev==='bicycle' || rng() < BIKE*(S.type===EV.GOAL? BIKE_GOAL : 1))){ const z = (1.45 + 0.3*rng())/3; S.from = Object.assign({}, S.from, { z }); D.to = Object.assign({}, D.to, { z }); S.finish = turn >= 115? 'bicycle' : 'overhead'; spectacular++; bikes++; continue; }
         S.finish = 'volley'; continue;
       }
       // a man through on goal with the keeper coming out lifts it over him: the keeper's run out is drawn in the scene (scene.js)
@@ -6645,8 +6660,9 @@ if (typeof module!=='undefined') module.exports = Engine;
       const ch = rng(); if (through && (dev==='chip' || ch < STYLE.CHIP)){ S.finish = 'chip'; continue; }
       const pw = rng(); S.finish = dist >= 24? 'powerful' : dist >= 16? (pw < 0.4? 'powerful' : 'placed') : (tech==='first-time' && dist >= 12 && pw < 0.25)? 'powerful' : 'placed';
     }
-    events.spectacular = spectacular;
+    events.spectacular = spectacular; events.bikes = bikes;
   }
+  let CARRY = null;   // (Stage Q, Q-b3: what the first half of a match played in two halves had, while its second half is built)
 
   // ---- stage C2d: goalkeeping (John, 7 December 2026, 10:08). How each keeper's save or claim is made, from what is around it:
   // the height and line of the ball, how hard it was struck and from where, the men in front of him. Presentation only: every save
@@ -6735,7 +6751,8 @@ if (typeof module!=='undefined') module.exports = Engine;
   // first-half record alone, as it was watched at half-time; the second from the restart. Put end to end; the second half's event and
   // chance names are kept apart from the first's.
   function stitched(p){
-    const [h1, h2] = p.subs.halves, a = build(h1), b = build(h2);
+    const [h1, h2] = p.subs.halves, a = build(h1);
+    CARRY = stageQb3On()? { spectacular: a.spectacular||0, bikes: a.bikes||0 } : null; let b; try { b = build(h2); } finally { CARRY = null; }
     const re = (v, k) => v===undefined || v===null? v : String(v).replace(/^(ev|ch)-/, '$12-');
     const b2 = b.map(e => { const o = Object.assign({}, e, { id: re(e.id) }); if (e.chanceId!==undefined) o.chanceId = re(e.chanceId); return o; });
     const out = a.concat(b2); out.overdrawn = (a.overdrawn||0) + (b.overdrawn||0);
@@ -6749,7 +6766,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     return Object.freeze(out);
   }
 
-  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.stageDOn = stageDOn; MD.stageDbOn = stageDbOn; MD.stageQb2On = stageQb2On; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
+  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.stageDOn = stageDOn; MD.stageDbOn = stageDbOn; MD.stageQb2On = stageQb2On; MD.stageQb3On = stageQb3On; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
   MD.TIMELINE_GEOMETRY = { POST_Y, BAR_Z, HEAD_Z, VOLLEY_Z };
 })(typeof window!=='undefined'? window : globalThis);
 
@@ -9379,6 +9396,7 @@ if (typeof module!=='undefined') module.exports = Engine;
 
   const DC = () => !!(MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false);
   const QB2 = () => !!(MD.stageQb2On && MD.stageQb2On());   // Stage Q, Q-b2
+  const QB3 = () => !!(MD.stageQb3On && MD.stageQb3On());   // Stage Q, Q-b3
   const SHOTS = new Set([EV.SHOT_SAVED, EV.SHOT_WIDE, EV.SHOT_POST, EV.SHOT_BLOCKED]);
   function mergeWindows(w, end){
     w.sort((x,y)=>x.a-y.a);
@@ -9494,6 +9512,11 @@ if (typeof module!=='undefined') module.exports = Engine;
   function chanceValue(p, c, scoreAt){
     const shots = c.events.filter(e => SHOTS.has(e.type)), first = c.events[0];
     const parts = { chance: 0, ending: 0, passage: 0, match: 1, why: [] };
+    // (Stage Q, Q-b3. John, 14 December 2026, asked whether every diving header, overhead kick, bicycle kick and chip should be
+    // shown whatever came of it: "Yes, always show them". Until then a chip that missed was shown one time in nine. And the
+    // extra worth Q-b2 meant for a special finish looked for the diving header under a name it does not have and not for the
+    // overhead kick at all: with Q-b3 the four are named as the timeline names them. With Q-b3 off, as Q-b2 had it)
+    const qb3 = QB3(), special = e => qb3? (e.finish==='chip' || e.finish==='bicycle' || e.finish==='overhead' || e.finish==='diving') : (e.finish==='chip' || e.finish==='bicycle' || e.finish==='divehead');
     if (!shots.length){
       const off = c.events.find(e => e.type===EV.OFFSIDE), ap = c.events.find(e => e.type===EV.APPEAL && !e.consulted);
       if (off){ // an offside is shown only when it matters: he was through on goal, or a trap caught him in a real attack
@@ -9509,7 +9532,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     } else {
       let best = 0, bestE = 0;
       for (const e of shots){ const f = e.from || null, gx = f? (f.x > 0.5? 1 : 0) : 1, d = f? Math.hypot((f.x - gx)*105, (f.y - 0.5)*68) : 22;
-        let q = d < 9? 3.0 : d < 13? 2.4 : d < 18? 1.6 : d < 25? 0.9 : 0.4; if (e.technique==='header' && d < 11) q += 0.3; if (e.finish==='chip' || e.finish==='bicycle' || e.finish==='divehead') q += 0.4;
+        let q = d < 9? 3.0 : d < 13? 2.4 : d < 18? 1.6 : d < 25? 0.9 : 0.4; if (e.technique==='header' && d < 11) q += 0.3; if (special(e)) q += 0.4;
         let en = e.type===EV.SHOT_POST? 3.0 : (e.line || e.offLine)? 3.0 : e.type===EV.SHOT_SAVED? (e.save==='parry'? 2.2 + ((e.full || e.gk==='tipover' || e.gk==='tippost' || e.scramble)? 0.6 : 0) : (d < 13? 1.4 : 0.8)) : e.type===EV.SHOT_BLOCKED? (e.slide? 1.0 : 0.7) : (d < 13? 1.0 : 0.4);
         if (e.setPiece==='fk') q = Math.max(q, 1.2);
         if (q + en > best + bestE){ best = q; bestE = en; } }
@@ -9530,6 +9553,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const sc = scoreAt(c.at), H = p.teams.home.id, mine = first.teamId===H? sc.home - sc.away : sc.away - sc.home, late = c.at >= P.regulation.end - 15*60;
     parts.match = Math.abs(sc.home - sc.away) >= 3? 0.8 : (late && mine <= 0 && mine >= -1)? 1.25 : (mine <= 0 && mine >= -1)? 1.08 : 1;
     parts.value = Math.round((parts.chance + parts.ending + parts.passage)*parts.match*100)/100;
+    if (qb3 && shots.some(special)){ parts.spectacular = true; parts.why.push('a spectacular attempt'); if (parts.value < Q.always) parts.value = Q.always; }   // (it must not be missed)
     return parts;
   }
   function buildProgramme(p, opts){
@@ -9574,7 +9598,14 @@ if (typeof module!=='undefined') module.exports = Engine;
     // ---- the chances: valued, then taken from the top down to the floor ----
     const inMust = c => windows.some(x => c.at >= x.a - 8 && c.at <= x.b + 4);
     for (const c of all){ const seenP = new Set(); for (const e of c.events) if (e.psg && !seenP.has(e.psg)){ seenP.add(e.psg); c.tags.push('psg:' + e.psg.replace(/-.*/, '')); } }   // (the kind of passage counts towards the variety of what is shown)
-    const cands = all.filter(c => !inMust(c) && !c.hidden).map(c => { const v = chanceValue(p, c, scoreAt); c.q = v; return c; });
+    // (Stage Q, Q-b3. A chance within eight seconds of something that must be shown has always been taken as part of it and
+    // left out of the choosing. But when the chance is over before that highlight begins, it is not in it: a chip put wide at
+    // 89:47, with the final whistle's highlight opening at 89:55, was neither chosen nor shown. Rare: one spectacular attempt in
+    // 1,281 in the safeguard's two seasons. With Q-b3 a chance that must not be missed, as every spectacular attempt now is,
+    // is left out of the choosing only when a highlight really holds its attempt. With Q-b3 off, as it was)
+    const qb3p = QB3(), held = c => windows.some(x => c.at >= x.a && c.at <= x.b); let rescued = 0;
+    const cands = !qb3p? all.filter(c => !inMust(c) && !c.hidden).map(c => { const v = chanceValue(p, c, scoreAt); c.q = v; return c; })
+      : all.filter(c => !c.hidden).filter(c => { if (!inMust(c)){ c.q = chanceValue(p, c, scoreAt); return true; } if (held(c)) return false; const v = chanceValue(p, c, scoreAt); if (v.value < Q.always) return false; c.q = v; rescued++; return true; });
     const goals = goalsEv.length, maxChances = Math.max(3, Math.round(Q.maxChances - 0.5*goals));
     const picked = [], seen = {}, APPROACH = { cross: 1, corner: 1 };
     const note = (c, w) => { for (const tag of c.tags) if (!APPROACH[tag]) seen[tag] = (seen[tag] || 0) + w; };
@@ -9638,7 +9669,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     const replays = (MD.stageDOn && MD.stageDOn() && MD.STYLE.dc!==false)? replaysOf(p, segs, end) : [];
     return { replays, replaySeconds: replays.reduce((s, r) => s + r.real, 0), segs, end: soRes? Math.max(end, soEnd) : end, realDuration, ffRate: Math.max(...gaps.map(g => g.rate), rate), highlightRate: rate, highlightSeconds: hl/rate, target: realDuration,
       highlights: windows.length, weight: counted, chances: picked.map(c => ({ id: c.id, at: c.at, score: c.q.value, tags: c.tags, parts: c.q })),
-      qb2: { pace, matchSeconds: hl, reasons: must.map(w => ({ why: w.why, a: w.a, b: w.b })).concat(list), told: quiet.map(e => ({ at: e.matchSecond, playerId: e.playerId })), candidates: cands.map(c => ({ id: c.id, at: c.at, value: c.q.value, shown: picked.includes(c), parts: c.q, tags: c.tags })), floor: Q.floor } };
+      qb2: { rescued, pace, matchSeconds: hl, reasons: must.map(w => ({ why: w.why, a: w.a, b: w.b })).concat(list), told: quiet.map(e => ({ at: e.matchSecond, playerId: e.playerId })), candidates: cands.map(c => ({ id: c.id, at: c.at, value: c.q.value, shown: picked.includes(c), parts: c.q, tags: c.tags })), floor: Q.floor } };
   }
 
   // ---- time map ----
@@ -14557,7 +14588,7 @@ const PREVIEW_COMPARE = typeof window!=='undefined' && window.SM91_PREVIEW==='co
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : 'cmpprev';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qb2';   // a development build: milestone 4, Stage Q, the integrated Q-b2 checkpoint (John, 13 December 2026, 15:32): the corrections (a missed shot's flight, corners, the contact exceptions, the offside free kick, a goal disallowed made clear), the football at one selectable pace with the match as long as its football, the highlights chosen by the worth of the chance and its passage, and the six connected passages, on the Q-b1 closing build 1.8.0-matchday-qb1c (commit 557a20d), with its developer review options and a Q-b2 switch for comparison. Not deployed
+const APP_VERSION = '1.8.0-matchday-qb3';   // a development build: milestone 4, Stage Q, the Q-b3 checkpoint (John, 14 December 2026): spectacular moments at the frequencies he approved once they were measured (a diving header from 40% of its opportunities, an overhead or bicycle kick from 50%, two of them allowed in a match, the limit of two moments a match kept), and every diving header, overhead kick, bicycle kick and chip shown whatever came of it. Behind its own switch on the Development card; with it off, the Q-b2 build (1.8.0-matchday-qb2, the corrections, the one pace, the choice of highlights and the six connected passages) exactly. The record, the engine, balance and saves are untouched
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -15144,7 +15175,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       ${st.jobOffer!==null? `<section class="card">${jobOfferPanel()}</section>` : ''}
       <div class="grid2 q4" style="grid-template-columns:repeat(4,1fr);margin-top:12px"><button class="b" data-a="fixtures" style="padding:12px 4px;text-align:center">${ic('cal')}Fixtures</button><button class="b" data-a="results" style="padding:12px 4px;text-align:center">${ic('bars')}Results</button><button class="b" data-a="saves" style="padding:12px 4px;text-align:center">${ic('save')}Saves</button><button class="b danger ${S.confirmResign?'on':''}" data-a="resign" style="padding:12px 4px;text-align:center">${ic('exit')}${S.confirmResign?'Really?':'Resign'}</button></div>
       </div><div>
-      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button><p class="dim" style="margin-top:10px">Or penalty shoot-outs, by how they were decided.</p><button class="b" data-a="soreview">${ic('ball')}Review shoot-outs</button><p class="dim" style="margin-top:10px">Or how the players move and play the ball: taking men on, running with it, long balls bouncing, chest and thigh control, deflections.</p><button class="b" data-a="mvreview">${ic('ball')}Review actions</button><p class="dim" style="margin-top:10px">Q-b1 movement (for comparing; takes effect from the next match you watch): natural movement is <b>${qb1Opt().on? 'on' : 'off'}</b>${PREVIEW_COMPARE? `; the strides are <b>${qb1Opt().stride==='old'? 'the first checkpoint\'s' : 'the longer ones'}</b>${qb1Opt().stride==='old'? `, timed <b>${({ std: 'as at the first checkpoint', quick: 'quicker (option A)', old: 'as before Q-b1' })[qb1Opt().cad]}</b>` : ''}` : '; the strides are the longer ones (the pictures they replaced are in the separate comparison build only)'}.</p><button class="b" data-a="qb1toggle">${ic('ball')}Natural movement ${qb1Opt().on? 'off' : 'on'}</button>${PREVIEW_COMPARE? `<button class="b" data-a="qb1stride">${ic('ball')}${qb1Opt().stride==='old'? 'Longer strides on' : 'Longer strides off'}</button>${qb1Opt().stride==='old'? `<button class="b" data-a="qb1cad">${ic('ball')}Change stride timing</button>` : ''}` : ''}<p class="dim" style="margin-top:10px">Q-b2 football (for comparing; takes effect from the next match you watch): the Q-b2 highlights, passages and corrections are <b>${qb1Opt().qb2!==false? 'on' : 'off'}</b>${qb1Opt().qb2!==false? `, and the football is played at <b>${QB2_PACES.find(x => x[0]===qb2PaceOpt())[2]}</b>. The 1x, 2x and 4x buttons in the match work on top of this.` : ': matches are shown as at the Q-b1 closing build, with its own pace.'}</p>${qb1Opt().qb2!==false? QB2_PACES.map(x => `<button class="b${x[0]===qb2PaceOpt()? ' on' : ''}" data-a="qb2pace" data-v="${x[0]}" aria-pressed="${x[0]===qb2PaceOpt()}">${ic('ball')}${x[1]}</button>`).join('') : ''}<button class="b" data-a="qb2toggle">${ic('ball')}Q-b2 football ${qb1Opt().qb2!==false? 'off (show Q-b1)' : 'on'}</button></section>` : ''}
+      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button><p class="dim" style="margin-top:10px">Or penalty shoot-outs, by how they were decided.</p><button class="b" data-a="soreview">${ic('ball')}Review shoot-outs</button><p class="dim" style="margin-top:10px">Or how the players move and play the ball: taking men on, running with it, long balls bouncing, chest and thigh control, deflections.</p><button class="b" data-a="mvreview">${ic('ball')}Review actions</button><p class="dim" style="margin-top:10px">Q-b1 movement (for comparing; takes effect from the next match you watch): natural movement is <b>${qb1Opt().on? 'on' : 'off'}</b>${PREVIEW_COMPARE? `; the strides are <b>${qb1Opt().stride==='old'? 'the first checkpoint\'s' : 'the longer ones'}</b>${qb1Opt().stride==='old'? `, timed <b>${({ std: 'as at the first checkpoint', quick: 'quicker (option A)', old: 'as before Q-b1' })[qb1Opt().cad]}</b>` : ''}` : '; the strides are the longer ones (the pictures they replaced are in the separate comparison build only)'}.</p><button class="b" data-a="qb1toggle">${ic('ball')}Natural movement ${qb1Opt().on? 'off' : 'on'}</button>${PREVIEW_COMPARE? `<button class="b" data-a="qb1stride">${ic('ball')}${qb1Opt().stride==='old'? 'Longer strides on' : 'Longer strides off'}</button>${qb1Opt().stride==='old'? `<button class="b" data-a="qb1cad">${ic('ball')}Change stride timing</button>` : ''}` : ''}<p class="dim" style="margin-top:10px">Q-b2 football (for comparing; takes effect from the next match you watch): the Q-b2 highlights, passages and corrections are <b>${qb1Opt().qb2!==false? 'on' : 'off'}</b>${qb1Opt().qb2!==false? `, and the football is played at <b>${QB2_PACES.find(x => x[0]===qb2PaceOpt())[2]}</b>. The 1x, 2x and 4x buttons in the match work on top of this.` : ': matches are shown as at the Q-b1 closing build, with its own pace.'}</p>${qb1Opt().qb2!==false? QB2_PACES.map(x => `<button class="b${x[0]===qb2PaceOpt()? ' on' : ''}" data-a="qb2pace" data-v="${x[0]}" aria-pressed="${x[0]===qb2PaceOpt()}">${ic('ball')}${x[1]}</button>`).join('') : ''}<button class="b" data-a="qb2toggle">${ic('ball')}Q-b2 football ${qb1Opt().qb2!==false? 'off (show Q-b1)' : 'on'}</button>${qb1Opt().qb2!==false? `<p class="dim" style="margin-top:10px">Spectacular moments (Q-b3) are <b>${qb1Opt().qb3!==false? 'on' : 'off'}</b>${qb1Opt().qb3!==false? ': more diving headers and overhead kicks, as approved on 14 December, and every one of them shown.' : ': as often as at Q-b2.'} It applies to matches not yet played to the screen.</p><button class="b" data-a="qb3toggle">${ic('ball')}Q-b3 spectacular moments ${qb1Opt().qb3!==false? 'off (show Q-b2)' : 'on'}</button>` : ''}</section>` : ''}
       ${devBuild() && tacticsOn() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Judge the match pictures one style against another.</p><button class="b" data-a="stylepreview">${ic('ball')}Preview: compare two styles</button></section>` : ''}
       <section class="card nw"><h2>News</h2>${news.length? `<ul class="news">${news.map(n=>`<li class="${n.kind==='warn'?'warn':''}"><span class="dim">Wk ${n.w}</span> ${esc(n.text)}</li>`).join('')}</ul>` : '<p class="dim">Nothing yet.</p>'}</section>
       <p class="dim mgr" style="margin-top:14px"><span class="who">${ic('user')}Manager: ${esc(st.managerName)}.</span> <button class="b small" data-a="help" style="display:inline;width:auto;margin-top:6px">${ic('help')}How to play</button> ${multi()? `<button class="b small danger ${S.confirmRetire?'on':''}" data-a="retire" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmRetire?'Really retire? Tap again':'Retire from the game'}</button>` : `<button class="b small danger ${S.confirmQuit?'on':''}" data-a="quit" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmQuit?'Really abandon? Tap again':'Abandon this game'}</button>`}</p>
@@ -16092,7 +16123,7 @@ function qb1Opt(){ let o = null; try{ o = JSON.parse(localStorage.getItem(QB1_KE
 // Q-b1"): the pace of the football, and Q-b2 as a whole on or off, on the same card and kept the same way.
 const QB2_PACES = [['old', 'Existing pace', 'the existing pace (as fast as it takes to fit a set length, 1.7 to 2.8 times real-life speed)'], ['2', '2.0 times real life', '2.0 times real-life speed'], ['1.7', '1.7 times real life', '1.7 times real-life speed'], ['1.5', '1.5 times real life', '1.5 times real-life speed']];
 const qb2PaceOpt = () => { const v = String(qb1Opt().pace || '1.7'); return QB2_PACES.some(x => x[0]===v)? v : '1.7'; };
-function qb1Apply(o){ if (!window.Matchday || !Matchday.STYLE) return; Matchday.STYLE.qb2 = o.qb2===false? false : undefined; { const v = String(o.pace || ''); Matchday.STYLE.qb2Pace = v==='old'? 'old' : (v==='2' || v==='1.7' || v==='1.5')? +v : undefined; } Matchday.STYLE.qb1 = o.on? undefined : false; const old = PREVIEW_COMPARE && o.stride==='old'; Matchday.STYLE.qb1Cadence = !old? undefined : o.cad==='quick'? 1.3 : o.cad==='old'? 1.0 : undefined; Matchday.STYLE.qb1Stride = old? false : undefined; }   // (the longer strides are on unless switched off, which only the comparison build can do: the closeout took the pictures they replaced out of the game's own build)
+function qb1Apply(o){ if (!window.Matchday || !Matchday.STYLE) return; Matchday.STYLE.qb2 = o.qb2===false? false : undefined; Matchday.STYLE.qb3 = o.qb3===false? false : undefined; { const v = String(o.pace || ''); Matchday.STYLE.qb2Pace = v==='old'? 'old' : (v==='2' || v==='1.7' || v==='1.5')? +v : undefined; } Matchday.STYLE.qb1 = o.on? undefined : false; const old = PREVIEW_COMPARE && o.stride==='old'; Matchday.STYLE.qb1Cadence = !old? undefined : o.cad==='quick'? 1.3 : o.cad==='old'? 1.0 : undefined; Matchday.STYLE.qb1Stride = old? false : undefined; }   // (the longer strides are on unless switched off, which only the comparison build can do: the closeout took the pictures they replaced out of the game's own build)
 function qb1Save(o){ try{ localStorage.setItem(QB1_KEY, JSON.stringify(o)); }catch(e){} qb1Apply(o); }
 if (reviewBuild()) qb1Apply(qb1Opt());
 const FK_WANT = [['goal', 'A goal'], ['saved', 'A save'], ['post', 'Off a post'], ['bar', 'Off the crossbar'], ['wide', 'Wide'], ['over', 'Over the bar'], ['wall', 'Into the wall'], ['card', 'With a card for the foul'], ['handball', 'Given for handball']];
@@ -16389,6 +16420,7 @@ async function act(a, d){
     case 'mvreview': if (reviewBuild() && !multi()){ S.from = 'home'; go('mvreview'); } break;
     case 'qb1toggle': if (reviewBuild()){ const o = qb1Opt(); o.on = !o.on; qb1Save(o); render(); } break;   // (Stage Q, Q-b1: development builds only)
     case 'qb2toggle': if (reviewBuild()){ const o = qb1Opt(); o.qb2 = o.qb2===false; qb1Save(o); render(); } break;   // (Stage Q, Q-b2: development builds only)
+    case 'qb3toggle': if (reviewBuild()){ const o = qb1Opt(); o.qb3 = o.qb3===false; qb1Save(o); render(); } break;   // (Stage Q, Q-b3: development builds only)
     case 'qb2pace': if (reviewBuild() && QB2_PACES.some(x => x[0]===d.v)){ const o = qb1Opt(); o.pace = d.v; qb1Save(o); render(); } break;
     case 'qb1stride': if (reviewBuild() && PREVIEW_COMPARE){ const o = qb1Opt(); o.stride = o.stride==='old'? 'long' : 'old'; qb1Save(o); render(); } break;   // (Stage Q, Q-b1, second iteration: the longer strides or the first checkpoint's)
     case 'qb1cad': if (reviewBuild() && PREVIEW_COMPARE){ const o = qb1Opt(); o.cad = ({ std: 'quick', quick: 'old', old: 'std' })[o.cad] || 'std'; qb1Save(o); render(); } break;

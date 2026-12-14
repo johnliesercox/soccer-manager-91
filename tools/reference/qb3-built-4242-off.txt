@@ -1,0 +1,51 @@
+Q-b3, spectacular moments: world 4242, substitution rules off, Q-b3 on; one whole season, 42 weeks, 1205 matches (cup-fa 63, cup-lc 63, euro-cwc 29, euro-ec 61, euro-uefa 29, league 960)
+   the shares and limits in force: a diving header 0.4, an overhead or bicycle kick 0.5 (times 0.6 when the record makes it a goal), a chip 0.22; at most 2 spectacular moments a match, 2 of them an overhead or bicycle kick
+   check of this tool against the game: 692 finishes drawn, 0 of them not an opportunity by this tool's reading (must be 0)
+
+== One club's season: 64 clubs, each with every match of its own (34.3 matches a season on average, 32 to 47); by either side
+ Attempts in the matches (whether shown or not):
+  Diving headers                               mean   7.8   median   8   lowest   2   a tenth of seasons have   4 or fewer, a tenth  11 or more   highest  18   seasons with none   0 of 64 (0%); one or none 0%
+  Overhead kicks                               mean   3.4   median   3   lowest   0   a tenth of seasons have   1 or fewer, a tenth   6 or more   highest   8   seasons with none   2 of 64 (3%); one or none 14%
+  Bicycle kicks                                mean   1.6   median   1   lowest   0   a tenth of seasons have   0 or fewer, a tenth   3 or more   highest   5   seasons with none  11 of 64 (17%); one or none 52%
+  Chips over the keeper                        mean   7.0   median   7   lowest   1   a tenth of seasons have   4 or fewer, a tenth  10 or more   highest  16   seasons with none   0 of 64 (0%); one or none 2%
+  Ordinary volleys                             mean  20.4   median  21   lowest  11   a tenth of seasons have  13 or fewer, a tenth  27 or more   highest  38   seasons with none   0 of 64 (0%); one or none 0%
+  Overhead and bicycle kicks together          mean   5.0   median   5   lowest   1   a tenth of seasons have   2 or fewer, a tenth   8 or more   highest   9   seasons with none   0 of 64 (0%); one or none 5%
+  All four spectacular finishes together       mean  19.8   median  20   lowest   9   a tenth of seasons have  14 or fewer, a tenth  25 or more   highest  29   seasons with none   0 of 64 (0%); one or none 0%
+ Attempts SHOWN in the highlights the manager watches:
+  Diving headers                               mean   7.8   median   8   lowest   2   a tenth of seasons have   4 or fewer, a tenth  11 or more   highest  18   seasons with none   0 of 64 (0%); one or none 0%
+  Overhead kicks                               mean   3.4   median   3   lowest   0   a tenth of seasons have   1 or fewer, a tenth   6 or more   highest   8   seasons with none   2 of 64 (3%); one or none 14%
+  Bicycle kicks                                mean   1.6   median   1   lowest   0   a tenth of seasons have   0 or fewer, a tenth   3 or more   highest   5   seasons with none  11 of 64 (17%); one or none 52%
+  Chips over the keeper                        mean   7.0   median   7   lowest   1   a tenth of seasons have   4 or fewer, a tenth  10 or more   highest  16   seasons with none   0 of 64 (0%); one or none 2%
+  Ordinary volleys                             mean  18.3   median  19   lowest   9   a tenth of seasons have  11 or fewer, a tenth  25 or more   highest  37   seasons with none   0 of 64 (0%); one or none 0%
+  Overhead and bicycle kicks together          mean   5.0   median   5   lowest   1   a tenth of seasons have   2 or fewer, a tenth   8 or more   highest   9   seasons with none   0 of 64 (0%); one or none 5%
+  All four spectacular finishes together       mean  19.8   median  20   lowest   9   a tenth of seasons have  14 or fewer, a tenth  25 or more   highest  29   seasons with none   0 of 64 (0%); one or none 0%
+ GOALS (every goal is shown):
+  Diving headers                               mean   3.4   median   4   lowest   0   a tenth of seasons have   2 or fewer, a tenth   5 or more   highest   7   seasons with none   1 of 64 (2%); one or none 8%
+  Overhead kicks                               mean   0.6   median   0   lowest   0   a tenth of seasons have   0 or fewer, a tenth   2 or more   highest   2   seasons with none  34 of 64 (53%); one or none 88%
+  Bicycle kicks                                mean   0.1   median   0   lowest   0   a tenth of seasons have   0 or fewer, a tenth   0 or more   highest   2   seasons with none  59 of 64 (92%); one or none 98%
+  Chips over the keeper                        mean   3.3   median   3   lowest   0   a tenth of seasons have   1 or fewer, a tenth   6 or more   highest   8   seasons with none   3 of 64 (5%); one or none 16%
+  Ordinary volleys                             mean   5.1   median   5   lowest   0   a tenth of seasons have   3 or fewer, a tenth   8 or more   highest  12   seasons with none   1 of 64 (2%); one or none 3%
+  Overhead and bicycle kicks together          mean   0.7   median   1   lowest   0   a tenth of seasons have   0 or fewer, a tenth   2 or more   highest   3   seasons with none  30 of 64 (47%); one or none 86%
+  All four spectacular finishes together       mean   7.4   median   8   lowest   0   a tenth of seasons have   4 or fewer, a tenth  10 or more   highest  12   seasons with none   1 of 64 (2%); one or none 2%
+ The goalkeeper's spectacular saves:
+  Made                                         mean   8.8   median   8   lowest   3   a tenth of seasons have   5 or fewer, a tenth  15 or more   highest  19   seasons with none   0 of 64 (0%); one or none 0%
+  Shown                                        mean   8.6   median   8   lowest   3   a tenth of seasons have   5 or fewer, a tenth  15 or more   highest  18   seasons with none   0 of 64 (0%); one or none 0%
+
+== Every match of the season (1205): what became of each kind
+  Diving headers             268 attempts (one in 4.5 matches): goals 118 (44%), saved 27, missed 89, woodwork 17, blocked 17; shown 268 (100%); of those not goals, shown 150 of 150 (100%)
+  Overhead kicks             116 attempts (one in 10.4 matches): goals 20 (17%), saved 18, missed 51, woodwork 12, blocked 15; shown 116 (100%); of those not goals, shown 96 of 96 (100%)
+  Bicycle kicks               57 attempts (one in 21.1 matches): goals 4 (7%), saved 13, missed 25, woodwork 11, blocked 4; shown 57 (100%); of those not goals, shown 53 of 53 (100%)
+  Chips over the keeper      251 attempts (one in 4.8 matches): goals 117 (47%), saved 0, missed 124, woodwork 10, blocked 0; shown 251 (100%); of those not goals, shown 134 of 134 (100%)
+  Ordinary volleys           717 attempts (one in 1.7 matches): goals 180 (25%), saved 114, missed 276, woodwork 83, blocked 64; shown 647 (90%); of those not goals, shown 467 of 537 (87%)
+  The goalkeeper's spectacular saves: 312 (a tip over 59, at full stretch 171, a second save 82); shown 306 (98%)
+
+== Opportunities: attempts whose circumstances allow the finish
+  A diving header (a header within 13 m from a low cross or pass): 708 opportunities (one in 1.7 matches, 20.1 in a club's season); drawn so 268 (38%); drawn as an ordinary header 440: turned down by the share 426, by the match's limit of 2 14; of those drawn ordinary, shown in the highlights 435
+  An overhead or bicycle kick (a volley within 16 m, the ball coming across him): 361 opportunities (one in 3.3 matches, 10.3 in a club's season); drawn so 173 (48%); drawn as an ordinary volley 188: turned down by the share 179, by the match's limit of 2 9, by the limit of 2 overhead kicks a match 0; of those drawn ordinary, shown in the highlights 185
+  A chip (through on goal, 11 to 20 m, the keeper off his line): 1089 opportunities (one in 1.1 matches, 31.0 in a club's season); drawn so 251 (23%); drawn as an ordinary shot 838: turned down by the share 838, by the match's limit of 2 0; of those drawn ordinary, shown in the highlights 464
+  Matches that reach the limit of 2 spectacular moments: 186 of 1205 (15%)
+
+== How many a match has
+  A diving header, an overhead or a bicycle kick: none in 69% of matches, one in 26%, two in 5%, three or more in 0%
+  Those and the goalkeeper's spectacular saves together: none in 53%, one in 32%, two in 15%, three in 0%, four or more in 0%
+  The most in any one match: 2 spectacular moments (finishes and saves); 2 overhead or bicycle kicks

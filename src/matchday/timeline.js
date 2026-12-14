@@ -87,6 +87,12 @@
   // the choice of highlights and the connected passages. On unless its switch is off or a stage it is built on is off; with it off
   // the game presents every match exactly as the Q-b1 closing build did (tools/qb2-fingerprint.js against 557a20d)
   const stageQb2On = () => stageDbOn() && STYLE.dc!==false && STYLE.qb1!==false && STYLE.qb2!==false;
+  // Stage Q, Q-b3 (John, 14 December 2026: MATCHDAY-STAGE-Q-B3-MEASURES.md, section 5): spectacular moments at the frequencies he
+  // approved once they had been measured over 448 club seasons ("B: about 8 and 4 to 5"; "Allow a second overhead kick"; "Yes,
+  // always show them"). Only how a recorded attempt is struck, and whether it is shown: the attempt, its taker, its time and its
+  // outcome are the record's. On unless its switch is off or Q-b2 is off; with it off the game presents every match exactly as
+  // the Q-b2 build did (tools/qb2-fingerprint.js --no-qb3 against tools/reference/qb2-programme-fingerprint.json, 1fd2643)
+  const stageQb3On = () => stageQb2On() && STYLE.qb3!==false;
   const STYLE = {
     on: true,
     PASS_BASE: [3.3, 2.15, 1.3],       // passes a spell wants start from this (Short, Mixed, Direct) plus 0 to 3 (never more than PASS_MAX, and never more
@@ -153,6 +159,11 @@
     BIKE_GOAL: 0.35,                   // and for a volley the record makes a goal, that share times this (an overhead kick goes in less often than a volley)
     CHIP: 0.22,                        // of shots through on goal (a pass played to him, 11 to 20 m out, not wide of the posts) that go in, over, wide or onto the bar, the share chipped over a keeper who comes out
     SPECTACULAR_MAX: 2,
+    // ---- Stage Q, Q-b3 (John, 14 December 2026). The same three shares as he approved them, and how many of a match's two
+    // spectacular moments may be overhead or bicycle kicks. A club's season (about 34 matches, by either side) had 3.6 diving
+    // headers and 1.5 overhead or bicycle kicks with the values above; with these, about 8 and 4 to 5. The limit of two moments
+    // a match (SPECTACULAR_MAX) and the chip's share are as they were. With qb3 false the values above are used, as at Q-b2
+    QB3: { DIVE_HEAD: 0.40, BIKE: 0.5, BIKE_GOAL: 0.6, BIKES_MAX: 2 },
     // ---- stage C2d (John, 7 December 2026, 10:08): goalkeeping, two celebrations and the kick contacts. With c2d false the viewer is
     // exactly C2c's (tools/c1-off-fingerprint.js c2doff, against the C2c closeout ad7a206)
     c2d: true,                // at most two spectacular moments a match (a diving header, an overhead kick), and one overhead kick (John, 16:19)
@@ -2233,8 +2244,12 @@
   function finishes(p, events){
     const PX = 105, PY = 68; const m = (a, b) => ({ x: (b.x - a.x)*PX, y: (b.y - a.y)*PY });
     const ang = (u, v) => { const lu = Math.hypot(u.x, u.y), lv = Math.hypot(v.x, v.y); if (lu < 0.5 || lv < 0.5) return null; return Math.acos(Math.max(-1, Math.min(1, (u.x*v.x + u.y*v.y)/(lu*lv))))*180/Math.PI; };
-    const dev = MD.devRare(p), qb2 = stageQb2On();
-    let spectacular = 0, bikes = 0;
+    const dev = MD.devRare(p), qb2 = stageQb2On(), qb3 = stageQb3On();
+    // (Stage Q, Q-b3: the approved shares, and two overhead kicks where there was one. A match played in two halves, as one
+    // with a half-time decision is, has the first half's count carried into the second, so that the limits are the match's:
+    // until Q-b3 each half had limits of its own, and one such match in two hundred had three or four spectacular moments)
+    const DIVE = qb3? STYLE.QB3.DIVE_HEAD : STYLE.DIVE_HEAD, BIKE = qb3? STYLE.QB3.BIKE : STYLE.BIKE, BIKE_GOAL = qb3? STYLE.QB3.BIKE_GOAL : STYLE.BIKE_GOAL, BIKES_MAX = qb3? STYLE.QB3.BIKES_MAX : 1;
+    let spectacular = (qb3 && CARRY)? CARRY.spectacular : 0, bikes = (qb3 && CARRY)? CARRY.bikes : 0;
     for (let i = 0; i < events.length; i++){
       const S = events[i];
       if (!/^SHOT_(SAVED|WIDE|BLOCKED|POST)$|^GOAL$/.test(S.type) || !S.from || !S.to || S.fk || S.setPiece || S.pen) continue;
@@ -2252,12 +2267,12 @@
         // lofted balls, and nobody dives to head one of those: the diving header keeps to the low driven ball it was made for, and
         // to its frequency, about one match in eight to ten. Those deliveries exist only with Q-b2 on)
         const can = room && aerial && (D.type===EV.CROSS || D.type===EV.PASS) && dist <= 13 && !(D.setPiece==='fkd' || D.flick || D.psg==='corner-far');
-        if (can && (dev==='diving' || rng() < STYLE.DIVE_HEAD)){ const z = (0.5 + 0.25*rng())/3; S.from = Object.assign({}, S.from, { z }); D.to = Object.assign({}, D.to, { z }); D.low = true; S.finish = 'diving'; spectacular++; continue; }
+        if (can && (dev==='diving' || rng() < DIVE)){ const z = (0.5 + 0.25*rng())/3; S.from = Object.assign({}, S.from, { z }); D.to = Object.assign({}, D.to, { z }); D.low = true; S.finish = 'diving'; spectacular++; continue; }
         S.finish = turn!==null && turn < 25? 'flick' : turn!==null && turn < 60? 'glance' : 'header'; continue;
       }
       if (tech==='volley'){
-        const can = room && bikes < 1 && aerial && dist <= 16 && turn!==null && turn >= 70;
-        if (can && (dev==='bicycle' || rng() < STYLE.BIKE*(S.type===EV.GOAL? STYLE.BIKE_GOAL : 1))){ const z = (1.45 + 0.3*rng())/3; S.from = Object.assign({}, S.from, { z }); D.to = Object.assign({}, D.to, { z }); S.finish = turn >= 115? 'bicycle' : 'overhead'; spectacular++; bikes++; continue; }
+        const can = room && bikes < BIKES_MAX && aerial && dist <= 16 && turn!==null && turn >= 70;
+        if (can && (dev==='bicycle' || rng() < BIKE*(S.type===EV.GOAL? BIKE_GOAL : 1))){ const z = (1.45 + 0.3*rng())/3; S.from = Object.assign({}, S.from, { z }); D.to = Object.assign({}, D.to, { z }); S.finish = turn >= 115? 'bicycle' : 'overhead'; spectacular++; bikes++; continue; }
         S.finish = 'volley'; continue;
       }
       // a man through on goal with the keeper coming out lifts it over him: the keeper's run out is drawn in the scene (scene.js)
@@ -2269,8 +2284,9 @@
       const ch = rng(); if (through && (dev==='chip' || ch < STYLE.CHIP)){ S.finish = 'chip'; continue; }
       const pw = rng(); S.finish = dist >= 24? 'powerful' : dist >= 16? (pw < 0.4? 'powerful' : 'placed') : (tech==='first-time' && dist >= 12 && pw < 0.25)? 'powerful' : 'placed';
     }
-    events.spectacular = spectacular;
+    events.spectacular = spectacular; events.bikes = bikes;
   }
+  let CARRY = null;   // (Stage Q, Q-b3: what the first half of a match played in two halves had, while its second half is built)
 
   // ---- stage C2d: goalkeeping (John, 7 December 2026, 10:08). How each keeper's save or claim is made, from what is around it:
   // the height and line of the ball, how hard it was struck and from where, the men in front of him. Presentation only: every save
@@ -2359,7 +2375,8 @@
   // first-half record alone, as it was watched at half-time; the second from the restart. Put end to end; the second half's event and
   // chance names are kept apart from the first's.
   function stitched(p){
-    const [h1, h2] = p.subs.halves, a = build(h1), b = build(h2);
+    const [h1, h2] = p.subs.halves, a = build(h1);
+    CARRY = stageQb3On()? { spectacular: a.spectacular||0, bikes: a.bikes||0 } : null; let b; try { b = build(h2); } finally { CARRY = null; }
     const re = (v, k) => v===undefined || v===null? v : String(v).replace(/^(ev|ch)-/, '$12-');
     const b2 = b.map(e => { const o = Object.assign({}, e, { id: re(e.id) }); if (e.chanceId!==undefined) o.chanceId = re(e.chanceId); return o; });
     const out = a.concat(b2); out.overdrawn = (a.overdrawn||0) + (b.overdrawn||0);
@@ -2373,6 +2390,6 @@
     return Object.freeze(out);
   }
 
-  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.stageDOn = stageDOn; MD.stageDbOn = stageDbOn; MD.stageQb2On = stageQb2On; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
+  MD.buildTimeline = p => (p.subs && p.subs.halves && STYLE.subs!==false)? stitched(p) : build(p); MD.STYLE = STYLE; MD.stageDOn = stageDOn; MD.stageDbOn = stageDbOn; MD.stageQb2On = stageQb2On; MD.stageQb3On = stageQb3On; MD.timelineLeans = leans; MD.withTimeline = withTimeline; MD.attackDir = attackDir; MD.teamName = teamName;
   MD.TIMELINE_GEOMETRY = { POST_Y, BAR_Z, HEAD_Z, VOLLEY_Z };
 })(typeof window!=='undefined'? window : globalThis);

@@ -12,9 +12,12 @@
 //      (115 or more); a flick turns the ball under 25 degrees, a glance under 60; a chip is struck by a man through on goal 11 to
 //      20 m out with the keeper come 4 m or more off his line to meet him; a powerful shot is struck from 16 m or more; a bicycle kick only for a recorded volley, a diving
 //      header only for a recorded header, a chip, a placed or a powerful shot only for a recorded kick.
-//   3. How often, over 1,000 matches (the natural frequencies, without the trigger): diving headers about one match in eight to
-//      ten, overhead and bicycle kicks about one in twenty, an overhead goal one in a hundred or rarer; never more than one
-//      overhead kick or two spectacular moments in a match; placed finishes most often, powerful next, a chip now and then.
+//   3. How often, over 1,000 matches (the natural frequencies, without the trigger). With Q-b3 off, as since C2c: diving headers
+//      about one match in eight to ten, overhead and bicycle kicks about one in twenty, an overhead goal one in a hundred or
+//      rarer; never more than one overhead kick or two spectacular moments in a match. With Q-b3 on, what John approved on 14
+//      December 2026: about 8 diving headers and 4 to 5 overhead or bicycle kicks in a season of 34 matches, never more than
+//      two overhead kicks or two spectacular moments in a match. Either way: placed finishes most often, powerful next, a
+//      chip now and then.
 //   4. Into the strike and out of it: the take-off, the contact picture at the contact, the landing and getting up (the diving
 //      header and the overhead kick), no sliding while down, his back to the goal for an overhead kick; a scorer who is down
 //      celebrates once he is up.
@@ -76,23 +79,45 @@ console.log('2. the circumstances make the finish (200 matches)');
   ok(chips > 0 && chipBad===0, `a chip only for a man through on goal 11 to 20 m out, the keeper come out 4 m or more to meet him, lifted some three metres, and only one that goes in, over, wide or onto the bar (${chips - chipBad} of ${chips} in 40 matches)`);
 }
 
-console.log('3. how often (1,000 matches, without the trigger)');
+// (Stage Q, Q-b3. John, 11 December 2026: "I don't want to play an entire season and see only one bicycle kick or three diving
+// headers." The frequencies were measured over 448 club seasons and put to him with what each choice would give; on 14
+// December he approved "B: about 8 and 4 to 5" in a club's season of about 34 matches, and "Allow a second overhead kick" in a
+// match (MATCHDAY-STAGE-Q-B3-MEASURES.md). So this part is asked twice. With Q-b3 off, its development switch, the four checks
+// are exactly the ones this suite has made since C2c, on the same thousand matches. With Q-b3 on, the same thousand matches
+// are asked for what he approved: a diving header in about one match in four (8 in 34), an overhead or bicycle kick in about
+// one in seven or eight (4 to 5 in 34), a goal from one still much rarer than an attempt, never more than two overhead kicks
+// and never more than two spectacular moments in a match.)
+for (const qb3 of [false, true]){
+MD.STYLE.qb3 = qb3? undefined : false;
+console.log(`3. how often (1,000 matches, without the trigger), Q-b3 ${qb3? 'on: the frequencies John approved on 14 December 2026' : 'off: as since C2c'}`);
 { const st = E.newGame({ seed: 2026, userClub: 3 }); let n = 0; const c = {}, g = {}; let mostBike = 0, mostSpec = 0, matchesDive = 0, matchesBike = 0, headers = 0;
   while (n < 1000){ const res = E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; st.clubs[st.userClub].confidence = E.CFG.CONF_START; st.clubs[st.userClub].overdraftWeeks = 0; }
     for (const m of res){ if (n >= 1000) break; n++; const p = MD.withTimeline(MD.capture(st, m, st.lastWeekInfo)); let d = 0, b = 0;
       for (const e of p.events){ if (!e.finish) continue; c[e.finish] = (c[e.finish] || 0) + 1; if (e.type===EV.GOAL) g[e.finish] = (g[e.finish] || 0) + 1; if (e.technique==='header') headers++; if (e.finish==='diving') d++; if (e.finish==='overhead' || e.finish==='bicycle') b++; }
       if (d) matchesDive++; if (b) matchesBike++; mostBike = Math.max(mostBike, b); mostSpec = Math.max(mostSpec, d + b); } }
   const bikes = (c.overhead || 0) + (c.bicycle || 0), bikeGoals = (g.overhead || 0) + (g.bicycle || 0);
+  if (!qb3){
   ok(c.diving/n >= 1/14 && c.diving/n <= 1/7, `diving headers ${(c.diving/n).toFixed(3)} a match, one in ${(n/c.diving).toFixed(1)} matches (about one in eight to ten), in ${matchesDive} of ${n} matches`);
   ok(bikes/n >= 1/35 && bikes/n <= 1/12, `overhead and bicycle kicks ${(bikes/n).toFixed(3)} a match, one in ${(n/bikes).toFixed(1)} (about one in twenty; ${c.bicycle||0} of them bicycle kicks), in ${matchesBike} of ${n} matches`);
   ok(bikeGoals/n <= 1/90, `an overhead or bicycle kick goal ${bikeGoals} in ${n} matches (one in a hundred or rarer)`);
   ok(mostBike <= 1 && mostSpec <= 2, `never more than one overhead kick (${mostBike}) or two spectacular moments (${mostSpec}) in a match`);
+  } else {
+  ok(c.diving/n >= 6.5/34 && c.diving/n <= 9.5/34, `diving headers ${(c.diving/n).toFixed(3)} a match, ${(34*c.diving/n).toFixed(1)} in a season of 34 matches (about 8 approved: 6.5 to 9.5), in ${matchesDive} of ${n} matches`);
+  ok(bikes/n >= 3.5/34 && bikes/n <= 5.5/34, `overhead and bicycle kicks ${(bikes/n).toFixed(3)} a match, ${(34*bikes/n).toFixed(1)} in a season of 34 matches (4 to 5 approved: 3.5 to 5.5; ${c.bicycle||0} of them bicycle kicks), in ${matchesBike} of ${n} matches`);
+  ok(bikeGoals/n <= 1/30 && bikeGoals <= bikes/4, `an overhead or bicycle kick goal ${bikeGoals} in ${n} matches (${(34*bikeGoals/n).toFixed(1)} in a season; one match in thirty or rarer, and no more than a quarter of the attempts)`);
+  ok(mostBike <= 2 && mostSpec <= 2, `never more than two overhead kicks (${mostBike}) or two spectacular moments (${mostSpec}) in a match`);
+  ok(matchesDive + matchesBike <= 0.4*n, `and they do not flood: a diving header in ${matchesDive} matches of ${n} and an overhead or bicycle kick in ${matchesBike} (together no more than four matches in ten)`);
+  }
   ok(c.placed > c.powerful, `placed finishes ${(c.placed/n).toFixed(1)} a match, more than powerful ones ${(c.powerful/n).toFixed(1)}`);
   const share = ((c.glance || 0) + (c.flick || 0))/headers;
   ok(share >= 0.1 && share <= 0.45, `glancing and flicked headers a share of the headers: ${(100*share).toFixed(0)}% (${c.glance||0} glances, ${c.flick||0} flicks)`);
+  if (qb3){   // (the chip's share is not Q-b3's: asked once, of the game as it is)
   let chips = 0, kicks = 0; const pres = matches(2026, 60); for (const p of pres){ const sc = MD.createScene(p); for (const k of sc.keyframes){ if (k.kind==='launch' && k.shot && /^(placed|powerful|chip)$/.test(k.fin||'')){ kicks++; if (k.fin==='chip') chips++; } } }
   ok(chips > 0 && chips/pres.length <= 0.6 && chips/kicks < 0.06, `a chip now and then: ${(chips/pres.length).toFixed(2)} a match (${chips} in ${pres.length}), ${(100*chips/kicks).toFixed(1)}% of the kicks at goal`);
+  }
 }
+}
+MD.STYLE.qb3 = undefined;
 
 console.log('4. into the strike and out of it');
 { const prev = MD.DEV_RARE, was = MD.DEV_BUILD; MD.DEV_BUILD = true; const seen = { divehead: 0, bicycle: 0 }, good = { divehead: 0, bicycle: 0 }; let slides = 0, back = 0, backN = 0, celebUp = 0, celebN = 0;
