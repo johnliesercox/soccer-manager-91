@@ -1,6 +1,6 @@
 # Stage Q, the artwork review: the linesman's flag replaced (15 December 2026)
 
-**Done.** The linesman's 35 flag rows now have the 6.3 cm pole at all three sizes, running from his hand to its tip, with the whole cloth. The raised flag is still upright. The originals are archived, pixel for pixel. The build is `1.8.0-matchday-qb4c`, commit `TBD-COMMIT`, on `milestone-4-matchday`; nothing else in the game differs from the closing build of Q-b3 and Q-b4.
+**Done.** The linesman's 35 flag rows now have the 6.3 cm pole at all three sizes, running from his hand to its tip, with the whole cloth. The raised flag is still upright. The originals are archived, pixel for pixel. The build is `1.8.0-matchday-qb4c`, commit `39797fd`, on `milestone-4-matchday`; nothing else in the game differs from the closing build of Q-b3 and Q-b4.
 
 * **The pole:** a pole pixel in every picture at every size (it was missing in 1, 10 and 67 of 280 at sizes 24, 16 and 12).
 * **The cloth:** cut in none (it was cut in 69 at every size).
