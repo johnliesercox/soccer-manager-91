@@ -1,0 +1,179 @@
+{
+ "lock": "58a929fcc820",
+ "renders": {
+  "24": [
+   "/home/claude/flag/r/a0.0313-a",
+   "/home/claude/flag/r/a0.0313-b"
+  ],
+  "16": [
+   "/home/claude/flag/r/a0.0313-a",
+   "/home/claude/flag/r/a0.0313-b"
+  ],
+  "12": [
+   "/home/claude/flag/r/a0.0313-a",
+   "/home/claude/flag/r/a0.0313-b"
+  ]
+ },
+ "base": [
+  "/home/claude/flag/r/p0.013-up",
+  "/home/claude/flag/r/p0.013-a",
+  "/home/claude/flag/r/p0.013-b"
+ ],
+ "sizes": {
+  "24": {
+   "rows": 1471,
+   "pictures": 11768,
+   "sheet": [
+    1536,
+    39623
+   ],
+   "pngBytes": 4469504,
+   "figurePixels": 9287820,
+   "sha256": "79cb734fc4cbfdbcf8ed91074c3fc47b393bc19fce66043bc43f48e21d0fb9f1",
+   "replaced": 280,
+   "kept": 11488,
+   "flag": {
+    "pole": 7142,
+    "poleWas": 3137,
+    "cloth": 17160,
+    "clothWas": 17063,
+    "changed": 15246,
+    "beyond": 1775,
+    "moved": 9485,
+    "unexplained": 0,
+    "edgeOutline": 0,
+    "lone": 579,
+    "stray": 0,
+    "beyondMan": 3,
+    "baseFlagOff": 178,
+    "silhouette": 1164,
+    "manPoints": 173407,
+    "manCovered": 554,
+    "manUncovered": 95,
+    "manShade": 958,
+    "manGone": 88,
+    "clothLost": 1,
+    "pictures": 280,
+    "nopole": 1,
+    "nopoleWas": 2,
+    "clothGrew": 60,
+    "same": 1
+   }
+  },
+  "16": {
+   "rows": 1471,
+   "pictures": 11768,
+   "sheet": [
+    1024,
+    26526
+   ],
+   "pngBytes": 2532412,
+   "figurePixels": 4545239,
+   "sha256": "9b861db2afce9883aff8cb2451772e6307fde8da1f3127dd43f2caff810024be",
+   "replaced": 280,
+   "kept": 11488,
+   "flag": {
+    "pole": 3189,
+    "poleWas": 1601,
+    "cloth": 7577,
+    "clothWas": 7641,
+    "changed": 6778,
+    "beyond": 793,
+    "moved": 4156,
+    "unexplained": 0,
+    "edgeOutline": 0,
+    "lone": 255,
+    "stray": 0,
+    "beyondMan": 0,
+    "baseFlagOff": 70,
+    "silhouette": 473,
+    "manPoints": 77665,
+    "manCovered": 188,
+    "manUncovered": 54,
+    "manShade": 435,
+    "manGone": 14,
+    "clothLost": 7,
+    "pictures": 280,
+    "nopole": 1,
+    "nopoleWas": 11,
+    "clothGrew": 66,
+    "same": 1
+   }
+  },
+  "12": {
+   "rows": 1471,
+   "pictures": 11768,
+   "sheet": [
+    768,
+    19870
+   ],
+   "pngBytes": 1139853,
+   "figurePixels": 2764044,
+   "sha256": "d50721be5c69364d2e8c32779e7a832499b228bc3905472d627e5df871a231c9",
+   "replaced": 280,
+   "kept": 11488,
+   "flag": {
+    "pole": 1799,
+    "poleWas": 769,
+    "cloth": 4290,
+    "clothWas": 4257,
+    "changed": 4157,
+    "beyond": 451,
+    "moved": 2457,
+    "unexplained": 0,
+    "edgeOutline": 3,
+    "lone": 93,
+    "stray": 0,
+    "beyondMan": 0,
+    "baseFlagOff": 41,
+    "silhouette": 178,
+    "manPoints": 43801,
+    "manCovered": 165,
+    "manUncovered": 13,
+    "manShade": 331,
+    "manGone": 17,
+    "clothLost": 4,
+    "pictures": 280,
+    "nopole": 1,
+    "nopoleWas": 68,
+    "clothGrew": 72,
+    "same": 1
+   }
+  }
+ },
+ "archive": {
+  "24": {
+   "rows": 35,
+   "pictures": 280,
+   "sheet": [
+    1536,
+    955
+   ],
+   "pngBytes": 115710,
+   "figurePixels": 251342,
+   "sha256": "1f39b28bece0cb6349420c58356882d21f20fe49616e727145e6597b0e01e56d"
+  },
+  "16": {
+   "rows": 35,
+   "pictures": 280,
+   "sheet": [
+    1024,
+    639
+   ],
+   "pngBytes": 66443,
+   "figurePixels": 123751,
+   "sha256": "92d88cb12a993ac0f1cdacc231035c051f40b1a802f9509615b62c1b90316617"
+  },
+  "12": {
+   "rows": 35,
+   "pictures": 280,
+   "sheet": [
+    768,
+    479
+   ],
+   "pngBytes": 36735,
+   "figurePixels": 75146,
+   "sha256": "595866b3649009e8cadeec93083abce7502ef2cc895daf300af9e9fee300c927"
+  }
+ }
+}

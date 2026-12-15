@@ -2,6 +2,8 @@
 
 **The sample is ready and nothing in the game has changed.** It shows the flag as it is now beside three candidate poles at all three picture sizes, the flag down and on the move at actual phone size, and the raised flag in the disallowed-goal cut before and after, taken from the game itself. Everything is on `milestone-4-matchday`; the game's sheets, source and builds are as they were at the closeout (`1.8.0-matchday-qb4b`).
 
+**Decided (John, 15 December 2026, 11:41):** "Please go ahead with the 6.3 cm pole at all three sizes, pointing from the linesman's hand to the tip as designed. The raised flag should still be upright, as shown in the sample." **Done the same day: `ARTWORK-FLAG-CLOSEOUT.md`, build `1.8.0-matchday-qb4c`.** One figure in this note is corrected there: the middle column of section 3's audit table ("no pole joins his hand to the cloth") asked whether any of the cloth was joined. Asked of every piece of cloth, the 6.3 cm pole leaves 3, 8 and 2 pictures, not 0, 0 and 0, where a dot of cloth seen edge on sits beyond the pole's end (the game's sheets before: 18, 73 and 84); the other candidates read 4, 11 and 32 (4.2 cm) and 4, 8 and 2 (8.3 cm), so the choice between them is unchanged. The rest of this note is as it was written.
+
 **Two things for you to decide, both in section 8:**
 
 1. **The pole.** I recommend the **6.3 cm pole at every size**. It is the only candidate with a clean audit at all three sizes: a pole in every picture, the pole joining his hand to the cloth in every picture, and no cloth cut.

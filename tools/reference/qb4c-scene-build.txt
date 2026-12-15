@@ -1,0 +1,14 @@
+Scene construction (test-phase25.js, createScene a match), the builds in turn and reversed, after the full regression of 15 December 2026, nothing else running.
+qa3: the Q-a closing build; qb4b: the closing build of Q-b3 and Q-b4; qb4c: the linesman's flag replaced (pictures only: no source differs from qb4b but the line that names the build).
+phase25 qa3 round 1: createScene 459ms per match
+phase25 qb4b round 1: createScene 654ms per match
+phase25 qb4c round 1: createScene 707ms per match
+phase25 qa3 round 2: createScene 457ms per match
+phase25 qb4b round 2: createScene 649ms per match
+phase25 qb4c round 2: createScene 642ms per match
+phase25 reversed qb4c round 1: createScene 566ms per match
+phase25 reversed qb4b round 1: createScene 555ms per match
+phase25 reversed qa3 round 1: createScene 368ms per match
+phase25 reversed qb4c round 2: createScene 532ms per match
+phase25 reversed qb4b round 2: createScene 553ms per match
+phase25 reversed qa3 round 2: createScene 442ms per match

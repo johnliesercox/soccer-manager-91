@@ -4,6 +4,7 @@ The Blender library: the linesman's flag pictures made again (Stage Q, the artwo
 
   python3 tools/blender-library/flag_sheets.py --base <render folder[,folder]> --r24 <render folder[,folder]> --r16 <...> --r12 <...>
                                                --out <folder> [--sheets assets/matchday/isometric/D] [--archive <folder>] [--report out.json]
+                                               [--reference]
 
 John, 15 December 2026: "Do the linesman's flag now, with the sample first... Once I've chosen the pole, replace the 35 rows,
 archive the originals, and rerun the flag audit and regression. The aim is a visible pole and complete cloth at every size,
@@ -40,7 +41,15 @@ standing alone where neither render has anything (a scrap of the old pole).
 Every other picture in the sheets is kept pixel for pixel and checked, as add_sheets.py checks an addition. --out is where
 the new sheets are written: a scratch folder for a sample, the game's own folder for the replacement. --archive writes the
 35 rows as they were, unchanged, to sheets of their own (they cannot join assets/matchday/archive/D, which holds poses the
-game no longer has: these keep their names). Nothing is rendered here.
+game no longer has: these keep their names). --reference, with the game's own folder and an archive, records the new sheets
+and the archive in tools/reference/blender-library-sheets.json, as add_sheets.py and retire_sheets.py do, so that
+test-blender-library.js holds them. Nothing is rendered here.
+
+The replacement (John, 15 December 2026, 11:41: "Please go ahead with the 6.3 cm pole at all three sizes, pointing from the
+linesman's hand to the tip as designed... Please replace the 35 rows, archive the originals"): the renders of
+SM91_FLAG_AIM=1 render-flag.sh <dir> 0.0313, the base of render-flag.sh <dir> 0.013, and
+  flag_sheets.py --base <base> --r24 <r> --r16 <r> --r12 <r> --out assets/matchday/isometric/D
+                 --archive assets/matchday/archive/D-flag --report tools/reference/flag-replacement.json --reference
 """
 import argparse, hashlib, json, os, sys
 import numpy as np
@@ -123,10 +132,12 @@ def write(folder, spr, cells, meta):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--r24', required=True); ap.add_argument('--r16', required=True); ap.add_argument('--r12', required=True); ap.add_argument('--out', required=True); ap.add_argument('--base', required=True, help='the 35 rows in the same wide cells with the flag as it was at Stage D (radius 0.013, upright)')
     ap.add_argument('--sheets', default=os.path.join(ROOT, 'assets/matchday/isometric/D')); ap.add_argument('--archive', default=''); ap.add_argument('--report', default='')
-    ap.add_argument('--plain', action='store_true', help='for comparison only: the new render as it is, without the rule that keeps the man (never for the game)')
+    ap.add_argument('--plain', action='store_true', help='for comparison only: the new render as it is, without the rule that keeps the man (never for the game)'); ap.add_argument('--reference', action='store_true', help='also record the new sheets and the archive in tools/reference/blender-library-sheets.json (the game\'s own folder only)')
     a = ap.parse_args(); refs = { 24: a.r24.split(','), 16: a.r16.split(','), 12: a.r12.split(',') }; base = a.base.split(',')
     groups = json.load(open(FRAMES))['groups']; report = { 'lock': BUILD.lock_id(), 'renders': { str(k): v for k, v in refs.items() }, 'base': base, 'sizes': {} }
-    if os.path.abspath(a.out) == os.path.abspath(a.sheets) and not a.archive: raise SystemExit('replacing the game\'s own sheets wants --archive: the pictures replaced are kept')
+    own = os.path.abspath(a.out) == os.path.abspath(a.sheets)
+    if own and not a.archive: raise SystemExit('replacing the game\'s own sheets wants --archive: the pictures replaced are kept')
+    if a.reference and (not own or a.plain or os.path.abspath(a.sheets) != os.path.join(ROOT, 'assets/matchday/isometric/D')): raise SystemExit('--reference is for the replacement in the game\'s own sheets')
     for spr in (24, 16, 12):
         meta, cells = ADD.read_sheet(a.sheets, spr); assert meta['lock'] == report['lock'], f"the size {spr} sheet was made under the lock {meta['lock']}, the lock now is {report['lock']}"
         before = { k: { d: (im.copy(), f) for d, (im, f) in v.items() } for k, v in cells.items() }
@@ -167,4 +178,9 @@ def main():
             report.setdefault('archive', {})[spr] = write(a.archive, spr, old, { 'what': "The linesman's flag pictures as they were from Stage D (9 and 10 December 2026) and the closeout of Stage Q, Q-b1 (13 December 2026) until the artwork review of 15 December 2026, pixel for pixel: the 35 rows that tools/blender-library/flag_sheets.py replaced. Not part of any build.",
                 'model': meta['model'], 'lock': meta['lock'], 'tones': meta['tones'], 'dirs': meta['dirs'], 'poses': counts, 'officials': sorted(counts) })
     if a.report: json.dump(report, open(a.report, 'w'), indent=1)
+    if a.reference:
+        ref = os.path.join(ROOT, 'tools/reference/blender-library-sheets.json'); was = json.load(open(ref)); assert was['lock'] == report['lock']
+        sizes = { str(k): dict(was['sizes'][str(k)], **{ q: v[q] for q in ('rows', 'pictures', 'sheet', 'pngBytes', 'figurePixels', 'sha256') }, flagReplaced=v['replaced']) for k, v in report['sizes'].items() }
+        json.dump(dict(was, sizes=sizes, flagArchive={ str(k): dict(v) for k, v in report['archive'].items() },
+                       stageQFlag="Stage Q, the artwork review (15 December 2026): the linesman's 35 flag rows (flagidle, flagup, flagpoint, flagside, flagwave, flagjog, flagqrun) made again by tools/blender-library/flag_sheets.py with a pole 6.3 cm across running from his hand to its tip and the cloth whole; the man kept from the pictures replaced wherever the change to the flag did not reach; every other picture kept pixel for pixel; the 35 rows as they were kept unchanged in " + os.path.relpath(os.path.abspath(a.archive), ROOT) + " ('flagArchive')"), open(ref, 'w'), indent=1)
 if __name__ == '__main__': main()

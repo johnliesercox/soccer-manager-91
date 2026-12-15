@@ -5,9 +5,13 @@
 #   python3 tools/flag-audit.py <sheets folder> [--r24 <render folder[,folder]> --r16 <...> --r12 <...>] [--list]
 # For every flag picture (35 rows, 8 headings, 3 sizes):
 #   no pole           the picture has no pole pixel at all
-#   apart             the cloth is a separate piece from the man: nothing joins it to his hand, not even the dark outline
-#   gap               with the dark outline left out, nothing joins the cloth to the man: no pole pixel bridges from his hand to
-#                     the cloth, so the flag is held by the outline alone (the fault that is seen: a cloth with no pole)
+#   apart             the cloth, or a piece of it, is a separate piece from the man: nothing joins it to his hand, not even the
+#                     dark outline
+#   gap               with the dark outline left out, nothing joins the cloth (or a piece of it) to the man: no pole pixel
+#                     bridges from his hand to it, so it is held by the outline alone (the fault that is seen: a cloth with no pole)
+# (Until the replacement of 15 December 2026 these two asked whether ANY of the cloth was joined, and so passed a picture in
+# which one piece of the cloth is joined and another floats. They now ask it of every piece. The one such picture is the flag
+# held out high seen from in front at the smallest size, where the cloth is edge on to the camera: flagpoint 0 S at 12.)
 # and, where the renders the pictures were made from are given:
 #   pole dropped      the render shows the pole (at least a pixel long at this size) and the picture has no pixel of it
 #   cloth cut         the cloth reaches the edge of the cell it was rendered in
@@ -64,15 +68,15 @@ for spr in (24, 16, 12):
             cloth = a & (m == CARD); pole = a & (m == GLOVE); n += 1; name = f'{pose} {frame} {d}'; polepx += int(pole.sum())
             if not cloth.any(): continue
             if not pole.any(): nopole += 1; lists['nopole'].append(name)
-            lab, nc = comps(a); body = a & ~cloth & ~pole; ids = set(lab[cloth].tolist()); joined = any((body & (lab == i)).any() for i in ids)
+            lab, nc = comps(a); body = a & (m != LINE) & ~cloth & ~pole; ids = set(lab[cloth].tolist()); joined = all((body & (lab == i)).any() for i in ids)   # (the outline round a floating piece is not the man)
             if not joined: apart += 1; lists['apart'].append(name)
             inner = a & (m != LINE); lab2, _ = comps(inner); man = inner & ~cloth & ~pole; ids2 = set(lab2[cloth].tolist())
-            if not any((man & (lab2 == i)).any() for i in ids2): gap += 1; lists['gap'].append(name)
+            if not all((man & (lab2 == i)).any() for i in ids2): gap += 1; lists['gap'].append(name)
             if facts:
                 ln, cc, fc = facts[(pose, frame, d)]; seen += int(ln >= 1.0); cut += int(cc); figcut += int(fc)
                 if ln >= 1.0 and not pole.any(): dropped += 1; lists['dropped'].append(name)
                 if cc: lists['cut'].append(name)
-    said = f'size {spr}: {len(rows)} flag rows, {n} pictures; no pole pixel at all {nopole}; the cloth a separate piece from the man {apart}; the cloth held by the outline alone, no pole bridging to it {gap}; pole pixels in all {polepx}'
+    said = f'size {spr}: {len(rows)} flag rows, {n} pictures; no pole pixel at all {nopole}; the cloth or a piece of it apart from the man {apart}; the cloth or a piece of it held by the outline alone, no pole bridging to it {gap}; pole pixels in all {polepx}'
     if facts: said += f'; the pole in view in the render {seen}, of those dropped from the picture {dropped}; the cloth cut by its render cell {cut} (anything of the figure at a cell\'s edge {figcut})'
     print(said)
     if LIST:

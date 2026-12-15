@@ -12,11 +12,18 @@
 #   flag-sample-on-the-move-16.gif, -12.gif     the jog and the run playing, actual size and enlarged, a column for each set
 #   flag-sample-pole-direction.png              with --direction: the poses in which the way the pole points shows, from two sets
 #                                               of sheets (the pole upright as it has been; the pole from his hand to its tip)
+# For the closeout of the replacement (John, 15 December 2026, 11:41: "please include a before-and-after at actual phone size for
+# the flag down, held out and raised. I'd like to confirm that the pole joins the hand to the cloth and that the cloth is
+# complete across all three sizes"):
+#   python3 tools/flag-sample.py <out dir> --before-after "LABEL=<the archive of the rows as they were>" "LABEL=<the game's sheets>"
+#   flag-before-after-size-24.png, -16.png, -12.png   every pose in the headings the game draws it in, the picture as it was and as
+#                                               it is side by side, each enlarged with its actual size beside it
 # Nothing is changed. These are not screenshots of a match (the cut and the phone views in a match are made by the game itself).
 import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
-OUT = sys.argv[1]; ARGS = sys.argv[2:]; DIRN = []
+OUT = sys.argv[1]; ARGS = sys.argv[2:]; DIRN = []; BA = []
+if '--before-after' in ARGS: i = ARGS.index('--before-after'); BA = [tuple(a.split('=')[:2]) for a in ARGS[i + 1:i + 3]]; ARGS = ARGS[:i]
 if '--direction' in ARGS: i = ARGS.index('--direction'); DIRN = [tuple(a.split('=')[:2]) for a in ARGS[i + 1:]]; ARGS = ARGS[:i]
 SETS = [(a.split('=')[0], a.split('=')[1]) for a in ARGS]; CM = { a.split('=')[0]: float(a.split('=')[2]) for a in ARGS if len(a.split('=')) > 2 }; os.makedirs(OUT, exist_ok=True)
 MATS = ['SKIN','HAIR','SHIRT','TRIM','SHORTS','SOCKS','BOOTS','GLOVE','EYE','CARD','LINE','COAT','HAT','SCARF']
@@ -134,6 +141,36 @@ def direction_sheet():
             y += box[1]*zoom + 8
         y += 12
     p = os.path.join(OUT, 'flag-sample-pole-direction.png'); img.save(p); print('wrote', p, img.size)
+# the closeout's before-and-after: the poses in the headings the game was seen to draw them in (counts over the highlights of 110
+# matches on a phone stage and 40 on a desktop stage, tools/flag-shots.js find), and the raised flag from in front as in the cut
+GROUPS = [('THE FLAG DOWN', [('standing, far side', 'flagidle|0|0', 'SW'), ('standing, near side', 'flagidle|0|0', 'NE'), ('standing, side on (far side)', 'flagidle|0|0', 'W'), ('standing, side on (near side)', 'flagidle|0|0', 'E'),
+                             ('side-stepping, far side', 'flagside|1|0', 'NW'), ('side-stepping, near side', 'flagside|1|0', 'SE'), ('jogging left', 'flagjog|2|0', 'NW'), ('jogging right', 'flagjog|2|0', 'SE'),
+                             ('running left', 'flagqrun|5|0', 'NW'), ('running right', 'flagqrun|5|0', 'SE')]),
+          ('THE FLAG HELD OUT', [('level, far side', 'flagpoint|1|0', 'SW'), ('level, near side', 'flagpoint|1|0', 'NE'), ('high, far side', 'flagpoint|0|0', 'SW'), ('high, near side', 'flagpoint|0|0', 'NE'),
+                                 ('low, far side', 'flagpoint|2|0', 'SW'), ('low, near side', 'flagpoint|2|0', 'NE'), ('high along the line, at a throw-in', 'flagpoint|0|0', 'NW'), ('high along the line, at a throw-in', 'flagpoint|0|0', 'SE')]),
+          ('THE FLAG RAISED', [('far side', 'flagup|0|0', 'SW'), ('near side', 'flagup|0|0', 'NE'), ('from in front, as in the cut', 'flagup|0|0', 'S')]),
+          ('THE FLAG WAVED', [('far side', 'flagwave|0|0', 'SW'), ('near side', 'flagwave|0|0', 'NE')])]
+BASHIFT = { ('flagpoint', 'SW'): 0.55, ('flagpoint', 'NE'): -0.55, ('flagpoint', 'NW'): 0.2, ('flagpoint', 'SE'): -0.2, ('flagwave', 'SW'): 0.3, ('flagwave', 'NE'): -0.3 }
+def before_after(spr):
+    zoom = { 24: 3, 16: 4, 12: 5 }[spr]; half = int(1.55*spr); up = int(3.35*spr); down = int(0.45*spr); box = (2*half, up + down, half, up); PER = 4; LAB = 12
+    pw = 2*(box[0]*zoom + 4 + box[0]) + 26; ph = box[1]*zoom + 46; lines = sum(1 + (len(g[1]) + PER - 1)//PER*0 for g in GROUPS)
+    H = 52 + sum(30 + ((len(g[1]) + PER - 1)//PER)*ph for g in GROUPS) + 8; W = LAB + PER*pw + 8
+    img = Image.new('RGB', (W, H), BG); dr = ImageDraw.Draw(img)
+    dr.text((LAB, 8), f'The linesman\'s flag before and after, at {SIZE_SAID[spr]}.', fill=WHITE)
+    dr.text((LAB, 24), f'In each pair: left, {BA[0][0]}; right, {BA[1][0]}. Each picture is enlarged {zoom} times with its ACTUAL SIZE beside it (view this file at 100%).', fill=PALE); y = 48
+    for title, pics in GROUPS:
+        dr.rectangle([8, y, W - 8, y + 22], fill=BAR); dr.text((LAB + 4, y + 5), title, fill=WHITE); y += 30
+        for i, (said, key, d) in enumerate(pics):
+            x = LAB + (i % PER)*pw; yy = y + (i//PER)*ph; dr.text((x, yy), f'{said}  [{key.rsplit("|", 1)[0].replace("|", " frame ")}, heading {d}]', fill=PALE)
+            bx = (box[0], box[1], box[2] + int(BASHIFT.get((key.split('|')[0], d), 0)*spr), box[3])
+            for j, (label, folder) in enumerate(BA):
+                im, feet = picture(folder, spr, key, d); xx = x + j*(box[0]*zoom + 4 + box[0] + 10)
+                img.paste(on_grass(im, feet, bx, zoom, j), (xx, yy + 16)); img.paste(on_grass(im, feet, bx, 1, j), (xx + box[0]*zoom + 4, yy + 16 + box[1]*zoom - box[1]))
+        y += ((len(pics) + PER - 1)//PER)*ph
+    p = os.path.join(OUT, f'flag-before-after-size-{spr}.png'); img.save(p); print('wrote', p, img.size)
+if BA:
+    for spr in (24, 16, 12): before_after(spr)
+    sys.exit(0)
 for spr in (24, 16, 12): size_sheet(spr)
 if DIRN: direction_sheet()
 phone_sheet()

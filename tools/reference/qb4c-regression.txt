@@ -1,0 +1,88 @@
+The full regression on the final code of the flag replacement (build 1.8.0-matchday-qb4c), 15 December 2026: a clean copy, nothing else running, two lanes and then the five timed suites alone (test-style.js among them).
+test-ball.js exit 0 45s
+test-blender-library.js exit 0 0s
+test-contracts.js exit 0 8s
+test-crowd-rise.js exit 0 19s
+test-ahead.js exit 1 85s
+test-bench-fill.js exit 0 6s
+test-camera.js exit 1 56s
+test-corners.js exit 0 47s
+test-deadball.js exit 0 126s
+test-equivalence.js exit 0 5s
+test-cuts.js exit 0 107s
+test-finish.js exit 0 207s
+test-freekicks.js exit 0 37s
+test-goalkeeping.js exit 0 158s
+test-drama.js exit 0 332s
+test-extra-time-goals.js exit 0 21s
+test-history.js exit 0 80s
+test-free-agent-counters.js exit 0 59s
+test-goal-line.js exit 0 49s
+test-highlights.js exit 0 67s
+test-hof.js exit 0 22s
+test-isometric.js exit 0 11s
+test-match-reports-ui.js exit 0 48s
+test-incidents.js exit 0 289s
+test-movement.js exit 0 121s
+test-natural-movement.js exit 0 15s
+test-onside.js exit 0 113s
+test-penalties.js exit 0 95s
+test-presentation-only.js exit 0 0s
+test-qb2-corrections.js exit 0 70s
+test-locomotion.js exit 0 647s
+test-regression.js exit 0 307s
+test-matchday-ui.js exit 0 25s
+test-restarts.js exit 0 29s
+test-retraining.js exit 0 43s
+test-names.js exit 0 78s
+test-navigation.js exit 0 34s
+test-passages.js exit 0 32s
+test-playback.js exit 0 24s
+test-programme.js exit 0 129s
+test-record.js exit 0 3s
+test-save-variety.js exit 0 293s
+test-replays.js exit 0 73s
+test-scouting.js exit 0 23s
+test-retraining-ui.js exit 0 22s
+test-save-safeguard.js exit 0 25s
+test-scouting-ui.js exit 0 30s
+test-setpieces.js exit 0 24s
+test-shootout.js exit 0 29s
+test-shape.js exit 0 148s
+test-smooth.js exit 0 64s
+test-subs-ai.js exit 0 10s
+test-subs-migrate.js exit 0 18s
+test-situations.js exit 0 130s
+test-subs-on.js exit 0 88s
+test-subs-save.js exit 0 80s
+test-spectacular.js exit 0 155s
+test-subs-viewer.js exit 0 87s
+test-subs-engine.js exit 0 45s
+test-tactics.js exit 0 14s
+test-subs-off.js exit 0 16s
+test-touch.js exit 0 46s
+test-training.js exit 0 56s
+test-subs-reload.js exit 0 159s
+test-subs-ui.js exit 0 79s
+test-tactics-ui.js exit 0 26s
+test-throw.js exit 0 33s
+test-training-ui.js exit 0 19s
+test-youth.js exit 0 20s
+LANES DONE
+test-phase25.js exit 1 68s
+test-contact.js exit 0 33s
+test-matchday.js exit 0 90s
+test-match-records.js exit 0 26s
+test-style.js exit 0 219s
+ALLDONE
+
+The three that fail, in their own words:
+FAIL scene build under 400ms per match (574)
+1 FAILURES
+FAIL 366x411: during play, a goal and its wave included, a frame paints one tile at most, almost always (1 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 4)
+FAIL 1164x756: during play, a goal and its wave included, a frame paints one tile at most, almost always (2 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 17)
+PAINT-AHEAD TESTS FAILED
+FAIL phone 360x640: the camera stays within its pan cap (over on 153 frames)
+   KNOWN EXCEPTION Q30 (phone 360x640, the football at the pace of 2): 153 of 75294 frames over the pan cap (0.203% against 0.2%, which is 150.6 frames, so 150 whole frames pass); the baseline is 153 of 75294. The limit is unchanged; the check fails in the open until the camera's top speed on phones is looked at.
+
+test-style.js: cost: a timeline builds in 8.5 ms with no lean and 20.5 ms leaning (two passes), a small part of the 350 ms a scene takes

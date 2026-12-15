@@ -1,0 +1,10 @@
+build 1.8.0-matchday-qb4c subs preview (qb4c), 2026-12-15T13:36, screen 384x692 at 3.75, cores 2
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36
+calibration 412.7 ms (best of three)
+viewer setup (median): rules off, whole match 2636 ms; rules on, first half 1539 ms; rules on, whole match for the second half 3739 ms
+a week in the engine (median): rules off 61 ms; rules on, both steps 604 ms
+screens (median ms): bar: squad 80; bar: transfers 45; bar: table 62; bar: club 62; bar: home 53; season's statistics 68; Saves screen 51; save to a named slot 244; load it back 306; Play to the next screen 706
+first half: tap to first picture 2062 ms; 54.4 frames a second, typical 16.7 ms, slowest 5% 33.3, slowest 1% 33.4, worst 550 ms; slower than 30 a second 26 of 3264 (0.8%); memory 110.6 MB
+second half: tap to first picture 3891 ms; 56.2 frames a second, typical 16.7 ms, slowest 5% 16.8, slowest 1% 33.4, worst 1383.2 ms; slower than 30 a second 10 of 3372 (0.3%); memory 110.6 MB
+done
+seconds 254, rate 6

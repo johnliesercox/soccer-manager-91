@@ -8,7 +8,7 @@ This is that list. **Nothing here has been made or changed, and nothing will be 
 
 | Item | Decision |
 |---|---|
-| 1. The linesman's flag | **Now, sample first.** The sample is `ARTWORK-FLAG-SAMPLE.md`, delivered 15 December; it waits for his choice of pole. It also reports something this review missed: the pole has stood upright in every picture since Stage D instead of running from his hand, which shows when the flag is held out |
+| 1. The linesman's flag | **Replaced on 15 December 2026** on John's choice of 11:41 (the 6.3 cm pole at all three sizes, from his hand to its tip; the raised flag upright): build `1.8.0-matchday-qb4c`, `ARTWORK-FLAG-CLOSEOUT.md`. Before that: **now, sample first.** The sample is `ARTWORK-FLAG-SAMPLE.md`, delivered 15 December; it waits for his choice of pole. It also reports something this review missed: the pole has stood upright in every picture since Stage D instead of running from his hand, which shows when the flag is held out |
 | 2. Boots that do not show at the smallest size | The Q-d visual sweep |
 | 3. The striped shirt seen side on | The Q-d visual sweep. John will watch a striped team from both flanks on the Galaxy and decide whether the difference is noticeable enough in motion to justify reopening the locked pattern layer |
 | 5. The main stand's people a little larger | The Q-d visual sweep |

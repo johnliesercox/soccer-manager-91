@@ -6,42 +6,45 @@
    "pictures": 11768,
    "sheet": [
     1536,
-    39460
+    39623
    ],
-   "pngBytes": 4473053,
-   "figurePixels": 9284386,
-   "sha256": "93ea05641d8f229876e50aae3507dd65266f020b9bb97fdcf41195d3b1a02f4d",
+   "pngBytes": 4469504,
+   "figurePixels": 9287820,
+   "sha256": "79cb734fc4cbfdbcf8ed91074c3fc47b393bc19fce66043bc43f48e21d0fb9f1",
    "retired": 2112,
    "kept": 11672,
-   "addedSince": 96
+   "addedSince": 96,
+   "flagReplaced": 280
   },
   "16": {
    "rows": 1471,
    "pictures": 11768,
    "sheet": [
     1024,
-    26359
+    26526
    ],
-   "pngBytes": 2530717,
-   "figurePixels": 4543450,
-   "sha256": "85b504fdf215a6139fd9b7c85a14476693d8ab772f0fbe67f739d951bcf1038d",
+   "pngBytes": 2532412,
+   "figurePixels": 4545239,
+   "sha256": "9b861db2afce9883aff8cb2451772e6307fde8da1f3127dd43f2caff810024be",
    "retired": 2112,
    "kept": 11672,
-   "addedSince": 96
+   "addedSince": 96,
+   "flagReplaced": 280
   },
   "12": {
    "rows": 1471,
    "pictures": 11768,
    "sheet": [
     768,
-    19801
+    19870
    ],
-   "pngBytes": 1136872,
-   "figurePixels": 2762599,
-   "sha256": "f49692ee4a587ef971e9f0c79496e024ebfda24c1df8fafc83a5728a428c442d",
+   "pngBytes": 1139853,
+   "figurePixels": 2764044,
+   "sha256": "d50721be5c69364d2e8c32779e7a832499b228bc3905472d627e5df871a231c9",
    "retired": 2112,
    "kept": 11672,
-   "addedSince": 96
+   "addedSince": 96,
+   "flagReplaced": 280
   }
  },
  "what": "The Blender player library's own reference: the finished sheets (tools/blender-library/build_sheets.py --reference). Separate from the painted library's references. test-blender-library.js fails if a sheet differs.",
@@ -83,5 +86,41 @@
    "sha256": "3e0753e15bac8a5a68a8c6ece4f7367e4528ea6661e304fb0910428f51a5271c"
   }
  },
- "stageQb1Closeout": "Stage Q, Q-b1, the closeout (13 December 2026): the full set of longer strides added by add_sheets.py (qtrot, qaccel, qcarry, qcarryjog, qthrowrun; the linesman's flagjog and, added after the retirement, flagqrun: 'addedSince' in the sizes), and the pictures they replaced (stride, accel, sprint, carrywalk, throwrun, flagrun) moved out of the game's sheets into assets/matchday/archive/D by retire_sheets.py: every picture that stayed and every picture that left checked pixel for pixel"
+ "stageQb1Closeout": "Stage Q, Q-b1, the closeout (13 December 2026): the full set of longer strides added by add_sheets.py (qtrot, qaccel, qcarry, qcarryjog, qthrowrun; the linesman's flagjog and, added after the retirement, flagqrun: 'addedSince' in the sizes), and the pictures they replaced (stride, accel, sprint, carrywalk, throwrun, flagrun) moved out of the game's sheets into assets/matchday/archive/D by retire_sheets.py: every picture that stayed and every picture that left checked pixel for pixel",
+ "flagArchive": {
+  "24": {
+   "rows": 35,
+   "pictures": 280,
+   "sheet": [
+    1536,
+    955
+   ],
+   "pngBytes": 115710,
+   "figurePixels": 251342,
+   "sha256": "1f39b28bece0cb6349420c58356882d21f20fe49616e727145e6597b0e01e56d"
+  },
+  "16": {
+   "rows": 35,
+   "pictures": 280,
+   "sheet": [
+    1024,
+    639
+   ],
+   "pngBytes": 66443,
+   "figurePixels": 123751,
+   "sha256": "92d88cb12a993ac0f1cdacc231035c051f40b1a802f9509615b62c1b90316617"
+  },
+  "12": {
+   "rows": 35,
+   "pictures": 280,
+   "sheet": [
+    768,
+    479
+   ],
+   "pngBytes": 36735,
+   "figurePixels": 75146,
+   "sha256": "595866b3649009e8cadeec93083abce7502ef2cc895daf300af9e9fee300c927"
+  }
+ },
+ "stageQFlag": "Stage Q, the artwork review (15 December 2026): the linesman's 35 flag rows (flagidle, flagup, flagpoint, flagside, flagwave, flagjog, flagqrun) made again by tools/blender-library/flag_sheets.py with a pole 6.3 cm across running from his hand to its tip and the cloth whole; the man kept from the pictures replaced wherever the change to the flag did not reach; every other picture kept pixel for pixel; the 35 rows as they were kept unchanged in assets/matchday/archive/D-flag ('flagArchive')"
 }
