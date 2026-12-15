@@ -32,7 +32,7 @@ This note is the sample. It stops for your choice; nothing has been replaced.
 | `flag-sample-in-play-desktop.png` | The cut with all four poles, and eleven moments in play on a desktop stage |
 | `flag-sample-pole-direction.png` | Section 4's finding: the pole upright as it is drawn now, and from his hand to its tip as designed, in the poses where it shows, at all three sizes |
 
-The pictures in the first three rows are made from the sheets themselves, coloured by the game's own rule. The stills are screenshots of the game's stage, one picture pixel to one screen pixel, from builds made in a scratch copy with each candidate's sheets. The scratch copy built with the game's own sheets is the same file as the game's rules-on preview, byte for byte, so the "now" stills are the game as it is.
+The size sheets, the phone sheet, the GIFs and the direction sheet are made from the sheets themselves, coloured by the game's own rule. The stills are screenshots of the game's stage, one picture pixel to one screen pixel, from builds made in a scratch copy with each candidate's sheets. The scratch copy built with the game's own sheets is the same file as the game's rules-on preview, byte for byte, so the "now" stills are the game as it is.
 
 ## 3. The candidates
 
@@ -114,7 +114,7 @@ Replacing a picture wholesale with a new render would change the man slightly: a
 
 The dark outline is then drawn round the result by the converter's own function.
 
-With the 6.3 cm pole, of the man's 173,407 picture points over the 280 pictures at size 24, **171,807 (99.1%) are the approved pixels exactly**; 554 are now under the pole, 958 changed shade where the pole's shadow moved, and 88 at the old pole's edge went with it. At size 16 it is 77,028 of 77,665 (99.2%); at size 12, 43,288 of 43,801 (98.8%). The tool checks that no pixel changed that the rule does not account for (none did) and that no scrap of the old flag is left standing alone (none is). The other 11,488 pictures at each size are kept pixel for pixel and checked.
+With the 6.3 cm pole, of the man's 173,407 picture points over the 280 pictures at size 24, **171,806 (99.1%) are the approved pixels exactly**, counted from the sheets themselves; 554 are now under the pole, 959 changed, nearly all by a shade where the pole's shadow moved, and 88 at the old pole's edge went with it. At size 16 it is 77,028 of 77,665 (99.2%); at size 12, 43,287 of 43,801 (98.8%). The tool checks that no pixel changed that the rule does not account for (none did) and that no scrap of the old flag is left standing alone (none is). The other 11,488 pictures at each size are kept pixel for pixel and checked.
 
 Two renders of the same thing are the same to within one picture point in ten thousand, which I checked by rendering two poses twice.
 
@@ -155,7 +155,7 @@ About two hours, most of it the regression.
 
 * **Q30, the camera suite.** `test-camera.js` now measures with the football at the game's default pace, as you decided. No limit is changed. One check fails in the open on the 360 px phone and is recorded as the known exception: 153 frames over the pan cap. **A correction to the figure I gave you:** the allowance is 0.2% of 75,294 frames, which is 150.6, so 150 whole frames pass. I rounded it up to 151 yesterday and you quoted that. The check itself is unchanged; it is 153 against 150. `CAM_PACE=1 node test-camera.js` is the suite as it was, and passes. The next full regression will therefore read 71 of 74, with three known exceptions: the setup stopwatch, Q25 and Q30.
 * **Your other decisions of this morning** are recorded in `STAGE-Q-BACKLOG.md` (the closeout accepted; 2.0 kept, shoot-outs included; the cut timings kept; stripes, smallest-size boots and the main stand figures to the Q-d sweep; the hoops check, the painted-library issues and the audit readings closed; camera approach B parked; the landscape goalpost framing and a fresh portrait goalpost measurement with the final-sweep camera cases; the slower first minute on the stand-in under Q-c phone frame pacing; the Galaxy S23 Ultra baseline at the start of Q-c; `test-style.js` with the timed suites; the road ahead).
-* **Not done:** the fresh measurement of the portrait goalpost figure. I have listed it first among the final-sweep camera cases, as I read your message. Say if you want it sooner.
+* **Not done:** the fresh measurement of the portrait goalpost figure. It is listed with the final-sweep camera cases, to be taken before they are looked at, as I read your message. Say if you want it sooner.
 
 ## 11. Tools and records
 
