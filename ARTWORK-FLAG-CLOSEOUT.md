@@ -106,7 +106,7 @@ The stills from the new build are the same pictures as the sample's stills of th
 | `test-ahead.js` | One frame of 2,950 on the phone stage (366x411) and two of 2,950 on the large desktop stage (1164x756), none of more than four tiles | Three tiles | Q25: for Q-c. Exactly as on 14 December |
 | `test-camera.js` | 153 of 75,294 frames over the pan cap on the 360 px phone, at the game's pace | 150 frames (0.2%) | Q30: until the camera's top speed on phones is looked at. Its three landscape figures are reported open, as before |
 
-* The last full regression, on 14 December, read 72 of 74. The one more today is the camera suite measuring at the game's pace, as you decided; nothing that passed then fails now.
+* The last full regression, on 14 December, read 72 of 74. The one more today is the camera suite, which now measures at the game's pace as you decided; nothing else that passed then fails now.
 * `test-style.js` passes among the timed suites: 91 checks, a timeline built in 20.5 ms leaning against its 25 ms limit (8.5 ms with no lean).
 * The suites that look at the linesman or his pictures all pass: `test-blender-library.js` (38 checks), `test-cuts.js` (18), `test-presentation-only.js` (14), `test-incidents.js`, `test-drama.js`, `test-replays.js`, `test-natural-movement.js`.
 * The record is `tools/reference/qb4c-regression.txt`. The committed code is the regression's copy, file by file (checksum `ebd90e2ee8dfacb55615d9c6d251ba5c` over the source, the suites, the tools and the sheets), and the standard build and the rules-on preview delivered are the regression's own, byte for byte.
