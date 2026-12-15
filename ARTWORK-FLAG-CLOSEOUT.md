@@ -2,6 +2,8 @@
 
 **Done.** The linesman's 35 flag rows now have the 6.3 cm pole at all three sizes, running from his hand to its tip, with the whole cloth. The raised flag is still upright. The originals are archived, pixel for pixel. The build is `1.8.0-matchday-qb4c`, commit `39797fd`, on `milestone-4-matchday`; nothing else in the game differs from the closing build of Q-b3 and Q-b4.
 
+**Approved by John on 15 December 2026 (14:21).** "I formally approve the flag correction at commit `39797fd`, build `1.8.0-matchday-qb4c`." The thirteen edge-on pictures are left as they are; the regression result is accepted; the artwork review is closed. No further flag artwork is authorised. His words are in section 13.
+
 * **The pole:** a pole pixel in every picture at every size (it was missing in 1, 10 and 67 of 280 at sizes 24, 16 and 12).
 * **The cloth:** cut in none (it was cut in 69 at every size).
 * **The pole joins his hand to the cloth** in every picture the game was seen to draw. One thing to tell you plainly: in the sample I gave "0 / 0 / 0" for pictures where no pole joins hand to cloth. That count asked whether *any* of the cloth was joined. Asked of *every piece* of cloth, 13 pictures of 840 still have a stray pixel or two of cloth beyond the pole's end, where the cloth is seen edge on; in one of them it stands apart. All 13 are in headings the game did not draw for those poses in 150 matches (section 4, with a picture). Before the replacement the same count was 175.
@@ -136,8 +138,8 @@ The fresh measurement of the portrait goalpost figure stays with the Q-d final s
 
 ## 10. For your decision
 
-1. **The thirteen edge-on pictures** (section 4): leave them (my recommendation), or have me look at the cloth's design for those views.
-2. **Close the flag work?** If you are happy with the before-and-after, the artwork review is closed apart from the three items waiting for the Q-d sweep (the striped shirt, the smallest-size boots, the main stand figures), and Q-b5 waits for your list.
+1. **The thirteen edge-on pictures** (section 4): leave them (my recommendation), or have me look at the cloth's design for those views. **Decided (John, 15 December 2026, 14:21):** "I'm happy to leave these as they are... We only need to revisit them during Q-d if they become noticeably visible during normal gameplay." Section 4 and `flag-after-edge-on-cloth.png` are kept as the record.
+2. **Close the flag work?** If you are happy with the before-and-after, the artwork review is closed apart from the three items waiting for the Q-d sweep (the striped shirt, the smallest-size boots, the main stand figures), and Q-b5 waits for your list. **Decided (John, 15 December 2026, 14:21):** the flag correction approved and the artwork review closed.
 
 ## 11. The road from here
 
@@ -148,3 +150,99 @@ As you set it out: Q-b5 interface polish on your list of changes once the flag w
 * `tools/blender-library/flag_sheets.py` (the replacement; `--reference` renews the library's checksum record), `render-flag.sh`, `frames-officials-flag.json`, `officials_figure.py` (`SM91_FLAG_POLE=0.0313`, `SM91_FLAG_AIM=1`). The command that made the replacement is written at the top of `flag_sheets.py`.
 * `tools/flag-audit.py`, now asking its two questions of every piece of cloth. `tools/flag-sample.py --before-after`, `tools/flag-shots.js`, `tools/flag-stills-sheet.py`: the pictures.
 * Records: `tools/reference/flag-replacement.json` (the tool's own report), `flag-replacement-audit.txt` (the audit before and after), `blender-library-sheets.json` and `blender-library-audit.json` (renewed), `q30-camera-suite-at-the-game-pace.txt`, and the performance readings named in section 8.
+
+## 13. John's approval (15 December 2026, 14:21)
+
+> Thanks for completing the flag replacement and providing the detailed closeout report and before-and-after pictures.
+>
+> I'm happy with the improvement. The flagpole is much clearer, particularly on mobile, whilst retaining the graphical style and appearance of the raised flag that we previously approved.
+>
+> **1. Flag artwork: Approved**
+>
+> I formally approve the flag correction at commit `39797fd`, build `1.8.0-matchday-qb4c`.
+>
+> Please retain the 6.3 cm pole at all three sizes, running from the linesman's hand to its tip, with the raised flag upright.
+>
+> I'm satisfied that the original objectives have been achieved:
+>
+> * No missing flagpoles.
+> * No clipped flag cloth.
+> * Correct pole direction.
+> * Clearer presentation at mobile resolutions.
+> * Preservation of the approved linesman artwork.
+> * No changes to unrelated artwork.
+>
+> Please retain the archived originals, the locked Blender D2 pipeline and the updated artwork safeguards.
+>
+> **2. Remaining 13 edge-on pictures**
+>
+> I'm happy to leave these as they are.
+>
+> Given that none appeared in the highlights of the 150 matches examined, and that the issue existed before the flag replacement, I don't see sufficient benefit in changing the design of the cloth.
+>
+> Thank you for transparently correcting the original measurement and documenting the remaining exceptions.
+>
+> Please retain the details in the artwork report for reference. We only need to revisit them during Q-d if they become noticeably visible during normal gameplay.
+>
+> There is no further flag artwork authorised.
+>
+> **3. Regression and performance**
+>
+> I accept the reported regression result of 71 out of 74 suites passing, with the three known exceptions remaining open.
+>
+> Please retain:
+>
+> * The 400 ms setup-time threshold.
+> * The existing Q25 paint-ahead limit.
+> * Q30 at 153 frames against the existing allowance of 150.
+> * The outstanding landscape camera measurements.
+> * The fresh portrait goalpost measurement for the Q-d sweep.
+>
+> I'm comfortable that the flag replacement has not introduced a meaningful performance regression.
+>
+> However, the accumulated increase in scene construction time since Q-a reinforces the importance of our dedicated optimisation stage.
+>
+> Please retain all existing performance measurements, thresholds and outstanding optimisation items.
+>
+> **4. Artwork review: Closed**
+>
+> I'm happy to formally close the artwork review.
+>
+> The striped shirt, smallest-size boots and main stand figures remain scheduled for the Q-d final sweep, as previously agreed.
+>
+> There is no further artwork work required at this stage.
+>
+> **5. Q-b5: Management screens and interface polish**
+>
+> Our next checkpoint is Q-b5.
+>
+> I will provide my consolidated list of interface and management screen changes separately.
+>
+> I'd like us to review those requirements together before beginning implementation.
+>
+> Please don't start any speculative interface changes in the meantime.
+>
+> Our remaining development order is:
+>
+> 1. Q-b5: Management screens and interface polish.
+> 2. Q-c: Performance optimisation.
+> 3. Q-d: Final acceptance and release-candidate testing.
+> 4. Milestone 5: Commercial release preparation.
+> 5. Milestone 6: Marketing and commercial launch.
+>
+> The functional feature freeze remains in force.
+>
+> Everything remains on `milestone-4-matchday`, with production and all previous checkpoints untouched.
+>
+> Nothing is to be merged into main, deployed or tagged without my explicit approval.
+>
+> Thank you again for the attention to detail throughout the artwork review. I'm happy to draw a line under this now and move our attention to the management experience.
+
+**What follows from it.**
+
+* The flag artwork stands as built: the 6.3 cm pole at all three sizes, from his hand to its tip, the raised flag upright. No further flag artwork is authorised.
+* Kept: the archived originals (`assets/matchday/archive/D-flag`), the locked Blender D2 pipeline (`58a929fcc820`), and the safeguards (the archive check in `test-blender-library.js`, the archive listed in `test-presentation-only.js`, the flag audit asking of every piece of cloth, the renewed library audit baseline).
+* The thirteen edge-on pictures stay as they are, recorded in section 4 and in `flag-after-edge-on-cloth.png`; looked at again in Q-d only if they become noticeably visible in normal play.
+* Kept unchanged: the 400 ms setup-time threshold; the Q25 paint-ahead limit; Q30 at 153 frames against the allowance of 150; the open landscape camera measurements; the fresh portrait goalpost measurement for the Q-d sweep; every performance measurement, threshold and outstanding optimisation item.
+* The artwork review is closed. The striped shirt, the smallest-size boots and the main stand figures wait for the Q-d final sweep.
+* Next is Q-b5, on John's consolidated list, reviewed together before any implementation. No speculative interface changes are made in the meantime.
