@@ -1,0 +1,48 @@
+The flag audit (tools/flag-audit.py) on the game's sheets and on the sample's candidates, 15 December 2026.
+
+== the game's sheets (pole 2.6 cm, upright; four poses in narrow cells) ==
+size 24: 35 flag rows, 280 pictures; no pole pixel at all 1; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 16; pole pixels in all 3137
+size 16: 35 flag rows, 280 pictures; no pole pixel at all 10; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 58; pole pixels in all 1601
+size 12: 35 flag rows, 280 pictures; no pole pixel at all 67; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 80; pole pixels in all 769
+   and the Q-b4 audit (tools/qb4-flag-audit.py), which counts the cloth cut by its cell:
+   size 24: 35 flag rows, 280 pictures; no pole pixel at all 1; the cloth a separate piece from the man 0; the cloth touching the edge of its cell 69
+   size 16: 35 flag rows, 280 pictures; no pole pixel at all 10; the cloth a separate piece from the man 0; the cloth touching the edge of its cell 69
+   size 12: 35 flag rows, 280 pictures; no pole pixel at all 67; the cloth a separate piece from the man 0; the cloth touching the edge of its cell 69
+
+== pole radius 0.0208 m, from his hand to its tip, the cloth whole ==
+size 24: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 0; pole pixels in all 4745; the pole in view in the render 279, of those dropped from the picture 0; the cloth cut by its render cell 0 (anything of the figure at a cell's edge 0)
+size 16: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 2; pole pixels in all 2036; the pole in view in the render 279, of those dropped from the picture 0; the cloth cut by its render cell 0 (anything of the figure at a cell's edge 0)
+   gap: flagjog 6 NE, flagpoint 0 S
+size 12: 35 flag rows, 280 pictures; no pole pixel at all 1; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 30; pole pixels in all 1238; the pole in view in the render 275, of those dropped from the picture 1; the cloth cut by its render cell 0 (anything of the figure at a cell's edge 0)
+   nopole: flagup 0 NE
+   gap: flagidle 0 SW, flagjog 1 W, flagjog 2 E, flagjog 2 SE, flagjog 5 SE, flagjog 6 E, flagjog 6 SE, flagpoint 0 E, flagpoint 0 SW, flagpoint 0 NW, flagpoint 0 N, flagpoint 1 W, flagpoint 1 N, flagpoint 2 S, flagqrun 1 SE, flagqrun 2 E, flagqrun 2 SE, flagqrun 3 SE, flagqrun 4 SE, flagqrun 6 E, flagqrun 7 NE, flagqrun 8 SW, flagqrun 9 E, flagqrun 9 NE, flagqrun 10 W, flagqrun 10 NE, flagqrun 11 SW, flagup 0 SW, flagup 0 NE, flagwave 0 N
+   dropped: flagup 0 NE
+
+== pole radius 0.0313 m, from his hand to its tip, the cloth whole ==
+size 24: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 0; pole pixels in all 7142; the pole in view in the render 279, of those dropped from the picture 0; the cloth cut by its render cell 0 (anything of the figure at a cell's edge 0)
+size 16: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 0; pole pixels in all 3189; the pole in view in the render 279, of those dropped from the picture 0; the cloth cut by its render cell 0 (anything of the figure at a cell's edge 0)
+size 12: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 0; pole pixels in all 1799; the pole in view in the render 268, of those dropped from the picture 0; the cloth cut by its render cell 0 (anything of the figure at a cell's edge 0)
+
+== pole radius 0.0417 m, from his hand to its tip, the cloth whole ==
+size 24: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 0; pole pixels in all 9827; the pole in view in the render 277, of those dropped from the picture 0; the cloth cut by its render cell 0 (anything of the figure at a cell's edge 0)
+size 16: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 2; pole pixels in all 4367; the pole in view in the render 277, of those dropped from the picture 0; the cloth cut by its render cell 0 (anything of the figure at a cell's edge 0)
+   gap: flagjog 9 E, flagjog 10 E
+size 12: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 0; pole pixels in all 2348; the pole in view in the render 260, of those dropped from the picture 0; the cloth cut by its render cell 0 (anything of the figure at a cell's edge 0)
+
+== for comparison: pole radius 0.0208 m, upright as now, the cloth whole ==
+size 24: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 17; pole pixels in all 5327
+   gap: flagjog 6 E, flagpoint 0 E, flagpoint 0 SW, flagpoint 0 W, flagpoint 0 NE, flagpoint 1 E, flagpoint 1 SW, flagpoint 1 W, flagpoint 1 NE, flagpoint 2 E, flagpoint 2 SW, flagqrun 0 W, flagqrun 6 E, flagwave 0 S, flagwave 0 SW, flagwave 0 N, flagwave 0 NE
+size 16: 35 flag rows, 280 pictures; no pole pixel at all 1; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 25; pole pixels in all 2210
+   nopole: flagpoint 1 SE
+   gap: flagjog 0 W, flagjog 2 SE, flagjog 2 NE, flagjog 6 SE, flagjog 6 NE, flagjog 10 NE, flagjog 11 W, flagpoint 0 E, flagpoint 0 S, flagpoint 0 SW, flagpoint 0 W, flagpoint 0 NE, flagpoint 1 E, flagpoint 1 SW, flagpoint 1 W, flagpoint 1 NE, flagpoint 2 E, flagpoint 2 SW, flagpoint 2 W, flagpoint 2 NE, flagqrun 10 W, flagwave 0 S, flagwave 0 SW, flagwave 0 N, flagwave 0 NE
+size 12: 35 flag rows, 280 pictures; no pole pixel at all 8; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 50; pole pixels in all 1263
+   nopole: flagjog 0 W, flagjog 3 SE, flagpoint 0 NE, flagside 0 SE, flagside 1 SE, flagside 2 SE, flagup 0 NE, flagwave 1 SE
+   gap: flagidle 0 SE, flagjog 0 SW, flagjog 0 W, flagjog 0 NE, flagjog 1 SW, flagjog 1 NE, flagjog 3 SE, flagjog 4 SE, flagjog 5 SE, flagjog 7 SW, flagjog 7 NE, flagjog 8 E, flagjog 8 SW, flagjog 8 NE, flagjog 9 SW, flagjog 9 NE, flagjog 10 SW, flagjog 11 SW, flagjog 11 W, flagjog 11 NE, flagpoint 0 E, flagpoint 0 SW, flagpoint 0 W, flagpoint 0 NW, flagpoint 0 NE, flagpoint 1 E, flagpoint 1 SW, flagpoint 1 W, flagpoint 1 NE, flagpoint 2 E, flagpoint 2 SW, flagpoint 2 W, flagpoint 2 NE, flagqrun 1 SW, flagqrun 1 NE, flagqrun 2 SW, flagqrun 2 NE, flagqrun 3 SW, flagqrun 3 NE, flagqrun 4 SW, flagqrun 4 NE, flagqrun 5 SW, flagside 1 SE, flagside 3 SE, flagup 0 SW, flagup 0 NE, flagwave 0 SW, flagwave 0 NE, flagwave 1 SE, flagwave 1 NW
+
+== for comparison: pole radius 0.0313 m, upright as now, the cloth whole ==
+size 24: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 9; pole pixels in all 7299
+   gap: flagpoint 0 SW, flagpoint 0 W, flagpoint 0 NE, flagpoint 1 SW, flagpoint 1 W, flagpoint 2 E, flagpoint 2 SW, flagpoint 2 NE, flagwave 0 NE
+size 16: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 16; pole pixels in all 3367
+   gap: flagpoint 0 E, flagpoint 0 S, flagpoint 0 SW, flagpoint 0 W, flagpoint 0 NE, flagpoint 1 E, flagpoint 1 SW, flagpoint 1 W, flagpoint 1 NE, flagpoint 2 E, flagpoint 2 SW, flagpoint 2 W, flagpoint 2 NE, flagwave 0 SW, flagwave 0 N, flagwave 0 NE
+size 12: 35 flag rows, 280 pictures; no pole pixel at all 0; the cloth a separate piece from the man 0; the cloth held by the outline alone, no pole bridging to it 12; pole pixels in all 1928
+   gap: flagpoint 0 E, flagpoint 0 SW, flagpoint 0 W, flagpoint 1 E, flagpoint 1 SW, flagpoint 1 W, flagpoint 1 NE, flagpoint 2 E, flagpoint 2 SW, flagpoint 2 W, flagpoint 2 NE, flagwave 0 SW

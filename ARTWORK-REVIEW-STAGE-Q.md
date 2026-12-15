@@ -4,6 +4,19 @@ John brought the artwork review forward on 14 December 2026 (16:56): "Once the c
 
 This is that list. **Nothing here has been made or changed, and nothing will be until you have agreed its scope.** The model, the proportions, the style and the render settings of the Blender player library are locked (`58a929fcc820`) and no proposal here touches them.
 
+**John's decisions (15 December 2026, 09:35).** "Do the linesman's flag now, with the sample first. Please show the current flag alongside the candidate poles at all three sizes. I particularly want to see the flag down and on the move at actual phone size, plus a before-and-after of the raised flag in the disallowed-goal cut. Once I've chosen the pole, replace the 35 rows, archive the originals, and rerun the flag audit and regression. The aim is a visible pole and complete cloth at every size, with the raised flag keeping the look we already approved." "Leave the striped shirt, smallest-size boots and main stand figures for the Q-d visual sweep. I'll watch a striped team from both flanks on the Galaxy and decide whether the difference is noticeable enough in motion to justify reopening the locked pattern layer. Close the hoops check, the old painted-library issues and the audit readings as proposed. Camera approach B stays parked."
+
+| Item | Decision |
+|---|---|
+| 1. The linesman's flag | **Now, sample first.** The sample is `ARTWORK-FLAG-SAMPLE.md`, delivered 15 December; it waits for his choice of pole. It also reports something this review missed: the pole has stood upright in every picture since Stage D instead of running from his hand, which shows when the flag is held out |
+| 2. Boots that do not show at the smallest size | The Q-d visual sweep |
+| 3. The striped shirt seen side on | The Q-d visual sweep. John will watch a striped team from both flanks on the Galaxy and decide whether the difference is noticeable enough in motion to justify reopening the locked pattern layer |
+| 5. The main stand's people a little larger | The Q-d visual sweep |
+| 4. Hoops along a body laid out (the check) | Closed |
+| 6. The painted library's faults | Closed |
+| 7. The library audit's recorded readings | Closed |
+| 8. The surroundings that camera approach B would need | Approach B stays parked |
+
 ## 0. In short
 
 * **One piece of work I recommend doing now: the linesman's flag pictures** (item 1, V13 / Q10; all 35 rows, as you asked). It is the only open artwork fault that is seen in ordinary play on every device, its cure is known and small, and the linesman is now the subject of a camera cut. I propose it in two steps: a sample of the flag for your eye first, then the 35 rows.

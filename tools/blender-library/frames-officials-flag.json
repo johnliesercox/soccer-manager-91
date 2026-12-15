@@ -1,0 +1,91 @@
+{
+ "what": "Stage Q, the artwork review (15 December 2026): the linesman's flag pictures rendered again, all 35 rows (John: \"Do the linesman's flag now, with the sample first\"; \"The aim is a visible pole and complete cloth at every size, with the raised flag keeping the look we already approved\"). The same poses, figure, hairstyle and settings as frames-officials.json, rendered by render-flag.sh; every group is in a wide cell, so that the cloth is whole in every heading (the narrow cells of Stage D cut its far edge in four headings). The pole's thickness is render-flag.sh's argument. The raised flag's cell is half a metre taller than the pose asks for (cellH 406 for 352, in two quarter-metre steps: officials_figure.py), because seen from the west the cloth's far corner stood above the top of its cell.",
+ "groups": [
+  {
+   "stem": "flag-flagidle",
+   "frames": [
+    "flagidle:0"
+   ],
+   "hair": 0,
+   "wide": true
+  },
+  {
+   "stem": "flag-flagup",
+   "frames": [
+    "flagup:0"
+   ],
+   "hair": 0,
+   "wide": true,
+   "cellH": 406,
+   "below": 0.25
+  },
+  {
+   "stem": "flag-flagpoint",
+   "frames": [
+    "flagpoint:0",
+    "flagpoint:1",
+    "flagpoint:2"
+   ],
+   "hair": 0,
+   "wide": true
+  },
+  {
+   "stem": "flag-flagside",
+   "frames": [
+    "flagside:0",
+    "flagside:1",
+    "flagside:2",
+    "flagside:3"
+   ],
+   "hair": 0,
+   "wide": true
+  },
+  {
+   "stem": "flag-flagwave",
+   "frames": [
+    "flagwave:0",
+    "flagwave:1"
+   ],
+   "hair": 0,
+   "wide": true
+  },
+  {
+   "stem": "flag-flagjog",
+   "frames": [
+    "flagjog:0",
+    "flagjog:1",
+    "flagjog:2",
+    "flagjog:3",
+    "flagjog:4",
+    "flagjog:5",
+    "flagjog:6",
+    "flagjog:7",
+    "flagjog:8",
+    "flagjog:9",
+    "flagjog:10",
+    "flagjog:11"
+   ],
+   "hair": 0,
+   "wide": true
+  },
+  {
+   "stem": "flag-flagqrun",
+   "frames": [
+    "flagqrun:0",
+    "flagqrun:1",
+    "flagqrun:2",
+    "flagqrun:3",
+    "flagqrun:4",
+    "flagqrun:5",
+    "flagqrun:6",
+    "flagqrun:7",
+    "flagqrun:8",
+    "flagqrun:9",
+    "flagqrun:10",
+    "flagqrun:11"
+   ],
+   "hair": 0,
+   "wide": true
+  }
+ ]
+}

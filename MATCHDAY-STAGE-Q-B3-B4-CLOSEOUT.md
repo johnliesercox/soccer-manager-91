@@ -2,6 +2,8 @@
 
 John watched both previews on 14 December and closed both checkpoints at 16:56. This note records his decisions in his words, the one change they make to the build (the pace of the football in a highlight, 2.0 in place of 1.7), the regression and performance readings on the closing build, and the road from here. The artwork review he asked for next is its own document: `ARTWORK-REVIEW-STAGE-Q.md`.
 
+**Accepted by John on 15 December 2026 (09:35):** "I'm happy with the Q-b3 and Q-b4 closeout. Keep 2.0× as the default, including for penalty shoot-outs, and keep the current cut timings. The match pace feels right to me, and I'm happy with the shorter linesman and substitution cuts." His decisions on the artwork review, on Q30 and on the performance readings are recorded in `STAGE-Q-BACKLOG.md`; the flag sample he asked for next is `ARTWORK-FLAG-SAMPLE.md`. One figure in section 6 is corrected below.
+
 * **Q-b3** is closed at its checkpoint, commit `5bab9b8`, build `1.8.0-matchday-qb3` (`MATCHDAY-STAGE-Q-B3.md`).
 * **Q-b4** is closed at its checkpoint, commit `d95ee6e`, build `1.8.0-matchday-qb4` (`MATCHDAY-STAGE-Q-B4.md`).
 * **The closing build** is commit `6d7974d`, build `1.8.0-matchday-qb4b`: the Q-b4 checkpoint with the pace made 2.0, and nothing else. Both checkpoints and every earlier one are kept as they were.
@@ -191,7 +193,7 @@ One does not hold as comfortably: **the camera's top speed.** The camera has a c
 |---|---|---|---|---|
 | Life speed (the suite as it is) | 16 (0.01%) | 14 (0.01%) | 8 | 4 and 3 |
 | 1.7 (the pace until today) | 87 (0.10%) | 75 (0.08%) | 10 | 14 and 6 |
-| **2.0 (the pace now)** | **153 (0.203%; 151 allowed)** | 106 (0.14%) | 11 | 16 and 7 |
+| **2.0 (the pace now)** | **153 (0.203%; 150 allowed, see the correction below)** | 106 (0.14%) | 11 | 16 and 7 |
 | 2.8 (the average before Q-b2) | 301 (0.56%) | 203 (0.38%) | 32 | 46 and 14 |
 
 * Nearly all of them are a pan faster than the cap for a frame or a few, when a fast ball has to be kept in the picture: up to 54 pixels in a frame on a phone against a cap of 13.6. None is at a cut.
@@ -199,7 +201,11 @@ One does not hold as comfortably: **the camera's top speed.** The camera has a c
 * At 1.7 every size was inside. At the 2.8 the game averaged before Q-b2 the phones were two to three times over the allowance, and the suite could not see it.
 * On a phone held sideways one more figure falls below its line at the game's pace: both posts in view as a shot arrives, 71 of 81 at 2.0 (73 of 82 at 1.7; 81 of 84 at life speed). It goes with the landscape exceptions, for the final sweep.
 
+**A correction (15 December 2026).** The allowance is 0.2% of that stage's 75,294 frames, which is 150.6: 150 whole frames pass, and I rounded it up to 151 in the table and wrote "two frames more". It is three: 153 against 150. The check itself is and was the same.
+
 **What I have done about it: nothing but record it.** The suite is unchanged and passes as it is. The camera is unchanged. It is on the backlog as Q30.
+
+**Decided and done (15 December 2026).** John: "For Q30, update the camera suite to measure at the default game pace from the next checkpoint. Keep the existing panning limit and record the 360 px exception openly." `test-camera.js` now steps the football at the game's pace, with no limit changed, and prints this check as the known exception Q30 (`STAGE-Q-BACKLOG.md`, Q30; `TESTING-BACKLOG.md`, section 25).
 
 **For your decision** (section 10): leave the suite measuring at life speed, or have it measure at the game's pace from the next checkpoint. The second is the truer measure. It would make this one check fail on the 360 px phone by two frames, as an open exception like the paint-ahead check, until the camera's top speed on phones is looked at; no limit would be moved.
 

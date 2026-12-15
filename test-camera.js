@@ -15,6 +15,23 @@ for (const f of ['schema','capture','timeline','behaviour','trajectories','inter
 const MD = globalThis.Matchday; const PR = MD.iso.projection; const CAM = MD.iso.camera;
 // (Stage D, D-c: CAM_VARIANT=close|ground|off picks the camera approach measured; tools/camera-compare.js runs all three. Unset: the game's)
 if (process.env.CAM_VARIANT) MD.STYLE.dcCam = process.env.CAM_VARIANT==='off'? false : process.env.CAM_VARIANT;
+// A change to this suite, justified here (Stage Q, Q30; John, 15 December 2026: "For Q30, update the camera suite to measure at
+// the default game pace from the next checkpoint. Keep the existing panning limit and record the 360 px exception openly. The
+// baseline is 153 frames over the cap against 151 allowed."). Until now the suite stepped the football a sixtieth of a match
+// second a frame: life speed. The game plays a highlight at its pace (2.0 since the closeout of Q-b3 and Q-b4, 14 December 2026)
+// while the camera's own speeds are in real time, so the suite measured a camera with more time to follow the ball than the
+// game gives it. From here the football steps at the game's default pace (MD.qb2Pace(): match seconds a real second) and the
+// camera is still given a sixtieth of a real second a frame, which is how the game draws. No limit is changed.
+//   * One check then fails on one stage, and is left failing in the open: the pan cap on the 360 px phone, 153 frames over
+//     (0.203% against 0.2%). It is the known exception Q30 until the camera's top speed on phones is looked at. The allowance is
+//     0.2% of that stage's 75,294 frames, which is 150.6: 150 whole frames pass. The closeout of 14 December gave it rounded up,
+//     as 151, and John's message quotes that figure; the check was and is the same.
+//   * On a phone held sideways a third figure is below its line at the game's pace (both posts in view as a shot arrives, 71 of
+//     81); it is reported with the other two open landscape figures, for the final sweep.
+//   * CAM_PACE=1 node test-camera.js is the suite as it was, at life speed, so that the earlier figures can be read again;
+//     tools/camera-at-pace.js runs it at any pace and says what kind each frame over the cap is.
+const PACE = +process.env.CAM_PACE || MD.qb2Pace();
+const Q30 = { stage: 'phone 360x640', over: 153, of: 75294 };   // the baseline of the known exception, at the pace of 2.0 (STAGE-Q-BACKLOG.md, Q30)
 let fails = 0, checks = 0; const check = (c, msg) => { checks++; if (!c){ fails++; console.log('FAIL', msg); } };
 
 // the stage as it really is at the five viewport presets of the brief (tools/viewport-audit.js measures them): a stage
@@ -42,7 +59,7 @@ for (const v of VIEWS){
     for (const seg of map.segs){
       if (seg.ff) continue; T.windows++;
       const state = { anim: {} }; let first = true, lastOx = 0, lastOy = 0, lastP = null, lastShot = null;
-      for (let t = seg.a; t <= seg.b; t += 1/60){
+      for (let t = seg.a; t <= seg.b; t += PACE/60){   // (Q30: the football at the game's pace; the camera's own step below stays a sixtieth of a real second)
         const s = scene.getSceneAt(t); const P = CAM.chooseP(state, s, { a: seg.a, b: seg.b }, v.w, v.h, v.closeP, v.wideP, first);   // every frame, as the game does
         if (first && P===v.wideP) T.wide++;
         const pChanged = !first && P!==lastP; lastP = P;
@@ -102,6 +119,7 @@ for (const v of VIEWS){
   ok(T.cardIn >= T.cardFrames*0.9, `${v.name}: offender and referee in view through at least 90% of booking frames`);
   ok(T.celebIn >= T.celebFrames*0.9, `${v.name}: the scorer in view through at least 90% of celebration frames`);
   ok(T.overCap <= T.all*0.002, `${v.name}: the camera stays within its pan cap (over on ${T.overCap} frames)`);
+  if (v.name===Q30.stage && T.overCap > T.all*0.002) console.log(`   KNOWN EXCEPTION Q30 (${v.name}, the football at the pace of ${PACE}): ${T.overCap} of ${T.all} frames over the pan cap (${(100*T.overCap/T.all).toFixed(3)}% against 0.2%, which is ${(T.all*0.002).toFixed(1)} frames, so ${Math.floor(T.all*0.002)} whole frames pass); the baseline is ${Q30.over} of ${Q30.of}. The limit is unchanged; the check fails in the open until the camera's top speed on phones is looked at.`);
   ok(T.pCutsOdd===0, `${v.name}: the scale changes only at a cut (${T.pCutsOdd} elsewhere)`);
   ok((T.shotCutIn||0)===(T.shotCut||0), `${v.name}: in one of the camera's short cuts, whoever it is to is in the picture in every frame (${T.shotCutIn||0} of ${T.shotCut||0}; Q-b4)`);
   ok(T.empty <= T.all*0.001, `${v.name}: no empty pitch: a frame with no player in view at most one time in a thousand (${T.empty}; a loose ball rolling clear for a moment on a narrow stage)`);
@@ -109,4 +127,4 @@ for (const v of VIEWS){
   ok(!T.offGround, `${v.name}: the view never runs off the painted ground (${T.offGround||0} frames)`);
   ok(T.celebClose >= T.celebFrames*0.85, `${v.name}: celebrations are shown at the close scale (${pct(T.celebClose, T.celebFrames)})`);
 }
-console.log(checks+' checks, '+fails+' failures'+(known? ' ('+known+' open in phone landscape, reported above)' : '')); if (fails) process.exit(1); console.log('ALL CAMERA TESTS PASSED');
+console.log(checks+' checks, '+fails+' failures'+(known? ' ('+known+' open in phone landscape, reported above)' : '')+'; the football at the pace of '+PACE); if (fails) process.exit(1); console.log('ALL CAMERA TESTS PASSED');
