@@ -81,6 +81,7 @@ table.figs3{table-layout:fixed}table.figs3 td.n,table.figs3 th.n{text-align:cent
 .xitag{display:inline-block;font-size:11px;line-height:1.35;padding:0 5px;border:1px solid var(--orange);color:var(--orange);white-space:nowrap;vertical-align:1px}
 .sct h2{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .sct h2 small{font-size:11px;color:var(--grey);font-weight:400;white-space:nowrap}
+.sct-all>.sct+.sct{margin-top:12px;padding-top:10px;border-top:2px solid var(--deep)}   /* Stage Q, Q-b5a, UI08: the report's sections, one under another in one card */
 .sct-r{display:grid;grid-template-columns:5.9em minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--deep);font-size:14px;line-height:1.35}
 .sct h2+.sct-r{border-top:0}
 .sct-r>span:first-child{color:var(--grey);font-size:13px}
@@ -309,6 +310,7 @@ body.pd .sct-h .g{color:var(--tx2)}body.pd .sct-h .g b{color:var(--amber)}
 body.pd .sct-dep{color:var(--tx2);font-size:13.5px;margin:0 2px 10px}
 body.pd .xitag{border-color:var(--sky);color:var(--sky);border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:700;letter-spacing:.3px}
 body.pd .sct h2 small{color:var(--mut);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+body.pd .sct-all>.sct+.sct{margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}body.pd .sct-all>.sct:last-child .sct-r:last-child{padding-bottom:2px}
 body.pd .sct-r{border-top-color:var(--line2);font-size:14.5px;color:var(--tx)}
 body.pd .sct-r>span:first-child{color:var(--tx2);font-size:13.5px}
 body.pd .sct-r small{color:var(--mut);font-size:12.5px}
@@ -15553,7 +15555,12 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     const where = R.meet.where==='neutral'? 'at a neutral ground' : R.meet.where==='home'? 'at home' : 'away';
     const form = euro? (u.euroFormation||u.formation||'4-4-2') : (u.formation||'4-4-2'), mine = euro? 'your European eleven' : 'your eleven';
     const tag = `<span class="xitag">your XI</span>`, row = (k, label, value) => `<div class="sct-r" data-k="${k}"><span>${label}</span><span>${value}</span></div>`;
-    const card = (k, title, who, rows) => `<section class="card sct" data-k="${k}"><h2><span>${title}</span>${who? `<small>${who}</small>` : ''}</h2>${rows.join('')}</section>`;
+    // Stage Q, Q-b5a (UI08; John, 16 December 2026: "Rather than separating the Scout Report into sections labelled Average, Good and Excellent, I would prefer one
+    // consolidated report containing the information available to the manager based on the quality of their employed scout. The scout's grade can be displayed once at
+    // the top"; and, on the picture, 18:32: "Please retain the relevant subject headings, remove the individual grade headings and maintain all existing restrictions on
+    // what each scout can reveal"). The report is one card. Its sections keep their subject headings and carry no grade; the grade is in the heading above, once, where
+    // it always was. What each grade may see is Engine.scoutReport's, untouched: a better scout's report is simply longer.
+    const card = (k, title, rows) => `<div class="sct" data-k="${k}"><h2><span>${title}</span></h2>${rows.join('')}</div>`;
     const pname = id => { const p = st.players[id]; return p? `${esc(p.name)} <span class="dim">${p.pos}</span>` : '<span class="dim">a player since gone</span>'; };
     const cmp3 = v => `<span class="cmp3" data-v="${v}" aria-hidden="true"><i${v===-1? ' class="on"' : ''}></i><i${v===0? ' class="on"' : ''}></i><i${v===1? ' class="on"' : ''}></i></span>${['Weaker than', 'Level with', 'Stronger than'][v+1]} ${tag}`;   // reads "Weaker than your XI": the tag is the last two words
     const depends = R.whole!==undefined || R.lines!==undefined || R.passing!==undefined || R.mentality!==undefined;
@@ -15566,7 +15573,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     else if (R.table) pub.push(row('last', 'Last week', 'No match'));
     if (R.scorer || R.table) pub.push(row('scorer', 'Top scorer', R.scorer? `${pname(R.scorer.id)}<small>${R.scorer.goals} ${R.scorer.goals===1? 'goal' : 'goals'} this season</small>` : 'Nobody has scored yet'));   // a club abroad plays only its European ties in this game: with nothing to say, these two lines are left out
     pub.push(row('known', 'Known for', R.human? `Managed by ${esc(mg? mg.managerName : 'another manager')}<small>No telling how they will play</small>` : R.known? REPUTE[R.known.k][R.known.v+1].replace(/^./, x=>x.toUpperCase()) : (tacticsOn()? 'No one way of playing' : 'Nothing in particular')));
-    const out = [card('public', 'What anyone can see', '', pub)];
+    const out = [card('public', 'What anyone can see', pub)];
     // ---- an Average scout: their last five results, who is missing, the two elevens as a whole ----
     if (g>=1){ const rows = [], F = R.results || [];
       if (F.length){ const comps = [...new Set(F.map(x=>x.c))], lg = R.table? F.filter(x=>x.c==='L').length : 0, earlier = F.length<5 && R.table && R.table.p>lg;
@@ -15574,20 +15581,20 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       else rows.push(row('results', 'Last five', `None on record yet<small>${R.table && R.table.p>0? 'Their matches so far were played before results were kept. They are recorded from this week on.' : 'This season\'s results appear here as they are played.'}</small>`));
       rows.push(row('missing', 'Missing', R.missing.length? R.missing.map(x=>`${pname(x.id)} <small>${x.why==='injured'? `Injured, ${x.weeks} ${x.weeks===1? 'week' : 'weeks'}` : `Suspended, ${x.weeks} ${x.weeks===1? 'match' : 'matches'}`}</small>`).join('') + `<small>Of their strongest eleven.</small>` : `Nobody<small>Their strongest eleven is fit and free to play.</small>`));
       if (R.whole!==undefined) rows.push(row('whole', 'Their eleven', cmp3(R.whole)));
-      out.push(card('average', 'Form and strength', 'Average scout', rows)); }
+      out.push(card('average', 'Form and strength', rows)); }
     // ---- a Good scout: line by line, and how they play ----
     if (g>=2 && !R.human){ const rows = [];
       if (R.lines) for (const [k, n] of [['def', 'Defence'], ['mid', 'Midfield'], ['att', 'Attack']]) rows.push(row(k, n, cmp3(R.lines[k])));
       if (R.style) rows.push(row('style', 'Their style', PLAN.filter(c=>c.k!=='m').map(c=>`${c.name}: <b>${c.opts[R.style[c.k]+1]}</b>`).join('<br>')));
       if (R.passing) rows.push(row('passing', 'Against you', `${PLAN[1].opts[R.passing.v+1]} passing ${tag}<small>${!R.passing.answer? 'Their usual way.' : R.passing.v<0? 'They have more men in midfield than your formation, and will keep the ball.' : 'Your formation has more men in midfield than theirs, and they will go over the top.'}</small>`));
       else if (R.later && R.style) rows.push(row('later-p', 'Against you', `Not forecast<small>This tie is played after your ${E.nextFixture(st).type==='cup'? 'cup' : 'league'} match this week, and how they set up depends on who comes through it.</small>`));
-      if (rows.length) out.push(card('good', 'Lines and style', 'Good scout', rows)); }
+      if (rows.length) out.push(card('good', 'Lines and style', rows)); }
     // ---- an Excellent scout: their mentality on the day, and who is in form ----
     if (g>=3){ const rows = [];
       if (R.mentality!==undefined) rows.push(row('mentality', 'Mentality', `${PLAN[0].opts[R.mentality+1]} ${tag}<small>${R.mentality>0? 'They will come at you.' : R.mentality<0? 'They will sit back.' : 'No lean either way.'}</small>`));
       else if (R.later && !R.human && R.style) rows.push(row('later-m', 'Mentality', `Not forecast<small>For the same reason: it is settled on the day.</small>`));
       if (R.form) rows.push(row('form', 'In form', R.form.length? R.form.map(x=>`${pname(x.id)} <small>Average rating ${x.avg.toFixed(1)} over his last ${x.n}</small>`).join('') : `Nobody yet<small>No player of theirs has three rated matches this season.</small>`));
-      if (rows.length) out.push(card('excellent', 'On the day', 'Excellent scout', rows)); }
+      if (rows.length) out.push(card('excellent', 'On the day', rows)); }
     // ---- what the report does not say, and why ----
     const notes = [];
     if (R.human) notes.push(`<p class="dim note" data-k="private">${esc(O.name)} have a manager of their own. His team, his tactics and how his eleven compares with yours are never reported, whatever your scout's grade.</p>`);
@@ -15597,7 +15604,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     return { main: `<h1 class="pg">Scout report</h1>
       <section class="card sct-h" data-club="${O.id}" data-grade="${g}" data-e="${euro? 1 : 0}"><div class="o">${esc(O.name)}</div><div class="w">${comp}, ${where}</div><div class="g">Your scout: <b>${SCOUT_TIERS[g]}</b></div></section>
       ${depends? `<p class="sct-dep" data-form="${form}">${tag} marks what is worked out against ${mine} as picked now, in <b>${form}</b>. Change your team or formation and those lines change with it.</p>` : ''}
-      ${out.join('')}${notes.join('')}`, action: back };
+      <section class="card sct-all">${out.join('')}</section>${notes.join('')}`, action: back };
   },
   stats(){
     const st = S.state, u = user(); if (!recordsOn()) return SCREENS.squad();

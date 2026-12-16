@@ -19,6 +19,7 @@
 //   D11   the lines of advice he listed are gone, and the controls and the facts beside them are still there
 // And, from his review of the checkpoint (16 December, 18:32): the two reworded lines of the Scout tab and Q34 (a table of players
 // with a Buy button that is wider than its card puts the button under the price); UI24, the Home crowds view on League tables.
+// UI08, the consolidated scout report, is held by test-scouting-ui.js, which reads the report at every grade through a season.
 const fs = require('fs'), path = require('path');
 const { boot } = require('./harness.js');
 let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL', m); } };

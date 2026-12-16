@@ -16,6 +16,8 @@
 //   7. It describes and never advises: no line of any report says what the manager should do.
 //   8. Reading changes nothing in the game.
 //   9. Under the rules switches there is no report, no button and no Help section.
+// Since Stage Q, Q-b5a (UI08, 16 December 2026) the report is one card with its sections under subject headings and no grade on them: the
+// grade of scout is said once, at the top. One check was changed for that, with the reason beside it (checkScout); the rest is as it was.
 const { boot } = require('./harness.js');
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };
 const T = e => (e? e.textContent : '').replace(/\s+/g, ' ').trim();
@@ -35,7 +37,7 @@ const readScout = H => { const h = H.d.querySelector('.sct-h'); if (!h) return n
     rows[k] = { card: r.closest('section').dataset.k, label: T(r.children[0]), text: T(v), html: v.innerHTML, tag: !!v.querySelector('.xitag'), cmp: v.querySelector('.cmp3')? +v.querySelector('.cmp3').dataset.v : null, wdl: w? Array.from(w.querySelectorAll('span[data-r]')).map(e => ({ r: e.dataset.r, c: e.dataset.c })) : null, aria: w? w.getAttribute('aria-label') : null }; }
   const dep = H.d.querySelector('.sct-dep');
   return { club: +h.dataset.club, grade: +h.dataset.grade, euro: h.dataset.e === '1', name: T(h.querySelector('.o')), where: T(h.querySelector('.w')), scout: T(h.querySelector('.g')), dep: dep? { form: dep.dataset.form, text: T(dep) } : null,
-    cards: q(H, 'section.sct').map(s => ({ k: s.dataset.k, title: T(s.querySelector('h2 span')), who: T(s.querySelector('h2 small')) })), rows, order, notes: q(H, '#main p.note[data-k]').map(p => ({ k: p.dataset.k, text: T(p) })), all: H.text() }; };
+    cards: q(H, '.sct[data-k]').map(s => ({ k: s.dataset.k, title: T(s.querySelector('h2 span')), who: T(s.querySelector('h2 small')), head: T(s.querySelector('h2')), inOne: !!(s.parentElement && s.parentElement.matches('section.card.sct-all')) })), ones: q(H, 'section.card.sct-all').length, rows, order, notes: q(H, '#main p.note[data-k]').map(p => ({ k: p.dataset.k, text: T(p) })), all: H.text() }; };
 // the lines a report of this content must show, and no others
 const wantRows = R => { const out = ['table']; if (R.last || R.table) out.push('last'); if (R.scorer || R.table) out.push('scorer'); out.push('known');
   if (R.grade >= 1){ out.push('results', 'missing'); if (R.whole !== undefined) out.push('whole'); }
@@ -49,7 +51,15 @@ const checkScout = (seen, st, E, R, fx, form) => { const bad = []; if (!seen) re
   if (seen.club !== O.id || seen.name !== O.name || seen.grade !== R.grade || seen.scout !== 'Your scout: ' + TIERS[R.grade] || seen.where !== `${comp}, ${where}` || seen.euro !== (fx.type === 'euro')) bad.push(`heading: ${seen.name} | ${seen.where} | ${seen.scout}`);
   const want = wantRows(R); if (J(seen.order) !== J(want)) bad.push(`lines shown ${seen.order.join()} / wanted ${want.join()}`);
   const cards = ['public'].concat(R.grade >= 1? ['average'] : [], want.some(k => ['def', 'style', 'passing', 'later-p'].includes(k))? ['good'] : [], want.some(k => ['mentality', 'later-m', 'form'].includes(k))? ['excellent'] : []); if (J(seen.cards.map(c => c.k)) !== J(cards)) bad.push('cards ' + seen.cards.map(c => c.k).join());
-  if (seen.cards.some(c => c.who !== ({ public: '', average: 'Average scout', good: 'Good scout', excellent: 'Excellent scout' })[c.k])) bad.push('a card is credited to the wrong scout');
+  // CHANGED at Stage Q, Q-b5a (UI08; John, 16 December 2026: "Rather than separating the Scout Report into sections labelled Average, Good and Excellent, I would
+  // prefer one consolidated report ... The scout's grade can be displayed once at the top"; and on its picture: "Please retain the relevant subject headings, remove
+  // the individual grade headings and maintain all existing restrictions on what each scout can reveal"). This check used to require that each card named the grade
+  // of scout it belonged to ("Average scout", "Good scout", "Excellent scout"). On his instruction the report is now one card whose sections carry their subject
+  // headings and no grade, so the check requires exactly that: one card, every section inside it, each with its subject heading and nothing else in the heading,
+  // and the grade said once, in the heading of the screen. Which sections and which lines a grade is given is checked just above and below, unchanged.
+  if (seen.ones !== 1 || seen.cards.some(c => !c.inOne)) bad.push('the report is not one card with its sections inside it');
+  if (seen.cards.some(c => c.who !== '' || c.head !== ({ public: 'What anyone can see', average: 'Form and strength', good: 'Lines and style', excellent: 'On the day' })[c.k])) bad.push('a section has the wrong heading, or names a grade of scout: ' + seen.cards.map(c => c.head).join(' | '));
+  if ((seen.all.match(/\b(Useless|Average|Good|Excellent) scout\b/g) || []).some(x => !seen.notes.some(n => n.text.includes(x))) || (seen.all.match(/Your scout:/g) || []).length !== 1) bad.push('a grade of scout is named in the report itself, or the grade is not said exactly once at the top');
   if (R.table){ const t = R.table; if (!row.table.text.startsWith(`${ordinal(t.pos)} of ${t.of} in Division ${t.div}`) || !row.table.text.includes(`Played ${t.p}: won ${t.w}, drawn ${t.d}, lost ${t.l}. Goals ${t.gf}-${t.ga}, ${t.pts} point`)) bad.push('table: ' + row.table.text); } else if (row.table.text !== 'Plays abroad') bad.push('table abroad');
   if (R.last){ const L = R.last; if (!row.last.text.startsWith(`${L.gf > L.ga? 'Beat' : L.gf < L.ga? 'Lost to' : 'Drew with'} ${st.clubs[L.opp].name} ${L.gf}-${L.ga}`) || !row.last.text.includes(({ L: 'League', C: 'League Cup', F: 'FA Cup', E: 'Europe' })[L.comp] + ', ' + (L.neutral? 'on neutral ground' : L.home? 'at home' : 'away')) || (L.extra === 'aet') !== /after extra time/.test(row.last.text) || (!!L.extra && L.extra !== 'aet') !== /on penalties/.test(row.last.text)) bad.push('last week: ' + row.last.text); } else if (row.last && row.last.text !== 'No match') bad.push('last week, none');
   if (R.scorer){ if (!row.scorer.text.startsWith(name(R.scorer.id)) || !row.scorer.text.includes(`${R.scorer.goals} goal`)) bad.push('top scorer: ' + row.scorer.text); } else if (row.scorer && row.scorer.text !== 'Nobody has scored yet') bad.push('top scorer, none');
