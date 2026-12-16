@@ -1,0 +1,104 @@
+Stage Q, Q-b5a completed (Q34, UI11): every table of players against the card it sits in. 16 December 2026.
+Three builds side by side: before = 1.8.0-matchday-qb4c (before Q-b5a); checkpoint = 1.8.0-matchday-qb5a (a8c6b09, the build John reviewed);
+now = 1.8.0-matchday-qb5a2 (1befb25). One known game in each (Blackpool, Division 4, 12 weeks, one player released).
+Each line: the widest table's width, its card's width, and whether its last cell sticks out of the card.
+
+== An Excellent scout (potential increases shown), nine widths, with --long (one listed player given the longest first name and the
+   longest surname in the game together, the longest club name and a price of 1,250,000: a made-up worst case)
+   node tools/table-fit.js before=... checkpoint=... now=soccer-manager-91.html --widths 360,375,380,384,390,393,400,412,430 --scouts 3 --long
+360 points, scout 3, squad                    before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+360 points, scout 3, for sale                 before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+360 points, scout 3, for sale, longest name   before 340 in 340, OUT BY 1 | checkpoint 340 in 340, OUT BY 1 | now 340 in 340, OUT BY 1   (Alessandro Christodoulou / Panathinaikos)   <-- STICKS OUT
+360 points, scout 3, free transfers           before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+360 points, scout 3, scout search             before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+360 points, scout 3, a club browsed           before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+360 points, scout 3, league table             before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+375 points, scout 3, squad                    before 353 in 355, fits | checkpoint 353 in 355, fits | now 353 in 355, fits
+375 points, scout 3, for sale                 before 353 in 355, fits | checkpoint 353 in 355, fits | now 353 in 355, fits
+375 points, scout 3, for sale, longest name   before 353 in 355, fits | checkpoint 353 in 355, fits | now 353 in 355, fits   (Alessandro Christodoulou / Panathinaikos)
+375 points, scout 3, free transfers           before 353 in 355, fits | checkpoint 353 in 355, fits | now 353 in 355, fits
+375 points, scout 3, scout search             before 353 in 355, fits | checkpoint 353 in 355, fits | now 353 in 355, fits
+375 points, scout 3, a club browsed           before 353 in 355, fits | checkpoint 353 in 355, fits | now 353 in 355, fits
+375 points, scout 3, league table             before 353 in 355, fits | checkpoint 353 in 355, fits | now 353 in 355, fits
+380 points, scout 3, squad                    before 358 in 360, fits | checkpoint 358 in 360, fits | now 358 in 360, fits
+380 points, scout 3, for sale                 before 369 in 360, OUT BY 10 | checkpoint 369 in 360, OUT BY 10 | now 358 in 360, fits
+380 points, scout 3, for sale, longest name   before 401 in 360, OUT BY 42 | checkpoint 401 in 360, OUT BY 42 | now 358 in 360, fits   (Alessandro Christodoulou / Panathinaikos)
+380 points, scout 3, free transfers           before 358 in 360, fits | checkpoint 358 in 360, fits | now 358 in 360, fits
+380 points, scout 3, scout search             before 358 in 360, fits | checkpoint 358 in 360, fits | now 358 in 360, fits
+380 points, scout 3, a club browsed           before 358 in 360, fits | checkpoint 358 in 360, fits | now 358 in 360, fits
+380 points, scout 3, league table             before 358 in 360, fits | checkpoint 358 in 360, fits | now 358 in 360, fits
+384 points, scout 3, squad                    before 362 in 364, fits | checkpoint 362 in 364, fits | now 362 in 364, fits
+384 points, scout 3, for sale                 before 369 in 364, OUT BY 6 | checkpoint 369 in 364, OUT BY 6 | now 362 in 364, fits
+384 points, scout 3, for sale, longest name   before 401 in 364, OUT BY 38 | checkpoint 401 in 364, OUT BY 38 | now 362 in 364, fits   (Alessandro Christodoulou / Panathinaikos)
+384 points, scout 3, free transfers           before 362 in 364, fits | checkpoint 362 in 364, fits | now 362 in 364, fits
+384 points, scout 3, scout search             before 362 in 364, fits | checkpoint 362 in 364, fits | now 362 in 364, fits
+384 points, scout 3, a club browsed           before 362 in 364, fits | checkpoint 362 in 364, fits | now 362 in 364, fits
+384 points, scout 3, league table             before 362 in 364, fits | checkpoint 362 in 364, fits | now 362 in 364, fits
+390 points, scout 3, squad                    before 368 in 370, fits | checkpoint 368 in 370, fits | now 368 in 370, fits
+390 points, scout 3, for sale                 before 369 in 370, fits | checkpoint 369 in 370, fits | now 368 in 370, fits
+390 points, scout 3, for sale, longest name   before 401 in 370, OUT BY 32 | checkpoint 401 in 370, OUT BY 32 | now 368 in 370, fits   (Alessandro Christodoulou / Panathinaikos)
+390 points, scout 3, free transfers           before 368 in 370, fits | checkpoint 368 in 370, fits | now 368 in 370, fits
+390 points, scout 3, scout search             before 368 in 370, fits | checkpoint 368 in 370, fits | now 368 in 370, fits
+390 points, scout 3, a club browsed           before 368 in 370, fits | checkpoint 368 in 370, fits | now 368 in 370, fits
+390 points, scout 3, league table             before 368 in 370, fits | checkpoint 368 in 370, fits | now 368 in 370, fits
+393 points, scout 3, squad                    before 371 in 373, fits | checkpoint 371 in 373, fits | now 371 in 373, fits
+393 points, scout 3, for sale                 before 371 in 373, fits | checkpoint 371 in 373, fits | now 371 in 373, fits
+393 points, scout 3, for sale, longest name   before 401 in 373, OUT BY 29 | checkpoint 401 in 373, OUT BY 29 | now 371 in 373, fits   (Alessandro Christodoulou / Panathinaikos)
+393 points, scout 3, free transfers           before 371 in 373, fits | checkpoint 371 in 373, fits | now 371 in 373, fits
+393 points, scout 3, scout search             before 371 in 373, fits | checkpoint 371 in 373, fits | now 371 in 373, fits
+393 points, scout 3, a club browsed           before 371 in 373, fits | checkpoint 371 in 373, fits | now 371 in 373, fits
+393 points, scout 3, league table             before 371 in 373, fits | checkpoint 371 in 373, fits | now 371 in 373, fits
+400 points, scout 3, squad                    before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+400 points, scout 3, for sale                 before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+400 points, scout 3, for sale, longest name   before 401 in 380, OUT BY 22 | checkpoint 401 in 380, OUT BY 22 | now 378 in 380, fits   (Alessandro Christodoulou / Panathinaikos)
+400 points, scout 3, free transfers           before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+400 points, scout 3, scout search             before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+400 points, scout 3, a club browsed           before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+400 points, scout 3, league table             before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+412 points, scout 3, squad                    before 390 in 392, fits | checkpoint 390 in 392, fits | now 390 in 392, fits
+412 points, scout 3, for sale                 before 390 in 392, fits | checkpoint 390 in 392, fits | now 390 in 392, fits
+412 points, scout 3, for sale, longest name   before 401 in 392, OUT BY 10 | checkpoint 401 in 392, OUT BY 10 | now 390 in 392, fits   (Alessandro Christodoulou / Panathinaikos)
+412 points, scout 3, free transfers           before 390 in 392, fits | checkpoint 390 in 392, fits | now 390 in 392, fits
+412 points, scout 3, scout search             before 390 in 392, fits | checkpoint 390 in 392, fits | now 390 in 392, fits
+412 points, scout 3, a club browsed           before 390 in 392, fits | checkpoint 390 in 392, fits | now 390 in 392, fits
+412 points, scout 3, league table             before 390 in 392, fits | checkpoint 390 in 392, fits | now 390 in 392, fits
+430 points, scout 3, squad                    before 408 in 410, fits | checkpoint 408 in 410, fits | now 408 in 410, fits
+430 points, scout 3, for sale                 before 408 in 410, fits | checkpoint 408 in 410, fits | now 408 in 410, fits
+430 points, scout 3, for sale, longest name   before 408 in 410, fits | checkpoint 408 in 410, fits | now 408 in 410, fits   (Alessandro Christodoulou / Panathinaikos)
+430 points, scout 3, free transfers           before 408 in 410, fits | checkpoint 408 in 410, fits | now 408 in 410, fits
+430 points, scout 3, scout search             before 408 in 410, fits | checkpoint 408 in 410, fits | now 408 in 410, fits
+430 points, scout 3, a club browsed           before 408 in 410, fits | checkpoint 408 in 410, fits | now 408 in 410, fits
+430 points, scout 3, league table             before 408 in 410, fits | checkpoint 408 in 410, fits | now 408 in 410, fits
+1 tables stick out of their cards in "now"
+
+== An Average scout (no potential shown on these lists), three widths
+   node tools/table-fit.js before=... checkpoint=... now=soccer-manager-91.html --widths 360,384,400 --scouts 1
+360 points, scout 1, squad                    before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+360 points, scout 1, for sale                 before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+360 points, scout 1, free transfers           before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+360 points, scout 1, scout search             before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+360 points, scout 1, a club browsed           before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+360 points, scout 1, league table             before 338 in 340, fits | checkpoint 338 in 340, fits | now 338 in 340, fits
+384 points, scout 1, squad                    before 362 in 364, fits | checkpoint 362 in 364, fits | now 362 in 364, fits
+384 points, scout 1, for sale                 before 362 in 364, fits | checkpoint 362 in 364, fits | now 362 in 364, fits
+384 points, scout 1, free transfers           before 362 in 364, fits | checkpoint 362 in 364, fits | now 362 in 364, fits
+384 points, scout 1, scout search             before 362 in 364, fits | checkpoint 362 in 364, fits | now 362 in 364, fits
+384 points, scout 1, a club browsed           before 362 in 364, fits | checkpoint 362 in 364, fits | now 362 in 364, fits
+384 points, scout 1, league table             before 362 in 364, fits | checkpoint 362 in 364, fits | now 362 in 364, fits
+400 points, scout 1, squad                    before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+400 points, scout 1, for sale                 before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+400 points, scout 1, free transfers           before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+400 points, scout 1, scout search             before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+400 points, scout 1, a club browsed           before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+400 points, scout 1, league table             before 378 in 380, fits | checkpoint 378 in 380, fits | now 378 in 380, fits
+no table sticks out of its card in "now"
+
+== The thirty longest REAL names in the game, each with his own club, put in turn on the For sale list with a price of 1.3 times the
+   dearest player in the game (2,369,500), an Excellent scout, the build as now (a scratch check, not part of the tool).
+   width, players tried, the worst case's distance beyond the card (0 or less: it fits), and who that was
+   360: 30 tried, worst +2  (Christos Papadopoulos / Olympiacos / 2,369,500)   the narrow layout, as before Q-b5a; nothing is cut (the button and the price end 5 points inside the card)
+   375: 30 tried, worst -1  (fits)
+   380: 30 tried, worst -1  (fits)
+   384: 30 tried, worst -1  (fits)
+   390: 30 tried, worst -1  (fits)
+   400: 30 tried, worst -1  (fits)
