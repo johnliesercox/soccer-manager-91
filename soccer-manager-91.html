@@ -532,11 +532,7 @@ body.pd .md-tie .dim{color:var(--mut);font-weight:600}
 .md-clock{text-align:center;color:var(--grey);font-size:13px;margin-bottom:6px;white-space:pre}
 .md-so{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin:-2px 0 6px}.md-so .r{flex:1;letter-spacing:2px;white-space:nowrap}.md-so .r.a{text-align:right}.md-so .m{color:var(--orange);font-size:13px;padding:0 8px;white-space:nowrap}.md-so .k.g{color:#4cc35a}.md-so .k.x{color:#e0261c}.md-so .k.o{color:var(--grey)}.md-so .k.sd{color:var(--grey);letter-spacing:0}.md-so.sd .r{font-size:12px;letter-spacing:1px}.md-so.sd .m{font-size:12px;padding:0 6px}
 .md-stage{position:relative;height:min(64vh,560px);background:#1E5F2A;box-shadow:inset 2px 2px 0 var(--black),inset -2px -2px 0 var(--white);margin-bottom:6px;overflow:hidden}
-/* the measuring screen (What's new > Measure the match frame rate): a countdown in the corner, then the figures over the stage */
-.md-meter{position:absolute;right:8px;top:8px;z-index:3;pointer-events:none;background:rgba(0,0,0,.78);color:var(--white);font-size:12px;line-height:1;padding:6px 8px}
-.md-meter.card{left:8px;right:8px;top:8px;max-height:calc(100% - 16px);overflow:auto;pointer-events:auto;white-space:pre-line;line-height:1.5;padding:10px 12px;background:rgba(0,0,0,.9);box-shadow:inset 1px 1px 0 var(--white),1px 1px 0 var(--black)}
-.md-meter.card .b{display:block;width:100%;margin-top:10px}
-.md-meter.card .dim{font-size:10px;word-break:break-all}
+
 .md-badge{position:absolute;left:8px;top:8px;z-index:2;pointer-events:none;background:rgba(0,0,0,.78);color:var(--white);font-size:13px;line-height:1.25;padding:7px 10px;white-space:pre;max-width:calc(100% - 16px);overflow:hidden;box-shadow:inset 1px 1px 0 var(--white),1px 1px 0 var(--black)}
 .md-badge .sw{display:inline-block;width:9px;height:13px;vertical-align:-2px;margin-right:7px;border:1px solid var(--black)}
 .md-badge .sw.yel{background:#f5d327}.md-badge .sw.red{background:#e0261c}.md-badge .sw.no{background:#fff;box-shadow:inset 0 0 0 2px #e0261c}.md-badge .sw.flag{background:#f2b705;width:11px;height:8px;vertical-align:1px}
@@ -14479,7 +14475,7 @@ if (typeof module!=='undefined') module.exports = Engine;
           else MD.audio.chance(); }
       },
       onState: (state) => { const b = C.$('#md-play'); if (b) b.textContent = state.playing? 'Pause' : (state.ended? 'Ended' : 'Play'); for (const x of [1,2,4]){ const sb = C.$('#md-speed-'+x); if (sb) sb.classList.toggle('on', state.speed===x); } },
-      onEnd: () => { v.done = true; if (v.meter && !v.meter.done) meterFinish(v); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-fulltime">${S.md && S.md.half? 'Half-time team talk' : 'Full time'}</button>`; },
+      onEnd: () => { v.done = true; MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-fulltime">${S.md && S.md.half? 'Half-time team talk' : 'Full time'}</button>`; },
     });
     // Turning the phone (or resizing the window) while nothing is playing: every view sizes its canvas again, which clears
     // it, and a paused or finished match sends no frames. The picture is put back here for all four views, a moment after
@@ -14505,7 +14501,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       // the pictures of the first strides are made before the clock starts, not on the frames that first show them
       try { if (v.renderer && v.renderer.warm){ const p0 = v.playback.state(); v.renderer.warm(tt => scene.getSceneAt(tt), p0.sceneSecond===undefined? (p0.matchSecond||0) : p0.sceneSecond, 3, (p0.segA!==undefined && !p0.segFF)? { a: p0.segA, b: p0.segB } : null); } } catch(e){}
       v.playback.play();
-      if (MD.ui.measuring) meterStart(v);
+      
       if (C.Track) C.Track.send('match_watched', { competition: pres.competition.kind, extra: pres.official.extra||'none', view: getView(), reduced_motion: v.reduced, build_ms: v.stat.buildMs });
     };
     const ready = (v.renderer && typeof v.renderer.ready==='function')? v.renderer.ready() : null;
@@ -14549,52 +14545,7 @@ if (typeof module!=='undefined') module.exports = Engine;
     try { mountRenderer(v.viewId); return true; }
     catch(e){ C.toast('The match could not be shown. Showing the result.'); root.setTimeout(() => { if (C.S.md && C.S.md.viewer===v) act('md-fulltime', {}); }, 0); return false; }
   }
-  // ---- the measuring screen (Phase 3 brief, E01 and E02: frame pacing on the device itself) ----
-  // Switched on from the What's new screen for the next match watched. For sixty seconds of play it times every
-  // animation frame the browser gives the page (so the whole screen is in it, not only the drawing) and the drawing of
-  // each match frame, then pauses the match and shows the figures over the stage for a screenshot. Nothing is stored in
-  // the game and nothing is sent anywhere.
-  const METER_SECONDS = 60;
-  const pct = (sorted, q) => sorted.length? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length*q))] : 0;
-  function meterStats(M){
-    const d = M.deltas.slice().sort((a, b) => a - b), w = M.draws.slice().sort((a, b) => a - b); const total = d.reduce((x, y) => x + y, 0), n = d.length;
-    const r1 = x => Math.round(x*10)/10; const cvs = C.$('#md-stage canvas'); const v = M.viewer; const mem = root.performance && root.performance.memory;
-    return { seconds: r1(total/1000), frames: n, fps: n? r1(1000*n/total) : 0, typicalMs: r1(pct(d, 0.5)), p95Ms: r1(pct(d, 0.95)), p99Ms: r1(pct(d, 0.99)), worstMs: r1(d.length? d[d.length - 1] : 0),
-      slow30: d.filter(x => x > 34).length, slow20: d.filter(x => x > 50).length, drawAvgMs: w.length? r1(w.reduce((x, y) => x + y, 0)/w.length) : 0, drawP95Ms: r1(pct(w, 0.95)), drawWorstMs: r1(w.length? w[w.length - 1] : 0),
-      screen: (root.innerWidth||0)+'x'+(root.innerHeight||0)+' at '+r1(root.devicePixelRatio||1), stage: cvs? cvs.width+'x'+cvs.height : '', view: v.viewId||'', camera: v.renderer && v.renderer.getCamera? v.renderer.getCamera() : '',
-      tiles: v.renderer && v.renderer.worldTiles? v.renderer.worldTiles() : null, heapMB: mem && mem.usedJSHeapSize? r1(mem.usedJSHeapSize/1048576) : null, version: C.version||'', agent: (root.navigator && root.navigator.userAgent)||'' };
-  }
-  function meterFinish(v){
-    const M = v.meter; if (!M || M.done) return; M.done = true; MD.ui.measuring = false;
-    const st = meterStats(M); MD.ui.lastMeasure = st; try { console.log('sm91 frame rate', JSON.stringify(st)); } catch(e){}
-    try { if (v.playback && v.playback.state().playing) v.playback.pause(); } catch(e){}
-    const met = st.fps >= 30 && Math.round(st.p95Ms) <= 33; /* a frame of two refreshes of a 60 Hz screen is 33.3 ms and reads as 33.3 or 33.4: that is 30 a second, not slower */ const el = C.$('#md-meter'); if (!el) return;
-    el.className = 'md-meter card';
-    el.innerHTML = '<b>FRAME RATE</b> over '+st.seconds+' s of play\n'
-      + '<b>'+st.fps+'</b> frames a second on average\n'
-      + 'A frame takes '+st.typicalMs+' ms typically; the slowest 5% take '+st.p95Ms+' ms or more, the slowest 1% '+st.p99Ms+' ms; the worst '+st.worstMs+' ms\n'
-      + 'Longer than 34 ms (slower than 30 a second): '+st.slow30+' of '+st.frames+' frames'+(st.slow20? '; longer than 50 ms: '+st.slow20 : '')+'\n'
-      + 'Drawing a match frame: '+st.drawAvgMs+' ms on average, '+st.drawP95Ms+' ms for the slowest 5%, '+st.drawWorstMs+' ms at worst\n'
-      + 'Target of 30 a second with the slowest 5% at 33 ms or less, to the nearest millisecond: <b>'+(met? 'met' : 'NOT met')+'</b>\n'
-      + 'Screen '+st.screen+', stage '+st.stage+', '+C.esc(st.view)+' view, camera '+C.esc(String(st.camera))+(st.tiles!==null? ', '+st.tiles+' ground tiles' : '')+(st.heapMB!==null? ', '+st.heapMB+' MB' : '')+'\n'
-      + 'Version '+C.esc(st.version)+'\n<span class="dim">'+C.esc(st.agent)+'</span>\n'
-      + '<button class="b quiet" data-a="md-measure-close">Close and carry on</button>';
-  }
-  function meterStart(v){
-    const stage = C.$('#md-stage'); if (!stage || !root.requestAnimationFrame) return;
-    const M = v.meter = { viewer: v, deltas: [], draws: [], last: 0, total: 0, done: false, shown: -1 };
-    let el = C.$('#md-meter'); if (!el){ el = root.document.createElement('div'); el.id = 'md-meter'; stage.appendChild(el); } el.className = 'md-meter'; el.textContent = 'Measuring: '+METER_SECONDS+' s';
-    const tick = ts => {
-      if (!C.S.md || C.S.md.viewer!==v || M.done) return;
-      const playing = v.playback && v.playback.state().playing;
-      if (playing && M.last){ const dt = ts - M.last; M.deltas.push(dt); M.total += dt; }
-      M.last = playing? ts : 0;                                 // a pause is not a slow frame
-      const left = Math.max(0, Math.ceil(METER_SECONDS - M.total/1000)); if (left!==M.shown){ M.shown = left; el.textContent = 'Measuring: '+left+' s'; }
-      if (M.total >= METER_SECONDS*1000){ meterFinish(v); return; }
-      root.requestAnimationFrame(tick);
-    };
-    root.requestAnimationFrame(tick);
-  }
+  
 
   function closeViewer(){
     const S = C.S; const v = S.md && S.md.viewer; if (!v) return;
@@ -14669,8 +14620,7 @@ if (typeof module!=='undefined') module.exports = Engine;
       case 'md-watch2': { const q = S.md.queue[0]; const ok = openViewer(q.m, null, null, { from: MD.PERIODS.regulation.half }); if (!ok){ C.toast('Could not build the match view. Showing the result.'); S.md.current = S.md.queue.shift().m; C.go('matchresult'); } break; }   // (Stage S, S-d)
       case 'md-watch': { const q = S.md.queue[0]; const ok = openViewer(q.m); if (!ok){ C.toast('Could not build the match view. Showing the result.'); S.md.current = S.md.queue.shift().m; C.go('matchresult'); } break; }
       case 'md-instant': { S.md.current = S.md.queue.shift().m; if (C.Track) C.Track.send('match_instant', {}); C.go('matchresult'); break; }
-      case 'md-measure': { MD.ui.measuring = true; C.toast('Measuring is on. Watch any match for a minute.'); break; }
-      case 'md-measure-close': { const el = C.$('#md-meter'); if (el && el.parentNode) el.parentNode.removeChild(el); if (v && v.playback && !v.done) v.playback.play(); break; }
+      
       case 'md-fkzoom': if (v && v.review && v.playback){ MD.iso.fkZoom = MD.iso.fkZoom===false? true : false; C.toast(MD.iso.fkZoom? 'Wider phone camera for long free kicks' : 'Normal phone camera'); }   // stage B2: the same kick again with the other phone camera (then as Watch it again)
       // falls through
       case 'md-review-again': if (v && v.review && v.playback){ v.done = false; const el = C.$('#act'); if (el) el.innerHTML = `<button class="b quiet" data-a="md-fulltime">Back to the list</button>`; v.playback.seek(v.review.a); MD.audio.start(); v.playback.play(); } break;
@@ -14742,10 +14692,20 @@ if (PREVIEW_SUBS) E.CFG.SUBS.on = true;
 // so that its development card can still show them. The rules are the standard game's. Like the other preview it keeps its
 // saves apart from the game's and sends nothing anywhere.
 const PREVIEW_COMPARE = typeof window!=='undefined' && window.SM91_PREVIEW==='compare';
-const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : 'cmpprev';
+// The development file (Stage Q, Q-b5a, UI04; John, 16 December 2026: "Remove the entire Development Build section from the customer-facing
+// game. However, please retain the development and testing functionality in a separate development-only build"; and, the same day:
+// "Please ensure the customer game does not contain any accessible development tools and that the development build retains everything
+// needed for Q-c"). build.py makes two kinds of file from this source. The customer game (soccer-manager-91.html, index.html) has every
+// part of this page and of the match viewer that lies between a pair of DEV marks (a comment reading DEV< and one reading >DEV) taken
+// out: the Development build card, the review screens, their actions and functions, the frame-rate measuring screen and the test ping.
+// A development file (soccer-manager-91-dev.html, and the two previews above) keeps all of it, with only the marks taken out. Like the
+// previews, the development file keeps its saves apart from the game's and sends nothing anywhere. reviewBuild() (further down, inside
+// the marks) is true in a development file only.
+const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
+const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qb4c';   // a development build: milestone 4, Stage Q, the artwork review (John, 15 December 2026, 11:41: "Please go ahead with the 6.3 cm pole at all three sizes, pointing from the linesman's hand to the tip as designed"): the linesman's 35 flag rows made again with a visible pole and the whole cloth, and nothing else: no source differs from the closing build of Q-b3 and Q-b4 (1.8.0-matchday-qb4b, 6d7974d) but this line. That build (John, 14 December 2026, 16:56): the football in a highlight is played at 2.0 times real-life speed unless another pace is chosen (it was 1.7), and nothing else differs from the Q-b4 checkpoint (1.8.0-matchday-qb4, d95ee6e). That checkpoint (camera and artwork; John, 11 and 14 December 2026):the camera's short, deliberate cuts (to the linesman's raised flag when a goal is disallowed for offside, on every stage; on a phone, to the man going off and then the substitute at a change, and to the flag at an offside when the linesman is out of the picture), the man going off drawn as he leaves and named, and the man a pass is for timing his run to be onside as it is played (V12). Behind its own switch on the Development card; with it off, the Q-b3 build (1.8.0-matchday-qb3, spectacular moments at the approved frequencies) exactly. The record, the engine, balance and saves are untouched
+const APP_VERSION = '1.8.0-matchday-qb5a0';   // milestone 4, Stage Q, Q-b5a, its first step: the development build separated (UI04; John, 16 December 2026: "Please implement UI04 first, as its own commit with its own full regression before proceeding with the interface changes"). The customer game is built without the development tools, which are in soccer-manager-91-dev.html; nothing else about the game is changed. Before it, build 1.8.0-matchday-qb4c: milestone 4, Stage Q, the artwork review (John, 15 December 2026, 11:41: "Please go ahead with the 6.3 cm pole at all three sizes, pointing from the linesman's hand to the tip as designed"): the linesman's 35 flag rows made again with a visible pole and the whole cloth, and nothing else: no source differs from the closing build of Q-b3 and Q-b4 (1.8.0-matchday-qb4b, 6d7974d) but this line. That build (John, 14 December 2026, 16:56): the football in a highlight is played at 2.0 times real-life speed unless another pace is chosen (it was 1.7), and nothing else differs from the Q-b4 checkpoint (1.8.0-matchday-qb4, d95ee6e). That checkpoint (camera and artwork; John, 11 and 14 December 2026):the camera's short, deliberate cuts (to the linesman's raised flag when a goal is disallowed for offside, on every stage; on a phone, to the man going off and then the substitute at a change, and to the flag at an offside when the linesman is out of the picture), the man going off drawn as he leaves and named, and the man a pass is for timing his run to be onside as it is played (V12). Behind its own switch on the Development card; with it off, the Q-b3 build (1.8.0-matchday-qb3, spectacular moments at the approved frequencies) exactly. The record, the engine, balance and saves are untouched
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -15107,8 +15067,7 @@ function render(){
 const SCREENS = {
   title(){
     return { main: `<div class="title"><div class="logo">Soccer<br>Manager <span>'91</span></div><div class="sub">Four divisions. Sixteen players. One overdraft.</div>
-      ${PREVIEW_SUBS? `<p class="savewarn" role="note"><b>Preview: substitutions and half-time (Stage S, S-d).</b> Not the real game. Its saved games are kept apart from the game's, and it sends nothing anywhere. To try an existing career, export it to a file from the real game's Saved games and load it here from a file: it keeps a copy of the game as it was, and the substitution rules start from its next season.</p>` : ''}
-      ${PREVIEW_COMPARE? `<p class="savewarn" role="note"><b>Comparison build (Stage Q, Q-b1).</b> Not the real game. It carries the player pictures the longer strides replaced, so that the Development build card on the Home screen can show the movement as it was at the earlier Q-b1 checkpoints. Its saved games are kept apart from the game's, and it sends nothing anywhere.</p>` : ''}
+      
       ${S.hasSave? `<button class="b" data-a="continue">Continue current game</button>`:''}
       ${S.slotCount? `<button class="b" data-a="saves">Load a saved game</button>` : `<button class="b" data-a="saves">Load a game from a file</button>`}
       ${S.storageOff? `<p class="savewarn" role="alert"><b>This browser is not keeping saved games.</b> It may be a private window, or storage may be switched off. You can still play; export your game to a file from Saved games to keep it.</p>` : ''}
@@ -15130,7 +15089,7 @@ const SCREENS = {
   whatsnew(){
     const st = S.state;
     const body = CHANGELOG.map((c,i)=>`<h2>Version ${c.v}${i===0? ' (this one)':''} <span class="dim" style="font-size:12px">${c.when}</span></h2>${c.notes.map(n=>`<p>${n}</p>`).join('')}`).join('');
-    return { main: cards(`<h1>What's new</h1>${body}`, {flow:true}) + `<p class="dim">For testing: this times the next match you watch for one minute and shows how smoothly your phone draws it. <button class="b quiet" data-a="md-measure" style="margin-top:8px">Measure the match frame rate</button></p>`, action: `<button class="b quiet" data-a="${st? 'back' : 'title'}">Back</button>` };
+    return { main: cards(`<h1>What's new</h1>${body}`, {flow:true}), action: `<button class="b quiet" data-a="${st? 'back' : 'title'}">Back</button>` };
   },
   hof(){
     const st = S.state; const tab = S.tab.hof || (LADDER_URL? 'ladder' : 'mine');
@@ -15178,51 +15137,7 @@ const SCREENS = {
       <h2>Roll of honour</h2>${honours||'<p class="dim">No seasons finished yet.</p>'}`, {flow:true}),
       action: `<button class="b quiet" data-a="back">Back</button>` };
   },
-  // Stage B3: the developer's penalty review (development builds only), as the free-kick review: choose what comes of the
-  // penalty and what it was given for; friendlies are played until one has such a penalty, and it is watched on its own.
-  // Stage B4: the developer's shoot-out review: knockout friendlies (extra time, then penalties if level) are played in a copy of
-  // the game until one has a shoot-out of the kind asked for, and the shoot-out is watched on its own. Nothing counts or is saved.
-  soreview(){
-    const R = S.sor || (S.sor = { want: 'any', n: 0, tried: 0, note: '', last: '', busy: false });
-    return { main: `<section class="card"><h1>Shoot-out review</h1><p class="dim">In this development build only. Choose how the shoot-out should be decided. Knockout friendlies are then played, in a copy of your game, until one is level after extra time and its shoot-out is of that kind, and you watch the shoot-out on its own, from the final whistle to the end. Nothing counts and nothing is saved.</p></section>
-      <section class="card plan"><p class="plab" id="sor-w">How it is decided</p><div class="grid3" role="group" aria-labelledby="sor-w">${SO_WANT.map(([k, name]) => `<button class="b ${R.want===k? 'on' : ''}" data-a="so-want" data-v="${k}">${name}</button>`).join('')}</div></section>
-      <section class="card spgo"><button class="b" data-a="so-find" ${R.busy? 'disabled' : ''}>${ic('ball')}${R.n? 'Show another' : 'Show one'}</button><p class="dim" id="sor-note" aria-live="polite">${esc(R.note||'')}</p>${R.last? `<p class="dim">The last one shown: ${esc(R.last)}.</p>` : ''}</section>`,
-      action: `<button class="b quiet" data-a="back">Back</button>` };
-  },
-  mvreview(){
-    const R = S.mvr || (S.mvr = { want: 'any', out: 'any', trigger: true, n: 0, tried: 0, note: '', last: '', busy: false });
-    return { main: `<section class="card"><h1>Review actions</h1><p class="dim">In this development build only (stages C1, C2 and D: offsides, goals disallowed, appeals, consultations and confrontations are at the end of the list). Choose a kind of moment. Friendlies are then played, in a copy of your game, until one has it, and you watch the few seconds around it. Nothing counts and nothing is saved.</p></section>
-      <section class="card plan"><p class="plab" id="mvr-w">What to watch</p><div class="grid3" role="group" aria-labelledby="mvr-w">${MV_WANT.map(([k, name]) => `<button class="b ${R.want===k? 'on' : ''}" data-a="mv-want" data-v="${k}">${name}</button>`).join('')}</div></section>
-      ${(MV_FIN[R.want] || MV_GK[R.want])? `<section class="card plan">${MV_FIN[R.want]? `<p class="plab" id="mvr-o">What came of it</p><div class="grid3" role="group" aria-labelledby="mvr-o">${MV_OUT.map(([k, name]) => `<button class="b ${(R.out||'any')===k? 'on' : ''}" data-a="mv-out" data-v="${k}">${name}</button>`).join('')}</div>` : ''}${MV_RARE[R.want]? `<p class="plab" id="mvr-t">Rare-incident trigger (development only)</p><div class="grid3" role="group" aria-labelledby="mvr-t"><button class="b ${R.trigger!==false? 'on' : ''}" data-a="mv-trig" data-v="1">On: wherever it could happen</button><button class="b ${R.trigger===false? 'on' : ''}" data-a="mv-trig" data-v="0">Off: left to chance</button></div><p class="dim">With the trigger on, every ${MV_GK[R.want]? 'save or claim' : 'shot'} whose circumstances allow it is made this way in the friendlies played here; how often it happens in real matches is measured without it.</p>` : ''}</section>` : ''}
-      <section class="card spgo"><button class="b" data-a="mv-find" ${R.busy? 'disabled' : ''}>${ic('ball')}${R.n? 'Show another' : 'Show one'}</button><p class="dim" id="mvr-note" aria-live="polite">${esc(R.note||'')}</p>${R.last? `<p class="dim">The last one shown: ${esc(R.last)}.</p>` : ''}</section>`,
-      action: `<button class="b quiet" data-a="back">Back</button>` };
-  },
-  penreview(){
-    const R = S.pkr || (S.pkr = { want: 'any', why: 'any', n: 0, tried: 0, note: '', last: '', busy: false });
-    return { main: `<section class="card"><h1>Penalty review</h1><p class="dim">In this development build only. Choose what should come of the penalty and what it was given for. Friendlies are then played until one has such a penalty in its match record, and you watch it on its own, from the foul to what follows. Nothing counts and nothing is saved.</p></section>
-      <section class="card plan"><p class="plab" id="pkr-w">What comes of it</p><div class="grid3" role="group" aria-labelledby="pkr-w">${PK_WANT.map(([k, name]) => `<button class="b ${R.want===k? 'on' : ''}" data-a="pk-want" data-v="${k}">${name}</button>`).join('')}</div>
-      <p class="plab" id="pkr-y">Given for</p><div class="grid3" role="group" aria-labelledby="pkr-y">${PK_WHY.map(([k, name]) => `<button class="b ${R.why===k? 'on' : ''}" data-a="pk-why" data-v="${k}">${name}</button>`).join('')}</div>
-      <p class="plab" id="pkr-z">Phone camera</p><div class="grid3" role="group" aria-labelledby="pkr-z">${[['wide', 'Wider'], ['normal', 'Normal']].map(([k, name]) => `<button class="b ${(Matchday.iso.fkZoom===false? 'normal' : 'wide')===k? 'on' : ''}" data-a="fk-zoom" data-v="${k}">${name}</button>`).join('')}</div><p class="dim">On a phone the camera zooms out when it cannot otherwise hold the taker, the ball, the goalkeeper and the goal together. At the end of each penalty you can watch it again.</p></section>
-      <section class="card spgo"><button class="b" data-a="pk-find" ${R.busy? 'disabled' : ''}>${ic('ball')}${R.n? 'Show another' : 'Show one'}</button><p class="dim" id="pkr-note" aria-live="polite">${esc(R.note||'')}</p>${R.last? `<p class="dim">The last one shown: ${esc(R.last)}.</p>` : ''}</section>`,
-      action: `<button class="b quiet" data-a="back">Back</button>` };
-  },
-  fkreview(){
-    const R = S.fkr || (S.fkr = { want: 'goal', how: 0, n: 0, tried: 0, note: '', last: '', busy: false });
-    return { main: `<section class="card"><h1>Free-kick review</h1><p class="dim">In this development build only. Choose what should come of the free kick and how it is struck. Friendlies are then played until one has such a free kick in its match record, and you watch that free kick on its own, from the foul to what follows. Nothing counts and nothing is saved. Each one is a real match, so wide, over and into the wall are shown here too, although the highlights of a match leave those out.</p></section>
-      <section class="card plan"><p class="plab" id="fkr-w">What comes of it</p><div class="grid3" role="group" aria-labelledby="fkr-w">${FK_WANT.map(([k, name]) => `<button class="b ${R.want===k? 'on' : ''}" data-a="fk-want" data-v="${k}">${name}</button>`).join('')}</div>
-      <p class="plab" id="fkr-h">How it is struck</p><div class="grid3" role="group" aria-labelledby="fkr-h">${FK_HOW.map(([k, name]) => `<button class="b ${R.how===k? 'on' : ''}" data-a="fk-how" data-v="${k}">${name}</button>`).join('')}</div>
-      <p class="plab" id="fkr-z">Phone camera for long free kicks</p><div class="grid3" role="group" aria-labelledby="fkr-z">${[['wide', 'Wider'], ['normal', 'Normal']].map(([k, name]) => `<button class="b ${(Matchday.iso.fkZoom===false? 'normal' : 'wide')===k? 'on' : ''}" data-a="fk-zoom" data-v="${k}">${name}</button>`).join('')}</div><p class="dim">On a phone, a long free kick is shown with the camera zoomed out so the taker, the wall, the goalkeeper and the goal are seen together. A closer one keeps the normal camera. At the end of each kick you can watch it again with the other camera.</p></section>
-      <section class="card spgo"><button class="b" data-a="fk-find" ${R.busy? 'disabled' : ''}>${ic('ball')}${R.n? 'Show another' : 'Show one'}</button><p class="dim" id="fkr-note" aria-live="polite">${esc(R.note||'')}</p>${R.last? `<p class="dim">The last one shown: ${esc(R.last)}.</p>` : ''}</section>`,
-      action: `<button class="b quiet" data-a="back">Back</button>` };
-  },
-  stylepreview(){
-    const sp = S.sp || (S.sp = { h:{m:0,p:0,r:0,s:0}, a:{m:0,p:0,r:0,s:0} }); const u = user(), opp = previewOpponent(), m = S.spLast;
-    const side = (key, club, where) => `<section class="card plan"><p class="dim ttl">${where}: ${esc(club.name)}</p><p class="plansum"><b>${planWords(sp[key])}.</b></p>${PLAN.map(c=>`<p class="plab" id="sp-${key}-${c.k}">${c.name}</p><div class="grid3" role="group" aria-labelledby="sp-${key}-${c.k}">${c.opts.map((o,i)=>`<button class="b ${sp[key][c.k]===i-1?'on':''}" data-a="sp-set" data-side="${key}" data-k="${c.k}" data-v="${i-1}">${o}</button>`).join('')}</div>`).join('')}</section>`;
-    const last = m? `<section class="card"><p class="dim ttl">The last friendly</p><p><b>${esc(m.home.name)} ${m.gH} - ${m.gA} ${esc(m.away.name)}</b></p><p class="dim">${esc(m.home.short)}: ${planWords(m.tH)}. ${esc(m.away.short)}: ${planWords(m.tA)}.</p>${matchFigures(m)}</section>` : '';
-    return { main: `<section class="card"><h1>Preview: one style against another</h1><p class="dim">In this development build only. Choose how each side plays, then watch a friendly between them. It does not count: no result, injury, card or tired legs is kept, and nothing is saved. The players are the two clubs' own, so the better side will usually have more of the match whatever the plans.</p></section>${last}<div class="cols">${side('h', u, 'At home')}${side('a', opp, 'Away')}</div>
-      <section class="card spgo"><button class="b" data-a="sp-watch">${ic('ball')}Watch the friendly</button><button class="b" data-a="sp-swap">${ic('refresh')}Swap the two plans</button></section>`,
-      action: `<button class="b quiet" data-a="back">Back</button>` };
-  },
+  
   help(){
     const st = S.state;
     return { main: cards(`<h1>How to play</h1>
@@ -15253,7 +15168,7 @@ ${scoutingOn()? `<h2>Scout reports</h2><p>Scout report, under the next fixture o
 ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches there is a report: the score and who scored, both sides' shots and shots on target, possession, expected goals, the pre-match projection, and a rating from 1 to 10 for every player who started. Fixtures opens the report of any match you have played this season.</p><p>Expected goals (xG) is how many goals a side's chances were worth on the day. A side that scores three from an xG of 1.2 finished well or had the luck; one that scores none from 2.5 did not. It is worked out for the side as a whole, not shot by shot. The pre-match projection is what each side's play was worth before kick-off, from the two elevens, the two plans and the ground: set it beside the xG to see who had the better of the day. Both are in goals. Possession, shots, xG and the projection are estimates from the match simulation, not counts of individual passes and shots. When a cup tie goes to extra time, possession, xG and the projection are for the ninety minutes; the shots are for the whole match.</p><p>A rating says how a player's match went. It is worked out from the match's own figures: whether his side made and allowed more or fewer chances than expected, the goals his goalkeeper kept out, the result against what was expected, and his own goals, assists, cards and condition. His skill is not in it, so a good player can have a poor match and an ordinary one a fine match. Players in the same line of a side often rate alike, because the match is decided between teams and little separates one defender's day from another's.</p><p>Each player's page shows his season: appearances, goals, assists, shots, his average rating and his last five. Season statistics, on the Squad screen, sets the whole squad side by side; under each name are his ratings in the last five matches he started, newest last, and the rating beside him is the average over the matches he started. An average rating is one measure among several and does not spread players far apart; read it beside goals, assists and appearances. It says how his matches went, not how good he is. Form is a record of what happened, not a forecast. On a narrow screen the match report leaves out each player's shots in that match; his season's are on his own page.</p><p>Shots and assists are statistics generated from the match's chances and goals. The game does not play out each shot and pass, and the match pictures are illustrations: they may show a goal being made by a different player from the one the report credits. The report is the record. Ratings and statistics are kept from the first match played in this version; earlier matches have none, and where a player has appearances from before then his page and the season statistics say "Rated in 11 of 12 appearances".</p>` : ''}
       <h2>Saves</h2><p>The game autosaves every week. Saves on the home screen keeps named copies you can load later, for instance before a cup final.</p><p>Saves are kept in this browser. If the browser will not take one (its storage is full, or switched off as in some private windows) the game says so on every screen until a save works again. Saved games can also export the whole game to a file, and load a game from a file, on this device or another.</p>
       ${LADDER_URL? `<h2>The ladder</h2><p>At each season end the game posts your nickname, career points and a few career facts (clubs, trophies, seasons) to a shared ladder so you can see how you compare. No account and nothing from your save beyond that. <button class="b" data-a="ladderopt" style="margin-top:8px">${ladderOn()? 'Posting to the ladder: on (tap to turn off)' : 'Posting to the ladder: off (tap to turn on)'}</button></p>` : ''}
-      <h2>Usage counts</h2><p>To see whether anyone plays past the first week, the game sends a handful of anonymous counts (game started, weeks 1 and 5 reached, season finished) with a random id. No names, no club names, nothing from your save. ${ANALYTICS_TOKEN? `<button class="b" data-a="analytics" style="margin-top:8px">${analyticsOn()? 'Sending counts: on (tap to turn off)' : 'Sending counts: off (tap to turn on)'}</button><button class="b" data-a="pingtest">Send a test ping</button>${S.pingResult? `<span class="dim">${esc(S.pingResult)}</span>`:''}` : '<span class="dim">Not active in this build.</span>'}</p>`, {flow:true}),
+      <h2>Usage counts</h2><p>To see whether anyone plays past the first week, the game sends a handful of anonymous counts (game started, weeks 1 and 5 reached, season finished) with a random id. No names, no club names, nothing from your save. ${ANALYTICS_TOKEN? `<button class="b" data-a="analytics" style="margin-top:8px">${analyticsOn()? 'Sending counts: on (tap to turn off)' : 'Sending counts: off (tap to turn on)'}</button>` : '<span class="dim">Not active in this build.</span>'}</p>`, {flow:true}),
       action: `<button class="b quiet" data-a="${st? 'back' : 'title'}">Back</button>` };
   },
   saves(){
@@ -15332,8 +15247,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       ${st.jobOffer!==null? `<section class="card">${jobOfferPanel()}</section>` : ''}
       <div class="grid2 q4" style="grid-template-columns:repeat(4,1fr);margin-top:12px"><button class="b" data-a="fixtures" style="padding:12px 4px;text-align:center">${ic('cal')}Fixtures</button><button class="b" data-a="results" style="padding:12px 4px;text-align:center">${ic('bars')}Results</button><button class="b" data-a="saves" style="padding:12px 4px;text-align:center">${ic('save')}Saves</button><button class="b danger ${S.confirmResign?'on':''}" data-a="resign" style="padding:12px 4px;text-align:center">${ic('exit')}${S.confirmResign?'Really?':'Resign'}</button></div>
       </div><div>
-      ${reviewBuild() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Watch direct free kicks of every kind without playing through matches.</p><button class="b" data-a="fkreview">${ic('ball')}Review free kicks</button><p class="dim" style="margin-top:10px">Or penalties, by outcome and by what they were given for.</p><button class="b" data-a="penreview">${ic('ball')}Review penalties</button><p class="dim" style="margin-top:10px">Or penalty shoot-outs, by how they were decided.</p><button class="b" data-a="soreview">${ic('ball')}Review shoot-outs</button><p class="dim" style="margin-top:10px">Or how the players move and play the ball: taking men on, running with it, long balls bouncing, chest and thigh control, deflections.</p><button class="b" data-a="mvreview">${ic('ball')}Review actions</button><p class="dim" style="margin-top:10px">Q-b1 movement (for comparing; takes effect from the next match you watch): natural movement is <b>${qb1Opt().on? 'on' : 'off'}</b>${PREVIEW_COMPARE? `; the strides are <b>${qb1Opt().stride==='old'? 'the first checkpoint\'s' : 'the longer ones'}</b>${qb1Opt().stride==='old'? `, timed <b>${({ std: 'as at the first checkpoint', quick: 'quicker (option A)', old: 'as before Q-b1' })[qb1Opt().cad]}</b>` : ''}` : '; the strides are the longer ones (the pictures they replaced are in the separate comparison build only)'}.</p><button class="b" data-a="qb1toggle">${ic('ball')}Natural movement ${qb1Opt().on? 'off' : 'on'}</button>${PREVIEW_COMPARE? `<button class="b" data-a="qb1stride">${ic('ball')}${qb1Opt().stride==='old'? 'Longer strides on' : 'Longer strides off'}</button>${qb1Opt().stride==='old'? `<button class="b" data-a="qb1cad">${ic('ball')}Change stride timing</button>` : ''}` : ''}<p class="dim" style="margin-top:10px">Q-b2 football (for comparing; takes effect from the next match you watch): the Q-b2 highlights, passages and corrections are <b>${qb1Opt().qb2!==false? 'on' : 'off'}</b>${qb1Opt().qb2!==false? `, and the football is played at <b>${QB2_PACES.find(x => x[0]===qb2PaceOpt())[2]}</b>. The 1x, 2x and 4x buttons in the match work on top of this.` : ': matches are shown as at the Q-b1 closing build, with its own pace.'}</p>${qb1Opt().qb2!==false? QB2_PACES.map(x => `<button class="b${x[0]===qb2PaceOpt()? ' on' : ''}" data-a="qb2pace" data-v="${x[0]}" aria-pressed="${x[0]===qb2PaceOpt()}">${ic('ball')}${x[1]}</button>`).join('') : ''}<button class="b" data-a="qb2toggle">${ic('ball')}Q-b2 football ${qb1Opt().qb2!==false? 'off (show Q-b1)' : 'on'}</button>${qb1Opt().qb2!==false? `<p class="dim" style="margin-top:10px">Spectacular moments (Q-b3) are <b>${qb1Opt().qb3!==false? 'on' : 'off'}</b>${qb1Opt().qb3!==false? ': more diving headers and overhead kicks, as approved on 14 December, and every one of them shown.' : ': as often as at Q-b2.'} It applies to matches not yet played to the screen.</p><button class="b" data-a="qb3toggle">${ic('ball')}Q-b3 spectacular moments ${qb1Opt().qb3!==false? 'off (show Q-b2)' : 'on'}</button>${qb1Opt().qb3!==false? `<p class="dim" style="margin-top:10px">Camera cuts and timed runs (Q-b4) are <b>${qb1Opt().qb4!==false? 'on' : 'off'}</b>${qb1Opt().qb4!==false? `: a short cut to the linesman's raised flag when a goal is disallowed for offside; on a phone, to the man going off and then the substitute at a change; and the man a pass is for waits onside until it is played (that part is <b>${qb1Opt().qb4o!==false? 'on' : 'off'}</b>).` : ': the camera and the runs are as at Q-b3.'} It applies to matches not yet played to the screen.</p><button class="b" data-a="qb4toggle">${ic('ball')}Q-b4 cuts and timed runs ${qb1Opt().qb4!==false? 'off (show Q-b3)' : 'on'}</button>${qb1Opt().qb4!==false? `<button class="b" data-a="qb4otoggle">${ic('ball')}Timed runs only: ${qb1Opt().qb4o!==false? 'off' : 'on'}</button>` : ''}` : ''}` : ''}</section>` : ''}
-      ${devBuild() && tacticsOn() && !multi()? `<section class="card"><p class="dim ttl">Development build</p><p class="dim">Judge the match pictures one style against another.</p><button class="b" data-a="stylepreview">${ic('ball')}Preview: compare two styles</button></section>` : ''}
+      
       <section class="card nw"><h2>News</h2>${news.length? `<ul class="news">${news.map(n=>`<li class="${n.kind==='warn'?'warn':''}"><span class="dim">Wk ${n.w}</span> ${esc(n.text)}</li>`).join('')}</ul>` : '<p class="dim">Nothing yet.</p>'}</section>
       <p class="dim mgr" style="margin-top:14px"><span class="who">${ic('user')}Manager: ${esc(st.managerName)}.</span> <button class="b small" data-a="help" style="display:inline;width:auto;margin-top:6px">${ic('help')}How to play</button> ${multi()? `<button class="b small danger ${S.confirmRetire?'on':''}" data-a="retire" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmRetire?'Really retire? Tap again':'Retire from the game'}</button>` : `<button class="b small danger ${S.confirmQuit?'on':''}" data-a="quit" style="display:inline;width:auto;margin-top:6px">${ic('x')}${S.confirmQuit?'Really abandon? Tap again':'Abandon this game'}</button>`}</p>
       </div></div>`,
@@ -16255,182 +16169,7 @@ function matchFigures(m){
   const ph = Math.round(100*m.poss), f = x => (Math.round(10*x)/10).toFixed(1);
   return `<p class="dim figs">Possession: ${esc(m.home.short)} <b>${ph}%</b>, ${esc(m.away.short)} <b>${100-ph}%</b>. Expected goals (xG): ${esc(m.home.short)} <b>${f(m.xgH)}</b>, ${esc(m.away.short)} <b>${f(m.xgA)}</b>${m.extra? ' (in the 90 minutes)' : ''}.</p>`;
 }
-// ---------- the style preview (development builds only) ----------
-// Two plans chosen freely, and a friendly between the manager's club and its next opponent played to them and watched. The
-// friendly is played in a copy of the game, so nothing of it (result, injuries, cards, fitness) reaches the game in hand.
-// It is there so that the match pictures can be judged style against style. Not shown in a release (no "-dev" in the version).
-// The friendly draws on the engine's random numbers like any match. An ordinary game takes those from the browser, so nothing later
-// depends on it; only a game started from a test address with a seed would play different later weeks for having previewed.
-const devBuild = () => /-dev/.test(APP_VERSION);
-// ---------- the free-kick review (development builds only; milestone 4, stage B2) ----------
-// John, 5 December 2026: "a developer-only way of accessing representative free-kick sequences, so I can review the different
-// outcomes without having to play through numerous matches". Friendlies between the manager's club and clubs of its division
-// are played, in a copy of the game, until one has a direct free kick of the kind asked for in its record; that free kick is
-// then watched on its own. Every one is a real match of the engine's, so what is seen is what a match would show. Nothing of
-// a friendly (result, injuries, cards, fitness) reaches the game in hand, and nothing is saved. Not shown in a release: only
-// a version with "-dev" or "-matchday" in its name has the button, and the actions do nothing in any other.
-const reviewBuild = () => /-dev|-matchday/.test(APP_VERSION);
-// Stage Q, Q-b1 (John, 12 December 2026: developer-only review options): in a development build the natural movement can be
-// switched off, and the stride timing set to quicker feet or to the timing before Q-b1, to compare them on the phone. Kept in
-// this browser only; a release build never reads it.
-const QB1_KEY = 'sm91-qb1-review';
-function qb1Opt(){ let o = null; try{ o = JSON.parse(localStorage.getItem(QB1_KEY) || 'null'); }catch(e){ o = null; } return Object.assign({ on: true, cad: 'std', stride: 'long' }, o || {}); }
-// Stage Q, Q-b2 (John, 13 December 2026: "I'd like the playback pace to remain selectable in the Q-b2 preview... Existing pace, for
-// comparison. 2.0 times real-life speed. 1.7 times real-life speed. 1.5 times real-life speed."; "Please retain a comparison with
-// Q-b1"): the pace of the football, and Q-b2 as a whole on or off, on the same card and kept the same way.
-const QB2_PACES = [['old', 'Existing pace', 'the existing pace (as fast as it takes to fit a set length, 1.7 to 2.8 times real-life speed)'], ['2', '2.0 times real life', '2.0 times real-life speed'], ['1.7', '1.7 times real life', '1.7 times real-life speed'], ['1.5', '1.5 times real life', '1.5 times real-life speed']];
-const qb2PaceOpt = () => { const v = String(qb1Opt().pace2 || '2'); return QB2_PACES.some(x => x[0]===v)? v : '2'; };   // the closeout of Q-b3 and Q-b4 (John, 14 December 2026): 2.0 is the game's pace, in place of 1.7. A pace chosen on this card is kept under a new name (pace2), so that a choice saved by an earlier build, made when the game began at 1.7, is not carried into this one: it opens at 2.0, and the other paces are a press away as before
-function qb1Apply(o){ if (!window.Matchday || !Matchday.STYLE) return; Matchday.STYLE.qb2 = o.qb2===false? false : undefined; Matchday.STYLE.qb3 = o.qb3===false? false : undefined; Matchday.STYLE.qb4 = o.qb4===false? false : undefined; Matchday.STYLE.qb4Onside = o.qb4o===false? false : undefined; { const v = String(o.pace2 || ''); Matchday.STYLE.qb2Pace = v==='old'? 'old' : (v==='2' || v==='1.7' || v==='1.5')? +v : undefined; } Matchday.STYLE.qb1 = o.on? undefined : false; const old = PREVIEW_COMPARE && o.stride==='old'; Matchday.STYLE.qb1Cadence = !old? undefined : o.cad==='quick'? 1.3 : o.cad==='old'? 1.0 : undefined; Matchday.STYLE.qb1Stride = old? false : undefined; }   // (the longer strides are on unless switched off, which only the comparison build can do: the closeout took the pictures they replaced out of the game's own build)
-function qb1Save(o){ try{ localStorage.setItem(QB1_KEY, JSON.stringify(o)); }catch(e){} qb1Apply(o); }
-if (reviewBuild()) qb1Apply(qb1Opt());
-const FK_WANT = [['goal', 'A goal'], ['saved', 'A save'], ['post', 'Off a post'], ['bar', 'Off the crossbar'], ['wide', 'Wide'], ['over', 'Over the bar'], ['wall', 'Into the wall'], ['card', 'With a card for the foul'], ['handball', 'Given for handball']];
-const FK_HOW = [[0, 'Any'], [1, 'Curled'], [2, 'Up and over the wall'], [3, 'Driven']];
-const fkKindOf = e => e.outcome==='woodwork'? (e.aim===1? 'bar' : 'post') : e.outcome==='wide'? (e.aim===1? 'over' : 'wide') : e.outcome;
-const fkMatches = (e, want, how) => e.kind==='fk' && (how===0 || e.how===how) && (want==='card'? e.card >= 0 : want==='handball'? e.why==='handball' : fkKindOf(e)===want);
-const fkWords = e => `${e.min}': ${({ goal: 'a goal', saved: 'saved', post: 'off a post', bar: 'off the crossbar', wide: 'wide', over: 'over the bar', wall: 'into the wall' })[fkKindOf(e)]}, ${({ 1: 'curled', 2: 'up and over the wall', 3: 'driven' })[e.how]}, from ${Math.round(Math.hypot(e.x, e.y))} metres ${Math.abs(e.y) <= 4? 'in front of goal' : e.y < 0? 'to the left' : 'to the right'}${e.card >= 0? ', with a card for the foul' : ''}${e.why==='handball'? ', given for handball' : ''}`;
-// stage B3: the penalty review's choices. A save is told apart by what the goalkeeper did: held (he stayed where he was and it
-// came down the middle) or pushed away diving, low or at the height of his hands
-const PK_WANT = [['any', 'Any'], ['goal', 'A goal'], ['fulldive', 'A full-length dive'], ['dive-low', 'Saved low, diving'], ['dive-high', 'Saved high, diving'], ['held', 'Saved and held'], ['wide', 'Wide'], ['over', 'Over the bar'], ['post', 'Off a post'], ['bar', 'Off the crossbar']];   // ('fulldive': the close of stage B3: saved high, or scored with the goalkeeper diving)
-const PK_WHY = [['any', 'Any'], ['foul', 'A foul'], ['handball', 'Handball'], ['keeper', 'The goalkeeper'], ['card', 'With a card']];
-const pkKindOf = e => e.outcome==='woodwork'? (e.aim===1? 'bar' : 'post') : e.outcome==='wide'? (e.aim===1? 'over' : 'wide') : e.outcome==='saved'? (e.dive===1 && e.aim % 3===1? 'held' : e.aim >= 3? 'dive-high' : 'dive-low') : e.outcome;
-const pkMatches = (e, want, why) => e.kind==='pen' && (want==='any' || (want==='fulldive'? ((e.outcome==='saved' && e.aim >= 3 && !(e.dive===1 && e.aim % 3===1)) || (e.outcome==='goal' && e.dive!==1 && e.aim % 3!==1)) : pkKindOf(e)===want)) && (why==='any' || (why==='card'? e.card >= 0 : e.why===why));
-const pkWords = e => `${e.min}': ${({ goal: 'a goal', 'dive-low': 'saved low, diving', 'dive-high': 'saved high, diving', held: 'saved and held', post: 'off a post', bar: 'off the crossbar', wide: 'wide', over: 'over the bar' })[pkKindOf(e)]}, given for ${({ foul: 'a foul', handball: 'handball', keeper: 'a foul by the goalkeeper' })[e.why]}${e.card >= 0? ', with a card' : ''}`;
-// stage B4: the shoot-out review's choices, from the record of the shoot-out (Engine.shootOutRows): the last kick decided it
-const SO_WANT = [['any', 'Any'], ['early', 'Decided before all ten kicks'], ['ten', 'Decided on the tenth kick'], ['sudden', 'Sudden death'], ['save', 'A decisive save'], ['miss', 'A decisive miss'], ['goal', 'A decisive goal']];
-const soMatches = (so, want) => { if (!so) return false; const n = so.kicks.length, last = so.kicks[n-1].outcome;
-  return want==='any' || (want==='early'? n < 10 : want==='ten'? n===10 : want==='sudden'? n > 10 : want==='save'? last==='saved' : want==='miss'? (last==='wide' || last==='woodwork') : want==='goal'? last==='goal' : false); };
-const soWords = so => { const n = so.kicks.length, last = so.kicks[n-1]; return `${so.score[0]}-${so.score[1]} on penalties after ${n} kicks${n > 10? ' (sudden death)' : ''}, the last ${({ goal: 'scored', saved: 'saved', woodwork: 'off the woodwork', wide: 'missed' })[last.outcome]}`; };
-// stage C1: the movement review. A friendly is played in a copy of the game and its pictures are built; a moment of the kind
-// asked for is chosen among its own (a different one each time), and the few seconds round it are shown
-// stage C2 (John, 6 December 2026): the review of football actions, grown from it; each checkpoint of C2 adds its own kinds
-const MV_WANT = [['holdball', 'A long spell on the ball'], ['any', 'Any take-on or run'], ['beat', 'Beating his man'], ['tackled', 'Tackled taking a man on'], ['held', 'Held up, turning back'], ['mid', 'A midfielder going past a man'], ['run', 'A long run with the ball'],
-  ['bounce', 'A long ball landing and bouncing'], ['chest', 'Chest control'], ['thigh', 'Thigh control'], ['deflect', 'A pass deflected off a leg'],
-  ['throw', 'A routine throw-in'], ['longthrow', 'A long throw: any'], ['longclear', 'A long throw headed clear or claimed'], ['longchance', 'A long throw that makes a chance'],
-  ['firsttime', 'A first-time shot'], ['volleyshot', 'A volley'], ['placed', 'A placed finish'], ['powerful', 'A powerful shot'], ['chip', 'A chip'],
-  ['glance', 'A glancing header'], ['flick', 'A flicked header'], ['diving', 'A diving header'], ['bicycle', 'An overhead or bicycle kick'],
-  ['punch', 'Keeper: a cross punched clear'], ['tipover', 'Keeper: fingertips over the bar'], ['tippost', 'Keeper: round the post'], ['smother', 'Keeper: a smother at a forward\'s feet'],
-  ['fist', 'Keeper: a shot punched away'], ['scramble', 'Keeper: a double save, scrambling across'], ['spectsave', 'Keeper: any spectacular save'],
-  ['kneeslide', 'Celebration: the knee slide to the crowd'], ['highfive', 'Celebration: high fives'],
-  ['offside', 'Offside: an ordinary offside'], ['trap', 'Offside: the offside trap'], ['ngoff', 'No goal: offside'], ['ngfoul', 'No goal: a foul on the goalkeeper'],
-  ['appeal', 'Appeal: a penalty appeal waved away'], ['appealc', 'Appeal: asked about, then turned down'], ['conspen', 'Referee consults: a penalty given'], ['consred', 'Referee consults: a red card behind his back'],
-  ['consgoal', 'Referee consults: the goal stands'], ['consng', 'Referee consults: a goal disallowed'], ['confront', 'Confrontation: before a straight red'], ['confront2', 'Confrontation: before a second yellow'],
-  ['replay', 'Goal replay: a goal and its replay'], ['secondyellow', 'Second yellow: the yellow, then the red'], ['bigchance', 'A big chance missed or saved'], ['walkback', 'Walking back after a confrontation']];   // (Stage D, D-c)
-// Stage D, D-a: the officials' record, checked before a friendly's pictures are made (so a rare one is found quickly): [kind, side, minute, player, how, trap, reason]
-const INC_WANT = { offside: os => os.some(e => e[0]===0 && !e[5]), trap: os => os.some(e => e[0]===0 && e[5]), ngoff: os => os.some(e => e[0]===1 && !e[6]), ngfoul: os => os.some(e => e[0]===1 && e[6]),
-  // Stage D, D-b: the appeals, consultations and confrontations, from the record's own list: [kind, side, minute, a, b, c] (E.dramaRows)
-  appeal: (os, dr) => dr.some(e => e[0]===0 && !e[5]), appealc: (os, dr) => dr.some(e => e[0]===0 && e[5]), conspen: (os, dr) => dr.some(e => e[0]===1), consred: (os, dr) => dr.some(e => e[0]===2),
-  consgoal: (os, dr) => dr.some(e => e[0]===3 && !e[4]), consng: (os, dr) => dr.some(e => e[0]===3 && e[4]), confront: (os, dr) => dr.some(e => e[0]===4 && !e[5]), confront2: (os, dr) => dr.some(e => e[0]===4 && e[5]) };
-const DB_SUBJECT = { conspen: 'penalty', consred: 'red', consgoal: 'goal', consng: 'nogoal', appealc: 'appeal' };
-// stage C2d (John, 7 December 2026, 10:08): the goalkeeper's new saves and claims, and the two new celebrations. The spectacular saves
-// have the development trigger (every save whose circumstances allow it is made that way, in these friendlies only)
-const MV_GK = { tipover: k => k.save && k.gk==='tipover', tippost: k => k.save && k.gk==='tippost', smother: k => k.save && k.gk==='smother', fist: k => k.save && k.gk==='fist',
-  scramble: k => k.save && k.scramble, spectsave: k => k.save && (k.gk==='tipover' || (k.gk==='tippost' && k.full) || k.scramble), punch: k => k.kind==='launch' && k.technique==='punch' };
-const GK_WORDS = { tipover: 'tips it over the bar', tippost: 'turns it round the post', smother: 'smothers it at the forward\'s feet', fist: 'punches the shot away', scramble: 'scrambles across for a second save', punch: 'punches the cross clear' };
-// stage C2c (John, 6 December 2026, 22:17): the finishes, each with what came of it (a goal, a save, or a miss: wide, over, the
-// woodwork or blocked); the rare ones with the development trigger, on unless asked to be left to chance
-const MV_FIN = { firsttime: k => k.technique==='first-time', volleyshot: k => k.fin==='volley', placed: k => k.fin==='placed', powerful: k => k.fin==='powerful', chip: k => k.fin==='chip',
-  glance: k => k.fin==='glance', flick: k => k.fin==='flick', diving: k => k.fin==='diving', bicycle: k => k.fin==='bicycle' || k.fin==='overhead' };
-const MV_RARE = { chip: 'chip', diving: 'diving', bicycle: 'bicycle', tipover: 'tipover', tippost: 'tippost', smother: 'smother', punch: 'punch', scramble: 'scramble', spectsave: 'tipover' };
-const MV_OUT = [['any', 'Any outcome'], ['goal', 'A goal'], ['save', 'Saved'], ['miss', 'Missed or blocked']];
-const finOutcome = nk => !nk? null : nk.kind==='goal'? 'goal' : nk.save? 'save' : 'miss';
-const FIN_WORDS = { placed: 'places a finish', powerful: 'strikes it with power', chip: 'chips the keeper', glance: 'glances a header', flick: 'flicks a header on', diving: 'goes for a diving header', volley: 'volleys', bicycle: 'tries a bicycle kick', overhead: 'tries an overhead kick' };
-const MV_WHAT = { bounce: 'gets a long ball that lands and bounces', chest: 'brings it down on his chest', thigh: 'brings it down on his thigh', deflect: 'cuts out a pass with a leg' };
-const mvMoments = (pres, want, sc, outWant) => { const EVT = Matchday.EVENT, out = [], role = id => (pres.players.find(q => q.id===id) || {}).role;
-  for (const e of (sc? sc.takeOns : [])){ if (want==='any' || want===e.outcome || (want==='mid' && e.outcome==='beat' && role(e.playerId)==='MID')) out.push({ t: e.t, what: ({ beat: 'beats his man', held: 'is held up and turns back', tackled: 'is tackled taking a man on' })[e.outcome], who: e.playerId }); }   // (the duels the pictures draw as such)
-  if (want==='run' || want==='any'){ const ps = pres.events.filter(e => e.type===EVT.PASS && e.from && e.to);
-    for (let i = 1; i < ps.length; i++){ const a = ps[i-1], b = ps[i]; if (a.toPlayerId!==b.playerId) continue; const d = Math.hypot((b.from.x - a.to.x)*105, (b.from.y - a.to.y)*68), dt = (b.matchSecond - (b.duration||0)) - a.matchSecond;
-      if (d >= 12 && dt > 0 && d/dt >= 4.2) out.push({ t: a.matchSecond + dt/2, what: `runs ${Math.round(d)} m with the ball`, who: b.playerId }); } }
-  if (sc && MV_WHAT[want]) for (const c of (sc.controls || [])) if (c.kind===want) out.push({ t: c.t, what: MV_WHAT[want], who: c.playerId });   // stage C2a
-  // stage C2b: throw-ins (the moment shown is the throw; the window opens on the ball going out)
-  if (sc && MV_FIN[want]) for (let i = 0; i < sc.keyframes.length; i++){ const k = sc.keyframes[i]; if (k.kind!=='launch' || !k.shot || !k.carrier || !MV_FIN[want](k)) continue;
-    const o = finOutcome(sc.keyframes[i + 1]); if (outWant && outWant!=='any' && o!==outWant) continue;
-    out.push({ t: k.t, what: (want==='firsttime'? 'shoots first time' : (FIN_WORDS[k.fin] || 'shoots')) + ' (' + ({ goal: 'a goal', save: 'saved', miss: 'missed' })[o] + ')', who: k.carrier }); }
-  if (sc && MV_GK[want]) for (let i = 0; i < sc.keyframes.length; i++){ const k = sc.keyframes[i]; if (!k.carrier || !MV_GK[want](k)) continue;
-    const what = want==='spectsave'? (k.scramble? GK_WORDS.scramble : k.gk==='tipover'? GK_WORDS.tipover : 'turns it round the post at full stretch') : want==='tippost' && k.full? 'turns it round the post at full stretch' : GK_WORDS[want];
-    out.push({ t: k.t, what, who: k.carrier }); }
-  if (sc && (want==='kneeslide' || want==='highfive')) for (const w of (sc.windows || [])){ if (w.kind!=='celebration' || !w.focusId) continue;
-    if (want==='kneeslide' && w.style===2) out.push({ t: w.from + 4, what: 'scores and slides on his knees in front of the crowd', who: w.focusId });
-    if (want==='highfive' && w.hf && w.hf.at && w.hf.at.length) out.push({ t: Math.max(w.from + 3, w.hf.at[0].t + 1), what: w.hf.subdued? 'scores a consolation: a quick high five on the way back' : 'scores, and the high fives', who: w.focusId }); }
-  if (sc && /^(throw|long)/.test(want)) for (const x of (sc.throwIns || [])){ const ok = want==='throw'? !x.long : want==='longthrow'? x.long : want==='longclear'? x.long && x.outcome!=='chance' : x.long && x.outcome==='chance';
-    if (ok && x.t!==undefined) out.push({ t: x.t - (x.long? 2 : 1), what: x.long? (x.outcome==='chance'? 'takes a long throw that makes a chance' : 'takes a long throw') : 'takes a throw-in', who: x.playerId }); }
-  if (INC_WANT[want]) for (const e of pres.events){   // Stage D, D-a
-    if (e.type===EVT.OFFSIDE && (want==='trap')===!!e.trap && (want==='offside' || want==='trap')) out.push({ t: e.playedAt + 1, what: e.trap? 'is caught by the offside trap' : 'is caught offside', who: e.playerId });
-    if (e.type===EVT.NO_GOAL && ((want==='ngoff' && e.reason==='offside') || (want==='ngfoul' && e.reason==='foul'))) out.push({ t: e.intoNet, what: e.reason==='foul'? 'puts it in, but it is disallowed for a foul on the goalkeeper' : 'puts it in, but it is disallowed for offside', who: e.playerId });
-    // Stage D, D-b
-    if (e.type===EVT.APPEAL && want==='appeal' && !e.consulted) out.push({ t: e.fallAt - 1.5, what: 'goes down in the area: the appeal is waved away', who: e.playerId });
-    if (e.type===EVT.CONSULT && DB_SUBJECT[want]===e.subject) out.push({ t: e.matchSecond - (e.subject==='appeal'? 7 : e.subject==='penalty'? 5 : e.subject==='red'? 4 : 2), what: ({ penalty: 'wins a penalty after the referee consults his linesman', red: 'is sent off after the linesman saw it behind the referee\'s back', goal: 'scores, and the goal stands after the referee consults his linesman', nogoal: 'puts it in: disallowed after the referee consults his linesman', appeal: 'goes down in the area: the referee asks his linesman, and turns it down' })[e.subject], who: e.playerId });
-    if (e.type===EVT.CONFRONTATION && ((want==='confront' && !e.second) || (want==='confront2' && e.second))) out.push({ t: e.matchSecond - 2.5, what: e.second? 'is in a confrontation, then sent off for a second yellow' : 'is in a confrontation, then sent off', who: e.playerId }); }
-  // Stage D, D-c: a goal with its replay (the window runs on to its end); a second yellow card; a big chance; the walk back after a confrontation
-  if (want==='replay'){ const R0 = Matchday.buildTimeMap? (Matchday.buildTimeMap(pres, Matchday.PLAYBACK_DEFAULTS).replays || []) : []; for (const r of R0){ const g = pres.events.find(e => e.id===r.goalId); if (g) out.push({ t: g.matchSecond - 3, what: 'scores: the goal, then its replay', who: g.playerId, span: r.at - g.matchSecond + 6, replays: true }); } }
-  if (want==='secondyellow') for (const e of pres.events) if (e.type===EVT.CARD && e.second) out.push({ t: e.matchSecond - 4, what: 'is shown a second yellow card, then the red', who: e.playerId });
-  if (want==='bigchance') for (const e of pres.events) if (Matchday.chanceSize && Matchday.chanceSize(e) >= 1.3) out.push({ t: e.matchSecond - 3, what: ({ SHOT_SAVED: 'is denied by a save from a big chance', SHOT_POST: 'hits the woodwork from a big chance', SHOT_BLOCKED: 'has a big chance blocked' })[e.type] || 'misses a big chance', who: e.playerId });
-  // Stage Q, Q-b1, second iteration (John, 12 December 2026: prolonged possession developing naturally): a man with the ball for four and a
-  // half seconds or more where he took it, until he plays it from there or loses it there
-  if (want==='holdball' && sc) for (let i = 0; i + 1 < sc.keyframes.length; i++){ const k = sc.keyframes[i], n = sc.keyframes[i + 1]; if (!k.carrier || (k.kind!=='arrive' && k.kind!=='hold') || role(k.carrier)==='GK') continue; const gap = n.t - (k.controlT || k.t);
-    if (gap >= 4.5 && Math.hypot((n.x - k.x)*105, (n.y - k.y)*68) < 2.5 && (n.kind==='launch' || n.tackle || n.block)) out.push({ t: k.t + 1, what: 'has ' + Math.round(gap) + ' seconds on the ball' + (n.carrier===k.carrier? '' : ', and loses it'), who: k.carrier, span: gap + 2 }); }
-  if (want==='walkback' && sc) for (const w of (sc.windows || [])) if (w.kind==='return'){ const c = pres.events.find(e => e.id===w.incId); if (c && c.type===EVT.CONFRONTATION) out.push({ t: w.from + 2, what: 'and the others walk back to their places after a confrontation', who: c.playerId, span: Math.min(9, w.to - w.from + 3) }); }
-  return out.filter(x => x.t > 60); };
-function findMovement(){ const R = S.mvr; if (!R || R.busy) return; R.busy = true; R.note = 'Looking for one...'; R.tried = 0; render();
-  const st = S.state, u = user(); const opps = st.clubs.filter(c => c.div===u.div && c.id!==u.id);
-  const slice = () => { if (S.screen!=='mvreview' || S.mvr!==R){ R.busy = false; return; }
-    // (Stage D: a goal disallowed for a foul on the goalkeeper is in about one friendly in forty, so for the officials' moments one copy of
-    // the game serves thirty friendlies in turn rather than a fresh copy each; the friendlies are still never counted or saved)
-    const copy = (INC_WANT[R.want] && R.copy && R.tried % 30)? R.copy : (R.copy = E.restore(JSON.parse(JSON.stringify(st)))); const opp = opps[(R.n + R.tried) % opps.length]; const atHome = (R.n + R.tried) % 2===0;
-    const h = atHome? copy.clubs[u.id] : copy.clubs[opp.id], a = atHome? copy.clubs[opp.id] : copy.clubs[u.id];
-    const m = E.playMatch(copy, h, a, { xiH: E.autoSelect(copy, h, h.formation||'4-4-2'), xiA: E.autoSelect(copy, a, a.formation||'4-4-2') }); R.tried++; E.matchStats(copy, m);
-    if (R.want==='walkback' && !((m.stats && m.stats.dr) || []).some(e => e[0]===4)){ if (R.tried < 900){ setTimeout(slice, 0); return; } R.busy = false; R.note = `None in ${R.tried} friendlies. Try again.`; render(); return; }   // (Stage D, D-c)
-    if (INC_WANT[R.want] && !INC_WANT[R.want]((m.stats && m.stats.os) || [], (m.stats && m.stats.dr) || [])){ if (R.tried < (DB_SUBJECT[R.want] || R.want.indexOf('confront')===0? 900 : 400)){ setTimeout(slice, 0); return; } R.busy = false; R.note = `None in ${R.tried} friendlies. Try again.`; render(); return; }
-    const rare = (R.trigger!==false && MV_RARE[R.want]) || null; Matchday.DEV_BUILD = reviewBuild();   // (the trigger: in this friendly only, by its id; never in a release build)
-    R.n++; copy.lastWeekInfo = { season: copy.season, week: copy.week, competition: 'review-mv-'+R.n + (rare? '-rare-'+rare : '') };
-    let pres = null; try { pres = Matchday.withTimeline(Matchday.capture(copy, m, copy.lastWeekInfo)); } catch(err){ pres = null; }
-    let sc = null; try { sc = pres? Matchday.createScene(pres) : null; } catch(err){ sc = null; }
-    const all = pres? mvMoments(pres, R.want, sc, MV_FIN[R.want]? R.out : 'any') : []; if (!all.length && R.tried < ((MV_FIN[R.want] || MV_GK[R.want] || R.want==='kneeslide' || R.want==='highfive')? 60 : 20)){ setTimeout(slice, 0); return; }
-    R.busy = false; if (!all.length){ R.note = `None in ${R.tried} friendlies. Try again.`; render(); return; }
-    const pick = all[(R.n*7) % all.length], who = pres.players.find(q => q.id===pick.who); R.last = `${m.home.short} - ${m.away.short}, ${Math.floor(pick.t/60) + 1}': ${who? who.name : 'a player'} ${pick.what}${rare? ', with the development trigger on' : ''}`; R.note = '';
-    if (!Matchday.ui.previewMatch(copy, m, { kind: 'move', at: pick.t, back: 'mvreview', span: pick.span, replays: pick.replays })){ R.note = 'That one could not be shown. Try again.'; render(); } };
-  setTimeout(slice, 30); }
-function findShootOut(){ findSetPiece(S.sor, 'soreview', 'sor-note', null, null, 'It is a rare one: try again, or ask for any kind.', true); }
-function findPenalty(){ findSetPiece(S.pkr, 'penreview', 'pkr-note', e => pkMatches(e, S.pkr.want, S.pkr.why), pkWords, 'It is a rare one: try again, or ask for any kind.'); }
-// plays friendlies until one has the free kick asked for (a few hundred at most, in slices so the screen stays alive), then shows it
-function findFreeKick(){ findSetPiece(S.fkr, 'fkreview', 'fkr-note', e => fkMatches(e, S.fkr.want, S.fkr.how), fkWords, 'It is a rare one: try again, or ask for any kind of strike.'); }
-function findSetPiece(R, screen, noteId, wanted, words, rare, shootOut){
-  if (!R || R.busy) return; R.busy = true; R.note = 'Looking for one...'; R.tried = 0; render();
-  const st = S.state, u = user(); const opps = st.clubs.filter(c => c.div===u.div && c.id!==u.id); let copy = null, inCopy = 0;
-  const slice = () => {
-    if (S.screen!==screen || (screen==='fkreview'? S.fkr : screen==='soreview'? S.sor : S.pkr)!==R){ R.busy = false; return; }
-    const t0 = Date.now();
-    while (Date.now() - t0 < 40 && R.tried < 1500){
-      if (!copy || inCopy >= 40){ copy = E.restore(JSON.parse(JSON.stringify(st))); inCopy = 0; }
-      const opp = opps[(R.n + R.tried) % opps.length]; const us = copy.clubs[u.id], them = copy.clubs[opp.id]; const atHome = (R.n + R.tried) % 2===0;
-      const h = atHome? us : them, a = atHome? them : us;
-      // a friendly tires, books and injures its players: each man of the two clubs is put back as he was after one that is not shown
-      const men = Object.values(copy.players).filter(q => q && (q.club===us.id || q.club===them.id)).map(q => [q, JSON.stringify(q)]);
-      const m = E.playMatch(copy, h, a, { xiH: E.autoSelect(copy, h, h.formation||'4-4-2'), xiA: E.autoSelect(copy, a, a.formation||'4-4-2'), knockout: !!shootOut }); R.tried++; inCopy++;   // (a shoot-out review: a knockout tie)
-      E.matchStats(copy, m);                                             // the match's record, as a week's matches have theirs: its free kicks are in it
-      const hit = shootOut? (soMatches(E.shootOutRows(m.stats), R.want)? { so: E.shootOutRows(m.stats) } : null) : (E.setPieceRows(m.stats) || []).find(wanted);
-      if (!hit) for (const [q, was] of men){ const o = JSON.parse(was); for (const k of Object.keys(q)) if (!(k in o)) delete q[k]; Object.assign(q, o); }
-      if (hit){
-        R.n++; copy.lastWeekInfo = { season: copy.season, week: copy.week, competition: 'review-'+R.n }; R.busy = false; R.last = `${m.home.short} ${m.gH} - ${m.gA} ${m.away.short}, ${hit.so? soWords(hit.so) : words(hit)}`; R.note = '';
-        if (!Matchday.ui.previewMatch(copy, m, hit.so? { kind: 'so', back: screen } : { minute: hit.min, takerId: hit.taker, kind: hit.kind, back: screen })){ R.note = 'That one could not be shown. Try again.'; render(); }
-        return;
-      }
-    }
-    if (R.tried >= 1500){ R.busy = false; R.note = `None in ${R.tried} friendlies. ${rare}`; render(); return; }
-    R.note = `Looking for one... ${R.tried} friendlies played`; const el = $('#'+noteId); if (el) el.textContent = R.note;
-    setTimeout(slice, 0);
-  };
-  setTimeout(slice, 30);
-}
-function previewOpponent(){ const st = S.state, u = user(); const nf = E.nextFixture(st); if (nf.type!=='none' && nf.opp && nf.opp.div>=1) return nf.opp; return st.clubs.filter(c=>c.div===u.div && c.id!==u.id)[0]; }
-function playPreview(){
-  const st = S.state, sp = S.sp, u = user(), opp = previewOpponent();
-  const copy = E.restore(JSON.parse(JSON.stringify(st)));
-  const h = copy.clubs[u.id], a = copy.clubs[opp.id];
-  const xiH = E.autoSelect(copy, h, h.formation||'4-4-2'), xiA = E.autoSelect(copy, a, a.formation||'4-4-2');
-  const m = E.playMatch(copy, h, a, { xiH, xiA, tH: sp.h, tA: sp.a });
-  S.spN = (S.spN||0) + 1; copy.lastWeekInfo = { season: copy.season, week: copy.week, competition: 'preview-'+S.spN };   // each friendly is its own match to the pictures
-  if (!Matchday.ui.previewMatch(copy, m)){ S.spLast = m; toast('Could not build the match view. Showing the result.'); render(); }
-}
+
 function selectionSummary(){ const st=S.state,u=user(); const cnt = ids => (ids||[]).filter(id=>st.players[id]&&st.players[id].club===u.id&&st.players[id].injury===0).length; const lg = cnt(st.userSel); let s = lg>=11? `${u.formation}, XI set` : lg>0? `${lg} picked, rest auto` : `auto pick (${u.formation})`; if (inEurope(u)){ const eu = cnt(st.euroSel); s += `; Europe: ${eu>=11? 'XI set' : eu>0? eu+' picked' : 'same as league'}`; } return s; }
 
 // ---------- match animation ----------
@@ -16526,7 +16265,7 @@ async function act(a, d){
     case 'ladderopt': try{ localStorage.setItem(LADDER_OPT, ladderOn()? 'off' : 'on'); }catch(e){} render(); break;
     case 'records': S.from = S.screen; go('records'); break;
     case 'analytics': try{ localStorage.setItem('sm91-analytics', analyticsOn()? 'off' : 'on'); }catch(e){} render(); break;
-    case 'pingtest': S.pingResult = 'Sending...'; render(); S.pingResult = await Track.test(); render(); break;
+    
     case 'title': S.slots = await listSlots(); S.slotCount = S.slots.length; go('title'); break;
     case 'saveslot': { const name = ($('#slotname')&&$('#slotname').value.trim()) || `Season ${st.season} week ${st.week}`; const made = await saveSlot(name); if (!made){ S.slotName = name; S.slotFailed = true; S.slots = await listSlots(); S.slotCount = S.slots.length; toast('Not saved.'); render(); break; } S.slotFailed = false; S.slots = made; S.slotCount = made.length; toast('Saved.'); render(); break; }
     case 'loadslot': { const err = await loadSlot(+d.i); if (err){ toast(err); break; } toast('Loaded.'); resumeTurn(); break; }
@@ -16562,37 +16301,7 @@ async function act(a, d){
     case 'tactic': E.setTactics(st, d.k, +d.v); render(); break;
     case 'planreset': E.resetTactics(st); render(); toast('Match plan reset to the default.'); break;
     case 'planopen': S.planOpen = !planIsOpen(); render(); break;
-    // the style preview: a development build only. A release has no button for it, and these do nothing there
-    case 'stylepreview': if (devBuild()){ S.from = 'home'; go('stylepreview'); } break;
-    // the free-kick review: a development build only (stage B2). A release has no button for it, and these do nothing there
-    case 'fkreview': if (reviewBuild() && !multi()){ S.from = 'home'; go('fkreview'); } break;
-    case 'fk-want': if (reviewBuild() && S.fkr && !S.fkr.busy){ S.fkr.want = d.v; S.fkr.note = ''; render(); } break;
-    case 'fk-how': if (reviewBuild() && S.fkr && !S.fkr.busy){ S.fkr.how = +d.v; S.fkr.note = ''; render(); } break;
-    case 'fk-find': if (reviewBuild() && S.fkr && !multi()) findFreeKick(); break;
-    case 'fk-zoom': if (reviewBuild() && ((S.fkr && !S.fkr.busy) || (S.pkr && !S.pkr.busy))){ Matchday.iso.fkZoom = d.v!=='normal'; render(); } break;
-    case 'penreview': if (reviewBuild() && !multi()){ S.from = 'home'; go('penreview'); } break;
-    case 'soreview': if (reviewBuild() && !multi()){ S.from = 'home'; go('soreview'); } break;
-    case 'so-want': if (reviewBuild() && S.sor && !S.sor.busy){ S.sor.want = d.v; S.sor.note = ''; render(); } break;
-    case 'so-find': if (reviewBuild() && S.sor && !multi()) findShootOut(); break;
-    case 'mvreview': if (reviewBuild() && !multi()){ S.from = 'home'; go('mvreview'); } break;
-    case 'qb1toggle': if (reviewBuild()){ const o = qb1Opt(); o.on = !o.on; qb1Save(o); render(); } break;   // (Stage Q, Q-b1: development builds only)
-    case 'qb2toggle': if (reviewBuild()){ const o = qb1Opt(); o.qb2 = o.qb2===false; qb1Save(o); render(); } break;   // (Stage Q, Q-b2: development builds only)
-    case 'qb3toggle': if (reviewBuild()){ const o = qb1Opt(); o.qb3 = o.qb3===false; qb1Save(o); render(); } break;   // (Stage Q, Q-b3: development builds only)
-    case 'qb4toggle': if (reviewBuild()){ const o = qb1Opt(); o.qb4 = o.qb4===false; qb1Save(o); render(); } break;   // (Stage Q, Q-b4: development builds only)
-    case 'qb4otoggle': if (reviewBuild()){ const o = qb1Opt(); o.qb4o = o.qb4o===false; qb1Save(o); render(); } break;   // (the timed run of the man a pass is for, V12, on its own)
-    case 'qb2pace': if (reviewBuild() && QB2_PACES.some(x => x[0]===d.v)){ const o = qb1Opt(); o.pace2 = d.v; qb1Save(o); render(); } break;
-    case 'qb1stride': if (reviewBuild() && PREVIEW_COMPARE){ const o = qb1Opt(); o.stride = o.stride==='old'? 'long' : 'old'; qb1Save(o); render(); } break;   // (Stage Q, Q-b1, second iteration: the longer strides or the first checkpoint's)
-    case 'qb1cad': if (reviewBuild() && PREVIEW_COMPARE){ const o = qb1Opt(); o.cad = ({ std: 'quick', quick: 'old', old: 'std' })[o.cad] || 'std'; qb1Save(o); render(); } break;
-    case 'mv-want': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.want = d.v; S.mvr.note = ''; render(); } break;
-    case 'mv-out': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.out = d.v; S.mvr.note = ''; render(); } break;   // stage C2c
-    case 'mv-trig': if (reviewBuild() && S.mvr && !S.mvr.busy){ S.mvr.trigger = d.v==='1'; S.mvr.note = ''; render(); } break;
-    case 'mv-find': if (reviewBuild() && S.mvr && !multi()) findMovement(); break;
-    case 'pk-want': if (reviewBuild() && S.pkr && !S.pkr.busy){ S.pkr.want = d.v; S.pkr.note = ''; render(); } break;
-    case 'pk-why': if (reviewBuild() && S.pkr && !S.pkr.busy){ S.pkr.why = d.v; S.pkr.note = ''; render(); } break;
-    case 'pk-find': if (reviewBuild() && S.pkr && !multi()) findPenalty(); break;
-    case 'sp-set': if (devBuild() && S.sp){ S.sp[d.side][d.k] = +d.v; render(); } break;
-    case 'sp-swap': if (devBuild() && S.sp){ const t = S.sp.h; S.sp.h = S.sp.a; S.sp.a = t; render(); } break;
-    case 'sp-watch': if (devBuild() && S.sp) playPreview(); break;
+    
     case 'staff': E.setStaff(st, d.r, +d.t); await save(); render(); break;
     case 'ticket': { const err = E.setTicketPrice(st, parseFloat(d.p)); if (err) toast(err); else { await save(); render(); } break; }
     case 'safety': { const err = E.improveSafety(st, +d.p); if (err) toast(err); else { toast('Work done.'); await save(); render(); } break; }

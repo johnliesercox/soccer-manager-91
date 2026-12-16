@@ -194,10 +194,14 @@ console.log('F. the closeout of Q-b3 and Q-b4');
   const parts = {}; A.forEach((x, i) => { for (const k of Object.keys(x)) if (!B[i] || B[i][k] !== x[k]) parts[k] = (parts[k] || 0) + 1; });
   ok(/^the same: 12 matches/.test(own.trim()) && A.length === 12 && B.length === 12 && Object.keys(parts).join(',') === 'programme' && parts.programme === 12,
     `13. at its own pace, 2.0, it is the closing build's reference, which differs from the Q-b4 one in the programme part alone (parts that differ: ${JSON.stringify(parts)})`); }
-// 14. the Development card, in the built game (the harness; nothing is drawn)
+// 14. the Development card, in the built development file (the harness; nothing is drawn)
+// Changed at Stage Q, Q-b5a (UI04; John, 16 December 2026: "Remove the entire Development Build section from the customer-facing game.
+// However, please retain the development and testing functionality in a separate development-only build"): the card is in the
+// development file alone now, so this check opens that file (harness.js, dev) where it opened the game. What it asks of the card is
+// unchanged. One check is added after it: the customer game plays at 2.0 whatever a development file has left in the browser.
 (async () => {
   try { const { boot } = require('./harness.js'), KEY = 'sm91-qb1-review';
-    const open = async saved => { const H = boot({ pre: w => { if (saved) w.localStorage.setItem(KEY, JSON.stringify(saved)); } }); await H.start(['John']); return H; };
+    const open = async saved => { const H = boot({ dev: true, pre: w => { if (saved) w.localStorage.setItem(KEY, JSON.stringify(saved)); } }); await H.start(['John']); return H; };
     const said = H => { const m = /the football is played at ([^.]*?\d\.\d times real-life speed)/.exec(H.text()); return m? m[1] : '(not said)'; };
     const H1 = await open(null), H2 = await open({ on: true, pace: '1.7' });
     const fresh = /^2\.0 times/.test(said(H1)) && H1.w.Matchday.qb2Pace()===2, over = /^2\.0 times/.test(said(H2)) && H2.w.Matchday.qb2Pace()===2;
@@ -207,6 +211,9 @@ console.log('F. the closeout of Q-b3 and Q-b4');
     ok(fresh && over && chosen && again && back && H1.errors.length + H2.errors.length + H3.errors.length === 0,
       `14. the game opens at 2.0 on the Development card (${said(H1)}), also over a pace saved by an earlier build (${over}); 1.7 chosen on the card is played (${chosen}), is kept for the next visit (${again}), and 2.0 is a press away again (${back})`);
     for (const H of [H1, H2, H3]) H.w.close();
+    const Hc = boot({ pre: w => { w.localStorage.setItem(KEY, JSON.stringify(kept)); } }); await Hc.start(['John']);
+    ok(kept.pace2 === '1.7' && Hc.w.Matchday.qb2Pace()===2 && !/Development build/.test(Hc.text()) && !Hc.has('[data-a="qb2pace"]') && Hc.errors.length === 0, `15. the customer game has no such card and plays at ${Hc.w.Matchday.qb2Pace()}, whatever pace a development file left in the browser (${kept.pace2})`);
+    Hc.w.close();
   } catch (e){ ok(false, '14. the Development card: ' + (e && e.message)); }
   console.log(`\n${passes} passed, ${fails} failed`); process.exit(fails? 1 : 0);
 })();

@@ -2,7 +2,9 @@
 // Stage Q, Q-a: the real-device baseline (John, 11 December 2026: "a baseline on my actual Galaxy, using the repeatable device
 // protocol"). Makes a bench copy of a built game file: the game exactly as built, with two scripts added and nothing else changed.
 //   node tools/device-bench.js <built game .html> <label> [out.html]
-//   e.g. node tools/device-bench.js soccer-manager-91.html qa1   ->   sm91-device-bench-qa1.html
+//   e.g. node tools/device-bench.js soccer-manager-91-dev.html qa1   ->   sm91-device-bench-qa1.html
+// From Stage Q, Q-b5a (UI04, 16 December 2026) the bench is made from a DEVELOPMENT file (soccer-manager-91-dev.html, or the rules-on
+// preview): the bench watches matches through the game's own measuring screen, and the customer game is built without it.
 // What the bench copy does on the phone (opened from the Files app in Chrome, as earlier previews were):
 //   - a fenced-off store: everything the game writes to the browser's storage goes under keys beginning "sm91-qa-bench:", so the
 //     bench sees an empty store and can never read, change or remove an existing game or saved slot. The writes are real, so saving
@@ -42,6 +44,7 @@ const [IN, LABEL, OUTARG] = process.argv.slice(2);
 if (!IN || !LABEL){ console.error('usage: node tools/device-bench.js <built game .html> <label> [out.html]'); process.exit(2); }
 const OUT = OUTARG || path.join(path.dirname(IN), `sm91-device-bench-${LABEL.replace(/[^A-Za-z0-9._-]/g, '')}.html`);
 let html = fs.readFileSync(IN, 'utf8');
+if (!html.includes('function meterStart')){ console.error('This file has no measuring screen: it is the customer game. Make the bench from a development file (soccer-manager-91-dev.html, or the rules-on preview).'); process.exit(2); }
 const BODY = `<div id="qa-bench" style="position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;background:#101810;color:#e8f0e8;border:2px solid #f0b030;border-radius:8px;padding:8px;font:12px/1.35 monospace;max-height:70vh;overflow:auto">
 <b>SM91 DEVICE BENCH (${LABEL})</b>: a copy for measuring; it keeps its own store and cannot touch your games. <button id="qa-run" style="font:inherit;padding:6px 10px">Run the bench</button>
 <pre id="qa-out" style="white-space:pre-wrap;margin:6px 0 0"></pre><button id="qa-copy" style="display:none;font:inherit;padding:6px 10px">Copy the results</button></div>

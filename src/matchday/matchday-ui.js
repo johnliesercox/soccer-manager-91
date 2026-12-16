@@ -273,7 +273,7 @@
           else MD.audio.chance(); }
       },
       onState: (state) => { const b = C.$('#md-play'); if (b) b.textContent = state.playing? 'Pause' : (state.ended? 'Ended' : 'Play'); for (const x of [1,2,4]){ const sb = C.$('#md-speed-'+x); if (sb) sb.classList.toggle('on', state.speed===x); } },
-      onEnd: () => { v.done = true; if (v.meter && !v.meter.done) meterFinish(v); MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-fulltime">${S.md && S.md.half? 'Half-time team talk' : 'Full time'}</button>`; },
+      onEnd: () => { v.done = true; /*DEV<*/if (v.meter && !v.meter.done) meterFinish(v); /*>DEV*/MD.audio.stop(); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-fulltime">${S.md && S.md.half? 'Half-time team talk' : 'Full time'}</button>`; },
     });
     // Turning the phone (or resizing the window) while nothing is playing: every view sizes its canvas again, which clears
     // it, and a paused or finished match sends no frames. The picture is put back here for all four views, a moment after
@@ -299,7 +299,7 @@
       // the pictures of the first strides are made before the clock starts, not on the frames that first show them
       try { if (v.renderer && v.renderer.warm){ const p0 = v.playback.state(); v.renderer.warm(tt => scene.getSceneAt(tt), p0.sceneSecond===undefined? (p0.matchSecond||0) : p0.sceneSecond, 3, (p0.segA!==undefined && !p0.segFF)? { a: p0.segA, b: p0.segB } : null); } } catch(e){}
       v.playback.play();
-      if (MD.ui.measuring) meterStart(v);
+      /*DEV<*/if (MD.ui.measuring) meterStart(v);/*>DEV*/
       if (C.Track) C.Track.send('match_watched', { competition: pres.competition.kind, extra: pres.official.extra||'none', view: getView(), reduced_motion: v.reduced, build_ms: v.stat.buildMs });
     };
     const ready = (v.renderer && typeof v.renderer.ready==='function')? v.renderer.ready() : null;
@@ -343,6 +343,7 @@
     try { mountRenderer(v.viewId); return true; }
     catch(e){ C.toast('The match could not be shown. Showing the result.'); root.setTimeout(() => { if (C.S.md && C.S.md.viewer===v) act('md-fulltime', {}); }, 0); return false; }
   }
+  /*DEV<*/   // (Stage Q, Q-b5a, UI04: the measuring screen is in a development file only; build.py takes what lies between a pair of DEV marks out of the customer game)
   // ---- the measuring screen (Phase 3 brief, E01 and E02: frame pacing on the device itself) ----
   // Switched on from the What's new screen for the next match watched. For sixty seconds of play it times every
   // animation frame the browser gives the page (so the whole screen is in it, not only the drawing) and the drawing of
@@ -389,6 +390,7 @@
     };
     root.requestAnimationFrame(tick);
   }
+  /*>DEV*/
 
   function closeViewer(){
     const S = C.S; const v = S.md && S.md.viewer; if (!v) return;
@@ -463,8 +465,8 @@
       case 'md-watch2': { const q = S.md.queue[0]; const ok = openViewer(q.m, null, null, { from: MD.PERIODS.regulation.half }); if (!ok){ C.toast('Could not build the match view. Showing the result.'); S.md.current = S.md.queue.shift().m; C.go('matchresult'); } break; }   // (Stage S, S-d)
       case 'md-watch': { const q = S.md.queue[0]; const ok = openViewer(q.m); if (!ok){ C.toast('Could not build the match view. Showing the result.'); S.md.current = S.md.queue.shift().m; C.go('matchresult'); } break; }
       case 'md-instant': { S.md.current = S.md.queue.shift().m; if (C.Track) C.Track.send('match_instant', {}); C.go('matchresult'); break; }
-      case 'md-measure': { MD.ui.measuring = true; C.toast('Measuring is on. Watch any match for a minute.'); break; }
-      case 'md-measure-close': { const el = C.$('#md-meter'); if (el && el.parentNode) el.parentNode.removeChild(el); if (v && v.playback && !v.done) v.playback.play(); break; }
+      /*DEV<*/case 'md-measure': { MD.ui.measuring = true; C.toast('Measuring is on. Watch any match for a minute.'); break; }
+      case 'md-measure-close': { const el = C.$('#md-meter'); if (el && el.parentNode) el.parentNode.removeChild(el); if (v && v.playback && !v.done) v.playback.play(); break; }/*>DEV*/
       case 'md-fkzoom': if (v && v.review && v.playback){ MD.iso.fkZoom = MD.iso.fkZoom===false? true : false; C.toast(MD.iso.fkZoom? 'Wider phone camera for long free kicks' : 'Normal phone camera'); }   // stage B2: the same kick again with the other phone camera (then as Watch it again)
       // falls through
       case 'md-review-again': if (v && v.review && v.playback){ v.done = false; const el = C.$('#act'); if (el) el.innerHTML = `<button class="b quiet" data-a="md-fulltime">Back to the list</button>`; v.playback.seek(v.review.a); MD.audio.start(); v.playback.play(); } break;

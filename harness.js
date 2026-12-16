@@ -3,7 +3,9 @@
 const fs = require('fs');
 const { JSDOM } = require('jsdom');
 function boot(opts={}){
-  const html = fs.readFileSync(opts.file||'soccer-manager-91.html','utf8');
+  // opts.dev (Stage Q, Q-b5a, UI04; John, 16 December 2026): the development file, for a suite that uses the development tools. The
+  // customer game, which every other suite opens, has none of them (build.py; test-dev-split.js).
+  const html = fs.readFileSync(opts.file||(opts.dev? 'soccer-manager-91-dev.html' : 'soccer-manager-91.html'),'utf8');
   const errors = [];
   const sent = [];
   const dom = new JSDOM(html, { url: opts.url||'http://localhost/', runScripts:'dangerously', pretendToBeVisual:true, beforeParse(w){

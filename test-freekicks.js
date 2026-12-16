@@ -120,8 +120,15 @@ console.log('5. the goalkeeper\'s parry by the height of the ball');
 console.log('6. the developer-only free-kick review');
 {
   const ui = fs.readFileSync(path.join(__dirname, 'ui.html'), 'utf8');
-  const rule = /const reviewBuild = \(\) => (\/[^/]+\/)\.test\(APP_VERSION\);/.exec(ui); const re = rule? eval(rule[1]) : null;
-  ok(re && re.test('1.8.0-matchday3b') && re.test('1.8.0-matchday3c') && re.test('1.9.0-dev') && !re.test('1.8.0') && !re.test('1.7.0'), 'it is offered in a development build only (not in a release such as 1.8.0)');
+  // Changed at Stage Q, Q-b5a (UI04; John, 16 December 2026: "Remove the entire Development Build section from the customer-facing game.
+  // However, please retain the development and testing functionality in a separate development-only build"). This check used to read
+  // the rule as it was, a version with "-dev" or "-matchday" in its name, and try it on version names. The rule is now the file, not
+  // the name: the review is between the DEV marks, which build.py takes out of the customer game, and what is kept of it in a
+  // development file asks that the file is one. So the check reads that in the source and in the two built files. What it is for has
+  // not changed: the review is never in the game a customer plays. (test-dev-split.js holds every development tool to the same.)
+  const built = f => { try { return fs.readFileSync(path.join(__dirname, f), 'utf8'); } catch (e){ return ''; } }, cust = built('soccer-manager-91.html'), devf = built('soccer-manager-91-dev.html');
+  ok(/const reviewBuild = \(\) => PREVIEW_ANY;/.test(ui) && cust.length > 1e6 && !cust.includes('data-a="fkreview"') && !cust.includes("case 'fkreview'") && !cust.includes('function findFreeKick')
+    && devf.includes('data-a="fkreview"') && devf.includes("case 'fkreview'") && devf.includes('function findFreeKick'), 'it is offered in a development file only: the customer game is built without its button, its actions and its functions');
   ok(/\$\{reviewBuild\(\) && !multi\(\)\? `[^`]*data-a="fkreview"/.test(ui) && ['fkreview', 'fk-want', 'fk-how', 'fk-find'].every(a => new RegExp(`case '${a}': if \\(reviewBuild\\(\\)`).test(ui)), 'its button and every one of its actions ask for a development build first');
   ok(/E\.restore\(JSON\.parse\(JSON\.stringify\(st\)\)\)/.test(ui.slice(ui.indexOf('function findFreeKick'), ui.indexOf('function findFreeKick') + 3000)) && !/save\(\)/.test(ui.slice(ui.indexOf('function findFreeKick'), ui.indexOf('function findFreeKick') + 3000)), 'its friendlies are played in a copy of the game, and nothing is saved');
   const p = pres.find(p => p.events.some(e => e.type === EV.FREE_KICK && e.shown === false)); const g = p.events.find(e => e.type === EV.FREE_KICK && e.shown === false);

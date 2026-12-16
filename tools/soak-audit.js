@@ -1,3 +1,5 @@
+// From Stage Q, Q-b5a (UI04, 16 December 2026): the page in the site folder must be a DEVELOPMENT file (soccer-manager-91-dev.html or a
+// preview). This tool switches the measuring screen on from What's new, and the customer game is built without it.
 // Soak audit (Phase 3 brief, Milestone 5): the built game is served over http and driven in a browser through the things
 // that only show up over time or when something goes wrong.
 //   leak      E03: ten matches opened and closed and twenty view switches; memory, canvases, animation loops, observers

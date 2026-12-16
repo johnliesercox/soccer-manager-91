@@ -100,7 +100,12 @@ console.log('5. the pictures and the review');
   ok(pose({ action: 'chest', actionPhase: 0.2 }, null)==='receive' && pose({ action: 'thigh', actionPhase: 0.2 }, null)==='receive', 'the painted style shows its first touch for both');
   const ui = fs.readFileSync(path.join(__dirname, 'ui.html'), 'utf8');
   ok(['bounce', 'chest', 'thigh', 'deflect'].every(k => new RegExp(`\\['${k}', '`).test(ui)) && /Review actions/.test(ui), 'the review of actions has the C2a kinds');
-  ok(/const reviewBuild = \(\) => \/-dev\|-matchday\/\.test\(APP_VERSION\)/.test(ui) && ['mvreview', 'mv-want', 'mv-find'].every(a => new RegExp(`case '${a}': if \\(reviewBuild\\(\\)`).test(ui)) && /function findMovement[\s\S]{0,1200}E\.restore\(JSON\.parse\(JSON\.stringify\(st\)\)\)/.test(ui), 'only in a development build, and in a copy of the game, never the save');
+  // Changed at Stage Q, Q-b5a (UI04; John, 16 December 2026: "Remove the entire Development Build section from the customer-facing game.
+  // However, please retain the development and testing functionality in a separate development-only build"). This check used to read
+  // the rule as it was: a version with "-dev" or "-matchday" in its name. The rule is now the file: the review is between the DEV marks,
+  // which build.py takes out of the customer game, and what is kept of it in a development file asks that the file is one. So the check
+  // reads that, and test-dev-split.js holds the built files to it. What it is for has not changed: never in the game a customer plays.
+  ok(/const reviewBuild = \(\) => PREVIEW_ANY;/.test(ui) && /\/\*DEV<\*\/\n\/\/ -+ the style preview[\s\S]*function findMovement[\s\S]*?\n\/\*>DEV\*\//.test(ui) && ['mvreview', 'mv-want', 'mv-find'].every(a => new RegExp(`case '${a}': if \\(reviewBuild\\(\\)`).test(ui)) && /function findMovement[\s\S]{0,1200}E\.restore\(JSON\.parse\(JSON\.stringify\(st\)\)\)/.test(ui), 'only in a development file (between the marks the customer game is built without), and in a copy of the game, never the save');
 }
 
 console.log(`\n${passes} passed, ${fails} failed`);

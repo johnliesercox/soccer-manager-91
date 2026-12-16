@@ -94,17 +94,39 @@ if default_style:
     parts.append('(function(root){ root.Matchday.isoDefaultStyle = ' + json.dumps(default_style) + '; })(typeof window!==\'undefined\'? window : globalThis);')
 md = '\n'.join(parts)
 assert '/*ENGINE*/' in ui and '/*MATCHDAY*/' in ui, 'ui.html is missing the script slots'
-out = ui.replace('/*ENGINE*/', eng).replace('/*MATCHDAY*/', md)
+whole = ui.replace('/*ENGINE*/', eng).replace('/*MATCHDAY*/', md)
+# The customer game and the development files (Stage Q, Q-b5a, UI04; John, 16 December 2026: "Remove the entire Development Build
+# section from the customer-facing game. However, please retain the development and testing functionality in a separate
+# development-only build"; "Please ensure the customer game does not contain any accessible development tools and that the
+# development build retains everything needed for Q-c"). The source marks every development tool (the Development build card,
+# the review screens with their actions and functions, the frame-rate measuring screen, the test ping) between a comment reading
+# DEV< and one reading >DEV. The customer game is the source with everything between each pair taken out; a development file is
+# the source with only the marks taken out. The pairs never nest, and what is left must not name anything that was taken out:
+# test-dev-split.js holds both files to that.
+import re
+DEV_OPEN, DEV_CLOSE = '/*DEV<*/', '/*>DEV*/'
+marks = re.findall(re.escape(DEV_OPEN) + '|' + re.escape(DEV_CLOSE), whole)
+assert marks and len(marks) % 2 == 0 and all(m == (DEV_OPEN if i % 2 == 0 else DEV_CLOSE) for i, m in enumerate(marks)), 'the DEV marks must come in pairs, opened then closed, never nested'
+dev_out = whole.replace(DEV_OPEN, '').replace(DEV_CLOSE, '')                                   # a development file: everything
+out = re.sub(re.escape(DEV_OPEN) + r'.*?' + re.escape(DEV_CLOSE), '', whole, flags=re.S)       # the customer game: no development tool
+assert DEV_OPEN not in out and DEV_CLOSE not in out and DEV_OPEN not in dev_out and DEV_CLOSE not in dev_out
 open('soccer-manager-91.html', 'w').write(out.replace('<!--SITE-->', ''))
 site = out.replace('<!--SITE-->', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-192.png">')
 open('index.html', 'w').write(site)
+# The development file, made by every build: the game with its development tools, its own saved games, nothing sent anywhere (ui.html,
+# PREVIEW_DEV). A file to open from disk, never deployed, and not committed. The suites and tools that use the development tools open it
+# (harness.js, boot({ dev: true })); the bench for a real phone is made from it (tools/device-bench.js), since the measuring screen is in it.
+dev_ver = re.search(r"const APP_VERSION = '([^']+)'", dev_out).group(1)
+dev_file = dev_out.replace('<!--SITE-->', '').replace('<head>', "<head>\n<script>window.SM91_PREVIEW='dev';</script>", 1).replace("<title>Soccer Manager '91</title>", "<title>Soccer Manager '91 (development build)</title>", 1).replace("const APP_VERSION = '%s'" % dev_ver, "const APP_VERSION = '%s development build'" % dev_ver, 1)
+assert dev_file.count("window.SM91_PREVIEW='dev'") == 1 and "development build'" in dev_file
+open('soccer-manager-91-dev.html', 'w').write(dev_file)
 # PREVIEW=subs python3 build.py also writes the Stage S playable preview (checkpoint S-c): the same game as soccer-manager-91.html with
 # the substitution rules switched on for that file alone (SM91_PREVIEW, read by ui.html), its own saved games, nothing sent anywhere.
 # It is a file to open from disk, never deployed, and is not committed.
 if os.environ.get('PREVIEW') == 'subs':
     import re
-    ver = re.search(r"const APP_VERSION = '([^']+)'", out).group(1)
-    prev = out.replace('<!--SITE-->', '').replace('<head>', "<head>\n<script>window.SM91_PREVIEW='subs';</script>", 1).replace("<title>Soccer Manager '91</title>", "<title>Soccer Manager '91 (substitutions preview)</title>", 1).replace("const APP_VERSION = '%s'" % ver, "const APP_VERSION = '%s subs preview'" % ver, 1)
+    ver = re.search(r"const APP_VERSION = '([^']+)'", dev_out).group(1)
+    prev = dev_out.replace('<!--SITE-->', '').replace('<head>', "<head>\n<script>window.SM91_PREVIEW='subs';</script>", 1).replace("<title>Soccer Manager '91</title>", "<title>Soccer Manager '91 (substitutions preview)</title>", 1).replace("const APP_VERSION = '%s'" % ver, "const APP_VERSION = '%s subs preview'" % ver, 1)
     open('soccer-manager-91-subs-preview.html', 'w').write(prev)
     print('preview: soccer-manager-91-subs-preview.html')
 # PREVIEW=compare python3 build.py also writes the comparison build (Stage Q, Q-b1, the closeout; John, 13 December 2026: "Please
@@ -116,8 +138,9 @@ if os.environ.get('PREVIEW') == 'subs':
 if os.environ.get('PREVIEW') == 'compare':
     import re
     cmp_dir = os.environ.get('COMPARE_LIBRARY', 'build/compare-library')
-    ver = re.search(r"const APP_VERSION = '([^']+)'", out).group(1); normal = asset_part(assets); assert out.count(normal) == 1
-    prev = out.replace(normal, asset_part(asset_sets(cmp_dir)), 1).replace('<!--SITE-->', '').replace('<head>', "<head>\n<script>window.SM91_PREVIEW='compare';</script>", 1).replace("<title>Soccer Manager '91</title>", "<title>Soccer Manager '91 (comparison build)</title>", 1).replace("const APP_VERSION = '%s'" % ver, "const APP_VERSION = '%s comparison build'" % ver, 1)
+    ver = re.search(r"const APP_VERSION = '([^']+)'", dev_out).group(1); normal = asset_part(assets); assert dev_out.count(normal) == 1
+    prev = dev_out.replace(normal, asset_part(asset_sets(cmp_dir)), 1).replace('<!--SITE-->', '').replace('<head>', "<head>\n<script>window.SM91_PREVIEW='compare';</script>", 1).replace("<title>Soccer Manager '91</title>", "<title>Soccer Manager '91 (comparison build)</title>", 1).replace("const APP_VERSION = '%s'" % ver, "const APP_VERSION = '%s comparison build'" % ver, 1)
     open('soccer-manager-91-compare-preview.html', 'w').write(prev)
     print('comparison build: soccer-manager-91-compare-preview.html', len(prev), 'bytes')
+print('development file: soccer-manager-91-dev.html', len(dev_file), 'bytes')
 print(len(out), 'bytes, matchday modules:', len(MATCHDAY_FILES), 'asset sets:', ', '.join(assets.keys()) or 'none', '| Iso draws', default_style or 'the generated art')

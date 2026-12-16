@@ -1,3 +1,5 @@
+// From Stage Q, Q-b5a (UI04, 16 December 2026): the page in the site folder must be a DEVELOPMENT file (soccer-manager-91-dev.html or a
+// preview). This tool switches the measuring screen on from What's new, and the customer game is built without it.
 // A stand-in for a phone. One minute of play from kick-off at the size of John's Samsung Galaxy S23 Ultra (384x692 CSS
 // px at a pixel ratio of 3.75) in headless Chromium with the processor slowed, the game's own measuring screen running,
 // and every frame logged with what it was doing: ground tiles painted, player pictures recoloured, a cut, a
