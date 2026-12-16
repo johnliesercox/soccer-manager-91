@@ -10,7 +10,7 @@
 // giving the manager's club, after the game is made, the level the candidate rule would have given it (the same club, the same
 // offset: 60 + 25 x prestige/64 in place of 45 + 40 x prestige/64). Only the manager's club matters: computer clubs' grounds do not age.
 //
-//   node tools/qb5-safety-balance.js classic [games] [seasons] [prices] [starts]     a Classic start in Division 4 (default 40 games of 6 seasons; prices 0.4,0.2; starts now,proposed)
+//   node tools/qb5-safety-balance.js classic [games] [seasons] [prices] [starts] [division]     a Classic start (default: Division 4, 40 games of 6 seasons; prices 0.4,0.2; starts now,proposed)
 //   node tools/qb5-safety-balance.js giant [games] [seasons] [prices]                the Fallen giant start at 40, 50 and 55 (default 24 games of 3 seasons)
 // Each game is made and played on its own, one after another (a game with the substitution rules off draws on one shared stream of
 // random numbers). Every row plays the same games from the same start; they are the same matches until the first roll for crowd
@@ -28,7 +28,7 @@ const mean = a => a.length? a.reduce((s, v) => s + v, 0)/a.length : 0;
 const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length? s[Math.floor(s.length/2)] : 0; };
 const money = n => (n < 0? '-' : '') + '£' + Math.abs(Math.round(n)).toLocaleString('en-GB');
 const KIND = process.argv[2] || 'classic', GAMES = +process.argv[3] || (KIND==='giant'? 24 : 40), SEASONS = +process.argv[4] || (KIND==='giant'? 3 : 6);
-const PRICE0 = E.CFG.SAFETY_COST_PER_SEAT, PRICES = (process.argv[5] || '0.4,0.2').split(',').map(Number), STARTS = (process.argv[6] || 'now,proposed').split(',');
+const PRICE0 = E.CFG.SAFETY_COST_PER_SEAT, PRICES = (process.argv[5] || '0.4,0.2').split(',').map(Number), STARTS = (process.argv[6] || 'now,proposed').split(','), DIV = +process.argv[7] || 4, BASE = 16*(DIV - 1);
 const startNow = p => 45 + p/64*40, startNew = p => 60 + p/64*25;
 
 function play(make, startOf, price, policy){
@@ -57,23 +57,25 @@ function row(label, runs){
     '| spent a season', money(mean(per('spend'))).padStart(8), '| fines a season', money(mean(per('fines'))).padStart(7), '(' + mean(per('trouble')).toFixed(2), 'times)',
     '| weeks restricted a season', mean(per('restricted')).toFixed(1).padStart(4), '| safety costs a season', money(mean(per('spend')) + mean(per('fines'))).padStart(8),
     '| balance change over the ' + SEASONS + ' seasons', money(mean(runs.map(r => r.net))).padStart(9), '| sacked', runs.reduce((s, r) => s + r.sacked, 0), '| refused by the bank', runs.reduce((s, r) => s + r.refused, 0));
-  return { spend: mean(per('spend')), fines: mean(per('fines')), net: mean(runs.map(r => r.net)), restricted: mean(per('restricted')), trouble: mean(per('trouble')) };
+  return { spend: mean(per('spend')), fines: mean(per('fines')), net: mean(runs.map(r => r.net)), nets: runs.map(r => r.net), restricted: mean(per('restricted')), trouble: mean(per('trouble')) };
 }
 
 if (KIND==='classic'){
-  console.log('A Classic start in Division 4:', GAMES, 'games of', SEASONS, 'seasons for each row; the manager does nothing but follow the policy. Fall of', E.CFG.SAFETY_DECAY, 'a week, fines and restriction as they are.');
-  const make = s => () => E.newGame({ seed: 9000 + s, userClub: 48 + (s % 16) });
+  console.log('A Classic start in Division ' + DIV + ':', GAMES, 'games of', SEASONS, 'seasons for each row; the manager does nothing but follow the policy. Fall of', E.CFG.SAFETY_DECAY, 'a week, fines and restriction as they are.');
+  const make = s => () => E.newGame({ seed: 9000 + s, userClub: BASE + (s % 16) });
   const rule = f => (u) => Math.max(20, Math.min(95, Math.round(u.safety - startNow(u.prestige) + f(u.prestige))));   // the same club and the same offset, under the rule asked for
   const out = {}, SETS = [['start as now', startNow, 'now'], ['start as proposed', startNew, 'proposed']].filter(x => STARTS.includes(x[2]));
   for (const [sname, f] of SETS) for (const price of PRICES) for (const policy of ['never', 'hold', 'floor']){
     const runs = []; for (let s = 0; s < GAMES; s++) runs.push(play(make(s), rule(f), price, policy));
     out[sname + '|' + price + '|' + policy] = row(`${sname}, ${Math.round(price*100)}p, ${policy}`, runs);
     if (price === PRICES[0] || policy !== 'never') console.log('   by season:', bySeason(runs)); }
+  // the difference in the closing balance, game by game against the same game under "never", with the standard error of its mean: how far the luck of the matches alone moves it
+  const diff = (a, b) => { const dd = a.nets.map((v, i) => v - b.nets[i]), m = mean(dd), se = Math.sqrt(mean(dd.map(v => (v - m)*(v - m)))/Math.max(1, dd.length - 1)); return `${money(m)} (give or take ${money(se)})`; };
   console.log('\nWhat is spent and paid on safety, a season, by policy (never: fines; hold and floor: work and any fines):');
   for (const [sname] of SETS) for (const price of PRICES){ const n = out[sname + '|' + price + '|never'], h = out[sname + '|' + price + '|hold'], f = out[sname + '|' + price + '|floor'];
-    console.log(`  ${sname}, ${Math.round(price*100)}p: never ${money(n.fines)} in fines, with ${n.restricted.toFixed(1)} weeks restricted and ${n.trouble.toFixed(2)} incidents a season; hold ${money(h.spend + h.fines)}; floor ${money(f.spend + f.fines)} | balance after ${SEASONS} seasons against never: hold ${money(h.net - n.net)}, floor ${money(f.net - n.net)}`); }
+    console.log(`  ${sname}, ${Math.round(price*100)}p: never ${money(n.fines)} in fines, with ${n.restricted.toFixed(1)} weeks restricted and ${n.trouble.toFixed(2)} incidents a season; hold ${money(h.spend + h.fines)}; floor ${money(f.spend + f.fines)} | closing balance after ${SEASONS} seasons against never: hold ${diff(h, n)}, floor ${diff(f, n)}`); }
   // for scale: what such a club's balance does in a season with a safe ground and nothing spent
-  { const runs = []; for (let s = 0; s < GAMES; s++){ const g = make(s)(); const u = g.clubs[g.userClub]; u.safety = 95; const b0 = u.balance; for (let w = 0; w < E.CFG.WEEKS; w++){ E.advanceWeek(g); if (g.gameOver){ g.gameOver = null; g.sackOffer = null; } } runs.push(g.clubs[48 + (s % 16)].balance - b0); }
+  { const runs = []; for (let s = 0; s < GAMES; s++){ const g = make(s)(); const u = g.clubs[g.userClub]; u.safety = 95; const b0 = u.balance; for (let w = 0; w < E.CFG.WEEKS; w++){ E.advanceWeek(g); if (g.gameOver){ g.gameOver = null; g.sackOffer = null; } } runs.push(g.clubs[BASE + (s % 16)].balance - b0); }
     console.log(`\nFor scale: with a safe ground and nothing spent, such a club's balance changes by ${money(mean(runs))} in its first season on average (median ${money(med(runs))}; ${GAMES} games).`); }
 } else {
   console.log('The Fallen giant start:', GAMES, 'games of', SEASONS, 'seasons for each row; the manager does nothing but follow the policy.');

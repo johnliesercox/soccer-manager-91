@@ -492,12 +492,14 @@ body.pd tr.line-promo td{border-bottom:1px dashed var(--sky)}
 body.pd tr.line-releg td{border-top:1px dashed var(--sky)}
 body.pd td .hot{color:var(--amber)}
 /* Stage Q, Q-b5a (UI11; John, 16 December 2026: "My preferred format is: SK / POT ... 38 ▲15"): the skill first and the potential increase after it, under a heading in
-   the same order. (The look drew the increase before the skill until now.) Each cell is a box of one width with its figures starting at the box's left edge, so the
-   skills still stand in a column whether or not a player has an increase shown. */
-body.pd .sk{display:inline-flex;flex-direction:row;justify-content:flex-start;align-items:baseline;vertical-align:baseline;min-width:4.7em;text-align:left}
-body.pd .sk .up{margin-left:6px;font-weight:600}
-@media (min-width:900px){body.pd .sk .up{margin-left:9px}}
-@media (max-width:379px){body.pd .sk{min-width:4.4em}body.pd .sk .up{margin-left:4px}}
+   the same order. (The look drew the increase before the skill until now.) The increase has a place of one width after the skill, and in a table that shows an increase
+   for anybody a player without one has the same place left empty (the page adds it as the table is drawn: a11y, below), so the skills still stand in a column. The
+   place is as wide as the increase was before, so no table is wider than it was; a table that shows no increase for anybody is exactly as it was. */
+body.pd .sk{display:inline-flex;flex-direction:row;align-items:baseline;vertical-align:baseline}
+body.pd .sk .up,body.pd .sk .upx{min-width:2.25em;text-align:left;margin-left:5px}
+body.pd .sk .up{font-weight:600}
+@media (min-width:900px){body.pd .sk .up,body.pd .sk .upx{margin-left:9px}}
+@media (max-width:379px){body.pd .sk .up,body.pd .sk .upx{min-width:2.25em;margin-left:3px}}
 body.pd .bar{height:10px;border-radius:999px;background:var(--panel2);box-shadow:inset 0 1px 2px rgba(0,0,0,.45);margin:8px 0 12px;overflow:hidden}
 body.pd .bar i{background:linear-gradient(90deg,#4FA3DB,var(--sky));border-radius:999px}
 body.pd .xt{color:var(--tx2);font-size:11px;font-weight:600;margin-left:1px}body.pd .neu{color:var(--tx2);font-size:11.5px}
@@ -15058,6 +15060,7 @@ function a11y(){
   app.querySelectorAll('main .b.on, .action .b.on').forEach(b=>{ if (!A11Y_CONFIRMS.has(b.dataset.a)) b.setAttribute('aria-pressed','true'); });
   app.querySelectorAll('input').forEach(i=>{ if (i.getAttribute('aria-label') || (i.id && app.querySelector('label[for="'+i.id+'"]'))) return; const n = A11Y_NAMES[i.id] || i.getAttribute('placeholder'); if (n) i.setAttribute('aria-label', n); });
   app.querySelectorAll('.bar').forEach(b=>b.setAttribute('aria-hidden','true'));
+  app.querySelectorAll('main table').forEach(t=>{ if (!t.querySelector('.sk .up')) return; t.querySelectorAll('.sk').forEach(c=>{ if (!c.querySelector('.up, .upx')){ const i = document.createElement('i'); i.className = 'upx'; i.setAttribute('aria-hidden','true'); c.appendChild(i); } }); });   // (Stage Q, Q-b5a, UI11: in a table that shows a potential increase for anybody, a player without one has its place left empty, so the skills stand in a column; presentation only, and it says nothing of anybody's potential)
 }
 function render(){
   const st = S.state;
