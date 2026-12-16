@@ -1,0 +1,56 @@
+
+==== UI21. Staff: is the wage paid the wage of the staff whose work was used? ====
+Division 4 | staff at the start {"coach":1,"physio":1,"scout":1,"youth":0} | weekly staff wages by grade £80, £250, £600, £1,200
+scout left at Average all week: staff wages -£830
+scout Excellent all week:       staff wages -£1,780
+scout made Excellent, his report and a search read ({"grade":3,"mentality":true,"form":true,"names":40,"of":508}), then made Useless before the week is played: staff wages -£660
+the week's results are the same in all three: true
+youth coach: no youth coach all season           | prospects in the summer intake 1.00 | their room to grow (potential less skill), mean 14.5 | staff wages paid over the season £34,860 (12 seasons)
+youth coach: Excellent for the last week only    | prospects in the summer intake 2.00 | their room to grow (potential less skill), mean 27.2 | staff wages paid over the season £35,980 (12 seasons)
+youth coach: Excellent all season                | prospects in the summer intake 2.00 | their room to grow (potential less skill), mean 27.2 | staff wages paid over the season £81,900 (12 seasons)
+
+==== UI13. The scout's search: how many names, and why ====
+Useless   | divisions either side of his own 0 | a search for any player brings back 5 of 240 | different names over ten searches of the same brief 47 | a search draws on the game's random numbers: true
+Average   | divisions either side of his own 1 | a search for any player brings back 10 of 496 | different names over ten searches of the same brief 10 | a search draws on the game's random numbers: false
+Good      | divisions either side of his own 4 | a search for any player brings back 20 of 1008 | different names over ten searches of the same brief 20 | a search draws on the game's random numbers: false
+Excellent | divisions either side of his own 4 | a search for any player brings back 40 of 2032 | different names over ten searches of the same brief 40 | a search draws on the game's random numbers: false
+
+==== UI09 and UI10. Reading a scout report and the team figures changes nothing ====
+the saved game is the same text before and after five readings: true | the week then played is the same week: true
+the figures the Squad screen already shows (defence, midfield, attack): 34, 39, 42 | the same reading of the next opponent, Doncaster Rovers: 41, 37, 38
+
+==== UI18. Ground safety as it is now ====
+rule: start = 45 + 40 x prestige/64, plus or minus 8, held between 20 and 95 | falls 0.25 a week (10.5 a season), for a club with a human manager only | work costs 40p a seat a point | a seat in a new stand £120
+Division 1 | starting safety 67 to 92, median 80 | sound or better 100%, tired 0%, poor 0% | median ground 33,300 | +10 safety there £133,000 | holding safety level for a season £139,860 = 5.1% of a season's turnover (median £2,727,725)
+Division 2 | starting safety 57 to 82, median 70 | sound or better 97%, tired 3%, poor 0% | median ground 21,600 | +10 safety there £86,500 | holding safety level for a season £90,720 = 6.2% of a season's turnover (median £1,457,120)
+Division 3 | starting safety 47 to 72, median 60 | sound or better 52%, tired 48%, poor 0% | median ground 11,800 | +10 safety there £47,000 | holding safety level for a season £49,560 = 6.9% of a season's turnover (median £720,140)
+Division 4 | starting safety 37 to 62, median 50 | sound or better 4%, tired 75%, poor 20% | median ground 7,200 | +10 safety there £29,000 | holding safety level for a season £30,240 = 9.7% of a season's turnover (median £312,700)
+John's example: +10 safety £173,000 and +25 £433,000 are a ground of 43,250 seats or so: safetyCost(43,300 seats, 10) = £173,000, (.., 25) = £433,000 | upkeep £2,598 a week | holding safety level for a season there £181,860
+crowd trouble: only below 45, at a home match, with a chance of (45 - safety)/200 (5% at 35, 10% at 25); the fine is £2 a head of that day's crowd, safety falls 3 more and the board's confidence 3 | below 25 the ground holds 60% of its capacity
+a Division 4 club that never spends on safety, season 1 (60 games): safety at the end, median 39.5 | crowd trouble 0.40 times a season, fines £2,217 a season | weeks with capacity restricted 0.0
+a Division 4 club that never spends on safety, season 2 (60 games): safety at the end, median 26.0 | crowd trouble 1.15 times a season, fines £6,850 a season | weeks with capacity restricted 9.9
+a Division 4 club that never spends on safety, season 3 (60 games): safety at the end, median 8.5 | crowd trouble 1.85 times a season, fines £10,900 a season | weeks with capacity restricted 30.6
+against that, holding safety level costs such a club £30,072 a season (mean of the same 60 grounds)
+
+==== UI16 and UI17. The money as the engine keeps it ====
+one season, a Division 4 club, a manager who does nothing. Balance £48,000 to £78,218 | every entry added up £30,218 | the two agree: true
+money in  £274,222 : Gate receipts £138,000, Television money £60,000, Season tickets £30,000, Sponsorship £16,500, League Cup gate £15,250, League prize money £8,000, Bank interest £3,472, League Cup prize money £3,000
+money out -£244,004 : Wages -£158,340, Summer wages -£37,700, Staff wages -£34,860, Ground upkeep -£13,104
+the Money screen's "Turnover, about ... a season" at the start of that season: £244,200 (15 home league gates at the usual crowd and price, television money and a sponsor of the usual size; no prize money, cups, season tickets or interest)
+the costs at the start, a week: wages £3,770, staff £830, upkeep £312 | wages are paid for 42 weeks and then 10 more in one sum in the summer; staff and upkeep for 42
+ledger: entries a week, mean 4.5, most 7 | written in the season 190 | the game keeps the latest 200 | as text 9608 bytes of a saved game of 791364
+worked back through the 190 entries kept, the balance before the oldest of them is £48,000 (the opening balance was £48,000)
+John's illustration: (£19,790 + £2,130 + £2,598) x 42 = £1,029,756 | by the engine's rules: wages x 52 + staff x 42 + upkeep x 42 = £1,227,656 | against turnover of £647,000: -£382,756 and -£580,656
+Fallen giant, seed 11: Liverpool | Division 4 | balance £20,000 | ground 43,300 | safety 40 | support 7,524 | wages £16,245 a week | upkeep £2,598 a week | turnover £647,300 | +10 safety £173,000
+Fallen giant, seed 12: Everton | Division 4 | balance £20,000 | ground 31,700 | safety 40 | support 7,524 | wages £16,390 a week | upkeep £1,902 a week | turnover £647,300 | +10 safety £127,000
+Fallen giant, seed 13: Arsenal | Division 4 | balance £20,000 | ground 45,000 | safety 40 | support 7,524 | wages £19,530 a week | upkeep £2,700 a week | turnover £647,300 | +10 safety £180,000
+
+==== UI06. Attendances in the week's results ====
+a season: 1205 matches (126 cup, 119 European); without a recorded attendance: 0 | kept: the latest week only (the list the Results screen shows)
+
+==== UI14. A text match from what the watched match already has ====
+10 of one club's matches: the match's events and commentary are ready in 52 ms a match with no pictures built | commentary lines a match 161 | of the kinds a text match would show (goals, shots saved, wide, blocked or off the woodwork, cards, injuries, substitutions, offsides, set pieces, the whistles) 32
+kinds, in all: PASS 7868, TACKLE 924, INTERCEPTION 923, CLEARANCE 666, TAKE_ON 290, THROW_IN 180, CROSS 61, FOUL 54, GOAL_KICK 51, OFFSIDE 50, SHOT_WIDE 45, DEFLECTION 44, KICK_OFF 30, SHOT_SAVED 30, CARD 28, SHOT_BLOCKED 25, GOAL 20, FREE_KICK 17, SHOT_POST 17, CORNER 17, HALF_TIME 10, SECOND_HALF 10, FULL_TIME 10, SHOOTOUT_BALL 10, SHOOTOUT_KICK 10, SHOOTOUT_SHOT 10, APPEAL 5, DECISION 5, SENT_OFF 3, ET_START 2, NO_GOAL 2, ET_HALF 1, ET_END 1, PENALTIES 1, SHOOTOUT_RESULT 1, PENALTY 1, OFF_BALL 1, CONSULT 1
+
+==== UI22. The youth team of a new game ====
+youth team at the start: 0 players | academy grade 1 (prospects a summer by grade: 1, 2, 3, 4, one more with a Good or Excellent youth coach) | youth coach: none | room for 10, nobody past 21 | a youth player's wage £40 a week

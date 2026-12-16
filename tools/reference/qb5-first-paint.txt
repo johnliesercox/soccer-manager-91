@@ -1,0 +1,2 @@
+before the script has run: {"background":"rgb(0, 85, 170)","bodyClass":"","themeColor":"#07131E","words":""}
+once the script has run:   {"background":"rgb(7, 19, 30)","bodyClass":"pd","themeColor":"#07131E","words":"SOCCER MANAGER '91 Four divisions. Sixteen playe"}
