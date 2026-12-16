@@ -1,0 +1,23 @@
+// Stage Q, Q-b5b: THE LAYOUT PROPOSAL of 16 December 2026. NOT PART OF THE GAME. Shared set-up for pictures.js: serves a built game
+// from this computer only (any request to another host is refused), opens it at phone width and makes a known game in it by the
+// engine's own functions, the team picked each week by the game's own selector. Needs the test browser (playwright).
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+exports.open = async (SITE, OUT, width = 384) => { fs.mkdirSync(OUT, { recursive: true });
+  const server = http.createServer((req, res) => { let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(SITE, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()){ res.writeHead(404); res.end('no'); return; } res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
+  const sleep = ms => new Promise(r => setTimeout(r, ms)); await new Promise(r => server.listen(0, '127.0.0.1', r)); const URL = `http://127.0.0.1:${server.address().port}/`; const browser = await chromium.launch(); const H0 = 824;
+  const ctx = await browser.newContext({ viewport: { width, height: H0 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' }); await ctx.route(u => !/^http:\/\/127\.0\.0\.1[:/]/.test(u.toString()), r => r.abort());
+  await ctx.addInitScript(() => { let s = 19911216 >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; window.__reseed = v => { s = v >>> 0; }; });
+  await ctx.addInitScript({ path: path.join(__dirname, 'forecast.js') });
+  const page = await ctx.newPage(); page.on('pageerror', e => console.log('PAGE ERROR', e.message)); page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 200)); });
+  const click = async (s, ms = 200) => { await page.click(s); await sleep(ms); };
+  const full = async (name, maxH = 5200) => { const tall = await page.evaluate(h0 => { const m = document.getElementById('main'); return Math.max(h0, m.scrollHeight + 340); }, H0); await page.setViewportSize({ width, height: Math.min(tall, maxH) }); await sleep(250); await page.screenshot({ path: path.join(OUT, `${name}-${width}.png`) });
+    const o = await page.evaluate(() => { const w = window.innerWidth; const bad = Array.from(document.querySelectorAll('#app *')).filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > w + 1 && !e.closest('.sr,.vh'); }); return bad.length? bad.slice(0, 3).map(e => (e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().right)).join(' | ') : ''; });
+    await page.setViewportSize({ width, height: H0 }); await sleep(80); console.log('shot', name, 'height', Math.min(tall, maxH), o? 'WIDER THAN THE SCREEN: ' + o : ''); };
+  await page.goto(URL); await sleep(900); await click('[data-a="setup"]'); const ins = await page.$$('.mgrname'); await ins[0].fill('John'); await click('[data-a="start"]', 600);
+  // a known game: made and played in the page by the engine itself, the team picked by the game's own selector each week, nothing else decided
+  const game = o => page.evaluate(o => { window.__reseed(o.seed); const A = window.__sm91, E = A.E; const g = E.newGame(Object.assign({ seed: o.seed, userClub: o.club }, o.mode? { mode: o.mode } : {})); g.managers[0].managerName = 'John'; A.S.state = g;
+    const u = () => g.clubs[g.userClub]; const pick = () => { g.userSel = E.autoSelect(g, u(), u().formation).map(x => x.p.id); g.euroSel = g.userSel.slice(); }; let sacked = [];
+    for (let w = 0; w < o.weeks; w++){ pick(); if (o.each) (new Function('g', 'E', 'w', o.each))(g, E, g.week); E.advanceWeek(g); if (g.gameOver){ sacked.push([g.season, g.week, g.gameOver]); if (!o.keepSack){ g.gameOver = null; g.sackOffer = null; } } if (g.managers[0].pendingReview) g.managers[0].pendingReview = false; }
+    pick(); if (o.after) (new Function('g', 'E', o.after))(g, E); A.S.oppo = null; A.S.tab.club = 'money'; A.go('club'); return { season: g.season, week: g.week, club: u().name, div: u().div, balance: u().balance, ledger: u().ledger.length, sacked }; }, o);
+  return { page, ctx, browser, server, click, full, game, sleep, close: async () => { await ctx.close(); await browser.close(); server.close(); } }; };
