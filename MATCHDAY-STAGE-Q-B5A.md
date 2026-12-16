@@ -4,7 +4,7 @@
 
 **Not yet approved, and three things wait for you:** a yes or no on the picture of the consolidated scout report (UI08, section 4), whether you want the Home crowds view (section 5), and the ground safety figures (UI18, section 6).
 
-* **Regression:** running on commit `a8c6b09` as this note is first committed. The result is added here when it is done.
+* **Regression:** 76 suites on the final code, 72 passed on the run. The three known exceptions stand, with their limits as they were. The fourth, `test-hof.js`, stopped in its first second because the new machine lacked a file that suite reads; with the file in place it passed. That was my setup and not the game (section 3.9).
 * **The development build (UI04)** went first, as its own commit (`284019c`) with its own full regression (`f3e9ca5`), as you asked.
 * **The ground safety balance run is done.** At today's price, never spending on safety is the cheapest policy for a small club for good. At 20p a point it stops being so, but only once the ground has run down, which takes four to five seasons. Section 6 has the figures and three choices.
 * **One thing went wrong on the way.** The machine I work on was replaced at about 16:06 and the unpushed work was lost. It was made again from the record of the session. Nothing you had approved was affected (section 3.1).
@@ -99,6 +99,15 @@ The scout's brief is the only place in the game with price filters, so that is w
 * **Mine.** My first version of SK / POT gave every cell a box of one width. At the width of a phone that made the For sale table too wide for its card, and the Buy button was cut at the card's edge. I found it in the pictures, stopped the regression, and corrected it: the increase now has its own place after the skill, and only in a table that shows an increase for anybody. I then measured every table of players against the build before Q-b5a, at 360 and 384 points, with an Average and an Excellent scout: none is wider against its card than it was.
 * **Already there.** That measurement found one table that was too wide before Q-b5a and still is: the For sale list at 384 points with an Excellent scout is 6 points wider than its card, so the edge of the Buy button is cut. It is in the build you approved, so I have left it alone and recorded it as Q34. It is a small fix if you want it.
 
+### 3.9 One suite needed a file the new machine did not have
+
+`test-hof.js` reads a copy of the built game from a temporary place on the machine. The README says so. The old machine had such a copy; the new one did not, and my runner did not make one, so the suite stopped in its first second. With a copy of this build in place it passed (19 seconds, no errors).
+
+Two things follow, and you should have both:
+
+* **From now on the runner makes that copy itself, from the build under test.** It can then be neither missing nor out of date.
+* **In the UI04 run this one suite passed against the copy that was already on the old machine.** That copy was made at an earlier build and I can no longer say which. Run here on the Q-b5a build, which contains UI04, the suite passes. I do not think anything is hidden by it, but the UI04 record claimed more for this suite than it had shown.
+
 ## 4. For your decision: the scout report (UI08)
 
 The picture is `Q-b5a proposal - scout report (UI08).png`: the report as it is now, and as proposed at each of the four grades.
@@ -191,7 +200,20 @@ Nothing of UI18 is built. It waits for your decision, as agreed.
 * **New suite, `test-qb5a.js`: 116 checks, all passing.** It holds each item in section 2 to what you asked, in the customer game as built.
 * **One existing suite changed, with the reason written in it:** `test-match-reports-ui.js` used to require the Penalties and free kicks card. It now requires that the card is not drawn and that the record behind it is still whole. The header's marks and the shoot-out card are checked where they always were.
 * **No other suite was changed.** One of my own changes was altered to fit an existing check and not the other way round (3.4).
-* **The full regression on the final code:** running on commit `a8c6b09` as this note is first committed (76 suites). The result is added here when it is done.
+* **The full regression on the final code:** 76 suites, run on commit `a8c6b09` taken from the commit itself, with nothing else running. 72 passed on the run. The record is `tools/reference/qb5a-regression.txt`.
+
+| | On the run | Limit | Last accepted |
+|---|---|---|---|
+| `test-phase25.js`, the setup stopwatch | 524 ms | 400 ms, unchanged | 574 ms |
+| `test-ahead.js` (Q25), frames that painted more than one tile | 1 and 2 of 2,950 | unchanged | 1 and 2 of 2,950 |
+| `test-camera.js` (Q30), frames over the pan cap at 360 points | 153 | 150, unchanged | 153 |
+| `test-hof.js` | Stopped: a file it reads was missing | | Passed |
+
+* **The three known exceptions and nothing else in the game.** No acceptance limit was changed.
+* **`test-hof.js` passed when run again with its file in place** (section 3.9).
+* **`test-style.js` passed** (15.8 ms against its limit of 25). It is the suite whose stopwatch check failed once in the UI04 run.
+* **`test-dev-split.js` ran 28 of its 29 checks on the run.** The last reads the comparison preview, which the new machine had not built. Built afterwards and run again: 29 of 29.
+* **The customer file the suites ran on is, byte for byte, the one in the commit.**
 
 ## 8. The files
 

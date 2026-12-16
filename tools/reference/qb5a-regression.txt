@@ -1,0 +1,110 @@
+Stage Q, Q-b5a: the full regression on commit a8c6b09, build 1.8.0-matchday-qb5a
+Run 16 December 2026, 16:54 to 17:52, on the commit itself (git archive), with nothing else running: two lanes, then the suites that time themselves, alone.
+76 suites (the 75 of the UI04 run and test-qb5a.js). 72 passed on the run. The four that did not:
+
+  The three known exceptions, with the limits as they were:
+    test-phase25.js  FAIL scene build under 400ms per match (524)
+    test-ahead.js    FAIL 366x411: during play, a goal and its wave included, a frame paints one tile at most, almost always (1 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 4)
+    test-ahead.js    FAIL 1164x756: during play, a goal and its wave included, a frame paints one tile at most, almost always (2 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 17)
+    test-camera.js   FAIL phone 360x640: the camera stays within its pan cap (over on 153 frames)
+    (test-ahead.js and test-camera.js read exactly as at the last accepted regression and at the UI04 run.)
+
+  test-hof.js, which stopped in its first second:
+    on the run:  TEST FAIL ENOENT: no such file or directory, open '/tmp/sm91-ladder-test.html'
+    The suite reads a copy of the built game from /tmp/sm91-ladder-test.html (README, 'To run the tests'). The machine was replaced
+    earlier in the day and the new one had no such copy; the runner did not make one. With a copy of this build in place:
+    run again:   no-ladder build: Hall of fameLadderYour careersCareer pointsFastest to the ti | network calls 1
+    run again:   errors: none | none
+    test-hof.js exit 0 19s
+
+  test-dev-split.js ran 28 of its 29 checks on the run (28 passed): the twenty-ninth reads the comparison preview, which is checked only when
+  it has been built, and the new machine had not built it. Built in the snapshot afterwards (the customer file byte for byte unchanged) and run again:
+    29 passed, 0 failed
+
+  test-style.js, whose stopwatch check failed once in the UI04 run on a slow machine, passed here:
+    cost: a timeline builds in 7.8 ms with no lean and 15.8 ms leaning (two passes), a small part of the 350 ms a scene takes
+  The 76 suites took 5,144 seconds in all.
+
+  The customer file the suites ran on is, byte for byte, the soccer-manager-91.html of the commit.
+
+Every suite, as the run logged it (suite, exit code, seconds):
+test-ball.js exit 0 38s
+test-blender-library.js exit 0 1s
+test-contracts.js exit 0 7s
+test-crowd-rise.js exit 0 14s
+test-ahead.js exit 1 68s
+test-bench-fill.js exit 0 6s
+test-camera.js exit 1 49s
+test-corners.js exit 0 41s
+test-deadball.js exit 0 110s
+test-cuts.js exit 0 96s
+test-dev-split.js exit 0 13s
+test-equivalence.js exit 0 3s
+test-finish.js exit 0 181s
+test-drama.js exit 0 295s
+test-extra-time-goals.js exit 0 21s
+test-freekicks.js exit 0 33s
+test-free-agent-counters.js exit 0 61s
+test-goal-line.js exit 0 46s
+test-goalkeeping.js exit 0 163s
+test-highlights.js exit 0 71s
+test-hof.js exit 1 1s
+test-isometric.js exit 0 15s
+test-match-reports-ui.js exit 0 49s
+test-history.js exit 0 83s
+test-movement.js exit 0 125s
+test-natural-movement.js exit 0 15s
+test-onside.js exit 0 95s
+test-incidents.js exit 0 276s
+test-penalties.js exit 0 82s
+test-presentation-only.js exit 0 0s
+test-qb2-corrections.js exit 0 51s
+test-record.js exit 0 3s
+test-replays.js exit 0 61s
+test-retraining-ui.js exit 0 20s
+test-save-safeguard.js exit 0 24s
+test-scouting-ui.js exit 0 27s
+test-setpieces.js exit 0 20s
+test-shootout.js exit 0 23s
+test-smooth.js exit 0 54s
+test-subs-ai.js exit 0 9s
+test-subs-migrate.js exit 0 17s
+test-subs-on.js exit 0 80s
+test-subs-save.js exit 0 72s
+test-locomotion.js exit 0 513s
+test-matchday-ui.js exit 0 23s
+test-subs-viewer.js exit 0 83s
+test-names.js exit 0 55s
+test-tactics.js exit 0 14s
+test-navigation.js exit 0 31s
+test-touch.js exit 0 31s
+test-passages.js exit 0 28s
+test-playback.js exit 0 24s
+test-training.js exit 0 53s
+test-programme.js exit 0 106s
+test-qb5a.js exit 0 10s
+test-regression.js exit 0 272s
+test-restarts.js exit 0 19s
+test-retraining.js exit 0 29s
+test-save-variety.js exit 0 226s
+test-scouting.js exit 0 17s
+test-shape.js exit 0 112s
+test-situations.js exit 0 115s
+test-spectacular.js exit 0 127s
+test-subs-engine.js exit 0 41s
+test-subs-off.js exit 0 11s
+test-subs-reload.js exit 0 139s
+test-subs-ui.js exit 0 76s
+test-tactics-ui.js exit 0 25s
+test-throw.js exit 0 27s
+test-training-ui.js exit 0 18s
+test-youth.js exit 0 19s
+LANES DONE
+test-phase25.js exit 1 62s
+test-contact.js exit 0 29s
+test-matchday.js exit 0 79s
+test-match-records.js exit 0 22s
+test-style.js exit 0 189s
+ALLDONE
+test-hof.js run again with its copy in place: exit 0 19s
+test-dev-split.js run again with the comparison preview built: exit 0, 29 passed

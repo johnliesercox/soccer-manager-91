@@ -98,3 +98,9 @@ test-match-records.js exit 0 40s
 test-style.js exit 1 327s
 ALLDONE
 test-style.js rerun alone: exit 0 296s
+
+Added later the same day (16 December 2026, after the Q-b5a regression): test-hof.js boots from a copy of the built game at
+/tmp/sm91-ladder-test.html, and the runner above did not make that copy. On the machine this run was made on, a copy was already there
+from an earlier build, which can no longer be identified (that machine was replaced). So the line "test-hof.js exit 0" above is a pass
+against that earlier copy and not against the UI04 build. On the Q-b5a build, which contains UI04, the suite passes with a copy of that
+build in place (tools/reference/qb5a-regression.txt). The runner now makes the copy itself.
