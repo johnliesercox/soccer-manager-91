@@ -18,7 +18,7 @@
 //   Q14   the report's note beside a man who played out of his own line states his own position, which cannot have changed
 //   D11   the lines of advice he listed are gone, and the controls and the facts beside them are still there
 // And, from his review of the checkpoint (16 December, 18:32): the two reworded lines of the Scout tab and Q34 (a table of players
-// with a Buy button that is wider than its card puts the button under the price).
+// with a Buy button that is wider than its card puts the button under the price); UI24, the Home crowds view on League tables.
 const fs = require('fs'), path = require('path');
 const { boot } = require('./harness.js');
 let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL', m); } };
@@ -205,6 +205,29 @@ const T = e => e? e.textContent.replace(/\s+/g, ' ').trim() : '';
       tw = 362; A.render(); ok(!tb().classList.contains('fit'), 'the same table at 362 points in 364 is not: a table that fits is not touched');
       tw = 369; await H.click('[data-nav="squad"]', 40); ok(!tb().querySelector('td.pr') && !tb().classList.contains('fit'), 'and a table with no Buy button is never marked');
       delete P.offsetWidth; delete P.clientWidth; u.staff.scout = 2; }
+
+    // ---------------- UI24: the Home crowds view on League tables (John, 16 December 2026, 18:32)
+    { A.go('home'); await H.sleep(20); await H.click('[data-nav="table"]', 60); const heads = () => Array.from(d.querySelectorAll('#main section.card.tb table')[0].querySelectorAll('th')).map(T), snap = JSON.stringify(st);
+      ok(H.has('[data-a="tview"][data-v="table"].on') && !H.has('[data-a="tview"][data-v="crowds"].on') && heads().join() === '#,Club,P,W,D,L,GD,Pts' && d.querySelectorAll('#main section.card.tb table')[0].querySelectorAll('tr').length === 17 && /Top two go up, bottom two go down\./.test(H.text()), 'UI24: League tables opens on the league table, with its layout as it was, and two buttons: League table and Home crowds');
+      await H.click('[data-a="tview"][data-v="crowds"]', 40);
+      const read1 = dv => { const tb = E.tableFor(st, dv), rows = Array.from(d.querySelectorAll('#main table.crowds tr')).slice(1); let okRows = 0; const ns = [];
+        tb.forEach((c, i) => { const r = rows[i]; if (!r) return; const g = c.gates || [], avg = g.length? Math.round(g.reduce((t, x) => t + x.a, 0)/g.length) : null, cells = Array.from(r.children).map(T); ns.push(g.length);
+          if (cells[0] === String(i + 1) && cells[1] === c.short && cells[2] === E.fmt(c.capacity) && cells[3] === (avg === null? 'none yet' : E.fmt(avg)) && cells[4] === (avg === null? '' : Math.round(100*avg/c.capacity) + '%') && r.classList.contains('me') === (c.id === u.id)) okRows++; });
+        return { n: rows.length, okRows, lo: Math.min(...ns), hi: Math.max(...ns) }; };
+      let r = read1(u.div);
+      ok(H.has('[data-a="tview"][data-v="crowds"].on') && heads().join() === '#,Club,Capacity,Avg crowd,% full' && r.n === 16 && r.okRows === 16, `UI24: Home crowds shows each club of the division in league order with its capacity, its average home crowd from the crowds the game recorded, and how full that is (${r.okRows} of ${r.n} rows right)`);
+      ok(H.text().includes(`Average home crowd over each club's last ten home matches, in all competitions${r.lo < 10? `, or fewer where a club has played fewer (in this division: ${r.lo === r.hi? r.lo : r.lo + ' to ' + r.hi} so far)` : ''}.`) && !/previous season/.test(H.text()), `the period is labelled as it is (here ${r.lo} to ${r.hi} home matches so far), and nothing is said of a previous season in a first season`);
+      for (const dv of [1, 2, 3]){ await H.click(`[data-a="tdiv"][data-d="${dv}"]`, 40); r = read1(dv); ok(S.tab.tview === 'crowds' && r.n === 16 && r.okRows === 16, `UI24: Division ${dv}: the view is kept and every row is right`); }
+      await H.click(`[data-a="tdiv"][data-d="${u.div}"]`, 40);
+      // no history: an indication, never an invented average
+      const other = E.tableFor(st, u.div).find(c => c.id !== u.id), keepG = other.gates; other.gates = []; A.render(); const row = d.querySelector(`#main table.crowds tr[data-c="${other.id}"]`);
+      ok(T(row.children[3]) === 'none yet' && T(row.children[4]) === '' && T(row.children[2]) === E.fmt(other.capacity), 'UI24: a club with no home crowd on record shows "none yet" and no percentage'); other.gates = keepG;
+      const all = E.tableFor(st, u.div), keepAll = all.map(c => c.gates); all.forEach(c => { c.gates = []; }); A.render(); ok(/No home matches have been recorded yet\./.test(H.text()) && Array.from(d.querySelectorAll('#main table.crowds tr')).slice(1).every(x => T(x.children[3]) === 'none yet'), 'and with none on record for anybody the screen says so'); all.forEach((c, i) => { c.gates = keepAll[i]; });
+      const season = st.season; st.season = 2; A.render(); ok(/The figures can include matches from the previous season\./.test(H.text()), 'from a second season on it says the figures can include matches from the previous season'); st.season = season; A.render();
+      ok(JSON.stringify(st) === snap, 'UI24: looking at it changes nothing in the game');
+      const sc = d.querySelector('#main tr[data-a="player"]'); sc.click(); await H.sleep(50); await H.click('[data-a="back"]', 50); ok(S.screen === 'table' && S.tab.tview === 'crowds' && H.has('#main table.crowds'), 'the top scorers are still under it, and Back from a player returns to the same view');
+      await H.click('[data-a="tview"][data-v="table"]', 40); ok(heads().join() === '#,Club,P,W,D,L,GD,Pts' && !H.has('#main table.crowds'), 'League table puts the league table back');
+      await H.click('[data-a="tview"][data-v="crowds"]', 40); await H.click('[data-nav="home"]', 40); await H.click('[data-nav="table"]', 40); ok(H.has('[data-a="tview"][data-v="table"].on') && !H.has('#main table.crowds'), 'and the screen opens on the league table each time it is entered: the default'); }
 
     // ---------------- the old look still starts as the old look
     { const H2 = boot({ url: 'http://localhost/?classic', pre: seeded(7) }); await H2.sleep(120); ok(!H2.d.body.classList.contains('pd') && H2.app().S.screen === 'title' && H2.errors.length === 0, 'with ?classic the page starts and stays in the old look, for comparison'); H2.w.close(); }
