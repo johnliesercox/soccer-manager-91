@@ -49,8 +49,17 @@ Fallen giant, seed 13: Arsenal | Division 4 | balance £20,000 | ground 45,000 |
 a season: 1205 matches (126 cup, 119 European); without a recorded attendance: 0 | kept: the latest week only (the list the Results screen shows)
 
 ==== UI14. A text match from what the watched match already has ====
-10 of one club's matches: the match's events and commentary are ready in 52 ms a match with no pictures built | commentary lines a match 161 | of the kinds a text match would show (goals, shots saved, wide, blocked or off the woodwork, cards, injuries, substitutions, offsides, set pieces, the whistles) 32
+10 of one club's matches: the match's events and commentary are ready in 60 ms a match with no pictures built | commentary lines a match 161 | of the kinds a text match would show (goals, shots saved, wide, blocked or off the woodwork, cards, injuries, substitutions, offsides, set pieces, the whistles) 32
 kinds, in all: PASS 7868, TACKLE 924, INTERCEPTION 923, CLEARANCE 666, TAKE_ON 290, THROW_IN 180, CROSS 61, FOUL 54, GOAL_KICK 51, OFFSIDE 50, SHOT_WIDE 45, DEFLECTION 44, KICK_OFF 30, SHOT_SAVED 30, CARD 28, SHOT_BLOCKED 25, GOAL 20, FREE_KICK 17, SHOT_POST 17, CORNER 17, HALF_TIME 10, SECOND_HALF 10, FULL_TIME 10, SHOOTOUT_BALL 10, SHOOTOUT_KICK 10, SHOOTOUT_SHOT 10, APPEAL 5, DECISION 5, SENT_OFF 3, ET_START 2, NO_GOAL 2, ET_HALF 1, ET_END 1, PENALTIES 1, SHOOTOUT_RESULT 1, PENALTY 1, OFF_BALL 1, CONSULT 1
 
 ==== UI22. The youth team of a new game ====
 youth team at the start: 0 players | academy grade 1 (prospects a summer by grade: 1, 2, 3, 4, one more with a Good or Excellent youth coach) | youth coach: none | room for 10, nobody past 21 | a youth player's wage £40 a week
+the summer prospect of a Division 4 club with a grade 1 academy and no youth coach (40 players of 40 seasons): skill 15 to 33, mean 23.2 | age 16 to 18 | room to grow 10 to 20, mean 15.3 | the first-team squad's mean skill at those clubs at the start 32.9
+computer clubs with a youth player after those seasons: 0 of 5080 (a youth team is kept for a club with a human manager only)
+the rule (engine.js, youthIntake): skill about the division's mean first-team skill less 14, plus 2 a grade of academy (Division 4: 24; 3: 36; 2: 48; 1: 60), never under 15; age 16 to 18; potential 8 to 18 above skill, plus 2 a grade and 4 a grade of youth coach
+
+==== UI23. The match report's Penalties and free kicks card ====
+a season, 1205 matches with a record: the card would read "No penalty and no direct free kick at goal in this match" in 213 (18%)
+penalties 366 (283 scored, 83 not): each stays on the report, in the score header (a goal marked "pen", or the "Pen missed" row)
+direct free kicks at goal 1703 (106 scored, marked "free kick" in the header; 1597 not scored, listed nowhere else on the report, in 886 matches, 74%) | they stay in the match record and in the shot totals
+matches settled by a shoot-out 13: their kick-by-kick table is a separate card, drawn by the same code

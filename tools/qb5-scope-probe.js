@@ -1,7 +1,7 @@
 'use strict';
 // Stage Q, Q-b5, the scope review (John's list of 16 December 2026): the figures the review quotes, read from the game as it is.
 // READ ONLY. It plays games in memory and prints what it finds; it writes nothing and changes nothing in the game.
-//   node tools/qb5-scope-probe.js            (about a minute)
+//   node tools/qb5-scope-probe.js            (about a minute and a half)
 // Every game is made and played on its own, one after another: with the substitution rules off a new game draws on the page's one
 // stream of random numbers (engine.js, the top), so two games made first and then played in turn are not the same two games.
 const path = require('path');
@@ -133,4 +133,28 @@ head('UI14. A text match from what the watched match already has');
 head('UI22. The youth team of a new game');
 { const g = E.newGame({ seed: SEED, userClub: CLUB }), u = g.clubs[g.userClub];
   console.log('youth team at the start:', E.reservesOf(g, u).length, 'players | academy grade', u.academy, '(prospects a summer by grade:', E.CFG.ACADEMY_INTAKE.join(', ') + ', one more with a Good or Excellent youth coach) | youth coach:', ['none', 'average', 'good', 'excellent'][u.staff.youth || 0], '| room for', E.CFG.RESERVES_CAP + ', nobody past', E.CFG.RESERVES_MAX_AGE, '| a youth player\'s wage', money(E.CFG.YOUTH_WAGE), 'a week');
+}
+{ // what the existing maker gives a grade 1 academy with no youth coach: the summer prospect of a Division 4 club, 40 seasons
+  const skill = [], age = [], room = [], first = []; let others = 0, clubs = 0;
+  for (let s = 0; s < 40; s++){ const g = E.newGame({ seed: 8000 + s, userClub: CLUB }); g.clubs[g.userClub].balance = 800000; const squad0 = mean(E.squadOf(g, g.clubs[g.userClub]).map(p => p.skill));
+    for (let w = 0; w < E.CFG.WEEKS; w++){ E.advanceWeek(g); unsack(g); }
+    for (const c of g.clubs) if (c.id!==g.userClub){ clubs++; if ((c.reserves || []).length) others++; }
+    const news = g.news.map(n => n.text).find(t => /^Youth intake/.test(t)) || '';
+    for (const p of Object.values(g.players)) if (news.includes(p.name + ' (') && p.age <= 18 && p.club===g.userClub){ skill.push(p.skill); age.push(p.age); room.push(p.pot - p.skill); first.push(squad0); } }
+  console.log('the summer prospect of a Division 4 club with a grade 1 academy and no youth coach (' + skill.length, 'players of 40 seasons): skill', Math.min(...skill), 'to', Math.max(...skill) + ', mean', mean(skill).toFixed(1), '| age', Math.min(...age), 'to', Math.max(...age), '| room to grow', Math.min(...room), 'to', Math.max(...room) + ', mean', mean(room).toFixed(1), '| the first-team squad\'s mean skill at those clubs at the start', mean(first).toFixed(1));
+  console.log('computer clubs with a youth player after those seasons:', others, 'of', clubs, '(a youth team is kept for a club with a human manager only)');
+  console.log('the rule (engine.js, youthIntake): skill about the division\'s mean first-team skill less 14, plus 2 a grade of academy (Division 4:', E.CFG.DIV_MEAN[4] - 14 + 2 + '; 3:', E.CFG.DIV_MEAN[3] - 14 + 2 + '; 2:', E.CFG.DIV_MEAN[2] - 14 + 2 + '; 1:', E.CFG.DIV_MEAN[1] - 14 + 2 + '), never under 15; age 16 to 18; potential 8 to 18 above skill, plus 2 a grade and 4 a grade of youth coach');
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+head('UI23. The match report\'s Penalties and free kicks card');
+{ const g = E.newGame({ seed: SEED, userClub: 20 }); let n = 0, none = 0, pens = 0, penGoal = 0, penMissed = 0, fks = 0, fkGoal = 0, fkNot = 0, withFkNot = 0, so = 0;
+  for (let w = 0; w < E.CFG.WEEKS; w++){ const res = E.advanceWeek(g); unsack(g);
+    for (const m of res){ const ev = E.setPieceRows(m.stats); if (!ev) continue; n++; if (!ev.length) none++; let f = 0;
+      for (const e of ev){ if (e.kind==='pen'){ pens++; if (e.outcome==='goal') penGoal++; else penMissed++; } else { fks++; if (e.outcome==='goal') fkGoal++; else { fkNot++; f++; } } }
+      if (f) withFkNot++; if (E.shootOutRows(m.stats)) so++; } }
+  console.log('a season,', n, 'matches with a record: the card would read "No penalty and no direct free kick at goal in this match" in', none, '(' + Math.round(100*none/n) + '%)');
+  console.log('penalties', pens, '(' + penGoal, 'scored,', penMissed, 'not): each stays on the report, in the score header (a goal marked "pen", or the "Pen missed" row)');
+  console.log('direct free kicks at goal', fks, '(' + fkGoal, 'scored, marked "free kick" in the header;', fkNot, 'not scored, listed nowhere else on the report, in', withFkNot, 'matches,', Math.round(100*withFkNot/n) + '%) | they stay in the match record and in the shot totals');
+  console.log('matches settled by a shoot-out', so + ': their kick-by-kick table is a separate card, drawn by the same code');
 }

@@ -1,14 +1,14 @@
-# Stage Q, Q-b5: John's consolidated interface list, as received
+# Stage Q, Q-b5: John's consolidated interface review, as received
 
-**Received 16 December 2026, 12:29, as an attached text. Kept here word for word.**
+**Received 16 December 2026, 13:11, as an attached text. Kept here word for word: 23 items (UI01 to UI23) and sections 1 to 17.**
 
-**It arrived cut short.** It says there are 23 numbered items. The text stops part of the way through UI22 (the last words are "the first intake doesn't arrive until the end of the season."), and UI23 and anything after it are not in it. John has been asked for the rest; this file is to be replaced with the whole text when it comes. The review of the 22 items that did arrive is `MATCHDAY-STAGE-Q-B5-SCOPE.md`.
+A first copy, sent at 12:29 the same day, was cut short part of the way through UI22. Everything in that first copy is the opening of this one; its markdown marks apart, the words are the same. The response to this list is `MATCHDAY-STAGE-Q-B5-SCOPE.md`.
 
 Everything below this line is John's, unaltered.
 
 ---
 
-# Q-b5 – Consolidated Interface Review, Scope and Timeline
+Q-b5 – Consolidated Interface Review, Scope and Timeline
 
 I've now completed my initial screen-by-screen review of the management interfaces and matchday screens, working through the feedback with ChatGPT.
 
@@ -22,13 +22,13 @@ At this stage, I would like us to review the requirements, agree the scope, iden
 
 ---
 
-# 1. Overall Design Philosophy
+1. Overall Design Philosophy
 
 One of the main things that has become apparent during my review is that some areas of the game provide too much guidance about how the manager should play, while other areas don't provide enough information to make informed decisions.
 
 I want to move towards the following principle:
 
-**Give the manager the information they need to make decisions, but don't tell them which decisions to make.**
+Give the manager the information they need to make decisions, but don't tell them which decisions to make.
 
 Part of the enjoyment of a football management game is experimenting, making mistakes, discovering what works and experiencing the consequences of those decisions.
 
@@ -47,9 +47,9 @@ The Premium Dark design remains approved. Please retain the existing visual iden
 
 ---
 
-# 2. Startup, Main Menu and Club Home
+2. Startup, Main Menu and Club Home
 
-## UI01 – Remove the old startup screen
+UI01 – Remove the old startup screen
 
 When launching the game, the old blue startup screen appears briefly before the new Premium Dark main menu loads.
 
@@ -57,7 +57,7 @@ Please remove this so that the initial experience is consistent with the new des
 
 If a loading screen is technically necessary, use a dark, appropriately branded loading screen without introducing an artificial delay.
 
-## UI02 – Main Menu footer
+UI02 – Main Menu footer
 
 Remove the following text from the bottom of the main menu:
 
@@ -67,7 +67,7 @@ The version information, acknowledgement, disclaimer and relevant usage/privacy 
 
 I'm happy with the rest of the main menu, including the logo, tagline, buttons and overall layout.
 
-## UI03 – Club Home update notification
+UI03 – Club Home update notification
 
 Remove the version update notification and associated “See what's new” button from the Club Home screen.
 
@@ -75,7 +75,7 @@ What's New is already accessible from the opening menu and doesn't need to be re
 
 The This Week section should focus on information relevant to managing the football club.
 
-## UI04 – Development build section
+UI04 – Development build section
 
 Remove the entire Development Build section from the customer-facing game.
 
@@ -85,9 +85,9 @@ We should now begin separating the customer-facing experience from our internal 
 
 ---
 
-# 3. Fixtures, Results and Scouting
+3. Fixtures, Results and Scouting
 
-## UI05 – Fixtures screen
+UI05 – Fixtures screen
 
 Remove the following explanatory text from the bottom of the Fixtures screen:
 
@@ -97,7 +97,7 @@ Where relevant, use clear contextual indicators such as AET, Pens or Neutral so 
 
 I'm happy with the remainder of this screen.
 
-## UI06 – Results screen attendances
+UI06 – Results screen attendances
 
 Please add match attendances to the Results screen.
 
@@ -114,7 +114,7 @@ Please ensure the layout remains suitable for mobile devices.
 
 If historical attendance information isn't available, please establish what is possible rather than generating replacement figures.
 
-## UI07 – Clickable results
+UI07 – Clickable results
 
 Please make my own club's results clickable so that I can open the corresponding match report directly from the Results screen, as I can from the Fixtures screen.
 
@@ -122,7 +122,7 @@ Retain the existing amber highlighting of my club's results.
 
 Returning from the match report should take me back to the same Results screen and selected division or competition.
 
-## UI08 – Scout Report presentation
+UI08 – Scout Report presentation
 
 Rather than separating the Scout Report into sections labelled Average, Good and Excellent, I would prefer one consolidated report containing the information available to the manager based on the quality of their employed scout.
 
@@ -138,9 +138,9 @@ This is primarily a presentation change. Please retain the existing scouting cal
 
 ---
 
-# 4. Matchday Experience
+4. Matchday Experience
 
-## UI09 – Pre-match team comparison
+UI09 – Pre-match team comparison
 
 Before committing to the match, I would like to see a clearer comparison between my team and the opposition.
 
@@ -169,7 +169,7 @@ The intention is to give the manager useful information immediately before the m
 
 The information should refresh if the manager changes their team selection, formation or tactics.
 
-## UI10 – Back to Club from Matchday
+UI10 – Back to Club from Matchday
 
 There needs to be a clear opportunity to return to the club management screens before committing to playing the match.
 
@@ -189,7 +189,7 @@ Please verify this for both rules-on and standard paths, including hot-seat game
 
 Retain the existing Watch Match, Instant Result and replay functionality.
 
-## UI14 – Restore the text-based match viewer
+UI14 – Restore the text-based match viewer
 
 I would like to bring back the option to experience a match through a traditional text-based match viewer.
 
@@ -213,17 +213,17 @@ All three methods must use the same authoritative match engine and underlying ou
 
 ---
 
-# 5. Player Tables, Transfer Market and League Tables
+5. Player Tables, Transfer Market and League Tables
 
-## UI11 – Skill and potential presentation
+UI11 – Skill and potential presentation
 
 I would like a consistent approach to displaying player skill and potential throughout the game.
 
 My preferred format is:
 
-**SK / POT**
+SK / POT
 
-**38 ▲15**
+38 ▲15
 
 In this example, the player's current skill is 38, and their identified potential skill increase is 15.
 
@@ -245,7 +245,7 @@ Apply the same approach wherever appropriate, including:
 
 Please ensure this is understandable on mobile without relying on hover tooltips and that existing scouting restrictions are preserved.
 
-## UI12 – Custom transfer budget
+UI12 – Custom transfer budget
 
 The current transfer market price filters are too restrictive.
 
@@ -262,7 +262,7 @@ Selecting Custom should allow me to enter my own maximum transfer budget.
 
 Please apply this to the relevant transfer market and scout search functionality while retaining the existing filters.
 
-## UI13 – Transfer market pagination
+UI13 – Transfer market pagination
 
 When searching for players, the game may return something like 123 matches but only display the best 40.
 
@@ -280,7 +280,7 @@ If it's an intentional gameplay restriction, we should discuss the best solution
 
 I don't want to inadvertently remove an existing benefit of employing a better scout.
 
-## UI15 – Clickable players from league statistics
+UI15 – Clickable players from league statistics
 
 When viewing the league's top scorers, I would like to be able to click on a player, inspect their available information and potentially make a transfer offer.
 
@@ -298,13 +298,13 @@ I'm not looking to introduce a significant new player profile system at this sta
 
 ---
 
-# 6. Club Finances
+6. Club Finances
 
 These are particularly important improvements because I have experienced situations where I've been sacked for running out of money without having sufficient financial information to anticipate the problem.
 
 The financial challenge should come from managing the club successfully, rather than not having access to the information needed to manage it.
 
-## UI16 – Forecast annual operating profit or loss
+UI16 – Forecast annual operating profit or loss
 
 The Money screen currently provides an estimated annual turnover, but this doesn't tell me whether the club is operating profitably.
 
@@ -316,12 +316,11 @@ I would like to see:
 
 For example, from one of my screenshots:
 
-| Item | Weekly cost |
-|---|---:|
-| Player wages | £19,790 |
-| Staff wages | £2,130 |
-| Ground upkeep | £2,598 |
-| Total | £24,518 |
+Item| Weekly cost
+Player wages| £19,790
+Staff wages| £2,130
+Ground upkeep| £2,598
+Total| £24,518
 
 If these costs were incurred for all 42 weeks of the season, that would represent annual operating costs of £1,029,756.
 
@@ -343,7 +342,7 @@ I don't expect the forecast to be perfectly accurate because future sporting per
 
 This is a financial information improvement, not a request to change the underlying finance engine.
 
-## UI17 – Weekly financial statements
+UI17 – Weekly financial statements
 
 I would like the Recent Transactions section to operate more like a bank statement.
 
@@ -353,14 +352,13 @@ My preferred approach is to show each week's net movement alongside the closing 
 
 For example:
 
-| Week | Net movement | Closing balance |
-|---|---:|---:|
-| Opening | — | £20,000 |
-| Week 1 | +£341,193 | £361,193 |
-| Week 2 | -£2,630 | £358,563 |
-| Week 3 | +£25,165 | £383,728 |
-| Week 4 | -£23,108 | £360,620 |
-| Week 5 – Current | -£314,000 | £46,620 |
+Week| Net movement| Closing balance
+Opening| —| £20,000
+Week 1| +£341,193| £361,193
+Week 2| -£2,630| £358,563
+Week 3| +£25,165| £383,728
+Week 4| -£23,108| £360,620
+Week 5 – Current| -£314,000| £46,620
 
 These figures are based on one of my previous screenshots.
 
@@ -368,7 +366,7 @@ I should then be able to expand an individual week to see the underlying transac
 
 For example:
 
-**Week 4**
+Week 4
 
 - Player wages: -£18,740
 - Staff wages: -£2,130
@@ -391,9 +389,9 @@ Please investigate the existing transaction history and any save-size or migrati
 
 ---
 
-# 7. Ground and Stadium Management
+7. Ground and Stadium Management
 
-## UI18 – Starting safety levels and improvement costs
+UI18 – Starting safety levels and improvement costs
 
 When starting with a new club, the ground safety level is almost always poor.
 
@@ -403,11 +401,10 @@ The other issue is that safety improvements currently appear extremely expensive
 
 In one example:
 
-| Improvement | Cost |
-|---|---:|
-| +10 safety | £173,000 |
-| +25 safety | £433,000 |
-| +1,000 capacity | £120,000 |
+Improvement| Cost
++10 safety| £173,000
++25 safety| £433,000
++1,000 capacity| £120,000
 
 It feels wrong that adding 10 safety points costs considerably more than increasing stadium capacity by 1,000.
 
@@ -432,7 +429,7 @@ Please propose revised figures and demonstrate the financial implications before
 
 Existing saves should not have their safety values retrospectively reset without discussion.
 
-## UI19 – Remove ticket pricing advice
+UI19 – Remove ticket pricing advice
 
 Please remove the following text:
 
@@ -448,7 +445,7 @@ Please also review whether the suggested price shortcut is necessary. I haven't 
 
 No change to the underlying ticket pricing model is requested.
 
-## UI20 – Remove stadium expansion advice
+UI20 – Remove stadium expansion advice
 
 Please remove the following text:
 
@@ -475,9 +472,9 @@ The game should provide the information needed to make the decision without maki
 
 ---
 
-# 8. Staff
+8. Staff
 
-## UI21 – Staff changes and potential wage exploit
+UI21 – Staff changes and potential wage exploit
 
 I believe there may be an exploit in the current staff system.
 
@@ -513,11 +510,281 @@ Please report your findings and proposed solution before implementing any change
 
 ---
 
-# 9. Youth Academy
+9. Youth Academy
 
-## UI22 – Starting youth team players
+UI22 – Starting youth team players
 
 I really enjoy the Youth Academy feature, particularly the ability to promote youth team players into the first-team squad and develop them over time.
 
 However, when starting a new game, the youth team is empty and the first intake doesn't arrive until the end of the season.
 
+This means that someone playing Soccer Manager '91 for the first time has to complete an entire season before experiencing this feature.
+
+Some new users may never discover it.
+
+I would therefore like a new club to start Season 1, Week 1 with a couple of youth team players already available.
+
+My initial preference would be two players.
+
+This would allow new managers to immediately explore the Youth Academy, assess their prospects and potentially promote someone into the first-team squad.
+
+Please consider the following:
+
+- Starting youth players should have realistic ages, skill levels and potential.
+- They should not automatically be exceptionally talented players.
+- Their quality should be consistent with the club's existing youth academy and youth development mechanics.
+- Existing youth wages, capacity, age limits and promotion rules should continue to apply.
+- The normal annual youth intake should continue.
+- Existing saves must not suddenly receive additional players.
+- Please consider how this should apply to AI-controlled clubs and whether it has any wider balancing implications.
+
+We should also ensure that the Youth screen accurately describes when the next intake will arrive, now that the academy is no longer necessarily empty at the start of the game.
+
+I'm not looking to redesign the Youth Academy. I simply want players to experience this existing feature much earlier.
+
+Please establish whether we can achieve this by reusing the existing youth player generation system during initial game creation.
+
+---
+
+10. Match Reports
+
+UI23 – Remove Penalties and Free Kicks section
+
+Please remove the dedicated Penalties and Free Kicks section from the match report.
+
+I don't think this section adds much to the overall presentation and it looks a little odd compared with the other information within the report.
+
+Important incidents, such as penalty goals, missed penalties, disciplinary events and significant chances, should remain available through the appropriate existing sections or match events.
+
+This is purely a presentation change.
+
+We should not remove underlying match event data, change the match engine or affect historical records and statistics.
+
+---
+
+11. Screens and Features Already Approved
+
+Please don't interpret this review as a request to redesign the entire management interface.
+
+I'm happy with the overall Premium Dark design and the screens that haven't required specific amendments.
+
+In particular, the Saved Games screen is approved as it stands, including its browser save slots and export/import functionality.
+
+The latest matchday artwork is also approved and closed, including the linesman flag amendments.
+
+The following decisions remain in place:
+
+- Locked Blender D2/Floyo artwork.
+- Approved Premium Dark design.
+- 2.0x matchday pace, including penalty shoot-outs.
+- Existing graphical matchday experience.
+- Existing save functionality and safeguards.
+- No further video recordings required for routine visual reviews.
+
+Any outstanding artwork observations already scheduled for Q-d should remain there rather than reopening the entire artwork stage.
+
+---
+
+12. Existing Backlog and Related Issues
+
+Please cross-reference the above against the existing development backlog, particularly:
+
+Q14 – Historical match reports
+
+Historical match reports can display “a player since gone” for departed players and may show a player's current position rather than their position at the time of the match.
+
+Where the relevant historical information exists, this should be corrected, with a safe fallback where it doesn't.
+
+V15 – Half-time management interface
+
+Please ensure any relevant outstanding requirements remain accounted for.
+
+V16 – Matchday options, navigation and transitions
+
+Several of the above items now cover this area.
+
+V17 – Management screens
+
+The Q-b5 review substantially expands and clarifies the requirements under this heading.
+
+Please also retain any outstanding work relating to communication of preferred substitutes and stand-ins.
+
+Where an existing backlog item overlaps with UI01–UI23, please cross-reference it rather than duplicating the work.
+
+Existing Q-c and Q-d items, including camera, performance and acceptance issues, should remain on the roadmap.
+
+---
+
+13. Proposed Q-b5 Work Packages
+
+To make this more manageable, I suggest dividing Q-b5 into a number of logical work packages.
+
+These are proposed groupings rather than a fixed implementation order.
+
+Work package| Scope
+A – Interface cleanup| UI01–UI05, UI19, UI20, UI23
+B – Information and navigation| UI06–UI08, UI11–UI13, UI15
+C – Matchday experience| UI09, UI10, UI14
+D – Financial management| UI16, UI17
+E – Gameplay and balance investigations| UI18, UI21, UI22
+
+Please feel free to recommend a different grouping if there are shared technical dependencies or a more efficient implementation sequence.
+
+I would prefer logical checkpoints that allow me to review several related changes together, rather than requiring 23 individual preview builds.
+
+However, more complex changes, particularly the text-based match viewer and financial management screens, may benefit from their own dedicated review checkpoint.
+
+Work Package E should initially be treated as investigation and proposals, with implementation subject to approval of the recommended solutions.
+
+---
+
+14. Development Safeguards
+
+The functional feature freeze remains in place.
+
+Although some of the above requests touch gameplay mechanics, they should be treated as specifically scoped exceptions requiring agreement, rather than an opportunity to introduce unrelated features or rebalance the entire game.
+
+Please continue to preserve:
+
+- Existing authoritative match results.
+- Rules-off engine behaviour and established regression fingerprints.
+- Rules-on engine integrity.
+- Watched, skipped and unwatched match equivalence.
+- Deterministic save and reload behaviour.
+- First-half immutability.
+- Half-time management and substitution functionality.
+- Financial accuracy and reconciliation.
+- Historical statistics.
+- Player eligibility and scouting restrictions.
+- Hot-seat privacy and functionality.
+- Offline play.
+- Existing save compatibility and migration.
+
+No fabricated match events or historical information should be introduced to improve presentation.
+
+Please retain all existing testing thresholds. We shouldn't weaken regression or performance thresholds simply to achieve a passing result.
+
+All work should remain on the milestone-4-matchday branch unless explicitly agreed otherwise.
+
+No merge to main, deployment, release tag, history rewrite or activation of rules-on functionality in the standard or production build is authorised by this message.
+
+---
+
+15. Remaining Roadmap
+
+I want to ensure we retain visibility of the overall project roadmap.
+
+Q-b5 – Management screens and interface polish
+
+Agree scope, implement approved changes, review the interfaces and establish our initial final interface baseline.
+
+Q-c – Performance optimisation
+
+Once the interface work is complete, we should concentrate on optimising the complete game.
+
+This should include:
+
+- Match setup times.
+- Tap-to-first-picture times.
+- Frame rates and slow frames.
+- Occasional freezes and worst-frame performance.
+- Memory usage.
+- Caching and unnecessary rebuilding.
+- Half-time transitions.
+- General interface responsiveness.
+- Weekly game processing.
+- Outstanding camera performance issues.
+
+The existing performance thresholds and outstanding Q25, Q30 and Q31 observations should remain documented.
+
+Our previously discussed setup-time improvement targets of approximately 300 ms, with 250 ms as a stretch target, should remain under consideration, without sacrificing visual quality or game integrity.
+
+Final performance acceptance criteria should be agreed during Q-c.
+
+I would also like to repeat controlled benchmark testing on my Galaxy S23 Ultra, with multiple alternating runs at the beginning and end of Q-c, so we have meaningful real-device comparisons.
+
+Q-d – Final acceptance testing
+
+Comprehensive testing of the release-equivalent game, including:
+
+- Extended careers.
+- All divisions and competitions.
+- Long-term season simulations.
+- Maximum hot-seat functionality.
+- Save and reload behaviour.
+- Offline functionality.
+- Save migration and storage.
+- Remaining artwork and camera observations.
+- Final real-device testing.
+- All approved matchday and managerial functionality.
+
+We should ensure we test a release-equivalent build with the intended final features enabled before approving the game for release.
+
+Milestone 5 – Commercial preparation
+
+Once the game itself is ready, move towards commercial preparation.
+
+Milestone 6 – Marketing and launch
+
+Prepare for the public launch of Soccer Manager '91.
+
+I don't want the interface review to cause us to lose sight of the remaining milestones or introduce unnecessary scope beyond what is required to complete the game.
+
+---
+
+16. Scope, Estimates and Timelines
+
+Before commencing implementation, I would like you to review all 23 items and come back with a structured response.
+
+For each item, please provide:
+
+1. Whether you agree with the proposed change.
+2. Any technical concerns or alternative recommendations.
+3. Whether existing functionality can be reused.
+4. Any dependencies on other items.
+5. The expected development effort.
+6. Any implications for gameplay balance, save compatibility or performance.
+7. The proposed testing and acceptance criteria.
+
+Please distinguish between straightforward interface changes, more substantial technical changes and items requiring further investigation.
+
+In particular, I would like to understand the relative complexity of:
+
+- Restoring the text-based match viewer.
+- Implementing the pre-match navigation changes.
+- Providing meaningful financial forecasts.
+- Introducing weekly financial statements.
+- Investigating ground safety economics.
+- Investigating the potential staff exploit.
+- Providing starting youth team players.
+
+Please then provide:
+
+- Your recommended Q-b5 implementation plan.
+- Proposed work packages and checkpoints.
+- Estimated development effort and realistic timelines for each package.
+- An overall estimated timeline for completing Q-b5.
+- Any work that you believe should instead be deferred until Q-c or Q-d.
+- Any decisions you require from me before proceeding.
+
+Please also highlight any assumptions or uncertainties affecting these estimates.
+
+I would rather agree a realistic timeline now than rush the remaining work and introduce unnecessary problems.
+
+---
+
+17. Future Interface Amendments
+
+Although I've now completed this initial interface review, I reserve the right to make further interface amendments once we have what we consider to be the initial final version of the game.
+
+There may be things I notice during longer careers, performance testing or final acceptance testing that haven't become apparent during this review.
+
+I don't intend for this to become an ongoing redesign exercise or an excuse for unnecessary scope creep.
+
+However, I also don't want us to reach the final stages of development and feel unable to correct something that clearly improves the experience.
+
+We can assess any further requests individually, taking into account their importance, complexity and impact on the overall launch timeline.
+
+For now, the above 23 items represent the consolidated Q-b5 interface review.
+
+Please do not commence implementation until we've reviewed your response, agreed the scope and established the proposed timelines and checkpoints.
