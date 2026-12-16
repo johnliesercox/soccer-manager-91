@@ -909,7 +909,7 @@ async function keepBeforeUpgrade(raw, st){
 
 // ---------- app state ----------
 // What each menu remembers while a manager is in it: which tab, which division, the scout's brief and the list it found.
-const freshTabs = () => ({ transfers:'list', table:null, tview:null, scout:{}, club:'money', results:null, brief:{pos:'ANY', age:'any', skill:0, value:0}, report:null });
+const freshTabs = () => ({ transfers:'list', table:null, scout:{}, club:'money', results:null, brief:{pos:'ANY', age:'any', skill:0, value:0}, report:null });   // (UI24: the Home crowds view is S.tab.tview, present only while it is chosen, so a fresh set of menus holds nothing of it)
 const S = { state:null, screen:'title', tab:freshTabs(), hasSave:false, results:null, pendingReview:false, anim:null, prevSeason:1 };
 // MENU DEFAULTS. Entering a menu (from the bar at the foot of the screen, or by a button on another screen) opens it on its default:
 // the Transfer Market on For sale with an empty scout's brief and no list, the Club on Money, the table and the results on the
@@ -917,7 +917,7 @@ const S = { state:null, screen:'title', tab:freshTabs(), hasSave:false, results:
 // rating. Moving about inside a menu, and coming back to it from a player's page or a report (go, not enter), changes nothing.
 const MENU_DEFAULT = {
   transfers(){ const f = freshTabs(); S.tab.transfers = f.transfers; S.tab.scout = f.scout; S.tab.brief = f.brief; S.tab.report = null; },
-  table(){ S.tab.table = null; S.tab.tview = null; },   // (UI24: the League tables screen opens on the league table, the default)
+  table(){ S.tab.table = null; delete S.tab.tview; },   // (UI24: the League tables screen opens on the league table, the default)
   club(){ S.tab.club = 'money'; S.tab.rename = null; },
   squad(){ S.xiMode = 'league'; S.trainOpen = undefined; S.planOpen = undefined; S.learnOpen = null; },
   results(){ S.tab.results = null; },
@@ -2473,7 +2473,7 @@ async function act(a, d){
     case 'scoutclub': S.tab.scout.club = +d.c; render(); break;
     case 'scoutback': S.tab.scout.club = null; render(); break;
     case 'tdiv': S.tab.table = +d.d; render(); break;
-    case 'tview': S.tab.tview = d.v==='crowds'? 'crowds' : null; render(); break;   // (UI24: League table, the default, or Home crowds)
+    case 'tview': if (d.v==='crowds') S.tab.tview = 'crowds'; else delete S.tab.tview; render(); break;   // (UI24: League table, the default, or Home crowds)
     case 'ctab': S.tab.club = d.t; render(); break;
     case 'rndiv': S.tab.rename = {div:+d.d, club:null}; render(); break;
     case 'rnclub': S.tab.rename.club = d.c===''? null : +d.c; render(); break;
