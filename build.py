@@ -110,16 +110,23 @@ assert marks and len(marks) % 2 == 0 and all(m == (DEV_OPEN if i % 2 == 0 else D
 dev_out = whole.replace(DEV_OPEN, '').replace(DEV_CLOSE, '')                                   # a development file: everything
 out = re.sub(re.escape(DEV_OPEN) + r'.*?' + re.escape(DEV_CLOSE), '', whole, flags=re.S)       # the customer game: no development tool
 assert DEV_OPEN not in out and DEV_CLOSE not in out and DEV_OPEN not in dev_out and DEV_CLOSE not in dev_out
-open('soccer-manager-91.html', 'w').write(out.replace('<!--SITE-->', ''))
+# Each file is written whole or not at all (Stage Q, Q-b5a, 16 December 2026): the text goes to a temporary file beside it, which then takes its place in
+# one step. Three suites make the rules-on preview while they run, and so write these files again in the middle of a full regression that runs two suites at
+# a time; a suite in the other lane must never read a file that is half written. The files are, byte for byte, what they were.
+def put(name, text):
+    tmp = '%s.tmp-%d' % (name, os.getpid())
+    with open(tmp, 'w') as f: f.write(text)
+    os.replace(tmp, name)
+put('soccer-manager-91.html', out.replace('<!--SITE-->', ''))
 site = out.replace('<!--SITE-->', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-192.png">')
-open('index.html', 'w').write(site)
+put('index.html', site)
 # The development file, made by every build: the game with its development tools, its own saved games, nothing sent anywhere (ui.html,
 # PREVIEW_DEV). A file to open from disk, never deployed, and not committed. The suites and tools that use the development tools open it
 # (harness.js, boot({ dev: true })); the bench for a real phone is made from it (tools/device-bench.js), since the measuring screen is in it.
 dev_ver = re.search(r"const APP_VERSION = '([^']+)'", dev_out).group(1)
 dev_file = dev_out.replace('<!--SITE-->', '').replace('<head>', "<head>\n<script>window.SM91_PREVIEW='dev';</script>", 1).replace("<title>Soccer Manager '91</title>", "<title>Soccer Manager '91 (development build)</title>", 1).replace("const APP_VERSION = '%s'" % dev_ver, "const APP_VERSION = '%s development build'" % dev_ver, 1)
 assert dev_file.count("window.SM91_PREVIEW='dev'") == 1 and "development build'" in dev_file
-open('soccer-manager-91-dev.html', 'w').write(dev_file)
+put('soccer-manager-91-dev.html', dev_file)
 # PREVIEW=subs python3 build.py also writes the Stage S playable preview (checkpoint S-c): the same game as soccer-manager-91.html with
 # the substitution rules switched on for that file alone (SM91_PREVIEW, read by ui.html), its own saved games, nothing sent anywhere.
 # It is a file to open from disk, never deployed, and is not committed.
@@ -127,7 +134,7 @@ if os.environ.get('PREVIEW') == 'subs':
     import re
     ver = re.search(r"const APP_VERSION = '([^']+)'", dev_out).group(1)
     prev = dev_out.replace('<!--SITE-->', '').replace('<head>', "<head>\n<script>window.SM91_PREVIEW='subs';</script>", 1).replace("<title>Soccer Manager '91</title>", "<title>Soccer Manager '91 (substitutions preview)</title>", 1).replace("const APP_VERSION = '%s'" % ver, "const APP_VERSION = '%s subs preview'" % ver, 1)
-    open('soccer-manager-91-subs-preview.html', 'w').write(prev)
+    put('soccer-manager-91-subs-preview.html', prev)
     print('preview: soccer-manager-91-subs-preview.html')
 # PREVIEW=compare python3 build.py also writes the comparison build (Stage Q, Q-b1, the closeout; John, 13 December 2026: "Please
 # retain our development comparison options where practical, without requiring the final commercial build to carry unnecessary
@@ -140,7 +147,7 @@ if os.environ.get('PREVIEW') == 'compare':
     cmp_dir = os.environ.get('COMPARE_LIBRARY', 'build/compare-library')
     ver = re.search(r"const APP_VERSION = '([^']+)'", dev_out).group(1); normal = asset_part(assets); assert dev_out.count(normal) == 1
     prev = dev_out.replace(normal, asset_part(asset_sets(cmp_dir)), 1).replace('<!--SITE-->', '').replace('<head>', "<head>\n<script>window.SM91_PREVIEW='compare';</script>", 1).replace("<title>Soccer Manager '91</title>", "<title>Soccer Manager '91 (comparison build)</title>", 1).replace("const APP_VERSION = '%s'" % ver, "const APP_VERSION = '%s comparison build'" % ver, 1)
-    open('soccer-manager-91-compare-preview.html', 'w').write(prev)
+    put('soccer-manager-91-compare-preview.html', prev)
     print('comparison build: soccer-manager-91-compare-preview.html', len(prev), 'bytes')
 print('development file: soccer-manager-91-dev.html', len(dev_file), 'bytes')
 print(len(out), 'bytes, matchday modules:', len(MATCHDAY_FILES), 'asset sets:', ', '.join(assets.keys()) or 'none', '| Iso draws', default_style or 'the generated art')
