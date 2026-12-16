@@ -1,5 +1,7 @@
 # Stage Q, Q-b5a: completed, for your visual review (16 December 2026)
 
+**Approved and closed by John, 16 December 2026, 22:04:** "I formally approve and close Q-b5a at checkpoint commit `c71d1ee`, build `1.8.0-matchday-qb5a2`, with the tested code at `1befb25`." His message is kept word for word in `MATCHDAY-STAGE-Q-B5A-APPROVAL.md`. The one extreme case at 360 points (section 4) is left as it is and kept as an observation for Q-d. The note below is as it was sent to him.
+
 **The five things you asked for before closing Q-b5a are done.** Build `1.8.0-matchday-qb5a2`, code as at commit `1befb25` on `milestone-4-matchday`. It waits for your visual review and formal approval; Q-b5b is not started.
 
 * **UI08, the scout report:** one consolidated report, as in the picture you agreed in principle.
