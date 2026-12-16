@@ -17,6 +17,8 @@
 //   UI23  the match report has no Penalties and free kicks card (test-match-reports-ui.js holds the report to its record)
 //   Q14   the report's note beside a man who played out of his own line states his own position, which cannot have changed
 //   D11   the lines of advice he listed are gone, and the controls and the facts beside them are still there
+// And, from his review of the checkpoint (16 December, 18:32): the two reworded lines of the Scout tab and Q34 (a table of players
+// with a Buy button that is wider than its card puts the button under the price).
 const fs = require('fs'), path = require('path');
 const { boot } = require('./harness.js');
 let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL', m); } };
@@ -185,6 +187,24 @@ const T = e => e? e.textContent.replace(/\s+/g, ' ').trim() : '';
       ok(!/Back yourselves/.test(src) && /Paid per league win, week by week\.'/.test(src), 'D11: the sponsor paid by the win is described and not urged');
       ok(src.split('most of those fans would have paid on the gate anyway').length - 1 === 1 && /<h2>Pre-season<\/h2><p>[^<]*most of those fans would have paid on the gate anyway/.test(src) && /Season tickets are paid for now and cover all 15 home league games\. At each of those games \$\{Math\.round\(100\*E\.CFG\.ST_HOLDER_WALKUP\)\}% of the season tickets sold are counted as part of the crowd and pay nothing at the gate\./.test(src), 'D11: on the pre-season screen season tickets are explained by how they work, with the game\'s own figure (the old sentence is left only in How to play, which is brought into line at the closeout, as agreed)');
       ok(!/Cheaper sells faster|hard to refuse|Spend on it before the FA notices|Only worth it if you're turning people away|Hire a scout to see who has room to improve|See what's new/.test(src), 'none of the lines he listed is left anywhere in the game'); }
+
+    // ---------------- the two lines of the Scout tab John asked to be reworded on 16 December (18:32), and Q34
+    { u.staff.scout = 1; A.go('home'); await H.sleep(20); await H.click('[data-nav="transfers"]', 40); await H.click('[data-a="ttab"][data-t="scout"]', 40); let t = H.text();
+      ok(t.includes('You can make offers for players who are not currently listed for transfer. Their clubs may demand more than their valuation. A good scout can also browse Europe.') && !/pay over the odds/i.test(t), 'the Scout tab says that offers can be made for unlisted players and that their clubs may demand more than their valuation, and nothing about paying over the odds');
+      await H.click('[data-a="scoutdiv"][data-d="0"]', 40); t = H.text();
+      ok(t.includes('European scouting is unavailable at your current scout grade (Average).') && !/Hire a good one|contacts abroad/i.test(t) && !H.has('[data-a="scoutclub"]'), 'Europe, with an Average scout: unavailable at the current grade, stated as a fact, and no club is listed');
+      u.staff.scout = 2; A.render(); await H.sleep(20); ok(!/European scouting is unavailable/.test(H.text()) && d.querySelectorAll('[data-a="scoutclub"]').length > 3, 'with a Good scout the European clubs are listed and the line is gone: the rule itself is as it was');
+      await H.click('[data-a="scoutdiv"][data-d="' + u.div + '"]', 40);
+      const src = read('soccer-manager-91.html'); ok(!/You'll pay over the odds|Hire a good one/.test(src), 'neither of the two old lines is left in the game');
+      // Q34: a table with a Buy button that is wider than its card is marked, and only such a table. (A page in this harness has no layout, so the two widths
+      // are given to it here; that the For sale list really fits at 380 to 400 points is measured in a browser by tools/table-fit.js, whose output is kept.)
+      ok(/body\.pd table\.fit td\.pr br\{display:inline\}body\.pd table\.fit td\.pr \.b\{margin:3px 0 0;min-height:40px\}/.test(src), 'Q34: a table marked as not fitting puts its Buy button under the price, by the same rule the narrow layout uses');
+      u.staff.scout = 3; await H.click('[data-a="ttab"][data-t="list"]', 40); const tb = () => d.querySelector('#main table'), P = H.w.HTMLElement.prototype; let tw = 369, cw = 364;
+      Object.defineProperty(P, 'offsetWidth', { configurable: true, get(){ return this.tagName === 'TABLE'? tw : 0; } }); Object.defineProperty(P, 'clientWidth', { configurable: true, get(){ return this.tagName === 'SECTION'? cw : 0; } });
+      A.render(); ok(tb().querySelector('td.pr') && tb().classList.contains('fit'), 'Q34: the For sale table, 369 points in a card of 364, is marked');
+      tw = 362; A.render(); ok(!tb().classList.contains('fit'), 'the same table at 362 points in 364 is not: a table that fits is not touched');
+      tw = 369; await H.click('[data-nav="squad"]', 40); ok(!tb().querySelector('td.pr') && !tb().classList.contains('fit'), 'and a table with no Buy button is never marked');
+      delete P.offsetWidth; delete P.clientWidth; u.staff.scout = 2; }
 
     // ---------------- the old look still starts as the old look
     { const H2 = boot({ url: 'http://localhost/?classic', pre: seeded(7) }); await H2.sleep(120); ok(!H2.d.body.classList.contains('pd') && H2.app().S.screen === 'title' && H2.errors.length === 0, 'with ?classic the page starts and stays in the old look, for comparison'); H2.w.close(); }
