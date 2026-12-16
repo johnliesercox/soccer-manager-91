@@ -1,6 +1,7 @@
 // Stage Q, Q-b5b: THE LAYOUT PROPOSAL of 16 December 2026. NOT PART OF THE GAME. Makes the proposal's pictures at phone width.
 //   node tools/qb5b-proposal/pictures.js <out dir> [<width, 384>] [<A|B|C|D>]      (the game is built first: python3 build.py)
-// Four real games, each made and played by the engine. What was decided in each is written beside it below; nothing else was.
+// Three real games, each made and played by the engine (the first is also played on into its second season). What was decided in
+// each is written beside it below; nothing else was.
 const B = require('./base.js'); const path = require('path'), fs = require('fs');
 const OUT = path.resolve(process.argv[2] || 'qb5b-pictures'), WIDTH = +(process.argv[3] || 384), ONLY = process.argv[4] || '', SITE = path.join(__dirname, '..', '..');
 (async () => { const b = await B.open(SITE, OUT, WIDTH); await b.page.addScriptTag({ path: path.join(__dirname, 'layouts.js') });
