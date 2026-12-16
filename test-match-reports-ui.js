@@ -91,15 +91,18 @@ const check = (H, E, st, m, seen, mine) => { const S = m.stats, R = E.statRows(S
       if (cs.some(k => k.type === 'R') !== tag('sent off') || (cs.length > 0 && !cs.some(k => k.type === 'R')) !== tag('booked')) bad.push('card mark on ' + name(r.id) + ': ' + c.tags);
       const p = st.players[r.id]; if (c.tap !== !!(p && p.club >= 0)) bad.push('whether ' + name(r.id) + ' opens a page'); if (c.tap && !c.said.startsWith(`${r.slot} ${name(r.id)}, rating ${r1(r.rating)}`)) bad.push('the name read out for ' + name(r.id) + ': ' + c.said); } }
   const best = R.find(r => r.id === S.motm); if (!best || !seen.potm.startsWith('Player of the match: ' + name(best.id)) || !seen.potm.endsWith(r1(best.rating))) bad.push('player of the match line: ' + seen.potm);
-  // milestone 4, stage B1: the report lists the match's penalties and direct free kicks exactly as recorded, and a shoot-out kick by kick
+  // milestone 4, stage B1: a shoot-out is shown kick by kick, exactly as recorded.
+  // CHANGED at Stage Q, Q-b5a (UI23; John, 16 December 2026: "Please remove the dedicated Penalties and Free Kicks section from the match
+  // report", "This is purely a presentation change. We should not remove underlying match event data, change the match engine or affect
+  // historical records and statistics"). This check used to require the card that listed each penalty and direct free kick, sentence by
+  // sentence, against the record. The card is gone on his instruction, so the check now requires that it is NOT drawn, for any match,
+  // and that the record it was drawn from is still there whenever the match had one (the record itself is tested in test-setpieces.js,
+  // unchanged). What he asked to keep is checked where it always was: the score header's "pen" and "free kick" marks and its row for a
+  // penalty not scored (checkHead, above, unchanged) and the shoot-out's own card (below, unchanged).
   { const ev = E.setPieceRows(S), pk = E.shootOutRows(S);
-    if (!ev){ if (seen.sp) bad.push('penalties and free kicks listed for a match that has no such record'); }
-    else if (!seen.sp) bad.push('the penalties and free kicks are not listed');
-    else { if (seen.sp.length !== ev.length) bad.push('penalties and free kicks: ' + seen.sp.length + ' listed, ' + ev.length + ' recorded');
-      ev.forEach((e, i) => { const c = seen.sp[i]; if (!c) return; if (c.kind !== e.kind || c.min !== e.min || c.outcome !== e.outcome || c.taker !== e.taker) bad.push('a penalty or free kick listed differently from its record: ' + c.text);
-        const club = (e.side === 'H'? m.home : m.away).short; if (!c.text.startsWith(`${e.min}'${e.kind === 'pen'? 'Penalty' : 'Free kick'} to ${club}.`) && !c.text.startsWith(`${e.min}' ${e.kind === 'pen'? 'Penalty' : 'Free kick'} to ${club}.`)) bad.push('how it begins: ' + c.text);
-        if (!c.text.includes(shortName(name(e.taker))) || !c.text.includes(shortName(name(e.fouler))) || (e.fouled && !c.text.includes(shortName(name(e.fouled))))) bad.push('who was in it: ' + c.text);
-        if ((e.card >= 0) !== /\((booked|sent off)\)/.test(c.text)) bad.push('its card: ' + c.text); if ((e.why === 'handball') !== /^.*Handball by/.test(c.text)) bad.push('handball or not: ' + c.text); if (e.kind === 'fk' && !c.text.includes(Math.round(Math.hypot(e.x, e.y)) + ' metres out')) bad.push('where the free kick was: ' + c.text); }); }
+    if (seen.sp) bad.push('the Penalties and free kicks card is drawn (it was removed at Q-b5a, UI23)');
+    if (/Penalties and free kicks/.test(seen.text)) bad.push('the report still has a Penalties and free kicks heading');
+    if (ev && !ev.every(e => e && (e.kind === 'pen' || e.kind === 'fk') && e.min > 0)) bad.push('the record of the penalties and free kicks is not whole');
     if (!pk){ if (seen.pk) bad.push('a shoot-out shown for a match that had none recorded'); }
     else if (!seen.pk) bad.push('the shoot-out is not shown');
     else { if (seen.pk.first !== pk.first || seen.pk.score !== pk.score.join('-') || seen.pk.kicks.length !== pk.kicks.length) bad.push('the shoot-out: who kicked first, its score or its number of kicks');

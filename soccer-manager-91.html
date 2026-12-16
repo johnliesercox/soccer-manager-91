@@ -199,6 +199,11 @@ input{width:100%;font:inherit;padding:12px;background:var(--white);color:var(--b
 .kv span:last-child{text-align:right}
 .bar{height:12px;background:var(--deep);box-shadow:inset 1px 1px 0 var(--black);margin:6px 0 12px}
 .bar i{display:block;height:100%;background:var(--orange)}
+/* Stage Q, Q-b5a: how a match was settled, beside its score (UI05); a week's results with their crowds (UI06, UI07); the bar with its percentage (UI20); the heading and the legend of a table of players (UI11); the scout's own maximum (UI12) */
+.xt{font-size:11px;font-weight:400;opacity:.85;text-transform:none;letter-spacing:0}.neu{font-size:11px}
+.kv.rs{display:grid;grid-template-columns:minmax(0,1fr) auto 4.4em;gap:8px;align-items:center}.kv.rs>span:nth-child(2){text-align:right;white-space:nowrap}.kv.rs .att{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--grey)}.kv.rs.hd{border-bottom:0;padding:0 0 2px;font-size:11px}.kv.rs.tap{cursor:pointer}.kv.rs.tap:active{background:var(--orange);color:var(--black)}
+.barl{display:flex;align-items:center;gap:10px}.barl .bar{flex:1;min-width:0}.barl>span{font-size:12px;white-space:nowrap;color:var(--grey)}
+th.skh{white-space:nowrap;font-size:11px}.potl{margin:8px 0 0}.row.cst{display:flex;gap:8px;align-items:stretch;margin-top:8px}.row.cst input{flex:1 1 auto;width:auto;min-width:0;margin:0}.row.cst .b{flex:0 0 5.5em;width:auto;margin:0}
 .wrap{white-space:normal}
 /* ---- Premium Dark: the management reskin ----
    Everything is under body.pd, which render() sets on every screen unless the address carries ?classic, in which case
@@ -485,12 +490,19 @@ body.pd tr.me td .dim{color:inherit;opacity:.9}
 body.pd tr.line-promo td{border-bottom:1px dashed var(--sky)}
 body.pd tr.line-releg td{border-top:1px dashed var(--sky)}
 body.pd td .hot{color:var(--amber)}
-body.pd .sk{display:inline-flex;flex-direction:row-reverse;align-items:baseline;vertical-align:baseline}
-body.pd .sk .up{min-width:2em;text-align:right;margin-right:5px;font-weight:600}
-@media (min-width:900px){body.pd .sk .up{margin-right:9px}}
-@media (max-width:379px){body.pd .sk .up{min-width:1.85em;margin-right:3px}}
+/* Stage Q, Q-b5a (UI11; John, 16 December 2026: "My preferred format is: SK / POT ... 38 ▲15"): the skill first and the potential increase after it, under a heading in
+   the same order. (The look drew the increase before the skill until now.) Each cell is a box of one width with its figures starting at the box's left edge, so the
+   skills still stand in a column whether or not a player has an increase shown. */
+body.pd .sk{display:inline-flex;flex-direction:row;justify-content:flex-start;align-items:baseline;vertical-align:baseline;min-width:4.7em;text-align:left}
+body.pd .sk .up{margin-left:6px;font-weight:600}
+@media (min-width:900px){body.pd .sk .up{margin-left:9px}}
+@media (max-width:379px){body.pd .sk{min-width:4.4em}body.pd .sk .up{margin-left:4px}}
 body.pd .bar{height:10px;border-radius:999px;background:var(--panel2);box-shadow:inset 0 1px 2px rgba(0,0,0,.45);margin:8px 0 12px;overflow:hidden}
 body.pd .bar i{background:linear-gradient(90deg,#4FA3DB,var(--sky));border-radius:999px}
+body.pd .xt{color:var(--tx2);font-size:11px;font-weight:600;margin-left:1px}body.pd .neu{color:var(--tx2);font-size:11.5px}
+body.pd .kv.rs .att{color:var(--tx2);font-size:13px}body.pd .kv.rs.hd .att{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px}body.pd .kv.rs.tap:active{background:#1B3D55;color:inherit}body.pd .kv.rs.tap:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+body.pd .barl>span{color:var(--tx2);font-size:12.5px}body.pd .barl .bar{margin:10px 0}
+body.pd .row.cst{margin:8px 0 6px}body.pd .row.cst input{margin-bottom:0}body.pd th.skh{font-size:10.5px;letter-spacing:.3px}body.pd .potl{color:var(--mut);font-size:12.5px}body.pd .potl .mark{color:var(--amber)}
 body.pd .grp{margin-bottom:9px}
 body.pd .grp>.grid2{margin-bottom:8px}
 /* the title, the hand-over between managers, and the end of a job */
@@ -593,12 +605,19 @@ body.pd.md-wide .action .b.quiet.on,body.pd.md-wide .action .b.quiet.on:hover{ba
 @media (max-width:899px) and (orientation:portrait){body.pd.md-wide .action .md-controls .b,body.pd .md-controls2 .b,body.pd.md-wide .action .b[data-a="md-fulltime"]{min-height:44px}}
 </style>
 </head>
-<body>
+<body class="pd">
+<!-- Stage Q, Q-b5a (UI01; John, 16 December 2026: "the old blue startup screen appears briefly before the new Premium Dark main menu loads.
+     Please remove this"; "If a loading screen is technically necessary, use a dark, appropriately branded loading screen without introducing
+     an artificial delay"). There never was a startup screen: until the script below has been read (it is most of this file) the page showed
+     its bare background, in the old blue. Now the page is in the Premium Dark look from the first thing the browser draws, with the title
+     screen's own name and line where the title screen will put them, so nothing moves when the menu arrives. Nothing waits for it and
+     nothing is delayed. (The old look, behind ?classic, takes the class off again at once.) -->
+<script>if(/[?&]classic\b/.test(location.search))document.body.className='';else document.documentElement.style.background='#07131E';</script>
 <div id="app">
-  <header id="hdr"></header>
-  <main id="main" tabindex="-1"></main>
-  <nav id="nav"></nav>
-  <div class="action" id="act"></div>
+  <header id="hdr" style="display:none"></header>
+  <main id="main" tabindex="-1" data-s="title" data-w="n"><div class="title"><div class="logo">Soccer<br>Manager <span>'91</span></div><div class="sub">Four divisions. Sixteen players. One overdraft.</div></div></main>
+  <nav id="nav" style="display:none"></nav>
+  <div class="action" id="act" style="display:none"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="updatebar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:10;background:var(--orange);color:var(--black);text-align:center;padding:10px 12px;font:inherit;cursor:pointer;box-shadow:inset 0 -3px 0 var(--bevel-lo)">Version updated. Tap to restart.</div>
@@ -14705,7 +14724,7 @@ const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qb5a0';   // milestone 4, Stage Q, Q-b5a, its first step: the development build separated (UI04; John, 16 December 2026: "Please implement UI04 first, as its own commit with its own full regression before proceeding with the interface changes"). The customer game is built without the development tools, which are in soccer-manager-91-dev.html; nothing else about the game is changed. Before it, build 1.8.0-matchday-qb4c: milestone 4, Stage Q, the artwork review (John, 15 December 2026, 11:41: "Please go ahead with the 6.3 cm pole at all three sizes, pointing from the linesman's hand to the tip as designed"): the linesman's 35 flag rows made again with a visible pole and the whole cloth, and nothing else: no source differs from the closing build of Q-b3 and Q-b4 (1.8.0-matchday-qb4b, 6d7974d) but this line. That build (John, 14 December 2026, 16:56): the football in a highlight is played at 2.0 times real-life speed unless another pace is chosen (it was 1.7), and nothing else differs from the Q-b4 checkpoint (1.8.0-matchday-qb4, d95ee6e). That checkpoint (camera and artwork; John, 11 and 14 December 2026):the camera's short, deliberate cuts (to the linesman's raised flag when a goal is disallowed for offside, on every stage; on a phone, to the man going off and then the substitute at a change, and to the flag at an offside when the linesman is out of the picture), the man going off drawn as he leaves and named, and the man a pass is for timing his run to be onside as it is played (V12). Behind its own switch on the Development card; with it off, the Q-b3 build (1.8.0-matchday-qb3, spectacular moments at the approved frequencies) exactly. The record, the engine, balance and saves are untouched
+const APP_VERSION = '1.8.0-matchday-qb5a';   // milestone 4, Stage Q, Q-b5a: the interface cleanup, information and navigation John agreed on 16 December 2026 (UI01, UI02, UI03, UI05, UI06, UI07, UI11, UI12, UI15, UI19, UI20, UI23, Q14 and his advice lines 1 to 7; screens only: no rule, result or saved game is touched). Before it, as 1.8.0-matchday-qb5a0, its first step: the development build separated (UI04; John, 16 December 2026: "Please implement UI04 first, as its own commit with its own full regression before proceeding with the interface changes"). The customer game is built without the development tools, which are in soccer-manager-91-dev.html; nothing else about the game is changed. Before it, build 1.8.0-matchday-qb4c: milestone 4, Stage Q, the artwork review (John, 15 December 2026, 11:41: "Please go ahead with the 6.3 cm pole at all three sizes, pointing from the linesman's hand to the tip as designed"): the linesman's 35 flag rows made again with a visible pole and the whole cloth, and nothing else: no source differs from the closing build of Q-b3 and Q-b4 (1.8.0-matchday-qb4b, 6d7974d) but this line. That build (John, 14 December 2026, 16:56): the football in a highlight is played at 2.0 times real-life speed unless another pace is chosen (it was 1.7), and nothing else differs from the Q-b4 checkpoint (1.8.0-matchday-qb4, d95ee6e). That checkpoint (camera and artwork; John, 11 and 14 December 2026):the camera's short, deliberate cuts (to the linesman's raised flag when a goal is disallowed for offside, on every stage; on a phone, to the man going off and then the substitute at a change, and to the flag at an offside when the linesman is out of the picture), the man going off drawn as he leaves and named, and the man a pass is for timing his run to be onside as it is played (V12). Behind its own switch on the Development card; with it off, the Q-b3 build (1.8.0-matchday-qb3, spectacular moments at the approved frequencies) exactly. The record, the engine, balance and saves are untouched
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -15074,8 +15093,7 @@ const SCREENS = {
       <button class="b" data-a="setup">${S.hasSave?'Start a new game':'Start'}</button>
       <button class="b" data-a="hof">Hall of fame${LADDER_URL? ' and ladder':''}</button>
       <button class="b" data-a="whatsnew">What's new${seenVersion()!==APP_VERSION? ' <span class="hot">(updated)</span>':''}</button>
-      <button class="b" data-a="help">How to play</button>
-      <p class="dim" style="margin-top:24px;font-size:12px">Version ${APP_VERSION}. A tribute to the 1991 Amiga original. Real club names belong to their clubs.${ANALYTICS_TOKEN? ' Sends anonymous usage counts; see How to play.' : ''}</p></div>` };
+      <button class="b" data-a="help">How to play</button></div>` };   // (Stage Q, Q-b5a, UI02: the line that stood under the buttons, with the version, the acknowledgement, the club names and the usage counts, is under About the game in How to play)
   },
   setup(){
     const n = S.setupCount || 1; const mode = S.setupMode || 'classic';
@@ -15168,7 +15186,8 @@ ${scoutingOn()? `<h2>Scout reports</h2><p>Scout report, under the next fixture o
 ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches there is a report: the score and who scored, both sides' shots and shots on target, possession, expected goals, the pre-match projection, and a rating from 1 to 10 for every player who started. Fixtures opens the report of any match you have played this season.</p><p>Expected goals (xG) is how many goals a side's chances were worth on the day. A side that scores three from an xG of 1.2 finished well or had the luck; one that scores none from 2.5 did not. It is worked out for the side as a whole, not shot by shot. The pre-match projection is what each side's play was worth before kick-off, from the two elevens, the two plans and the ground: set it beside the xG to see who had the better of the day. Both are in goals. Possession, shots, xG and the projection are estimates from the match simulation, not counts of individual passes and shots. When a cup tie goes to extra time, possession, xG and the projection are for the ninety minutes; the shots are for the whole match.</p><p>A rating says how a player's match went. It is worked out from the match's own figures: whether his side made and allowed more or fewer chances than expected, the goals his goalkeeper kept out, the result against what was expected, and his own goals, assists, cards and condition. His skill is not in it, so a good player can have a poor match and an ordinary one a fine match. Players in the same line of a side often rate alike, because the match is decided between teams and little separates one defender's day from another's.</p><p>Each player's page shows his season: appearances, goals, assists, shots, his average rating and his last five. Season statistics, on the Squad screen, sets the whole squad side by side; under each name are his ratings in the last five matches he started, newest last, and the rating beside him is the average over the matches he started. An average rating is one measure among several and does not spread players far apart; read it beside goals, assists and appearances. It says how his matches went, not how good he is. Form is a record of what happened, not a forecast. On a narrow screen the match report leaves out each player's shots in that match; his season's are on his own page.</p><p>Shots and assists are statistics generated from the match's chances and goals. The game does not play out each shot and pass, and the match pictures are illustrations: they may show a goal being made by a different player from the one the report credits. The report is the record. Ratings and statistics are kept from the first match played in this version; earlier matches have none, and where a player has appearances from before then his page and the season statistics say "Rated in 11 of 12 appearances".</p>` : ''}
       <h2>Saves</h2><p>The game autosaves every week. Saves on the home screen keeps named copies you can load later, for instance before a cup final.</p><p>Saves are kept in this browser. If the browser will not take one (its storage is full, or switched off as in some private windows) the game says so on every screen until a save works again. Saved games can also export the whole game to a file, and load a game from a file, on this device or another.</p>
       ${LADDER_URL? `<h2>The ladder</h2><p>At each season end the game posts your nickname, career points and a few career facts (clubs, trophies, seasons) to a shared ladder so you can see how you compare. No account and nothing from your save beyond that. <button class="b" data-a="ladderopt" style="margin-top:8px">${ladderOn()? 'Posting to the ladder: on (tap to turn off)' : 'Posting to the ladder: off (tap to turn on)'}</button></p>` : ''}
-      <h2>Usage counts</h2><p>To see whether anyone plays past the first week, the game sends a handful of anonymous counts (game started, weeks 1 and 5 reached, season finished) with a random id. No names, no club names, nothing from your save. ${ANALYTICS_TOKEN? `<button class="b" data-a="analytics" style="margin-top:8px">${analyticsOn()? 'Sending counts: on (tap to turn off)' : 'Sending counts: off (tap to turn on)'}</button>` : '<span class="dim">Not active in this build.</span>'}</p>`, {flow:true}),
+      <h2>Usage counts</h2><p>To see whether anyone plays past the first week, the game sends a handful of anonymous counts (game started, weeks 1 and 5 reached, season finished) with a random id. No names, no club names, nothing from your save. ${ANALYTICS_TOKEN? `<button class="b" data-a="analytics" style="margin-top:8px">${analyticsOn()? 'Sending counts: on (tap to turn off)' : 'Sending counts: off (tap to turn on)'}</button>` : '<span class="dim">Not active in this build.</span>'}</p>
+      <h2>About the game</h2><p>Soccer Manager '91, version ${APP_VERSION}. A tribute to the 1991 Amiga original. Real club names belong to their clubs.</p><p>What the game sends, and how to switch it off, is under Usage counts${LADDER_URL? ' and The ladder' : ''} above. Nothing else leaves this device.</p>`, {flow:true}),
       action: `<button class="b quiet" data-a="${st? 'back' : 'title'}">Back</button>` };
   },
   saves(){
@@ -15215,7 +15234,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     const nf = E.nextFixture(st);
     const exp = E.expectedPos(st,u);
     let fix;
-    if (nf.type==='none') fix = `<p>No match this week. You're out of the ${E.CFG.CUPS[nf.cup].name}, so the ground stays quiet. A good week for hard training.</p>`;
+    if (nf.type==='none') fix = `<p>No match this week. You're out of the ${E.CFG.CUPS[nf.cup].name}, so the ground stays quiet.</p>`;
     else {
       const comp = nf.type==='cup'? `${E.CFG.CUPS[nf.cup].name} ${E.CUP_ROUND_NAMES[nf.round]}` : 'League';
       const where = nf.neutral? 'at a neutral ground' : nf.home? 'at home' : 'away';
@@ -15229,12 +15248,12 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     const pre = st.preseason && st.preseason.pending;
     const firstSeason = st.season===1;
     const preLine = !pre? '' : firstSeason? `<p class="dim cta">Sponsor and season tickets will use safe defaults at kick-off. <button class="b small amber" data-a="preseason" style="display:inline;width:auto">Set them yourself</button></p>` : `<p class="hot">Pre-season: the sponsor and season ticket prices need sorting before the first game.</p>`;
-    const updNote = seenVersion()!==APP_VERSION? `<p class="hot cta">Updated to ${APP_VERSION}. <button class="b small amber" data-a="whatsnew" style="display:inline;width:auto">See what's new</button></p>` : '';
+    // (Stage Q, Q-b5a, UI03; John, 16 December 2026: "Remove the version update notification and associated" What's new "button from the Club Home screen": the title screen's What's new button still carries its own mark)
     /* the same rows, words and buttons as before, grouped into cards (a second column on a wide screen), each row with an icon that the old look hides */
     const rowIcon = { League:'table', Board:'squad', Sponsor:'tag', Selected:'pitch', 'Match plan':'ball', Builders:'ground', Ground:'ground' };
     const kv = (k, v, cls) => `<div class="kv"><span>${ic(rowIcon[k]||'table')}${k}</span><span${cls? ` class="${cls}"` : ''}>${v}</span></div>`;
     return { main: `<div class="cols"><div>
-      ${(updNote||preLine)? `<section class="card row2">${ic('cal')}<div><h1 class="lab">This week</h1>${updNote}${preLine}</div></section>` : `<h1 class="lab">This week</h1>`}
+      ${preLine? `<section class="card row2">${ic('cal')}<div><h1 class="lab">This week</h1>${preLine}</div></section>` : `<h1 class="lab">This week</h1>`}
       <section class="card row2 fx">${ic('ball')}<div>${nf.type==='none'? '' : `<div class="lab pdonly">Next fixture</div>`}${fix}${euroLine}</div></section>
       <section class="card kvs">${kv('League', pos)}${kv('Board', `${E.boardMood(u.confidence)}, expect ${ordinal(exp)}`)}${kv('League Cup', cupStatus(u,'lc'))}${kv('FA Cup', cupStatus(u,'fa'))}
       ${u.euro? kv(euroComp(u.euro.comp).short, euroStatusText(u)) : ''}
@@ -15256,11 +15275,11 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
   preseason(){
     const st = S.state, u = user(); const ps = st.preseason;
     if (!ps) return SCREENS.home();
-    const typeText = { safe: 'Paid in full now. No strings.', perwin: 'Paid per league win, week by week. Back yourselves.', bold: 'Bigger cheque now, but relegation (or bottom four in Division 4) means paying most of it back.' };
+    const typeText = { safe: 'Paid in full now. No strings.', perwin: 'Paid per league win, week by week.', bold: 'Bigger cheque now, but relegation (or bottom four in Division 4) means paying most of it back.' };
     const sponsor = ps.sponsorDone? `<p>Signed with <span class="hot">${esc(st.sponsor.name)}</span>: ${st.sponsor.type==='perwin'? money(st.sponsor.perWin)+' per league win' : money(st.sponsor.amount)+(st.sponsor.type==='bold'? ', '+money(st.sponsor.clawback)+' back if you go down' : '')}.</p>`
       : ps.offers.map((o,i)=>`<button class="b" data-a="sponsor" data-i="${i}"><span class="hot">${esc(o.name)}</span><br>${o.type==='perwin'? money(o.perWin)+' per win' : money(o.amount)+(o.type==='bold'? ', clawback '+money(o.clawback) : '')}<br><span class="dim">${typeText[o.type]}</span></button>`).join('');
     const tickets = ps.ticketsDone? `<p>${E.fmt(st.seasonTicket.sold)} sold at ${money(st.seasonTicket.price)}, ${money(st.seasonTicket.sold*st.seasonTicket.price)} in the bank.</p>`
-      : `<p class="dim">Match tickets are £${E.ticketOf(u)} (change that on the Ground tab first if you want to). Holders get all 15 home league games. Cheap tickets bring cash now but most of those fans would have paid on the gate anyway.</p>` +
+      : `<p class="dim">Match tickets are £${E.ticketOf(u)} (change that on the Ground tab first if you want to). Season tickets are paid for now and cover all 15 home league games. At each of those games ${Math.round(100*E.CFG.ST_HOLDER_WALKUP)}% of the season tickets sold are counted as part of the crowd and pay nothing at the gate.</p>` +
         [8,10,12,15].map(m=>{ const f = E.seasonTicketForecast(st,u,m); return `<button class="b" data-a="tickets" data-m="${m}">£${f.price} <span class="dim">(${m} games' worth)</span><br><span class="dim">about ${E.fmt(f.sold)} sold, ${money(f.income)} now</span></button>`; }).join('');
     return { main: cards(`<h1>Pre-season, season ${st.season}</h1><h2>Shirt sponsor</h2>${sponsor}<h2>Season tickets</h2>${tickets}`, {flow:true}),
       action: ps.pending? `<button class="b quiet" data-a="home">Decide later (defaults apply at kick-off)</button>` : `<button class="b" data-a="home">Done</button>` };
@@ -15292,10 +15311,10 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       ${subsCard()}
       <section class="card"><p class="dim ttl" style="margin:12px 0 6px">Training this week</p>
       <div class="grid3">${['light','normal','hard'].map(k=>`<button class="b ${u.training===k?'on':''}" data-a="training" data-t="${k}">${{light:'Light',normal:'Normal',hard:'Hard'}[k]}</button>`).join('')}</div>
-      <p class="dim">${{light:'Rest and recover. Fitness comes back faster, nobody improves much.',normal:'A normal week. Younger players edge forward if the coach is any good.',hard:'Push them. Faster improvement, tired legs and the odd training knock.'}[u.training]} ${u.staff.scout>=1?'':'Hire a scout to see who has room to improve.'}</p>${trainingPanel()}</section>
+      <p class="dim">${{light:'Rest and recover. Fitness comes back faster, nobody improves much.',normal:'A normal week. Younger players edge forward if the coach is any good.',hard:'Push them. Faster improvement, tired legs and the odd training knock.'}[u.training]}</p>${trainingPanel()}</section>
       <p class="dim team card">${ic('pitch')}<span>Team: defence <b class="num">${Math.round(str.defEff)}</b>, midfield <b class="num">${Math.round(str.mid)}</b>, attack <b class="num">${Math.round(str.att)}</b>. ${xi.length}/11 picked${ids.length>11?', extras sit out':''}.</span></p>
       </div><div>
-      <section class="card tb"><table><tr><th></th><th>Pos</th><th>Player</th><th class="n">Sk</th><th class="n">Age</th><th class="n">Fit</th><th></th></tr>${rows}</table></section>
+      <section class="card tb"><table><tr><th></th><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th class="n">Fit</th><th></th></tr>${rows}</table></section>${potLegend(sq)}
       <p class="dim note" style="margin-top:10px">Tap a row to pick or drop. ■ picked, @ playing out of position. Fitness under 70 doubles the injury risk. Five bookings is a one-match ban, ten is two. Contract years and mood under each name${trainingOn()? ', and any skill gained in training this season' : ''}.${pos2Legend(sq)}</p>
       ${recordsOn()? `<button class="b" data-a="stats" style="margin-top:10px">${ic('bars')}Season statistics</button>` : ''}
       </div></div>` };
@@ -15307,7 +15326,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       const course = lc? `learning ${POSW[lc.to]}: ${courseLine(lc)}${R.paused? ' (paused)' : ''}` : R && R.kept? `${wk(R.kept.weeks)} towards ${POSW[R.kept.to]} kept` : '';
       return `<tr class="${on?'sel':''}"><td class="ps">${posCell(p)}</td><td class="wrap">${esc(p.name)}${on?'<span class="pill pri">priority</span>':''}<br><span class="dim" style="font-size:12px">${[why? `<span class="mark">${why}</span>` : '', course, g].filter(Boolean).join(' · ')}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${p.injury>0?`<span class="mark">inj ${p.injury}</span>`:p.fitness}</td><td><button class="b small" data-a="priority" data-id="${p.id}" aria-label="${on? esc(p.name)+' is the priority player' : 'Make '+esc(p.name)+' the priority player'}" ${on?'aria-pressed="true"':''}>${on?'Chosen':'Choose'}</button></td></tr>`; }).join('');
     return { main: `<section class="card"><h1>Priority player</h1><p class="dim">One player can have extra coaching. He improves twice as fast in training. The rest of the squad pay for it by improving a little more slowly, and the extra sessions cost him a point of fitness each week. Under 70 fitness he is rested until he recovers. He stays your priority player until you change it.</p>${retrainOn()? `<p class="dim">Or the same place can teach an outfield player a second position, at any age. Choose the player here, then choose Learn a position on the Squad screen. A course that is under way is paused, with its weeks kept, if you give the place to someone else.</p>` : ''}</section>
-      <section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n">Sk</th><th class="n">Age</th><th class="n">Fit</th><th></th></tr>${rows}</table></section>
+      <section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th class="n">Fit</th><th></th></tr>${rows}</table></section>${potLegend(sq)}
       <p class="dim note" style="margin-top:10px">Training raises a player's skill up to the age of 27 and no further than his potential. Extra coaching does nothing for a player past either.${retrainOn()? ' Learning a position is open to any outfield player.' : ''}</p>`,
       action: `${pri? `<button class="b" data-a="nopriority">No priority player</button>` : ''}<button class="b quiet" data-a="back">Back</button>` };
   },
@@ -15323,17 +15342,13 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     let actions = '';
     if (mine){
       actions = `<button class="b" data-a="toggle" data-id="${p.id}" data-back="1">${on?'Drop from the XI':'Pick for the XI'}</button>`;
-      if (p.listed===null) actions += `<h2>Put up for sale</h2><p class="dim">Valued at ${money(p.value)}. Cheaper sells faster.</p><div class="grid3">
-        <button class="b" data-a="setamt" data-amt="${Math.round(p.value*0.8/500)*500}">Quick<br><span class="dim">${money(Math.round(p.value*0.8/500)*500)}</span></button>
-        <button class="b" data-a="setamt" data-amt="${p.value}">Fair<br><span class="dim">${money(p.value)}</span></button>
-        <button class="b" data-a="setamt" data-amt="${Math.round(p.value*1.3/500)*500}">Dear<br><span class="dim">${money(Math.round(p.value*1.3/500)*500)}</span></button></div>
+      if (p.listed===null) actions += `<h2>Put up for sale</h2><p class="dim">Valued at ${money(p.value)}.</p><div class="grid3">${[[0.8,'-20%'],[1,'Valuation'],[1.3,'+30%']].map(([f,l])=>{ const a = Math.round(p.value*f/500)*500; return `<button class="b" data-a="setamt" data-amt="${a}">${l}<br><span class="dim">${money(a)}</span></button>`; }).join('')}</div>
         <input id="amt" inputmode="numeric" value="${p.value}" autocomplete="off"><button class="b" data-a="list" data-id="${p.id}">List him at this price</button>`;
       else actions += `<p>Listed at ${money(p.listed)}. Offers arrive over the coming weeks.</p><button class="b" data-a="unlist" data-id="${p.id}">Take off the market</button>`;
       actions += playerTraining(p);
       actions += contractPanel(p);
       actions += `<h2>Rename</h2><input id="pname" maxlength="24" value="${esc(p.name)}" autocomplete="off"><button class="b" data-a="renameplayer" data-id="${p.id}">Change his name</button>`;
     } else {
-      const fair = Math.round(p.value*1.3/500)*500, gen = Math.round(p.value*1.65/500)*500;
       const tl = st.transferList.find(t=>t.pid===p.id);
       const rival = E.managerOf(st, p.club);
       if (rival){
@@ -15343,9 +15358,9 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
           <div class="grid3">${[Math.round(p.value*0.5/500)*500, start, Math.round(p.value*1.5/500)*500].map(a=>`<button class="b" data-a="setamt" data-amt="${a}">${money(a)}</button>`).join('')}</div>
           <input id="amt" inputmode="numeric" value="${start}" autocomplete="off"><button class="b" data-a="bid" data-id="${p.id}">Send the bid</button>`;
       } else
-      actions = (tl? `<button class="b" data-a="buy" data-id="${p.id}" data-back="1">Sign him for ${money(tl.price)}</button>` : '') + `<h2>${tl?'Or haggle':'Make a bid'}</h2><p class="dim">${esc(club.name)} value him at ${money(p.value)}. Clubs rarely sell for less than that, and they hate selling at all. Around ${money(fair)} might work; ${money(gen)} is hard to refuse.</p>
-        <div class="grid3">${[p.value, fair, gen].map(a=>`<button class="b" data-a="setamt" data-amt="${a}">${money(a)}</button>`).join('')}</div>
-        <input id="amt" inputmode="numeric" value="${fair}" autocomplete="off"><button class="b" data-a="bid" data-id="${p.id}">Bid this amount</button>`;
+      actions = (tl? `<button class="b" data-a="buy" data-id="${p.id}" data-back="1">Sign him for ${money(tl.price)}</button>` : '') + `<h2>${tl?'Or haggle':'Make a bid'}</h2><p class="dim">${esc(club.name)} value him at ${money(p.value)}.</p>
+        <div class="grid2" style="grid-template-columns:repeat(4,1fr)">${[[1,'Valuation'],[1.25,'+25%'],[1.5,'+50%'],[2,'+100%']].map(([f,l])=>{ const a = Math.round(p.value*f/500)*500; return `<button class="b" data-a="setamt" data-amt="${a}" style="text-align:center;padding:10px 2px">${l}<br><span class="dim">${money(a)}</span></button>`; }).join('')}</div>
+        <input id="amt" inputmode="numeric" value="${p.value}" autocomplete="off"><button class="b" data-a="bid" data-id="${p.id}">Bid this amount</button>`;
     }
     return { main: cards(`<h1>${esc(p.name)}</h1>
       <div class="kv"><span>Club</span><span>${esc(club? club.name : 'Abroad')}${club && club.div===0? ' <span class="dim">(Europe)</span>':''}</span></div>
@@ -15370,11 +15385,11 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     let body = '';
     if (t==='free'){
       const fa = E.freeAgentsList(st);
-      body = `<p class="dim">Out of contract and looking for a club. No fee beyond a signing-on bonus, but they want their wages. The best go quickly, and the rest drift out of the game by week ${E.CFG.FREE_AGENT_WEEKS}.</p>` + (fa.length? `<section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n">Sk</th><th class="n">Age</th><th class="n">Wants</th></tr>` +
-        fa.map(p=>`<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}<br><span class="dim">${p.lastClubName? 'ex '+esc(p.lastClubName) : 'unattached'}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${money(E.contractAsk(st,p))}/wk</td></tr>`).join('') + `</table></section>` : `<p class="dim">Nobody is without a club at the moment.</p>`);
+      body = `<p class="dim">Out of contract and looking for a club. No fee beyond a signing-on bonus, but they want their wages. The best go quickly, and the rest drift out of the game by week ${E.CFG.FREE_AGENT_WEEKS}.</p>` + (fa.length? `<section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th class="n">Wants</th></tr>` +
+        fa.map(p=>`<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}<br><span class="dim">${p.lastClubName? 'ex '+esc(p.lastClubName) : 'unattached'}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${money(E.contractAsk(st,p))}/wk</td></tr>`).join('') + `</table></section>${potLegend(fa)}` : `<p class="dim">Nobody is without a club at the moment.</p>`);
     } else if (t==='list'){
-      body = `<p class="dim">Squad ${u.players.length}/20. Overdraft limit ${money(E.overdraftLimit(st, u))}.</p><section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n">Sk</th><th class="n">Age</th><th class="n">Price</th></tr>`+
-        st.transferList.filter(tl=>{ const p = st.players[tl.pid]; return p && p.club>=0 && p.club!==u.id; }).map(tl=>{ const p = st.players[tl.pid]; const c = st.clubs[p.club]; return `<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}<br><span class="dim">${esc(c.short)}, D${c.div}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n pr">${money(tl.price)}<br><button class="b small amber" data-a="buy" data-id="${p.id}">Buy</button></td></tr>`; }).join('')+`</table></section>${humanMarket()}<p class="dim note card" style="margin-top:10px">${ic('info')}<span>The list changes every week. ${['A useless scout brings you six names and no opinions.','An average scout brings eight names.','A good scout brings ten names and picks out a couple with room to grow.','An excellent scout brings twelve names and can tell you about any player in the game.'][u.staff.scout]}</span></p>`;
+      body = `<p class="dim">Squad ${u.players.length}/20. Overdraft limit ${money(E.overdraftLimit(st, u))}.</p><section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th class="n">Price</th></tr>`+
+        st.transferList.filter(tl=>{ const p = st.players[tl.pid]; return p && p.club>=0 && p.club!==u.id; }).map(tl=>{ const p = st.players[tl.pid]; const c = st.clubs[p.club]; return `<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}<br><span class="dim">${esc(c.short)}, D${c.div}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n pr">${money(tl.price)}<br><button class="b small amber" data-a="buy" data-id="${p.id}">Buy</button></td></tr>`; }).join('')+`</table></section>${potLegend(st.transferList.map(tl=>st.players[tl.pid]))}${humanMarket()}<p class="dim note card" style="margin-top:10px">${ic('info')}<span>The list changes every week. ${['A useless scout brings you six names and no opinions.','An average scout brings eight names.','A good scout brings ten names and picks out a couple with room to grow.','An excellent scout brings twelve names and can tell you about any player in the game.'][u.staff.scout]}</span></p>`;
     } else if (t==='offers'){
       body = st.offers.length? st.offers.map((o,i)=>{ const p = st.players[o.pid]; if (!p || p.club!==u.id) return ''; return `<section class="card"><p><span class="hot">${esc(o.name)}</span> offer <span class="hot">${money(o.amount)}</span> for ${esc(p.name)} (${p.pos} ${p.skill}, valued ${money(p.value)}).${o.human!==undefined? ' <span class="dim">A rival manager. They pay when you accept.</span>':''}<br><span class="dim">Expires week ${o.expires}.</span></p><div class="grid2"><button class="b" data-a="accept" data-i="${i}">Accept</button><button class="b" data-a="reject" data-i="${i}">Reject</button></div></section>`; }).join('')
         : `<p class="dim">No offers on the table. Put a player up for sale from his page in the Squad screen and clubs will come sniffing.</p>`;
@@ -15388,8 +15403,8 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       } else {
         const c = st.clubs[sc.club];
         const sq = E.squadOf(st,c).slice().sort((a,b)=>posOrder(a.pos)-posOrder(b.pos)||b.skill-a.skill);
-        body = `<button class="b" data-a="scoutback">‹ ${esc(c.name)}, ${c.div? 'Division '+c.div : 'Europe'}</button><section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n">Sk</th><th class="n">Age</th><th class="n">Value</th></tr>`+
-          sq.map(p=>`<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}</td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${money(p.value)}</td></tr>`).join('')+`</table></section>`;
+        body = `<button class="b" data-a="scoutback">‹ ${esc(c.name)}, ${c.div? 'Division '+c.div : 'Europe'}</button><section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th class="n">Value</th></tr>`+
+          sq.map(p=>`<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}</td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${money(p.value)}</td></tr>`).join('')+`</table></section>${potLegend(sq)}`;
       }
     }
     return { main: `<div class="mkt"><h1 class="pg">Transfer market</h1>${tabs}${body}</div>` };
@@ -15442,9 +15457,9 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       let comp, oppName, where, res = '';
       if (r){
         const opp = st.clubs[r.opp]; comp = r.cup? E.CFG.CUPS[r.cup].short+' '+ROUND_SHORT[r.round] : 'League';
-        oppName = opp.short; where = r.home? 'H':'A';
+        oppName = opp.short; where = (r.cup && r.round===5)? NEUTRAL : r.home? 'H':'A';
         const won = r.gF>r.gA || (r.extra==='pens-H'&&r.home) || (r.extra==='pens-A'&&!r.home);
-        res = `<span class="${won?'hot':''}">${r.gF}-${r.gA}${r.extra?'*':''}</span>`;
+        res = `<span class="${won?'hot':''}">${r.gF}-${r.gA}${xtTag(r.extra)}</span>`;
         if (r.club!==u.id) oppName += ` <span class="dim">(with ${esc(st.clubs[r.club].short)})</span>`;
       } else if (wk.type==='league'){
         const f = st.fixtures[u.div][wk.round].find(x=>x.h===u.id||x.a===u.id);
@@ -15454,17 +15469,17 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
         const mine = u.cup[wk.cup];
         const t = (!mine.out && wk.round===mine.round)? st.cups[wk.cup].ties.find(x=>x.h===u.id||x.a===u.id) : null;
         if (mine.out){ oppName = '<span class="dim">out</span>'; where=''; }
-        else if (t){ oppName = st.clubs[t.h===u.id? t.a : t.h].short; where = wk.round===5? 'N' : t.h===u.id? 'H':'A'; }
+        else if (t){ oppName = st.clubs[t.h===u.id? t.a : t.h].short; where = wk.round===5? NEUTRAL : t.h===u.id? 'H':'A'; }
         else { oppName = '<span class="dim">if still in</span>'; where=''; }
       }
       let euroRow = '';
       const ue = (st.userEuro||{})[w]; const slot = E.euroSlot(w);
-      if (ue){ const won = ue.gF>ue.gA || (ue.extra==='pens-H'&&ue.home) || (ue.extra==='pens-A'&&!ue.home); const erep = recordsOn() && E.matchReport(st, w, true); if (erep) anyRep = true; euroRow = `<tr class="${w===st.week?'me':''}${erep? ' tap' : ''}"${erep? ` data-a="report" data-w="${w}" data-e="1"` : ''}><td></td><td>${euroComp(ue.comp).short}</td><td class="wrap">${esc(st.clubs[ue.opp].short)}${ue.agg? ` <span class="dim">agg ${ue.agg[0]}-${ue.agg[1]}</span>`:''}</td><td>${ue.final?'N':ue.home?'H':'A'}</td><td class="n"><span class="${won?'hot':''}">${ue.gF}-${ue.gA}${ue.extra?'*':''}</span></td></tr>`; }
-      else if (slot && inEurope(u) && w>=st.week){ const et = E.euroTieFor(st, u.id); const mine = (slot.final && et && et.final) || (et && !et.final && !slot.final && et.round===slot.slot); euroRow = `<tr class="${w===st.week?'me':''}"><td></td><td>${euroComp(u.euro.comp).short}</td><td class="wrap">${mine? esc(et.opp.short) : '<span class="dim">if still in</span>'}</td><td>${mine? (slot.final?'N': (slot.leg===1? (et.homeFirst?'H':'A') : (et.homeFirst?'A':'H'))) : ''}</td><td></td></tr>`; }
+      if (ue){ const won = ue.gF>ue.gA || (ue.extra==='pens-H'&&ue.home) || (ue.extra==='pens-A'&&!ue.home); const erep = recordsOn() && E.matchReport(st, w, true); if (erep) anyRep = true; euroRow = `<tr class="${w===st.week?'me':''}${erep? ' tap' : ''}"${erep? ` data-a="report" data-w="${w}" data-e="1"` : ''}><td></td><td>${euroComp(ue.comp).short}</td><td class="wrap">${esc(st.clubs[ue.opp].short)}${ue.agg? ` <span class="dim">agg ${ue.agg[0]}-${ue.agg[1]}</span>`:''}</td><td>${ue.final? NEUTRAL : ue.home?'H':'A'}</td><td class="n"><span class="${won?'hot':''}">${ue.gF}-${ue.gA}${xtTag(ue.extra)}</span></td></tr>`; }
+      else if (slot && inEurope(u) && w>=st.week){ const et = E.euroTieFor(st, u.id); const mine = (slot.final && et && et.final) || (et && !et.final && !slot.final && et.round===slot.slot); euroRow = `<tr class="${w===st.week?'me':''}"><td></td><td>${euroComp(u.euro.comp).short}</td><td class="wrap">${mine? esc(et.opp.short) : '<span class="dim">if still in</span>'}</td><td>${mine? (slot.final? NEUTRAL : (slot.leg===1? (et.homeFirst?'H':'A') : (et.homeFirst?'A':'H'))) : ''}</td><td></td></tr>`; }
       const hasRep = r && recordsOn() && E.matchReport(st, w, false); if (hasRep) anyRep = true;
       return `<tr class="${w===st.week?'me':''}${hasRep? ' tap' : ''}"${hasRep? ` data-a="report" data-w="${w}"` : ''}><td class="n">${w}</td><td>${comp}</td><td class="wrap">${oppName}</td><td>${where}</td><td class="n">${res}</td></tr>${euroRow}`;
     }).join('');
-    return { main: cards(`<h1>Season ${st.season} fixtures</h1><table class="tight"><tr><th class="n">Wk</th><th>Comp</th><th>Opponent</th><th></th><th class="n">Score</th></tr>${rows}</table>`, {lead:'tb'}) + `<p class="dim note" style="margin-top:8px">* after extra time or penalties. N is a neutral ground.${anyRep? ' Tap a match you have played for its report.' : ''}</p>`,
+    return { main: cards(`<h1>Season ${st.season} fixtures</h1><table class="tight"><tr><th class="n">Wk</th><th>Comp</th><th>Opponent</th><th></th><th class="n">Score</th></tr>${rows}</table>`, {lead:'tb'}) + (anyRep? `<p class="dim note" style="margin-top:8px">Tap a match you have played for its report.</p>` : ''),
       action: `<button class="b quiet" data-a="back">Back</button>` };
   },
   report(){
@@ -15481,8 +15496,15 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     // side's player and the away side's, so the two columns stay level whatever is written under a name
     const subsR = !!(R.on && R.tot), injOf = id => subsR && R.inj? R.inj.find(k=>k[1]===id) : null;   // (Stage S, S-d: a match played with substitutions)
     const eleven = side => V.rows.filter(x=>x.side===side && (!subsR || !x.on || x.on[0]===0)).map((x,i)=>[x,i]).sort((a,b)=>lineOrder[a[0].slot]-lineOrder[b[0].slot] || a[1]-b[1]).map(([x])=>x);
+    // Stage Q, Q-b5a (Q14; John, 11 December 2026: "The match report should show the player's name and the position he played in that
+    // particular match, rather than his current position. Please use the existing match information wherever possible and avoid introducing
+    // unnecessary saved-game storage requirements"; 16 December: "No invented historical information or additional save storage is required").
+    // The position in each cell always was the line he played (the record's own: x.slot). What read from the man as he is today was the
+    // note beside his name, "second position" or "out of position": a second position can be learned, or replaced, after the match, and
+    // the game does not record when, so on a report read later the note could describe a later week. It now states the one thing about it
+    // that cannot have changed since the match: his own position, where he played in another line (a man's own position never changes).
     const cell = x => { if (!x) return '<div class="xi none"></div>'; const p = st.players[x.id], g = goalsOf(x.id), a = madeOf(x.id), cs = cardsOf(x.id), star = x.id===R.motm;
-      const tags = [star? 'player of the match' : '', g? (g>1? g+' goals' : 'goal') : '', a? (a>1? a+' assists' : 'assist') : '', cs.some(c=>c[3])? 'sent off' : cs.length? 'booked' : '', subsR && x.on && x.on[1] < R.tot && !cs.some(c=>c[3])? (injOf(x.id)? `injured, off ${x.on[1]}'` : `off ${x.on[1]===45? 'at half-time' : x.on[1]+"'"}`) : '', subsR && x.rating===null? `not rated (under ${E.CFG.SUBS.RATING_MIN} minutes)` : '', p && p.pos!==x.slot? (p.pos2===x.slot? 'second position' : 'out of position') : ''].filter(Boolean).join(', ');
+      const tags = [star? 'player of the match' : '', g? (g>1? g+' goals' : 'goal') : '', a? (a>1? a+' assists' : 'assist') : '', cs.some(c=>c[3])? 'sent off' : cs.length? 'booked' : '', subsR && x.on && x.on[1] < R.tot && !cs.some(c=>c[3])? (injOf(x.id)? `injured, off ${x.on[1]}'` : `off ${x.on[1]===45? 'at half-time' : x.on[1]+"'"}`) : '', subsR && x.rating===null? `not rated (under ${E.CFG.SUBS.RATING_MIN} minutes)` : '', p && p.pos!==x.slot? 'own position '+p.pos : ''].filter(Boolean).join(', ');
       const inner = `<span class="ps">${x.slot}</span><span class="nm">${repShort(x.id)}${tags? `<small>${tags}</small>` : ''}<small class="wide">${x.shots} ${x.shots===1? 'shot' : 'shots'}, ${x.onTarget} on target</small></span>${x.rating===null && subsR? '<span class="rt na dim" aria-label="not rated">-</span>' : rtSpan(x.rating)}`;
       const data = `data-id="${x.id}" data-s="${x.side}" data-slot="${x.slot}" data-rt="${x.rating}" data-sh="${x.shots}" data-so="${x.onTarget}"`, cls = `xi${star? ' potm' : ''}`;
       return p && p.club>=0? `<button class="${cls}" data-a="player" ${data} aria-label="${x.slot} ${esc(p.name)}, rating ${rt1(x.rating)}${tags? ', '+tags : ''}">${inner}</button>` : `<div class="${cls}" ${data}>${inner}</div>`; };
@@ -15579,7 +15601,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     const euroRes = st.lastSlim.filter(m=>m.euro);
     if (euroRes.length){ body += `<section class="card kvl"><h2>Europe</h2>` + ['ec','cwc','uefa'].map(k=>{ const ms = euroRes.filter(m=>m.euro.comp===k); return ms.length? `<p class="dim" style="margin-bottom:4px">${euroComp(k).name} ${E.euroRoundName(k, ms[0].euro.round)}${ms[0].euro.leg? ', '+(ms[0].euro.leg===1?'first':'second')+' legs' : ''}</p>` + resultLines(ms) : ''; }).join('') + `</section>`; }
     const bogey = sleighBogey(st);
-    return { main: `<h1 class="pg">Week ${info.week} results</h1>${body}${bogey? `<section class="card kvl">${bogey}</section>` : ''}`, action: `<button class="b quiet" data-a="back">Back</button>` };
+    return { main: `<h1 class="pg">Week ${info.week} results</h1>${body}${bogey? `<section class="card kvl">${bogey}</section>` : ''}${/class="kv rs tap"/.test(body)? `<p class="dim note" style="margin-top:8px">Tap your match for its report.</p>` : ''}`, action: `<button class="b quiet" data-a="back">Back</button>` };
   },
   sacked(){
     const st = S.state, u = user(); const c = st.clubs[st.sackOffer];
@@ -15604,13 +15626,13 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       mine += `<h2>${euroComp(m.euro.comp).name}${m.euro.leg? ' '+(m.euro.leg===1?'first':'second')+' leg' : ' final'}: ${esc(m.home.short)} ${m.gH} - ${m.gA} ${esc(m.away.short)}${m.extra? (m.extra.startsWith('pens')? ' (pens)':' (aet)'):''}</h2>${(()=>{ const card = weekStats(R.week, true), tie = `${agg? `Aggregate ${agg}.`:''}${through===true? ' <span class="hot">Through.</span>' : through===false? ' Out.' : ''}`.trim();
         return card? (tie? `<p class="dim">${tie}</p>` : '') + card : `<p class="dim">${m.scorers.map(s=>esc(s.p.name)+' '+s.min+"'").join(', ')||'No goals.'}${tie? ' '+tie : ''}</p>${matchFigures(m)}`; })()}`; }
     const others = R.results.filter(m=>m!==R.userMatch && (R.type==='cup' || m.home.div===u.div));
-    const list = others.map(m=>`<div class="kv"><span class="wrap">${esc(m.home.short)} v ${esc(m.away.short)}</span><span>${m.gH}-${m.gA}${m.extra?'*':''}</span></div>`).join('');
+    const list = others.map(m=>`<div class="kv"><span class="wrap">${esc(m.home.short)} v ${esc(m.away.short)}</span><span>${m.gH}-${m.gA}${xtTag(m.extra)}</span></div>`).join('');
     const label = R.type==='cup'? `${E.CFG.CUPS[R.cup].name} results` : `Division ${u.div} results`;
     const inj = R.userMatch? R.userMatch.injuries.filter(p=>p.club===u.id) : [];
     const bans = R.results.filter(m=>m.home.id===u.id||m.away.id===u.id).flatMap(m=>m.bans||[]).filter(b=>b.p.club===u.id);
     return { main: cards(`${mine}${inj.length? `<p class="hot bad">Injured: ${inj.map(p=>esc(p.name)+' ('+p.injury+' wk)').join(', ')}</p>`:''}${bans.length? `<p class="hot bad">Suspended: ${bans.map(b=>esc(b.p.name)+' ('+b.n+' match'+(b.n>1?'es':'')+', '+b.why+')').join(', ')}</p>`:''}
       ${st.week>1 && R.type==='league'? `<p>Now ${ordinal(u.leaguePos)} in Division ${u.div}.</p>`:''}
-      <h2>${label}</h2>${list||'<p class="dim">None.</p>'}${R.type==='cup'? '<p class="dim">* after extra time or penalties</p>':''}${sleighBogey(st)}`, {keep:true}) + `
+      <h2>${label}</h2>${list||'<p class="dim">None.</p>'}${sleighBogey(st)}`, {keep:true}) + `
       <button class="b" data-a="results" style="margin-top:10px">All results</button>`,
       action: `<button class="b" data-a="continue-week">${mgr().pendingReview? 'Season review' : st.gameOver? 'See the board' : 'Continue'}</button>` };
   },
@@ -15664,7 +15686,7 @@ function groundScreen(){
     <div class="kv"><span>Safety</span><span>${Math.round(u.safety)}/100, ${safetyWord}</span></div>
     <div class="bar"><i style="width:${Math.round(u.safety)}%"></i></div>
     ${risk? `<p class="hot bad">${restricted? 'The FA has restricted your capacity until the ground is made safe.' : 'Below 45 there is a growing risk of crowd trouble, and fines to go with it.'}</p>`:''}
-    <p class="dim">Safety falls slowly every week. Spend on it before the FA notices.</p>
+    <p class="dim">Safety falls every week, by about ${Math.round(10*E.CFG.SAFETY_DECAY*E.CFG.WEEKS)/10} points a season. Below ${E.CFG.CROWD_TROUBLE_BELOW} there is a risk of crowd trouble at home matches, with a fine each time. Below ${E.CFG.SAFETY_RESTRICT_BELOW} the FA restricts the ground to 60% of its capacity.</p>
     <h2>Safety work</h2>
     <div class="grid2">
       <button class="b" data-a="safety" data-p="10">+10 safety<br><span class="dim">${money(E.safetyCost(u,10))}</span></button>
@@ -15672,7 +15694,7 @@ function groundScreen(){
     </div>
     <h2>New stand</h2>
     ${u.build? `<p>Builders are in: a ${E.fmt(u.build.seats)}-seat stand, ready in ${u.build.weeksLeft} week${u.build.weeksLeft===1?'':'s'}.</p>`
-      : `<p class="dim">£${E.CFG.SEAT_COST} a seat, paid up front, ${E.CFG.BUILD_WEEKS} weeks to build. Only worth it if you're turning people away.</p>
+      : `<p class="dim">£${E.CFG.SEAT_COST} a seat, paid up front, ${E.CFG.BUILD_WEEKS} weeks to build.</p>
       <div class="grid3">${[1000,2500,5000].map(n=>`<button class="b" data-a="build" data-n="${n}">+${E.fmt(n)}<br><span class="dim">${money(E.buildCost(n))}</span></button>`).join('')}</div>`}`, {flow:true});
 }
 const STAFF_INFO = {
@@ -15703,7 +15725,7 @@ function youthScreen(){
     <p class="dim">${grades[lvl]} The intake arrives each summer. A better coach adds a prospect and raises how far they can go. Promote them into the squad when you need them: they sign cheap three-year deals. Nobody stays past ${E.CFG.RESERVES_MAX_AGE}.</p>
     ${build}
     <h2>Youth team (${rs.length}/${E.CFG.RESERVES_CAP})</h2>
-    ${rs.length? `<table><tr><th>Pos</th><th>Player</th><th class="n">Sk</th><th class="n">Age</th><th></th></tr>${rows}</table><p class="dim" style="margin-top:6px">Squad ${u.players.length}/20. ▲ is how far he could go${u.staff.scout<1? ' (hire a scout to see it)':''}.</p>` : `<p class="dim">Empty. The first intake arrives at the end of the season.</p>`}`, {flow:true});
+    ${rs.length? `<table><tr><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th></th></tr>${rows}</table><p class="dim" style="margin-top:6px">Squad ${u.players.length}/20.</p>${potLegend(rs)}` : `<p class="dim">Empty. The first intake arrives at the end of the season.</p>`}`, {flow:true});
 }
 function nameScreen(){
   const u = user();
@@ -15727,6 +15749,14 @@ function otherClubRename(){
   }
   return tabs + E.divClubs(st, t.div).filter(c=>c.id!==u.id).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>{ const hm = E.managerOf(st,c.id); return `<button class="b" data-a="rnclub" data-c="${c.id}" ${hm?'disabled':''}>${esc(c.name)} <span class="dim">(${esc(c.short)})${hm? ', '+esc(hm.managerName):''}</span></button>`; }).join('');
 }
+// Stage Q, Q-b5a (UI11; John, 16 December 2026: "SK / POT", "38 ▲15", and "a compact visible explanation: ▲ Potential skill increase",
+// which "should not imply that the player is guaranteed to achieve their potential", "understandable on mobile without relying on hover
+// tooltips", with "existing scouting restrictions ... preserved"). The figure itself was already drawn this way (potTag, below). What is
+// new is the heading and this line under each table of players. Who may see a player's potential is Engine.canSeePot's rule, untouched;
+// where the scout's grade shows it for none of the players in the table, the line says so, as a fact about the scout.
+function potLegend(ps){ const st = S.state, can = (ps||[]).some(p => p && E.canSeePot(st, p));
+  return can? `<p class="dim note potl"><span class="mark up">▲</span> Potential skill increase.</p>`
+    : `<p class="dim note potl">Potential skill increase is not shown for these players. It depends on your scout's grade (yours is ${SCOUT_TIERS[user().staff.scout|0]}).</p>`; }   // no triangle where none is on the screen: the screen then shows nothing of anybody's potential, as before
 function potTag(p){ const st = S.state; if (!E.canSeePot(st,p) || p.pot<=p.skill) return ''; return ` <span class="mark up">▲${p.pot-p.skill}</span>`; }
 
 const ROUND_SHORT = ['R1','R2','R3','QF','SF','Final'];
@@ -15734,9 +15764,10 @@ function humanMarket(){
   const st = S.state; if (!multi()) return '';
   const list = E.humanListings(st);
   if (!list.length) return `<h2>Rival managers' players</h2><p class="dim">Nobody has listed anyone. You can still bid for any of their players from the Scout tab; they decide on their turn.</p>`;
-  return `<h2>Rival managers' players for sale</h2><section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n">Sk</th><th class="n">Age</th><th class="n">Asking</th></tr>` +
-    list.filter(({p})=>st.clubs[p.club]).map(({p,m})=>`<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}<br><span class="dim">${esc(m.managerName)}, ${esc(st.clubs[p.club].short)}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${money(p.listed)}</td></tr>`).join('') + `</table></section>`;
+  return `<h2>Rival managers' players for sale</h2><section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th class="n">Asking</th></tr>` +
+    list.filter(({p})=>st.clubs[p.club]).map(({p,m})=>`<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}<br><span class="dim">${esc(m.managerName)}, ${esc(st.clubs[p.club].short)}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${money(p.listed)}</td></tr>`).join('') + `</table></section>${potLegend(list.map(x=>x.p))}`;
 }
+const briefMax = v => Math.max(0, Math.round(+String(v||'').replace(/[^0-9.]/g, '')) || 0);   // the figure typed in the Custom box, in whole pounds (nothing typed: any price)
 const AGE_BANDS = { any:{label:'Any age'}, u22:{label:'Under 22', max:21}, mid:{label:'22 to 26', min:22, max:26}, prime:{label:'27 to 30', min:27, max:30}, vet:{label:'Over 30', min:31} };
 function scoutBrief(){
   const st = S.state, u = user(); const b = S.tab.brief; const tier = u.staff.scout;
@@ -15746,50 +15777,54 @@ function scoutBrief(){
   if (S.tab.report){
     const r = S.tab.report;
     const live = r.list.filter(p=>st.players[p.id] && p.club>=0 && p.club!==u.id);
-    results = `<p class="dim">${r.total} match${r.total===1?'':'es'}${live.length<r.total? `, showing the best ${live.length}` : ''}.</p>` + (live.length? `<section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n">Sk</th><th class="n">Age</th><th class="n">Value</th></tr>` +
-      live.map(p=>{ const c = st.clubs[p.club]; const hm = E.managerOf(st, c.id); return `<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}<br><span class="dim">${esc(c.short)}, ${c.div? 'D'+c.div : 'Europe'}${hm? ' ('+esc(hm.managerName)+')' : ''}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${money(p.value)}</td></tr>`; }).join('') + `</table></section>` : `<p class="dim">Nobody fits the brief. Loosen it.</p>`);
+    results = `<p class="dim">${r.total} match${r.total===1?'':'es'}${live.length<r.total? `, showing the best ${live.length}` : ''}.</p>` + (live.length? `<section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th class="n">Value</th></tr>` +
+      live.map(p=>{ const c = st.clubs[p.club]; const hm = E.managerOf(st, c.id); return `<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}<br><span class="dim">${esc(c.short)}, ${c.div? 'D'+c.div : 'Europe'}${hm? ' ('+esc(hm.managerName)+')' : ''}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${money(p.value)}</td></tr>`; }).join('') + `</table></section>${potLegend(live)}` : `<p class="dim">Nobody fits the brief. Loosen it.</p>`);
   }
   return `<h2>Brief the scout</h2><p class="dim">${tierNote}</p>
     ${seg('pos', [['ANY','Any'],['GK','GK'],['DEF','DEF'],['MID','MID'],['FWD','FWD']], b.pos)}
     ${seg('age', Object.entries(AGE_BANDS).map(([k,v])=>[k,v.label]), b.age)}
     ${seg('skill', [[0,'Any skill'],[30,'30+'],[40,'40+'],[50,'50+'],[60,'60+'],[70,'70+']], b.skill)}
-    ${seg('value', [[0,'Any price'],[50000,'To £50k'],[150000,'To £150k'],[500000,'To £500k']], b.value)}
+    ${seg('value', [[0,'Any price'],[50000,'To £50k'],[150000,'To £150k'],[500000,'To £500k'],['custom','Custom']], b.custom? 'custom' : b.value)}
+    ${b.custom? `<div class="row cst"><input id="briefmax" inputmode="numeric" placeholder="Valued up to (£)" value="${b.value||''}" autocomplete="off" aria-label="Your own maximum, in pounds"><button class="b" data-a="briefmax">Set</button></div><p class="dim note">${b.value? `Players valued up to ${money(b.value)}.` : 'Enter your own maximum.'} The search goes by a player's valuation.</p>` : ''}
     <button class="b" data-a="scoutgo">Send him out</button>${results}`;
 }
+// Stage Q, Q-b5a (UI19; John, 16 December 2026: "The enjoyment comes from experimenting with different ticket prices and discovering
+// what works for your club. I don't want the game to effectively tell me the optimal approach"; and, deciding D11: "I agree with removing
+// the suggested ticket price row and the associated Use £X button. Please retain the division's going rate as a factual figure, together
+// with estimated attendance and gate receipts at my chosen ticket price"). The four sentences of advice the screen chose between, the
+// closing line and the suggested price are gone. The pricing model is not touched (Engine.ticketAdvice still works its figures out; this
+// screen shows the ones that are facts).
 function ticketLines(u){
   const st = S.state; const a = E.ticketAdvice(st, u);
   const fmtP = p => '£'+(Number.isInteger(p)? p : p.toFixed(2));
-  const why = a.sellingOut? `You're selling out at ${fmtP(a.current)}. ${a.suggested>a.current? `Raising it toward ${fmtP(a.suggested)} would still fill the ground and take more on the day.` : 'Prices are about right for the crowd you can hold.'}`
-    : a.current>a.going*1.15? `${fmtP(a.current)} is well above the Division ${u.div} going rate of ${fmtP(a.going)}, and it's costing you bodies on the terraces.`
-    : a.current<a.going*0.85? `${fmtP(a.current)} is cheap for Division ${u.div}. The crowd likes it, the bank less so.`
-    : `Around the Division ${u.div} going rate of ${fmtP(a.going)}. ${a.suggested>a.current? `You could go to ${fmtP(a.suggested)} without emptying the ground.` : 'Fine where it is.'}`;
   return `<h2>Ticket price: ${fmtP(a.current)}</h2>
-    <div class="kv"><span>Typical gate at this price</span><span>${E.fmt(a.gateNow)}, ${money(a.revenueNow)} a game</span></div>
-    <div class="kv"><span>At ${fmtP(a.suggested)} (suggested)</span><span>${E.fmt(a.gateSuggested)}, ${money(a.revenueSuggested)} a game</span></div>
-    <p class="dim">${why} Dearer tickets thin the crowd, cheaper ones fill it; the trick is a price that just fills the ground on a normal week.</p>
-    <div class="grid2" style="grid-template-columns:repeat(5,1fr)">${[[-1,'-£1'],[-0.5,'-50p'],[0.5,'+50p'],[1,'+£1']].map(([d,l])=>`<button class="b" data-a="ticket" data-p="${a.current+d}" style="text-align:center;padding:10px 2px">${l}</button>`).join('')}<button class="b" data-a="ticket" data-p="${a.suggested}" style="text-align:center;padding:10px 2px;font-size:12px">Use ${fmtP(a.suggested)}</button></div>`;
+    <div class="kv"><span>Typical gate at this price</span><span>${E.fmt(a.gateNow)}</span></div>
+    <div class="kv"><span>Gate receipts at this price</span><span>${money(a.revenueNow)} a game</span></div>
+    <div class="kv"><span>Division ${u.div} going rate</span><span>${fmtP(a.going)}</span></div>
+    <div class="grid2" style="grid-template-columns:repeat(4,1fr);margin-top:10px">${[[-1,'-£1'],[-0.5,'-50p'],[0.5,'+50p'],[1,'+£1']].map(([d,l])=>`<button class="b" data-a="ticket" data-p="${a.current+d}" style="text-align:center;padding:10px 2px">${l}</button>`).join('')}</div>`;
 }
+// Stage Q, Q-b5a (UI20; John, 16 December 2026: "I want to decide for myself whether to spend money on players or stadium improvements",
+// "An occupancy percentage displayed neutrally on the existing occupancy bar would be fine"; and, deciding D11: "retain projected support
+// as a neutral figure and show the occupancy percentage on the existing bar"). The three verdicts are gone, with the sentence about where
+// support is heading (its figure stays, as a row) and the bare list of the last crowds. Every figure is the one the screen showed before.
 function gateLines(u){
   const st = S.state; const g = E.gateSummary(st, u);
-  const room = g.capacity - g.support;
   const demand = `<div class="kv"><span>Support</span><span>about ${E.fmt(g.support)} a game</span></div>
+    <div class="kv"><span>Projected support</span><span>about ${E.fmt(g.target)} a game</span></div>
     <div class="kv"><span>Big game</span><span>up to ${E.fmt(g.bigGame)}</span></div>`;
-  const trend = g.target>g.support*1.1? `Support is growing: a club of your standing in Division ${u.div} draws about ${E.fmt(g.target)}, and yours is heading there season by season.` : g.target<g.support*0.9? `Support is drifting down toward the ${E.fmt(g.target)} a club of your standing draws in Division ${u.div}.` : `Support is about right for a club of your standing in Division ${u.div}.`;
-  const verdict = g.bigGame<=g.capacity*0.8? 'Plenty of room, even for the big games. Spend on players, not concrete.' : g.support>=g.capacity*0.95? `<span class="hot">Demand has outgrown the ground. Every extra seat would sell most weeks.</span>` : `Big games will sell out. A stand of ${E.fmt(Math.max(1000, Math.round((g.bigGame-g.capacity)/500)*500))} seats would cover them.`;
-  if (!g.n) return demand + `<p class="dim">${trend} ${verdict}</p><div class="kv"><span>Home crowds</span><span class="dim">no home games yet</span></div>`;
+  if (!g.n) return demand + `<div class="kv"><span>Home crowds</span><span class="dim">no home games yet</span></div>`;
+  const fill = Math.round(g.fill*100);
   return demand + `<div class="kv"><span>Home crowds (last ${g.n})</span><span>avg ${E.fmt(g.avg)}, best ${E.fmt(g.max)}</span></div>
     <div class="kv"><span>Sold out</span><span>${g.sellouts} of ${g.n}</span></div>
-    <div class="bar"><i style="width:${Math.min(100, Math.round(g.fill*100))}%"></i></div>
-    <p class="dim" style="margin-top:-6px">Average fill ${Math.round(g.fill*100)}% of capacity. ${trend} ${verdict}</p>
-    <p class="dim">Last ${g.n}: ${g.list.join(', ')}${g.sellouts? ' (* sold out)':''}</p>`;
+    <div class="barl"><div class="bar"><i style="width:${Math.min(100, fill)}%"></i></div><span>${fill}% of capacity</span></div>`;
 }
 function scorersTable(div){
   const st = S.state, u = user();
   const list = E.topScorers(st, div, 10);
   if (!list.length) return `<h2>Top scorers, Division ${div}</h2><p class="dim">No goals yet.</p>`;
   return `<h2>Top scorers, Division ${div}</h2><table class="tight"><tr><th class="n">#</th><th>Player</th><th>Club</th><th class="n">Gls</th><th class="n">Apps</th></tr>` +
-    list.map((p,i)=>`<tr class="${p.club===u.id?'me':''}"><td class="n">${i+1}</td><td class="wrap">${esc(p.name)}</td><td class="wrap">${esc(st.clubs[p.club].short)}</td><td class="n">${p.goals}</td><td class="n">${appsText(p)}</td></tr>`).join('') +
-    `</table><p class="dim" style="margin-top:6px">League and cup goals this season.</p>`;
+    list.map((p,i)=>`<tr class="tap ${p.club===u.id?'me':''}" data-a="player" data-id="${p.id}"><td class="n">${i+1}</td><td class="wrap">${esc(p.name)}</td><td class="wrap">${esc(st.clubs[p.club].short)}</td><td class="n">${p.goals}</td><td class="n">${appsText(p)}</td></tr>`).join('') +
+    `</table><p class="dim" style="margin-top:6px">League and cup goals this season. Tap a player for his page.</p>`;
 }
 function euroStatusText(u){
   const st = S.state; const s = E.euroStatus(st, u); if (!s) return '';
@@ -15859,9 +15894,20 @@ function jobOfferPanel(){
   const st = S.state; const c = st.clubs[st.jobOffer]; const cw = E.squadOf(st,c).reduce((s,p)=>s+p.wage,0);
   return `<h2>Job offer</h2><p><span class="hot">${esc(c.name)}</span> of Division ${c.div} want you as their manager. They have ${money(c.balance)} in the bank, a ${E.fmt(c.capacity)} seat ground and a wage bill of ${money(cw)} a week.${st.jobOfferExpires? ` Decide by week ${st.jobOfferExpires}.`:''}</p><div class="grid2"><button class="b" data-a="acceptjob">Take it</button><button class="b" data-a="declinejob">Stay put</button></div>`;
 }
+// Stage Q, Q-b5a (John, 16 December 2026). UI05: how a match was settled is written beside its score ("AET", "Pens"), where an asterisk
+// and a footnote used to say it ("use clear contextual indicators such as AET, Pens or Neutral so that the information remains
+// understandable without requiring a permanent explanatory footer"). UI06: each result of the week with its attendance on the right
+// ("Based on actual recorded match attendances. Displayed consistently with comma separators"): the match's own recorded figure, kept
+// with the week's results; only the latest week is kept, which is the week this screen shows, and nothing is made up. UI07: the
+// manager's own result opens its match report, as the Fixtures screen does, and Back returns here ("Returning from the match report
+// should take me back to the same Results screen and selected division or competition").
+const xtTag = e => !e? '' : ` <small class="xt">${e==='aet'? 'AET' : 'Pens'}</small>`;   // his own forms: after extra time; settled on penalties
+const NEUTRAL = '<span class="neu">Neutral</span>';
 function resultLines(list){
-  const st = S.state, u = user();
-  return list.map(m=>{ const me = m.h===u.id||m.a===u.id; return `<div class="kv"><span class="wrap ${me?'hot':''}">${esc(st.clubs[m.h].short)} v ${esc(st.clubs[m.a].short)}</span><span class="${me?'hot':''}">${m.gH}-${m.gA}${m.extra?'*':''}${m.agg? ` <span class="dim">(${m.agg.b}-${m.agg.a} agg)</span>`:''}</span></div>`; }).join('') || '<p class="dim">No games.</p>';
+  const st = S.state, u = user(), wk = (st.lastWeekInfo||{}).week;
+  const rows = list.map(m=>{ const me = m.h===u.id||m.a===u.id, rep = me && recordsOn() && wk && E.matchReport(st, wk, !!m.euro);
+    return `<div class="kv rs${rep? ' tap' : ''}"${rep? ` data-a="report" data-w="${wk}"${m.euro? ' data-e="1"' : ''} role="button" tabindex="0" aria-label="${esc(st.clubs[m.h].short)} ${m.gH}, ${esc(st.clubs[m.a].short)} ${m.gA}: the match report"` : ''}><span class="wrap ${me?'hot':''}">${esc(st.clubs[m.h].short)} v ${esc(st.clubs[m.a].short)}</span><span class="${me?'hot':''}">${m.gH}-${m.gA}${xtTag(m.extra)}${m.agg? ` <span class="dim">(${m.agg.b}-${m.agg.a} agg)</span>`:''}</span><span class="att">${m.att>0? E.fmt(m.att) : ''}</span></div>`; }).join('');
+  return rows? `<div class="kv rs hd" aria-hidden="true"><span></span><span></span><span class="att">Crowd</span></div>` + rows : '<p class="dim">No games.</p>';
 }
 function sleighBogey(st){ return ((st.season*97 + st.week*31) % 173 === 0)? `<div class="kv"><span class="hot">Sleigh Bogey</span><span class="dim">v nobody, abandoned</span></div>` : ''; }
 
@@ -16066,21 +16112,16 @@ function ftWords(extra, H, A, pk){ return extra==='aet'? 'After extra time' : ex
 // ---- penalties, direct free kicks and the shoot-out, in words (milestone 4, stage B1). Everything is read from the match's record. ----
 // what became of a penalty that was not scored, in a word or two
 function penWords(e){ return e.outcome==='saved'? 'saved' : e.outcome==='woodwork'? (e.aim===1? 'hit the bar' : 'hit the post') : e.aim===1? 'over the bar' : 'wide'; }
-// one event as a sentence or two: what it was given for, who took it and what became of it. club: side => the club; cd: the match's cards [[side, id, min, red]]
-function spLine(e, club, cd){
-  const card = e.card>=0 && cd[e.card]? (cd[e.card][3]? ' (sent off)' : ' (booked)') : '';
-  const cause = e.why==='handball'? `Handball by ${repShort(e.fouler)}${card}` : e.why==='keeper'? `The goalkeeper, ${repShort(e.fouler)}, brought down ${repShort(e.fouled)}${card}` : `${repShort(e.fouler)}${card} fouled ${repShort(e.fouled)}`;
-  const d = Math.round(Math.hypot(e.x, e.y)), where = e.kind==='fk'? `, ${d} metres out${Math.abs(e.y)<5? '' : e.y<0? ' on the left' : ' on the right'}` : '';
-  const t = repShort(e.taker);
-  const end = e.kind==='pen'? (e.outcome==='goal'? `${t} scored` : e.outcome==='saved'? `${t}'s kick was saved` : e.outcome==='woodwork'? `${t} ${e.aim===1? 'hit the bar' : 'hit the post'}` : `${t} put it ${e.aim===1? 'over the bar' : 'wide'}`)
-    : (e.outcome==='goal'? `${t} scored direct` : e.outcome==='saved'? `${t}'s shot was saved` : e.outcome==='woodwork'? `${t} ${e.aim===1? 'hit the bar' : 'hit the post'}` : e.outcome==='wall'? `${t} hit the wall` : `${t} shot ${e.aim===1? 'over the bar' : 'wide'}`);
-  return `<li class="spe${e.outcome==='goal'? ' g' : ''}" data-k="${e.kind}" data-m="${e.min}" data-o="${e.outcome}" data-t="${e.taker}"><b class="m">${e.min}'</b><span><b>${e.kind==='pen'? 'Penalty' : 'Free kick'} to ${esc(club(e.side).short)}.</b> ${cause}${where}. ${end}.</span></li>`;
-}
-// the card of a report that lists them, and the shoot-out kick by kick. Nothing for a match that has no such record (an older one): none is made up
+// Stage Q, Q-b5a (UI23; John, 16 December 2026: "Please remove the dedicated Penalties and Free Kicks section from the match report",
+// "This is purely a presentation change. We should not remove underlying match event data, change the match engine or affect historical
+// records and statistics"; and, deciding D14: "I'm happy that unscored direct free kicks, the player who committed the foul and the distance
+// of the free kick will no longer be specifically listed in the report", "Please retain penalty goals, missed penalties, direct free-kick
+// goals and relevant disciplinary information in their existing locations, together with the separate penalty shoot-out table"). The card
+// that listed each penalty and direct free kick is gone, with the sentences it was made of. Nothing of the record is touched: the score
+// header above still marks a goal "pen" or "free kick" and has its "Pen missed" row (scoreHead), and the shoot-out keeps its own card here.
 function spCard(R, club){
-  const ev = E.setPieceRows(R), pk = E.shootOutRows(R); if (!ev && !pk) return '';
+  const pk = E.shootOutRows(R); if (!pk) return '';
   let out = '';
-  if (ev) out += `<section class="card spc"><h2>Penalties and free kicks</h2>${ev.length? `<ul class="spl">${ev.map(e=>spLine(e, club, R.cd)).join('')}</ul>` : '<p class="dim">No penalty and no direct free kick at goal in this match.</p>'}</section>`;
   if (pk){ const sc = [0, 0]; const rows = pk.kicks.map((k, i)=>{ const s = k.side==='H'? 0 : 1; if (k.outcome==='goal') sc[s]++; const what = k.outcome==='goal'? 'Scored' : k.outcome==='saved'? 'Saved' : k.outcome==='woodwork'? (k.aim===1? 'Hit the bar' : 'Hit the post') : k.aim===1? 'Over the bar' : 'Wide';
       return `<tr class="${k.outcome==='goal'? 'g' : 'x'}" data-s="${k.side}" data-o="${k.outcome}" data-p="${k.taker}"><td class="n">${i+1}</td><td>${esc(club(k.side).short)}</td><td class="wrap">${repShort(k.taker)}</td><td>${what}</td><td class="n">${sc[0]}-${sc[1]}</td></tr>`; }).join('');
     out += `<section class="card pkc" data-f="${pk.first}" data-s="${pk.score.join('-')}"><h2>Penalty shoot-out</h2><p class="dim note">${esc(club(pk.first).short)} kicked first. ${pk.kicks.length>10? 'Level after five kicks each, it went to sudden death.' : pk.kicks.length<10? 'It was decided before all ten kicks were taken.' : 'It went to the tenth kick.'}</p>
@@ -16231,8 +16272,12 @@ async function act(a, d){
     case 'signfree': { const yrs = S.cYears || E.wantsYears(st.players[+d.id]); const wage = readAmount('#cwage'); if (wage===null){ toast('Enter a wage.'); break; } const r = E.signFreeAgent(st, +d.id, wage, yrs); toast(r.msg); if (r.ok){ S.cYears = null; await save(); go('transfers'); } else render(); break; }
     case 'scoutdiv': S.tab.scout = {div:+d.d}; render(); break;
     case 'ximode': S.xiMode = d.m; render(); break;
-    case 'brief': { const b = S.tab.brief; b[d.k] = (d.k==='pos'||d.k==='age')? d.v : +d.v; render(); break; }
-    case 'scoutgo': { const b = S.tab.brief; const band = AGE_BANDS[b.age]||{}; S.tab.report = E.scoutSearch(st, { pos: b.pos, ageMin: band.min, ageMax: band.max, minSkill: b.skill, maxValue: b.value }); await save(); render(); break; }
+    // Stage Q, Q-b5a (UI12; John, 16 December 2026: "Selecting Custom should allow me to enter my own maximum transfer budget", "while retaining
+    // the existing filters"): the brief's four prices stay and Custom opens a box for any figure. The search itself always took any figure
+    // (Engine.scoutSearch, maxValue), so nothing about it changes; it goes by a player's valuation, as the four prices always have.
+    case 'brief': { const b = S.tab.brief; if (d.k==='value'){ if (d.v==='custom'){ b.custom = true; } else { b.custom = false; b.value = +d.v; } } else b[d.k] = (d.k==='pos'||d.k==='age')? d.v : +d.v; render(); break; }
+    case 'briefmax': { const b = S.tab.brief, el = $('#briefmax'); b.custom = true; b.value = briefMax(el && el.value); render(); break; }
+    case 'scoutgo': { const b = S.tab.brief; if (b.custom && $('#briefmax')) b.value = briefMax($('#briefmax').value); const band = AGE_BANDS[b.age]||{}; S.tab.report = E.scoutSearch(st, { pos: b.pos, ageMin: band.min, ageMax: band.max, minSkill: b.skill, maxValue: b.value }); await save(); render(); break; }
     case 'scoutclub': S.tab.scout.club = +d.c; render(); break;
     case 'scoutback': S.tab.scout.club = null; render(); break;
     case 'tdiv': S.tab.table = +d.d; render(); break;
@@ -16600,7 +16645,7 @@ document.addEventListener('click', async e => {
   try { await act(t.dataset.a, t.dataset); } catch(err){ console.error(err); } finally { busy = false; }
 });
 document.addEventListener('keydown', e => { if (e.key==='Enter' && S.screen==='setup' && (S.setupCount||1)===1) act('start',{}); });
-document.addEventListener('keydown', e => { if (e.key==='Tab' || e.key==='Enter' || e.key===' ') KB = true; const r = e.target; if ((e.key==='Enter' || e.key===' ') && r && r.matches && r.matches('tr.tap')){ e.preventDefault(); r.click(); } }, true);
+document.addEventListener('keydown', e => { if (e.key==='Tab' || e.key==='Enter' || e.key===' ') KB = true; const r = e.target; if ((e.key==='Enter' || e.key===' ') && r && r.matches && r.matches('tr.tap, .kv.tap')){ e.preventDefault(); r.click(); } }, true);
 document.addEventListener('pointerdown', () => { KB = false; }, true);
 
 document.addEventListener('change', async e => { const t = e.target; if (!t || t.id!=='importfile' || !t.files || !t.files[0]) return;
