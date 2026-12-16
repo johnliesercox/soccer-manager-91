@@ -1,0 +1,100 @@
+Stage Q, Q-b5a, first step (UI04): the full regression on commit 284019c, build 1.8.0-matchday-qb5a0
+Run 16 December 2026, 13:57 to 15:16, on a snapshot of the committed tree (two lanes, then the suites that time themselves, alone). Nothing else running.
+75 suites (74 as before and test-dev-split.js). 71 passed on the run. The four that did not:
+
+  The three known exceptions, with the limits as they were:
+    test-phase25.js  FAIL scene build under 400ms per match (796)
+    test-phase25.js  1 FAILURES
+    test-ahead.js    FAIL 366x411: during play, a goal and its wave included, a frame paints one tile at most, almost always (1 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 4)
+    test-ahead.js    FAIL 1164x756: during play, a goal and its wave included, a frame paints one tile at most, almost always (2 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 17)
+    test-camera.js   FAIL phone 360x640: the camera stays within its pan cap (over on 153 frames)
+    (test-ahead.js and test-camera.js read exactly as at the last accepted regression: 1 and 2 of 2,950 frames; 153 frames against 150.)
+
+  One stopwatch check, in test-style.js (limit 25 ms, not changed):
+    on the run:        FAIL a leaning timeline takes 30.0 ms to build (16.1 ms with no lean; a scene takes some 350 ms)
+    run again, alone:  passed, 91 checks. cost: a timeline builds in 12.9 ms with no lean and 22.2 ms leaning (two passes), a small part of the 350 ms a scene takes
+    The code it times (the match timeline) is not touched by this commit: between a0f5595 and 284019c the only change under src/ is
+    the four marked regions of src/matchday/matchday-ui.js, and engine.js is not changed.
+    The machine was slow for the whole run: it was restarted at 13:43, and the 74 suites of the last accepted regression took 8,606 seconds in all against
+    5,897 at the last accepted regression (test-style.js 327 s against 219; the test-phase25.js stopwatch 796 ms against 574).
+    The same check has read between 12.8 and 45.1 ms in earlier regressions on this machine.
+
+Every suite, as the run logged it (suite, exit code, seconds):
+test-ball.js exit 0 61s
+test-blender-library.js exit 0 1s
+test-contracts.js exit 0 9s
+test-crowd-rise.js exit 0 21s
+test-ahead.js exit 1 123s
+test-bench-fill.js exit 0 7s
+test-camera.js exit 1 88s
+test-corners.js exit 0 75s
+test-deadball.js exit 0 204s
+test-cuts.js exit 0 190s
+test-dev-split.js exit 0 14s
+test-equivalence.js exit 0 5s
+test-finish.js exit 0 346s
+test-drama.js exit 0 590s
+test-freekicks.js exit 0 66s
+test-extra-time-goals.js exit 0 35s
+test-free-agent-counters.js exit 0 106s
+test-goal-line.js exit 0 77s
+test-goalkeeping.js exit 0 276s
+test-highlights.js exit 0 108s
+test-hof.js exit 0 27s
+test-isometric.js exit 0 20s
+test-history.js exit 0 126s
+test-match-reports-ui.js exit 0 60s
+test-movement.js exit 0 192s
+test-natural-movement.js exit 0 21s
+test-onside.js exit 0 174s
+test-incidents.js exit 0 459s
+test-penalties.js exit 0 131s
+test-presentation-only.js exit 0 0s
+test-qb2-corrections.js exit 0 94s
+test-regression.js exit 0 355s
+test-restarts.js exit 0 35s
+test-retraining.js exit 0 52s
+test-locomotion.js exit 0 921s
+test-matchday-ui.js exit 0 25s
+test-save-variety.js exit 0 351s
+test-scouting.js exit 0 25s
+test-names.js exit 0 76s
+test-navigation.js exit 0 37s
+test-passages.js exit 0 41s
+test-playback.js exit 0 36s
+test-shape.js exit 0 211s
+test-programme.js exit 0 187s
+test-record.js exit 0 4s
+test-situations.js exit 0 192s
+test-replays.js exit 0 101s
+test-retraining-ui.js exit 0 28s
+test-save-safeguard.js exit 0 34s
+test-scouting-ui.js exit 0 40s
+test-setpieces.js exit 0 36s
+test-shootout.js exit 0 40s
+test-spectacular.js exit 0 232s
+test-subs-engine.js exit 0 62s
+test-smooth.js exit 0 79s
+test-subs-off.js exit 0 21s
+test-subs-ai.js exit 0 16s
+test-subs-migrate.js exit 0 30s
+test-subs-on.js exit 0 134s
+test-subs-reload.js exit 0 235s
+test-subs-save.js exit 0 122s
+test-subs-ui.js exit 0 109s
+test-tactics-ui.js exit 0 37s
+test-subs-viewer.js exit 0 112s
+test-tactics.js exit 0 20s
+test-throw.js exit 0 64s
+test-training-ui.js exit 0 25s
+test-touch.js exit 0 56s
+test-youth.js exit 0 23s
+test-training.js exit 0 53s
+LANES DONE
+test-phase25.js exit 1 97s
+test-contact.js exit 0 52s
+test-matchday.js exit 0 141s
+test-match-records.js exit 0 40s
+test-style.js exit 1 327s
+ALLDONE
+test-style.js rerun alone: exit 0 296s
