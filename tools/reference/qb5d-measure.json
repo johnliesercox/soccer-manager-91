@@ -1,0 +1,77 @@
+{
+ "matches": 1308,
+ "normal": {
+  "median": 48.3,
+  "p90": 57,
+  "p99": 58,
+  "max": 58.00000000000003,
+  "over60": 0,
+  "n": 1028
+ },
+ "optionB": {
+  "median": 45.2,
+  "p90": 53.10000000000001,
+  "max": 58.000000000000014
+ },
+ "extra": {
+  "n": 142,
+  "median": 67,
+  "max": 72
+ },
+ "pens": {
+  "n": 138,
+  "median": 80.3,
+  "max": 105.39999999999999
+ },
+ "kinds": {
+  "kickoff": 1308,
+  "chance": 11950,
+  "offside": 7243,
+  "save": 4703,
+  "goal": 3644,
+  "whistle": 5182,
+  "booking": 3215,
+  "red": 213,
+  "appeal": 578,
+  "penalty": 375,
+  "sokick": 1558,
+  "soresult": 138,
+  "nogoal": 112,
+  "incident": 89
+ },
+ "chances": {
+  "shown": 20297,
+  "beyond": 0,
+  "onBeyond": 0,
+  "told": 16653,
+  "inHighlights": 7158
+ },
+ "watch": {
+  "wholeRep": 129.24021641302312,
+  "whole": 112.90398151894527,
+  "wholeRepP10": 79.16450658207206,
+  "wholeRepP90": 183.68440075718863,
+  "halfRep": 64.96299999999994,
+  "half": 57.335725563654364,
+  "halfRepP10": 30.897338486419073,
+  "halfRepP90": 108.58487004454919
+ },
+ "worst": {
+  "total": 58.00000000000003,
+  "score": "6-2",
+  "lines": 43,
+  "home": "Scunthorpe United",
+  "away": "Gillingham",
+  "clock": 21.599999999999998,
+  "pauses": 34.40000000000003
+ },
+ "rules": {
+  "n": 49,
+  "watchedRep": 53.05315031888355,
+  "watched": 47.55315031888372,
+  "watchedRepP10": 25.161666666666623,
+  "watchedRepP90": 95.07428246534039,
+  "text": 21.400000000000002,
+  "textMax": 29.299999999999997
+ }
+}

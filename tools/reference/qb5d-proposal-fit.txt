@@ -1,0 +1,14 @@
+384  A-prematch                     fits, every button 44 points or more
+384  B1-text-early                  fits, every button 44 points or more
+384  B2-text-red-card               fits, every button 44 points or more
+384  B3-text-equaliser              fits, every button 44 points or more
+384  B4-text-full-time              fits, every button 44 points or more
+384  C1-text-extra-time             fits, every button 44 points or more
+384  C2-text-shoot-out              fits, every button 44 points or more
+384  C3-text-shoot-out-won          fits, every button 44 points or more
+384  D1-prematch-two-matches        fits, every button 44 points or more
+384  D2-matchday-second-match       fits, every button 44 points or more
+384  E1-hot-seat-matchday           fits, every button 44 points or more
+384  F1-prematch-rules-on           fits, every button 44 points or more
+384  F2-text-first-half-done        fits, every button 44 points or more
+384  F3-matchday-second-half        fits, every button 44 points or more

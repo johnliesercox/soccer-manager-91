@@ -1,0 +1,10 @@
+Stage Q, Q-b5d: the text match, measured on 1308 matches of 4 games of 2 seasons (every match that went to extra time, one in nine of the rest)
+
+1. What it would tell, a match on average: chance 9.1, offside 5.5, whistle 4.0, save 3.6, goal 2.8, booking 2.5, sokick 1.2, kickoff 1.0, appeal 0.4, penalty 0.3, red 0.2, soresult 0.1, nogoal 0.1, incident 0.1 | lines a match: median 29, 95% 50, most 80
+2. How long, under the proposed timing: ordinary matches (1028) median 48.3 s, 90% 57.0, 99% 58.0, longest 58.0; over 60 s: 0
+   decision D1, option B (only the chances the watched match shows): ordinary matches median 45.2 s, 90% 53.1, longest 58.0
+   after extra time (142): median 67.0 s, longest 72.0 | with a shoot-out (138): median 80.3 s, longest 105.4
+   the longest ordinary match: Scunthorpe United 6-2 Gillingham, 43 lines, 58.0 s (the clock 21.6 s, pauses 34.4 s)
+3. Chances: 20297 shots in the watched match's plan (goals included); beyond the shots the record gives that player: 0; on target beyond the record: 0 | of the 16653 chances and saves the text match would tell, the watched match shows 7158 (43%) in its highlights and passes the rest in its fast-forwards
+4. The watched match now, at 1x (ordinary matches, 1028): the whole match with goal replays on, median 129.2 s (10% to 90%: 79.2 to 183.7); with them off 112.9 s (73.5 to 154.7) | the first half, replays on 65.0 s (30.9 to 108.6), off 57.3 s
+5. The rules-on preview, the first half on its own (49 halves): Watch the first half with replays on, median 53.1 s (25.2 to 95.1), off 47.6 s | the text first half, median 21.4 s, longest 29.3
