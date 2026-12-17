@@ -1,0 +1,80 @@
+Stage Q, Q-b5d: fault checks for test-qb5d.js and tools/textmatch-fit.js (17 December 2026)
+
+Each fault was put into a scratch copy of the work, never the repository; the game and its rules-on preview were built there and
+the suite or the tool was run on them (the tool at 360 points). What each reported is below. A fault not reported is a hole in the check.
+All twelve are reported. Two faults were first written wrongly and run again (D2 did not run: a constant was assigned; L3 did not make
+the buttons lower, because a stronger rule of the game kept them at 44 points, and was reported for another reason): the lines below
+for those two are from their second run, with the fault written so that it does what its name says.
+
+== fault D1 the text match draws a random number for each line it tells
+FAIL and drew no random number while it was told (350, 350)
+50 passed, 1 failed
+   exit 1
+
+== fault D2 a chance told a minute later than the watched match has it
+FAIL a season of Blackpool's matches (33): every goal (scorer and score), card, injury and substitution of the record; every chance at the minute and with the outcome of the watched match's timeline; no player told more shots or more on target than the record; every line an event of the match; the s
+50 passed, 1 failed
+   exit 1
+
+== fault D3 Skip leaves out the last line
+FAIL Skip to result 0 seconds in: every line told, in order, the score 1-1, and Full time
+FAIL Skip to result 3 seconds in: every line told, in order, the score 1-1, and Full time
+FAIL Skip to result 17 seconds in: every line told, in order, the score 1-1, and Full time
+FAIL Skip to result 40 seconds in: every line told, in order, the score 1-1, and Full time
+47 passed, 4 failed
+   exit 1
+
+== fault D4 changing speed tells the latest line again
+FAIL Pause, Resume and 2x pressed 103 times at random through extra time and a shoot-out: every one of the 42 lines told once, in order, none left out or doubled
+FAIL at 161 moments the board and the commentary showed only what had been told: the score of the goals told, no line ahead of the clock, no shoot-out winner before its last kick
+49 passed, 2 failed
+   exit 1
+
+== fault D5 the score shown before its goal is told
+FAIL at 159 moments the board and the commentary showed only what had been told: the score of the goals told, no line ahead of the clock, no shoot-out winner before its last kick
+50 passed, 1 failed
+   exit 1
+
+== fault D6 the text first half goes past the team talk
+FAIL which goes to the team talk, the week still waiting on his decision
+FAIL Skip to half-time lands on the team talk with his decision still waiting, not past it
+Error: no [data-a="sb-htopen"] on: MatchdayLeague, week 4. At home. BlackpoolvScarborough Watch the second halfFrom the restart, with the changes made at half-time.Text match: the second halfAbout 25 seconds, from the restart, with the
+   exit 1
+
+== fault D7 the text match prepares a scene
+FAIL the text match prepared no scene (13 and 13; the watched match 13)
+50 passed, 1 failed
+   exit 1
+
+== fault D8 the shoot-out winner told before the kicks
+FAIL at 159 moments the board and the commentary showed only what had been told: the score of the goals told, no line ahead of the clock, no shoot-out winner before its last kick
+50 passed, 1 failed
+   exit 1
+
+== fault D9 the Text button not in its middle place
+FAIL the Pre-match screen: Text match in the middle of the choices (pm-watch pm-instant pm-text)
+50 passed, 1 failed
+   exit 1
+
+== fault L1 the board not held at the top
+360 points, early (Blackpool, week 13): FAULT: the board is not held at the top
+360 points, mid-match (Blackpool, week 13): FAULT: with the oldest line in view, not on the screen: #mt-score, #mt-clock; the board is not held at the top
+360 points, full time (Blackpool, week 13): FAULT: with the oldest line in view, not on the screen: #mt-score, #mt-clock; the board is not held at the top
+360 points, a shoot-out (Blackpool, week 3): FAULT: with the oldest line in view, not on the screen: #mt-score, #mt-clock; the board is not held at the top
+360 points, longest names (Wolverhampton Wanderers, week 6): FAULT: with the oldest line in view, not on the screen: #mt-score, #mt-clock; the board is not held at the top
+360 points, rules-on first half (Blackpool, week 4): FAULT: the board is not held at the top
+build 1.8.0-matchday-qb5d: 6 screens measured at 360 points; 6 with a fault
+   exit 1
+
+== fault L2 a club name broken inside a word, as first built
+360 points, longest names (Wolverhampton Wanderers, week 6): FAULT: wider than its own box: .t.a.us "Wolverhampton Wanderers" spills 136 in 100
+360 points, rules-on first half (Blackpool, week 4): FAULT: wider than its own box: .t.a "Scarborough" spills 110 in 100
+build 1.8.0-matchday-qb5d: 6 screens measured at 360 points; 2 with a fault
+   exit 1
+
+== fault L3 the controls 36 points high
+360 points, early (Blackpool, week 13): FAULT: a button under 44 points: .b.quiet "Resume" 36 | .b.quiet "2x" 36
+360 points, mid-match (Blackpool, week 13): FAULT: a button under 44 points: .b.quiet "Resume" 36 | .b.quiet "2x" 36
+build 1.8.0-matchday-qb5d: 6 screens measured at 360 points; 2 with a fault
+   exit 1
+
