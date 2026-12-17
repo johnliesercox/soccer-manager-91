@@ -251,7 +251,7 @@ button.stm{width:100%;background:none;border:0;border-bottom:1px solid var(--dee
 .mt-board{position:sticky;top:0;z-index:2;background:var(--blue,#0055AA);padding:6px 0 10px;margin:0 0 10px;border-bottom:2px solid var(--white,#fff)}
 .mt-comp{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:0 0 6px}.mt-comp small{color:var(--grey)}
 .mt-sc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
-.mt-sc .t{font-size:16px;overflow-wrap:anywhere;line-height:1.2}.mt-sc .t.a{text-align:right}.mt-sc .t.us{color:var(--orange)}
+.mt-sc .t{font-size:16px;overflow-wrap:normal;word-break:keep-all;line-height:1.2;min-width:0}.mt-sc .t.a{text-align:right}.mt-sc .t.us{color:var(--orange)}
 .mt-sc .s{font-size:30px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mt-ck{display:flex;justify-content:space-between;gap:8px;margin:8px 0 6px;font-size:14px}.mt-ck b{font-size:20px;margin-right:8px;font-variant-numeric:tabular-nums}
 .mt-bar{height:6px;background:var(--deep);position:relative}.mt-bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--white,#fff)}
@@ -14668,6 +14668,10 @@ if (typeof module!=='undefined') module.exports = Engine;
       onEnd: s => { t.done = true; board(s); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-fulltime" id="mt-end">${t.half? 'Half-time team talk' : 'Full time'}</button>`; },
     });
     board(t.playback.state());
+    // a club's name is never broken inside a word (Wolverhampton, Scarborough, Panathinaikos): a name with a word too long for its half of
+    // the board is drawn smaller until it fits, and again if the phone is turned
+    t.fitNames = () => { for (const el of root.document.querySelectorAll('.mt-sc .t')){ el.style.fontSize = ''; let px = parseFloat(root.getComputedStyle(el).fontSize) || 16; for (let k = 0; k < 12 && el.scrollWidth > el.clientWidth + 1 && px > 11; k++){ px -= 0.75; el.style.fontSize = px + 'px'; } } };
+    try { t.fitNames(); if (root.addEventListener){ root.addEventListener('resize', t.fitNames); } } catch(e){}
     t.playback.play();
   }
   // ---------- viewer ----------
@@ -14917,7 +14921,7 @@ if (typeof module!=='undefined') module.exports = Engine;
   
 
   function closeViewer(){
-    const S = C.S; if (S.md && S.md.text){ try { if (S.md.text.playback) S.md.text.playback.dispose(); } catch(e){} S.md.text = null; }   // (Stage Q, Q-b5d: the text match)
+    const S = C.S; if (S.md && S.md.text){ try { if (S.md.text.playback) S.md.text.playback.dispose(); if (S.md.text.fitNames && root.removeEventListener) root.removeEventListener('resize', S.md.text.fitNames); } catch(e){} S.md.text = null; }   // (Stage Q, Q-b5d: the text match)
     const v = S.md && S.md.viewer; if (!v) return;
     if (v.meter && !v.meter.done){ v.meter.done = true; MD.ui.measuring = false; }
     if (v.onResize && root.removeEventListener){ root.removeEventListener('resize', v.onResize); if (v.resizeT) root.clearTimeout(v.resizeT); }

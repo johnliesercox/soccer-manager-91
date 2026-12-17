@@ -161,6 +161,10 @@
       onEnd: s => { t.done = true; board(s); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-fulltime" id="mt-end">${t.half? 'Half-time team talk' : 'Full time'}</button>`; },
     });
     board(t.playback.state());
+    // a club's name is never broken inside a word (Wolverhampton, Scarborough, Panathinaikos): a name with a word too long for its half of
+    // the board is drawn smaller until it fits, and again if the phone is turned
+    t.fitNames = () => { for (const el of root.document.querySelectorAll('.mt-sc .t')){ el.style.fontSize = ''; let px = parseFloat(root.getComputedStyle(el).fontSize) || 16; for (let k = 0; k < 12 && el.scrollWidth > el.clientWidth + 1 && px > 11; k++){ px -= 0.75; el.style.fontSize = px + 'px'; } } };
+    try { t.fitNames(); if (root.addEventListener){ root.addEventListener('resize', t.fitNames); } } catch(e){}
     t.playback.play();
   }
   // ---------- viewer ----------
@@ -457,7 +461,7 @@
   /*>DEV*/
 
   function closeViewer(){
-    const S = C.S; if (S.md && S.md.text){ try { if (S.md.text.playback) S.md.text.playback.dispose(); } catch(e){} S.md.text = null; }   // (Stage Q, Q-b5d: the text match)
+    const S = C.S; if (S.md && S.md.text){ try { if (S.md.text.playback) S.md.text.playback.dispose(); if (S.md.text.fitNames && root.removeEventListener) root.removeEventListener('resize', S.md.text.fitNames); } catch(e){} S.md.text = null; }   // (Stage Q, Q-b5d: the text match)
     const v = S.md && S.md.viewer; if (!v) return;
     if (v.meter && !v.meter.done){ v.meter.done = true; MD.ui.measuring = false; }
     if (v.onResize && root.removeEventListener){ root.removeEventListener('resize', v.onResize); if (v.resizeT) root.clearTimeout(v.resizeT); }
