@@ -52,11 +52,17 @@ const stageLook = () => { const c = document.querySelector('#md-stage canvas'); 
     const text = () => page.evaluate(() => document.body.innerText);
     const preseason = async () => { if (await has('[data-a="preseason"]') && (await text()).includes('Pre-season')){ await click('[data-a="preseason"]'); await click('[data-a="sponsor"]'); await click('[data-a="tickets"][data-m="12"]'); await click('[data-a="home"]'); } };
     const startGame = async (names) => { await page.goto(URL); await sleep(600); await click('[data-a="setup"]', 200); if (names.length > 1) await click(`[data-a="setupcount"][data-n="${names.length}"]`, 150); const ins = await page.$$('.mgrname'); for (let i = 0; i < names.length; i++) if (ins[i]) await ins[i].fill(names[i]); await click('[data-a="start"]', 500); };
+    // Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match opens the Pre-match screen, and nothing is played until Watch the match or Instant result is
+    // pressed there (pm-watch, pm-instant); before, Play played the week and the Matchday screen asked (md-watch, md-instant). toMatch
+    // therefore ends on the Pre-match screen, and each part below presses the choice there. The Matchday screen still comes in a
+    // hot-seat game, where it is used as before. toMatchday leaves the week played and the Matchday screen open, as Play used to,
+    // for the one part that puts a chosen match on that screen: the week is played by the engine exactly as Play played it.
     const toMatch = async () => { await preseason(); await click('[data-a="play"]', 400); };
+    const toMatchday = async () => { await preseason(); await page.evaluate(() => { const A = window.__sm91, S = A.S, st = S.state, week = st.week, wk = st.schedule[week - 1]; const results = A.E.advanceWeek(st); S.results = { results, userMatch: null, week, type: wk.type, cup: wk.cup }; window.Matchday.ui.startWeek(); }); await sleep(400); };
     const watching = (ms = 15000) => page.waitForFunction(() => { const v = window.__sm91.S.md && window.__sm91.S.md.viewer; return v && v.playback && v.playback.state().playing; }, null, { timeout: ms }).then(() => true, () => false);
     const finish = async () => { if (await has('[data-a="md-skip"]')) await click('[data-a="md-skip"]', 700); if (await has('[data-a="md-fulltime"]')) await click('[data-a="md-fulltime"]', 250); for (let i = 0; i < 4 && await has('[data-a="md-continue"]'); i++) await click('[data-a="md-continue"]', 250); if (await has('[data-a="continue-week"]')) await click('[data-a="continue-week"]', 250); };
     const shot = name => page.screenshot({ path: path.join(OUT, name + '.png') });
-    return { ctx, page, errors, has, click, text, preseason, startGame, toMatch, watching, finish, shot };
+    return { ctx, page, errors, has, click, text, preseason, startGame, toMatch, toMatchday, watching, finish, shot };
   };
 
   // ---------------- leak: ten matches, twenty view switches ----------------
@@ -69,8 +75,8 @@ const stageLook = () => { const c = document.querySelector('#md-stage canvas'); 
       await b.startGame(['Soak']); await b.preseason(); rows.push(Object.assign({ at: 'before any match' }, await measure()));
       let toggles = 0;
       for (let m = 1, w = 0; m <= 10 && w < 16; w++){
-        await b.toMatch(); if (!(await b.has('[data-a="md-watch"]'))){ await b.finish(); continue; }   // a week with no match for this club
-        await b.click('[data-a="md-watch"]', 300); await b.watching(); await sleep(1200);
+        await b.toMatch(); if (!(await b.has('[data-a="pm-watch"]'))){ await b.finish(); continue; }   // a week with no match for this club
+        await b.click('[data-a="pm-watch"]', 300); await b.watching(); await sleep(1200);
         for (let k = 0; k < 2; k++){ await b.click('#md-view', 350); toggles++; }          // two switches a match: twenty in all
         for (let k = 0; k < 2; k++) await b.click('#md-view', 350);                         // and round to the isometric view again
         await b.click('#md-camera', 200); await sleep(800);
@@ -107,7 +113,7 @@ const stageLook = () => { const c = document.querySelector('#md-stage canvas'); 
       const b = await open(); const rec = { fault: F.name };
       try {
         await b.startGame(['Fault']); await b.toMatch(); await b.page.evaluate(F.inject);
-        if (await b.has('[data-a="md-watch"]')) await b.click('[data-a="md-watch"]', 400);
+        if (await b.has('[data-a="pm-watch"]')) await b.click('[data-a="pm-watch"]', 400);
         await sleep(9000);   // past the six seconds the match waits for the art
         rec.screen = await b.page.evaluate(() => window.__sm91.S.screen); rec.stage = await b.page.evaluate(stageLook); const t1 = rec.stage.second; await sleep(1500); rec.later = await b.page.evaluate(stageLook);
         // a look can land on the darkest instant of the fade that follows a jump to the next highlight, when every point is black (it did once on the 1.8.0
@@ -117,7 +123,7 @@ const stageLook = () => { const c = document.querySelector('#md-stage canvas'); 
         await b.shot('fallback-' + F.name.replace(/ /g, '-'));
         await b.finish(); await sleep(300); rec.after = await b.page.evaluate(() => ({ screen: window.__sm91.S.screen, week: window.__sm91.S.state.week }));
         // and the next week still plays
-        await b.toMatch(); if (await b.has('[data-a="md-instant"]')) await b.click('[data-a="md-instant"]', 250); await b.finish(); rec.next = await b.page.evaluate(() => ({ screen: window.__sm91.S.screen, week: window.__sm91.S.state.week }));
+        await b.toMatch(); if (await b.has('[data-a="pm-instant"]')) await b.click('[data-a="pm-instant"]', 400); await b.finish(); rec.next = await b.page.evaluate(() => ({ screen: window.__sm91.S.screen, week: window.__sm91.S.state.week }));
       } catch (e){ rec.threw = String(e.message || e).slice(0, 300); }
       rec.errors = b.errors.slice(0, 4); out.push(rec); await b.ctx.close();
       const s = rec.later || rec.stage || {};
@@ -141,9 +147,9 @@ const stageLook = () => { const c = document.querySelector('#md-stage canvas'); 
       const title = await b.page.evaluate(() => { const m = /Version (\S+)\./.exec(document.body.innerText); return { version: m? m[1] : null, setup: !!document.querySelector('[data-a="setup"]') }; }).catch(() => ({}));
       ok(reload === true && title.setup, 'with no network the game loads again (version ' + title.version + ')' + (reload === true? '' : ': ' + reload));
       await b.click('[data-a="setup"]', 200); const ins = await b.page.$$('.mgrname'); if (ins[0]) await ins[0].fill('Offline'); await b.click('[data-a="start"]', 500);
-      await b.toMatch(); await b.click('[data-a="md-watch"]', 300); const playing = await b.watching(); await sleep(2500); const st = await b.page.evaluate(stageLook); await b.shot('offline-match');
+      await b.toMatch(); await b.click('[data-a="pm-watch"]', 300); const playing = await b.watching(); await sleep(2500); const st = await b.page.evaluate(stageLook); await b.shot('offline-match');
       ok(playing && st.painted && /Iso/.test(st.view), 'a new game starts and its first match is shown in the isometric view, painted, with no network (' + st.colours + ' colours)');
-      await b.finish(); const wk = await b.page.evaluate(() => window.__sm91.S.state.week); await b.toMatch(); if (await b.has('[data-a="md-instant"]')) await b.click('[data-a="md-instant"]', 250); await b.finish();
+      await b.finish(); const wk = await b.page.evaluate(() => window.__sm91.S.state.week); await b.toMatch(); if (await b.has('[data-a="pm-instant"]')) await b.click('[data-a="pm-instant"]', 400); await b.finish();
       const wk2 = await b.page.evaluate(() => window.__sm91.S.state.week); ok(wk2 > wk, 'the viewer closes and the following week plays (week ' + wk + ' to ' + wk2 + ')');
       const facts = await b.page.evaluate(() => { const st = window.__sm91.S.state; return st.season + ':' + st.week + ':' + st.clubs[st.userClub].balance; });
       await b.page.reload({ timeout: 15000 }).catch(() => {}); await sleep(700); const cont = await b.has('[data-a="continue"]'); if (cont) await b.click('[data-a="continue"]', 400);
@@ -161,7 +167,7 @@ const stageLook = () => { const c = document.querySelector('#md-stage canvas'); 
     try {
       await b.startGame(['Ann', 'Bob', 'Cat']);
       const n = await b.page.evaluate(() => window.__sm91.S.state.managers.length);
-      for (let i = 0; i < n; i++){ if (await b.has('[data-a="taketurn"]')) await b.click('[data-a="taketurn"]', 200); await b.preseason(); if (await b.has('[data-a="ready"]')) await b.click('[data-a="ready"]', 300); }
+      for (let i = 0; i < n; i++){ if (await b.has('[data-a="taketurn"]')) await b.click('[data-a="taketurn"]', 200); await b.preseason(); if (!(await b.has('[data-a="ready"]')) && (await b.has('[data-a="play"]'))) await b.click('[data-a="play"]', 300); /* (Q-b5c: Play the match, then Ready for kick-off on the Pre-match screen) */ if (await b.has('[data-a="ready"]')) await b.click('[data-a="ready"]', 300); }
       const scoreIn = (t, r) => new RegExp('\\b' + r.gH + '\\s*[-:]\\s*' + r.gA + '\\b').test(t);
       for (let i = 0; i < n; i++){
         const rec = { manager: i };
@@ -197,13 +203,13 @@ const stageLook = () => { const c = document.querySelector('#md-stage canvas'); 
       try {
         await b.page.goto(URL); await sleep(600); await b.click('[data-a="whatsnew"]', 250); await b.click('[data-a="md-measure"]', 250); await b.click('[data-a="title"]', 250);
         await b.click('[data-a="setup"]', 200); const ins = await b.page.$$('.mgrname'); if (ins[0]) await ins[0].fill('Meter'); await b.click('[data-a="start"]', 500);
-        await b.toMatch(); await b.click('[data-a="md-watch"]', 300); await b.watching();
+        await b.toMatch(); await b.click('[data-a="pm-watch"]', 300); await b.watching();
         rec.counting = await b.page.evaluate(() => { const m = document.querySelector('#md-meter'); return m? m.textContent : null; });
         const done = await b.page.waitForFunction(() => { const m = document.querySelector('#md-meter'); return m && /card/.test(m.className); }, null, { timeout: 100000 }).then(() => true, () => false);
         rec.done = done; rec.stats = await b.page.evaluate(() => window.Matchday.ui.lastMeasure || null); rec.paused = await b.page.evaluate(() => !window.__sm91.S.md.viewer.playback.state().playing);
         await b.shot('measure-' + V.name);
         await b.click('[data-a="md-measure-close"]', 400); rec.resumed = await b.page.evaluate(() => ({ gone: !document.querySelector('#md-meter'), playing: window.__sm91.S.md.viewer.playback.state().playing || window.__sm91.S.md.viewer.done }));
-        await b.finish(); await b.toMatch(); if (await b.has('[data-a="md-watch"]')){ await b.click('[data-a="md-watch"]', 300); await b.watching(); await sleep(800); rec.nextMatchMeter = await b.page.evaluate(() => !!document.querySelector('#md-meter')); }
+        await b.finish(); await b.toMatch(); if (await b.has('[data-a="pm-watch"]')){ await b.click('[data-a="pm-watch"]', 300); await b.watching(); await sleep(800); rec.nextMatchMeter = await b.page.evaluate(() => !!document.querySelector('#md-meter')); }
       } catch (e){ rec.threw = String(e.message || e).slice(0, 300); }
       rec.errors = b.errors.slice(0, 3); out.push(rec); await b.ctx.close(); const s = rec.stats || {};
       note(V.name + ': ' + (rec.stats? s.fps + ' frames a second over ' + s.seconds + ' s; a frame ' + s.typicalMs + ' ms typically, slowest 5% ' + s.p95Ms + ' ms, slowest 1% ' + s.p99Ms + ' ms, worst ' + s.worstMs + ' ms; ' + s.slow30 + ' of ' + s.frames + ' slower than 30 a second; drawing ' + s.drawAvgMs + ' ms on average, ' + s.drawP95Ms + ' ms slowest 5%, ' + s.drawWorstMs + ' ms worst; stage ' + s.stage + ', camera ' + s.camera + ', ' + s.tiles + ' tiles' + (s.heapMB? ', ' + s.heapMB + ' MB' : '') : 'no figures') + (rec.threw? ' | THREW ' + rec.threw : ''));
@@ -238,7 +244,7 @@ const stageLook = () => { const c = document.querySelector('#md-stage canvas'); 
     for (const S of STILLS){
       const b = await open({ w: 390, h: 664 }); const rec = { still: S.name };
       try {
-        await b.startGame(['Still']); await b.toMatch();
+        await b.startGame(['Still']); await b.toMatchday();
         rec.match = await b.page.evaluate(find, S.kind); if (!rec.match){ note(S.name + ': no such match in the two seasons'); out.push(rec); await b.ctx.close(); continue; }
         await b.page.evaluate(() => { const S = window.__sm91.S; S.state.lastWeekInfo = window.__still.st.lastWeekInfo; S.md.queue[0] = { m: window.__still.m }; });
         await b.click('[data-a="md-watch"]', 300); await b.watching(); await sleep(500); await b.page.evaluate(u => { window.__until = u; }, !!S.until);

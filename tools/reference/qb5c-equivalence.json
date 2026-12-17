@@ -1,0 +1,197 @@
+{
+ "what": "the fingerprint of the whole game after every week of three games, as played through the screens of the previous build (tools/qb5c-equivalence.js)",
+ "previous": {
+  "version": "1.8.0-matchday-qb5b",
+  "commit": "c759ef6"
+ },
+ "games": {
+  "one": [
+   {
+    "s": 1,
+    "w": 2,
+    "fp": "0bc7046c6a1fe487",
+    "results": "7058ec66fd8acba0",
+    "balance": 174921
+   },
+   {
+    "s": 1,
+    "w": 3,
+    "fp": "0630f3ddffe6cab7",
+    "results": "68841dc5355269bd",
+    "balance": 168070
+   },
+   {
+    "s": 1,
+    "w": 4,
+    "fp": "b37352a5174a7e3a",
+    "results": "91da4862b8a03bd7",
+    "balance": 182734
+   },
+   {
+    "s": 1,
+    "w": 5,
+    "fp": "f87abf7e27d0282d",
+    "results": "cc04c355cf8e1724",
+    "balance": 193223
+   },
+   {
+    "s": 1,
+    "w": 6,
+    "fp": "f398397dd9a305d2",
+    "results": "7c74d3d20c1951de",
+    "balance": 234534
+   },
+   {
+    "s": 1,
+    "w": 7,
+    "fp": "dccbd67391da8f8a",
+    "results": "979166113548d242",
+    "balance": 240766
+   },
+   {
+    "s": 1,
+    "w": 8,
+    "fp": "71043aab43b23f03",
+    "results": "fe75f97611eb061a",
+    "balance": 232074
+   },
+   {
+    "s": 1,
+    "w": 9,
+    "fp": "3ca4052d6c6d3340",
+    "results": "75bf1b67baf4eb35",
+    "balance": 223374
+   },
+   {
+    "s": 1,
+    "w": 10,
+    "fp": "5957f2efe758b10d",
+    "results": "5db61f073cb3aa9d",
+    "balance": 232281
+   },
+   {
+    "s": 1,
+    "w": 11,
+    "fp": "a48f2c0083127cda",
+    "results": "dc804c454dadf7fb",
+    "balance": 223581
+   },
+   {
+    "s": 1,
+    "w": 12,
+    "fp": "937467455d4ccfed",
+    "results": "c77c930fd4dd80f0",
+    "balance": 214872
+   },
+   {
+    "s": 1,
+    "w": 13,
+    "fp": "b0ca34cf5aa23ce6",
+    "results": "4d3ec2f5ece79a05",
+    "balance": 220767
+   },
+   {
+    "s": 1,
+    "w": 14,
+    "fp": "fff5194d8aa46681",
+    "results": "cb619feae512c415",
+    "balance": 212055
+   },
+   {
+    "s": 1,
+    "w": 15,
+    "fp": "b69f4b6526d0c12f",
+    "results": "5983b6df8021af32",
+    "balance": 217647
+   }
+  ],
+  "hot": [
+   {
+    "s": 1,
+    "w": 2,
+    "fp": "03b0d2676d28fd83",
+    "results": "731ded051f4afc8b",
+    "balance": 176923
+   },
+   {
+    "s": 1,
+    "w": 3,
+    "fp": "f0c569266230f40d",
+    "results": "d3fc1793dbe92a2a",
+    "balance": 170074
+   },
+   {
+    "s": 1,
+    "w": 4,
+    "fp": "3f91c8233fb5ebc2",
+    "results": "a7a8f779756c6264",
+    "balance": 216589
+   },
+   {
+    "s": 1,
+    "w": 5,
+    "fp": "3024fc0a160857d3",
+    "results": "1604ae495363ea7a",
+    "balance": 222775
+   },
+   {
+    "s": 1,
+    "w": 6,
+    "fp": "3fe85452b3319195",
+    "results": "89470a59efb157d2",
+    "balance": 215039
+   },
+   {
+    "s": 1,
+    "w": 7,
+    "fp": "366b93e541549140",
+    "results": "0618c8f7b538d8fd",
+    "balance": 226980
+   }
+  ],
+  "rules": [
+   {
+    "s": 1,
+    "w": 2,
+    "fp": "d3ac27c25e790c8c",
+    "results": "8d7a7e594f050fbb",
+    "balance": 173419
+   },
+   {
+    "s": 1,
+    "w": 3,
+    "fp": "8ae293796cf91099",
+    "results": "cc0937788ae32d43",
+    "balance": 166566
+   },
+   {
+    "s": 1,
+    "w": 4,
+    "fp": "dad6ef34a232ddeb",
+    "results": "e39b8fcec24c6aee",
+    "balance": 177474
+   },
+   {
+    "s": 1,
+    "w": 5,
+    "fp": "47aad1aab8f319c3",
+    "results": "6d28eb7441083da4",
+    "balance": 186807
+   },
+   {
+    "s": 1,
+    "w": 6,
+    "fp": "7aef03fb251533d6",
+    "results": "e9c6e6ee69e011d8",
+    "balance": 179968
+   },
+   {
+    "s": 1,
+    "w": 7,
+    "fp": "4f1162c5d6f93ff3",
+    "results": "872fb3af61456a06",
+    "balance": 188302
+   }
+  ]
+ }
+}

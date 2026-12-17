@@ -51,7 +51,13 @@ const med = a => { const b = a.slice().sort((x, y) => x - y); return b.length? b
     if (await page.$('[data-a="loadslot"]')) rec('load it back', await tap('[data-a="loadslot"]', "S.screen!=='saves'"));
   } else fails.push('no Save button on the Saves screen');
   await page.evaluate(() => window.__sm91.go('home')); await sleep(300);
-  if (await page.$('[data-a="play"]')) rec('Play to the matchday screen', await tap('[data-a="play"]', "S.screen!=='home'", 120000)); else fails.push('no Play button');
+  // Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match now opens the Pre-match screen and plays nothing; the week is played by the choice made
+  // there. So the measure this probe has always taken, the tap that plays the week ('Play to the matchday screen'), is now the tap on
+  // Instant result, and it keeps its name so that it can be set beside the earlier measurements. The new tap before it, Play to the
+  // Pre-match screen, is measured as well.
+  if (await page.$('[data-a="play"]')){ rec('Play to the Pre-match screen', await tap('[data-a="play"]', "S.screen==='prematch'", 120000));
+    if (await page.$('[data-a="pm-instant"]')) rec('Play to the matchday screen', await tap('[data-a="pm-instant"]', "S.screen!=='prematch'", 120000)); else fails.push('no Instant result on the Pre-match screen'); }
+  else fails.push('no Play button');
   await browser.close(); server.close();
   const res = { rate: RATE, errors: errors.length, fails, median: Object.fromEntries(Object.entries(out).map(([k, a]) => [k, med(a)])), all: out };
   if (JSON_OUT) console.log(JSON.stringify(res));

@@ -31,14 +31,18 @@ const INIT = seed => { let a = seed >>> 0; Math.random = () => { a |= 0; a = a +
   const heap = () => page.evaluate(() => performance.memory? +(performance.memory.usedJSHeapSize/1e6).toFixed(1) : null);
   // the time from the tap to the first frame drawn
   const half = async sel => { await page.evaluate(() => { window.Matchday.ui.measuring = true; window.__first = null; const def = window.Matchday.renderers.isometric, make = def.create;
-      def.create = o => { const r = make(o); const orig = r.render.bind(r); r.render = (s, h) => { if (window.__first === null) window.__first = performance.now(); return orig(s, h); }; def.create = make; return r; }; window.__tap = performance.now(); });
+      def.create = o => { const r = make(o); const orig = r.render.bind(r); r.render = (s, h) => { if (window.__first === null) window.__first = performance.now(); return orig(s, h); }; def.create = make; return r; };
+      // (Stage Q, Q-b5c (UI10; John, 17 December 2026)) Watch the first half on the Pre-match screen first plays the first halves, where the same button of the first-half
+      // screen only opened the half. The time kept here is, as it has always been, from the match screen opening to the first frame; the
+      // moment it opens is noted for that, and the tap is kept as before for a match opened from the Matchday screen.
+      window.__open = null; const mainEl = document.getElementById('main'); window.__mo = new MutationObserver(() => { if (window.__open === null && mainEl.dataset.s === 'matchview') window.__open = performance.now(); }); window.__mo.observe(mainEl, { attributes: true, attributeFilter: ['data-s'] }); window.__tap = performance.now(); });
     const mem0 = await heap(); await page.click(sel);
-    await page.waitForFunction(() => window.__first !== null, null, { timeout: 120000 }); const setup = await page.evaluate(() => +(window.__first - window.__tap).toFixed(0));
+    await page.waitForFunction(() => window.__first !== null, null, { timeout: 120000 }); const setup = await page.evaluate(() => { window.__mo.disconnect(); return +(window.__first - (window.__open !== null? window.__open : window.__tap)).toFixed(0); });
     const done = await page.waitForFunction(() => { const m = document.querySelector('#md-meter'); return m && /card/.test(m.className); }, null, { timeout: 400000 }).then(() => true, () => false);
     const st = await page.evaluate(() => window.Matchday.ui.lastMeasure || null); const mem1 = await heap();
     await page.evaluate(() => { const el = document.querySelector('#md-meter'); if (el && el.parentNode) el.parentNode.removeChild(el); });
     return { setup, done, st, mem0, mem1 }; };
-  const h1 = await half('[data-a="sb-htwatch"]');
+  const h1 = await half('[data-a="pm-htwatch"]');   // (Q-b5c: the first-half choices are on the Pre-match screen that Play the match opens)
   const skip = async () => { if (await page.$('[data-a="md-skip"]')) await click('[data-a="md-skip"]', 2500); await page.waitForSelector('[data-a="md-fulltime"]', { timeout: 120000 }); };
   await skip(); await click('[data-a="md-fulltime"]', 800);
   await click('[data-a="sb-htopen"]'); const offs = await page.$$('[data-a="sb-htoff"]'); await offs[offs.length - 2].click(); await sleep(200); const ons = await page.$$('[data-a="sb-hton"]'); await ons[0].click(); await sleep(200);

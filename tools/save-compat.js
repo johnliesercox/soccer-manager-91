@@ -49,7 +49,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // set one thing in the match plan, on a build that has one (the tactics milestone): Squad, open the card if it is shut, tap, Home
   const setPlan = async (k, v) => { if (!(await has('[data-nav="squad"]'))) return false; await click('[data-nav="squad"]', 150); if (!(await has('[data-a="tactic"]')) && (await has('[data-a="planopen"]'))) await click('[data-a="planopen"]', 150);
     const sel = `[data-a="tactic"][data-k="${k}"][data-v="${v}"]`; const there = await has(sel); if (there) await click(sel, 150); await click('[data-nav="home"]', 150); return there; };
-  const playWeek = async (mode) => { await preseason(); if (!(await has('[data-a="play"]'))) throw new Error('no play button: ' + (await text()).slice(0, 160)); await click('[data-a="play"]', 300); await throughMatchday(mode); if (await has('[data-a="continue-week"]')) await click('[data-a="continue-week"]', 200); };
+  const playWeek = async (mode) => { await preseason(); if (!(await has('[data-a="play"]'))) throw new Error('no play button: ' + (await text()).slice(0, 160)); await click('[data-a="play"]', 300);
+    // (Stage Q, Q-b5c (UI10; John, 17 December 2026): a build from Q-b5c on opens the Pre-match screen here, and the week is played by Watch the match or Instant result on it; an earlier build has already played the week and asks on its Matchday screen, which throughMatchday handles as before. This tool drives both.)
+    if (await has('[data-a="pm-instant"]')){ if (mode === 'watch'){ await click('[data-a="pm-watch"]', 1500); if (await has('[data-a="md-skip"]')) await click('[data-a="md-skip"]', 600); if (await has('[data-a="md-fulltime"]')) await click('[data-a="md-fulltime"]', 200); } else await click('[data-a="pm-instant"]', 300); }
+    await throughMatchday(mode); if (await has('[data-a="continue-week"]')) await click('[data-a="continue-week"]', 200); };
   const startGame = async (names) => {
     await page.goto(URL); await sleep(600);
     await click('[data-a="setup"]', 200); if (names.length > 1) await click(`[data-a="setupcount"][data-n="${names.length}"]`, 150);
@@ -59,7 +62,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const saveSlot = async (name) => { if (await has('[data-a="taketurn"]')) await click('[data-a="taketurn"]', 300); if (await has('[data-a="home"]')) await click('[data-a="home"]', 150); await click('[data-a="saves"]', 200); await page.fill('#slotname', name); await click('[data-a="saveslot"]', 300); await click('[data-a="back"]', 150).catch(() => {}); };
   const hotseatRound = async (watchWho, planFor) => {
     const n = await page.evaluate(() => window.__sm91.S.state.managers.length);
-    for (let i = 0; i < n; i++){ if (await has('[data-a="taketurn"]')) await click('[data-a="taketurn"]', 200); await preseason(); if (planFor === i) await setPlan('p', 1); if (await has('[data-a="ready"]')) await click('[data-a="ready"]', 300); }
+    for (let i = 0; i < n; i++){ if (await has('[data-a="taketurn"]')) await click('[data-a="taketurn"]', 200); await preseason(); if (planFor === i) await setPlan('p', 1); if (!(await has('[data-a="ready"]')) && (await has('[data-a="play"]'))) await click('[data-a="play"]', 300); /* (Q-b5c: from that build on a hot-seat manager presses Play the match, then Ready for kick-off on the Pre-match screen) */ if (await has('[data-a="ready"]')) await click('[data-a="ready"]', 300); }
     for (let i = 0; i < n; i++){ if (await has('[data-a="taketurn"]')) await click('[data-a="taketurn"]', 300); await throughMatchday(i === watchWho? 'watch' : 'instant'); }
     if (await has('[data-a="nextround"]')) await click('[data-a="nextround"]', 300);
   };

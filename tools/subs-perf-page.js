@@ -16,7 +16,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)); const med = a => { cons
     const toHalf = [], toMatch = [], size = [];
     for (let w = 0; w < WEEKS; w++){
       if (await page.$('[data-a="preseason"]') && /Pre-season/.test(await page.evaluate(() => document.querySelector('#act').textContent))) { await page.click('[data-a="preseason"]'); await sleep(300); }
-      const t1 = await page.evaluate(() => new Promise(res => { const t = performance.now(); document.querySelector('[data-a="play"]').click(); let n = 0; const chk = () => window.__sm91.S.screen==='halftime' || n++ > 4000? res(performance.now() - t) : setTimeout(chk, 5); chk(); }));
+      // (Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match opens the Pre-match screen and plays nothing; Straight to the team talk there plays the first halves, which is the time this line has always meant to take. Before Q-b5c the first halves were played by Play.)
+      await page.click('[data-a="play"]'); await sleep(300);
+      const t1 = await page.evaluate(() => new Promise(res => { const t = performance.now(); document.querySelector('[data-a="pm-htskip"]').click(); let n = 0; const chk = () => window.__sm91.S.screen==='halftime' || n++ > 4000? res(performance.now() - t) : setTimeout(chk, 5); chk(); }));
       toHalf.push(t1); await sleep(400);   // (the page finishes its own work on the tap before it takes the next one) size.push(await page.evaluate(() => (localStorage.getItem('sm91-subsprev-save')||'').length));
       const t2 = await page.evaluate(() => new Promise(res => { const t = performance.now(); document.querySelector('[data-a="sb-htseal"]').click(); let n = 0; const chk = () => window.__sm91.S.screen==='matchpick' || n++ > 4000? res(performance.now() - t) : setTimeout(chk, 5); chk(); }));
       toMatch.push(t2);

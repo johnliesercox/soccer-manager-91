@@ -23,9 +23,10 @@ fs.mkdirSync(OUT, { recursive: true });
     await page.evaluate(() => { const c = document.querySelector('section.subs'); if (c) c.scrollIntoView(); }); await shot('1-squad-substitutes');
     await page.evaluate(() => window.__sm91.go('home')); await sleep(200);
     if (await has('[data-a="preseason"]')) { await click('[data-a="preseason"]'); }
+    // (Stage Q, Q-b5c (UI10; John, 17 December 2026), his decision 2, Option A: the three first-half choices are on the Pre-match screen, which Play the match now opens; picture 2 is that screen)
     await click('[data-a="play"]', 700); await shot('2-first-half');
     // S-d: the first half, watched before the team talk
-    await click('[data-a="sb-htwatch"]', 6000); await shot('3-watching-the-first-half', true);
+    await click('[data-a="pm-htwatch"]', 6000); await shot('3-watching-the-first-half', true);
     await click('[data-a="md-skip"]', 1500); await click('[data-a="md-fulltime"]', 500); await shot('4-half-time');
     await click('[data-a="sb-htopen"]');
     const offs2 = await page.$$('[data-a="sb-htoff"]'); if (offs2.length){ await offs2[offs2.length - 2].click(); await sleep(150); const ons = await page.$$('[data-a="sb-hton"]'); if (ons.length){ await ons[0].click(); await sleep(150); } }

@@ -57,9 +57,14 @@ const BODY = `<div id="qa-bench" style="position:fixed;left:6px;right:6px;bottom
   var ready = function(){ var A = window.Matchday.isoAssets, st = window.Matchday.isoDefaultStyle || 'B'; if (!A || (A.isReady && !A.isReady(st))) return false; return !A.planeState || [16, 12].every(function(s){ return ['ready', 'old way', 'no sheets'].indexOf(A.planeState(s, st)) >= 0; }); };
   var firstFrame = function(){ var def = window.Matchday.renderers.isometric, make = def.create; window.__first = null; def.create = function(o){ var r = make(o), orig = r.render.bind(r); r.render = function(s, h){ if (window.__first === null) window.__first = performance.now(); return orig(s, h); }; def.create = make; return r; }; };
   var watch = async function(sel, label){ var MD = window.Matchday; await until(ready, 120000, 'the match art'); firstFrame(); MD.ui.measuring = true; MD.ui.lastMeasure = null;
-    var t0 = performance.now(); document.querySelector(sel).click(); await until(function(){ return window.__first !== null; }, 120000, 'the first picture'); var tapMs = window.__first - t0;
+    // (Stage Q, Q-b5c (UI10; John, 17 December 2026)) From Q-b5c the tap that opens a match from the Pre-match screen (Watch the match, or Watch the first half in the
+    // rules-on preview) first plays the week, or its first halves. So that this benchmark can still be set beside the measurements taken
+    // before Q-b5c, when the tap only opened the match, the moment the match screen opens is noted, and the time from there to the first
+    // picture is reported as well: that is the figure to compare with the earlier 'tap to first picture'.
+    var mainEl = document.getElementById('main'), openAt = null, mo = new MutationObserver(function(){ if (openAt === null && mainEl.dataset.s === 'matchview') openAt = performance.now(); }); mo.observe(mainEl, { attributes: true, attributeFilter: ['data-s'] });
+    var t0 = performance.now(); document.querySelector(sel).click(); await until(function(){ return window.__first !== null; }, 120000, 'the first picture'); var tapMs = window.__first - t0; mo.disconnect(); var fromOpen = openAt === null? null : window.__first - openAt, before = openAt === null? null : openAt - t0;
     await until(function(){ return MD.ui.lastMeasure; }, 400000, 'the measuring screen'); var m = MD.ui.lastMeasure;
-    say(label + ': tap to first picture ' + Math.round(tapMs) + ' ms; ' + m.fps + ' frames a second, typical ' + m.typicalMs + ' ms, slowest 5% ' + m.p95Ms + ', slowest 1% ' + m.p99Ms + ', worst ' + m.worstMs + ' ms; slower than 30 a second ' + m.slow30 + ' of ' + m.frames + ' (' + (100*m.slow30/Math.max(1, m.frames)).toFixed(1) + '%)' + (m.heapMB !== null? '; memory ' + m.heapMB + ' MB' : ''));
+    say(label + ': tap to first picture ' + Math.round(tapMs) + ' ms' + (fromOpen === null? '' : ' (' + Math.round(before) + ' ms before the match screen opened, ' + Math.round(fromOpen) + ' ms from then to the first picture)') + '; ' + m.fps + ' frames a second, typical ' + m.typicalMs + ' ms, slowest 5% ' + m.p95Ms + ', slowest 1% ' + m.p99Ms + ', worst ' + m.worstMs + ' ms; slower than 30 a second ' + m.slow30 + ' of ' + m.frames + ' (' + (100*m.slow30/Math.max(1, m.frames)).toFixed(1) + '%)' + (m.heapMB !== null? '; memory ' + m.heapMB + ' MB' : ''));
     var c = document.querySelector('[data-a="md-measure-close"]'); if (c) c.click(); await sleep(300);
     if (document.querySelector('[data-a="md-skip"]')){ document.querySelector('[data-a="md-skip"]').click(); } await until(function(){ return document.querySelector('[data-a="md-fulltime"]'); }, 180000, 'the end of the viewing'); await sleep(300); };
   async function run(){
@@ -98,19 +103,19 @@ const BODY = `<div id="qa-bench" style="position:fixed;left:6px;right:6px;bottom
     var n0 = (A.S.slots || []).length; rec('save to a named slot', await tap('[data-a="saveslot"]', function(S){ return (S.slots || []).length > n0; }, 'the slot'));
     rec('load it back', await tap('[data-a="loadslot"]', function(S){ return S.screen !== 'saves'; }, 'the load'));
     A.go('home'); await sleep(500);
-    rec('Play to the next screen', await tap('[data-a="play"]', function(S){ return S.screen !== 'home'; }, 'Play'));
+    rec('Play to the next screen', await tap('[data-a="play"]', function(S){ return S.screen !== 'home'; }, 'Play'));   // (from Q-b5c the next screen is the Pre-match screen, and the week is played by the tap that follows)
     say('screens (median ms): ' + Object.keys(times).map(function(k){ return k + ' ' + Math.round(med(times[k])); }).join('; '));
     await sleep(800);
     if (E.subsOn && E.subsOn(A.S.state)){
-      await until(function(){ return document.querySelector('[data-a="sb-htwatch"]'); }, 60000, 'the half-time screen');
-      await watch('[data-a="sb-htwatch"]', 'first half'); document.querySelector('[data-a="md-fulltime"]').click(); await sleep(800);
+      await until(function(){ return document.querySelector('[data-a="pm-htwatch"]'); }, 60000, 'the Pre-match screen');   // (Q-b5c: the first-half choices are on the Pre-match screen)
+      await watch('[data-a="pm-htwatch"]', 'first half'); document.querySelector('[data-a="md-fulltime"]').click(); await sleep(800);
       var keep = function(){ return document.querySelector('[data-a="sb-htkeep"]') || document.querySelector('[data-a="sb-htseal"]'); };   // Keep the team: on the first-half screen, or on the team talk
       await until(keep, 60000, 'Keep the team'); keep().click();
       await until(function(){ return document.querySelector('[data-a="md-watch2"]'); }, 60000, 'Watch the second half');
       await watch('[data-a="md-watch2"]', 'second half');
     } else {
-      await until(function(){ return document.querySelector('[data-a="md-watch"]'); }, 60000, 'the Watch button');
-      await watch('[data-a="md-watch"]', 'the match');
+      await until(function(){ return document.querySelector('[data-a="pm-watch"]'); }, 60000, 'the Watch button');   // (Q-b5c: on the Pre-match screen)
+      await watch('[data-a="pm-watch"]', 'the match');
     }
     say('done');
   }

@@ -94,7 +94,7 @@ const commentary = () => document.querySelector('#md-comm').textContent;
       rec.version = await page.evaluate(() => { const m = /Version (\S+)\./.exec(document.body.innerText); return m? m[1] : null; });
       await click('[data-a="setup"]', 200); const ins = await page.$$('.mgrname'); if (ins[0]) await ins[0].fill('Audit'); await click('[data-a="start"]', 500);
       if (await has('[data-a="preseason"]')){ await click('[data-a="preseason"]'); await click('[data-a="sponsor"]'); await click('[data-a="tickets"][data-m="12"]'); await click('[data-a="home"]'); }
-      await click('[data-a="play"]', 400); await click('[data-a="md-watch"]', 300);
+      await click('[data-a="play"]', 400); await click('[data-a="pm-watch"]', 300);   // (Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match opens the Pre-match screen, and Watch the match is pressed there; before, Play played the week and Watch was on the Matchday screen. The match watched is the same.)
       await page.waitForFunction(() => { const v = window.__sm91.S.md && window.__sm91.S.md.viewer; return v && v.renderer && v.playback && (!v.renderer.isReady || v.renderer.isReady()) && v.playback.state().playing; }, null, { timeout: 15000 });
       await sleep(2500);
       rec.view = await page.evaluate(() => localStorage.getItem('sm91-matchday-view') || 'default (isometric)');

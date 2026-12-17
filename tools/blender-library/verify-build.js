@@ -35,7 +35,8 @@ const players = page => page.evaluate(() => { const A = window.Matchday.isoAsset
   const browser = await chromium.launch(); const phone = { viewport: { width: 384, height: 692 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
   // ---- 1. offline, from the file ----
   { const ctx = await browser.newContext(phone); await ctx.setOffline(true); const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
-    await page.goto('file://' + BLENDER); await newGame(page, 'Offline'); await page.click('[data-a="play"]'); await sleep(400); await page.click('[data-a="md-watch"]'); await sleep(9000);
+    // (Stage Q, Q-b5c (UI10; John, 17 December 2026): in this file Watch the match is pressed on the Pre-match screen that Play now opens, not on the Matchday screen)
+    await page.goto('file://' + BLENDER); await newGame(page, 'Offline'); await page.click('[data-a="play"]'); await sleep(400); await page.click('[data-a="pm-watch"]'); await sleep(9000);
     const p = await players(page); out.offline = p;
     ok(errors.length === 0, 'offline, opened from the file with the network off: a new game starts and a match plays with no error', errors.slice(0, 2).join(' | '));
     ok(p.style === 'D' && p.made > 200 && p.fromLibrary === p.made, 'offline: every player picture came from the Blender library', `${p.fromLibrary} of ${p.made}; ${p.held.pictures} kept ready, ${(p.held.bytes/1e6).toFixed(1)} MB`);
@@ -47,11 +48,11 @@ const players = page => page.evaluate(() => { const A = window.Matchday.isoAsset
   // ---- 2. a save made by the painted build, continued in the Blender build ----
   { await new Promise(r => server.listen(0, '127.0.0.1', r)); const URL = `http://127.0.0.1:${server.address().port}/`;
     const ctx = await browser.newContext(phone); const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
-    await page.goto(URL + 'painted/'); await newGame(page, 'Painted'); await page.click('[data-a="play"]'); await sleep(400); await page.click('[data-a="md-watch"]'); await sleep(3000);
+    await page.goto(URL + 'painted/'); await newGame(page, 'Painted'); await page.click('[data-a="play"]'); await sleep(400); await page.click('[data-a="pm-watch"]'); await sleep(3000);
     // the painted build then closes, opens and continues its own game, so that both builds are read after the same steps
     // (on continuing, the game's own loading adds an empty roll of honour to a first-season game: every build has always done so)
     await page.goto(URL + 'painted/'); await sleep(800); await page.click('[data-a="continue"]'); await sleep(600);
-    if (await page.$('[data-a="play"]')){ await page.click('[data-a="play"]'); await sleep(400); if (await page.$('[data-a="md-watch"]')){ await page.click('[data-a="md-watch"]'); await sleep(3000); } }
+    if (await page.$('[data-a="play"]')){ await page.click('[data-a="play"]'); await sleep(400); if (await page.$('[data-a="pm-watch"]')){ await page.click('[data-a="pm-watch"]'); await sleep(3000); } }
     const pp = await players(page); const before = await page.evaluate(() => localStorage.getItem('sm91-save'));
     // the game packs a long save (gzip, then base64, marked 'gz:'): unpack it the way the game does before reading it
     const unpack = s => s && s.startsWith('gz:')? require('zlib').gunzipSync(Buffer.from(s.slice(3), 'base64')).toString('utf8') : s;
@@ -61,7 +62,7 @@ const players = page => page.evaluate(() => { const A = window.Matchday.isoAsset
     ok(!!cont && onLoad === before, 'the Blender build, opened on the same saved game, offers to continue and has not altered it: the same text to the byte');
     if (cont){ await cont.click(); await sleep(600); const named = await page.evaluate(() => document.body.textContent.includes('Painted'));
       ok(named && errors.length === 0, 'the Blender build continues the painted build\'s game (its manager is there) with no error', errors.slice(0, 2).join(' | '));
-      if (await page.$('[data-a="play"]')){ await page.click('[data-a="play"]'); await sleep(400); if (await page.$('[data-a="md-watch"]')){ await page.click('[data-a="md-watch"]'); await sleep(6000); } }
+      if (await page.$('[data-a="play"]')){ await page.click('[data-a="play"]'); await sleep(400); if (await page.$('[data-a="pm-watch"]')){ await page.click('[data-a="pm-watch"]'); await sleep(6000); } }
       const bp = await players(page); const after = await page.evaluate(() => localStorage.getItem('sm91-save')); out.saves = { painted: pp, blender: bp, shapeBefore: shape(before), shapeAfter: shape(after) };
       ok(bp.style === 'D' && bp.fromLibrary === bp.made && bp.made > 100, 'in the continued game the match is drawn from the Blender library alone', `${bp.fromLibrary} of ${bp.made}`);
       ok(shape(after) === shape(before) && !shape(after).startsWith('not readable') && errors.length === 0, 'what the Blender build then saves has the same format and the same parts as what the painted build saved', shape(after).slice(0, 110)); }
