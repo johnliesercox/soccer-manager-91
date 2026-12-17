@@ -1,0 +1,149 @@
+Stage Q, Q-b5c: the full regression on commit 5f65e19, build 1.8.0-matchday-qb5c, run by tools/run-regression.sh
+17 December 2026. What the runner prepared and checked before the first suite, its summary, and every suite as it logged it.
+For information, after the run and on their own, the setup stopwatch of test-phase25.js (the limit is 400 ms and is unchanged; 578 ms in the run):
+  this build 643, 566 and 582 ms; the previous build (c759ef6, 1.8.0-matchday-qb5b), timed turn about with the last two, 627 and 631 ms.
+  This morning's regression of Q-b5b gave 563 ms and 524 ms on its own: the stopwatch times this machine, which is slower this afternoon.
+
+---- prerequisites.txt
+Full regression of 5f65e19973fff1e79ec69d19515c2ef5f27c5f4f (WORK IN PROGRESS (not a checkpoint): test-qb5c.js uses far less memory; the full regressio)
+Started 2026-12-17 14:17:32, 2 cores
+1. tools: node v22.23.5, Python 3.13.18
+   jsdom 24.1.3, @napi-rs/canvas 0.1.80, playwright 1.63.0
+   the test browser starts
+2. a copy of the commit is in /home/claude/qb5c/regression/ci (80 suites)
+3. the customer game and the development file are built
+4. the rules-on preview is built
+5. the comparison library and the comparison preview are built; the plain build was made last
+6. the customer game built here is, byte for byte, the one in the commit (16234611 bytes)
+7. /tmp/sm91-ladder-test.html is a copy of this build (for test-hof.js)
+Prerequisites complete 14:18:02. Running the suites.
+
+---- summary.txt
+Full regression of 5f65e19973fff1e79ec69d19515c2ef5f27c5f4f
+Finished 2026-12-17 15:31:30. Prerequisites: all seven prepared and checked before the first suite (prerequisites.txt).
+80 suites, 77 passed, 3 did not. 6555 suite-seconds in all.
+
+  test-ahead.js: KNOWN exception (exit 1 91s)
+      FAIL 366x411: during play, a goal and its wave included, a frame paints one tile at most, almost always (1 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 4)
+      FAIL 1164x756: during play, a goal and its wave included, a frame paints one tile at most, almost always (2 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 17)
+      PAINT-AHEAD TESTS FAILED
+
+  test-camera.js: KNOWN exception (exit 1 57s)
+      FAIL phone 360x640: the camera stays within its pan cap (over on 153 frames)
+
+  test-phase25.js: KNOWN exception (exit 1 70s)
+      FAIL scene build under 400ms per match (578)
+      1 FAILURES
+
+Nothing failed outside the three known exceptions.
+
+Checks worth reading even when they pass:
+  test-dev-split.js: 29 passed, 0 failed  (29 when both previews are present)
+  test-style.js: cost: a timeline builds in 10.3 ms with no lean and 19.0 ms leaning (two passes), a small part of the 350 ms a scene tak
+  test-hof.js: exit 0 24s
+
+---- suites.log (suite, exit code, seconds)
+test-ball.js exit 0 49s
+test-blender-library.js exit 0 1s
+test-contracts.js exit 0 8s
+test-crowd-rise.js exit 0 18s
+test-ahead.js exit 1 91s
+test-bench-fill.js exit 0 8s
+test-camera.js exit 1 57s
+test-corners.js exit 0 45s
+test-deadball.js exit 0 128s
+test-cuts.js exit 0 126s
+test-dev-split.js exit 0 16s
+test-equivalence.js exit 0 6s
+test-finish.js exit 0 239s
+test-drama.js exit 0 393s
+test-extra-time-goals.js exit 0 27s
+test-freekicks.js exit 0 46s
+test-free-agent-counters.js exit 0 72s
+test-goal-line.js exit 0 55s
+test-goalkeeping.js exit 0 195s
+test-highlights.js exit 0 82s
+test-hof.js exit 0 24s
+test-isometric.js exit 0 15s
+test-history.js exit 0 87s
+test-match-reports-ui.js exit 0 54s
+test-movement.js exit 0 118s
+test-natural-movement.js exit 0 14s
+test-onside.js exit 0 103s
+test-incidents.js exit 0 288s
+test-penalties.js exit 0 106s
+test-presentation-only.js exit 0 0s
+test-qb2-corrections.js exit 0 61s
+test-qb5b-layout.js exit 0 21s
+test-qb5c-layout.js exit 0 54s
+test-record.js exit 0 3s
+test-replays.js exit 0 81s
+test-retraining-ui.js exit 0 27s
+test-save-safeguard.js exit 0 33s
+test-scouting-ui.js exit 0 33s
+test-setpieces.js exit 0 31s
+test-shootout.js exit 0 35s
+test-smooth.js exit 0 76s
+test-subs-ai.js exit 0 12s
+test-subs-migrate.js exit 0 21s
+test-subs-on.js exit 0 98s
+test-locomotion.js exit 0 695s
+test-matchday-ui.js exit 0 25s
+test-subs-save.js exit 0 90s
+test-names.js exit 0 68s
+test-navigation.js exit 0 38s
+test-subs-viewer.js exit 0 92s
+test-tactics.js exit 0 18s
+test-passages.js exit 0 38s
+test-playback.js exit 0 27s
+test-touch.js exit 0 49s
+test-training.js exit 0 67s
+test-programme.js exit 0 154s
+test-qb5a.js exit 0 13s
+test-qb5b.js exit 0 89s
+test-qb5c.js exit 0 178s
+test-regression.js exit 0 297s
+test-restarts.js exit 0 20s
+test-retraining.js exit 0 30s
+test-save-variety.js exit 0 234s
+test-scouting.js exit 0 17s
+test-shape.js exit 0 120s
+test-situations.js exit 0 124s
+test-spectacular.js exit 0 141s
+test-subs-engine.js exit 0 37s
+test-subs-off.js exit 0 12s
+test-subs-reload.js exit 0 147s
+test-subs-ui.js exit 0 95s
+test-tactics-ui.js exit 0 33s
+test-throw.js exit 0 36s
+test-training-ui.js exit 0 21s
+test-youth.js exit 0 21s
+LANES DONE
+test-phase25.js exit 1 70s
+test-contact.js exit 0 33s
+test-matchday.js exit 0 101s
+test-match-records.js exit 0 30s
+test-style.js exit 0 238s
+ALLDONE
+
+---- test-qb5c.js as it ran
+145 passed, 0 failed
+
+---- test-qb5c-layout.js as it ran
+  ok   the Pre-match screen fits a phone at 360, 375, 384, 412 points: 48 screens measured, 0 with a fault
+  ok   360 points: all 12 cases fit (useless; average; good; excellent; a plan; two matches; hot-seat; hot-seat, managers meet; longest names; three digits; short-handed; rules-on preview)
+  ok   360 points: what was measured is what the case is for: no figure of theirs for a Useless scout or against another manager, one for an Average scout, four for a Good one, eight in a week of two matches
+  ok   360 points: a figure above 100 was on the screen, and every button was measured: five for one manager (Full scout report, Goal replays, Watch the match, Instant result, Back to club), three in a hot-seat turn (Full scout report, Ready for kick-off, Back to club), five in the rules-on preview (Full scout report, the three first-half choices, Back to club), six in a week of two matches
+  ok   375 points: all 12 cases fit (useless; average; good; excellent; a plan; two matches; hot-seat; hot-seat, managers meet; longest names; three digits; short-handed; rules-on preview)
+  ok   375 points: what was measured is what the case is for: no figure of theirs for a Useless scout or against another manager, one for an Average scout, four for a Good one, eight in a week of two matches
+  ok   375 points: a figure above 100 was on the screen, and every button was measured: five for one manager (Full scout report, Goal replays, Watch the match, Instant result, Back to club), three in a hot-seat turn (Full scout report, Ready for kick-off, Back to club), five in the rules-on preview (Full scout report, the three first-half choices, Back to club), six in a week of two matches
+  ok   384 points: all 12 cases fit (useless; average; good; excellent; a plan; two matches; hot-seat; hot-seat, managers meet; longest names; three digits; short-handed; rules-on preview)
+  ok   384 points: what was measured is what the case is for: no figure of theirs for a Useless scout or against another manager, one for an Average scout, four for a Good one, eight in a week of two matches
+  ok   384 points: a figure above 100 was on the screen, and every button was measured: five for one manager (Full scout report, Goal replays, Watch the match, Instant result, Back to club), three in a hot-seat turn (Full scout report, Ready for kick-off, Back to club), five in the rules-on preview (Full scout report, the three first-half choices, Back to club), six in a week of two matches
+  ok   412 points: all 12 cases fit (useless; average; good; excellent; a plan; two matches; hot-seat; hot-seat, managers meet; longest names; three digits; short-handed; rules-on preview)
+  ok   412 points: what was measured is what the case is for: no figure of theirs for a Useless scout or against another manager, one for an Average scout, four for a Good one, eight in a week of two matches
+  ok   412 points: a figure above 100 was on the screen, and every button was measured: five for one manager (Full scout report, Goal replays, Watch the match, Instant result, Back to club), three in a hot-seat turn (Full scout report, Ready for kick-off, Back to club), five in the rules-on preview (Full scout report, the three first-half choices, Back to club), six in a week of two matches
+  ok   on arrival on a phone 360 by 700 the whole comparison, what plays the week and Back to club are on the screen, with nothing to scroll for: excellent; hot-seat; rules-on preview
+  ok   measured on the game as built: build 1.8.0-matchday-qb5c: 48 screens measured at 360, 375, 384, 412 points; every one fits
+
+15/15 checks passed
