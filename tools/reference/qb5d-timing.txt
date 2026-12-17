@@ -1,0 +1,7 @@
+Stage Q, Q-b5d: the text match's playback timing, on the game's own module (src/matchday/textmatch.js), at 1x. 1308 matches of 4 games of 2 seasons (every match that went to extra time, one in nine of the rest)
+
+ordinary matches (1028): median 48.3 s, 10% 41.1, 90% 57.0, 99% 58.0, longest 58.0; over 60 s: 0 | at 2x: median 24.1 s, longest 29.0
+after extra time (142): median 67.0 s, longest 72.0
+with a shoot-out (138): median 78.1 s, 90% 87.4, longest 106.6
+lines a match: median 29, 95% 50, most 80
+rules-on preview: the first half on its own (49) median 23.4 s, longest 31.3 | the second half from its restart (49) median 26.4 s, 10% 21.1, 90% 35.2, longest 71.5

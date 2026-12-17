@@ -3,7 +3,7 @@
 // he approved, with his decisions, on 17 December at 11:27: MATCHDAY-STAGE-Q-B5C-PROPOSAL.md, MATCHDAY-STAGE-Q-B5C-DECISIONS.md).
 // The screens only: the engine file is not changed (test-presentation-only.js holds that) and nothing new is stored. This suite holds
 // the screen and the new step to what he approved, in the customer game as built and in the rules-on preview:
-//   1  the step: Play the match opens the Pre-match screen and plays nothing; what is on it; no Text button yet
+//   1  the step: Play the match opens the Pre-match screen and plays nothing; what is on it; the Text button in its middle place (Q-b5d)
 //   2  entering, reading and leaving, ten times and by every way out, leaves the game exactly as it was: the week, the money, the
 //      selection, the tactics, the saved game's text; and it draws no random number (the week then played is the week of a game
 //      that was never read, and of the engine playing the same game with no screen at all)
@@ -22,6 +22,11 @@
 //  10  the previous build and this one: the same three games with the same decisions, played through the screens, give the same
 //      game after every week (the previous build's fingerprints are kept by tools/qb5c-equivalence.js)
 // The phone layouts are held in a browser by test-qb5c-layout.js.
+// CHANGED AT Q-b5d (John, 17 December 2026, 18:51, MATCHDAY-STAGE-Q-B5D-DECISIONS.md), and only where he approved a change: the Text
+// button now takes its middle place at the foot (part 1, and the half-time setting "never" in part 8); the rules-on preview has four
+// first-half choices in two rows of two, Text the first half among them (part 8); and the stated durations follow his D5 (parts 1
+// and 8, and the reduced-motion line). Each check below keeps what it held and checks the approved words and buttons instead of the
+// old ones. The text match itself is held by test-qb5d.js.
 const fs = require('fs'), path = require('path');
 const { boot } = require('./harness.js');
 let passes = 0, fails = 0; const ok = (c, m) => { if (c){ passes++; if (process.env.SM91_VERBOSE) console.log('ok   ', m); } else { fails++; console.log('FAIL', m); } };   // SM91_VERBOSE=1 prints what each check found
@@ -69,14 +74,14 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
     ok(/^Pre-match/.test(H.text()) && /League, Division 4\. Away to Darlington\./.test(H.text()), 'the screen names the fixture: ' + H.text().slice(0, 60));
     ok(!!H.d.querySelector('#hdr .club, #hdr .clubbar') && q(H, '#nav [data-nav]').length === 5 && H.d.querySelector('#nav').style.display !== 'none', 'the club header and the menu stay on the screen');
     const acts = q(H, '#act [data-a]').map(b => b.dataset.a).join(' ');
-    ok(acts === 'pm-watch pm-instant pm-back', 'at the foot: Watch the match, Instant result and Back to club (' + acts + ')');
-    ok(!H.has('[data-a="pm-text"]') && !/Text/.test(H.act()), 'no Text button until the text match exists (Q-b5d)');
+    ok(acts === 'pm-watch pm-text pm-instant pm-back', 'at the foot: Watch the match, Text match, Instant result and Back to club (' + acts + ')');
+    ok(T(H.d.querySelector('[data-a="pm-text"]')) === 'Text match' && q(H, '#act .pm-go [data-a]').map(b => b.dataset.a).indexOf('pm-text') === 1, 'the Text button takes its middle place (Q-b5d; before it, this check held that there was none)');
     ok(/Nothing has been played yet\./.test(H.act()) && /Watch the match/.test(T(H.d.querySelector('[data-a="pm-watch"]'))) && /Instant result/.test(T(H.d.querySelector('[data-a="pm-instant"]'))) && /Back to club/.test(T(H.d.querySelector('[data-a="pm-back"]'))), 'each says what it is, and the bar says that nothing has been played yet');
     const cards = q(H, '#main .pm > section.card').map(c => c.className.replace('card ', ''));
     ok(cards.join() === 'pm-cmp,pm-int,pm-team', 'three cards: the comparison, the scout, the team (' + cards.join() + ')');
     ok(/Team comparison/.test(H.text()) && /Your scout: Average/.test(H.text()) && /Blackpool/.test(T(H.d.querySelector('.pm-leg'))) && /Darlington/.test(T(H.d.querySelector('.pm-leg'))) && !!H.d.querySelector('.pm-leg i.pm-me') && !!H.d.querySelector('.pm-leg i.pm-op'), 'the comparison names both sides, each with its colour, and the scout\'s grade once');
     ok(q(H, '.pm-row').map(r => T(r.querySelector('.pm-l'))).join() === 'Overall,Defence,Midfield,Attack', 'Overall, Defence, Midfield, Attack');
-    ok(/Watching takes about a minute and a half\. Skip to the result at any time\./.test(H.text()) && !/reduced motion/.test(H.text()), 'the line that was under Watch the match on the Matchday screen is here');
+    ok(/Watching takes about two minutes, a little less with goal replays off; the text match about 50 seconds\. Skip to the result at any time\./.test(H.text()) && !/reduced motion/.test(H.text()), 'the line saying how long each way takes is here, with the durations measured at Q-b5d');
     const rp = H.d.querySelector('#md-replays-pm'); ok(!!rp && T(rp) === 'On' && /Goal replays/.test(T(rp.closest('.pm-kv'))), 'the Goal replays switch is here');
     ok(/Selected/.test(T(H.d.querySelector('.pm-team'))) && /4-4-2, XI set/.test(T(H.d.querySelector('.pm-kv[data-k="selected"]'))) && /Default plan/.test(T(H.d.querySelector('.pm-kv[data-k="plan"]'))), 'Your team: the selection and the plan, in Home\'s own words');
     ok(H.errors.length === 0, 'no error on the page' + (H.errors.length? ': ' + H.errors[0] : '')); }
@@ -280,9 +285,9 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
   { const mk = async () => { const X = await game({ file: PREVIEW }); X.weeks(3); const st = X.S.state, u = X.u(), xi = X.E.buildXI(st, u, st.userSel, u.formation), res = X.E.squadOf(st, u).filter(p => !xi.some(x => x.p.id === p.id) && p.pos !== 'GK' && X.E.available(p)); u.subsPlan = { bench: [xi[9].p.id, res[0].id], planned: [], cover: null }; X.inSide = xi[9].p; return X; };
     const X = await mk(), { H, A, S, E } = X, st = S.state; ok(E.CFG.SUBS.on && E.subsOn(st), 'the preview has the substitution rules on (the customer game does not: part 1 found Watch the match and Instant result there)');
     await X.home(); const before = X.text(), stored = X.stored(); await H.click('[data-a="play"]', 40); const acts = q(H, '#act [data-a]').map(b => b.dataset.a).join(' ');
-    ok(S.screen === 'prematch' && !st.weekStep && acts === 'pm-htwatch pm-htskip pm-htkeep pm-back', 'the three first-half choices are on the Pre-match screen, with Back to club, and nothing is played (' + acts + ')');
+    ok(S.screen === 'prematch' && !st.weekStep && acts === 'pm-htwatch pm-httext pm-htskip pm-htkeep pm-back' && H.d.querySelector('#act .pm-go').classList.contains('n4'), 'the first-half choices are on the Pre-match screen, in two rows of two with Text the first half (Q-b5d), with Back to club, and nothing is played (' + acts + ')');
     ok(/Watch the first half/.test(T(H.d.querySelector('[data-a="pm-htwatch"]'))) && /Straight to the team talk/.test(T(H.d.querySelector('[data-a="pm-htskip"]'))) && /Keep the team/.test(T(H.d.querySelector('[data-a="pm-htkeep"]'))), 'in their own words: Watch the first half, Straight to the team talk, Keep the team');
-    ok(/Watching the first half takes about forty seconds\. Skip to half-time at any time\. Keep the team makes no changes: the match plays on, to watch or not on matchday\./.test(T(H.d.querySelector('.pm-note[data-k="first-half"]'))) && !H.d.querySelector('.pm-note[data-k="watching"]') && !H.d.querySelector('#md-replays-pm'), 'the words that stood under the choices on The first half screen are here with them (and the Goal replays switch stays with the choice of how to follow the match, on the Matchday screen)');
+    ok(/Watching the first half takes about a minute; the text first half about 20 seconds\. Skip to half-time at any time\. Keep the team makes no changes: the match plays on, to follow on matchday\./.test(T(H.d.querySelector('.pm-note[data-k="first-half"]'))) && !H.d.querySelector('.pm-note[data-k="watching"]') && !H.d.querySelector('#md-replays-pm'), 'the words that stood under the choices on The first half screen are here with them (and the Goal replays switch stays with the choice of how to follow the match, on the Matchday screen)');
     const subs = H.d.querySelector('.pm-kv[data-k="subs"]'), b = E.subsBenchFor(st, X.u(), E.buildXI(st, X.u(), st.userSel, X.u().formation), X.u().subsPlan.bench);
     ok(!!subs && b.list.every(p => T(subs).includes(p.name)) && b.fill.length === 1 && T(subs).includes(`${b.fill[0].p.name} stands in for ${X.inSide.name} (in the side)`) && /None planned/.test(T(H.d.querySelector('.pm-kv[data-k="planned"]'))), 'Your team has the bench as the match will have it, with the stand-in for a named substitute who is in the side: "' + T(subs) + '"');
     for (let i = 0; i < 10; i++){ await H.click(i % 2? '[data-a="pm-back"]' : '[data-nav="squad"]', 15); if (S.screen !== 'home') await nav(H, 'home'); await H.click('[data-a="play"]', 15); }
@@ -307,9 +312,9 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
       await h.waitFor(() => !s.state.weekStep, 'the week to finish', 20000); ok(s.state.week === w0 + 1 && h.errors.length === 0, 'and the week is then finished, once'); }
     // the half-time settings
     await H.click('[data-a="pm-back"]', 20); st.managers[0].halfTime = 'never'; E.setCurrent(st, 0); await X.open(); const a2 = q(H, '#act [data-a]').map(x => x.dataset.a).join(' ');
-    ok(a2 === 'pm-watch pm-instant pm-back' && !!H.d.querySelector('#md-replays-pm') && !!H.d.querySelector('.pm-note[data-k="watching"]') && !H.d.querySelector('.pm-note[data-k="first-half"]'), 'with half-time set to "never" there is no stop to choose for: the screen offers Watch the match and Instant result, with their own line and the Goal replays switch (' + a2 + ')');
+    ok(a2 === 'pm-watch pm-text pm-instant pm-back' && !!H.d.querySelector('#md-replays-pm') && !!H.d.querySelector('.pm-note[data-k="watching"]') && !H.d.querySelector('.pm-note[data-k="first-half"]'), 'with half-time set to "never" there is no stop to choose for: the screen offers Watch the match and Instant result, with their own line and the Goal replays switch (' + a2 + ')');
     const wk = st.week; await H.click('[data-a="pm-instant"]', 300); await H.waitFor(() => S.screen === 'matchresult', 'the result'); ok(st.week === wk + 1 && !st.weekStep, 'and the week plays straight through');
-    { const Y = await mk(); Y.S.state.managers[0].halfTime = 'attention'; Y.E.setCurrent(Y.S.state, 0); await Y.open(); ok(q(Y.H, '#act [data-a]').map(x => x.dataset.a).join(' ') === 'pm-htwatch pm-htskip pm-htkeep pm-back', 'with half-time set to "only when something needs attention" the three choices are offered, since a stop may come');
+    { const Y = await mk(); Y.S.state.managers[0].halfTime = 'attention'; Y.E.setCurrent(Y.S.state, 0); await Y.open(); ok(q(Y.H, '#act [data-a]').map(x => x.dataset.a).join(' ') === 'pm-htwatch pm-httext pm-htskip pm-htkeep pm-back', 'with half-time set to "only when something needs attention" the three choices are offered, since a stop may come');
       const w0 = Y.S.state.week; await Y.H.click('[data-a="pm-htwatch"]', 200); await Y.H.waitFor(() => Y.S.md && Y.S.md.viewer && Y.S.md.viewer.playback, 'a match to open', 20000); ok(Y.S.screen === 'matchview' && (!!Y.S.state.weekStep || Y.S.state.week === w0 + 1), 'and Watch the first half then opens the first half if the week stops, or the whole match if it does not (' + (Y.S.state.weekStep? 'it stopped' : 'it did not stop') + ')'); }
     ok(H.errors.length === 0, 'no error on the page' + (H.errors.length? ': ' + H.errors[0] : '')); }
 
@@ -324,7 +329,7 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
   // ---------------- a screen-reader's words, the reduced-motion line, the old look
   { const X = await game({ reduced: true }), { H, S } = X; X.weeks(12); X.u().staff.scout = 2; await X.open();
     const row = H.d.querySelector('.pm-row[data-k="def"]'); ok(row.getAttribute('role') === 'group' && /^Defence: Blackpool \d+, Darlington \d+$/.test(row.getAttribute('aria-label')) && q(H, '.pm-t').every(t => t.getAttribute('aria-hidden') === 'true'), 'each row is read out as one phrase ("' + row.getAttribute('aria-label') + '"), and the bars are for the eye only');
-    ok(/Watching takes about a minute and a half, with reduced motion\./.test(H.text()), 'with reduced motion asked for, the screen says the match will be shown that way');
+    ok(/Watching takes about two minutes, with reduced motion, a little less with goal replays off/.test(H.text()), 'with reduced motion asked for, the screen says the match will be shown that way');
     ok(T(H.d.querySelector('[data-a="pm-watch"]')) === 'Watch the match' && T(H.d.querySelector('[data-a="pm-instant"]')) === 'Instant result', 'the two-line buttons read as one phrase each');
     const C = boot({ url: 'http://localhost/?classic' }); await C.start(['John']); await C.kickOff(undefined, 250); ok(C.app().S.screen === 'matchresult' && C.errors.length === 0 && !C.d.body.classList.contains('pd'), 'the screen works in the old look too (?classic)'); }
 

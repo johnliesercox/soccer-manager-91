@@ -7,6 +7,8 @@
 // Nothing may be wider than the screen, stick out of its card or be wider than its own box; no figure may run into its bar; every
 // bar's length must be its figure on the one scale of 0 to 100; every button must be at least 44 points high; and on a phone 700
 // points high the whole comparison, what plays the week and Back to club must be on the screen on arrival.
+// Changed at Q-b5d (John, 17 December 2026, 18:51): one more button at the foot (Text match; Text the first half in the rules-on
+// preview), so the count of buttons measured is one more in each case that has the choice. Every limit is as it was.
 //   node test-qb5c-layout.js        (needs playwright; it builds the rules-on preview itself, as test-subs-ui.js does)
 const { spawnSync, execSync } = require('child_process'); const path = require('path');
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; console.log((c? '  ok   ' : '  FAIL ') + m); if (!c) fails++; };
@@ -23,8 +25,8 @@ for (const w of WIDTHS){ const mine = lines.filter(l => l.startsWith(w + ' point
     `${w} points: what was measured is what the case is for: no figure of theirs for a Useless scout or against another manager, one for an Average scout, four for a Good one, eight in a week of two matches`);
   // every button on the screen is measured: Full scout report (one for each fixture), the Goal replays switch where the way of following
   // the match is chosen on this screen, what plays the week, and Back to club. (The tool itself holds which buttons are at the foot.)
-  ok(/ above 100/.test(of('three digits')) && / 5 buttons/.test(of('excellent')) && / 3 buttons/.test(of('hot-seat')) && / 5 buttons/.test(of('rules-on preview')) && / 6 buttons/.test(of('two matches')),
-    `${w} points: a figure above 100 was on the screen, and every button was measured: five for one manager (Full scout report, Goal replays, Watch the match, Instant result, Back to club), three in a hot-seat turn (Full scout report, Ready for kick-off, Back to club), five in the rules-on preview (Full scout report, the three first-half choices, Back to club), six in a week of two matches`); }
+  ok(/ above 100/.test(of('three digits')) && / 6 buttons/.test(of('excellent')) && / 3 buttons/.test(of('hot-seat')) && / 6 buttons/.test(of('rules-on preview')) && / 7 buttons/.test(of('two matches')),
+    `${w} points: a figure above 100 was on the screen, and every button was measured: six for one manager (Full scout report, Goal replays, Watch the match, Text match, Instant result, Back to club), three in a hot-seat turn (Full scout report, Ready for kick-off, Back to club), six in the rules-on preview (Full scout report, the four first-half choices, Back to club), seven in a week of two matches`); }
 { const first = lines.filter(l => l.startsWith(WIDTHS[0] + ' points, ')), arr = first.filter(l => /on arrival at \d+ by 700 all four rows and every button are on the screen/.test(l)).map(l => l.split(' (')[0].replace(/^\d+ points, /, ''));
   ok(['excellent', 'hot-seat', 'rules-on preview'].every(c => arr.includes(c)), `on arrival on a phone ${WIDTHS[0]} by 700 the whole comparison, what plays the week and Back to club are on the screen, with nothing to scroll for: ${arr.join('; ')}`); }
 ok(/^build \S+: \d+ screens measured/m.test(out) && /every one fits/.test(out), 'measured on the game as built: ' + (out.match(/^build .*$/m) || [''])[0]);

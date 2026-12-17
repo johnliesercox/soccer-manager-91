@@ -20,6 +20,8 @@
 // scale of 0 to 100 (a figure above 100 fills the bar); every button is at least 44 points high. At the first width it also holds
 // that, on a phone 700 points high, the whole comparison, what plays the week and Back to club are on the screen on arrival.
 // It prints a line for each and exits 1 if any fails. test-qb5c-layout.js runs it in the regression.
+// Stage Q, Q-b5d (John, 17 December 2026, 18:51): the bar at the foot now has the Text button in its middle place, and the rules-on
+// preview four first-half choices in two rows of two; the two checks of what is at the foot follow them. Nothing else is changed.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const args = process.argv.slice(2), opt = n => { const i = args.indexOf('--' + n); return i >= 0? args[i + 1] : null; }, taken = new Set(['widths', 'preview', 'shots'].map(n => args.indexOf('--' + n)).filter(i => i >= 0).map(i => i + 1));
 const WIDTHS = (opt('widths') || '360,375,384,412').split(',').map(Number), PREVIEW = opt('preview')? path.resolve(opt('preview')) : null, SHOTS = opt('shots')? path.resolve(opt('shots')) : null;
@@ -73,7 +75,7 @@ const measure = () => { const W = window.innerWidth, main = document.getElementB
         // each case must be the case it says it is, or it was not tried
         C.grade !== undefined && (m.grade !== C.grade || m.theirs !== [0, 1, 4, 4][C.grade])? [`not the case it should be: grade ${m.grade} with ${m.theirs} of their figures`] : [], C.plan && !m.plan? ['no line for the match plan, so the case was not tried'] : [], C.two && m.blocks !== 2? ['not two comparisons'] : [],
         C.hot && !/\bready\b/.test(m.act)? ['no Ready for kick-off'] : [], C.human && (!m.human || m.theirs)? ['another manager\'s figures are shown'] : [], C.digits && !m.over? ['no figure above 100 was on the screen, so the case was not tried'] : [], C.short && !m.short? ['no short-handed line, so the case was not tried'] : [],
-        C.rules && (!m.stand || !/pm-htwatch pm-htskip pm-htkeep/.test(m.act))? ['not the rules-on screen with a stand-in'] : [], !C.hot && !C.rules && !/^pm-watch pm-instant pm-back$/.test(m.act)? ['the bar at the foot is not Watch, Instant, Back to club: ' + m.act] : []);
+        C.rules && (!m.stand || !/pm-htwatch pm-httext pm-htskip pm-htkeep/.test(m.act))? ['not the rules-on screen with a stand-in'] : [], !C.hot && !C.rules && !/^pm-watch pm-text pm-instant pm-back$/.test(m.act)? ['the bar at the foot is not Watch, Text, Instant, Back to club: ' + m.act] : []);
       // on arrival, on a phone 700 points high: the comparison, what plays the week and Back to club, with nothing scrolled
       let arrive = '';
       if (width === WIDTHS[0] && (C.name === 'excellent' || C.rules || C.name === 'hot-seat')){ await page.setViewportSize({ width, height: 700 }); await page.evaluate(() => { document.getElementById('main').scrollTop = 0; }); await sleep(150);

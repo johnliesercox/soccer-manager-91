@@ -264,7 +264,7 @@ button.stm{width:100%;background:none;border:0;border-bottom:1px solid var(--dee
 .mt-l .cd{display:inline-block;width:10px;height:13px;margin-right:7px;vertical-align:-1px}.mt-l .cd.y{background:#F4C430}.mt-l .cd.r{background:#E0453A}.mt-l .tag{color:#FFB4A6}
 .mt-l.ws{display:block;text-align:center;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--grey)}
 .mt-act{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}.mt-act .b{margin:0}
-.pm-go{display:grid;gap:8px;margin:0 0 8px}.pm-go.n3{grid-template-columns:repeat(3,1fr)}.pm-go.n2{grid-template-columns:repeat(2,1fr)}.pm-go.n1{grid-template-columns:1fr}
+.pm-go{display:grid;gap:8px;margin:0 0 8px}.pm-go.n3{grid-template-columns:repeat(3,1fr)}.pm-go.n2{grid-template-columns:repeat(2,1fr)}.pm-go.n1{grid-template-columns:1fr}.pm-go.n4{grid-template-columns:repeat(2,1fr);gap:6px}.pm-act.four .pm-cap{margin-bottom:4px}
 .action .pm-go .b{margin:0;padding:8px 6px;line-height:1.15}.action .pm-go .b small{display:block;font-size:11.5px}
 /* ---- Premium Dark: the management reskin ----
    Everything is under body.pd, which render() sets on every screen unless the address carries ?classic, in which case
@@ -418,6 +418,7 @@ body.pd .mt-act .b{min-height:48px}
 body.pd .pm-cap{margin:0 2px 7px;font-size:12.5px;color:var(--tx2);line-height:1.3}
 body.pd:not(.md-wide) .action .pm-go .b{min-height:54px;font-size:15px;line-height:1.15;padding:6px 6px;border-radius:11px;flex-direction:column;gap:1px;text-align:center}
 body.pd .action .pm-go .b small{font-size:11.5px;font-weight:600;opacity:.8}
+body.pd:not(.md-wide) .action .pm-go.n4 .b{min-height:44px;padding:4px 6px}body.pd .pm-act.four .pm-cap{margin-bottom:4px}   /* Stage Q, Q-b5d: the rules-on preview's four first-half choices, two rows of two, kept low enough that the whole comparison and every button are still on a phone 360 by 700 on arrival */
 body.pd .action .pm-go .b.pm-b2,body.pd .action .pm-go .b.pm-b2:hover{background:var(--panel2);border:1px solid var(--line);color:var(--tx);box-shadow:none}
 body.pd:not(.md-wide) .action .b.pm-back,body.pd .action .b.pm-back:hover{min-height:44px;font-size:15.5px;background:none;border:1px solid var(--line);color:var(--tx);box-shadow:none}
 body.pd .action .pm-go .b .ic{width:1em;height:1em;vertical-align:-.12em;margin-right:5px}
@@ -16952,7 +16953,7 @@ async function act(a, d){
     case 'acceptjob': E.acceptJob(st); st.userSel = []; await save(); render(); toast('New club, new problems.'); break;
     case 'declinejob': E.declineJob(st); await save(); render(); break;
     case 'newseason': st.userSel = (st.userSel||[]).filter(id=>st.players[id]&&st.players[id].club===st.userClub); mgr().pendingReview = false; await save(); go('home'); break;
-    default: if (a.startsWith('md-')) await Matchday.ui.act(a, d);
+    default: if (a.startsWith('md-') || a.startsWith('mt-')) await Matchday.ui.act(a, d);   // (mt-: the text match's controls, Stage Q, Q-b5d)
   }
 }
 
@@ -17100,11 +17101,11 @@ SCREENS.prematch = function(){
   // ---- the bar at the foot: what plays the week, and Back to club ----
   const b2 = (a, top, under) => `<button class="b quiet pm-b2" data-a="${a}"><span>${top}</span> <small>${under}</small></button>`, b1 = (a, top, under) => `<button class="b" data-a="${a}"><span>${ic('play')}${top}</span> <small>${under}</small></button>`;   // (two lines to the eye, one phrase to a screen reader: "Watch the match")
   const go = many? `<div class="pm-go n1"><button class="b" data-a="ready">Ready for kick-off</button></div>`
-    : (subsNow && ht!=='never')? `<div class="pm-go n2">${b1('pm-htwatch', 'Watch', 'the first half')}${b2('pm-httext', 'Text', 'the first half')}${b2('pm-htskip', 'Straight to', 'the team talk')}${b2('pm-htkeep', 'Keep', 'the team')}</div>`   // (Stage Q, Q-b5d: two rows of two, John, 17 December 2026, 18:51)
+    : (subsNow && ht!=='never')? `<div class="pm-go n4">${b1('pm-htwatch', 'Watch', 'the first half')}${b2('pm-httext', 'Text', 'the first half')}${b2('pm-htskip', 'Straight to', 'the team talk')}${b2('pm-htkeep', 'Keep', 'the team')}</div>`   // (Stage Q, Q-b5d: two rows of two, John, 17 December 2026, 18:51)
     : `<div class="pm-go n3">${b1('pm-watch', 'Watch', 'the match')}${b2('pm-text', 'Text', 'match')}${b2('pm-instant', 'Instant', 'result')}</div>`;   // (Stage Q, Q-b5d: the text match in its middle place)   // (the text match takes the middle place at Q-b5d: John, 17 December 2026, "the Text button should not appear until the text-based match viewer is functional")
   return { main: `<div class="pm" data-s="${st.season}" data-w="${st.week}"><h1 class="pg">Pre-match</h1><p class="pm-sub" data-k="fixture">${comp}. ${where(fx)} <b>${esc(m0.O.name)}</b>.</p>${pmBlock(st, m0)}${also}
     <section class="card pm-team"><div class="pm-h"><span>Your team</span></div>${team}</section>${tail}</div>`,
-    action: `<div class="pm-act"><p class="pm-cap">${many? 'Nothing is played until every manager is ready.' : 'Nothing has been played yet.'}</p>${go}<button class="b quiet pm-back" data-a="pm-back">&lsaquo;&nbsp; Back to club</button></div>` };
+    action: `<div class="pm-act${!many && subsNow && ht!=='never'? ' four' : ''}"><p class="pm-cap">${many? 'Nothing is played until every manager is ready.' : 'Nothing has been played yet.'}</p>${go}<button class="b quiet pm-back" data-a="pm-back">&lsaquo;&nbsp; Back to club</button></div>` };
 };
 // The week is played from the Pre-match screen, once. `how` is what was pressed there. It acts only on the Pre-match screen of the week
 // and the manager it was opened for, and never while a week is already being played, so that a repeated or a rapid tap cannot play a
