@@ -340,7 +340,7 @@ body.pd .fnv .kv.fsubl{padding:3px 0 3px 14px;font-size:13.5px;border-bottom:0}b
 body.pd .fnv .kv.ftot{border-top:1px solid var(--line);border-bottom:0;padding:10px 12px;margin:4px -12px 0;background:var(--panel2)}body.pd .fnv .kv.ftot>span:first-child{color:var(--tx);font-weight:700}body.pd .fnv .kv.ftot>span:last-child{font-size:19px;font-weight:700}
 body.pd .fnv .kv.fmid{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}body.pd .fnv .kv.fmid>span:first-child{color:var(--tx);font-weight:700}
 body.pd .frow.fkey{border-left:3px solid var(--amber);margin-left:-12px;padding-left:9px;background:rgba(255,172,34,.08)}
-body.pd .fnv .frow.fkey .kv.fsubl{padding:8px 0 8px 14px}body.pd .fnv .frow.fkey .kv.fsubl>span:first-child{color:var(--tx)}body.pd .fnv .frow.fkey .kv.fsubl>span:last-child{color:var(--tx);font-weight:600}
+body.pd .fnv .frow.fkey .kv.fsubl{padding:8px 0 4px 14px}body.pd .fnv .frow.fkey .kv.fsubl+.fsub{margin:0 0 8px 14px}body.pd .fnv .frow.fkey .kv.fsubl>span:first-child{color:var(--tx)}body.pd .fnv .frow.fkey .kv.fsubl>span:last-child{color:var(--tx);font-weight:600}
 body.pd .fh{font-size:11.5px;font-weight:700;color:var(--tx2);letter-spacing:1.1px;margin:14px 0 0;padding-bottom:3px;border-bottom:1px solid var(--line)}
 body.pd .fstat{border-left:3px solid var(--ok);background:rgba(117,197,166,.08);margin:10px -12px -10px;padding:10px 12px 11px 9px;border-radius:0 0 11px 11px;font-size:14px;line-height:1.4;color:var(--tx)}body.pd .fstat.warn{border-left-color:var(--warn);background:rgba(240,138,117,.1)}body.pd .fstat b{font-size:15px;margin-bottom:2px}
 body.pd ul.fplain{margin:4px 0 2px;padding-left:18px;color:var(--tx2);font-size:13.5px;line-height:1.45}body.pd ul.fplain li{margin:0 0 5px}body.pd ul.fplain b{color:var(--tx)}
@@ -15888,7 +15888,7 @@ function moneyForecast(st, u){
     ${frow(fkv('League prize money', money(I.prize), 'prize', I.prize), (f.played? `if you finish where you are now, ${ordinal(f.pos)}` : `at ${ordinal(f.pos)}, where the table starts you`) + '; paid when the season ends')}
     <h3 class="fh">Running costs</h3>
     ${frow(fkv(`Player wages, ${W+SW} weeks`, money(-(K.wages+K.summer)), 'wages52', K.wages+K.summer) + fkv(`of which ${W} weeks at ${money(f.wage)}`, money(-K.wages), 'wages42', K.wages, 'fsubl'))}
-    ${frow(fkv(`of which summer, ${SW} weeks in one sum`, money(-K.summer), 'summer', K.summer, 'fsubl'), '', 'fkey')}
+    ${frow(fkv(`of which summer, ${SW} weeks`, money(-K.summer), 'summer', K.summer, 'fsubl'), 'paid in one sum when the season ends', 'fkey')}
     ${frow(fkv('Staff wages', money(-K.staff), 'staff', K.staff), `${money(f.staff)} a week, ${W} weeks`)}
     ${f.youth? frow(fkv('Youth team wages', money(-K.youth), 'youth', K.youth), `${money(f.youth)} a week, ${W} weeks`) : ''}
     ${frow(fkv('Ground upkeep', money(-K.upkeep), 'upkeep', K.upkeep), `${money(f.upkeep)} a week, ${W} weeks`)}
@@ -15905,7 +15905,7 @@ function moneyForecast(st, u){
     ${frow(fkv(`Summer wages, ${SW} weeks`, fsg(-c.summerWages), 'cash-summer', c.summerWages, '', fcl(-c.summerWages)), 'paid in one sum when the season ends', 'fkey')}
     ${c.clawback? frow(fkv(`Sponsor's clawback`, fsg(-c.clawback), 'cash-clawback', c.clawback, '', fcl(-c.clawback)), `counted because you are in a place that triggers it today, ${ordinal(f.pos)}`) : ''}
     ${fkv('Forecast closing balance', money(c.closing), 'cash-closing', c.closing, 'ftot', c.closing<0?'mo':'')}
-    <div class="fstat${s.warn?' warn':''}" data-state="${s.state}" data-reach="${c.reach===null?'':c.reach}" data-sack="${c.sack===null?'':c.sack}" data-back="${c.back===null?'':c.back}" data-end="${c.endCount}"><b>${s.head}</b>${s.text}</div></div>`;
+    <div class="fstat${s.warn?' warn':''}" data-state="${s.state}" data-reach="${c.reach===null?'':c.reach}" data-sack="${c.sack===null?'':c.sack}" data-back="${c.back===null?'':c.back}" data-end="${c.endCount}" data-first="${c.weeks.length? c.weeks[0].close : ''}"><b>${s.head}</b>${s.text}</div></div>`;
   const oo = finOneOffs(st, u), lo = f.loan;
   const cc = `<h2>One-off movements this season</h2><div class="fnv"><p class="flede" data-f="oneoff-complete" data-v="${oo.complete?1:0}">What has actually happened${oo.complete? ' this season' : ` since week ${oo.since}`}. Not part of the operating result.${oo.complete? '' : ` <b>Earlier movements this season are no longer on record</b>, so this list is not the whole season.`}</p>
     ${oo.rows.length? oo.rows.map(r=>`<div class="kv" data-o="${esc(r.label)}" data-v="${r.amount}"><span>${esc(r.label)}${r.n>1? ` (${r.n})` : ''}</span><span class="${fcl(r.amount)}">${fsg(r.amount)}</span></div>`).join('') : `<p class="fsub fnote">None ${oo.complete? 'so far this season' : 'on record'}.</p>`}
