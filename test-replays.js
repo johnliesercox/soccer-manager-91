@@ -91,8 +91,13 @@ console.log('6. on the match screen (the built game)');
   if (!fs.existsSync('soccer-manager-91.html')){ ok(false, '6 the built game is missing: run python3 build.py'); }
   else {
     const H = require('./harness.js').boot({}); await H.start(['Replays']); await H.preseason(); await H.click('[data-a="play"]', 200);
-    const pre = H.d.querySelector('#md-replays-pre'); ok(!!pre && /on/.test(pre.textContent), '6 before the match: "Goal replays: on" under Watch (' + (pre && pre.textContent) + ')');
-    if (H.has('[data-a="md-watch"]')) await H.click('[data-a="md-watch"]', 200);
+    // (Stage Q, Q-b5c (UI10; John, 17 December 2026): "I'm also happy with relocating the Goal replays switch to the Pre-match screen and
+    // retaining it for a second match". Before the match the switch is now on the Pre-match screen, where Watch the match is; it reads
+    // On beside the words Goal replays. The Matchday screen keeps its own for a second match. The check is the same check, there.)
+    const pre = H.d.querySelector('#md-replays-pm'); ok(H.app().S.screen==='prematch' && !!pre && /^On$/.test(pre.textContent.trim()) && pre.getAttribute('aria-pressed')==='true' && /Goal replays/.test(pre.closest('.pm-kv').textContent), '6 before the match: Goal replays, On, on the Pre-match screen (' + (pre && pre.textContent) + ')');
+    await H.click('#md-replays-pm', 60); ok(/^Off$/.test(pre.textContent.trim()) && pre.getAttribute('aria-pressed')==='false' && H.w.Matchday.replays.on===false && H.app().S.screen==='prematch', '6 a tap there turns them off, and plays nothing');
+    await H.click('#md-replays-pm', 60); ok(/^On$/.test(pre.textContent.trim()) && H.w.Matchday.replays.on===true, '6 and a second tap turns them back on');
+    await H.click('[data-a="pm-watch"]', 250);
     const b = H.d.querySelector('#md-replays'), ov = H.d.querySelector('#md-replay');
     ok(!!b && /Replays: on/.test(b.textContent) && b.getAttribute('aria-pressed')==='true', '6 on the match screen the switch reads Replays: on');
     ok(!!ov && ov.hidden && /REPLAY/.test(ov.textContent) && ov.querySelector('[data-a="md-skip-replay"]') && ov.querySelector('[data-a="md-replays-off"]'), '6 the replay is marked REPLAY, with Skip replay and Replays off on it');

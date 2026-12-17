@@ -3010,7 +3010,7 @@ function pmHalfTime(){ return subsUI()? E.subsHalfTimeSetting(mgr()) : null; }
 SCREENS.prematch = function(){
   const st = S.state, u = user(), fxs = pmFixtures(st);
   if (!fxs.length) return SCREENS.home();
-  const ms = fxs.map(f=>pmModel(st, f)), m0 = ms[0], fx = m0.fx, many = multi(), rules = subsUI(), ht = pmHalfTime();
+  const ms = fxs.map(f=>pmModel(st, f)), m0 = ms[0], fx = m0.fx, many = multi(), subsNow = subsUI(), ht = pmHalfTime();
   const where = f => f.neutral? 'On neutral ground against' : f.home? 'At home to' : 'Away to';
   const comp = fx.type==='euro'? `${euroComp(fx.comp).name}${fx.final? ' final' : `, ${E.euroRoundName(fx.comp, fx.round).toLowerCase()}, ${fx.leg===1? 'first' : 'second'} leg`}` : fx.type==='cup'? `${E.CFG.CUPS[fx.cup].name}, ${E.CUP_ROUND_NAMES[fx.round].toLowerCase()}` : `League, Division ${u.div}`;
   let also = '';
@@ -3020,17 +3020,17 @@ SCREENS.prematch = function(){
   let team = kv('selected', 'Selected', selectionSummary()) + (tacticsOn()? kv('plan', 'Match plan', planWords(m0.plan)) : '');
   const short = ms.map(m=>m.xi.length).reduce((a,b)=>Math.min(a,b), 11);
   if (short<11) team += kv('short', 'Short', `Only ${short} fit ${short===1? 'player' : 'players'}: you will play ${11-short===1? 'a man' : (11-short)+' men'} short`, 'pm-warn');
-  if (rules){ const sp = u.subsPlan || { bench: [], planned: [] }, b = E.subsBenchFor(st, u, m0.xi, sp.bench && sp.bench.length? sp.bench : null), stand = b.auto? [] : standInWords(b);   // (read only: no plan is made for a club that has none)
+  if (subsNow){ const sp = u.subsPlan || { bench: [], planned: [] }, b = E.subsBenchFor(st, u, m0.xi, sp.bench && sp.bench.length? sp.bench : null), stand = b.auto? [] : standInWords(b);   // (read only: no plan is made for a club that has none)
     team += kv('subs', 'Substitutes', (b.list.length? b.list.map(p=>esc(p.name)).join(', ') : 'Nobody fit') + (b.auto? ' <span class="dim">(your assistant\'s choice)</span>' : '') + (stand.length? `<br><span class="pm-warn">${stand.join('; ')}</span>` : ''));
     team += kv('planned', 'Planned changes', (sp.planned||[]).length? `${sp.planned.length} planned` : 'None planned'); }
-  const watching = !many && (!rules || ht==='never');   // the way of following the match is chosen on this screen
+  const watching = !many && (!subsNow || ht==='never');   // the way of following the match is chosen on this screen
   const reduced = typeof window!=='undefined' && !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (watching && Matchday.stageDOn && Matchday.stageDOn()) team += kv('replays', 'Goal replays', `<button class="b small quiet" data-a="md-replays" id="md-replays-pm" aria-pressed="${Matchday.replays.on}" aria-label="Goal replays">${Matchday.replays.on? 'On' : 'Off'}</button>`);
   const tail = watching? `<p class="pm-note" data-k="watching">Watching takes about a minute and a half${reduced? ', with reduced motion' : ''}. Skip to the result at any time.</p>` : many? `<p class="pm-note" data-k="later">You choose how to follow your match when the phone comes back to you.</p>` : '';
   // ---- the bar at the foot: what plays the week, and Back to club ----
   const b2 = (a, top, under) => `<button class="b quiet pm-b2" data-a="${a}"><span>${top}</span> <small>${under}</small></button>`, b1 = (a, top, under) => `<button class="b" data-a="${a}"><span>${ic('play')}${top}</span> <small>${under}</small></button>`;   // (two lines to the eye, one phrase to a screen reader: "Watch the match")
   const go = many? `<div class="pm-go n1"><button class="b" data-a="ready">Ready for kick-off</button></div>`
-    : (rules && ht!=='never')? `<div class="pm-go n3">${b1('pm-htwatch', 'Watch', 'the first half')}${b2('pm-htskip', 'Straight to', 'the team talk')}${b2('pm-htkeep', 'Keep', 'the team')}</div>`
+    : (subsNow && ht!=='never')? `<div class="pm-go n3">${b1('pm-htwatch', 'Watch', 'the first half')}${b2('pm-htskip', 'Straight to', 'the team talk')}${b2('pm-htkeep', 'Keep', 'the team')}</div>`
     : `<div class="pm-go n2">${b1('pm-watch', 'Watch', 'the match')}${b2('pm-instant', 'Instant', 'result')}</div>`;   // (the text match takes the middle place at Q-b5d: John, 17 December 2026, "the Text button should not appear until the text-based match viewer is functional")
   return { main: `<div class="pm" data-s="${st.season}" data-w="${st.week}"><h1 class="pg">Pre-match</h1><p class="pm-sub" data-k="fixture">${comp}. ${where(fx)} <b>${esc(m0.O.name)}</b>.</p>${pmBlock(st, m0)}${also}
     <section class="card pm-team"><div class="pm-h"><span>Your team</span></div>${team}</section>${tail}</div>`,

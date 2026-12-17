@@ -114,7 +114,8 @@ const dirt = S => { const h = held(S), out = []; for (const k of Object.keys(CLE
     ok(dirt(S).length >= 12, `the first manager has used everything: ${dirt(S).length} kinds of thing are held for him (a scout's brief and list, a club being browsed, a player and a contract, tabs, divisions, sort orders, questions half answered, a match report and a scout report)`);
     // the hand-over, through the game's own screens
     S.screen = 'home'; A.go('home'); await H.sleep(20); S.confirmResign = true; S.confirmRetire = true; S.confirmRelease = a.own; S.retrainAsk = { id: a.own, to: 'MID' };
-    await H.click('[data-a="ready"]', 150); ok(S.screen === 'pass' && st.cur === 1 && dirt(S).length === 0, 'he presses Ready: at the hand-over screen nothing at all is held' + (dirt(S).length? ' | left: ' + dirt(S).join('; ') : ''));
+    await H.ready(150);   // (Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match, then Ready for kick-off on the Pre-match screen; before, Ready on Home)
+    ok(S.screen === 'pass' && st.cur === 1 && dirt(S).length === 0 && !S.pm, 'he presses Ready: at the hand-over screen nothing at all is held' + (dirt(S).length? ' | left: ' + dirt(S).join('; ') : ''));
     await turn(); ok(S.screen === 'home' && st.userClub === clubs[1] && dirt(S).length === 0, 'the second manager takes her turn with every menu at its default');
     // what she sees
     await nav(H, 'transfers'); ok(J(on(H, 'ttab')) === '["For sale"]', 'her Transfer Market opens on For sale, not on the tab he left');
@@ -127,7 +128,7 @@ const dirt = S => { const h = held(S), out = []; for (const k of Object.keys(CLE
     S.screen = 'home'; A.go('home'); await H.sleep(15); ok(!/Really retire|Really resign|Tap again/.test(H.text()) && !S.confirmResign && !S.confirmRetire, 'no question of his is waiting for her tap');
     // she does different things, and the week is played
     const b = await use('DEF', 'free', 'ground', 2); ok(J(b.ids) !== J(a.ids), 'the second manager runs a different search');
-    S.screen = 'home'; A.go('home'); await H.sleep(20); await H.click('[data-a="ready"]', 200);
+    S.screen = 'home'; A.go('home'); await H.sleep(20); await H.ready(200);
     let passes = 0, dirty = []; for (let i = 0; i < 10 && !H.has('[data-a="nextround"]'); i++){ if (H.has('[data-a="taketurn"]')){ passes++; const d = dirt(S); if (d.length) dirty = dirty.concat(d); await H.click('[data-a="taketurn"]', 40); } await H.throughMatchday('instant'); }
     ok(passes >= 1 && dirty.length === 0, `the week's matches are handed round (${passes} hand-over${passes === 1? '' : 's'}): at each hand-over screen nothing is held` + (dirty.length? ' | ' + dirty.slice(0, 4).join('; ') : ''));
     if (H.has('[data-a="nextround"]')) await H.click('[data-a="nextround"]', 80); if (H.has('[data-a="back"]') && /Managers' table/.test(H.text())) await H.click('[data-a="back"]', 60);
@@ -146,7 +147,7 @@ const dirt = S => { const h = held(S), out = []; for (const k of Object.keys(CLE
       for (let i = 0; i < 3; i++){ await turn(); turns++; if (dirt(S).length) bad.push(`round ${round} manager ${st.cur}: ${dirt(S).join('; ')}`);
         if (H.has('[data-a="oppo"]')){ await H.click('[data-a="oppo"]', 20); await H.click('[data-a="oppoback"]', 15); S.oppo = { e: false, from: 'home' }; }
         await nav(H, 'transfers'); await H.click(`[data-a="ttab"][data-t="${['free', 'offers', 'scout'][i]}"]`, 15); await nav(H, 'table'); await H.click(`[data-a="tdiv"][data-d="${1 + i}"]`, 15); await nav(H, 'squad'); await H.click('#main [data-a="player"]', 20); await nav(H, 'home');
-        await H.click('[data-a="ready"]', 150); }
+        await H.ready(150); }
       for (let k = 0; k < 12 && !H.has('[data-a="nextround"]'); k++){ if (H.has('[data-a="taketurn"]')){ if (dirt(S).length) bad.push('at a match hand-over: ' + dirt(S).join('; ')); await H.click('[data-a="taketurn"]', 40); } await H.throughMatchday('instant'); }
       if (H.has('[data-a="nextround"]')) await H.click('[data-a="nextround"]', 80); if (H.has('[data-a="back"]') && /Managers' table/.test(H.text())) await H.click('[data-a="back"]', 60); }
     ok(bad.length === 0 && turns === 9, `three managers through three weeks, each leaving a different tab, division and player behind: all ${turns} turns start with nothing held from the manager before` + (bad.length? ' | ' + bad.slice(0, 3).join(' || ') : ''));

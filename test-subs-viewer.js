@@ -128,10 +128,14 @@ console.log('8. in the browser');
   await page.goto(file); await sleep(800);
   await page.click('[data-a="setup"]'); await sleep(200); const ins = await page.$$('.mgrname'); await ins[0].fill('John'); await page.click('[data-a="start"]'); await sleep(600);
   await page.evaluate(() => { const A = window.__sm91; const g = A.E.newGame({ seed: 19911129, userClub: 20 }); g.managers[0].managerName = 'John'; A.S.state = g; A.S.hasSave = true; for (let w = 0; w < 9; w++) A.E.advanceWeek(g); A.go('home'); });
-  await sleep(300); await page.click('[data-a="play"]'); await sleep(800);
-  ok(await scr() === 'htfirst', 'the week stops at half-time on the first half');
+  await sleep(300); await page.click('[data-a="play"]'); await sleep(500);
+  // Stage Q, Q-b5c (UI10; John, 17 December 2026), his decision 2, Option A): the three first-half choices are on the Pre-match screen, where
+  // nothing has yet been played. Watch the first half there plays the first halves and opens the first half, as the same button of
+  // the first-half screen did after Play. That the week stops at half-time is checked below, once the first halves have been played.
+  ok(await scr() === 'prematch' && await page.evaluate(() => !window.__sm91.S.state.weekStep) && !!(await page.$('[data-a="pm-htwatch"]')) && !!(await page.$('[data-a="pm-htskip"]')) && !!(await page.$('[data-a="pm-htkeep"]')), 'Play the match opens the Pre-match screen with the three first-half choices, and nothing is played');
   const ev = () => page.evaluate(() => { const v = window.__sm91.S.md && window.__sm91.S.md.viewer; return v? v.pres.events.map(e => e.type + '|' + e.matchSecond + '|' + (e.playerId||'')).join(';') : null; });
-  await page.click('[data-a="sb-htwatch"]'); await sleep(3000);
+  await page.click('[data-a="pm-htwatch"]'); await sleep(3000);
+  ok(await page.evaluate(() => { const ws = window.__sm91.S.state.weekStep; return !!ws && ws.step === 'half'; }), 'the week stops at half-time on the first half');
   const clock = await text('#md-clock'); const e1 = await ev();
   ok(/First half/.test(clock) && !!e1 && !/SECOND_HALF|FULL_TIME/.test(e1), `the first half plays (${clock.trim()}), with nothing of the second half in it`);
   await page.click('[data-a="md-view"]'); await sleep(600); ok(await ev() === e1, 'changing the view changes nothing in the match');

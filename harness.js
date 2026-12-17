@@ -45,7 +45,33 @@ function boot(opts={}){
         if (!has('[data-a="md-watch"]') && !has('[data-a="md-continue"]')) break;
       }
     },
-    async playWeek(mode){ await api.preseason(); if (!has('[data-a="play"]')) throw new Error('no play button on: '+text().slice(0,150)+' | act: '+act()); await click('[data-a="play"]', 150); await api.throughMatchday(mode||opts.matchday); if (has('[data-a="continue-week"]')) await click('[data-a="continue-week"]', 60); },
+    // Stage Q, Q-b5c (UI10; John, 17 December 2026: the change to the match commitment point "requires amendments to approximately
+    // thirty existing test and tool files. Please document those changes and ensure that they simply accommodate the revised
+    // navigation flow, without weakening the existing tests or acceptance criteria"). Until Q-b5c, Play the match on Home played the
+    // week and the Matchday screen then asked how to follow the match. Now Play the match opens the Pre-match screen, and the week is
+    // played by the choice made there. kickOff presses Play and then that choice:
+    //   a one-manager game      'watch' Watch the match, anything else Instant result (each goes straight to the match or its result);
+    //   a hot-seat game         Ready for kick-off;
+    //   the rules-on preview    'htwatch' Watch the first half, 'htskip' Straight to the team talk, 'htkeep' Keep the team (the default).
+    // A week with no match has no Pre-match screen and is played by Play itself, as before. It returns what it pressed there, or null.
+    async kickOff(how, ms=150){
+      if (!has('[data-a="play"]')) throw new Error('no play button on: '+text().slice(0,150)+' | act: '+act());
+      await click('[data-a="play"]', 60);
+      if (app().S.screen!=='prematch'){ await sleep(Math.max(0, ms-60)); return null; }
+      const a = has('[data-a="ready"]')? 'ready' : has('[data-a="pm-instant"]')? (how==='watch'? 'pm-watch' : 'pm-instant') : has('[data-a="pm-htkeep"]')? (how==='htwatch' || how==='htskip'? 'pm-'+how : 'pm-htkeep') : null;
+      if (!a) throw new Error('nothing on the Pre-match screen plays the week: '+act());
+      await click(`[data-a="${a}"]`, ms);
+      // (Watch the match now plays the week first, so the match opens a moment later than it did after the Matchday screen's Watch: waited for, not given a fixed time)
+      if (a==='pm-watch') await waitFor(() => { const md = app().S.md, v = md && md.viewer; return !!(v && v.playback) || app().S.screen==='matchresult'; }, 'the match to open', 15000);
+      return a; },
+    // the hot-seat manager at the controls says he is ready: with no game this week the Ready button is on Home, as before; with a game,
+    // Play the match and then Ready for kick-off on the Pre-match screen (Q-b5c). canReady: one of the two is there to press.
+    canReady(){ return has('[data-a="ready"]') || (has('[data-a="play"]') && app().S.state.managers.filter(m=>!m.retired).length>1); },
+    async ready(ms=150){ if (has('[data-a="ready"]')){ await click('[data-a="ready"]', ms); return; } await api.kickOff('ready', ms); },
+    // (Q-b5c: Play, then the Pre-match choice. After Watch the match is open, and it is skipped to its result as throughMatchday does.)
+    async playWeek(mode){ await api.preseason(); const m = mode||opts.matchday, a = await api.kickOff(m==='watch'? 'watch' : undefined);
+      if (a==='pm-watch'){ if (has('[data-a="md-skip"]')) await click('[data-a="md-skip"]', 80); if (has('[data-a="md-fulltime"]')) await click('[data-a="md-fulltime"]', 40); }
+      await api.throughMatchday(m); if (has('[data-a="continue-week"]')) await click('[data-a="continue-week"]', 60); },
     async settle(){ // clear review / sacked / job-offer screens back to home
       for (let i=0;i<4;i++){
         await api.throughMatchday(opts.matchday);

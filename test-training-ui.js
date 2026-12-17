@@ -130,12 +130,12 @@ const panel = H => (H.d.querySelector('.tplan') || { textContent: '' }).textCont
     const H = boot(); await H.start(['Ann', 'Bob']); const S = H.app().S, E = H.app().E, st = S.state; const [ca, cb] = st.managers.map(m => st.clubs[m.userClub]);
     const turn = async () => { if (H.has('[data-a="taketurn"]')) await H.click('[data-a="taketurn"]'); await H.preseason(); };
     await turn(); ok(st.clubs[st.userClub] === ca, 'Ann first'); await H.click('[data-nav="squad"]'); await H.click(foc('FWD')); const ap = E.squadOf(st, ca).find(p => E.coachingNote(p) === null); await H.click('[data-a="trainpick"]', 60); await H.click(`[data-a="priority"][data-id="${ap.id}"]`, 60);
-    ok(ca.focus === 'FWD' && ca.priority === ap.id, 'Ann sets a focus and a priority player'); await H.click('[data-nav="home"]'); await H.click('[data-a="ready"]', 120);
+    ok(ca.focus === 'FWD' && ca.priority === ap.id, 'Ann sets a focus and a priority player'); await H.click('[data-nav="home"]'); await H.ready(120);   // (Stage Q, Q-b5c (UI10; John, 17 December 2026): in a hot-seat game Play the match, then Ready for kick-off on the Pre-match screen; before, Ready on Home)
     await turn(); ok(st.clubs[st.userClub] === cb, 'then Bob'); await H.click('[data-nav="squad"]');
     ok(/Balanced\. No priority player\./.test(panel(H)) && q(H, '[data-a="focus"].on')[0].dataset.g === '' && q(H, 'tr .pill.pri').length === 0 && !H.text().includes(ap.name), 'Bob sees his own training, the default, and nothing of Ann\'s');
     await H.click('[data-a="trainpick"]', 60); ok(q(H, '[data-a="priority"]').length === E.squadOf(st, cb).length && q(H, '[data-a="priority"]').every(b => E.squadOf(st, cb).some(p => String(p.id) === b.dataset.id)), 'his list is his own players only'); await H.click('[data-a="back"]', 60);
     await H.click(foc('GK')); ok(ca.focus === 'FWD' && ca.priority === ap.id && cb.focus === 'GK' && !('priority' in cb), 'each manager\'s choices are on his own club');
-    await H.click('[data-nav="home"]'); await H.click('[data-a="ready"]', 150);
+    await H.click('[data-nav="home"]'); await H.ready(150);
     for (let i = 0; i < 6 && !H.has('[data-a="nextround"]'); i++){ if (H.has('[data-a="taketurn"]')) await H.click('[data-a="taketurn"]'); await H.throughMatchday('instant'); }
     ok(ca.focus === 'FWD' && ca.priority === ap.id && cb.focus === 'GK', 'and they are still there after the week is played');
     ok(H.errors.length === 0, 'no errors in the hot-seat game: ' + H.errors.join(' | '));

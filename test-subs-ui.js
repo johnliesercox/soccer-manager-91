@@ -25,29 +25,41 @@ const q = (H, s) => Array.from(H.d.querySelectorAll(s));
 // drives the week to its end, counting taps; decide(H) handles each half-time screen
 async function week(H, decide){ let taps = 0; const tap = async (s, ms) => { taps++; await H.click(s, ms); };
   for (let i = 0; i < 60; i++){
-    if (H.app().S.screen==='halftime' || H.app().S.screen==='htfirst'){ taps += await decide(H); await H.sleep(120); continue; }
+    if (H.app().S.screen==='halftime' || atChoice(H)){ taps += await decide(H); await H.sleep(120); continue; }
     if (H.has('[data-a="taketurn"]')){ await tap('[data-a="taketurn"]', 60); continue; }
+    if (H.has('[data-a="pm-instant"]')){ await tap('[data-a="pm-instant"]', 200); continue; }   // (Q-b5c: with no half-time stop to come, Instant result is on the Pre-match screen)
     if (H.has('[data-a="md-instant"]')){ await tap('[data-a="md-instant"]', 60); continue; }
     if (H.has('[data-a="md-continue"]')){ await tap('[data-a="md-continue"]', 60); continue; }
     break; }
   return taps; }
 // after the week's results: back to the turn (one manager: Continue; several: Next week and the first pass screen)
 async function next(H){ let t = 0; for (let i = 0; i < 4; i++){ if (H.has('[data-a="continue-week"]')){ t++; await H.click('[data-a="continue-week"]', 100); continue; } if (H.has('[data-a="nextround"]')){ t++; await H.click('[data-a="nextround"]', 100); continue; } if (H.has('[data-a="taketurn"]')){ t++; await H.click('[data-a="taketurn"]', 60); continue; } break; } return t; }
-const keep = async H => { await H.click(H.app().S.screen==='htfirst'? '[data-a="sb-htkeep"]' : '[data-a="sb-htseal"]', 120); return 1; };   // (S-d: from the first-half screen or the team talk, one tap either way)
+// Stage Q, Q-b5c (UI10; John, 17 December 2026), his decision 2, Option A: "Please place the three existing first-half choices directly on the
+// Pre-match screen"). In a one-manager game Play the match now leads to the Pre-match screen, where nothing has yet been played and
+// where the three first-half choices are; pressing one plays the first halves and does what the same choice of the first-half screen
+// did. That screen (htfirst) still comes in a hot-seat game, after a reload at half-time, and at a second half-time in the week.
+// atChoice is either place; keep and toTalk press the same choice on whichever it is. No check below is dropped: where one looked for
+// the first-half screen after Play, it now looks for the same three choices on the Pre-match screen, and that the week stops at
+// half-time is checked once the first halves have been played, which is when it can be.
+const atChoice = H => H.app().S.screen==='htfirst' || (H.app().S.screen==='prematch' && H.has('[data-a="pm-htskip"]'));
+const keep = async H => { const s = H.app().S.screen; await H.click(s==='prematch'? '[data-a="pm-htkeep"]' : s==='htfirst'? '[data-a="sb-htkeep"]' : '[data-a="sb-htseal"]', s==='prematch'? 300 : 120); return 1; };   // (S-d: from the first-half choices or the team talk, one tap either way)
 // (Q-a: what the half-time screen held, for the message of a wait that fails; it changes no check)
 const htState = (H, off) => { const S = H.app().S, h = S.ht || {}, v = h.v || {}, m = v.mine || {}, t = H.text();
   const say = (re) => { const x = re.exec(t); return x? x[0] : null; };
   return JSON.stringify({ screen: S.screen, open: h.open, pickOff: h.pickOff, tapped: off, changesLeft: m.changesLeft, draft: h.draft && h.draft.changes.length, benchLeft: (m.benchLeft || []).length, offRows: H.d.querySelectorAll('[data-a="sb-htoff"]').length,
     prompt: say(/(Now tap the substitute[^.]*\.|Tap a player in your team[^.]*\.|No changes left\.)/), bench: say(/Nobody left on the bench\./), left: say(/\d of \d changes left\./) }); };
-const toTalk = async H => { if (H.app().S.screen==='htfirst') await H.click('[data-a="sb-htskip"]', 120); };   // (S-d: past the first half to the team talk)
-async function endTurns(H){ let taps = 0; for (let i = 0; i < 12; i++){ if (H.app().S.state && H.app().S.state.weekStep) break; if (H.has('[data-a="preseason"]') && /Pre-season/.test(H.act())){ await H.preseason(); continue; } if (H.has('[data-a="ready"]')){ taps++; await H.click('[data-a="ready"]', 150); continue; } if (H.has('[data-a="play"]')){ taps++; await H.click('[data-a="play"]', 300); break; } if (H.has('[data-a="taketurn"]')){ taps++; await H.click('[data-a="taketurn"]', 80); continue; } break; } return taps; }
+const toTalk = async H => { const s = H.app().S.screen; if (s==='htfirst') await H.click('[data-a="sb-htskip"]', 120); else if (s==='prematch' && H.has('[data-a="pm-htskip"]')){ await H.click('[data-a="pm-htskip"]', 150); await H.waitFor(() => H.app().S.screen==='halftime', 'the team talk'); } };   // (S-d: past the first half to the team talk; Q-b5c: from the Pre-match screen in a one-manager game)
+async function endTurns(H){ let taps = 0; for (let i = 0; i < 12; i++){ if (H.app().S.state && H.app().S.state.weekStep) break; if (H.has('[data-a="preseason"]') && /Pre-season/.test(H.act())){ await H.preseason(); continue; } if (H.has('[data-a="ready"]')){ taps++; await H.click('[data-a="ready"]', 150); continue; } if (H.has('[data-a="play"]')){ taps++; await H.click('[data-a="play"]', 120); if (H.has('[data-a="ready"]')) continue; /* (Q-b5c) a hot-seat manager: his Ready for kick-off is on the Pre-match screen, pressed on the next turn of this loop */ if (H.app().S.screen!=='prematch') await H.sleep(180); break; /* one manager: at the Pre-match screen, or, with no match this week, the week played */ } if (H.has('[data-a="taketurn"]')){ taps++; await H.click('[data-a="taketurn"]', 80); continue; } break; } return taps; }
 const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = true; const g = A.E.newGame(game); for (let w = 0; w < weeks; w++) A.E.advanceWeek(g); A.S.state = g; A.S.hasSave = true; await A.save(); A.go('home'); await H.sleep(80); return g; };
 
 (async () => {
   console.log('1. the game as it ships');
   { const H = boot(); await H.start(['John']); await H.preseason(); const A = H.app();
     await H.click('[data-nav="squad"]'); ok(!H.has('section.subs') && !A.E.subsOn(A.S.state), 'no Substitutes card and no rules');
-    await H.click('[data-nav="home"]'); await H.click('[data-a="play"]', 300); ok(A.S.screen==='matchpick' && H.has('[data-a="md-watch"]'), 'the week goes straight to matchday, with Watch the match, as before');
+    await H.click('[data-nav="home"]'); await H.click('[data-a="play"]', 300);
+    // (Q-b5c: Watch the match is now on the Pre-match screen. The point of the check is that the game as it ships has no half-time stop: the Pre-match screen offers the match itself and no first-half choice, and Instant result goes straight through to full time.)
+    ok(A.S.screen==='prematch' && H.has('[data-a="pm-watch"]') && H.has('[data-a="pm-instant"]') && !H.has('[data-a="pm-htwatch"]') && !H.has('[data-a="pm-htskip"]') && !H.has('[data-a="pm-htkeep"]'), 'the Pre-match screen offers Watch the match and Instant result, and no first-half choice');
+    await H.click('[data-a="pm-instant"]', 300); ok(A.S.screen==='matchresult', 'the week goes straight through to the match, with no half-time stop, as before');
     ok(!A.S.state.weekStep && A.E.saveVersion()===4, 'nothing is held between halves and the game saves as format 4'); }
 
   console.log('2. the preview, one manager');
@@ -64,7 +76,7 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
     const pc = u().subsPlan.planned[0]; ok(pc && pc.minute===70 && pc.cond==='losing' && /70'.*if we are losing\. If not, the change is not made\./.test(H.text()), 'a planned change reads as a sentence, saying that it will not happen if its condition is not met');
     await H.click('[data-a="sb-cover"][data-v="none"]'); ok(u().subsPlan.cover && u().subsPlan.cover.DEF==='none', 'injury cover can be turned to "play on a man short"'); await H.click('[data-a="sb-cover"][data-v="best"]');
     await H.click('[data-nav="home"]'); await H.click('[data-a="play"]', 300);
-    ok(A.S.screen==='htfirst' && H.has('[data-a="sb-htwatch"]') && H.has('[data-a="sb-htskip"]') && H.has('[data-a="sb-htkeep"]'), 'half-time opens on the first half: watch it, go to the team talk, or keep the team in one tap (S-d)');
+    ok(A.S.screen==='prematch' && !A.S.state.weekStep && H.has('[data-a="pm-htwatch"]') && H.has('[data-a="pm-htskip"]') && H.has('[data-a="pm-htkeep"]'), 'the first-half choices are on the Pre-match screen, with nothing yet played: watch it, go to the team talk, or keep the team in one tap (S-d; on the Pre-match screen from Q-b5c)');
     await toTalk(H);
     ok(A.S.screen==='halftime' && /Half-time/.test(H.text()) && H.has('[data-a="sb-htseal"]') && /Keep the team/.test(H.act()), 'the week stops at half-time, with Keep the team');
     const v = A.S.ht.v; ok(v.mine.players.length >= 10 && v.mine.players.every(p => H.text().includes(p.name)) && /Cond/.test(H.text()) && /1st half/.test(H.text()), 'the half-time screen shows each man\'s condition and first-half rating');
@@ -81,7 +93,7 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
     // first half can use up the side's changes on injuries; then the half-time screen rightly offers no man to take off. It was not
     // the screen being read too early. The week is now played on to a half-time where a change is left, and a half-time with none
     // must say so; the screens are waited for, not given a fixed time.)
-    await endTurns(H); ok(A.S.screen==='htfirst', 'the next week stops at half-time too'); await toTalk(H);
+    await endTurns(H); await toTalk(H); ok(A.S.screen==='halftime' && !!A.S.state.weekStep, 'the next week stops at half-time too');
     // (and a side can reach half-time with nobody on the bench: a manager's two named substitutes injured, banned or picked in the
     // side are not replaced. The screen used to offer every man to take off and then had no one to bring on: TESTING-BACKLOG.md,
     // section 15. A half-time like that must say so and offer no one; the week is played on to one where a change can be made.)
@@ -92,7 +104,7 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
       if (!none && /Nobody left on the bench, so no change can be made\./.test(H.text()) && !H.has('[data-a="sb-htoff"]')) noBenchSaid++;
       await H.click('[data-a="sb-htseal"]'); await H.waitFor(() => A.S.screen==='matchpick' && H.has('[data-a="md-instant"]'), 'matchday after half-time');
       await H.click('[data-a="md-instant"]'); await H.waitFor(() => H.has('[data-a="md-continue"]'), 'the full-time result'); await H.click('[data-a="md-continue"]'); await next(H);
-      await endTurns(H); await H.waitFor(() => A.S.screen==='htfirst', 'the next half-time'); await toTalk(H); }
+      await endTurns(H); await H.waitFor(() => atChoice(H), 'the first-half choices'); await toTalk(H); await H.waitFor(() => A.S.screen==='halftime', 'the next half-time'); }
     await H.click('[data-a="sb-htopen"]'); await H.waitFor(() => H.has('[data-a="sb-htoff"]'), 'the men who can be taken off');
     const htOffs = q(H, '[data-a="sb-htoff"]'), off = htOffs[Math.min(3, htOffs.length - 1)].dataset.id; await H.click(`[data-a="sb-htoff"][data-id="${off}"]`);
     await H.waitFor(() => H.has('[data-a="sb-hton"]'), 'the substitutes to bring on').catch(e => { throw new Error(e.message + ' | ' + htState(H, off)); }); const on = q(H, '[data-a="sb-hton"]')[0].dataset.id; await H.click(`[data-a="sb-hton"][data-id="${on}"]`);
@@ -113,7 +125,7 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
     // TESTING-BACKLOG.md, section 17; the check itself is unchanged.)
     { const c = u(), xi = E.buildXI(st(), c, [], c.formation), outside = E.squadOf(st(), c).filter(p => !xi.some(x => x.p.id===p.id)), spare = outside.filter(p => p.pos!=='GK').slice(0, 2);
       c.subsPlan = Object.assign({}, c.subsPlan, { bench: spare.map(p => p.id), planned: [] }); for (const p of outside) p.injury = 3;
-      await endTurns(H); await H.waitFor(() => A.S.screen==='htfirst', 'the half-time'); await toTalk(H);
+      await endTurns(H); await H.waitFor(() => atChoice(H), 'the first-half choices'); await toTalk(H); await H.waitFor(() => A.S.screen==='halftime', 'the half-time');
       const empty = A.S.ht.v.mine.benchLeft.length===0 && A.S.ht.v.mine.changesLeft > 0;
       await H.click('[data-a="sb-htopen"]');
       ok(empty && /Nobody left on the bench, so no change can be made\./.test(H.text()) && !H.has('[data-a="sb-htoff"]') && /Keep the team/.test(H.act()), 'with changes left but nobody on the bench, half-time says so and offers no one to take off');
@@ -122,11 +134,18 @@ const seeded = async (H, game, weeks) => { const A = H.app(); A.E.CFG.SUBS.on = 
       c.subsPlan = Object.assign({}, c.subsPlan, { bench: [] }); }
     // never
     await H.click('[data-nav="squad"]'); await H.click('[data-a="sb-htset"][data-v="never"]'); ok(A.S.state.managers[0].halfTime==='never', 'the half-time setting can be "never"');
-    await H.click('[data-nav="home"]'); await endTurns(H); ok(A.S.screen==='matchpick' && !A.S.state.weekStep, 'with "never" the week plays straight through to matchday');
+    await H.click('[data-nav="home"]'); await endTurns(H);
+    // (Q-b5c: with no half-time stop to come, the Pre-match screen offers the match itself, as in the game as it ships, and the week plays straight through)
+    ok(A.S.screen==='prematch' && H.has('[data-a="pm-watch"]') && H.has('[data-a="pm-instant"]') && !H.has('[data-a="pm-htskip"]'), 'with "never" the Pre-match screen offers the match itself and no first-half choice');
+    await H.click('[data-a="pm-instant"]', 400); ok(A.S.screen==='matchresult' && !A.S.state.weekStep, 'with "never" the week plays straight through to matchday');
     ok(!H.errors.length, 'no errors on the page' + (H.errors.length? ': ' + H.errors[0] : '')); }
 
   console.log('3. closing and reopening at half-time');
   { const H = boot({ file: PREVIEW }); await H.start(['John']); await H.preseason(); await H.click('[data-a="play"]', 300); const A = H.app();
+    // (Q-b5c: the week is taken to half-time from the Pre-match screen, by Straight to the team talk. A game reopened at half-time has
+    // always come back to the first-half screen, because what was chosen before the page was closed is not kept; so the words the
+    // reopened screen must match are those of that same screen for that same half-time, drawn here before the page is closed.)
+    await toTalk(H); ok(A.S.screen==='halftime' && !!A.S.state.weekStep, 'Straight to the team talk on the Pre-match screen plays the first halves and stops at half-time'); A.go('htfirst'); await H.sleep(40);
     const text = H.text(), ws = JSON.stringify(A.S.state.weekStep.matches); const store = {}; for (let i = 0; i < H.w.localStorage.length; i++){ const k = H.w.localStorage.key(i); store[k] = H.w.localStorage.getItem(k); }
     const H2 = boot({ file: PREVIEW, pre: w => { for (const k in store) w.localStorage.setItem(k, store[k]); } }); await H2.sleep(200); const B = H2.app();
     ok(!!B.S.state && !!B.S.state.weekStep && B.S.hasSave, 'the reopened page finds the game saved at half-time');

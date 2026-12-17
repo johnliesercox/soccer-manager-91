@@ -29,10 +29,12 @@ const fs = require('fs');
       if (H.has('[data-a="newseason"]')) await H.click('[data-a="newseason"]', 60);
       if (H.has('[data-a="takesack"]')) await H.click('[data-a="takesack"]', 60);
       if (H.has('[data-a="skipladder"]')) await H.click('[data-a="skipladder"]');
-      if (turns===2 && H.has('[data-a="ready"]')){ // Bob bids for one of Ann's players
+      // (Stage Q, Q-b5c (UI10; John, 17 December 2026): a hot-seat manager's turn on Home shows Play the match when he has a game, and his Ready for
+      // kick-off is on the Pre-match screen; before, Ready was on Home. H.canReady says he is at his turn, H.ready presses through.)
+      if (turns===2 && H.canReady()){ // Bob bids for one of Ann's players
         await H.click('[data-nav="transfers"]'); await H.click('[data-a="ttab"][data-t="scout"]'); const btn = Array.from(H.d.querySelectorAll('[data-a="scoutclub"]')).find(b=>b.textContent.includes('(Ann)')); if (btn){ btn.click(); await H.sleep(30); await H.click('tr[data-a="player"]'); H.d.querySelector('#amt').value='1000'; await H.click('[data-a="bid"]', 60); } await H.click('[data-nav="home"]'); }
-      if (turns===4 && H.has('[data-a="ready"]')){ await H.click('[data-nav="transfers"]'); await H.click('[data-a="ttab"][data-t="offers"]'); if (H.has('[data-a="accept"]')) { await H.click('[data-a="accept"]', 60); console.log('   human sale:', H.toast()); } await H.click('[data-nav="home"]'); }
-      if (H.has('[data-a="ready"]')) await H.click('[data-a="ready"]', 120);
+      if (turns===4 && H.canReady()){ await H.click('[data-nav="transfers"]'); await H.click('[data-a="ttab"][data-t="offers"]'); if (H.has('[data-a="accept"]')) { await H.click('[data-a="accept"]', 60); console.log('   human sale:', H.toast()); } await H.click('[data-nav="home"]'); }
+      if (H.canReady()) await H.ready(120);
     }
     console.log('multiplayer: season', st.season, 'turns', turns, 'matchday turns', matchdays, '| active', E.activeManagers(st).length, '| errors:', H.errors.length? H.errors : 'none');
   }

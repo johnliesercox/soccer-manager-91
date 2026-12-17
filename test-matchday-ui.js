@@ -9,12 +9,19 @@ let fails = 0; const ok = (c, msg) => { if (!c){ fails++; console.log('FAIL', ms
     const app = H.app(); const S = app.S, E = app.E; const st = S.state;
     const u = st.clubs[st.userClub]; const bal0 = u.balance, wk0 = st.week;
     await H.preseason();
+    // Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match now opens the Pre-match screen, and nothing is played until the choice
+    // made there. The Matchday screen that used to ask (matchpick) now comes only for a second match in the week and in a hot-seat
+    // game (the hot-seat part below still meets it). What this part checked of that screen it checks of the Pre-match screen: it
+    // comes after Play, and it shows no score. It could not check before that nothing had been played, since the week already was:
+    // it does now. The record of the result is taken the moment the match opens, which is the first moment a result exists, and is
+    // compared after the watching exactly as before. (A formation, "4-4-2", is on the Pre-match screen and is not a score.)
     await H.click('[data-a="play"]', 150);
-    ok(S.screen==='matchpick', 'matchpick after play, got '+S.screen);
-    ok(!/\d+\s*-\s*\d+/.test(H.text().replace(/week \d+/i,'')), 'no score on the pick screen: '+H.text().slice(0,120));
+    ok(S.screen==='prematch', 'the Pre-match screen after play, got '+S.screen);
+    ok(st.week===wk0 && u.balance===bal0 && !S.md && !S.results, 'nothing has been played on the Pre-match screen');
+    ok(!/\d+\s*-\s*\d+/.test(H.text().replace(/week \d+/i,'').replace(/\d-\d-\d/g,'')), 'no score on the Pre-match screen: '+H.text().slice(0,120));
+    await H.click('[data-a="pm-watch"]', 120); await H.waitFor(() => S.md && S.md.viewer && S.md.viewer.playback, 'the match to open');   // (this tap now plays the week first, so the match opens a moment later than it did: waited for, not given a fixed time)
     const m = S.md.queue[0].m;
     const snapshot = JSON.stringify({ gH:m.gH, gA:m.gA, sc:m.scorers.map(s=>s.p.id+':'+s.min), inj:m.injuries.map(p=>p.id), bal:u.balance, week:st.week, goals: E.squadOf(st,u).map(p=>p.goals) });
-    await H.click('[data-a="md-watch"]', 120);
     ok(S.screen==='matchview', 'matchview open');
     ok(H.has('canvas.md-canvas'), 'renderer mounted a canvas');
     const v = S.md.viewer; ok(v && v.playback && v.playback.state().playing, 'playback running');
@@ -65,8 +72,8 @@ let fails = 0; const ok = (c, msg) => { if (!c){ fails++; console.log('FAIL', ms
     ok(st.week===wk0+1, 'one week advanced');
     await H.click('[data-a="continue-week"]', 60);
     // next week instant
-    await H.click('[data-a="play"]', 150); ok(S.screen==='matchpick', 'pick again');
-    await H.click('[data-a="md-instant"]', 60); ok(S.screen==='matchresult', 'instant result');
+    await H.click('[data-a="play"]', 150); ok(S.screen==='prematch', 'the Pre-match screen again');   // (Q-b5c: as above)
+    await H.click('[data-a="pm-instant"]', 150); ok(S.screen==='matchresult', 'instant result');
     await H.click('[data-a="md-continue"]', 60); ok(S.screen==='weekdone', 'weekdone after instant');
     // a saved game resumes normally
     const saved = H.w.localStorage.getItem('sm91-save'); ok(saved && saved.length>1000, 'save present');
@@ -78,7 +85,7 @@ let fails = 0; const ok = (c, msg) => { if (!c){ fails++; console.log('FAIL', ms
     const H = boot(); await H.start(['Ann','Bob','Cat']);
     const app = H.app(); const S = app.S, E = app.E; const st = S.state;
     // each manager readies up
-    for (let i=0;i<3;i++){ if (H.has('[data-a="taketurn"]')) await H.click('[data-a="taketurn"]'); await H.preseason(); await H.click('[data-a="ready"]', 150); }
+    for (let i=0;i<3;i++){ if (H.has('[data-a="taketurn"]')) await H.click('[data-a="taketurn"]'); await H.preseason(); await H.ready(150); }   // (Q-b5c: in a hot-seat game Play the match, then Ready for kick-off on the Pre-match screen; before, Ready on Home. H.ready presses them.)
     ok(S.screen==='pass' && H.text().includes('Matchday'), 'matchday pass screen first: '+S.screen+' '+H.text().slice(0,80));
     const order = [];
     for (let i=0;i<3;i++){
@@ -106,8 +113,8 @@ let fails = 0; const ok = (c, msg) => { if (!c){ fails++; console.log('FAIL', ms
   // ---- reduced motion still works ----
   {
     const H = boot({ reduced:true }); await H.start(['Ray']); const S = H.app().S;
-    await H.preseason(); await H.click('[data-a="play"]', 150); ok(H.text().includes('reduced motion'), 'pick screen mentions reduced motion');
-    await H.click('[data-a="md-watch"]', 100); ok(S.screen==='matchview' && S.md.viewer.reduced, 'viewer in reduced mode');
+    await H.preseason(); await H.click('[data-a="play"]', 150); ok(S.screen==='prematch' && H.text().includes('reduced motion'), 'the Pre-match screen mentions reduced motion');   // (Q-b5c: the line is carried from the Matchday screen to where Watch the match now is)
+    await H.click('[data-a="pm-watch"]', 150); await H.waitFor(() => S.md && S.md.viewer && S.md.viewer.playback, 'the match to open'); ok(S.screen==='matchview' && S.md.viewer.reduced, 'viewer in reduced mode');
     await H.sleep(400); await H.click('[data-a="md-skip"]', 100); await H.click('[data-a="md-fulltime"]', 60); await H.click('[data-a="md-continue"]', 60);
     ok(S.screen==='weekdone', 'reduced-motion flow completes');
     ok(H.errors.length===0, 'no console errors (reduced)');

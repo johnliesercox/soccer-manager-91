@@ -132,7 +132,7 @@ const windows = []; for (const [i, sc] of scenes.entries()) for (const a of [120
   const fs = require('fs');
   if (!fs.existsSync('soccer-manager-91.html')){ ok(false, '7 the built game is missing: run python3 build.py'); }
   else {
-    const H = require('./harness.js').boot({}); await H.start(['Names']); await H.preseason(); await H.click('[data-a="play"]', 200);
+    const H = require('./harness.js').boot({}); await H.start(['Names']); await H.preseason(); await H.kickOff('watch', 250);   // (Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match, then Watch the match on the Pre-match screen, opens the match; before, Play and then Watch on the Matchday screen)
     if (H.has('[data-a="md-watch"]')) await H.click('[data-a="md-watch"]', 200);
     const b = () => H.d.querySelector('#md-names');
     ok(!!b(), '7 the match screen has a Names button');

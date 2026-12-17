@@ -59,7 +59,7 @@ const tac = (k, v) => `[data-a="tactic"][data-k="${k}"][data-v="${v}"]`;
     const full = E.clubStyle(nf.opp); const names = { p: ['keeping the ball', 'playing it long'], r: ['sitting deep', 'pressing high'], s: ['patience in front of goal', 'shooting on sight'] }; const told = Object.keys(names).filter(k => names[k].some(w => rep.includes(w)));
     ok(told.length <= 1 && (!hint || (told[0] === hint.k && rep.includes(names[hint.k][hint.v > 0? 1 : 0]) && full[hint.k] === hint.v)) && !/Defensive|Attacking|Balanced/.test(rep), 'it is one true thing about how they play, and never their mentality or their whole plan');
     // 4. the match and the figures after it
-    await H.preseason(); await H.click('[data-a="play"]', 150); await H.throughMatchday('instant');
+    await H.preseason(); await H.kickOff(undefined, 150); await H.throughMatchday('instant');   // (Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match opens the Pre-match screen and Instant result there plays the week; before, Play played it)
     const m = S.results.userMatch; const us = m.home.id === u.id; const mine = us? m.tH : m.tA;
     ok(mine.m === 1 && mine.p === -1 && mine.r === 1 && mine.s === 0, 'the match was played to the plan set on the screen');
     // Since 29 November 2026 (milestone 3, the after-match screens laid out afresh) the week summary shows these figures as a ring and
@@ -101,11 +101,11 @@ const tac = (k, v) => `[data-a="tactic"][data-k="${k}"][data-v="${v}"]`;
   {
     const H = boot(); await H.start(['Ann', 'Bob']); const S = H.app().S, E = H.app().E, st = S.state; const [ca, cb] = st.managers.map(m => st.clubs[m.userClub]);
     const turn = async () => { if (H.has('[data-a="taketurn"]')) await H.click('[data-a="taketurn"]'); await H.preseason(); };
-    await turn(); ok(st.clubs[st.userClub] === ca, 'Ann first'); await H.click('[data-nav="squad"]'); await H.click(tac('m', 1)); await H.click(tac('s', 1)); await H.click('[data-nav="home"]'); await H.click('[data-a="ready"]', 120);
+    await turn(); ok(st.clubs[st.userClub] === ca, 'Ann first'); await H.click('[data-nav="squad"]'); await H.click(tac('m', 1)); await H.click(tac('s', 1)); await H.click('[data-nav="home"]'); await H.ready(120);   // (Q-b5c: in a hot-seat game Play the match, then Ready for kick-off on the Pre-match screen; before, Ready on Home)
     await turn(); ok(st.clubs[st.userClub] === cb, 'then Bob'); await H.click('[data-nav="squad"]');
     ok(q(H, '[data-a="tactic"].on').every(b => b.dataset.v === '0') && /Default plan\./.test(H.text()), 'Bob sees his own plan, the default, not Ann\'s');
     await H.click(tac('p', 1)); ok(JSON.stringify(E.planOf(ca)) === '{"m":1,"p":0,"r":0,"s":1}' && JSON.stringify(E.planOf(cb)) === '{"m":0,"p":1,"r":0,"s":0}', 'each plan is on its own club');
-    await H.click('[data-nav="home"]'); await H.click('[data-a="ready"]', 150);
+    await H.click('[data-nav="home"]'); await H.ready(150);
     for (let i = 0; i < 6 && !H.has('[data-a="nextround"]'); i++){ if (H.has('[data-a="taketurn"]')) await H.click('[data-a="taketurn"]'); await H.throughMatchday('instant'); }
     const ra = S.results.results.find(x => x.home.id === ca.id || x.away.id === ca.id), rb = S.results.results.find(x => x.home.id === cb.id || x.away.id === cb.id);
     ok(ra && rb && (ra.home.id === ca.id? ra.tH : ra.tA).m === 1 && (rb.home.id === cb.id? rb.tH : rb.tA).p === 1 && (rb.home.id === cb.id? rb.tH : rb.tA).m === 0, 'each manager\'s match was played to his own plan');

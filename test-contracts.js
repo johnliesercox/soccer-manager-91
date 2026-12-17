@@ -27,7 +27,7 @@ const { boot } = require('./harness.js');
   // play a season and a bit, make sure cards show and bans happen
   await H.click('[data-nav="home"]');
   let cardsSeen = 0, bansSeen = 0;
-  for (let i=0;i<45;i++){ await H.settle(); if (!H.has('[data-a="play"]')) continue; await H.preseason(); await H.click('[data-a="play"]', 150); if (H.has('[data-a="afteranim"]')){ const t = H.text(); if (/Booked|RED CARD|Sent off/.test(t)) cardsSeen++; await H.click('[data-a="afteranim"]'); } if (/Suspended:/.test(H.text())) bansSeen++; if (H.has('[data-a="continue-week"]')) await H.click('[data-a="continue-week"]', 60); }
+  for (let i=0;i<45;i++){ await H.settle(); if (!H.has('[data-a="play"]')) continue; await H.preseason(); await H.kickOff(undefined, 150);   /* (Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match opens the Pre-match screen and Instant result there plays the week; before, Play played it. The week is played as it was.) */ if (H.has('[data-a="afteranim"]')){ const t = H.text(); if (/Booked|RED CARD|Sent off/.test(t)) cardsSeen++; await H.click('[data-a="afteranim"]'); } if (/Suspended:/.test(H.text())) bansSeen++; if (H.has('[data-a="continue-week"]')) await H.click('[data-a="continue-week"]', 60); }
   console.log('weeks with cards on match screen', cardsSeen, '| weeks with a suspension line', bansSeen, '| season', st.season, 'week', st.week);
   await H.settle(); console.log('news sample:', (st.news||[]).slice(0,5).map(n=>n.text).join(' | '));
   console.log('errors:', H.errors.length? H.errors : 'none');

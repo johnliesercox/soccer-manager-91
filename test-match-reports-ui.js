@@ -109,8 +109,10 @@ const check = (H, E, st, m, seen, mine) => { const S = m.stats, R = E.statRows(S
       const sc = [0, 0]; pk.kicks.forEach((k, i) => { const c = seen.pk.kicks[i]; if (!c) return; if (k.outcome === 'goal') sc[k.side === 'H'? 0 : 1]++; if (c.side !== k.side || c.outcome !== k.outcome || c.taker !== k.taker || c.run !== sc.join('-')) bad.push('shoot-out kick ' + (i + 1) + ' is shown differently from its record'); }); } }
   return bad; };
 const openReport = async (H, w, euro) => { const A = H.app(); A.go('home'); await H.sleep(10); await H.click('[data-a="fixtures"]', 20); const row = H.d.querySelector(`tr[data-a="report"][data-w="${w}"]${euro? '[data-e="1"]' : ':not([data-e])'}`); if (!row) return null; row.click(); await H.sleep(25); return readReport(H); };
-const toWeekdone = async H => { await H.preseason(); await H.click('[data-a="play"]', 150); await H.throughMatchday(); await H.sleep(30); };
-const toFullTime = async H => { await H.preseason(); await H.click('[data-a="play"]', 150); if (H.has('[data-a="md-instant"]')) await H.click('[data-a="md-instant"]', 60); };
+// (Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match opens the Pre-match screen, and Instant result there plays the week and shows the full-time
+// screen, as Play and then the Matchday screen's Instant result did. H.kickOff presses the two. The screens reached are the same.)
+const toWeekdone = async H => { await H.preseason(); await H.kickOff(undefined, 150); await H.throughMatchday(); await H.sleep(30); };
+const toFullTime = async H => { await H.preseason(); await H.kickOff(undefined, 150); if (H.has('[data-a="md-instant"]')) await H.click('[data-a="md-instant"]', 60); };
 
 (async () => {
   // ---- 1. after a match ----
