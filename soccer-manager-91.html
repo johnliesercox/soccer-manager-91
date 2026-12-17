@@ -15842,7 +15842,7 @@ function finStatement(st, u){
 }
 const fsg = n => (n>0? '+' : '') + money(n), fcl = n => n>0? 'mi' : n<0? 'mo' : '';
 const fkv = (label, val, key, n, cls, vcls) => `<div class="kv${cls? ' '+cls : ''}"${key? ` data-f="${key}" data-v="${n}"` : ''}><span>${label}</span><span${vcls? ` class="${vcls}"` : ''}>${val}</span></div>`;
-const frow = (inner, sub, cls) => `<div class="frow${cls? ' '+cls : ''}">${inner}${sub? `<p class="fsub">${sub}</p>` : ''}</div>`;
+const frow = (inner, sub, cls, attrs) => `<div class="frow${cls? ' '+cls : ''}"${attrs||''}>${inner}${sub? `<p class="fsub">${sub}</p>` : ''}</div>`;
 const FEST = '<span class="fest">ESTIMATE</span>';
 function moneyViews(v){ return `<div class="grid3 tabs fv">${[['summary','Summary'],['forecast','Forecast'],['statement','Statement']].map(([k, l])=>`<button class="b ${v===k?'on':''}" data-a="mview" data-v="${k}">${l}</button>`).join('')}</div>`; }
 // Summary: the screen as it was, less the single turnover line (the fuller figure is on Forecast) and Recent (it is the Statement),
@@ -15892,10 +15892,10 @@ function moneyForecast(st, u){
     ${f.youth? frow(fkv('Youth team wages', money(-K.youth), 'youth', K.youth), `${money(f.youth)} a week, ${W} weeks`) : ''}
     ${frow(fkv('Ground upkeep', money(-K.upkeep), 'upkeep', K.upkeep), `${money(f.upkeep)} a week, ${W} weeks`)}
     <p class="fsub fnote">Transfers, building work, loans and bank interest are not part of the operating result. They are below.</p></div>`;
-  const inSub = [`${c.nHome} home league match${c.nHome===1?'':'es'}`].concat(c.drawn.map(x=>esc(x.label))).concat(c.pending.map(x=>esc(x.label)+' (assumed)')).concat(f.notCounted.winBonus? ['win bonuses at 2 league wins in 5'] : []).join('; ');
+  const inSub = [`${c.nHome||'no'} home league match${c.nHome===1?'':'es'}`].concat(c.drawn.map(x=>esc(x.label))).concat(c.pending.map(x=>esc(x.label)+' (assumed)')).concat(f.notCounted.winBonus? ['win bonuses at 2 league wins in 5'] : []).join('; ');
   const b = `<h2>Cash from now to the summer${FEST}</h2><div class="fnv"><p class="flede">From today's balance, week by week, counting what is known or already scheduled.</p>
     ${fkv('Balance today', money(f.balance), 'cash-balance', f.balance, '', f.balance<0?'mo':'')}
-    ${frow(fkv(`To come in, ${wkTxt}`, fsg(c.inGates+c.inOther), 'cash-in', c.inGates+c.inOther, '', fcl(c.inGates+c.inOther)), inSub)}
+    ${frow(fkv(`To come in, ${wkTxt}`, fsg(c.inGates+c.inOther), 'cash-in', c.inGates+c.inOther, '', fcl(c.inGates+c.inOther)), inSub, '', ` data-ties="${esc(JSON.stringify(c.drawn.map(x=>[x.w, x.label, x.gate])))}"`)}
     ${frow(fkv('Wages, staff and upkeep', fsg(-c.outRun), 'cash-run', c.outRun, '', fcl(-c.outRun)), `${n} week${n===1?'':'s'} at today's rates${f.build? '; upkeep rises when the new stand opens' : ''}`)}
     ${f.loan? frow(fkv('Loan repayments', fsg(-c.outLoan), 'cash-loan', c.outLoan, '', fcl(-c.outLoan)), `${Math.min(f.loan.weeksLeft, n)} of ${money(f.loan.weekly)}` + (f.loan.afterSeason? `; ${f.loan.afterSeason} more fall next season` : '; the loan is then paid off')) : ''}
     ${c.interest? frow(fkv(c.interest<0? 'Overdraft interest' : 'Bank interest', fsg(c.interest), 'cash-interest', c.interest, '', fcl(c.interest)), c.interest<0? '0.25% a week on what is owed' : '0.1% a week on money in the bank') : ''}

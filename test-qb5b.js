@@ -167,6 +167,28 @@ const eachA = (X, w) => { const g = X.S.state, u = X.u(), E = X.E; if (w === 5){
     { const X = await game({ seed: 19911216, club: 1, mode: 'giant' }), { H, S, E } = X; for (let w = 1; w <= 22; w++) X.week(); await X.draw('forecast'); const e = H.d.querySelector('#main .fstat'), text = T(e), limit = E.overdraftLimit(S.state, X.u());
       ok(X.u().balance > 0 && e.dataset.state === 'summer' && e.dataset.reach === '' && e.dataset.sack === '' && /^Overdraft limit reached at the summer wage payment ?The balance stays within the limit of £[\d,]+ through week 42 and passes it when the summer wages are paid\. Whether the bank then starts to count its eight weeks depends on next season's sponsor and season-ticket money, which this forecast does not cover\.$/.test(text) && N(H, 'cash-after') >= -limit && N(H, 'cash-closing') < -limit, 'the Fallen giant in week 23, with money in the bank: "' + text + '"'); }
 
+    // ---------------- 5b. ties already drawn are counted, at home, and nothing that is not drawn: the cups and Europe
+    { const ties = H => JSON.parse(H.d.querySelector('#main [data-ties]').dataset.ties);
+      // the League Cup first round, drawn before the season starts
+      { const X = await game({ seed: 19911216, club: 52 }), { H, S, E } = X, st = S.state, u = X.u(), C = E.CFG; await X.draw('forecast'); const t = ties(H), lc = (st.cups.lc.ties || []).find(x => x.h === u.id || x.a === u.id), fa = (st.cups.fa.ties || []).find(x => x.h === u.id || x.a === u.id);
+        const want = [].concat(lc && lc.h === u.id? [[C.CUPS.lc.weeks[0], `League Cup, home to ${st.clubs[lc.a].name}`]] : [], fa && fa.h === u.id? [[C.CUPS.fa.weeks[0], `FA Cup, home to ${st.clubs[fa.a].name}`]] : []);
+        ok(want.length >= 1 && t.length === want.length && want.every(wv => t.some(x => x[0] === wv[0] && x[1] === wv[1] && x[2] > 0)) && want.every(wv => H.text().includes(wv[1])), `Blackpool before the season: the cup ties already drawn at home are counted and named (${t.map(x => `week ${x[0]}: ${x[1]}, ${money(x[2])}`).join('; ')}); a tie drawn away, or not drawn, is not`);
+        const first = t.slice().sort((a, b) => a[0] - b[0])[0]; while (S.state.week <= first[0]) X.week(); const got = X.all.find(l => l.s === 1 && l.w === first[0] && / gate$/.test(l.label) && l.label !== 'Gate receipts');
+        ok(got && Math.abs(got.amount/first[2] - 1) < 0.3, `and when it is played the gate (${got && money(got.amount)}) is within three tenths of the ${money(first[2])} counted for it (a crowd has chance in it, and the club's place in the table moves)`);
+        await X.draw('forecast'); ok(!ties(H).some(x => x[0] === first[0]), 'once played it is no longer counted as to come'); }
+      // Europe: a First Division club's home leg already drawn
+      { const X = await game({ seed: 19911217, club: 1 }), { H, S, E } = X, st = S.state, u = X.u(), C = E.CFG; const tie = E.euroTieFor(st, u.id);
+        ok(!!u.euro && !!tie && !!tie.tie, `${u.name} are in Europe and their first tie is drawn (${tie && tie.opp && tie.opp.name})`);
+        if (tie && tie.tie){ const def = C.EURO.comps[tie.comp], lw = C.EURO.legWeeks[tie.round], hw = tie.homeFirst? lw[0] : lw[1]; await X.draw('forecast'); const t = ties(H), mine = t.find(x => x[1] === `${def.name}, home to ${tie.opp.name}`);
+          ok(!!mine && mine[0] === hw && mine[2] > 0 && t.filter(x => x[1].startsWith(def.name)).length === 1 && H.text().includes(`${def.name}, home to ${tie.opp.name}`), `the European home leg already drawn is counted once, in its own week (week ${hw}: ${mine && mine[1]}, ${mine && money(mine[2])}); the away leg and later rounds are not`);
+          while (S.state.week <= hw) X.week(); const got = X.all.find(l => l.s === 1 && l.w === hw && l.label === `${def.name} gate`);
+          ok(got && Math.abs(got.amount/mine[2] - 1) < 0.3, `and when it is played, sixteen weeks later, the gate (${got && money(got.amount)}) is within three tenths of the ${money(mine[2])} counted for it`);
+          await X.draw('forecast'); ok(!ties(H).some(x => x[0] === hw && x[1] === mine[1]), 'once played it is no longer counted as to come'); } }
+      // a final already reached: half the gate at the neutral ground, which is fixed, to the pound
+      { const X = await game({ seed: 19911216, club: 5, mode: 'big' }), { H, S, E } = X; for (let w = 1; w <= 41; w++){ if (w === 3) E.takeLoan(S.state, 900000); X.week(); } const st = S.state, u = X.u(), C = E.CFG; await X.draw('forecast'); const t = ties(H), fin = t.find(x => x[1] === 'FA Cup final');
+        ok(st.week === 42 && !!fin && fin[0] === 42 && fin[2] === C.CUPS.fa.finalAtt*C.CUPS.fa.finalTicket/2 && /no home league matches; FA Cup final/.test(H.text()), `${u.name} in week 42, in the FA Cup final: its gate is counted (${fin && money(fin[2])})`);
+        X.week(); const got = X.all.find(l => l.s === 1 && l.w === 42 && l.label === 'FA Cup final gate'); ok(got && fin && got.amount === fin[2], 'and that is the gate the game then pays, to the pound; the prize for winning it was not counted'); } }
+
     // ---------------- 6. the forecast answers a decision at once; one-off movements never reach the operating result
     { const X = await game({ seed: 19911216, club: 52 }), { H, A, S, E } = X; for (let w = 1; w <= 12; w++) X.week(); const st = S.state, u = X.u(), C = E.CFG, left = 42 - st.week + 1;
       const KEYS = ['turnover', 'running', 'operating', 'gates', 'wages42', 'summer', 'staff', 'upkeep', 'cash-balance', 'cash-in', 'cash-run', 'cash-loan', 'cash-closing'];
