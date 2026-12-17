@@ -86,7 +86,7 @@ Three cards, in this order.
 | Reflects my selection, formation and tactics | Selection and formation move the bars. Tactics: decision 1 below |
 | Entering and leaving alters nothing | The screen only reads. Checked for the reading (section 5); the build's own suite would hold it for the screen |
 | All three match options, the text match not brought forward | The row at the foot. Text takes the middle place at Q-b5d; until then the row has two buttons |
-| Rules-on preview, preferred substitutes and stand-ins, hot-seat safeguards kept | Pictures 5 and 6 on the page. Nothing after kick-off is changed |
+| Rules-on preview, preferred substitutes and stand-ins, hot-seat safeguards kept | Sections 5 and 6 of the page. The team talk, the stand-in rule and the hand-over between managers are as they are now |
 
 ## 5. Checked against the game
 
@@ -146,7 +146,7 @@ Three cards, in this order.
 | 4 | Arsenal, week 5: Manchester City (H), then Ajax (A) | An Excellent scout |
 | 5 | Two managers: Blackpool and Hartlepool United, weeks 13 and 18 | An Excellent scout in the second picture |
 | 6 | Rules-on preview: Blackpool, week 20, home to Doncaster Rovers | Two substitutes named in week 1; a Good scout |
-| 7 | Wolverhampton Wanderers away to Brighton & Hove Albion, week 6 | An Excellent scout; a full plan |
+| 7 | First picture: the week of section 2. Second picture: Wolverhampton Wanderers away to Brighton & Hove Albion, week 6 | First: a Good scout. Second: an Excellent scout; a full plan |
 
 Nothing else was decided in any of these games; each eleven was picked by the game's own selector.
 
