@@ -1,0 +1,133 @@
+Stage Q, Q-b5d: the FIRST full regression, on commit 5c3588d, build 1.8.0-matchday-qb5d, run by tools/run-regression.sh (17 December 2026).
+Kept as a record. One suite failed outside the known exceptions: test-presentation-only.js, because the new module of the text match
+(src/matchday/textmatch.js) was not yet on its list of viewer modules a stage has said it changed. The suite says a later stage that
+changes the viewer edits that list and says why; it was added, with its stage, and the full regression was run again on the next commit
+(tools/reference/qb5d-regression.txt).
+
+---- prerequisites.txt
+Full regression of 5c3588d53208d646bec82147007b3cd2cdc0cbab (WORK IN PROGRESS (not a checkpoint). Stage Q, Q-b5d: twelve fault checks, all reported; th)
+Started 2026-12-17 20:11:10, 2 cores
+1. tools: node v22.23.5, Python 3.13.18
+   jsdom 24.1.3, @napi-rs/canvas 0.1.80, playwright 1.63.0
+   the test browser starts
+2. a copy of the commit is in /home/claude/qb5d/regression/ci (82 suites)
+3. the customer game and the development file are built
+4. the rules-on preview is built
+5. the comparison library and the comparison preview are built; the plain build was made last
+6. the customer game built here is, byte for byte, the one in the commit (16263296 bytes)
+7. /tmp/sm91-ladder-test.html is a copy of this build (for test-hof.js)
+Prerequisites complete 20:11:27. Running the suites.
+
+---- summary.txt
+Full regression of 5c3588d53208d646bec82147007b3cd2cdc0cbab
+Finished 2026-12-17 21:09:46. Prerequisites: all seven prepared and checked before the first suite (prerequisites.txt).
+82 suites, 78 passed, 4 did not. 5193 suite-seconds in all.
+
+  test-ahead.js: KNOWN exception (exit 1 56s)
+      FAIL 366x411: during play, a goal and its wave included, a frame paints one tile at most, almost always (1 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 4)
+      FAIL 1164x756: during play, a goal and its wave included, a frame paints one tile at most, almost always (2 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 17)
+      PAINT-AHEAD TESTS FAILED
+
+  test-camera.js: KNOWN exception (exit 1 41s)
+      FAIL phone 360x640: the camera stays within its pan cap (over on 153 frames)
+
+  test-presentation-only.js: NOT KNOWN (exit 1 0s)
+      FAIL the match viewer: all 22 modules are the Milestone 3 ones, apart from the 17 a stage has said it changed | changed: src/matchday/textmatch.js gone:  new: src/matchday/textmatch.js
+      PRESENTATION-ONLY SAFEGUARD FAILED
+
+  test-phase25.js: KNOWN exception (exit 1 52s)
+      FAIL scene build under 400ms per match (441)
+      1 FAILURES
+
+1 suite(s) failed that are NOT known exceptions.
+
+Checks worth reading even when they pass:
+  test-dev-split.js: 29 passed, 0 failed  (29 when both previews are present)
+  test-style.js: cost: a timeline builds in 6.2 ms with no lean and 14.2 ms leaning (two passes), a small part of the 350 ms a scene take
+  test-hof.js: exit 0 21s
+
+---- suites.log (suite, exit code, seconds)
+test-ball.js exit 0 32s
+test-blender-library.js exit 0 0s
+test-contracts.js exit 0 7s
+test-crowd-rise.js exit 0 13s
+test-ahead.js exit 1 56s
+test-bench-fill.js exit 0 6s
+test-camera.js exit 1 41s
+test-corners.js exit 0 36s
+test-deadball.js exit 0 93s
+test-cuts.js exit 0 84s
+test-dev-split.js exit 0 11s
+test-equivalence.js exit 0 3s
+test-finish.js exit 0 154s
+test-drama.js exit 0 254s
+test-extra-time-goals.js exit 0 17s
+test-freekicks.js exit 0 31s
+test-free-agent-counters.js exit 0 49s
+test-goal-line.js exit 0 38s
+test-goalkeeping.js exit 0 129s
+test-highlights.js exit 0 50s
+test-hof.js exit 0 21s
+test-isometric.js exit 0 10s
+test-history.js exit 0 57s
+test-match-reports-ui.js exit 0 39s
+test-movement.js exit 0 93s
+test-natural-movement.js exit 0 12s
+test-onside.js exit 0 82s
+test-incidents.js exit 0 219s
+test-penalties.js exit 0 65s
+test-presentation-only.js exit 1 0s
+test-qb2-corrections.js exit 0 47s
+test-qb5b-layout.js exit 0 18s
+test-qb5c-layout.js exit 0 46s
+test-qb5d-layout.js exit 0 183s
+test-record.js exit 0 2s
+test-replays.js exit 0 55s
+test-retraining-ui.js exit 0 19s
+test-save-safeguard.js exit 0 21s
+test-scouting-ui.js exit 0 23s
+test-locomotion.js exit 0 462s
+test-setpieces.js exit 0 20s
+test-matchday-ui.js exit 0 21s
+test-shootout.js exit 0 23s
+test-names.js exit 0 51s
+test-smooth.js exit 0 52s
+test-navigation.js exit 0 30s
+test-subs-ai.js exit 0 8s
+test-subs-migrate.js exit 0 18s
+test-passages.js exit 0 24s
+test-playback.js exit 0 19s
+test-subs-on.js exit 0 78s
+test-programme.js exit 0 109s
+test-qb5a.js exit 0 11s
+test-subs-save.js exit 0 69s
+test-qb5b.js exit 0 73s
+test-subs-viewer.js exit 0 75s
+test-tactics.js exit 0 10s
+test-touch.js exit 0 31s
+test-training.js exit 0 41s
+test-qb5c.js exit 0 154s
+test-qb5d.js exit 0 256s
+test-regression.js exit 0 268s
+test-restarts.js exit 0 17s
+test-retraining.js exit 0 23s
+test-save-variety.js exit 0 191s
+test-scouting.js exit 0 12s
+test-shape.js exit 0 96s
+test-situations.js exit 0 95s
+test-spectacular.js exit 0 104s
+test-subs-engine.js exit 0 28s
+test-subs-off.js exit 0 9s
+test-subs-reload.js exit 0 104s
+test-subs-ui.js exit 0 77s
+test-tactics-ui.js exit 0 24s
+test-throw.js exit 0 27s
+test-training-ui.js exit 0 18s
+test-youth.js exit 0 20s
+LANES DONE
+test-phase25.js exit 1 52s
+test-contact.js exit 0 26s
+test-matchday.js exit 0 72s
+test-match-records.js exit 0 23s
+test-style.js exit 0 156s
+ALLDONE

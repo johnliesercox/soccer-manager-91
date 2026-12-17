@@ -50,6 +50,7 @@ const VIEWER_CHANGED = [        // paths under src/matchday/ that a stage has de
   'src/matchday/audio.js',                    // B2: the referee's whistles and the crowd's hush and rise for a free kick; B3: a penalty's roar, hush and rise
   'src/matchday/renderers/pixelart.js',       // Stage D, D-a (9 Dec): the two linesmen drawn as the referee is (their raised flag as his card)
   'src/matchday/renderers/iso-camera.js',     // B2: a free kick's men and goal may stand nearer the edge of the picture; the B2 closeout: the scale a long free kick needs on a phone, and the zoom to it
+  'src/matchday/textmatch.js',               // Stage Q, Q-b5d (UI14, the text match; John, 17 December 2026, 18:51, MATCHDAY-STAGE-Q-B5D-DECISIONS.md): NEW. It reads the match's presentation (capture and timeline) and tells it as text; it changes nothing of the watched match, and the engine is not touched (held above). Also matchday-ui.js, already on the list: the text match's screen and buttons
 ];
 const ART_CHANGED = [           // the painted art a stage has deliberately changed or added (everything else is held file by file)
   /^assets\/matchday\/isometric\/E\/piece-(corner[A-D]|end[BD]|pylon[AB])-(24|16|12)\.(png|json)$/,   // A2: the four corners rebuilt, two end walls, two pylons
