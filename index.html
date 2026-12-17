@@ -207,6 +207,24 @@ input{width:100%;font:inherit;padding:12px;background:var(--white);color:var(--b
 .barl{display:flex;align-items:center;gap:10px}.barl .bar{flex:1;min-width:0}.barl>span{font-size:12px;white-space:nowrap;color:var(--grey)}
 .tview{margin-top:8px}th.skh{white-space:nowrap;font-size:11px}.potl{margin:8px 0 0}.row.cst{display:flex;gap:8px;align-items:stretch;margin-top:8px}.row.cst input{flex:1 1 auto;width:auto;min-width:0;margin:0}.row.cst .b{flex:0 0 5.5em;width:auto;margin:0}
 .wrap{white-space:normal}
+/* Stage Q, Q-b5b: the Money views (UI16 the forecast, UI17 the weekly statement). The three view buttons, the forecast's rows and its
+   word on the overdraft, the statement's rows. Money in is .mi and money out is .mo, told apart by their sign as well as their colour. */
+.fv{margin:8px 0}.fest{display:inline-block;margin-left:8px;padding:0 5px;border:1px solid currentColor;font-size:10px;letter-spacing:1px;vertical-align:1px}
+.fnv .kv>span:first-child{white-space:normal;padding-right:10px}.fnv .kv>span:last-child{white-space:nowrap}
+.mi{color:#9BE8C0}.mo{color:#FFB4A6}
+.flede{margin:2px 0 6px;font-size:13px}.fsub{margin:-2px 0 6px;font-size:12px;color:var(--grey)}.fsub.fnote{margin:8px 0 0}
+.frow{border-bottom:1px solid var(--deep)}.frow>.kv{border-bottom:0}.kv.fsubl{padding-left:14px;font-size:13px}
+.kv.ftot,.kv.fmid{border-top:2px solid var(--deep);font-weight:700}.frow.fkey{border-left:3px solid var(--orange);padding-left:8px;margin-left:-8px}
+.fh{font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:12px 0 2px;padding-bottom:2px;border-bottom:1px solid var(--deep)}
+.fstat{border-left:3px solid #9BE8C0;padding:6px 10px;margin:10px 0 0;font-size:13px}.fstat.warn{border-left-color:#FFB4A6}.fstat b{display:block}
+ul.fplain{margin:4px 0;padding-left:18px;font-size:13px}ul.fplain li{margin:0 0 4px}
+.stm{display:grid;grid-template-columns:minmax(0,1fr) auto 6.6em .8em;column-gap:8px;align-items:center;min-height:44px;padding:4px 0;border-bottom:1px solid var(--deep);font-variant-numeric:tabular-nums;box-sizing:border-box}
+button.stm{width:100%;background:none;border:0;border-bottom:1px solid var(--deep);color:inherit;font:inherit;text-align:left;cursor:pointer;margin:0;border-radius:0;-webkit-appearance:none;appearance:none}
+.stm.hd{min-height:0;font-size:11px;text-transform:uppercase;letter-spacing:1px}.stm .stw small{display:block;font-size:11px;font-weight:400;color:var(--grey)}
+.stm .stv,.stm .stb{text-align:right;white-space:nowrap}.stm .stv.na{font-size:12px;color:var(--grey)}.stm .stc{text-align:right}
+.stm.cur{border-left:3px solid var(--orange);padding-left:8px}.stm.sm{border-left:3px solid var(--grey);padding-left:8px}.stm.open{border-bottom:0}
+.ste{padding:0 0 6px 12px;border-bottom:1px solid var(--deep)}.ste .kv{border-bottom:0;font-size:13px;padding:2px 0}.ste .kv>span:first-child{white-space:normal;padding-right:10px}.ste .kv>span:last-child{white-space:nowrap}.stf{margin:2px 0 0;font-size:12px;color:var(--grey)}
+.sts{margin:12px 0 0;padding-bottom:3px;font-size:12px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--deep)}.strec{margin:10px 0 0;font-size:13px}.stmore{margin:10px 0 0}
 /* ---- Premium Dark: the management reskin ----
    Everything is under body.pd, which render() sets on every screen unless the address carries ?classic, in which case
    the rules above and below draw the game exactly as before. The tokens are the brief's. PREMIUM-DARK.md has the rest. */
@@ -311,6 +329,32 @@ body.pd .sct-h .g{color:var(--tx2)}body.pd .sct-h .g b{color:var(--amber)}
 body.pd .sct-dep{color:var(--tx2);font-size:13.5px;margin:0 2px 10px}
 body.pd .xitag{border-color:var(--sky);color:var(--sky);border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:700;letter-spacing:.3px}
 body.pd .sct h2 small{color:var(--mut);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+body.pd .fv{margin:0 0 10px}   /* Stage Q, Q-b5b: the Money views in Premium Dark (as approved from the pictures of 16 December 2026) */
+body.pd .fest{padding:1px 6px 0;border:1px solid var(--amber);border-radius:4px;color:var(--amber);font-size:10px;font-weight:700;letter-spacing:1.2px}
+body.pd .fnv .kv>span:first-child,body.pd .ste .kv>span:first-child{white-space:normal}
+body.pd .mi{color:var(--ok)}body.pd .mo{color:var(--warn)}body.pd .fnv .kv>span.mi,body.pd .ste .kv>span.mi{color:var(--ok)}body.pd .fnv .kv>span.mo,body.pd .ste .kv>span.mo{color:var(--warn)}
+body.pd .flede{color:var(--tx2);font-size:13.5px;line-height:1.4;margin:2px 0 6px}body.pd .flede b{color:var(--tx)}
+body.pd .fsub{color:var(--mut);font-size:12.5px;line-height:1.35;margin:-4px 0 7px}body.pd .fsub.fnote{margin:8px 0 0}
+body.pd .frow{border-bottom:1px solid var(--line2)}body.pd .frow>.kv{border-bottom:0}body.pd .frow:last-child{border-bottom:0}
+body.pd .fnv .kv.fsubl{padding:3px 0 3px 14px;font-size:13.5px;border-bottom:0}body.pd .fnv .kv.fsubl>span:first-child{color:var(--mut)}body.pd .fnv .kv.fsubl>span:last-child{color:var(--tx2);font-weight:500}
+body.pd .fnv .kv.ftot{border-top:1px solid var(--line);border-bottom:0;padding:10px 12px;margin:4px -12px 0;background:var(--panel2)}body.pd .fnv .kv.ftot>span:first-child{color:var(--tx);font-weight:700}body.pd .fnv .kv.ftot>span:last-child{font-size:19px;font-weight:700}
+body.pd .fnv .kv.fmid{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}body.pd .fnv .kv.fmid>span:first-child{color:var(--tx);font-weight:700}
+body.pd .frow.fkey{border-left:3px solid var(--amber);margin-left:-12px;padding-left:9px;background:rgba(255,172,34,.08)}
+body.pd .fnv .frow.fkey .kv.fsubl{padding:8px 0 8px 14px}body.pd .fnv .frow.fkey .kv.fsubl>span:first-child{color:var(--tx)}body.pd .fnv .frow.fkey .kv.fsubl>span:last-child{color:var(--tx);font-weight:600}
+body.pd .fh{font-size:11.5px;font-weight:700;color:var(--tx2);letter-spacing:1.1px;margin:14px 0 0;padding-bottom:3px;border-bottom:1px solid var(--line)}
+body.pd .fstat{border-left:3px solid var(--ok);background:rgba(117,197,166,.08);margin:10px -12px -10px;padding:10px 12px 11px 9px;border-radius:0 0 11px 11px;font-size:14px;line-height:1.4;color:var(--tx)}body.pd .fstat.warn{border-left-color:var(--warn);background:rgba(240,138,117,.1)}body.pd .fstat b{font-size:15px;margin-bottom:2px}
+body.pd ul.fplain{margin:4px 0 2px;padding-left:18px;color:var(--tx2);font-size:13.5px;line-height:1.45}body.pd ul.fplain li{margin:0 0 5px}body.pd ul.fplain b{color:var(--tx)}
+body.pd .stm{grid-template-columns:minmax(0,1fr) auto 100px 12px;border-bottom:1px solid var(--line2);font-size:14.5px;color:var(--tx)}body.pd button.stm{border-bottom:1px solid var(--line2)}
+body.pd .stm.hd{padding:2px 0 6px;font-size:11px;letter-spacing:1px;color:var(--mut);font-weight:700;border-bottom:1px solid var(--line)}
+body.pd .stm .stw{font-weight:600}body.pd .stm .stw small{color:var(--mut);font-size:11.5px;font-weight:500;margin-top:1px}
+body.pd .stm .stv,body.pd .stm .stb{font-weight:600}body.pd .stm .stv.na{color:var(--mut);font-weight:500;font-size:12.5px}body.pd .stm .stc{color:var(--sky);font-size:15px}
+body.pd .stm.cur{background:var(--panel2);margin:0 -12px;padding:6px 12px 6px 9px;border-left:3px solid var(--amber)}
+body.pd .stm.sm{background:rgba(134,197,238,.08);margin:0 -12px;padding:6px 12px 6px 9px;border-left:3px solid var(--sky)}
+body.pd button.stm.cur,body.pd button.stm.sm{width:calc(100% + 24px)}body.pd .stm.open{border-bottom:0}
+body.pd .ste{padding:0 0 8px 12px;border-bottom:1px solid var(--line2)}body.pd .ste.sm{background:rgba(134,197,238,.08);margin:0 -12px;padding:0 12px 8px 24px}body.pd .ste .kv{font-size:13.5px;padding:3px 0;border-bottom:0}body.pd .ste .kv>span:first-child{color:var(--tx2);font-weight:400}
+body.pd .stf{color:var(--mut);font-size:12px;margin:3px 0 0}
+body.pd .sts{font-size:11.5px;color:var(--sky);font-weight:700;letter-spacing:1.3px;margin:14px 0 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+body.pd .strec{color:var(--tx2);font-size:13px;line-height:1.4;margin:10px 0 0}body.pd .strec b{color:var(--tx)}body.pd .stmore{margin:10px 0 0}
 body.pd .sct-all>.sct+.sct{margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}body.pd .sct-all>.sct:last-child .sct-r:last-child{padding-bottom:2px}
 body.pd .sct-r{border-top-color:var(--line2);font-size:14.5px;color:var(--tx)}
 body.pd .sct-r>span:first-child{color:var(--tx2);font-size:13.5px}
@@ -14734,7 +14778,7 @@ const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qb5a2';   // milestone 4, Stage Q, Q-b5a completed: what John asked for before closing it (16 December 2026, 18:32): the consolidated scout report (UI08), the Home crowds view (UI24), the For sale table's width (Q34) and two lines of the Scout tab. Before it, as 1.8.0-matchday-qb5a, the checkpoint he reviewed: the interface cleanup, information and navigation he agreed the same day (UI01, UI02, UI03, UI05, UI06, UI07, UI11, UI12, UI15, UI19, UI20, UI23, Q14 and his advice lines 1 to 7; screens only: no rule, result or saved game is touched). Before it, as 1.8.0-matchday-qb5a0, its first step: the development build separated (UI04; John, 16 December 2026: "Please implement UI04 first, as its own commit with its own full regression before proceeding with the interface changes"). The customer game is built without the development tools, which are in soccer-manager-91-dev.html; nothing else about the game is changed. Before it, build 1.8.0-matchday-qb4c: milestone 4, Stage Q, the artwork review (John, 15 December 2026, 11:41: "Please go ahead with the 6.3 cm pole at all three sizes, pointing from the linesman's hand to the tip as designed"): the linesman's 35 flag rows made again with a visible pole and the whole cloth, and nothing else: no source differs from the closing build of Q-b3 and Q-b4 (1.8.0-matchday-qb4b, 6d7974d) but this line. That build (John, 14 December 2026, 16:56): the football in a highlight is played at 2.0 times real-life speed unless another pace is chosen (it was 1.7), and nothing else differs from the Q-b4 checkpoint (1.8.0-matchday-qb4, d95ee6e). That checkpoint (camera and artwork; John, 11 and 14 December 2026):the camera's short, deliberate cuts (to the linesman's raised flag when a goal is disallowed for offside, on every stage; on a phone, to the man going off and then the substitute at a change, and to the flag at an offside when the linesman is out of the picture), the man going off drawn as he leaves and named, and the man a pass is for timing his run to be onside as it is played (V12). Behind its own switch on the Development card; with it off, the Q-b3 build (1.8.0-matchday-qb3, spectacular moments at the approved frequencies) exactly. The record, the engine, balance and saves are untouched
+const APP_VERSION = '1.8.0-matchday-qb5b';   // milestone 4, Stage Q, Q-b5b: the Money views (John, 17 December 2026, from the pictures of the day before): Summary, Forecast (UI16) and Statement (UI17). The screens only; no rule, no result and no saved game is touched. Before it, as 1.8.0-matchday-qb5a2, Q-b5a completed: what John asked for before closing it (16 December 2026, 18:32): the consolidated scout report (UI08), the Home crowds view (UI24), the For sale table's width (Q34) and two lines of the Scout tab. Before it, as 1.8.0-matchday-qb5a, the checkpoint he reviewed: the interface cleanup, information and navigation he agreed the same day (UI01, UI02, UI03, UI05, UI06, UI07, UI11, UI12, UI15, UI19, UI20, UI23, Q14 and his advice lines 1 to 7; screens only: no rule, result or saved game is touched). Before it, as 1.8.0-matchday-qb5a0, its first step: the development build separated (UI04; John, 16 December 2026: "Please implement UI04 first, as its own commit with its own full regression before proceeding with the interface changes"). The customer game is built without the development tools, which are in soccer-manager-91-dev.html; nothing else about the game is changed. Before it, build 1.8.0-matchday-qb4c: milestone 4, Stage Q, the artwork review (John, 15 December 2026, 11:41: "Please go ahead with the 6.3 cm pole at all three sizes, pointing from the linesman's hand to the tip as designed"): the linesman's 35 flag rows made again with a visible pole and the whole cloth, and nothing else: no source differs from the closing build of Q-b3 and Q-b4 (1.8.0-matchday-qb4b, 6d7974d) but this line. That build (John, 14 December 2026, 16:56): the football in a highlight is played at 2.0 times real-life speed unless another pace is chosen (it was 1.7), and nothing else differs from the Q-b4 checkpoint (1.8.0-matchday-qb4, d95ee6e). That checkpoint (camera and artwork; John, 11 and 14 December 2026):the camera's short, deliberate cuts (to the linesman's raised flag when a goal is disallowed for offside, on every stage; on a phone, to the man going off and then the substitute at a change, and to the flag at an offside when the linesman is out of the picture), the man going off drawn as he leaves and named, and the man a pass is for timing his run to be onside as it is played (V12). Behind its own switch on the Development card; with it off, the Q-b3 build (1.8.0-matchday-qb3, spectacular moments at the approved frequencies) exactly. The record, the engine, balance and saves are untouched
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -14975,7 +15019,7 @@ async function keepBeforeUpgrade(raw, st){
 
 // ---------- app state ----------
 // What each menu remembers while a manager is in it: which tab, which division, the scout's brief and the list it found.
-const freshTabs = () => ({ transfers:'list', table:null, scout:{}, club:'money', results:null, brief:{pos:'ANY', age:'any', skill:0, value:0}, report:null });   // (UI24: the Home crowds view is S.tab.tview, present only while it is chosen, so a fresh set of menus holds nothing of it)
+const freshTabs = () => ({ transfers:'list', table:null, scout:{}, club:'money', results:null, brief:{pos:'ANY', age:'any', skill:0, value:0}, report:null });   // (Q-b5b: the Money view is S.tab.mview, with S.tab.stopen and S.tab.stall for the statement, each present only while chosen, the same way.) (UI24: the Home crowds view is S.tab.tview, present only while it is chosen, so a fresh set of menus holds nothing of it)
 const S = { state:null, screen:'title', tab:freshTabs(), hasSave:false, results:null, pendingReview:false, anim:null, prevSeason:1 };
 // MENU DEFAULTS. Entering a menu (from the bar at the foot of the screen, or by a button on another screen) opens it on its default:
 // the Transfer Market on For sale with an empty scout's brief and no list, the Club on Money, the table and the results on the
@@ -14984,7 +15028,7 @@ const S = { state:null, screen:'title', tab:freshTabs(), hasSave:false, results:
 const MENU_DEFAULT = {
   transfers(){ const f = freshTabs(); S.tab.transfers = f.transfers; S.tab.scout = f.scout; S.tab.brief = f.brief; S.tab.report = null; },
   table(){ S.tab.table = null; delete S.tab.tview; },   // (UI24: the League tables screen opens on the league table, the default)
-  club(){ S.tab.club = 'money'; S.tab.rename = null; },
+  club(){ S.tab.club = 'money'; S.tab.rename = null; delete S.tab.mview; delete S.tab.stopen; delete S.tab.stall; },   // (Q-b5b: Money opens on Summary, with no week of the statement opened)
   squad(){ S.xiMode = 'league'; S.trainOpen = undefined; S.planOpen = undefined; S.learnOpen = null; },
   results(){ S.tab.results = null; },
   stats(){ S.tab.statsSeason = null; S.tab.statsSort = null; },
@@ -15453,31 +15497,10 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     const body = t==='ground'? groundScreen() : t==='staff'? staffScreen() : t==='youth'? youthScreen() : t==='name'? nameScreen() : SCREENS.money().main;
     return { main: tabs + body };
   },
-  money(){
-    const st = S.state, u = user();
-    const wages = E.squadOf(st,u).reduce((s,p)=>s+p.wage,0);
-    const ground = Math.round(u.capacity*E.CFG.GROUND_COST_PER_SEAT);
-    const ledger = u.ledger.slice(-25).reverse();
-    const rn = r => r>=6?'won':r===5?'final':r===4?'SF':r===3?'QF':'R'+(r+1);
-    const hist = u.history.slice().reverse().map(h=>`<div class="kv"><span>Season ${h.season}</span><span>Div ${h.div}, ${ordinal(h.pos)}, ${h.pts} pts, LC ${rn(h.lc||0)}, FA ${rn(h.fa||0)}</span></div>`).join('');
-    return { main: cards(`<h1>Finances</h1>
-      <div class="kv lead"><span>Balance</span><span class="${u.balance<0?'hot bad':''}">${money(u.balance)}</span></div>
-      <div class="kv"><span>Overdraft limit</span><span>${money(E.overdraftLimit(st, u))}</span></div>
-      <div class="kv"><span>Turnover</span><span>about ${money(Math.round(E.turnover(st,u)/1000)*1000)} a season</span></div>
-      <div class="kv"><span>Player wages</span><span>${money(wages)} a week</span></div>
-      <div class="kv"><span>Staff wages</span><span>${money(E.staffWages(u))} a week</span></div>
-      ${(u.reserves||[]).length? `<div class="kv"><span>Youth wages</span><span>${money((u.reserves||[]).length*E.CFG.YOUTH_WAGE)} a week</span></div>`:''}
-      <div class="kv"><span>Ground upkeep</span><span>${money(ground)} a week</span></div>
-      <div class="kv"><span>Ground</span><span>${E.fmt(u.capacity)} capacity</span></div>
-      <div class="kv"><span>Ticket price</span><span>£${E.ticketOf(u)} <span class="dim">(set it on the Ground tab)</span></span></div>
-      <div class="kv"><span>Sponsor</span><span>${st.sponsor? esc(st.sponsor.name)+(st.sponsor.type==='perwin'? ', '+money(st.sponsor.perWin)+' a win' : st.sponsor.type==='bold'? ', clawback '+money(st.sponsor.clawback) : '') : 'not yet signed'}</span></div>
-      <div class="kv"><span>Season tickets</span><span>${st.seasonTicket? E.fmt(st.seasonTicket.sold)+' at £'+st.seasonTicket.price : 'not yet on sale'}</span></div>
-      <h2>Bank loan</h2>
-      ${st.loan? `<p>${money(st.loan.amount)} borrowed, ${money(st.loan.weekly)} a week, ${st.loan.weeksLeft} payments left.</p><button class="b" data-a="repay">Settle it now for ${money(Math.round(st.loan.weekly*st.loan.weeksLeft*0.95/500)*500)}</button>`
-        : `<p class="dim">Up to ${money(E.loanMax(st, u))} at 12%, repaid over 36 weeks. Separate from the overdraft, which is ${money(E.overdraftLimit(st, u))}.</p><div class="grid3">${[0.25,0.5,1].map(f=>{ const mx = E.loanMax(st, u); const a = f===1? mx : Math.floor(mx*f/5000)*5000; return `<button class="b" data-a="loan" data-amt="${a}">${money(a)}<br><span class="dim">${money(Math.round(a*1.12/36))}/wk</span></button>`; }).join('')}</div>`}
-      <p class="dim" style="margin-top:10px">Money in the bank earns 0.1% a week (about 5% a year). Anything below zero costs 0.25% a week. Eight weeks past the overdraft limit and the bank pulls the plug. The limit is half your turnover (gates, television and sponsorship), so it grows as the club does.</p>
-      <h2>Recent</h2>${ledger.length? ledger.map(l=>`<div class="kv"><span class="dim">Wk ${l.w}</span><span>${esc(l.label)} <span class="${l.amount<0?'':'hot'}">${money(l.amount)}</span></span></div>`).join('') : '<p class="dim">Nothing yet.</p>'}
-      ${hist? `<h2>Past seasons</h2>${hist}`:''}`, {flow:true}) };
+  money(){   // (Stage Q, Q-b5b: three views. Summary is the default; Forecast is UI16; Statement is UI17 and replaces Recent. See finForecast above)
+    const st = S.state, u = user(), v = S.tab.mview==='forecast' || S.tab.mview==='statement'? S.tab.mview : 'summary';
+    const body = v==='forecast'? `<div class="flow">${moneyForecast(st, u)}</div>` : v==='statement'? moneyStatement(st, u) : `<div class="flow">${moneySummary(st, u)}</div>`;
+    return { main: cards(`<h1>Finances</h1>${moneyViews(v)}`, {bare:true}) + body };
   },
   fixtures(){
     const st = S.state, u = user(); let anyRep = false;
@@ -15707,6 +15730,207 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
 };
 
 // ---------- ground and staff ----------
+// ---- Stage Q, Q-b5b: the Money views. UI16 the forecast, UI17 the weekly statement (John, 16 and 17 December 2026) ----
+// Money has three views: Summary (the default: the screen as it was, with one card added), Forecast and Statement. Everything they
+// show is worked out afresh from the game as it stands each time the screen is drawn, so it moves the moment the manager decides
+// something. NOTHING IS STORED, no rule is touched and no saved game changes: the engine is asked only for what it already offers.
+// The view is S.tab.mview, the weeks opened S.tab.stopen and the whole list S.tab.stall. Each is present only while chosen, so the
+// menus' fresh set is what it was; all three go when Club is entered from the menu and when the turn passes to another manager.
+// THE FORECAST IS CONSERVATIVE BY RULE (John, 17 December: "I'd rather the forecast was cautious than encouraged managers to spend
+// money they may never receive"). It counts what is known or scheduled and leaves out what depends on a draw, a result or chance:
+// cup and European ties not yet drawn, cup prize money, live television, the promotion bonus. It is NOT a guaranteed minimum (lower
+// crowds, a lower place, repairs and fines can leave a club below it) and the screen says so. The worked proposal it was built from,
+// and its checks against played seasons, are in tools/qb5b-proposal/; test-qb5b.js holds it.
+const LEDGER_CAP = 200;   // the engine keeps a club's latest 200 movements (credit() in engine.js). Q-b5e raises both together; test-qb5b.js fails if they part
+const FIN_WIN_RATE = 12/30;   // a sponsor who pays by the win is counted at two league wins in five: the rate that offer is built on (its bonus is the safe offer over 12)
+const FIN_SUMMER = l => l.label==='League prize money' || l.label==='Television money' || l.label==='Summer wages' || l.label==='Promotion bonus' || / clawback$/.test(l.label);   // what is settled between week 42 and the next week 1
+const FIN_ONEOFF = [ [/^Bought /, 'Players bought'], [/^Sold /, 'Players sold'], [/^Signed .*\(free agent\)$/, 'Signing-on fees'], [/^Released /, 'Contracts paid up'], [/-seat stand$/, 'New stand'], [/^Ground safety work$/, 'Ground safety work'], [/^Academy grade/, 'Academy'],
+  [/^Bank loan$/, 'Bank loan taken'], [/^Loan repayment$/, 'Loan repayments'], [/^Loan settled early$/, 'Loan settled early'], [/^Crowd trouble fine$/, 'Fines'], [/^(Floodlight repairs|Roof repairs|Drainage work|Turnstile repairs)$/, 'Repairs'] ];
+// The forecast. Two parts. (1) "The season as the club stands": a FULL SEASON at today's wages, prices and support (not the season's
+// results so far), with player wages for 52 weeks, the ten of the summer among them and counted once. (2) The cash from today to the
+// end of the summer, stepped through week by week in the order the game settles a week: gates, then wages, staff, youth and upkeep,
+// then interest on the balance as it then stands, then the loan repayment; and after week 42 the prize money, the television money
+// and the summer wages. The overdraft is counted exactly as the game counts it: a week beyond the limit adds one to the count, a
+// week within it sets the count back to nothing, and eight in a row is the week the bank calls it in.
+function finForecast(st, u){
+  const C = E.CFG, W = C.WEEKS, wk = st.week, d = u.div;
+  const wage = E.squadOf(st, u).reduce((s, p)=>s + p.wage, 0), staff = E.staffWages(u), youth = (u.reserves||[]).length*C.YOUTH_WAGE, upkeep = cap => Math.round(cap*C.GROUND_COST_PER_SEAT);
+  const ticket = E.ticketOf(u), pf = Math.pow(ticket/C.TICKET[d], -C.TICKET_ELASTICITY), support = E.supportOf(st, u);
+  // before the sponsor is signed and the season tickets are on sale: what the game itself does if the manager presses on without choosing
+  const ps = st.preseason && st.preseason.pending? st.preseason : null, assumed = {}, pending = [];
+  let sponsor = st.sponsor, stix = st.seasonTicket? { sold: st.seasonTicket.sold, price: st.seasonTicket.price, income: st.seasonTicket.sold*st.seasonTicket.price } : null;
+  if (ps && !ps.sponsorDone && ps.offers && ps.offers[0]){ sponsor = ps.offers[0]; assumed.sponsor = true; if (sponsor.type!=='perwin') pending.push({ label: sponsor.name+' sponsorship', amount: sponsor.amount }); }
+  if (ps && !ps.ticketsDone){ const t = E.seasonTicketForecast(st, u, 12); stix = { sold: t.sold, price: t.price, income: t.income }; assumed.tickets = true; pending.push({ label: 'Season tickets', amount: t.income }); }
+  const sold = stix? stix.sold : 0, holders = Math.round(sold*C.ST_HOLDER_WALKUP), pos = u.leaguePos || 8, played = (u.st && u.st.p) || 0;
+  // the game's own sum for a crowd, without its element of chance
+  const crowd = (away, capacity, safety, mult) => { const cap = safety < C.SAFETY_RESTRICT_BELOW? Math.round(capacity*0.6) : capacity; const raw = support*pf*(1 + 0.3*((8.5 - pos)/16))*(1 + 0.3*((away.prestige - u.prestige)/32))*(mult||1); return Math.min(cap, Math.max(500, sold, Math.round(raw/50)*50)); };
+  const leagueGate = (away, capacity, safety) => { const att = crowd(away, capacity, safety); return { att, gate: Math.round(Math.max(0, att - holders)*ticket) }; };
+  const winBonus = sponsor && sponsor.type==='perwin'? sponsor.perWin : 0, limit = E.overdraftLimit(st, u), prize = E.prizeFor(d, pos), tv = C.TV[d];
+  const mine = w => { const s = st.schedule[w-1]; if (!s || s.type!=='league') return null; return st.fixtures[d][s.round].find(x=>x.h===u.id || x.a===u.id) || null; };
+  // ---- the season as the club stands
+  const homes = []; for (let w=1; w<=W; w++){ const f = mine(w); if (f && f.h===u.id) homes.push(leagueGate(st.clubs[f.a], u.capacity, u.safety)); }
+  const leagueWeeks = st.schedule.filter(s=>s.type==='league').length;
+  const gates = homes.reduce((s, h)=>s + h.gate, 0), avgCrowd = homes.length? Math.round(homes.reduce((s, h)=>s + h.att, 0)/homes.length) : 0;
+  const sponsorYear = !sponsor? 0 : sponsor.type==='perwin'? Math.round(sponsor.perWin*FIN_WIN_RATE*leagueWeeks) : sponsor.amount;
+  const income = { gates, stix: stix? stix.income : 0, sponsor: sponsorYear, tv, prize }, turnover = gates + income.stix + sponsorYear + tv + prize;
+  const costs = { wages: wage*W, summer: wage*C.SUMMER_WEEKS, staff: staff*W, youth: youth*W, upkeep: upkeep(u.capacity)*W }, running = costs.wages + costs.summer + costs.staff + costs.youth + costs.upkeep;
+  // ---- cash from today to the end of the summer
+  // cup ties already drawn (the next round of each cup), and European home legs already drawn, by the engine's own calendar
+  const ties = {}, tie = (w, o) => { (ties[w] = ties[w] || []).push(o); };
+  const nextCup = {}; for (let w=wk; w<=W; w++){ const s = st.schedule[w-1]; if (s && s.type==='cup' && nextCup[s.cup]===undefined) nextCup[s.cup] = w; }
+  for (const key in nextCup){ const w = nextCup[key], s = st.schedule[w-1], def = C.CUPS[key], t = st.cups && st.cups[key]? (st.cups[key].ties||[]).find(x=>x.h===u.id || x.a===u.id) : null; if (!t) continue;
+    if (s.round===5) tie(w, { label: def.name+' final', gate: Math.round(def.finalAtt*def.finalTicket/2) });
+    else if (t.h===u.id) tie(w, { label: `${def.name}, home to ${st.clubs[t.a].name}`, away: st.clubs[t.a], mult: 1 }); }
+  if (st.euro && u.euro && !u.euro.out && st.euro[u.euro.comp] && st.euro[u.euro.comp].winner===null){ const key = u.euro.comp, e = st.euro[key], def = C.EURO.comps[key], t = (e.ties||[]).find(x=>x.a===u.id || x.b===u.id), lw = C.EURO.legWeeks[e.round];
+    if (t && lw){ const w = t.a===u.id? lw[0] : lw[1], opp = st.clubs[t.a===u.id? t.b : t.a]; if (w>=wk && !(t.a===u.id && t.g1)) tie(w, { label: `${def.name}, home to ${opp.name}`, away: opp, mult: C.EURO.crowdMult }); }
+    else if (!t && e.alive && e.alive.length===2 && e.alive.includes(u.id) && C.EURO.finalWeek>=wk) tie(C.EURO.finalWeek, { label: def.name+' final', gate: Math.round(def.finalAtt*def.finalTicket/2) }); }
+  let bal = u.balance, loanLeft = st.loan? st.loan.weeksLeft : 0, over = u.overdraftWeeks||0, reach = null, sack = null, back = null, inGates = 0, inOther = 0, outRun = 0, outLoan = 0, interest = 0, nHome = 0; const weeks = [], drawn = [];
+  for (const p of pending){ bal += p.amount; inOther += p.amount; }
+  for (let w=wk; w<=W; w++){ const k = w - wk, capacity = u.capacity + (u.build && k>=u.build.weeksLeft? u.build.seats : 0), safety = Math.max(0, u.safety - C.SAFETY_DECAY*k); let gate = 0;
+    const f = mine(w); if (f && f.h===u.id){ gate += leagueGate(st.clubs[f.a], capacity, safety).gate; nHome++; }
+    for (const t of (ties[w]||[])){ const g = t.gate!==undefined? t.gate : Math.round(crowd(t.away, capacity, safety, t.mult)*ticket); gate += g; drawn.push({ w, label: t.label, gate: g }); }
+    bal += gate; inGates += gate;
+    const run = wage + staff + youth + upkeep(capacity); bal -= run; outRun += run;
+    const i = bal<0? -Math.round(-bal*C.INTEREST_WEEKLY) : bal>0? Math.round(bal*C.DEPOSIT_WEEKLY) : 0; bal += i; interest += i;
+    if (loanLeft>0){ bal -= st.loan.weekly; outLoan += st.loan.weekly; loanLeft--; }
+    if (winBonus && f){ const b = Math.round(winBonus*FIN_WIN_RATE); bal += b; inOther += b; }
+    const beyond = bal < -limit; over = beyond? over+1 : 0;
+    if (beyond && reach===null) reach = w; if (!beyond && reach!==null && back===null) back = w; if (over>=C.OVERDRAFT_SACK_WEEKS && sack===null) sack = w;
+    weeks.push({ w, gate, run, interest: i, close: bal, beyond }); }
+  // the sponsor's relegation clause is counted only if the club is in a place that triggers it today (the cautious way round)
+  const clawPlace = !!(sponsor && sponsor.type==='bold' && (d===4? pos>=13 : pos>=15)), clawback = clawPlace? sponsor.clawback : 0;
+  const afterLast = bal, summerWages = wage*C.SUMMER_WEEKS, closing = bal + prize + tv - summerWages - clawback;
+  const low = weeks.reduce((m, x)=>x.close<m.close? x : m, { w: 0, close: u.balance });
+  return { week: wk, weeksLeft: W - wk + 1, wage, staff, youth, upkeep: upkeep(u.capacity), ticket, pos, played, limit, balance: u.balance, homes: homes.length, avgCrowd, holders, sponsor, stix, assumed, income, turnover, costs, running, operating: turnover - running,
+    cash: { pending, inGates, inOther, nHome, drawn, outRun, outLoan, interest, afterLast, prize, tv, summerWages, clawback, closing, low, reach, back, sack, endCount: over, over0: u.overdraftWeeks||0, reachAtSummer: reach===null && closing < -limit, weeks },
+    loan: st.loan? { amount: st.loan.amount, weekly: st.loan.weekly, weeksLeft: st.loan.weeksLeft, afterSeason: loanLeft } : null, build: u.build||null,
+    notCounted: { liveTv: C.EVENT_TV[d], winBonus, promo: d>1? C.PROMO_BONUS[d-1] : 0, clawback: sponsor && sponsor.type==='bold' && !clawPlace? sponsor.clawback : 0 } };
+}
+// What the forecast says of the overdraft limit, in words and never as an artificial number of weeks. Information, not advice. No
+// date is invented: where the forecast ends before eight weeks in a row could pass, it says how many had passed and stops there.
+function finLimitStatus(f){
+  const c = f.cash, L = money(f.limit), W = E.CFG.WEEKS, wks = n => n===1? '1 week' : n+' weeks';
+  const tail = () => c.sack? ` Eight weeks in a row beyond the limit and the bank calls in the overdraft: on this forecast, at the end of week ${c.sack}.`
+    : c.endCount>0? ` By the end of week ${W} it would have been beyond the limit for ${wks(c.endCount)} in a row. The bank calls in the overdraft after eight in a row. This forecast ends with the season, so it cannot say which week that would be.`
+    : c.back!==null? ` Money already scheduled brings it back within the limit in week ${c.back}, so on this forecast it is not beyond the limit for eight weeks in a row this season.` + (c.closing < -f.limit? ' It passes the limit again when the summer wages are paid.' : '') : '';
+  if (f.balance < -f.limit){
+    const first = c.weeks[0], since = c.over0>0? ` It has been for ${wks(c.over0)} in a row.` : '';
+    const next = first && !first.beyond? ` On this forecast it is back within the limit when week ${first.w} is settled` + (c.reach!==null? `, and passes it again in week ${c.reach}.` + tail() : c.closing < -f.limit? ', and passes it again when the summer wages are paid.' : ', and stays within it.') : tail();
+    return { state:'now', warn:true, head:'Beyond the overdraft limit now', short:'beyond it now', text:`The balance is past the limit of ${L}.${since}${next}` }; }
+  if (c.reach!==null){ const n = c.reach - f.week;
+    return { state:'week', warn:true, head:`Overdraft limit reached in week ${c.reach}`, short:`week ${c.reach}, ${n===0? 'this week' : 'in '+wks(n)}`, text:`${n===0? 'When this week is settled' : wks(n).replace(/^./, x=>x.toUpperCase())+' from now'}, on this forecast, the balance passes the limit of ${L}.` + tail() }; }
+  if (c.reachAtSummer) return { state:'summer', warn:true, head:'Overdraft limit reached at the summer wage payment', short:'at the summer wage payment', text:`The balance stays within the limit of ${L} through week ${W} and passes it when the summer wages are paid. Whether the bank then starts to count its eight weeks depends on next season's sponsor and season-ticket money, which this forecast does not cover.` };
+  const lowSummer = c.closing < c.low.close, low = lowSummer? c.closing : c.low.close, where = lowSummer? 'after the summer wages are paid' : c.low.w===0? 'today' : 'at the end of week '+c.low.w;
+  return { state:'ok', warn:false, head:'Overdraft limit not expected to be reached', short:'not expected to be reached', text:`On this conservative forecast the balance stays within the limit of ${L}. Its lowest point is ${money(low)}, ${where}.` };
+}
+// The one-off movements of the present season, from the ledger, as far as it still reaches. Facts, not estimates.
+function finOneOffs(st, u){
+  const L = u.ledger.filter(l=>l.s===st.season), complete = u.ledger.length < LEDGER_CAP || (u.ledger.length>0 && u.ledger[0].s < st.season), out = {};
+  for (const l of L){ const m = FIN_ONEOFF.find(x=>x[0].test(l.label)); if (m){ const o = out[m[1]] || (out[m[1]] = { label: m[1], amount: 0, n: 0 }); o.amount += l.amount; o.n++; } }
+  return { rows: FIN_ONEOFF.map(x=>x[1]).filter((v, i, a)=>a.indexOf(v)===i).map(k=>out[k]).filter(Boolean), complete, since: L.length? L[0].w : st.week };
+}
+// The statement: the ledger gathered into weeks, with the summer's settlement on a row of its own, and every balance WORKED BACK FROM
+// TODAY'S BALANCE through each movement, so it cannot disagree with it. Where the record has run out (the ledger is at its limit) the
+// oldest week is only part of a week: it is marked as that, keeps its closing balance, and is given no total. Nothing is filled in.
+function finStatement(st, u){
+  const L = u.ledger, W = E.CFG.WEEKS, rows = [];
+  for (const l of L){ const kind = l.w===W && FIN_SUMMER(l)? 'summer' : 'week', last = rows[rows.length-1]; if (last && last.s===l.s && last.w===l.w && last.kind===kind) last.entries.push(l); else rows.push({ s: l.s, w: l.w, kind, entries: [l] }); }
+  const last = rows[rows.length-1]; if (!last || !(last.s===st.season && last.w===st.week && last.kind==='week')) rows.push({ s: st.season, w: st.week, kind: 'week', entries: [] });
+  rows[rows.length-1].current = true;
+  let bal = u.balance; for (let i=rows.length-1; i>=0; i--){ const r = rows[i]; r.key = `${r.s}-${r.w}-${r.kind}`; r.net = r.entries.reduce((s, l)=>s + l.amount, 0); r.close = bal; r.open = bal - r.net; bal = r.open; }
+  const truncated = L.length >= LEDGER_CAP; if (truncated && rows.length>1) rows[0].partial = true;
+  return { rows, truncated, opening: rows[0].open, balance: u.balance };
+}
+const fsg = n => (n>0? '+' : '') + money(n), fcl = n => n>0? 'mi' : n<0? 'mo' : '';
+const fkv = (label, val, key, n, cls, vcls) => `<div class="kv${cls? ' '+cls : ''}"${key? ` data-f="${key}" data-v="${n}"` : ''}><span>${label}</span><span${vcls? ` class="${vcls}"` : ''}>${val}</span></div>`;
+const frow = (inner, sub, cls) => `<div class="frow${cls? ' '+cls : ''}">${inner}${sub? `<p class="fsub">${sub}</p>` : ''}</div>`;
+const FEST = '<span class="fest">ESTIMATE</span>';
+function moneyViews(v){ return `<div class="grid3 tabs fv">${[['summary','Summary'],['forecast','Forecast'],['statement','Statement']].map(([k, l])=>`<button class="b ${v===k?'on':''}" data-a="mview" data-v="${k}">${l}</button>`).join('')}</div>`; }
+// Summary: the screen as it was, less the single turnover line (the fuller figure is on Forecast) and Recent (it is the Statement),
+// with one card added: the three lines of the forecast that matter most.
+function moneySummary(st, u){
+  const C = E.CFG, f = finForecast(st, u), s = finLimitStatus(f), op = f.operating, limit = f.limit, mx = E.loanMax(st, u), bank = Math.round(E.turnover(st, u)/1000)*1000;
+  const rn = r => r>=6?'won':r===5?'final':r===4?'SF':r===3?'QF':'R'+(r+1);
+  const hist = u.history.slice().reverse().map(h=>`<div class="kv"><span>Season ${h.season}</span><span>Div ${h.div}, ${ordinal(h.pos)}, ${h.pts} pts, LC ${rn(h.lc||0)}, FA ${rn(h.fa||0)}</span></div>`).join('');
+  return cards(`<div class="kv lead"><span>Balance</span><span class="${u.balance<0?'hot bad':''}">${money(u.balance)}</span></div>
+      <div class="kv"><span>Overdraft limit</span><span>${money(limit)}</span></div>
+      <div class="kv"><span>Player wages</span><span>${money(f.wage)} a week</span></div>
+      <div class="kv"><span>Staff wages</span><span>${money(f.staff)} a week</span></div>
+      ${f.youth? `<div class="kv"><span>Youth wages</span><span>${money(f.youth)} a week</span></div>`:''}
+      <div class="kv"><span>Ground upkeep</span><span>${money(f.upkeep)} a week</span></div>
+      <div class="kv"><span>Ground</span><span>${E.fmt(u.capacity)} capacity</span></div>
+      <div class="kv"><span>Ticket price</span><span>£${E.ticketOf(u)} <span class="dim">(set it on the Ground tab)</span></span></div>
+      <div class="kv"><span>Sponsor</span><span>${st.sponsor? esc(st.sponsor.name)+(st.sponsor.type==='perwin'? ', '+money(st.sponsor.perWin)+' a win' : st.sponsor.type==='bold'? ', clawback '+money(st.sponsor.clawback) : '') : 'not yet signed'}</span></div>
+      <div class="kv"><span>Season tickets</span><span>${st.seasonTicket? E.fmt(st.seasonTicket.sold)+' at £'+st.seasonTicket.price : 'not yet on sale'}</span></div>`)
+    + cards(`<h2>This season as things stand${FEST}</h2><div class="fnv">
+      ${fkv('Operating '+(op<0?'loss':'profit'), fsg(op)+' a season', 'sum-operating', op, '', fcl(op))}
+      ${fkv('Forecast closing balance', money(f.cash.closing), 'sum-closing', f.cash.closing, '', f.cash.closing<0?'mo':'')}
+      <div class="kv" data-f="sum-limit" data-state="${s.state}"><span>Overdraft limit</span><span class="${s.warn?'mo':'mi'}">${s.short}</span></div>
+      <p class="fsub fnote">A full season at today's wages, prices and support. The closing balance is after the summer wages (${money(f.cash.summerWages)}, ten weeks paid in one sum). It is a conservative forecast, not a guaranteed minimum. The workings are on Forecast.</p></div>
+      <h2>Bank loan</h2>
+      ${st.loan? `<p>${money(st.loan.amount)} borrowed, ${money(st.loan.weekly)} a week, ${st.loan.weeksLeft} payments left.</p><button class="b" data-a="repay">Settle it now for ${money(Math.round(st.loan.weekly*st.loan.weeksLeft*0.95/500)*500)}</button>`
+        : `<p class="dim" data-f="loan-limit" data-v="${mx}">Loan limit: ${money(mx)}, which is twice the overdraft limit. A loan is at 12%, repaid over 36 weeks, and is separate from the overdraft.</p><div class="grid3">${[0.25,0.5,1].map(x=>{ const a = x===1? mx : Math.floor(mx*x/5000)*5000; return `<button class="b" data-a="loan" data-amt="${a}">${money(a)}<br><span class="dim">${money(Math.round(a*1.12/36))}/wk</span></button>`; }).join('')}</div>`}
+      <p class="dim" style="margin-top:10px" data-f="od-limit" data-v="${limit}">Overdraft limit: ${money(limit)}. ${limit<=C.OVERDRAFT_MIN? `That is the least the bank allows any club.` : `The bank sets it at half of its own estimate of a season's gates, television and sponsorship (about ${money(bank)}), so it grows as the club does.`} Eight weeks in a row past the overdraft limit and the bank pulls the plug.</p>
+      <p class="dim">Money in the bank earns 0.1% a week (about 5% a year). Anything below zero costs 0.25% a week.</p>
+      ${hist? `<h2>Past seasons</h2>${hist}`:''}`);
+}
+// Forecast (UI16): the season as the club stands; the cash from now to the summer; the one-off movements; what is and is not counted.
+function moneyForecast(st, u){
+  const C = E.CFG, W = C.WEEKS, SW = C.SUMMER_WEEKS, f = finForecast(st, u), c = f.cash, s = finLimitStatus(f), op = f.operating, n = f.weeksLeft, wkTxt = f.week===W? `week ${W}` : `weeks ${f.week} to ${W}`, sp = f.sponsor, I = f.income, K = f.costs;
+  const a = `<h2>The season as the club stands${FEST}</h2><div class="fnv"><p class="flede">A full season at today's wages, prices and support: what the club as it is now set up earns and costs in a year. It is not this season's results so far. It changes as soon as you sign or sell a player, change your staff, your prices or your ground.</p>
+    ${fkv('Turnover', money(f.turnover), 'turnover', f.turnover)}${fkv('Running costs', money(-f.running), 'running', f.running)}
+    ${fkv('Operating '+(op<0?'loss':'profit'), fsg(op), 'operating', op, 'ftot', fcl(op))}
+    <h3 class="fh">Turnover</h3>
+    ${frow(fkv('League gate receipts', money(I.gates), 'gates', I.gates), `${f.homes} home matches, about ${E.fmt(f.avgCrowd)} a match at £${f.ticket}${f.holders? ', less season-ticket holders' : ''}`)}
+    ${frow(fkv('Season tickets', money(I.stix), 'stix', I.stix), f.stix? `${E.fmt(f.stix.sold)} sold at £${f.stix.price}${f.assumed.tickets? ' (not yet on sale: the usual offer is assumed)' : ''}` : 'none sold')}
+    ${frow(fkv('Sponsorship', money(I.sponsor), 'sponsor', I.sponsor), !sp? 'none signed' : (sp.type==='perwin'? `${esc(sp.name)}: ${money(sp.perWin)} a league win, counted at 2 wins in 5` : esc(sp.name)) + (f.assumed.sponsor? ' (not yet signed: the first offer is assumed)' : ''))}
+    ${frow(fkv('Television money', money(I.tv), 'tv', I.tv), 'paid when the season ends')}
+    ${frow(fkv('League prize money', money(I.prize), 'prize', I.prize), (f.played? `if you finish where you are now, ${ordinal(f.pos)}` : `at ${ordinal(f.pos)}, where the table starts you`) + '; paid when the season ends')}
+    <h3 class="fh">Running costs</h3>
+    ${frow(fkv(`Player wages, ${W+SW} weeks`, money(-(K.wages+K.summer)), 'wages52', K.wages+K.summer) + fkv(`of which ${W} weeks at ${money(f.wage)}`, money(-K.wages), 'wages42', K.wages, 'fsubl'))}
+    ${frow(fkv(`of which summer, ${SW} weeks in one sum`, money(-K.summer), 'summer', K.summer, 'fsubl'), '', 'fkey')}
+    ${frow(fkv('Staff wages', money(-K.staff), 'staff', K.staff), `${money(f.staff)} a week, ${W} weeks`)}
+    ${f.youth? frow(fkv('Youth team wages', money(-K.youth), 'youth', K.youth), `${money(f.youth)} a week, ${W} weeks`) : ''}
+    ${frow(fkv('Ground upkeep', money(-K.upkeep), 'upkeep', K.upkeep), `${money(f.upkeep)} a week, ${W} weeks`)}
+    <p class="fsub fnote">Transfers, building work, loans and bank interest are not part of the operating result. They are below.</p></div>`;
+  const inSub = [`${c.nHome} home league match${c.nHome===1?'':'es'}`].concat(c.drawn.map(x=>esc(x.label))).concat(c.pending.map(x=>esc(x.label)+' (assumed)')).concat(f.notCounted.winBonus? ['win bonuses at 2 league wins in 5'] : []).join('; ');
+  const b = `<h2>Cash from now to the summer${FEST}</h2><div class="fnv"><p class="flede">From today's balance, week by week, counting what is known or already scheduled.</p>
+    ${fkv('Balance today', money(f.balance), 'cash-balance', f.balance, '', f.balance<0?'mo':'')}
+    ${frow(fkv(`To come in, ${wkTxt}`, fsg(c.inGates+c.inOther), 'cash-in', c.inGates+c.inOther, '', fcl(c.inGates+c.inOther)), inSub)}
+    ${frow(fkv('Wages, staff and upkeep', fsg(-c.outRun), 'cash-run', c.outRun, '', fcl(-c.outRun)), `${n} week${n===1?'':'s'} at today's rates${f.build? '; upkeep rises when the new stand opens' : ''}`)}
+    ${f.loan? frow(fkv('Loan repayments', fsg(-c.outLoan), 'cash-loan', c.outLoan, '', fcl(-c.outLoan)), `${Math.min(f.loan.weeksLeft, n)} of ${money(f.loan.weekly)}` + (f.loan.afterSeason? `; ${f.loan.afterSeason} more fall next season` : '; the loan is then paid off')) : ''}
+    ${c.interest? frow(fkv(c.interest<0? 'Overdraft interest' : 'Bank interest', fsg(c.interest), 'cash-interest', c.interest, '', fcl(c.interest)), c.interest<0? '0.25% a week on what is owed' : '0.1% a week on money in the bank') : ''}
+    ${fkv(`Balance after week ${W}`, money(c.afterLast), 'cash-after', c.afterLast, 'fmid', c.afterLast<0?'mo':'')}
+    ${frow(fkv('Television and prize money', fsg(c.tv+c.prize), 'cash-tvprize', c.tv+c.prize, '', fcl(c.tv+c.prize)), `paid when the season ends; prize money ${f.played? 'if you finish where you are now, '+ordinal(f.pos) : 'at '+ordinal(f.pos)}`)}
+    ${frow(fkv(`Summer wages, ${SW} weeks`, fsg(-c.summerWages), 'cash-summer', c.summerWages, '', fcl(-c.summerWages)), 'paid in one sum when the season ends', 'fkey')}
+    ${c.clawback? frow(fkv(`Sponsor's clawback`, fsg(-c.clawback), 'cash-clawback', c.clawback, '', fcl(-c.clawback)), `counted because you are in a place that triggers it today, ${ordinal(f.pos)}`) : ''}
+    ${fkv('Forecast closing balance', money(c.closing), 'cash-closing', c.closing, 'ftot', c.closing<0?'mo':'')}
+    <div class="fstat${s.warn?' warn':''}" data-state="${s.state}" data-reach="${c.reach===null?'':c.reach}" data-sack="${c.sack===null?'':c.sack}" data-back="${c.back===null?'':c.back}" data-end="${c.endCount}"><b>${s.head}</b>${s.text}</div></div>`;
+  const oo = finOneOffs(st, u), lo = f.loan;
+  const cc = `<h2>One-off movements this season</h2><div class="fnv"><p class="flede" data-f="oneoff-complete" data-v="${oo.complete?1:0}">What has actually happened${oo.complete? ' this season' : ` since week ${oo.since}`}. Not part of the operating result.${oo.complete? '' : ` <b>Earlier movements this season are no longer on record</b>, so this list is not the whole season.`}</p>
+    ${oo.rows.length? oo.rows.map(r=>`<div class="kv" data-o="${esc(r.label)}" data-v="${r.amount}"><span>${esc(r.label)}${r.n>1? ` (${r.n})` : ''}</span><span class="${fcl(r.amount)}">${fsg(r.amount)}</span></div>`).join('') : `<p class="fsub fnote">None ${oo.complete? 'so far this season' : 'on record'}.</p>`}
+    ${lo? frow(fkv('Loan repayments still to come', `${lo.weeksLeft} of ${money(lo.weekly)}`, 'loan-left', lo.weekly*lo.weeksLeft), `${money(lo.weekly*lo.weeksLeft)} in all, of which ${money(Math.round(lo.weekly*lo.weeksLeft - lo.amount*lo.weeksLeft/C.LOAN_WEEKS))} is interest`) : ''}</div>`;
+  const nc = f.notCounted, not = ['cup and European ties not yet drawn, and cup prize money', `matches shown live on television (${money(nc.liveTv)} a time in this division)`, 'transfers, building or anything else not yet decided', 'fines and repair bills'].concat(nc.promo? [`the promotion bonus (${money(nc.promo)}), even from a promotion place`] : []).concat(nc.clawback? [`the sponsor's clawback if you go down (${money(nc.clawback)})`] : []);
+  const dd = `<h2>What the forecast counts</h2><div class="fnv"><ul class="fplain"><li><b>A conservative forecast, not a guaranteed minimum.</b> It leaves out money that depends on a draw, a result or chance, so a season will often end above it. Lower crowds than estimated, a lower league place, repairs and fines can still leave the club below it.</li><li><b>Counted:</b> every home league match on the fixture list, at today's ticket price and support; cup and European home ties already drawn; wages, staff and upkeep at today's rates; loan repayments; bank or overdraft interest, week by week; television and prize money; the summer wages.</li><li><b>Not counted:</b> ${not.join('; ')}.</li></ul></div>`;
+  return cards(a + b + cc + dd);
+}
+// Statement (UI17): newest week first; the latest ten weeks, and the rest behind one button.
+function moneyStatement(st, u){
+  const s = finStatement(st, u), W = E.CFG.WEEKS, open = new Set(S.tab.stopen||[]), rows = s.rows.slice().reverse(), limit = S.tab.stall? rows.length : Math.min(10, rows.length), seasons = new Set(rows.map(r=>r.s)).size>1;
+  let html = `<div class="stm hd"><span>Week</span><span class="stv">Movement</span><span class="stb">Balance</span><span></span></div>`, lastS = null;
+  rows.slice(0, limit).forEach(r=>{ const isOpen = open.has(r.key) && r.entries.length>0, cls = `stm${r.current?' cur':''}${r.kind==='summer'?' sm':''}${isOpen?' open':''}`;
+    if (seasons && r.s!==lastS){ html += `<div class="sts">Season ${r.s}</div>`; lastS = r.s; }
+    const label = r.kind==='summer'? `Summer<small>after week ${W}</small>` : r.current? `Wk ${r.w}<small>this week so far</small>` : r.partial? `Wk ${r.w}<small>part of the week only</small>` : `Wk ${r.w}`;
+    const mv = r.partial? `<span class="stv na">not complete</span>` : (r.current && !r.entries.length)? `<span class="stv na">nothing yet</span>` : `<span class="stv ${fcl(r.net)}">${fsg(r.net)}</span>`;
+    const inner = `<span class="stw">${label}</span>${mv}<span class="stb${r.close<0?' mo':''}">${money(r.close)}</span><span class="stc" aria-hidden="true">${r.entries.length? (isOpen? '&#9662;' : '&#9656;') : ''}</span>`, data = `data-k="${r.key}" data-net="${r.partial?'':r.net}" data-close="${r.close}" data-open="${r.partial?'':r.open}"${r.current?' data-current="1"':''}${r.partial?' data-partial="1"':''}`;
+    html += r.entries.length? `<button class="${cls}" data-a="stwk" ${data} aria-expanded="${isOpen}">${inner}</button>` : `<div class="${cls}" ${data}>${inner}</div>`;
+    if (isOpen) html += `<div class="ste${r.kind==='summer'?' sm':''}" data-for="${r.key}">${r.entries.map(l=>`<div class="kv" data-amt="${l.amount}"><span>${esc(l.label)}</span><span class="${fcl(l.amount)}">${fsg(l.amount)}</span></div>`).join('')}<p class="stf">${r.partial? `Earlier movements of this week are no longer on record. Closed at ${money(r.close)}.` : `Opened at ${money(r.open)}, closed at ${money(r.close)}.`}</p></div>`; });
+  const rest = rows.length - limit, sum = s.rows.reduce((a, r)=>a + r.net, 0);
+  if (rest>0) html += `<button class="b stmore" data-a="stall">Show ${rest} earlier week${rest===1?'':'s'}</button><p class="strec" data-f="recon" data-v="${s.balance}">The top row ends on your balance today, <b>${money(s.balance)}</b>. Every balance below it is worked back from that, movement by movement.</p>`;
+  else if (!s.truncated) html += `<div class="stm" data-opening="${s.opening}"><span class="stw">Opening balance<small>when you took charge</small></span><span></span><span class="stb${s.opening<0?' mo':''}">${money(s.opening)}</span><span></span></div><p class="strec" data-f="recon" data-v="${s.balance}">Opening balance ${money(s.opening)}, ${sum<0? 'less' : 'plus'} every movement shown (${fsg(sum)}), is your balance today: <b>${money(s.balance)}</b>.</p>`;
+  else html += `<p class="strec" data-f="record-ends"><b>Earlier weeks are no longer on record.</b> The game keeps the latest ${LEDGER_CAP} movements. The oldest week shown is only part of that week, so it has a closing balance and no total.</p><p class="strec" data-f="recon" data-v="${s.balance}">Each balance is worked back from your balance today, <b>${money(s.balance)}</b>, through every movement on record, so the statement always agrees with it.</p>`;
+  return cards(`<h2>Weekly statement</h2><div class="fnv"><p class="flede">Each week's movement and the balance it left, newest first. Tap a week for its transactions.</p>${html}</div>`);
+}
 function groundScreen(){
   const st = S.state, u = user();
   const restricted = u.safety < E.CFG.SAFETY_RESTRICT_BELOW;
@@ -16316,6 +16540,9 @@ async function act(a, d){
     case 'scoutback': S.tab.scout.club = null; render(); break;
     case 'tdiv': S.tab.table = +d.d; render(); break;
     case 'tview': if (d.v==='crowds') S.tab.tview = 'crowds'; else delete S.tab.tview; render(); break;   // (UI24: League table, the default, or Home crowds)
+    case 'mview': if (d.v==='forecast' || d.v==='statement') S.tab.mview = d.v; else delete S.tab.mview; render(); break;   // (Q-b5b: Summary, the default, or Forecast or Statement)
+    case 'stwk': { const o = (S.tab.stopen||[]).slice(), i = o.indexOf(d.k); if (i<0) o.push(d.k); else o.splice(i, 1); if (o.length) S.tab.stopen = o; else delete S.tab.stopen; render(); break; }   // (Q-b5b: a week of the statement opened or closed)
+    case 'stall': S.tab.stall = true; render(); break;   // (Q-b5b: the statement's earlier weeks)
     case 'ctab': S.tab.club = d.t; render(); break;
     case 'rndiv': S.tab.rename = {div:+d.d, club:null}; render(); break;
     case 'rnclub': S.tab.rename.club = d.c===''? null : +d.c; render(); break;
