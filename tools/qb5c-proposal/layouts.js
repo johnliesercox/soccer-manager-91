@@ -62,7 +62,7 @@
     const mine = o.withPlan && m.played? m.played : m.mine;   // (o.withPlan: the alternative shown to John, the amber bars as the plan leaves them)
     const row = (k, label) => { const a = mine[k], b = m.theirs && m.theirs[k] !== undefined? m.theirs[k] : null;
       return `<div class="q5c-row ${k}" data-k="${k}"><span class="q5c-l">${label}</span><div class="q5c-t"><i class="q5c-me" style="width:${w(a)}"></i></div><span class="q5c-n me">${r(a)}</span>` +
-        (b === null? `<div class="q5c-t none"></div><span class="q5c-n no">&ndash;</span>` : `<div class="q5c-t"><i class="q5c-op" style="width:${w(b)}"></i></div><span class="q5c-n op">${r(b)}</span>`) + `</div>`; };
+        (b === null? `<div class="q5c-t none"></div><span class="q5c-n no"></span>` : `<div class="q5c-t"><i class="q5c-op" style="width:${w(b)}"></i></div><span class="q5c-n op">${r(b)}</span>`) + `</div>`; };
     const place = c => E.tableFor(st, c.div).findIndex(x => x.id === c.id) + 1;
     const pos = c => same? `<small>${ord(place(c))} in Division ${c.div}</small>` : c.div >= 1? `<small>Division ${c.div}</small>` : `<small>Plays abroad</small>`;
     const mgr = human? E.managerOf(st, O.id) : null;
