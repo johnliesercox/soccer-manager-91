@@ -69,13 +69,13 @@
   }
 
   // ---------- week flow ----------
-  function startWeek(){
+  function startWeek(opts){
     const S = C.S, st = S.state, E = C.E;
     const results = S.results.results;
     let round;
     if (C.multi()) round = E.activeManagers(st).map(m=>st.managers.indexOf(m)).filter(i=>matchesFor(results, st.managers[i].userClub).length);
     else round = [st.cur];
-    S.md = { round, ri: -1, queue: [], passing: false, viewer: null, current: null };
+    S.md = { round, ri: -1, queue: [], passing: false, viewer: null, current: null, first: (!C.multi() && opts && (opts.first==='watch' || opts.first==='instant'))? opts.first : null };
     nextManager();
   }
   function nextManager(){
@@ -97,7 +97,15 @@
     S.md.queue = matchesFor(S.results.results, u.id).map(m=>({ m }));
     nextMatch();
   }
-  function nextMatch(){ const S = C.S; if (!S.md.queue.length) nextManager(); else C.go('matchpick'); }
+  // Stage Q, Q-b5c (UI10; John, 17 December 2026): in a one-manager game the way of following the week's first match was chosen on the
+  // Pre-match screen, before the week was played. It is carried here (startWeek's opts.first) and used once, so that the choice is not
+  // asked a second time: Watch opens the match and Instant shows the result, exactly as the two buttons of this screen do. A second
+  // match in the week (a European tie) and every match of a hot-seat game are offered on the Matchday screen as before.
+  function nextMatch(){ const S = C.S; if (!S.md.queue.length){ nextManager(); return; }
+    const how = S.md.first; S.md.first = null;
+    if (how==='watch'){ act('md-watch', {}); return; }
+    if (how==='instant'){ act('md-instant', {}); return; }
+    C.go('matchpick'); }
 
   // ---------- viewer ----------
   function openViewer(m, stateOf, review, opts){
@@ -480,7 +488,7 @@
       case 'md-sound': { MD.audio.setEnabled(!MD.audio.enabled); const b = C.$('#md-sound'); if (b){ b.textContent = 'Sound: '+(MD.audio.enabled? 'on' : 'off'); b.setAttribute('aria-pressed', String(MD.audio.enabled)); } if (MD.audio.enabled && v && !v.done) MD.audio.start(); break; }
       case 'md-view': { const ids = VIEW_ORDER.filter(k=>MD.renderers[k] && shipped(k)).concat(Object.keys(MD.renderers).filter(k=>k!=='common' && !VIEW_ORDER.includes(k))); const cur = getView(); const next = ids[(ids.indexOf(cur)+1)%ids.length]; setView(next); mountRenderer(next); break; }
       case 'md-replays': case 'md-replays-off': { const on = a==='md-replays-off'? false : !replaysOn(); setReplays(on);
-        for (const id of ['md-replays', 'md-replays-pre']){ const b = C.$('#' + id); if (b){ b.textContent = (id==='md-replays-pre'? 'Goal replays: ' : 'Replays: ') + (on? 'on' : 'off'); b.setAttribute('aria-pressed', String(on)); } }
+        for (const id of ['md-replays', 'md-replays-pre', 'md-replays-pm']){ const b = C.$('#' + id); if (b){ b.textContent = id==='md-replays-pm'? (on? 'On' : 'Off') : (id==='md-replays-pre'? 'Goal replays: ' : 'Replays: ') + (on? 'on' : 'off'); b.setAttribute('aria-pressed', String(on)); } }   // (md-replays-pm: the switch on the Pre-match screen, Stage Q, Q-b5c)
         if (!on && v && v.playback && v.playback.skipReplay) v.playback.skipReplay(); break; }   // (Stage D, D-c)
       case 'md-skip-replay': if (v && v.playback && v.playback.skipReplay) v.playback.skipReplay(); break;
       case 'md-names': { const on = !namesOn(); setNames(on); const b = C.$('#md-names'); if (b){ b.textContent = 'Names: '+(on? 'on' : 'off'); b.setAttribute('aria-pressed', String(on)); } if (v && v.renderer && v.renderer.redraw){ if (v.renderer.lastHud) v.renderer.lastHud.names = on; v.renderer.redraw(); } break; }
