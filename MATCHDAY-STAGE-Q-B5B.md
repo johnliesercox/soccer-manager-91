@@ -1,5 +1,7 @@
 # Stage Q, Q-b5b: the Money views are built, for your visual review (17 December 2026)
 
+**Approved and closed by John, 17 December 2026, 10:34:** "I formally approve and close Q-b5b at checkpoint commit `c759ef6`, build `1.8.0-matchday-qb5b`, with the tested code at `3da3fef`." His message is kept word for word in `MATCHDAY-STAGE-Q-B5B-APPROVAL.md`. He accepts the limits of the forecast set out in section 5 and asks for no further work on its method. The note below is as it was sent to him.
+
 **Status: completed checkpoint, waiting for your review and approval. Build `1.8.0-matchday-qb5b`, tested code at commit `3da3fef`.**
 
 * **Built as you approved:** Money has three views. Summary is the default, Forecast is UI16 and Statement is UI17.
