@@ -11,7 +11,8 @@ const server = http.createServer((req, res) => { let p = decodeURIComponent(req.
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(OUT, { recursive: true });
 (async () => { await new Promise(r => server.listen(0, '127.0.0.1', r)); const URL = `http://127.0.0.1:${server.address().port}/`; const browser = await chromium.launch(); const wide = {};
-  for (const width of WIDTHS){ const phone = width < 700; const ctx = await browser.newContext({ viewport: { width, height: phone? 760 : 900 }, deviceScaleFactor: phone? 2 : 1, isMobile: phone, hasTouch: phone });
+  for (const width of WIDTHS){ const phone = width < 700; const ctx = await browser.newContext({ viewport: { width, height: phone? 760 : 900 }, deviceScaleFactor: phone? 2 : 1, isMobile: phone, hasTouch: phone }); await ctx.route(u => !/^http:\/\/127\.0\.0\.1[:/]/.test(u.toString()), r => r.abort());   // (Q-b5c: any request to another host is refused, as in every other browser tool)
+   
     const page = await ctx.newPage(); page.on('pageerror', e => console.log('PAGE ERROR', e.message)); const has = s => page.$(s).then(x => !!x); const click = async (s, ms = 200) => { await page.click(s); await sleep(ms); };
     const shot = async (name, viewer) => { if (viewer){ await page.screenshot({ path: path.join(OUT, `${name}-${width}.png`) }); return; }   // (the match screen: as it is, the picture playing)
       const over = await page.evaluate(() => { const w = document.documentElement.clientWidth; return Array.from(document.querySelectorAll('#main *, #act *')).filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > w + 1 || r.left < -1); }).length; }); wide[`${name}-${width}`] = over;

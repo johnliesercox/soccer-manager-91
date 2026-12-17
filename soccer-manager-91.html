@@ -225,7 +225,7 @@ button.stm{width:100%;background:none;border:0;border-bottom:1px solid var(--dee
 .ste{padding:0 0 6px 12px;border-bottom:1px solid var(--deep)}.ste .kv{border-bottom:0;font-size:13px;padding:2px 0}.ste .kv>span:first-child{white-space:normal;padding-right:10px}.ste .kv>span:last-child{white-space:nowrap}.stf{margin:2px 0 0;font-size:12px;color:var(--grey)}
 .sts{margin:12px 0 0;padding-bottom:3px;font-size:12px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--deep)}.strec{margin:10px 0 0;font-size:13px}.stmore{margin:10px 0 0}
 /* Stage Q, Q-b5c (UI09, UI10; John, 17 December 2026, from the pictures of that morning): the Pre-match screen. Presentation only. */
-.pm-sub{margin:0 0 10px}
+.pm-sub{margin:0 0 10px}body:not(.pd) .pm section.card{margin:0 0 16px}
 .pm-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
 .pm-h span{font-size:15px;color:var(--orange)}.pm-h small{font-size:12px;color:var(--grey);white-space:nowrap}.pm-h small b{color:var(--orange)}
 .pm-leg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:0 0 8px;font-size:14px;line-height:1.25}
@@ -16679,6 +16679,7 @@ async function act(a, d){
     case 'safety': { const err = E.improveSafety(st, +d.p); if (err) toast(err); else { toast('Work done.'); await save(); render(); } break; }
     case 'build': { const err = E.startBuild(st, +d.n); if (err) toast(err); else { toast('Builders booked.'); await save(); render(); } break; }
     case 'play': {   // Stage Q, Q-b5c (UI10): with a match this week, the Pre-match screen, and nothing played, written or drawn; with none, the week as before
+      if (st.weekStep){ if (multi()) resumeTurn(); else await playWeek(); break; }   // (a week already begun, with the substitution rules on, is carried on from where it stands, as it was before Q-b5c: there is no Pre-match screen for a week that has kicked off. The screens do not lead here; a page put back on Home by other means must not strand the manager.)
       if (pmFixtures(st).length){ if (S.screen!=='prematch'){ S.pm = { s: st.season, w: st.week, cur: st.cur }; go('prematch'); } break; }
       if (!multi()) await playWeek(); break; }
     case 'pm-back': S.pm = null; go('home'); break;
@@ -16836,7 +16837,8 @@ SCREENS.prematch = function(){
   const watching = !many && (!subsNow || ht==='never');   // the way of following the match is chosen on this screen
   const reduced = typeof window!=='undefined' && !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (watching && Matchday.stageDOn && Matchday.stageDOn()) team += kv('replays', 'Goal replays', `<button class="b small quiet" data-a="md-replays" id="md-replays-pm" aria-pressed="${Matchday.replays.on}" aria-label="Goal replays">${Matchday.replays.on? 'On' : 'Off'}</button>`);
-  const tail = watching? `<p class="pm-note" data-k="watching">Watching takes about a minute and a half${reduced? ', with reduced motion' : ''}. Skip to the result at any time.</p>` : many? `<p class="pm-note" data-k="later">You choose how to follow your match when the phone comes back to you.</p>` : '';
+  const tail = watching? `<p class="pm-note" data-k="watching">Watching takes about a minute and a half${reduced? ', with reduced motion' : ''}. Skip to the result at any time.</p>` : many? `<p class="pm-note" data-k="later">You choose how to follow your match when the phone comes back to you.</p>`
+    : `<p class="pm-note" data-k="first-half">Watching the first half takes about forty seconds. Skip to half-time at any time. Keep the team makes no changes: the match plays on, to watch or not on matchday.</p>`;   // (the words that stood under the three choices on The first half screen, carried here with the choices)
   // ---- the bar at the foot: what plays the week, and Back to club ----
   const b2 = (a, top, under) => `<button class="b quiet pm-b2" data-a="${a}"><span>${top}</span> <small>${under}</small></button>`, b1 = (a, top, under) => `<button class="b" data-a="${a}"><span>${ic('play')}${top}</span> <small>${under}</small></button>`;   // (two lines to the eye, one phrase to a screen reader: "Watch the match")
   const go = many? `<div class="pm-go n1"><button class="b" data-a="ready">Ready for kick-off</button></div>`

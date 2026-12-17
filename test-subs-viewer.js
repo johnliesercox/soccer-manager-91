@@ -123,6 +123,7 @@ console.log('8. in the browser');
   let chromium; try { ({ chromium } = require('playwright')); } catch(e){ ok(false, 'playwright is needed for part 8'); return done(); }
   const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
   const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.route(u => !/^(file:|http:\/\/127\.0\.0\.1[:/])/.test(u.toString()), r => r.abort());   // (Stage Q, Q-b5c: any request to another host is refused, as in every other browser check. The preview build sends nothing, so nothing was being sent; no check is changed by this line.)
   const sleep = ms => page.waitForTimeout(ms), scr = () => page.evaluate(() => window.__sm91.S.screen), text = s => page.evaluate(q => (document.querySelector(q)||{}).textContent || '', s);
   const file = 'file://' + path.resolve(__dirname, 'soccer-manager-91-subs-preview.html');
   await page.goto(file); await sleep(800);

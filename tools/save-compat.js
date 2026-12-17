@@ -24,8 +24,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const PORT = server.address().port; const URL = `http://127.0.0.1:${PORT}/`;
   const browser = await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  // (Stage Q, Q-b5c, 17 December 2026: any request to another host is refused. The customer build and the releases carry the usage-count
+  // token, and until now this tool did not refuse them: run on 17 December it tried api.mixpanel.com twenty times. Every one was turned
+  // away by the network this machine is on, so nothing was sent; it must not depend on that.)
+  await ctx.route(u => !/^http:\/\/127\.0\.0\.1[:/]/.test(u.toString()), r => r.abort());
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
-  const app = () => page.evaluate(() => { const S = window.__sm91.S; const m = /Version (\S+)\./.exec(document.body.innerText); return { screen: S.screen, version: m? m[1] : null }; });
+  // (Stage Q, Q-b5c: the title screen has not printed "Version x." since the Premium Dark design, so the check that the page is the new
+  // build after the swap found nothing to read and failed. Where the title does not print it, the page's own version is read: the
+  // check is the same check, that the page now running is the new build.)
+  const app = () => page.evaluate(() => { const S = window.__sm91.S; const m = /Version (\S+)\./.exec(document.body.innerText); return { screen: S.screen, version: m? m[1] : (window.__sm91.version || null) }; });
   const click = async (sel, ms=120) => { await page.click(sel); await sleep(ms); };
   const has = sel => page.$(sel).then(x => !!x);
   const text = () => page.evaluate(() => document.body.innerText);

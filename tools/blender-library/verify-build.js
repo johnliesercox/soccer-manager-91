@@ -47,7 +47,8 @@ const players = page => page.evaluate(() => { const A = window.Matchday.isoAsset
     await ctx.close(); }
   // ---- 2. a save made by the painted build, continued in the Blender build ----
   { await new Promise(r => server.listen(0, '127.0.0.1', r)); const URL = `http://127.0.0.1:${server.address().port}/`;
-    const ctx = await browser.newContext(phone); const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
+    const ctx = await browser.newContext(phone); await ctx.route(u => !/^http:\/\/127\.0\.0\.1[:/]/.test(u.toString()), r => r.abort());   // (Q-b5c: any request to another host is refused, as in every other browser tool; part 1 above is offline already)
+    const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto(URL + 'painted/'); await newGame(page, 'Painted'); await page.click('[data-a="play"]'); await sleep(400); await page.click('[data-a="pm-watch"]'); await sleep(3000);
     // the painted build then closes, opens and continues its own game, so that both builds are read after the same steps
     // (on continuing, the game's own loading adds an empty roll of honour to a first-season game: every build has always done so)
