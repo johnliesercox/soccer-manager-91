@@ -5,7 +5,7 @@ import os
 MATCHDAY_FILES = ['schema.js', 'capture.js', 'timeline.js', 'behaviour.js', 'trajectories.js', 'interactions.js', 'scene.js', 'playback.js', 'sprites.js',
                   'renderers/canvas2d.js', 'renderers/pixelart.js', 'renderers/wireframe.js',
                   'renderers/iso-projection.js', 'iso-sprites.js', 'iso-moves.js', 'iso-assets.js', 'renderers/iso-pitch.js', 'renderers/iso-stadium.js', 'renderers/iso-camera.js', 'renderers/iso-actors.js', 'renderers/isometric.js',
-                  'audio.js', 'matchday-ui.js']
+                  'audio.js', 'textmatch.js', 'matchday-ui.js']   # textmatch.js: the text match (Stage Q, Q-b5d)
 eng = open('engine.js').read()
 ui = open('ui.html').read()
 parts = []

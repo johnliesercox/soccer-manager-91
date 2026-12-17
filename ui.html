@@ -246,6 +246,23 @@ button.stm{width:100%;background:none;border:0;border-bottom:1px solid var(--dee
 .pm-kv .b{display:inline-block;width:auto;margin:0}.pm-warn{color:#FFB4A6}
 .pm-also{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:1px}
 .pm-cap{margin:0 0 6px;font-size:12px;text-align:center}
+/* Stage Q, Q-b5d: the text match (UI14). The board sticks to the top while the commentary scrolls under it; nothing moves but text. */
+.mt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mt-board{position:sticky;top:0;z-index:2;background:var(--blue,#0055AA);padding:6px 0 10px;margin:0 0 10px;border-bottom:2px solid var(--white,#fff)}
+.mt-comp{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:0 0 6px}.mt-comp small{color:var(--grey)}
+.mt-sc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.mt-sc .t{font-size:16px;overflow-wrap:anywhere;line-height:1.2}.mt-sc .t.a{text-align:right}.mt-sc .t.us{color:var(--orange)}
+.mt-sc .s{font-size:30px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mt-ck{display:flex;justify-content:space-between;gap:8px;margin:8px 0 6px;font-size:14px}.mt-ck b{font-size:20px;margin-right:8px;font-variant-numeric:tabular-nums}
+.mt-bar{height:6px;background:var(--deep);position:relative}.mt-bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--white,#fff)}
+.mt-bar>u{position:absolute;top:-3px;width:4px;height:12px;background:var(--grey);text-decoration:none}.mt-bar>u.us{background:var(--orange)}.mt-bar>s{position:absolute;top:-2px;width:2px;height:10px;background:var(--grey);text-decoration:none}
+.mt-so{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:8px 0 0;font-size:14px}.mt-so[hidden]{display:none}.mt-so .r{letter-spacing:2px}.mt-so .r.a{text-align:right}.mt-so .m{white-space:nowrap}.mt-so .sd{letter-spacing:0}
+.mt-fh{display:flex;justify-content:space-between;font-size:13px;margin:0 0 4px}.mt-fh small{color:var(--grey)}
+.mt-l{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--deep);font-size:14px;line-height:1.38}
+.mt-l .mn{color:var(--grey);font-variant-numeric:tabular-nums}.mt-l.dim{color:var(--grey)}.mt-l.goal .tx b{color:var(--orange)}.mt-l .sc{margin-left:6px;font-weight:700}
+.mt-l .cd{display:inline-block;width:10px;height:13px;margin-right:7px;vertical-align:-1px}.mt-l .cd.y{background:#F4C430}.mt-l .cd.r{background:#E0453A}.mt-l .tag{color:#FFB4A6}
+.mt-l.ws{display:block;text-align:center;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--grey)}
+.mt-act{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}.mt-act .b{margin:0}
 .pm-go{display:grid;gap:8px;margin:0 0 8px}.pm-go.n3{grid-template-columns:repeat(3,1fr)}.pm-go.n2{grid-template-columns:repeat(2,1fr)}.pm-go.n1{grid-template-columns:1fr}
 .action .pm-go .b{margin:0;padding:8px 6px;line-height:1.15}.action .pm-go .b small{display:block;font-size:11.5px}
 /* ---- Premium Dark: the management reskin ----
@@ -379,6 +396,24 @@ body.pd .pm-kv>span:first-child{color:var(--tx);font-weight:600}body.pd .pm-kv>s
 body.pd .pm-kv .b.small{min-height:44px;min-width:56px;padding:5px 12px;font-size:13.5px;font-weight:700;text-align:center}
 body.pd .pm-warn,body.pd .pm-kv>span.pm-warn{color:var(--warn)}
 body.pd .pm-also{margin:16px 2px 8px;font-size:12px;font-weight:800;letter-spacing:1.4px;color:var(--tx2)}
+body.pd .mt{padding-top:4px}
+body.pd .mt-board{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+body.pd .mt-comp{font-size:12px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--sky);margin:0 0 8px}body.pd .mt-comp small{font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--tx2)}
+body.pd .mt-sc .t{font-size:17px;font-weight:800;color:var(--tx)}body.pd .mt-sc .t.us{color:var(--amber)}body.pd .mt-sc .s{font-size:34px;font-weight:800;color:var(--tx);letter-spacing:1px}
+body.pd .mt-ck{margin:10px 0 6px;color:var(--tx2)}body.pd .mt-ck b{font-size:22px;color:var(--tx);font-weight:800}
+body.pd .mt-bar{border-radius:3px;background:var(--panel2)}body.pd .mt-bar>i{border-radius:3px;background:var(--sky)}body.pd .mt-bar>u{border-radius:2px;background:var(--tx2)}body.pd .mt-bar>u.us{background:var(--amber)}body.pd .mt-bar>s{background:var(--line)}
+body.pd .mt-so{margin:10px 0 0;color:var(--tx2)}body.pd .mt-so .m{font-weight:800;color:var(--tx)}body.pd .mt-so .g{color:var(--amber)}body.pd .mt-so .x{color:var(--warn)}body.pd .mt-so .o{color:var(--mut)}
+body.pd .mt-feed{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px 4px;margin:0 0 12px}
+body.pd .mt-fh{font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--sky);margin:0 0 6px}body.pd .mt-fh small{font-weight:400;letter-spacing:0;text-transform:none;color:var(--mut);font-size:12px}
+body.pd .mt-l{padding:8px 0;border-top:1px solid var(--line2);font-size:14.5px;color:var(--tx)}body.pd #mt-feed>.mt-l:first-child{border-top:0}
+body.pd .mt-l .mn{color:var(--mut);font-size:13.5px;padding-top:1px}body.pd .mt-l.dim{color:var(--tx2)}
+body.pd .mt-l.goal{background:linear-gradient(90deg,rgba(255,176,32,.16),rgba(255,176,32,0) 70%);margin:0 -14px;padding:9px 14px;border-top-color:transparent}
+body.pd .mt-l.goal .tx b{color:var(--tx);letter-spacing:.5px}body.pd .mt-l.goal.us .tx b{color:var(--amber)}
+body.pd .mt-l .sc{display:inline-block;padding:0 7px;border-radius:6px;background:var(--panel2);font-weight:800;font-variant-numeric:tabular-nums;color:var(--tx)}
+body.pd .mt-l .cd{border-radius:2px}body.pd .mt-l .tag{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--warn)}
+body.pd .mt-l.ws{font-size:13px;font-weight:700;color:var(--tx2);padding:9px 0}
+body.pd .mt-l.now{font-size:16px}body.pd .mt-l.now.goal{font-size:16.5px}
+body.pd .mt-act .b{min-height:48px}
 body.pd .pm-cap{margin:0 2px 7px;font-size:12.5px;color:var(--tx2);line-height:1.3}
 body.pd:not(.md-wide) .action .pm-go .b{min-height:54px;font-size:15px;line-height:1.15;padding:6px 6px;border-radius:11px;flex-direction:column;gap:1px;text-align:center}
 body.pd .action .pm-go .b small{font-size:11.5px;font-weight:600;opacity:.8}
@@ -771,7 +806,7 @@ const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qb5c';   // milestone 4, Stage Q, Q-b5c: the Pre-match screen (UI09 the team comparison, UI10 Back to club; John, 17 December 2026, from the pictures of that morning): Play the match on Home opens it, and the week is played only by the choice made there. The screens only; no rule, no result and no saved game is touched. Before it, as 1.8.0-matchday-qb5b, Q-b5b: the Money views (John, 17 December 2026, from the pictures of the day before): Summary, Forecast (UI16) and Statement (UI17). The screens only; no rule, no result and no saved game is touched. Before it, as 1.8.0-matchday-qb5a2, Q-b5a completed: what John asked for before closing it (16 December 2026, 18:32): the consolidated scout report (UI08), the Home crowds view (UI24), the For sale table's width (Q34) and two lines of the Scout tab. Before it, as 1.8.0-matchday-qb5a, the checkpoint he reviewed: the interface cleanup, information and navigation he agreed the same day (UI01, UI02, UI03, UI05, UI06, UI07, UI11, UI12, UI15, UI19, UI20, UI23, Q14 and his advice lines 1 to 7; screens only: no rule, result or saved game is touched). Before it, as 1.8.0-matchday-qb5a0, its first step: the development build separated (UI04; John, 16 December 2026: "Please implement UI04 first, as its own commit with its own full regression before proceeding with the interface changes"). The customer game is built without the development tools, which are in soccer-manager-91-dev.html; nothing else about the game is changed. Before it, build 1.8.0-matchday-qb4c: milestone 4, Stage Q, the artwork review (John, 15 December 2026, 11:41: "Please go ahead with the 6.3 cm pole at all three sizes, pointing from the linesman's hand to the tip as designed"): the linesman's 35 flag rows made again with a visible pole and the whole cloth, and nothing else: no source differs from the closing build of Q-b3 and Q-b4 (1.8.0-matchday-qb4b, 6d7974d) but this line. That build (John, 14 December 2026, 16:56): the football in a highlight is played at 2.0 times real-life speed unless another pace is chosen (it was 1.7), and nothing else differs from the Q-b4 checkpoint (1.8.0-matchday-qb4, d95ee6e). That checkpoint (camera and artwork; John, 11 and 14 December 2026):the camera's short, deliberate cuts (to the linesman's raised flag when a goal is disallowed for offside, on every stage; on a phone, to the man going off and then the substitute at a change, and to the flag at an offside when the linesman is out of the picture), the man going off drawn as he leaves and named, and the man a pass is for timing his run to be onside as it is played (V12). Behind its own switch on the Development card; with it off, the Q-b3 build (1.8.0-matchday-qb3, spectacular moments at the approved frequencies) exactly. The record, the engine, balance and saves are untouched
+const APP_VERSION = '1.8.0-matchday-qb5d';   // milestone 4, Stage Q, Q-b5d: the text match (UI14; John, 17 December 2026, 18:51, MATCHDAY-STAGE-Q-B5D-DECISIONS.md): a third way to follow a match, in the middle of the choices; the durations stated for each way measured and reworded (his D5). Before that, Q-b5c: the Pre-match screen
 const CHANGELOG = [
   { v:'1.8.0', when:'November 2026', notes:[
     'Tactics. You now decide how your team plays as well as its formation. On the Squad screen, under Match plan, there are four choices: Mentality (Defensive, Balanced, Attacking), Passing (Short, Mixed, Direct), Pressing (Low, Normal, High) and Shooting (Work it in, Balanced, Shoot on sight). Each one tells you what it gains you, what it costs and whom it suits.',
@@ -954,7 +989,7 @@ function serialize(state){
 // The game in progress is saved after every action. If the browser will not take it, S.saveFailed is set and every screen says so
 // until a save succeeds again (saveWarn, in render): a failed save is never passed over in silence.
 async function save(){ if (!S.state) return false; let ok = false; try{ E.saveCurrent(S.state); ok = S.keepOld? false : await Store.set(SAVE_KEY, serialize(S.state)); }catch(e){ ok = false; }
-  const was = !!S.saveFailed; S.saveFailed = !ok; if (was !== S.saveFailed && S.screen && S.screen!=='matchview'){ try{ render(); }catch(e){} } return ok; }
+  const was = !!S.saveFailed; S.saveFailed = !ok; if (was !== S.saveFailed && S.screen && S.screen!=='matchview' && S.screen!=='matchtext'){ try{ render(); }catch(e){} } return ok; }
 const SAVE_FAIL_WORDS = 'Your browser\'s storage is full or switched off.';
 function saveWarn(){ return `<div class="savewarn" role="alert"><b>This game is not being saved.</b> ${SAVE_FAIL_WORDS} It will be lost when this page closes unless you export it to a file${S.slotCount? ', or delete a saved game you no longer need' : ''}.<div class="sw-b"><button class="b small" data-a="exportgame">Export to a file</button>${S.screen!=='saves'? '<button class="b small" data-a="saves">Saved games</button>' : ''}</div></div>`; }
 // A copy of the whole game as a file, for keeping outside the browser or carrying to another device. The file holds exactly what a
@@ -1050,7 +1085,8 @@ function fmtEuroTie(t){ if (!t) return ''; if (t.final) return `${euroComp(t.com
 function toast(msg){ const t = $('#toast'); t.textContent = msg; toastPlace(t); t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('show'), 2200); }
 /* Where the toast shows (presentation only). The old look, and the match screen in either look, keep it where it was, low on the screen. In the new look it sits over the club's name in the header, or at the top of a screen that has no header, so it never covers a figure, a row or a button. */
 function toastPlace(t){ const b = document.body.classList; if (!b.contains('pd') || b.contains('md-wide')){ t.classList.remove('top'); t.style.top = ''; return; } const c = $('.clubbar'); const r = c && c.getBoundingClientRect(); t.classList.add('top'); t.style.top = Math.round(r && r.height? r.top + 3 : 10)+'px'; }
-function go(screen){ if (S.md && S.md.viewer && screen!=='matchview') Matchday.ui.closeViewer(); S.retrainAsk = null; if (screen==='pass') clearManagerUI();   // the hand-over screen: the next manager starts clean
+function go(screen){ if (S.md && (S.md.viewer || S.md.text) && screen!=='matchview' && screen!=='matchtext') Matchday.ui.closeViewer();   // (Stage Q, Q-b5d: the text match is closed as the watched match is)
+  S.retrainAsk = null; if (screen==='pass') clearManagerUI();   // the hand-over screen: the next manager starts clean
   S.screen = screen; document.body.classList.toggle('md-wide', screen==='matchview'); render(); $('#main').scrollTop = 0; }
 
 // ---------- Premium Dark (the management reskin; presentation only) ----------
@@ -1061,7 +1097,7 @@ function go(screen){ if (S.md && S.md.viewer && screen!=='matchview') Matchday.u
 // Nothing here reads or writes the game: no action, label, figure or saved field is added, removed or changed.
 const PD_THEME = !/[?&]classic\b/.test(location.search);
 const pdOn = () => PD_THEME;
-const PD_NARROW = new Set(['title','setup','hof','pass','weekmulti','standings','fixtures','results','sacked','weekdone','gameover','saves','matchpick','matchresult','report','stats','oppo','prematch']);   /* on a wide screen these keep to one centred column */
+const PD_NARROW = new Set(['title','setup','hof','pass','weekmulti','standings','fixtures','results','sacked','weekdone','gameover','saves','matchpick','matchresult','report','stats','oppo','prematch','matchtext']);   /* on a wide screen these keep to one centred column */
 const PD_HERO = { h1:'hero', icon:'user', flow:true };
 /* Grouping, and nothing else: the page heading stays on top; each <h2> with what follows it, up to the next <h2>,
    goes into one card, and so does whatever comes before the first <h2>. No word, figure or control is added, removed
@@ -1118,7 +1154,7 @@ function render(){
   const pd = pdOn(); document.body.classList.toggle('pd', pd);
   main.dataset.s = S.screen; main.dataset.w = PD_NARROW.has(S.screen)? 'n' : '';
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = pd? '#07131E' : '#0055AA';
-  if (!st || S.screen==='title' || S.screen==='setup' || S.screen==='pass' || S.screen==='halftime' || S.screen==='htfirst' || S.screen==='matchview' || S.screen==='matchpick' || ((S.screen==='saves'||S.screen==='help'||S.screen==='hof'||S.screen==='whatsnew') && !st)){
+  if (!st || S.screen==='title' || S.screen==='setup' || S.screen==='pass' || S.screen==='halftime' || S.screen==='htfirst' || S.screen==='matchview' || S.screen==='matchtext' || S.screen==='matchpick' || ((S.screen==='saves'||S.screen==='help'||S.screen==='hof'||S.screen==='whatsnew') && !st)){
     hdr.innerHTML = ''; hdr.style.display='none'; nav.style.display='none';
   } else {
     hdr.style.display=''; nav.style.display='';
@@ -1129,7 +1165,7 @@ function render(){
   }
   const r = SCREENS[S.screen];
   const out = r();
-  main.innerHTML = (S.saveFailed && st && S.screen!=='matchview' && S.screen!=='matchpick'? saveWarn() : '') + out.main;
+  main.innerHTML = (S.saveFailed && st && S.screen!=='matchview' && S.screen!=='matchtext' && S.screen!=='matchpick'? saveWarn() : '') + out.main;
   act.innerHTML = out.action || '';
   act.style.display = out.action? '' : 'none';
   a11y(); fitTables();
@@ -2875,7 +2911,9 @@ async function act(a, d){
     case 'pm-back': S.pm = null; go('home'); break;
     case 'pm-watch': await pmGo('watch'); break;
     case 'pm-instant': await pmGo('instant'); break;
+    case 'pm-text': await pmGo('text'); break;   // (Stage Q, Q-b5d: the text match)
     case 'pm-htwatch': await pmGo('htwatch'); break;
+    case 'pm-httext': await pmGo('httext'); break;
     case 'pm-htskip': await pmGo('htskip'); break;
     case 'pm-htkeep': await pmGo('htkeep'); break;
     case 'continue-week':
@@ -2888,7 +2926,7 @@ async function act(a, d){
   }
 }
 
-function inMatchday(){ return !!(S.md && (S.screen==='matchpick' || S.screen==='matchview' || S.screen==='matchresult')) || S.screen==='htfirst'; }
+function inMatchday(){ return !!(S.md && (S.screen==='matchpick' || S.screen==='matchview' || S.screen==='matchtext' || S.screen==='matchresult')) || S.screen==='htfirst'; }
 function firstActive(){ const st = S.state; const i = st.managers.findIndex(m=>!m.retired); return i<0? 0 : i; }
 function startTurn(idx){
   const st = S.state; E.saveCurrent(st); E.setCurrent(st, idx); clearManagerUI();
@@ -3027,13 +3065,13 @@ SCREENS.prematch = function(){
   const watching = !many && (!subsNow || ht==='never');   // the way of following the match is chosen on this screen
   const reduced = typeof window!=='undefined' && !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (watching && Matchday.stageDOn && Matchday.stageDOn()) team += kv('replays', 'Goal replays', `<button class="b small quiet" data-a="md-replays" id="md-replays-pm" aria-pressed="${Matchday.replays.on}" aria-label="Goal replays">${Matchday.replays.on? 'On' : 'Off'}</button>`);
-  const tail = watching? `<p class="pm-note" data-k="watching">Watching takes about a minute and a half${reduced? ', with reduced motion' : ''}. Skip to the result at any time.</p>` : many? `<p class="pm-note" data-k="later">You choose how to follow your match when the phone comes back to you.</p>`
-    : `<p class="pm-note" data-k="first-half">Watching the first half takes about forty seconds. Skip to half-time at any time. Keep the team makes no changes: the match plays on, to watch or not on matchday.</p>`;   // (the words that stood under the three choices on The first half screen, carried here with the choices)
+  const tail = watching? `<p class="pm-note" data-k="watching">Watching takes about two minutes${reduced? ', with reduced motion' : ''}, a little less with goal replays off; the text match about 50 seconds. Skip to the result at any time.</p>` : many? `<p class="pm-note" data-k="later">You choose how to follow your match when the phone comes back to you.</p>`
+    : `<p class="pm-note" data-k="first-half">Watching the first half takes about a minute; the text first half about 20 seconds. Skip to half-time at any time. Keep the team makes no changes: the match plays on, to follow on matchday.</p>`;   // (the durations measured at Q-b5d and approved by John, 17 December 2026, 18:51, his D5: MATCHDAY-STAGE-Q-B5D-PROPOSAL.md, section 7)
   // ---- the bar at the foot: what plays the week, and Back to club ----
   const b2 = (a, top, under) => `<button class="b quiet pm-b2" data-a="${a}"><span>${top}</span> <small>${under}</small></button>`, b1 = (a, top, under) => `<button class="b" data-a="${a}"><span>${ic('play')}${top}</span> <small>${under}</small></button>`;   // (two lines to the eye, one phrase to a screen reader: "Watch the match")
   const go = many? `<div class="pm-go n1"><button class="b" data-a="ready">Ready for kick-off</button></div>`
-    : (subsNow && ht!=='never')? `<div class="pm-go n3">${b1('pm-htwatch', 'Watch', 'the first half')}${b2('pm-htskip', 'Straight to', 'the team talk')}${b2('pm-htkeep', 'Keep', 'the team')}</div>`
-    : `<div class="pm-go n2">${b1('pm-watch', 'Watch', 'the match')}${b2('pm-instant', 'Instant', 'result')}</div>`;   // (the text match takes the middle place at Q-b5d: John, 17 December 2026, "the Text button should not appear until the text-based match viewer is functional")
+    : (subsNow && ht!=='never')? `<div class="pm-go n2">${b1('pm-htwatch', 'Watch', 'the first half')}${b2('pm-httext', 'Text', 'the first half')}${b2('pm-htskip', 'Straight to', 'the team talk')}${b2('pm-htkeep', 'Keep', 'the team')}</div>`   // (Stage Q, Q-b5d: two rows of two, John, 17 December 2026, 18:51)
+    : `<div class="pm-go n3">${b1('pm-watch', 'Watch', 'the match')}${b2('pm-text', 'Text', 'match')}${b2('pm-instant', 'Instant', 'result')}</div>`;   // (Stage Q, Q-b5d: the text match in its middle place)   // (the text match takes the middle place at Q-b5d: John, 17 December 2026, "the Text button should not appear until the text-based match viewer is functional")
   return { main: `<div class="pm" data-s="${st.season}" data-w="${st.week}"><h1 class="pg">Pre-match</h1><p class="pm-sub" data-k="fixture">${comp}. ${where(fx)} <b>${esc(m0.O.name)}</b>.</p>${pmBlock(st, m0)}${also}
     <section class="card pm-team"><div class="pm-h"><span>Your team</span></div>${team}</section>${tail}</div>`,
     action: `<div class="pm-act"><p class="pm-cap">${many? 'Nothing is played until every manager is ready.' : 'Nothing has been played yet.'}</p>${go}<button class="b quiet pm-back" data-a="pm-back">&lsaquo;&nbsp; Back to club</button></div>` };
@@ -3046,12 +3084,12 @@ async function pmGo(how){
   if (S.screen!=='prematch' || S.pmBusy || !p || p.s!==st.season || p.w!==st.week || p.cur!==st.cur || st.weekStep || multi()) return;
   S.pmBusy = true;
   try { S.pm = null;
-    S.pmGo = how==='watch' || how==='instant'? { first: how } : { ht: 'sb-'+how, used: false };   // carried into matchday, or to the first half-time of the rules-on game
+    S.pmGo = how==='watch' || how==='instant' || how==='text'? { first: how } : { ht: 'sb-'+how, used: false };   // carried into matchday, or to the first half-time of the rules-on game
     await playWeek();
   } finally { S.pmBusy = false; }
 }
 // what the Pre-match choice means once the week is settled: the way of following the first match (Matchday.ui.startWeek), used once
-function pmFirst(){ const g = S.pmGo; S.pmGo = null; if (!g || multi()) return null; return g.first || (g.ht==='sb-htwatch' && !g.used? 'watch' : null); }   // (Watch the first half, in a week that brought no half-time stop: the match is watched)
+function pmFirst(){ const g = S.pmGo; S.pmGo = null; if (!g || multi()) return null; return g.first || (g.ht==='sb-htwatch' && !g.used? 'watch' : g.ht==='sb-httext' && !g.used? 'text' : null); }   // (Watch the first half, in a week that brought no half-time stop: the match is watched)
 
 // ---------- Stage S (checkpoint S-c): substitutes, planned changes and half-time ----------
 // With the substitution rules on (E.subsOn), a manager names two substitutes and up to two planned changes on the Squad screen,
@@ -3182,7 +3220,8 @@ const SUBS_SCREENS = {
     const both = st.managers.filter(m => !m.retired && (m.userClub===H.id || m.userClub===A.id));
     return { main: `<h1>The first half</h1><div class="md-tie"><span class="${v.side==='H'?'hot':''}">${esc(H.name)}</span><br><span class="dim" style="font-size:14px">v</span><br><span class="${v.side==='A'?'hot':''}">${esc(A.name)}</span></div>
       ${both.length > 1? `<p class="dim">${both.map(m => esc(m.managerName)).join(' and ')}: this is both your matches. Watch the first half together; each of you then has the team talk alone.</p>` : ''}
-      <button class="b" data-a="sb-htwatch">Watch the first half<br><span class="dim">About forty seconds. Skip to half-time at any time.</span></button>
+      <button class="b" data-a="sb-htwatch">Watch the first half<br><span class="dim">About a minute. Skip to half-time at any time.</span></button>
+      <button class="b quiet" data-a="sb-httext">Text the first half<br><span class="dim">About 20 seconds. Skip to half-time at any time.</span></button>
       <button class="b quiet" data-a="sb-htskip">Straight to the team talk</button>
       <button class="b quiet" data-a="sb-htkeep">Keep the team<br><span class="dim">No changes. The match plays on, to watch or not on matchday.</span></button>` };   // (Keep the team stays one tap: John, 8 December 2026, 15:17)
   },
@@ -3250,11 +3289,12 @@ async function subsAct(a, d){
     case 'sb-pcrm': sp.planned = (sp.planned||[]).filter((_, i)=>i!==+d.n); render(); break;
     case 'sb-cover': sp.cover = d.v==='none'? { GK: 'best', DEF: 'none', MID: 'none', FWD: 'none' } : null; render(); break;
     case 'sb-htset': mgr().halfTime = d.v==='every'? undefined : d.v; render(); break;
-    case 'sb-htwatch': case 'sb-htskip': { const v = S.ht.v; S.htSeen = S.htSeen || {}; S.htSeen[v.home + '-' + v.away] = a==='sb-htwatch'? 'watched' : 'skipped';
+    case 'sb-htwatch': case 'sb-httext': case 'sb-htskip': { const v = S.ht.v; S.htSeen = S.htSeen || {}; S.htSeen[v.home + '-' + v.away] = a==='sb-htwatch'? 'watched' : a==='sb-httext'? 'told' : 'skipped';
       if (a==='sb-htskip'){ go('halftime'); break; }
       const ws = st.weekStep, comp = String(v.comp||'league').replace(/-final$/, ''), label = comp==='league'? `League, week ${ws.week}. First half.` : E.CFG.CUPS[comp]? `${E.CFG.CUPS[comp].name}. First half.` : euroComp(comp)? `${euroComp(comp).name}. First half.` : 'First half.';
       let pres = null; try { pres = Matchday.withTimeline(Matchday.captureFirstHalf(st, v, { season: ws.season, week: ws.week })); } catch(err){ console.error('first half could not be built', err); }
       if (!pres){ toast('The first half could not be shown. On to the team talk.'); go('halftime'); break; }
+      if (a==='sb-httext'){ Matchday.ui.textHalf(pres, label.replace(/\. First half\.$/, '').replace(/^First half\.$/, ''), () => go('halftime')); break; }   // (Stage Q, Q-b5d: told as text, then the same team talk)
       Matchday.ui.watchHalf(pres, label, () => go('halftime')); break; }
     case 'sb-htopen': S.ht.open = !S.ht.open; S.ht.pickOff = null; S.pcEdit = null; render(); break;
     case 'sb-htoff': S.ht.pickOff = +d.id; render(); break;

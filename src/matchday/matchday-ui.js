@@ -75,7 +75,7 @@
     let round;
     if (C.multi()) round = E.activeManagers(st).map(m=>st.managers.indexOf(m)).filter(i=>matchesFor(results, st.managers[i].userClub).length);
     else round = [st.cur];
-    S.md = { round, ri: -1, queue: [], passing: false, viewer: null, current: null, first: (!C.multi() && opts && (opts.first==='watch' || opts.first==='instant'))? opts.first : null };
+    S.md = { round, ri: -1, queue: [], passing: false, viewer: null, current: null, first: (!C.multi() && opts && (opts.first==='watch' || opts.first==='instant' || opts.first==='text'))? opts.first : null };
     nextManager();
   }
   function nextManager(){
@@ -105,8 +105,64 @@
     const how = S.md.first; S.md.first = null;
     if (how==='watch'){ act('md-watch', {}); return; }
     if (how==='instant'){ act('md-instant', {}); return; }
+    if (how==='text'){ act('md-text', {}); return; }   // (Stage Q, Q-b5d)
     C.go('matchpick'); }
 
+  // ---------- the text match (Stage Q, Q-b5d, UI14; John, 17 December 2026, 18:51) ----------
+  // It reads the match's presentation (capture and timeline, about 50 ms, no scene and no pictures) and tells it as text in real
+  // time (MD.text). Nothing about the match is decided here: the week was played before this opens. opts.pres: a half already built
+  // (the rules-on first half); opts.second: the second half on its own, from just before its restart.
+  function openText(m, opts){
+    const S = C.S; opts = opts || {}; let pres;
+    try { pres = opts.pres || MD.withTimeline(MD.capture(S.state, m, S.state.lastWeekInfo)); } catch(err){ console.error('text match capture failed', err); return null; }
+    const t = { pres, m, label: opts.label || (m? compLabel(m, S.results && S.results.week) : ''), half: !!(pres.subs && pres.subs.range && pres.subs.range[1]), second: !!opts.second, done: false };
+    S.md.text = t; C.go('matchtext'); startText(t, opts); return t;
+  }
+  const mtEsc = s => C.esc(String(s===undefined || s===null? '' : s));
+  function startText(t, opts){
+    const S = C.S, pres = t.pres, us = C.user(), usH = pres.teams.home.clubId===us.id, P = MD.PERIODS;
+    const feed = C.$('#mt-feed');
+    const lineHtml = (l, mark) => { const mine = l.side? (l.side==='H')===usH : false, mn = l.min? `${l.min}'` : '';
+      if (l.kind==='whistle' || l.kind==='kickoff') return `<div class="mt-l ws" data-k="${l.kind}">${mtEsc(l.text)}</div>`;
+      let tx = mtEsc(l.text);
+      if (l.kind==='goal') tx = `<b>GOAL!</b> ${tx}<span class="sc">${l.score[0]}-${l.score[1]}</span>`;
+      else if (l.kind==='red') tx = `<span class="cd r" aria-label="Red card"></span>${tx}`;
+      else if (l.kind==='booking') tx = `<span class="cd y" aria-label="Yellow card"></span>${tx}`;
+      else if (l.kind==='nogoal') tx = `<span class="tag">NO GOAL</span> ${tx}`;
+      const cls = ['mt-l', l.kind==='goal'? 'goal' + (mine? ' us' : '') : '', l.kind==='offside' || (l.kind==='chance' && !l.big)? 'dim' : '', l.so? 'so' : ''].filter(Boolean).join(' ');
+      return `<div class="${cls}" data-k="${l.kind}"><span class="mn">${mn}</span><span class="tx">${tx}</span></div>`; };
+    // the board: only what has been told so far (the score from the goals told; the shoot-out's tally from the kicks told)
+    const told = { h: 0, a: 0, so: [], goals: [] };
+    const board = s => {
+      const sc = C.$('#mt-score'); if (sc) sc.textContent = `${told.h} - ${told.a}`;
+      const sec = s.ended? s.end : s.matchSecond, et = sec > P.regulation.end || (s.ended && s.end > P.regulation.end);
+      const minute = s.ended? Math.round(s.end/60) : Math.min(et? 120 : 90, Math.floor(sec/60) + (sec > 0? 1 : 0));
+      const phase = s.ended? (t.half? 'Half-time' : 'Full time') : told.so.length || s.so? 'Penalties' : et? 'Extra time' : sec >= P.regulation.half? 'Second half' : 'First half';
+      const ck = C.$('#mt-clock'); if (ck) ck.innerHTML = `<b>${minute}'</b>${phase}`;
+      const hd = C.$('#mt-held'); if (hd) hd.textContent = s.held? 'Paused for the moment' : '';
+      const bar = C.$('#mt-bar-i'); if (bar) bar.style.width = Math.min(100, sec/s.end*100).toFixed(2) + '%';
+    };
+    const soRow = () => { const el = C.$('#mt-so'); if (!el || !told.so.length) return; el.hidden = false; const mark = l => l.scored? '<span class="k g" aria-label="scored">●</span>' : '<span class="k x" aria-label="missed">✕</span>';
+      const row = side => { const mine = told.so.filter(l => l.side===side), first = mine.slice(0, 5).map(mark); for (let i = first.length; i < 5; i++) first.push('<span class="k o" aria-label="to come">○</span>'); const sd = mine.slice(5); return first.join('') + (sd.length? '<span class="k sd"> | </span>' + sd.slice(-2).map(mark).join('') : ''); };
+      const sc = told.so[told.so.length - 1].soScore || [0, 0]; el.innerHTML = `<span class="r">${row('H')}</span><span class="m">Penalties ${sc[0]} - ${sc[1]}</span><span class="r a">${row('A')}</span>`; };
+    t.playback = MD.text.createTextPlayback(pres, {
+      from: opts.second? MD.text.secondHalfFrom(pres) : 0,
+      onLine: (l, i, mark) => {
+        if (l.kind==='goal'){ if (l.side==='H') told.h++; else told.a++; const end = MD.text.endOf(pres), bar = C.$('#mt-bar'); if (bar) bar.insertAdjacentHTML('beforeend', `<u class="${(l.side==='H')===usH? 'us' : ''}" style="left:calc(${(Math.min(l.t, end)/end*100).toFixed(2)}% - 2px)"></u>`); }
+        if (l.kind==='sokick'){ told.so.push(l); soRow(); }
+        if (!feed) return;
+        const prev = feed.querySelector('.mt-l.now'); if (prev) prev.classList.remove('now');
+        feed.insertAdjacentHTML('afterbegin', lineHtml(l, mark));
+        if (!mark.earlier && !mark.skipped){ const el = feed.firstElementChild; if (el) el.classList.add('now'); }
+        const live = C.$('#mt-live'); if (live && !mark.earlier && !mark.skipped) live.textContent = (l.min? l.min + ' minutes. ' : '') + (l.kind==='goal'? 'Goal! ' : '') + l.text;   // (a screen reader hears each new line once; the feed itself is not read out again)
+      },
+      onClock: s => board(s),
+      onState: s => { const b = C.$('#mt-play'); if (b){ b.textContent = s.playing || s.ended? 'Pause' : 'Resume'; b.setAttribute('aria-pressed', String(!s.playing && !s.ended)); } const sp = C.$('#mt-speed'); if (sp){ sp.textContent = s.speed===2? '1x' : '2x'; sp.setAttribute('aria-label', s.speed===2? 'Normal speed' : 'Double speed'); } },
+      onEnd: s => { t.done = true; board(s); const act = C.$('#act'); if (act) act.innerHTML = `<button class="b" data-a="md-fulltime" id="mt-end">${t.half? 'Half-time team talk' : 'Full time'}</button>`; },
+    });
+    board(t.playback.state());
+    t.playback.play();
+  }
   // ---------- viewer ----------
   function openViewer(m, stateOf, review, opts){
     const S = C.S, st = stateOf || S.state;   // stateOf: the copy of the game a preview friendly was played in (previewMatch below)
@@ -401,7 +457,8 @@
   /*>DEV*/
 
   function closeViewer(){
-    const S = C.S; const v = S.md && S.md.viewer; if (!v) return;
+    const S = C.S; if (S.md && S.md.text){ try { if (S.md.text.playback) S.md.text.playback.dispose(); } catch(e){} S.md.text = null; }   // (Stage Q, Q-b5d: the text match)
+    const v = S.md && S.md.viewer; if (!v) return;
     if (v.meter && !v.meter.done){ v.meter.done = true; MD.ui.measuring = false; }
     if (v.onResize && root.removeEventListener){ root.removeEventListener('resize', v.onResize); if (v.resizeT) root.clearTimeout(v.resizeT); }
     try { if (v.playback) v.playback.dispose(); } catch(e){}
@@ -421,7 +478,7 @@
         const reduced = reducedMotion();
         return { main: `<h1>Matchday</h1><p class="dim">${compLabel(m, S.results.week)}. ${where}.</p>
           <div class="md-tie"><span class="${us?'hot':''}">${esc(m.home.name)}</span><br><span class="dim" style="font-size:14px">v</span><br><span class="${!us?'hot':''}">${esc(m.away.name)}</span></div>
-          ${m.S && S.htSeen && S.htSeen[MD.ui.halfKey(m)]? `<button class="b" data-a="md-watch2">Watch the second half<br><span class="dim">From the restart, with the changes made at half-time.</span></button><button class="b quiet" data-a="md-watch">Watch the whole match</button>` : `<button class="b" data-a="md-watch">Watch the match<br><span class="dim">About a minute and a half${reduced? ', with reduced motion' : ''}. Skip to the result at any time.</span></button>`}
+          ${m.S && S.htSeen && S.htSeen[MD.ui.halfKey(m)]? `<button class="b" data-a="md-watch2">Watch the second half<br><span class="dim">From the restart, with the changes made at half-time.</span></button><button class="b quiet" data-a="md-text2">Text match: the second half<br><span class="dim">About 25 seconds, from the restart, with the changes made at half-time.</span></button><button class="b quiet" data-a="md-watch">Watch the whole match</button>` : `<button class="b" data-a="md-watch">Watch the match<br><span class="dim">About two minutes${reduced? ', with reduced motion' : ''}, a little less with goal replays off. Skip to the result at any time.</span></button><button class="b quiet" data-a="md-text">Text match<br><span class="dim">About 50 seconds. Skip to the result at any time.</span></button>`}
           <button class="b" data-a="md-instant">Instant result</button>
           ${MD.stageDOn && MD.stageDOn()? `<button class="b quiet" data-a="md-replays" id="md-replays-pre" aria-pressed="${replaysOn()}">Goal replays: ${replaysOn()? 'on' : 'off'}</button>` : ''}
           ${C.multi()? `<p class="dim">${esc(C.mgr().managerName)}'s game. Nobody else's result is shown until everyone has had their turn.</p>` : ''}` };
@@ -437,6 +494,20 @@
           <div class="md-comm" id="md-comm" aria-live="polite" role="status">${S.md.preview? 'A friendly for the style preview. It does not count.' : S.md.label? esc(S.md.label) : esc(compLabel(S.md.queue[0].m, S.results.week))}${p.official.attendance? ' Attendance '+E.fmt(p.official.attendance)+'.' : ''}</div>
           <div class="md-log" id="md-log" aria-label="Match events"></div></div>`,
           action: `<div class="md-controls"><button class="b" data-a="md-play" id="md-play" aria-label="Play or pause">Pause</button><button class="b quiet on" data-a="md-speed" data-s="1" id="md-speed-1" aria-label="Normal speed">1x</button><button class="b quiet" data-a="md-speed" data-s="2" id="md-speed-2" aria-label="Double speed">2x</button><button class="b quiet" data-a="md-speed" data-s="4" id="md-speed-4" aria-label="Four times speed">4x</button><button class="b quiet" data-a="md-skip">Skip</button></div>` };
+      },
+      // Stage Q, Q-b5d: the text match. The board stays at the top while the commentary below it is scrolled, and the controls stay at
+      // the foot (John, 18:51: "The manager should be able to review earlier commentary without losing access to the scoreboard or
+      // playback controls"). Nothing on it moves but text.
+      matchtext(){
+        const t = S.md.text, p = t.pres, u = C.user(), usH = p.teams.home.clubId===u.id;
+        return { main: `<div class="mt" data-half="${t.half? 1 : 0}"><div class="mt-board"><div class="mt-comp"><span>Text match</span><small>${esc(t.label)}${t.half? '. First half' : t.second? '. Second half' : ''}</small></div>
+          <div class="mt-sc"><span class="t ${usH? 'us' : ''}">${esc(p.teams.home.name)}</span><span class="s" id="mt-score">0 - 0</span><span class="t a ${!usH? 'us' : ''}">${esc(p.teams.away.name)}</span></div>
+          <div class="mt-ck"><span id="mt-clock"><b>0'</b>First half</span><span id="mt-held"></span></div>
+          <div class="mt-bar" id="mt-bar" aria-hidden="true"><i id="mt-bar-i"></i>${t.half? '' : `<s style="left:${(MD.PERIODS.regulation.half/MD.text.endOf(p)*100).toFixed(2)}%"></s>`}${MD.text.endOf(p) > MD.PERIODS.regulation.end? `<s style="left:${(MD.PERIODS.regulation.end/MD.text.endOf(p)*100).toFixed(2)}%"></s>` : ''}</div>
+          <div class="mt-so" id="mt-so" hidden aria-live="polite"></div></div>
+          <div class="mt-feed"><div class="mt-fh"><span>Commentary</span><small>Newest first</small></div><div id="mt-feed" aria-label="Match commentary, newest first"></div></div>
+          <p class="sr" id="mt-live" aria-live="polite" role="status"></p></div>`,
+          action: `<div class="mt-act"><button class="b quiet" data-a="mt-play" id="mt-play" aria-pressed="false">Pause</button><button class="b quiet" data-a="mt-speed" id="mt-speed" aria-label="Double speed">2x</button><button class="b" data-a="mt-skip">${t.half? 'Skip to half-time' : 'Skip to result'}</button></div>` };
       },
       matchresult(){
         const m = S.md.current; const u = C.user(); const us = m.home.id===u.id;
@@ -472,13 +543,18 @@
     switch (a){
       case 'md-watch2': { const q = S.md.queue[0]; const ok = openViewer(q.m, null, null, { from: MD.PERIODS.regulation.half }); if (!ok){ C.toast('Could not build the match view. Showing the result.'); S.md.current = S.md.queue.shift().m; C.go('matchresult'); } break; }   // (Stage S, S-d)
       case 'md-watch': { const q = S.md.queue[0]; const ok = openViewer(q.m); if (!ok){ C.toast('Could not build the match view. Showing the result.'); S.md.current = S.md.queue.shift().m; C.go('matchresult'); } break; }
+      // Stage Q, Q-b5d: the text match, the whole match or the second half on its own (rules on, after the team talk)
+      case 'md-text': case 'md-text2': { const q = S.md.queue[0]; const ok = openText(q.m, { second: a==='md-text2' }); if (!ok){ C.toast('Could not tell the match. Showing the result.'); S.md.current = S.md.queue.shift().m; C.go('matchresult'); } break; }
+      case 'mt-play': { const t = S.md && S.md.text; if (t && t.playback && !t.done) t.playback.toggle(); break; }
+      case 'mt-speed': { const t = S.md && S.md.text; if (t && t.playback && !t.done) t.playback.setSpeed(t.playback.state().speed===2? 1 : 2); break; }
+      case 'mt-skip': { const t = S.md && S.md.text; if (t && t.playback && !t.done){ try { t.playback.skip(); } catch(err){ console.error('text match skip failed', err); act('md-fulltime', {}); } } break; }
       case 'md-instant': { S.md.current = S.md.queue.shift().m; if (C.Track) C.Track.send('match_instant', {}); C.go('matchresult'); break; }
       /*DEV<*/case 'md-measure': { MD.ui.measuring = true; C.toast('Measuring is on. Watch any match for a minute.'); break; }
       case 'md-measure-close': { const el = C.$('#md-meter'); if (el && el.parentNode) el.parentNode.removeChild(el); if (v && v.playback && !v.done) v.playback.play(); break; }/*>DEV*/
       case 'md-fkzoom': if (v && v.review && v.playback){ MD.iso.fkZoom = MD.iso.fkZoom===false? true : false; C.toast(MD.iso.fkZoom? 'Wider phone camera for long free kicks' : 'Normal phone camera'); }   // stage B2: the same kick again with the other phone camera (then as Watch it again)
       // falls through
       case 'md-review-again': if (v && v.review && v.playback){ v.done = false; const el = C.$('#act'); if (el) el.innerHTML = `<button class="b quiet" data-a="md-fulltime">Back to the list</button>`; v.playback.seek(v.review.a); MD.audio.start(); v.playback.play(); } break;
-      case 'md-fulltime': { if (S.md && S.md.half){ closeViewer(); const back = S.md.half.onDone; S.md = null; back(); break; }   // (Stage S, S-d: the first half, watched at half-time: on to the team talk)
+      case 'md-fulltime': { if (S.md && S.md.half){ closeViewer(); const back = S.md.half.onDone; S.md = null; back(); break; }   // (the first half, watched or told as text)   // (Stage S, S-d: the first half, watched at half-time: on to the team talk)
         if (S.md.preview){ closeViewer(); const pm = S.md.queue.shift().m, back = S.md.back || 'stylepreview'; S.md = null; if (back==='stylepreview') S.spLast = pm; C.go(back); break; }   // a preview friendly: back to its screen, nothing kept
         closeViewer(); S.md.current = S.md.queue.shift().m; C.go('matchresult'); break; }
       case 'md-continue': nextMatch(); break;
@@ -521,6 +597,9 @@
   // Stage S, S-d: a half of a match under way, watched before the half-time team talk; onDone goes on from it
   function watchHalf(pres, label, onDone){ const S = C.S; S.md = { round: [], ri: 0, queue: [], passing: false, viewer: null, current: null, half: { onDone }, label };
     const v = openViewer(null, null, null, { pres }); if (!v){ S.md = null; C.toast('Could not build the match view.'); onDone(); } }
+  // Stage Q, Q-b5d: a first half under way told as text before the half-time team talk; onDone goes on from it
+  function textHalf(pres, label, onDone){ const S = C.S; S.md = { round: [], ri: 0, queue: [], passing: false, viewer: null, current: null, half: { onDone }, label };
+    const t = openText(null, { pres, label }); if (!t){ S.md = null; C.toast('Could not tell the first half.'); onDone(); } }
   const halfKey = m => m.home.id + '-' + m.away.id;
-  MD.ui = { install, startWeek, afterPass, act, closeViewer, mountRenderer, getView, compLabel, matchesFor, previewMatch, watchHalf, halfKey };
+  MD.ui = { install, startWeek, afterPass, act, closeViewer, mountRenderer, getView, compLabel, matchesFor, previewMatch, watchHalf, textHalf, halfKey };
 })(typeof window!=='undefined'? window : globalThis);
