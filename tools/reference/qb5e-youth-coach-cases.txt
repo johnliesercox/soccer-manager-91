@@ -1,0 +1,42 @@
+Youth coach, proposed and today. Academy grade 1, Division 4, 4000 intakes a line, from the engine's own intake (seed 1991).
+Prospects: how many arrive. Room: average points of potential above skill. Wages: the youth coach's wages for the 42 weeks, Division 4 rates.
+
+1. No youth coach all season
+   G = 0.00; proposed: +0 potential, no extra prospect; measured 1.00 prospects, room 15.0, skill 24.0
+   today (grade at the intake 0): +0, no extra; measured 1.00 prospects, room 15.0; wages £3,360
+2. Excellent all season
+   G = 3.00; proposed: +12 potential, one extra prospect; measured 2.00 prospects, room 27.0, skill 24.0
+   today (grade at the intake 3): +12, one extra; measured 2.00 prospects, room 27.0; wages £50,400
+3a. Average to Excellent at halfway (weeks 1-21 Average, 22-42 Excellent)
+   G = 2.00; proposed: +8 potential, one extra prospect; measured 2.00 prospects, room 23.0, skill 24.0
+   today (grade at the intake 3): +12, one extra; measured 2.00 prospects, room 27.0; wages £30,450
+3b. None to Excellent at halfway (weeks 1-21 none, 22-42 Excellent)
+   G = 1.50; proposed: +6 potential, one extra prospect; measured 2.00 prospects, room 21.0, skill 24.0
+   today (grade at the intake 3): +12, one extra; measured 2.00 prospects, room 27.0; wages £26,880
+4a. Excellent, dismissed with four weeks left (weeks 1-38 Excellent, 39-42 none)
+   G = 2.71; proposed: +11 potential, one extra prospect; measured 2.00 prospects, room 26.0, skill 24.0
+   today (grade at the intake 0): +0, no extra; measured 1.00 prospects, room 15.1; wages £45,920
+4b. Excellent all season but one week without him, in week 30 (his earlier example)
+   G = 2.93; proposed: +12 potential, one extra prospect; measured 2.00 prospects, room 26.9, skill 24.0
+   today (grade at the intake 3): +12, one extra; measured 2.00 prospects, room 27.0; wages £49,280
+5. Excellent hired for the final week only (weeks 1-41 none)
+   G = 0.07; proposed: +0 potential, no extra prospect; measured 1.00 prospects, room 15.0, skill 24.1
+   today (grade at the intake 3): +12, one extra; measured 2.00 prospects, room 27.0; wages £4,480
+6a. Several changes: none 1-10, Good 11-25, Excellent 26-30, Average 31-42
+   G = 1.36; proposed: +5 potential, no extra prospect; measured 1.00 prospects, room 20.0, skill 24.0
+   today (grade at the intake 1): +4, no extra; measured 1.00 prospects, room 19.0; wages £18,800
+6b. Several changes: Good 1-12, Excellent 13-34, Good 35-42 (Excellent also for a moment in week 6: that week counts as Excellent)
+   G = 2.55; proposed: +10 potential, one extra prospect; measured 2.00 prospects, room 25.0, skill 24.0
+   today (grade at the intake 2): +8, one extra; measured 2.00 prospects, room 23.0; wages £39,000
+7a. Old save opened in week 30 with Excellent employed, kept to the end (weeks 1-29 counted at the grade found: Excellent)
+   G = 3.00; proposed: +12 potential, one extra prospect; measured 2.00 prospects, room 27.0, skill 24.0
+   today (grade at the intake 3): +12, one extra; measured 2.00 prospects, room 27.0; wages £50,400
+7b. Old save opened in week 30 with no youth coach, Excellent hired for the last two weeks
+   G = 0.14; proposed: +1 potential, no extra prospect; measured 1.00 prospects, room 16.0, skill 24.0
+   today (grade at the intake 3): +12, one extra; measured 2.00 prospects, room 26.9; wages £5,600
+7c. Moves to a club in week 25 (a computer club: no youth coach before) and hires Excellent at once
+   G = 1.29; proposed: +5 potential, no extra prospect; measured 1.00 prospects, room 20.0, skill 24.0
+   today (grade at the intake 3): +12, one extra; measured 2.00 prospects, room 26.9; wages £23,520
+7d. Relegation scrap: takes over in week 20 and hires Excellent at once
+   G = 1.64; proposed: +7 potential, one extra prospect; measured 2.00 prospects, room 22.0, skill 24.0
+   today (grade at the intake 3): +12, one extra; measured 2.00 prospects, room 27.0; wages £29,120
