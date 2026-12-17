@@ -41,12 +41,30 @@
 //   node tools/scouting-balance.js --press                  let the manager choose a high press too (see above)
 //   node tools/scouting-balance.js --set '{"LINE":0.06}'    try other values of Engine.CFG.SCOUTING (nothing is saved)
 //   node tools/scouting-balance.js --grades '{"style":1}'   try a rule that gives a thing at another grade (nothing is saved)
+//   node tools/scouting-balance.js --figures                also a manager who reads the Pre-match screen's figures (Stage Q, Q-b5c)
+//
+// --figures (Stage Q, Q-b5c, 17 December 2026). The Pre-match screen shows, beside the report's words, the figures the words are drawn
+// from: his own eleven's Overall, Defence, Midfield and Attack always (the Squad screen's figures), their Overall with an Average
+// scout, and their three lines as well with a Good or an Excellent one; whole numbers, and none against another manager's club. A
+// word says more, level or less; a figure says by how much. So three more managers are measured, each following the same report as
+// before AND reading the figures his grade is shown: he has learned the plan that does best for each margin in points between the
+// two sides (their figure less his, as the screen shows them), and where he has met too few matches with exactly that margin he
+// reads it more broadly, and at the last as the words alone. He is taught and marked exactly as the others are. How many matches
+// he must have met with a margin before he trusts it over the words is his own to settle, and he settles it from the games he is
+// taught on and never from those he is marked on: he teaches himself on half of them, tries each threshold on the other half, and
+// keeps the one that did best; "never" is one of the thresholds, and with it he is the manager who goes by the words. So he uses
+// the figures as well as a manager who learns from experience can, and is not marked down for chasing margins he has met too
+// seldom. A Useless scout's manager is shown no figure of theirs, so his line does not change. Without --figures the tool measures
+// and prints exactly what it always has. The limits S1 to S6 are then held for the managers who read the figures (section 8).
+// A manager who knew the engine's arithmetic could do more with the figures than one who learns from experience; whatever he
+// does, he cannot do better than the ceiling, the best plan for each match with everything known, and section 8 holds the limits
+// for the ceiling as well.
 // Nothing in the game uses this tool.
 const path = require('path');
 const E = require(path.join(__dirname, '..', 'engine.js')); const S = E.CFG.SCOUTING, T = E.CFG.TACTICS;
 const args = process.argv.slice(2); const flag = n => { const i = args.indexOf(n); return i < 0? null : (args[i + 1] && !/^--/.test(args[i + 1])? args[i + 1] : true); };
 if (flag('--set')) Object.assign(S, JSON.parse(flag('--set'))); if (flag('--grades')) Object.assign(S.GRADE, JSON.parse(flag('--grades')));
-const WORLDS = +(flag('--worlds') || 48), SEASONS = +(flag('--seasons') || 2), FORM = flag('--formation') || '4-4-2', PLAY = flag('--play')? +flag('--play') : 0, QUIET = !!flag('--quiet'), PRESS = !!flag('--press');
+const WORLDS = +(flag('--worlds') || 48), SEASONS = +(flag('--seasons') || 2), FORM = flag('--formation') || '4-4-2', PLAY = flag('--play')? +flag('--play') : 0, QUIET = !!flag('--quiet'), PRESS = !!flag('--press'), FIG = !!flag('--figures');
 const f2 = x => (x >= 0? '+' : '') + x.toFixed(2), f1 = x => x.toFixed(1);
 let bad = 0; const say = (ok, id, text) => { console.log((ok? 'ok   ' : 'LOOK ') + id + '  ' + text); if (!ok) bad++; };
 
@@ -82,10 +100,24 @@ function keys(st, opp, home, tier){ const V = home? 'H' : 'A', own = 't:' + tier
     list.push([v, h].join('|'), v);
     // he knows his own side too: each reading of the report is tried first with the standing of his own club and then without
     const full = []; for (const k of list) full.push(own + '|' + k, k); full.push('');
-    out['g' + g] = full; }
+    out['g' + g] = full;
+    // --figures: the same report read with the Pre-match screen's figures for that grade. The margins are their figure less his, in
+    // the whole numbers the screen shows; `band` reads a margin more broadly (level within a point, then by a few points, then more).
+    if (FIG && g >= 1){ const F = figures(st, opp), fig = [];
+      if (R.whole === undefined && !R.lines){ out['n' + g] = full; continue; }   // (never: an Average scout's report has the whole; kept so that a figure is only ever read where the screen shows it)
+      const O = 'O:' + F.all, Ob = 'B:' + band(F.all), Ln = R.lines? 'N:' + [F.def, F.mid, F.att].join(',') : null, Lb = R.lines? 'M:' + [F.def, F.mid, F.att].map(band).join(',') : null;
+      if (m && sty){ if (Lb) fig.push(J(v, Lb, sty, m)); fig.push(J(v, Ob, sty, m)); }
+      if (sty){ if (Lb) fig.push(J(v, Lb, sty)); fig.push(J(v, Ob, sty)); }
+      if (Ln) fig.push(J(v, h, Ln), J(v, Ln)); if (Lb) fig.push(J(v, h, Lb), J(v, Lb));
+      fig.push(J(v, h, O), J(v, O), J(v, h, Ob), J(v, Ob));
+      const fullN = []; for (const k of fig) fullN.push('#' + own + '|' + k, '#' + k); out['n' + g] = fullN.concat(full); } }   // ('#' marks a reading of the figures: see MINFS)
   return out; }
-const POLICIES = ['fixed', 'self', 'selfvenue', 'g0', 'g1', 'g2', 'g3'];
-const LABEL = { balanced: 'all-Balanced all season', fixed: 'the one best plan for every club, set once and left', self: 'the best plan for a side of his standing, set once', selfvenue: 'the same, a plan for home and a plan for away (no scout)', g0: 'following a Useless scout\'s report', g1: 'following an Average scout\'s report', g2: 'following a Good scout\'s report', g3: 'following an Excellent scout\'s report', oracle: 'the ceiling: the best plan for each match, everything known' };
+// the figures of the Pre-match screen (ui.html, pmModel): his eleven as picked, theirs as they would field it today; whole numbers
+const band = d => d <= -9? '-3' : d <= -5? '-2' : d <= -2? '-1' : d <= 1? '0' : d <= 4? '+1' : d <= 8? '+2' : '+3';
+function figures(st, opp){ const U = st.clubs[st.userClub], a = E.teamStrength(E.buildXI(st, U, st.userSel, U.formation)), b = E.teamStrength(E.autoSelect(st, opp)), r = Math.round;
+  return { all: r(E.sidePower(b)) - r(E.sidePower(a)), def: r(b.defEff) - r(a.defEff), mid: r(b.mid) - r(a.mid), att: r(b.att) - r(a.att) }; }
+const POLICIES = ['fixed', 'self', 'selfvenue', 'g0', 'g1', 'g2', 'g3'].concat(FIG? ['n1', 'n2', 'n3'] : []);
+const LABEL = { balanced: 'all-Balanced all season', fixed: 'the one best plan for every club, set once and left', self: 'the best plan for a side of his standing, set once', selfvenue: 'the same, a plan for home and a plan for away (no scout)', g0: 'following a Useless scout\'s report', g1: 'following an Average scout\'s report', g2: 'following a Good scout\'s report', g3: 'following an Excellent scout\'s report', oracle: 'the ceiling: the best plan for each match, everything known', n1: 'an Average scout\'s report, and its figure', n2: 'a Good scout\'s report, and its figures', n3: 'an Excellent scout\'s report, and its figures' };
 
 // ---- the games: a club of each division and each standing ----
 function pickClub(seed, i){ const probe = E.newGame({ seed }); const d = 1 + (i % 4); const cs = probe.clubs.filter(c => c.div === d).sort((a, b) => E.expectedPos(probe, a) - E.expectedPos(probe, b)); return cs[(Math.floor(i/4)*5 + i) % cs.length].id; }
@@ -97,7 +129,7 @@ function collect(){ let cs = 0;
       while (st.season === season){ const U = setUp(st); const fx = E.nextFixture(st);
         if (fx.type === 'league' && fx.opp && !E.isHuman(st, fx.opp.id)){ const O = fx.opp, xiU = E.buildXI(st, U, st.userSel, U.formation), xiO = E.autoSelect(st, O); let truth = null;
           const pts = PLANS.map(a => { const M = fx.home? E.matchModel(st, U, O, xiU, xiO, { tH: a }) : E.matchModel(st, O, U, xiO, xiU, { tA: a }); truth = fx.home? M.tA : M.tH; const c = chances(M); return fx.home? c.home : c.away; });
-          fixtures.push({ fold: i % 2, cs, tier, div: U.div, pts, keys: keys(st, O, fx.home, tier), truth }); }
+          fixtures.push({ fold: i % 2, w: i, cs, tier, div: U.div, pts, keys: keys(st, O, fx.home, tier), truth }); }
         E.advanceWeek(st); unsack(st); if (st.userClub !== club) break; } }
     if (!QUIET && (i + 1) % 24 === 0) console.error(`   ${i + 1} of ${WORLDS} games played (${fixtures.length} league matches)`); }
   return cs; }
@@ -106,11 +138,19 @@ function collect(){ let cs = 0;
 function learnFold(list){ const sum = {}, n = {}; const seen = new Set();
   for (const f of list){ seen.clear(); for (const p of POLICIES) for (const k of f.keys[p]){ if (seen.has(k)) continue; seen.add(k); const a = sum[k] || (sum[k] = new Float64Array(PLANS.length)); n[k] = (n[k] || 0) + 1; for (let j = 0; j < PLANS.length; j++) a[j] += f.pts[j]; } }
   const best = {}; for (const k of Object.keys(sum)){ let bi = OPEN[0]; for (const j of OPEN) if (sum[k][j] > sum[k][bi]) bi = j; best[k] = { plan: bi, n: n[k] }; } return best; }
-function choose(table, f, pol){ for (const k of f.keys[pol]){ const b = table[k]; if (b && (b.n >= MIN || k === '')) return b.plan; } return ZI; }
+function choose(table, f, pol, minf){ const mf = minf === undefined? MIN : minf; for (const k of f.keys[pol]){ const b = table[k]; if (b && (b.n >= (k[0] === '#'? mf : MIN) || k === '')) return b.plan; } return ZI; }
+// --figures: how often a margin must have been met before it is trusted over the words. Settled from the taught games alone: taught
+// on half of them (A), each threshold is tried on the other half (B), and the other way round; the best is kept, and the words alone
+// (Infinity) unless a threshold does better. The tables it is then used with are learned from twice as many games, so it is doubled.
+const MINFS = [Infinity, 160, 80, 40, 20, 10], NPOL = ['n1', 'n2', 'n3'];
+function settle(A, B){ const tA = learnFold(A), tB = learnFold(B), out = {};
+  for (const p of NPOL){ let best = Infinity, bv = -Infinity; for (const c of MINFS){ let v = 0; for (const f of B) v += f.pts[choose(tA, f, p, c)]; for (const f of A) v += f.pts[choose(tB, f, p, c)]; if (v > bv + 1e-9){ bv = v; best = c; } } out[p] = 2*best; }
+  return out; }
 function score(){ // each match is given the plan a manager taught on the OTHER half of the games would choose
   const tabs = [learnFold(fixtures.filter(f => f.fold !== 0)), learnFold(fixtures.filter(f => f.fold !== 1))];
-  for (const f of fixtures){ f.got = { balanced: f.pts[ZI], oracle: Math.max(...OPEN.map(j => f.pts[j])) }; f.plan = {}; for (const p of POLICIES){ const b = choose(tabs[f.fold], f, p); f.plan[p] = b; f.got[p] = f.pts[b]; } }
-  return { whole: learnFold(fixtures) }; }
+  const minf = FIG? [0, 1].map(fo => { const T = fixtures.filter(f => f.fold !== fo); return settle(T.filter(f => (f.w >> 1) % 2 === 0), T.filter(f => (f.w >> 1) % 2 === 1)); }) : [{}, {}];   // (each from the games that manager is taught on, never from those he is marked on)
+  for (const f of fixtures){ f.got = { balanced: f.pts[ZI], oracle: Math.max(...OPEN.map(j => f.pts[j])) }; f.plan = {}; for (const p of POLICIES){ const b = choose(tabs[f.fold], f, p, minf[f.fold][p]); f.plan[p] = b; f.got[p] = f.pts[b]; } }
+  return { whole: learnFold(fixtures), minf, minfWhole: FIG? settle(fixtures.filter(f => f.fold === 0), fixtures.filter(f => f.fold === 1)) : {} }; }
 
 // points over a 30-match league season, by club-season, so that "give or take" is of whole seasons
 function seasonTable(sel){ const by = {}; for (const f of fixtures){ if (sel && !sel(f)) continue; const b = by[f.cs] || (by[f.cs] = { n: 0, got: {} }); b.n++; for (const k of Object.keys(f.got)) b.got[k] = (b.got[k] || 0) + f.got[k]; }
@@ -161,13 +201,33 @@ say(all.g3.overVenue <= 1.5, 'S3', `it is not decisive: the best report is worth
 say(Math.max(step('g1', 'g0'), step('g2', 'g1'), step('g3', 'g2')) <= 1.0, 'S4', `no one step up is disproportionate: the largest is ${f2(Math.max(step('g1', 'g0'), step('g2', 'g1'), step('g3', 'g2')))} points a season (limit 1.0)`);
 say(Object.values(tiers).every(t => t.g3.overVenue <= 2.0), 'S5', `nor for any kind of club: top ${f2(tiers.top.g3.overVenue)}, middle ${f2(tiers.middle.g3.overVenue)}, bottom ${f2(tiers.bottom.g3.overVenue)} over what each can do with no scout (limit 2.0 each)`);
 
+// ---- 8. the managers who read the Pre-match screen's figures (--figures; Stage Q, Q-b5c) ----
+if (FIG){ console.log('\n8. Managers who read the figures on the Pre-match screen as well as the report (Stage Q, Q-b5c)');
+  const by = {}; for (const f of fixtures){ const b = by[f.cs] || (by[f.cs] = { n: 0, d: { 1: 0, 2: 0, 3: 0 } }); b.n++; for (const g of [1, 2, 3]) b.d[g] += f.got['n' + g] - f.got['g' + g]; }
+  const rows = Object.values(by).filter(b => b.n >= 20), mean = a => a.reduce((x, y) => x + y, 0)/a.length, se = a => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m)*(y - m), 0)/(a.length - 1)/a.length); };
+  const add = {}; for (const g of [1, 2, 3]){ const v = rows.map(b => 30*b.d[g]/b.n); add[g] = [mean(v), se(v)]; }
+  console.log('   ' + 'the manager'.padEnd(46) + 'by the words alone'.padStart(20) + 'with the figures'.padStart(18) + '   what the figures add');
+  console.log('   ' + 'a Useless scout (no figure of theirs is shown)'.padEnd(46) + f2(all.g0.overVenue).padStart(20) + f2(all.g0.overVenue).padStart(18) + '   nothing');
+  for (const g of [1, 2, 3]) console.log('   ' + ['', 'an Average scout (their Overall)', 'a Good scout (Overall and three lines)', 'an Excellent scout (the same figures)'][g].padEnd(46) + f2(all['g' + g].overVenue).padStart(20) + f2(all['n' + g].overVenue).padStart(18) + `   ${f2(add[g][0])} (give or take ${add[g][1].toFixed(2)})`);
+  console.log(`   (points over a 30-match league season, over what a manager can do with no scout; the ceiling, with everything about the match known, is ${f2(all.oracle.overVenue)})`);
+  { const ch = g => { let c = 0; for (const f of fixtures) if (f.plan['n' + g] !== f.plan['g' + g]) c++; return (100*c/fixtures.length).toFixed(0) + '%'; }, th = v => v === Infinity? 'never (he goes by the words)' : 'after ' + v + ' matches';
+    console.log(`   a different plan is chosen because of the figures in ${ch(1)} of matches by an Average scout's manager, ${ch(2)} by a Good scout's and ${ch(3)} by an Excellent scout's`);
+    console.log(`   when he trusts a margin over the words, settled from the games he is taught on (the two halves): Average ${learned.minf.map(m => th(m.n1)).join(' and ')}; Good ${learned.minf.map(m => th(m.n2)).join(' and ')}; Excellent ${learned.minf.map(m => th(m.n3)).join(' and ')}`); }
+  const stepN = [all.n1.gain - all.g0.gain, all.n2.gain - all.n1.gain, all.n3.gain - all.n2.gain];
+  console.log('   The same limits, for the managers who read the figures:');
+  say(all.n3.gain <= all.oracle.gain + 1e-9 && all.g0.gain <= all.n1.gain + 0.05 && all.n1.gain <= all.n2.gain + 0.05 && all.n2.gain <= all.n3.gain + 0.05, 'S1 with the figures', `a better scout is never worth less than a worse one: ${f2(all.g0.overVenue)}, ${[1, 2, 3].map(g => f2(all['n' + g].overVenue)).join(', ')} over what a manager can do with no scout`);
+  say(all.n1.overVenue >= 0.25 && all.n3.overVenue >= 0.25, 'S2 with the figures', `there is an advantage in using the scouting system: Average ${f2(all.n1.overVenue)} (give or take ${all.n1.seV.toFixed(2)}), Good ${f2(all.n2.overVenue)}, Excellent ${f2(all.n3.overVenue)}`);
+  say(all.n3.overVenue <= 1.5 && all.oracle.overVenue <= 1.5, 'S3 with the figures', `it is not decisive: the best report with its figures is worth ${f2(all.n3.overVenue)} points a season over what a manager can do with no scout (limit 1.5); and no reading of any figures can be worth more than the ceiling, ${f2(all.oracle.overVenue)}, which is inside the limit too`);
+  say(Math.max(...stepN) <= 1.0 && all.oracle.gain - all.g0.gain <= 1.0, 'S4 with the figures', `no one step up is disproportionate: the largest is ${f2(Math.max(...stepN))} points a season (limit 1.0); and from a Useless scout to the ceiling is ${f2(all.oracle.gain - all.g0.gain)}, so no step could be`);
+  say(Object.values(tiers).every(t => t.n3.overVenue <= 2.0 && t.oracle.overVenue <= 2.0), 'S5 with the figures', `nor for any kind of club: top ${f2(tiers.top.n3.overVenue)}, middle ${f2(tiers.middle.n3.overVenue)}, bottom ${f2(tiers.bottom.n3.overVenue)} (limit 2.0 each); the ceilings are ${f2(tiers.top.oracle.overVenue)}, ${f2(tiers.middle.oracle.overVenue)}, ${f2(tiers.bottom.oracle.overVenue)}`); }
+
 // ---- 7. whole seasons really played, following each grade's reports (legs and all) ----
 if (PLAY){ console.log(`\n7. Whole seasons really played, the manager following each grade's reports week by week (${PLAY} seasons a policy from the same starts, at clubs of every division and standing; legs and all)`);
-  const pols = ['balanced', 'fixed', 'self', 'selfvenue', 'g0', 'g1', 'g2', 'g3']; const res = {}, worth = {};
+  const pols = ['balanced', 'fixed', 'self', 'selfvenue', 'g0', 'g1', 'g2', 'g3'].concat(FIG? ['n1', 'n2', 'n3'] : []); const res = {}, worth = {};
   for (const pol of pols){ const per = [], wv = [];
     for (let s = 0; s < PLAY; s++){ const seed = 7000 + s, club = pickClub(seed, s); const st = E.newGame({ seed, userClub: club }); let pts = 0, xp = 0, n = 0; const pos0 = E.expectedPos(st, st.clubs[club]), tier = pos0 <= 5? 'top' : pos0 <= 11? 'middle' : 'bottom';
       for (let w = 0; w < E.CFG.WEEKS; w++){ const c = setUp(st); const fx = E.nextFixture(st); let plan = PLANS[ZI]; const league = fx.type === 'league' && fx.opp && !E.isHuman(st, fx.opp.id);
-        if (pol !== 'balanced' && fx.opp && !E.isHuman(st, fx.opp.id)){ const f = { keys: keys(st, fx.opp, fx.home, tier) }; plan = PLANS[choose(learned.whole, f, pol)]; }
+        if (pol !== 'balanced' && fx.opp && !E.isHuman(st, fx.opp.id)){ const f = { keys: keys(st, fx.opp, fx.home, tier) }; plan = PLANS[choose(learned.whole, f, pol, learned.minfWhole[pol])]; }
         if (E.PLAN_KEYS.some(k => plan[k])) c.tactics = { m: plan.m, p: plan.p, r: plan.r, s: plan.s }; else delete c.tactics;
         if (league){ const O = fx.opp, xiU = E.buildXI(st, c, st.userSel, c.formation), xiO = E.autoSelect(st, O); const ch = chances(fx.home? E.matchModel(st, c, O, xiU, xiO, { tH: plan }) : E.matchModel(st, O, c, xiO, xiU, { tA: plan })); xp += fx.home? ch.home : ch.away; n++; }
         for (const m of E.advanceWeek(st)){ unsack(st); if (m.cup !== undefined || m.euro || (m.home.id !== club && m.away.id !== club)) continue; const mine = m.home.id === club? m.gH : m.gA, theirs = m.home.id === club? m.gA : m.gH; pts += mine > theirs? 3 : mine === theirs? 1 : 0; }
@@ -178,6 +238,9 @@ if (PLAY){ console.log(`\n7. Whole seasons really played, the manager following 
   console.log('   ' + 'the manager'.padEnd(62) + 'by what his play was worth, and over no scout'.padEnd(56) + 'by the points he took, and over no scout');
   for (const pol of pols){ const [dw, sw] = diff(worth[pol], worth.selfvenue), [dp, sp] = diff(res[pol], res.selfvenue); console.log(`   ${LABEL[pol].padEnd(62)}${(mean(worth[pol]).toFixed(2) + (pol === 'selfvenue'? '' : `   ${f2(dw)} (give or take ${sw.toFixed(2)})`)).padEnd(56)}${mean(res[pol]).toFixed(2)}` + (pol === 'selfvenue'? '' : `   ${f2(dp)} (give or take ${sp.toFixed(2)})`)); }
   const [d3] = diff(worth.g3, worth.selfvenue), [d2] = diff(worth.g2, worth.selfvenue), [d1] = diff(worth.g1, worth.selfvenue), [d0] = diff(worth.g0, worth.selfvenue);
-  say(d3 > 0 && d1 > d0 - 0.1, 'S6', `played through, legs and all, following the reports is still worth having: Useless ${f2(d0)}, Average ${f2(d1)}, Good ${f2(d2)}, Excellent ${f2(d3)} over what he can do with no scout, by what the play was worth`); }
+  say(d3 > 0 && d1 > d0 - 0.1, 'S6', `played through, legs and all, following the reports is still worth having: Useless ${f2(d0)}, Average ${f2(d1)}, Good ${f2(d2)}, Excellent ${f2(d3)} over what he can do with no scout, by what the play was worth`);
+  if (FIG){ const [n3] = diff(worth.n3, worth.selfvenue), [n2] = diff(worth.n2, worth.selfvenue), [n1] = diff(worth.n1, worth.selfvenue), [p3, s3] = diff(res.n3, res.g3), [w3, sw3] = diff(worth.n3, worth.g3);
+    say(n3 > 0 && n1 > d0 - 0.1, 'S6 with the figures', `played through, legs and all, by managers who read the figures: Useless ${f2(d0)} (no figure of theirs), Average ${f2(n1)}, Good ${f2(n2)}, Excellent ${f2(n3)} over what he can do with no scout, by what the play was worth`);
+    console.log(`        reading the figures as well as the words, an Excellent scout's manager took ${f2(p3)} points a season (give or take ${s3.toFixed(2)}), and his play was worth ${f2(w3)} (give or take ${sw3.toFixed(2)})`); } }
 
 console.log(bad? `\n${bad} line(s) to look at` : '\nevery line inside its limit'); process.exit(0);
