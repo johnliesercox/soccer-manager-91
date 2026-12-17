@@ -34,7 +34,9 @@ const q = (H, s) => Array.from(H.d.querySelectorAll(s));
 const nav = (H, k) => H.click(`[data-nav="${k}"]`, 25);
 const GR = ['Useless', 'Average', 'Good', 'Excellent'];
 // a game of the engine's own making put in the page; each manager's eleven is picked by the game's own selector
-const game = async (o = {}) => { const H = boot(Object.assign({ pre: seeded(o.page || 1) }, o.file? { file: o.file } : {}, o.reduced? { reduced: true } : {})); await H.start(o.names || ['John']); const A = H.app(), S = A.S, E = A.E;
+// (each page holds a game of a megabyte and its own timers: a part closes its pages when it is done with them, so that the suite does not hold them all at once)
+const PAGES = [], done = () => { for (const H of PAGES.splice(0)){ try { H.w.close(); } catch (e){} } };
+const game = async (o = {}) => { const H = boot(Object.assign({ pre: seeded(o.page || 1) }, o.file? { file: o.file } : {}, o.reduced? { reduced: true } : {})); PAGES.push(H); await H.start(o.names || ['John']); const A = H.app(), S = A.S, E = A.E;
   const g = E.newGame(Object.assign({ seed: o.seed || 19911216, userClub: o.club === undefined? 52 : o.club, gameId: 'qb5c' }, o.names? { managers: o.names } : {})); if (!o.names) g.managers[0].managerName = 'John'; S.state = g; S.hasSave = true;
   const KEY = o.file? 'sm91-subsprev-save' : 'sm91-save', u = () => S.state.clubs[S.state.userClub];
   const pickAll = () => { const st = S.state; for (let i = 0; i < st.managers.length; i++) E.withManager(st, i, s => { const c = s.clubs[s.userClub]; s.userSel = E.autoSelect(s, c, c.formation).map(x => x.p.id); s.euroSel = s.userSel.slice(); }); };
@@ -76,17 +78,19 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
     ok(/Selected/.test(T(H.d.querySelector('.pm-team'))) && /4-4-2, XI set/.test(T(H.d.querySelector('.pm-kv[data-k="selected"]'))) && /Default plan/.test(T(H.d.querySelector('.pm-kv[data-k="plan"]'))), 'Your team: the selection and the plan, in Home\'s own words');
     ok(H.errors.length === 0, 'no error on the page' + (H.errors.length? ': ' + H.errors[0] : '')); }
 
+  done();
   // ---------------- 2. entering, reading and leaving change nothing
   { const X = await game(), { H, A, S, E } = X; X.weeks(12); const st = S.state; X.u().staff.scout = 3; await X.home();
     const before = X.text(), stored = X.stored(), facts = () => JSON.stringify([st.season, st.week, X.u().balance, X.u().ledger.length, st.userSel, st.euroSel, X.u().formation, X.u().tactics || null, st.managers.map(m => m.ready)]), f0 = facts();
-    let ways = 0;
-    for (let i = 0; i < 10; i++){ await H.click('[data-a="play"]', 15); if (S.screen !== 'prematch') break; H.text();
+    let ways = 0, open = 0;
+    for (let i = 0; i < 10; i++){ await H.click('[data-a="play"]', 15); if (S.screen !== 'prematch') break; H.text(); if (X.text() === before && facts() === f0) open++;   // (checked with the screen open, each time: a change that undid itself on the next visit would otherwise pass)
       if (i % 5 === 0){ await H.click('[data-a="pm-back"]', 15); ways |= 1; }
       else if (i % 5 === 1){ await H.click('#main [data-a="oppo"]', 15); await H.click('[data-a="oppoback"]', 15); await H.click('[data-a="pm-back"]', 15); ways |= 2; }
       else if (i % 5 === 2){ await nav(H, 'squad'); await nav(H, 'table'); await nav(H, 'club'); await nav(H, 'home'); ways |= 4; }
       else if (i % 5 === 3){ await H.click('#md-replays-pm', 10); await H.click('#md-replays-pm', 10); await nav(H, 'home'); ways |= 8; }
       else { await nav(H, 'transfers'); await nav(H, 'home'); ways |= 16; } }
     ok(S.screen === 'home' && ways === 31, 'entered and left ten times: by Back to club, by the full Scout report and back, by each menu, and with the replays switch tapped');
+    ok(open === 10, 'each of the ten times, with the screen open, the game was the same text as before it was first opened (' + open + ' of 10)');
     ok(facts() === f0, 'the week is not advanced, no money has moved, and the selection, the formation and the plan are as they were');
     ok(X.text() === before, 'the game is the same text, to the last character (' + before.length.toLocaleString('en-GB') + ' characters)');
     await A.save(); ok(X.stored() === stored, 'and saved again it is the same save');
@@ -103,6 +107,7 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
       'and the same week as the engine plays with no screen at all: every result, scorer, card and crowd, the balance and the table (so no random number was drawn by any of the reading)');
     ok(H.errors.length === 0 && Y.H.errors.length === 0, 'no error on the page'); }
 
+  done();
   // ---------------- 3. the figures
   { const X = await game(), { H, A, S, E } = X; X.weeks(12); const st = S.state; await X.home();
     // his own: the Squad screen's
@@ -137,6 +142,7 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
       ok(r.def.me > 100 && r.def.shown[0] === String(r.def.me) && r.def.w[0] === 100 && r.all.w[1] <= 100, `a figure above 100 (made for the check: ${r.def.me}) fills its bar and is still shown as its number`); }
     ok(H.errors.length === 0, 'no error on the page' + (H.errors.length? ': ' + H.errors[0] : '')); }
 
+  done();
   // ---------------- 4. it follows the Squad screen; the plan's line; deliberate changes are kept
   { const X = await game(), { H, A, S, E } = X; X.weeks(12); const st = S.state, u = X.u(); u.staff.scout = 3; await X.open(); const r0 = X.rows(), fx = E.scoutFixture(st);
     ok(!H.d.querySelector('.pm-plan'), 'with the plan in the middle there is no line for it');
@@ -145,9 +151,14 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
     await nav(H, 'squad'); await H.click('[data-a="formation"][data-f="5-3-2"]', 20); let sq = await squadFig(); await nav(H, 'home'); await H.click('[data-a="play"]', 30); let r = X.rows();
     ok(u.formation === '5-3-2' && r.def.me === sq[0] && r.mid.me === sq[1] && r.att.me === sq[2] && (r.def.me !== r0.def.me || r.mid.me !== r0.mid.me) && H.d.querySelector('.pm-cmp').dataset.form === '5-3-2' && /in 5-3-2/.test(T(H.d.querySelector('.pm-note'))), `a change of formation: the comparison is the Squad screen's again (${sq.join(', ')}; it was ${r0.def.me}, ${r0.mid.me}, ${r0.att.me})`);
     ok(KEYS.every(k => r[k].op === r0[k].op), 'their figures do not move with his formation');
-    // the eleven: a man taken out of it
-    await nav(H, 'squad'); const out = st.userSel[st.userSel.length - 1]; await H.click(`[data-a="toggle"][data-id="${out}"]`, 20); sq = await squadFig(); await nav(H, 'home'); await H.click('[data-a="play"]', 30); r = X.rows();
-    ok(!st.userSel.includes(out) && r.def.me === sq[0] && r.mid.me === sq[1] && r.att.me === sq[2] && r.all.me === X.eng(fx).mine.all, `a change of eleven: the comparison is the Squad screen's again (${sq.join(', ')})`);
+    // the eleven: his three best outfield players taken out and his three weakest fit reserves put in, on the Squad screen. (Taking a man
+    // out is not enough: the engine fills an empty place with the best man left, and the figures need not move.)
+    await nav(H, 'squad'); const before11 = X.eng(fx).mine, inXI = st.userSel.map(id => st.players[id]).filter(p => p.pos !== 'GK').sort((a, b) => b.skill - a.skill).slice(0, 3), reserves = E.squadOf(st, u).filter(p => !st.userSel.includes(p.id) && p.pos !== 'GK' && E.available(p)).sort((a, b) => a.skill - b.skill).slice(0, 3);
+    for (const pl of inXI) await H.click(`[data-a="toggle"][data-id="${pl.id}"]`, 20); for (const pl of reserves) await H.click(`[data-a="toggle"][data-id="${pl.id}"]`, 20);
+    const out = inXI.map(pl => pl.id), brought = reserves.map(pl => pl.id), best = (() => { const s2 = E.teamStrength(E.autoSelect(st, u, u.formation)); return [Math.round(s2.defEff), Math.round(s2.mid), Math.round(s2.att)]; })();
+    sq = await squadFig(); await nav(H, 'home'); await H.click('[data-a="play"]', 30); r = X.rows();
+    ok(reserves.length === 3 && out.every(id => !st.userSel.includes(id)) && brought.every(id => st.userSel.includes(id)) && r.def.me === sq[0] && r.mid.me === sq[1] && r.att.me === sq[2] && r.all.me === X.eng(fx).mine.all, `a change of eleven (his three best outfield players out, his three weakest fit reserves in): the comparison is the Squad screen's again (${sq.join(', ')})`);
+    ok(sq.join() !== best.join() && (r.def.me !== before11.def || r.mid.me !== before11.mid || r.att.me !== before11.att), `and it is the eleven he has picked, not his best eleven (which would be ${best.join(', ')})`);
     // the plan
     await nav(H, 'squad'); await H.click('[data-a="tactic"][data-k="m"][data-v="1"]', 20); await H.click('[data-a="tactic"][data-k="r"][data-v="1"]', 20); await H.click('[data-a="tactic"][data-k="p"][data-v="1"]', 20); sq = await squadFig(); await nav(H, 'home'); await H.click('[data-a="play"]', 30); r = X.rows();
     const pl = H.d.querySelector('.pm-plan'), e = X.eng(fx), Tc = E.CFG.TACTICS, played = { def: e.sM.defEff*(1 - Tc.DEF_DOWN)*(1 - Tc.PRESS_DEF_HI), mid: e.sM.mid*(1 + Tc.PRESS_MID), att: e.sM.att*(1 + Tc.ATT_UP) };
@@ -165,25 +176,29 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
     // deliberate changes work, are saved and are played
     E.setTactics(st, 'm', 1); E.setTactics(st, 'r', 1); A.render(); const wk = st.week; await H.click('[data-a="pm-instant"]', 250); await H.waitFor(() => S.screen === 'matchresult', 'the result');
     const m = S.results.results.find(x => x.home.id === u.id || x.away.id === u.id), mine = m.home.id === u.id? m.tH : m.tA, saved = JSON.parse(X.stored()), su = saved.clubs.find(c => c && c.id === u.id);
-    ok(st.week === wk + 1 && mine.m === 1 && mine.r === 1 && mine.p === 1 && su.formation === '5-3-2' && su.tactics && su.tactics.m === 1 && !(saved.userSel || saved.managers[0].userSel).includes(out), 'the changes he made on the way are kept: the match was played to his plan, and the saved game has his formation, his plan and his eleven');
+    ok(st.week === wk + 1 && mine.m === 1 && mine.r === 1 && mine.p === 1 && su.formation === '5-3-2' && su.tactics && su.tactics.m === 1 && out.every(id => !(saved.userSel || saved.managers[0].userSel).includes(id)) && brought.every(id => (m.home.id === u.id? m.xiH : m.xiA).some(x => x.p.id === id)) && out.every(id => !(m.home.id === u.id? m.xiH : m.xiA).some(x => x.p.id === id)), 'the changes he made on the way are kept: the match was played to his plan and with his eleven, and the saved game has his formation, his plan and his selection');
     ok(H.errors.length === 0, 'no error on the page' + (H.errors.length? ': ' + H.errors[0] : '')); }
 
+  done();
   // ---------------- 5. what plays the week
   { const play = async how => { const X = await game(); X.weeks(12); await X.open(); const { H, S } = X, wk = S.state.week;
-      if (how === 'watch'){ await H.click('[data-a="pm-watch"]', 150); await H.waitFor(() => S.md && S.md.viewer && S.md.viewer.playback, 'the match to open'); X.seen = S.screen; await H.click('[data-a="md-skip"]', 150); await H.waitFor(() => H.has('[data-a="md-fulltime"]'), 'full time'); await H.click('[data-a="md-fulltime"]', 60); }
+      if (how === 'watch'){ await H.click('[data-a="pm-watch"]', 150); try { await H.waitFor(() => S.md && S.md.viewer && S.md.viewer.playback, 'the match to open'); } catch (e){ X.seen = S.screen; X.moved = S.state.week - wk; X.end = null; return X; }   // (not opened: reported below by name)
+        X.seen = S.screen; await H.click('[data-a="md-skip"]', 150); await H.waitFor(() => H.has('[data-a="md-fulltime"]'), 'full time'); await H.click('[data-a="md-fulltime"]', 60); }
       else { await H.click('[data-a="pm-instant"]', 250); await H.waitFor(() => S.screen === 'matchresult', 'the result'); X.seen = S.screen; }
       X.at = S.screen; X.moved = S.state.week - wk; await H.click('[data-a="md-continue"]', 60); X.then = S.screen; X.end = X.text(); return X; };
     const a = await play('instant'), b = await play('watch');
     ok(a.seen === 'matchresult' && a.moved === 1 && a.then === 'weekdone', 'Instant result plays the week and shows the result, with no Matchday screen between');
-    ok(b.seen === 'matchview' && b.at === 'matchresult' && b.moved === 1 && b.then === 'weekdone', 'Watch the match plays the week and opens the match, with no Matchday screen between');
-    ok(a.end === b.end, 'watched or not, the game is the same to the last character of its save (' + a.end.length.toLocaleString('en-GB') + ' characters)');
+    ok(b.seen === 'matchview' && b.at === 'matchresult' && b.moved === 1 && b.then === 'weekdone', 'Watch the match plays the week and opens the match, with no Matchday screen between' + (b.seen === 'matchview'? '' : ' | it showed ' + b.seen));
+    ok(!!b.end && a.end === b.end, 'watched or not, the game is the same to the last character of its save (' + a.end.length.toLocaleString('en-GB') + ' characters)');
     ok(a.H.errors.length === 0 && b.H.errors.length === 0, 'no error on the page');
     // a repeated or a rapid tap
     for (const [name, taps] of [['Instant result twice', ['pm-instant', 'pm-instant']], ['Instant result, then Watch the match', ['pm-instant', 'pm-watch']], ['Watch the match three times', ['pm-watch', 'pm-watch', 'pm-watch']], ['Instant result, then Back to club', ['pm-instant', 'pm-back']]]){
       const X = await game(); X.weeks(12); await X.open(); const { H, S } = X, wk = S.state.week, bs = taps.map(t => H.d.querySelector(`[data-a="${t}"]`)); for (const el of bs) el.click();   // one after another with no wait: the second arrives while the first is being answered
-      await H.waitFor(() => S.screen === 'matchresult' || (S.md && S.md.viewer && S.md.viewer.playback), 'the week to be played', 15000); await H.sleep(300);
-      ok(S.state.week === wk + 1 && S.results.week === wk, `${name}, tapped without a pause: one week is played (week ${wk} to ${S.state.week})`);
-      if (taps[0] === 'pm-instant'){ if (S.screen === 'matchresult'){ await H.click('[data-a="md-continue"]', 60); } ok(X.text() === a.end, `   and it is the same game as one tap leaves`); } }
+      await H.waitFor(() => S.state.week > wk, 'the week to be played', 15000); await H.sleep(700); const one = S.state.week === wk + 1 && !!S.results && S.results.week === wk;
+      ok(one, `${name}, tapped without a pause: one week is played (week ${wk} to ${S.state.week})`);
+      if (taps[0] === 'pm-instant'){ if (one && S.screen === 'matchresult') await H.click('[data-a="md-continue"]', 60); ok(one && X.text() === a.end, `   and it is the same game as one tap leaves`); }
+      else { let open = false; if (one){ try { await H.waitFor(() => S.md && S.md.viewer && S.md.viewer.playback, 'the match to open', 15000); open = S.screen === 'matchview'; } catch (e){} } ok(open, '   and the match is open, once'); }
+      done(); }
     // a choice left over from another week, or from another manager, plays nothing
     { const X = await game(); X.weeks(12); await X.open(); const { H, A, S } = X, wk = S.state.week; S.pm = { s: S.state.season, w: wk - 1, cur: 0 }; const t = X.text(); await H.click('[data-a="pm-instant"]', 200);
       ok(S.state.week === wk && X.text() === t && !S.results, 'a Pre-match screen left over from another week plays nothing');
@@ -194,6 +209,7 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
     { const X = await game(); X.weeks(12); const { H, S, E } = X; E.squadOf(S.state, X.u()).slice(9).forEach(p => { p.injury = 3; }); X.pickAll(); await X.open();
       const row = H.d.querySelector('.pm-kv[data-k="short"]'); ok(!!row && /Only 9 fit players: you will play 2 men short/.test(T(row)) && H.d.querySelector('.pm-cmp').dataset.picked === '9' && /9 men/.test(T(H.d.querySelector('.pm-note'))), 'with fewer than eleven fit players the screen says so before kick-off: "' + T(row) + '"'); } }
 
+  done();
   // ---------------- 6. the full Scout report and back; no match; two matches
   { const X = await game(), { H, S, E } = X; X.weeks(12); X.u().staff.scout = 2; await X.open(); const t = X.text(), opp = +H.d.querySelector('.pm-cmp').dataset.club;
     await H.click('#main .pm-int [data-a="oppo"]', 30); ok(S.screen === 'oppo' && +H.d.querySelector('.sct-h').dataset.club === opp && /Scout report/.test(H.text()), 'Full scout report opens the report on the same opponent');
@@ -204,9 +220,11 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
     ok(Y.E.nextFixture(s2).type === 'none' && /Skip to next week/.test(Y.H.act()), `a week with no match (week ${s2.week}): Home offers Skip to next week, as before`);
     const w2 = s2.week; await Y.H.click('[data-a="play"]', 250); ok(Y.S.screen !== 'prematch' && s2.week === w2 + 1, 'and it plays the week at once: there is no Pre-match screen');
     // two matches in a week: Arsenal, week 5
-    const Z = await game({ club: 0 }), { H: h, S: s, E: e } = Z; Z.weeks(4); Z.u().staff.scout = 3; await Z.open(); const blocks = q(h, '#main .pm-cmp'), a = Z.rows(0), b = Z.rows(1), ef = e.scoutEuroFixture(s.state), lf = e.scoutFixture(s.state);
+    const Z = await game({ club: 0 }), { H: h, S: s, E: e } = Z; Z.weeks(4); Z.u().staff.scout = 3;
+    Z.u().euroFormation = '5-3-2'; s.state.euroSel = e.autoSelect(s.state, Z.u(), '5-3-2').map(x => x.p.id);   // (his European eleven is made a different one from his league eleven, so that the check below shows which is compared)
+    await Z.open(); const blocks = q(h, '#main .pm-cmp'), a = Z.rows(0), b = Z.rows(1), ef = e.scoutEuroFixture(s.state), lf = e.scoutFixture(s.state);
     ok(blocks.length === 2 && !a.euro && b.euro && a.club === lf.opp.id && b.club === ef.opp.id && /Also this week/.test(h.text()) && /Played after the match above\./.test(h.text()), `two matches in a week: both comparisons on the one screen (${lf.opp.name}, then ${ef.opp.name})`);
-    ok(KEYS.every(k => b[k].me === Z.eng(ef).mine[k] && b[k].op === Z.eng(ef).theirs[k]) && /your European eleven as picked now/.test(T(q(h, '.pm-note')[1])), 'the European tie is compared against his European eleven');
+    ok(KEYS.every(k => a[k].me === Z.eng(lf).mine[k]) && KEYS.every(k => b[k].me === Z.eng(ef).mine[k] && b[k].op === Z.eng(ef).theirs[k]) && KEYS.some(k => a[k].me !== b[k].me) && q(h, '.pm-cmp')[1].dataset.form === '5-3-2' && /your European eleven as picked now, in 5-3-2/.test(T(q(h, '.pm-note')[1])), `the European tie is compared against his European eleven and formation, which here differ from his league eleven (${KEYS.map(k => a[k].me).join(', ')} in the league; ${KEYS.map(k => b[k].me).join(', ')} in Europe)`);
     ok(Z.notes(0).includes('mentality') && !Z.notes(1).includes('mentality') && !Z.notes(1).includes('passing') && Z.notes(1).includes('later') && /Not forecast/.test(T(q(h, '.pm-int')[1])), 'and gives no forecast of their mentality or passing, as in the report: it is played after the other match');
     ok(/Europe:/.test(T(h.d.querySelector('.pm-kv[data-k="selected"]'))) && q(h, '#main .pm-int [data-a="oppo"]').length === 2 && q(h, '#main .pm-int [data-a="oppo"]')[1].dataset.e === '1', 'Your team names the European eleven, and each fixture has its own report');
     const w5 = s.state.week; await h.click('[data-a="pm-instant"]', 250); await h.waitFor(() => s.screen === 'matchresult', 'the result'); const first = s.md.current;
@@ -215,6 +233,7 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
     await h.click('[data-a="md-instant"]', 80); await h.click('[data-a="md-continue"]', 80); ok(s.screen === 'weekdone', 'and the week ends as before');
     ok(H.errors.length === 0 && Y.H.errors.length === 0 && h.errors.length === 0, 'no error on any of these pages'); }
 
+  done();
   // ---------------- 7. a hot-seat game
   { const X = await game({ names: ['John', 'Alex'] }), { H, A, S, E } = X; X.weeks(12); const st = S.state, clubs = st.managers.map(m => m.userClub), names = clubs.map(id => st.clubs[id].name); await X.home();
     ok(st.cur === 0 && /Play the match/.test(H.act()) && H.has('[data-a="play"]') && !H.has('[data-a="ready"]'), 'hot-seat: Home\'s button reads Play the match, so that Ready for kick-off is not on two buttons in a row');
@@ -253,6 +272,7 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
       ok(e2.nextFixture(s.state).type === 'none' && /Ready \(no game this week\)/.test(h.act()) && h.has('[data-a="ready"]') && !h.has('[data-a="play"]'), 'a manager with no game this week has Ready (no game this week) on Home, as before'); }
     ok(H.errors.length === 0, 'no error on the page' + (H.errors.length? ': ' + H.errors[0] : '')); }
 
+  done();
   // ---------------- 8. the rules-on preview
   { const mk = async () => { const X = await game({ file: PREVIEW }); X.weeks(3); const st = X.S.state, u = X.u(), xi = X.E.buildXI(st, u, st.userSel, u.formation), res = X.E.squadOf(st, u).filter(p => !xi.some(x => x.p.id === p.id) && p.pos !== 'GK' && X.E.available(p)); u.subsPlan = { bench: [xi[9].p.id, res[0].id], planned: [], cover: null }; X.inSide = xi[9].p; return X; };
     const X = await mk(), { H, A, S, E } = X, st = S.state; ok(E.CFG.SUBS.on && E.subsOn(st), 'the preview has the substitution rules on (the customer game does not: part 1 found Watch the match and Instant result there)');
@@ -282,12 +302,14 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
       const w0 = Y.S.state.week; await Y.H.click('[data-a="pm-htwatch"]', 200); await Y.H.waitFor(() => Y.S.md && Y.S.md.viewer && Y.S.md.viewer.playback, 'a match to open', 20000); ok(Y.S.screen === 'matchview' && (!!Y.S.state.weekStep || Y.S.state.week === w0 + 1), 'and Watch the first half then opens the first half if the week stops, or the whole match if it does not (' + (Y.S.state.weekStep? 'it stopped' : 'it did not stop') + ')'); }
     ok(H.errors.length === 0, 'no error on the page' + (H.errors.length? ': ' + H.errors[0] : '')); }
 
+  done();
   // ---------------- 9. a game closed on the Pre-match screen
   { const X = await game(), { H, S } = X; X.weeks(12); await X.open(); const wk = S.state.week, store = {}; for (let i = 0; i < H.w.localStorage.length; i++){ const k = H.w.localStorage.key(i); store[k] = H.w.localStorage.getItem(k); }
     const H2 = boot({ pre: w => { for (const k in store) w.localStorage.setItem(k, store[k]); } }); await H2.sleep(200); const B = H2.app(); await H2.click('[data-a="continue"]', 200);
     ok(S.screen === 'prematch' && B.S.screen === 'home' && B.S.state.week === wk && !B.S.results && /Play the match/.test(H2.act()), 'a game closed on the Pre-match screen opens again on Home, with the week not played');
     ok(H2.errors.length === 0, 'no error on the reopened page'); }
 
+  done();
   // ---------------- a screen-reader's words, the reduced-motion line, the old look
   { const X = await game({ reduced: true }), { H, S } = X; X.weeks(12); X.u().staff.scout = 2; await X.open();
     const row = H.d.querySelector('.pm-row[data-k="def"]'); ok(row.getAttribute('role') === 'group' && /^Defence: Blackpool \d+, Darlington \d+$/.test(row.getAttribute('aria-label')) && q(H, '.pm-t').every(t => t.getAttribute('aria-hidden') === 'true'), 'each row is read out as one phrase ("' + row.getAttribute('aria-label') + '"), and the bars are for the eye only');
@@ -295,6 +317,7 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
     ok(T(H.d.querySelector('[data-a="pm-watch"]')) === 'Watch the match' && T(H.d.querySelector('[data-a="pm-instant"]')) === 'Instant result', 'the two-line buttons read as one phrase each');
     const C = boot({ url: 'http://localhost/?classic' }); await C.start(['John']); await C.kickOff(undefined, 250); ok(C.app().S.screen === 'matchresult' && C.errors.length === 0 && !C.d.body.classList.contains('pd'), 'the screen works in the old look too (?classic)'); }
 
+  done();
   // ---------------- 10. the previous build and this one
   { const EQ = require('./tools/qb5c-equivalence.js');
     if (!ref) ok(false, 'the previous build\'s fingerprints are missing: tools/reference/qb5c-equivalence.json (made by tools/qb5c-equivalence.js --write)');
@@ -303,5 +326,6 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
         ok(a.length === b.length && off < 0, `the same game with the same decisions (${what}): after every one of its ${a.length} weeks the whole game is the same in this build as in the previous one, ${ref.previous.version} (${ref.previous.commit})` + (off >= 0? ` | they part in week ${off + 1}: ${JSON.stringify(a[off])} against ${JSON.stringify(b[off])}` : '')); }
       ok(new Set(all).size === all.length && all.length === 26, `(the fingerprint is of the whole game as it would be saved: all ${all.length} kept are different from one another)`); } }
 
+  done();
   console.log(`\n${passes} passed, ${fails} failed`); process.exit(fails? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

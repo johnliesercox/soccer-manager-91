@@ -1,0 +1,199 @@
+Stage Q, Q-b5c: fault checks for test-qb5c.js and tools/prematch-fit.js (17 December 2026)
+
+Each fault was put into a scratch copy of the work, never the repository; the game and its rules-on preview were built there and
+the suite or the tool was run on them. What each reported is below. A fault that is not reported is a hole in the check.
+
+The suite was strengthened after its first round, in which four faults were not reported by name: 1 (it stopped on a time-out),
+11 and 13 (not reported at all: the eleven the check picked was also the best eleven, and the European eleven was the league
+eleven) and 14 (a time-out). The lines below for faults 1, 7, 11, 13 and 14 are from the suite as it now stands (142 checks).
+The lines for the others are from the suite as it stood at their round (137 or 139 checks); the checks they name are unchanged.
+
+On faults 1 and 1b. The page already makes every tap wait for the one before it (one rule for every button, there before
+Q-b5c). With that rule in place, taking out all four of Q-b5c's own guards was not reported, because a second tap never
+reached them. Fault 1 therefore takes that rule out too. In a hot-seat game (1b) a repeated Ready did no harm even with
+every guard out; what the check on Ready prevents there is a screen left open for one manager confirming for another.
+
+---- test-qb5c.js ----
+
+== fault 1 no guard against a second tap (one manager): the page's own rule that a tap waits for the one before it, the two busy flags, the closing of the open screen and the check of the week all taken out
+FAIL Instant result twice, tapped without a pause: one week is played (week 13 to 15)
+FAIL    and it is the same game as one tap leaves
+FAIL Instant result, then Watch the match, tapped without a pause: one week is played (week 13 to 15)
+FAIL    and it is the same game as one tap leaves
+FAIL Watch the match three times, tapped without a pause: one week is played (week 13 to 16)
+FAIL    and the match is open, once
+FAIL a Pre-match screen left over from another week plays nothing
+Error: no [data-a="pm-watch"] on: League, week 13 Draw Darlington1 - 1Blackpool Full time G. Thornton (39')HT 1-0S. McAllister (57')M. Holmes (39')AssistsL. Bennett (57')P. Cooper (40')BookedR. Davies (21')Sent off Attendance 4,200
+   exit 1
+
+== fault 1b no guard against a second tap (hot-seat): the busy flag and the check on Ready taken out, and the page's own rule as in fault 1
+FAIL a Pre-match screen opened for the first manager cannot confirm for the second
+FAIL her Pre-match screen is her own club's
+137 passed, 2 failed
+   exit 1
+
+== fault 2 Ready on a Pre-match screen not checked against the week and the manager
+FAIL a Pre-match screen opened for the first manager cannot confirm for the second
+FAIL her Pre-match screen is her own club's
+135 passed, 2 failed
+   exit 1
+
+== fault 3 reading the screen draws a random number
+FAIL the week then played is the same week as in a game whose Pre-match screen was opened once and left alone
+FAIL and the same week as the engine plays with no screen at all: every result, scorer, card and crowd, the balance and the table (so no random number was drawn by any of the reading)
+FAIL entered and left ten times: the game is the same text, and with it the game's own random numbers
+FAIL and the same save
+FAIL the same game with the same decisions (one manager, 14 weeks, Instant result and Watch the match by turns, with a change of formation, plan, scout, loan and ticket price on the way): after every one of its 14 weeks the whole game is the same in this build
+FAIL the same game with the same decisions (two managers, 6 weeks): after every one of its 6 weeks the whole game is the same in this build as in the previous one, 1.8.0-matchday-qb5b (c759ef6) | they part in week 1: {"s":1,"w":2,"fp":"03b0d2676d28fd83","resul
+FAIL the same game with the same decisions (the rules-on preview, 6 weeks, each first-half choice in turn): after every one of its 6 weeks the whole game is the same in this build as in the previous one, 1.8.0-matchday-qb5b (c759ef6) | they part in week 1: {"s
+130 passed, 7 failed
+   exit 1
+
+== fault 4 their three lines shown to an Average scout
+FAIL Average: their all 42, def 41, mid 41, att 43; his own four always (43, 40, 46, 44)
+FAIL Average: a figure is shown exactly where the scout's report gives its words
+FAIL over twenty weeks, the grade changing each week: 18 fixtures, each figure where the report's words are and nowhere else, and each the engine's figure (2 weeks with no match)
+136 passed, 3 failed
+   exit 1
+
+== fault 5 another manager's overall figure shown
+FAIL the week the two managers meet (week 18): at every grade no figure, no bar, no formation and no tactic of the other manager's side is on the screen, and the screen says why in the scout report's own words
+138 passed, 1 failed
+   exit 1
+
+== fault 6 their bars on a different scale
+FAIL every bar, his and theirs, is its figure on the one scale of 0 to 100 (43 at 43.4%, 42 at 52.1%, 40 at 39.9%, 41 at 50.8%, 46 at 45.8%, 41 at 51.5%, 44 at 43.9%, 43 at 54.1%)
+138 passed, 1 failed
+   exit 1
+
+== fault 7 opening the screen reorders the selection
+FAIL the game is exactly as it was, and so is its save
+FAIL each of the ten times, with the screen open, the game was the same text as before it was first opened (5 of 10)
+FAIL entered and left ten times: the game is the same text, and with it the game's own random numbers
+FAIL and the same save
+FAIL the same game with the same decisions (one manager, 14 weeks, Instant result and Watch the match by turns, with a change of formation, plan, scout, loan and ticket price on the way): after every one of its 14 weeks the whole game is the same in this build
+FAIL the same game with the same decisions (two managers, 6 weeks): after every one of its 6 weeks the whole game is the same in this build as in the previous one, 1.8.0-matchday-qb5b (c759ef6) | they part in week 1: {"s":1,"w":2,"fp":"03b0d2676d28fd83","resul
+FAIL the same game with the same decisions (the rules-on preview, 6 weeks, each first-half choice in turn): after every one of its 6 weeks the whole game is the same in this build as in the previous one, 1.8.0-matchday-qb5b (c759ef6) | they part in week 1: {"s
+135 passed, 7 failed
+   exit 1
+
+== fault 8 the plan's line leaves out pressing on the defence
+FAIL and a line beneath says where his plan puts his lines: "With Attacking, High press in your match plan, your lines play at defence 40, midfield 45, attack 48 in the match."
+FAIL the plan's lines are the match's own arithmetic (Engine.matchModel) for all nine plans of mentality and pressing (largest difference 2.2e-16); the line shows them, and is absent when no line moves
+137 passed, 2 failed
+   exit 1
+
+== fault 9 a Text button before the text match exists
+FAIL at the foot: Watch the match, Instant result and Back to club (pm-watch pm-text pm-instant pm-back)
+FAIL no Text button until the text match exists (Q-b5d)
+FAIL with half-time set to "never" there is no stop to choose for: the screen offers Watch the match and Instant result (pm-watch pm-text pm-instant pm-back)
+136 passed, 3 failed
+   exit 1
+
+== fault 10 the rules-on game: reading moves the game's own random numbers
+FAIL entered and left ten times: the game is the same text, and with it the game's own random numbers
+FAIL and the same save
+FAIL the same game with the same decisions (the rules-on preview, 6 weeks, each first-half choice in turn): after every one of its 6 weeks the whole game is the same in this build as in the previous one, 1.8.0-matchday-qb5b (c759ef6) | they part in week 1: {"s
+136 passed, 3 failed
+   exit 1
+
+== fault 11 his own figures from his best eleven, not the eleven picked
+FAIL a change of eleven (his three best outfield players out, his three weakest fit reserves in): the comparison is the Squad screen's again (34, 38, 44)
+FAIL and it is the eleven he has picked, not his best eleven (which would be 44, 43, 44)
+FAIL a change of plan: the bars stay like for like, the eleven itself (his decision 1, Option A)
+FAIL and a line beneath says where his plan puts his lines: "With Attacking, High press in your match plan, your lines play at defence 38, midfield 45, attack 48 in the match."
+FAIL the plan's lines are the match's own arithmetic (Engine.matchModel) for all nine plans of mentality and pressing (largest difference 2.2e-16); the line shows them, and is absent when no line moves
+137 passed, 5 failed
+   exit 1
+
+== fault 12 Home plays the week at once, as it did before
+FAIL Play the match opens the Pre-match screen, and nothing has been played
+FAIL the game is exactly as it was, and so is its save
+FAIL the screen names the fixture: MatchdayLeague, week 13. Away. DarlingtonvBlackpool Watch th
+FAIL the club header and the menu stay on the screen
+FAIL at the foot: Watch the match, Instant result and Back to club ()
+FAIL each says what it is, and the bar says that nothing has been played yet
+FAIL three cards: the comparison, the scout, the team ()
+FAIL the comparison names both sides, each with its colour, and the scout's grade once
+FAIL Overall, Defence, Midfield, Attack
+FAIL the line that was under Watch the match on the Matchday screen is here
+FAIL the Goal replays switch is here
+FAIL Your team: the selection and the plan, in Home's own words
+FAIL entered and left ten times: by Back to club, by the full Scout report and back, by each menu, and with the replays switch tapped
+FAIL the week is not advanced, no money has moved, and the selection, the formation and the plan are as they were
+   (and 3 more lines)
+   exit 1
+
+== fault 13 a European tie compared against the league eleven
+FAIL the European tie is compared against his European eleven and formation, which here differ from his league eleven (83, 85, 79, 87 in the league; 83, 85, 79, 87 in Europe)
+141 passed, 1 failed
+   exit 1
+
+== fault 14 the Pre-match choice of Watch not carried to the match
+FAIL Watch the match plays the week and opens the match, with no Matchday screen between | it showed matchpick
+FAIL watched or not, the game is the same to the last character of its save (1,244,928 characters)
+FAIL    and the match is open, once
+Error: timed out after 15000 ms waiting for the match to open; on screen matchpick: MatchdayLeague, week 2. Away. Peterborough UnitedvBlackpool Watch the matchAbout a minute and a half. Skip to the result at any time. Instant result Goal replay
+   exit 1
+
+
+---- tools/prematch-fit.js, at 360 points ----
+
+== fault L1 the figure column too narrow for three digits
+360 points, useless (Blackpool, week 13): FAULT: wider than its own box: .pm-row.all "Overall43" 314 in 310 | .pm-n.me "43" 19 in 15
+360 points, average (Blackpool, week 13): FAULT: wider than its own box: .pm-row.all "Overall4342" 314 in 310 | .pm-n.me "43" 19 in 15
+360 points, good (Blackpool, week 13): FAULT: wider than its own box: .pm-row.all "Overall4342" 314 in 310 | .pm-n.me "43" 19 in 15
+360 points, excellent (Blackpool, week 13): FAULT: wider than its own box: .pm-row.all "Overall4342" 314 in 310 | .pm-n.me "43" 19 in 15
+360 points, a plan (Blackpool, week 13): FAULT: wider than its own box: .pm-row.all "Overall4342" 314 in 310 | .pm-n.me "43" 19 in 15
+360 points, two matches (Arsenal, week 5): FAULT: wider than its own box: .pm-row.all "Overall8379" 314 in 310 | .pm-n.me "83" 19 in 15
+   (and 7 more lines)
+   exit 1
+
+== fault L2 the Goal replays switch 30 points high
+360 points, useless (Blackpool, week 13): FAULT: a button under 44 points: .b.small.quiet "On" 30
+360 points, average (Blackpool, week 13): FAULT: a button under 44 points: .b.small.quiet "On" 30
+360 points, good (Blackpool, week 13): FAULT: a button under 44 points: .b.small.quiet "On" 30
+360 points, excellent (Blackpool, week 13): FAULT: a button under 44 points: .b.small.quiet "On" 30
+360 points, a plan (Blackpool, week 13): FAULT: a button under 44 points: .b.small.quiet "On" 30
+360 points, two matches (Arsenal, week 5): FAULT: a button under 44 points: .b.small.quiet "On" 30
+   (and 4 more lines)
+   exit 1
+
+== fault L3 the plan line kept on one line
+360 points, useless (Blackpool, week 13): FAULT: wider than its own box: .card.pm-cmp "Team comparisonYour scout: U" 571 in 338 | .pm-miss "No strength figures for Darl" 556 in 308
+360 points, average (Blackpool, week 13): FAULT: wider than its own box: .card.pm-cmp "Team comparisonYour scout: A" 709 in 338 | .pm-miss "Darlington's defence, midfie" 694 in 308
+360 points, a plan (Blackpool, week 13): FAULT: wider than the screen: b "34" 506..524 | b "48" 586..604; out of its card: b "34" by 173.8 | b "48" by 254.2; wider than its own box: .card.pm-cmp "Team comparisonYour scout: E" 748 in 338 | .pm-plan "With Attacking, High press i" 734 in 310
+360 points, hot-seat (Blackpool, week 13): FAULT: wider than its own box: .card.pm-cmp "Team comparisonYour scout: A" 709 in 338 | .pm-miss "Darlington's defence, midfie" 694 in 308
+360 points, hot-seat, managers meet (Blackpool, week 18): FAULT: wider than its own box: .card.pm-cmp "Team comparisonYour scout: E" 1000 in 338 | .pm-miss "Hartlepool United have a man" 985 in 308
+360 points, longest names (Wolverhampton Wanderers, week 6): FAULT: wider than the screen: b "65" 505..523 | b "59" 585..603; out of its card: b "65" by 172.9 | b "59" by 252.8; wider than its own box: .card.pm-cmp "Team comparisonYour scout: E" 746 in 338 | .pm-plan "With Defensive, Low press in" 7
+   (and 1 more lines)
+   exit 1
+
+== fault L4 club names in the key kept on one line
+360 points, longest names (Wolverhampton Wanderers, week 6): FAULT: wider than the screen: em "Brighton & Hove Albion16th i" 207..376 | small "16th in Division 2" 207..376; out of its card: em "Brighton & Hove Albion16th i" by 25.8 | small "16th in Division 2" by 25.8; wider than its own box: .card.
+360 points, rules-on preview (Blackpool, week 20): FAULT: wider than its own box: .pm-leg "Blackpool2nd in Division 4Do" 312 in 310 | span "Doncaster Rovers15th in Divi" 150 in 148
+build 1.8.0-matchday-qb5c: 12 screens measured at 360 points; 2 with a fault
+   exit 1
+
+== fault L5 their bars on another scale
+360 points, average (Blackpool, week 13): FAULT: not on the one scale: .pm-row.all "Overall4342": a bar 52.1% long for 42
+360 points, good (Blackpool, week 13): FAULT: not on the one scale: .pm-row.all "Overall4342": a bar 52.1% long for 42 | .pm-row.def "Defence4041": a bar 50.8% long for 41
+360 points, excellent (Blackpool, week 13): FAULT: not on the one scale: .pm-row.all "Overall4342": a bar 52.1% long for 42 | .pm-row.def "Defence4041": a bar 50.8% long for 41
+360 points, a plan (Blackpool, week 13): FAULT: not on the one scale: .pm-row.all "Overall4342": a bar 52.1% long for 42 | .pm-row.def "Defence4041": a bar 50.8% long for 41
+360 points, two matches (Arsenal, week 5): FAULT: not on the one scale: .pm-row.all "Overall8379": a bar 99% long for 79 | .pm-row.def "Defence8584": a bar 100% long for 84
+360 points, hot-seat (Blackpool, week 13): FAULT: not on the one scale: .pm-row.all "Overall4043": a bar 53.2% long for 43
+   (and 5 more lines)
+   exit 1
+
+== fault L6 a tall gap above the comparison rows
+360 points, excellent (Blackpool, week 13): FAULT: on arrival at 360 by 700 only 0 of the 4 rows are on the screen
+360 points, hot-seat (Blackpool, week 13): FAULT: on arrival at 360 by 700 only 0 of the 4 rows are on the screen
+360 points, rules-on preview (Blackpool, week 20): FAULT: on arrival at 360 by 700 only 0 of the 4 rows are on the screen
+build 1.8.0-matchday-qb5c: 12 screens measured at 360 points; 3 with a fault
+   exit 1
+
+== fault L7 the three first-half buttons side by side with no room to wrap
+360 points, rules-on preview (Blackpool, week 20): FAULT: wider than the screen: the page scrolls sideways (506) | .b.quiet.pm-b2 "Keep the team" 346..506; wider than its own box: .pm-act "Nothing has been played yet." 496 in 340 | .pm-go.n3 "Watch the first halfStraight" 496 in 340
+build 1.8.0-matchday-qb5c: 12 screens measured at 360 points; 1 with a fault
+   exit 1
+

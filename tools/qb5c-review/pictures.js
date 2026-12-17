@@ -26,6 +26,7 @@ const RULES = { seed: 19911216, club: 52, weeks: 42, after: scout(2), each: `con
   { const b = await open(FILE);
     console.log(JSON.stringify(await b.game(ONE))); await b.shot('one-home'); await b.tap('[data-a="play"]'); await b.shot('one-after-play');
     console.log(JSON.stringify(await b.game(TWO))); await b.tap('[data-a="play"]'); await b.shot('two-after-play');
+    await b.tap('[data-a="pm-instant"], [data-a="md-instant"]', 900); await b.tap('[data-a="md-continue"]', 500); await b.shot('two-second-match');   // the European tie: offered on the Matchday screen in both builds
     console.log(JSON.stringify(await b.game(HOT))); await b.shot('hot-home'); await b.tap('[data-a="play"], [data-a="ready"]'); await b.shot('hot-after-first-tap'); await b.close(); }
   { const b = await open(PREVIEW); console.log(JSON.stringify(await b.game(RULES))); await b.shot('rules-home'); await b.tap('[data-a="play"]', 900); await b.shot('rules-after-play'); await b.close(); }
   await browser.close();

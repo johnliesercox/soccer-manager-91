@@ -1,0 +1,41 @@
+# Stage Q, Q-b5c (UI09, UI10): puts the before-and-after pictures on one page for John's review. NOT PART OF THE GAME.
+#   python3 tools/qb5c-review/page.py <dir of pictures.js for both builds> <dir of prematch-fit.js --shots> <out html>   (needs Pillow)
+import base64, io, sys
+from PIL import Image
+P = sys.argv[1].rstrip('/') + '/'; F = sys.argv[2].rstrip('/') + '/'; OUT = sys.argv[3]; SCALE = 0.5
+def enc(im, q=80):
+    im = im.convert('RGB'); im = im.resize((int(im.size[0]*SCALE), int(im.size[1]*SCALE)), Image.LANCZOS); b = io.BytesIO(); im.save(b, 'JPEG', quality=q); return 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode(), im.size
+def pic(path): return enc(Image.open(path))
+def p(name): return pic(P + name + '-384.png')      # from pictures.js: before-* and after-*
+def f(name): return pic(F + name + '-384.png')      # from prematch-fit.js --shots: the Pre-match screen of this build
+def arr(name): return pic(F + name + '-arrival-384x700.png')
+rows = []
+def fig(label, x, before=False): return f'<figure class="{"bf" if before else "af"}"><figcaption>{label}</figcaption><img src="{x[0]}" width="{x[1][0]}" height="{x[1][1]}" alt="{label}"></figure>'
+def add(title, what, figs): rows.append(f'<section><h2>{title}</h2><p>{what}</p><div class="pair">{"".join(fig(l, x, b) for l, x, b in figs)}</div></section>')
+add('1. The new step', 'Blackpool, Division 4, season 1, week 13, away to Darlington, with a Good scout. Home is the same in both builds. Before, the tap on Play the match played the week at once and then asked how to follow the match. Now the same tap opens the Pre-match screen and nothing is played until you choose at the foot. Back to club returns to Home with nothing changed.',
+    [('Before and after: Home', p('before-one-home'), True), ('Before: after the tap. The week has already been played', p('before-one-after-play'), True), ('After: after the tap. Nothing has been played', p('after-one-after-play'), False)])
+add('2. What each grade of scout shows', 'The same fixture with each grade of scout. Your own four figures are always shown: they are the Squad screen\'s. Theirs follow the existing scout rules: none with a Useless scout, Overall with an Average one, all four with a Good or an Excellent one. The Excellent scout adds what the scout report already gave him: their mentality on the day and who is in form.',
+    [('After: Useless', f('useless'), False), ('After: Average', f('average'), False), ('After: Good', f('good'), False), ('After: Excellent', f('excellent'), False)])
+add('3. Your match plan', 'The bars stay like for like: your eleven against theirs. The effect of your plan is stated separately beneath them, and only when the plan moves a line (your decision 1, Option A). Here the plan is Attacking with a High press.',
+    [('After: an Excellent scout, Attacking, High press', f('a-plan'), False)])
+add('4. Two matches in one week', 'Arsenal, week 5: Manchester City at home in the league, then Ajax away in Europe. Both comparisons are on the one screen. The choice at the foot is for the first match. The European tie is then offered on the Matchday screen as before, and the Goal replays switch is still there for it.',
+    [('Before: after the tap on Play the match', p('before-two-after-play'), True), ('After: the Pre-match screen', f('two-matches'), False), ('After: the second match of the week, as before', p('after-two-second-match'), False)])
+add('5. Hot-seat', 'Two managers, week 13. Home\'s button now reads Play the match, and Ready for kick-off is on the Pre-match screen, so the same words are not on two buttons in a row. Nothing is played until every manager is ready. The last picture is the week the two managers meet: nothing of the other manager\'s side is shown, whatever the scout\'s grade.',
+    [('Before: Home', p('before-hot-home'), True), ('Before: after the tap. The phone passes to the next manager', p('before-hot-after-first-tap'), True), ('After: Home', p('after-hot-home'), False), ('After: the Pre-match screen', p('after-hot-after-first-tap'), False), ('After: the week the two managers meet', f('hot-seat-managers-meet'), False)])
+add('6. The rules-on preview', 'The preview build with the substitution rules on (they stay off in the customer build). Before, the tap on Play the match started the week and then offered the three first-half choices on a screen of their own. Now the three choices are on the Pre-match screen, with the bench as the match will have it and any stand-in named (your decision 2, Option A).',
+    [('Before: Home', p('before-rules-home'), True), ('Before: after the tap. The week has begun', p('before-rules-after-play'), True), ('After: the Pre-match screen', f('rules-on-preview'), False)])
+add('7. Long names, figures above 100, and a side short of eleven', 'The longest club names in the game with a full plan. Figures above 100, which the game does not reach by itself: every player of both clubs was set to skill 99 for this picture alone, to show that the number is kept and the bar is simply full. And a side with nine fit players, which the screen says before kick-off.',
+    [('After: the longest names', f('longest-names'), False), ('After: figures above 100 (made for the picture)', f('three-digits'), False), ('After: nine fit players', f('short-handed'), False)])
+add('8. On arrival on a small phone', 'What is on the screen at the moment it opens, on a phone 384 points wide and 700 high, with nothing scrolled: the whole comparison, every button that plays the week, and Back to club.',
+    [('After: one manager, an Excellent scout', arr('excellent'), False), ('After: hot-seat', arr('hot-seat'), False), ('After: the rules-on preview', arr('rules-on-preview'), False)])
+html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Soccer Manager '91: Q-b5c completed, before and after</title>
+<style>body{{font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f5f7;color:#16202a;margin:0;padding:20px}}main{{max-width:1640px;margin:0 auto}}h1{{font-size:24px;margin:8px 0 4px}}.lead{{max-width:900px;margin:0 0 6px}}.box{{max-width:900px;background:#fff8e6;border:1px solid #e6c15a;border-radius:8px;padding:10px 14px;margin:12px 0 22px}}.box ul{{margin:6px 0 0;padding-left:20px}}
+section{{background:#fff;border:1px solid #d5dbe1;border-radius:10px;padding:16px 18px 18px;margin:0 0 22px}}h2{{font-size:19px;margin:0 0 6px}}section p{{max-width:900px;margin:0 0 10px}}
+.pair{{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}}figure{{margin:0}}figcaption{{font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#4a5a69;margin:0 0 6px;max-width:384px}}figure.bf figcaption{{color:#8a5a00}}figure.af img{{border:1px solid #20303f}}figure.bf img{{border:3px solid #d99a1c}}img{{display:block;max-width:100%;height:auto;border-radius:8px}}</style></head><body><main>
+<h1>Soccer Manager '91: Q-b5c completed, before and after</h1>
+<p class="lead">The Pre-match screen at the width of a phone (384 points, shown at half size). Before is the build you approved for Q-b5b; after is build 1.8.0-matchday-qb5c. 17 December 2026.</p>
+<div class="box"><b>These are pictures of the game itself, not drawings.</b> The same games were made in both builds by the game's own functions. The pictures with an amber frame are before.
+<ul><li>Against the layout you approved, three things differ. The Goal replays switch is 44 points high (30 in the layout), so that it meets the same size as every other button. One line is added under Your team: "Watching takes about a minute and a half. Skip to the result at any time." It stood under Watch the match on the Matchday screen and moved here with the choice. And there are two buttons at the foot, not three: the Text button waits for the text match (Q-b5d), as you asked.</li><li>Nothing after kick-off is changed, and the same games with the same decisions give the same results in both builds.</li></ul></div>
+{''.join(rows)}
+</main></body></html>'''
+open(OUT, 'w', encoding='utf-8').write(html); print(OUT, round(len(html)/1e6, 2), 'MB', 'long dashes:', html.count('\u2014'), html.count('\u2013'))
