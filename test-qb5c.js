@@ -35,7 +35,10 @@ const nav = (H, k) => H.click(`[data-nav="${k}"]`, 25);
 const GR = ['Useless', 'Average', 'Good', 'Excellent'];
 // a game of the engine's own making put in the page; each manager's eleven is picked by the game's own selector
 // (each page holds a game of a megabyte and its own timers: a part closes its pages when it is done with them, so that the suite does not hold them all at once)
-const PAGES = [], done = () => { for (const H of PAGES.splice(0)){ try { H.w.close(); } catch (e){} } };
+// (the pictures a page decodes are held outside the JavaScript heap, where node is in no hurry to free them: it is asked to, each time pages are closed)
+let collect = null; try { require('v8').setFlagsFromString('--expose-gc'); collect = require('vm').runInNewContext('gc'); } catch (e){}
+let closes = 0; const PAGES = [], done = () => { const n = PAGES.length; for (const H of PAGES.splice(0)){ try { H.w.close(); } catch (e){} } if (collect){ try { collect(); } catch (e){} } if (process.env.SM91_MEM) console.log(`   (pages closed, time ${++closes}: ${n}; memory in use ${Math.round(process.memoryUsage().rss/1048576)} MB)`); };   // SM91_MEM=1 prints the memory in use each time
+const shut = X => { const i = PAGES.indexOf(X.H); if (i >= 0) PAGES.splice(i, 1); try { X.H.w.close(); } catch (e){} if (collect){ try { collect(); } catch (e){} } return X; };   // one page, as soon as what is wanted from it has been read
 const game = async (o = {}) => { const H = boot(Object.assign({ pre: seeded(o.page || 1) }, o.file? { file: o.file } : {}, o.reduced? { reduced: true } : {})); PAGES.push(H); await H.start(o.names || ['John']); const A = H.app(), S = A.S, E = A.E;
   const g = E.newGame(Object.assign({ seed: o.seed || 19911216, userClub: o.club === undefined? 52 : o.club, gameId: 'qb5c' }, o.names? { managers: o.names } : {})); if (!o.names) g.managers[0].managerName = 'John'; S.state = g; S.hasSave = true;
   const KEY = o.file? 'sm91-subsprev-save' : 'sm91-save', u = () => S.state.clubs[S.state.userClub];
@@ -182,10 +185,10 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
   done();
   // ---------------- 5. what plays the week
   { const play = async how => { const X = await game(); X.weeks(12); await X.open(); const { H, S } = X, wk = S.state.week;
-      if (how === 'watch'){ await H.click('[data-a="pm-watch"]', 150); try { await H.waitFor(() => S.md && S.md.viewer && S.md.viewer.playback, 'the match to open'); } catch (e){ X.seen = S.screen; X.moved = S.state.week - wk; X.end = null; return X; }   // (not opened: reported below by name)
+      if (how === 'watch'){ await H.click('[data-a="pm-watch"]', 150); try { await H.waitFor(() => S.md && S.md.viewer && S.md.viewer.playback, 'the match to open'); } catch (e){ X.seen = S.screen; X.moved = S.state.week - wk; X.end = null; return shut(X); }   // (not opened: reported below by name)
         X.seen = S.screen; await H.click('[data-a="md-skip"]', 150); await H.waitFor(() => H.has('[data-a="md-fulltime"]'), 'full time'); await H.click('[data-a="md-fulltime"]', 60); }
       else { await H.click('[data-a="pm-instant"]', 250); await H.waitFor(() => S.screen === 'matchresult', 'the result'); X.seen = S.screen; }
-      X.at = S.screen; X.moved = S.state.week - wk; await H.click('[data-a="md-continue"]', 60); X.then = S.screen; X.end = X.text(); return X; };
+      X.at = S.screen; X.moved = S.state.week - wk; await H.click('[data-a="md-continue"]', 60); X.then = S.screen; X.end = X.text(); return shut(X); };
     const a = await play('instant'), b = await play('watch');
     ok(a.seen === 'matchresult' && a.moved === 1 && a.then === 'weekdone', 'Instant result plays the week and shows the result, with no Matchday screen between');
     ok(b.seen === 'matchview' && b.at === 'matchresult' && b.moved === 1 && b.then === 'weekdone', 'Watch the match plays the week and opens the match, with no Matchday screen between' + (b.seen === 'matchview'? '' : ' | it showed ' + b.seen));
@@ -255,7 +258,7 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
     { const run = async (n1, n2) => { const Y = await game({ names: ['John', 'Alex'] }), { H: h, S: s } = Y; Y.weeks(12); await Y.home(); await h.click('[data-a="play"]', 30); const w0 = s.state.week;
         let b = h.d.querySelector('[data-a="ready"]'); for (let i = 0; i < n1; i++) b.click(); await h.waitFor(() => s.screen === 'pass', 'the hand-over'); await h.sleep(150); Y.mid = [s.state.cur, s.state.week, s.state.managers.map(m => !!m.ready).join()].join(' ');
         await h.click('[data-a="taketurn"]', 40); await h.click('[data-a="play"]', 30); b = h.d.querySelector('[data-a="ready"]'); for (let i = 0; i < n2; i++) b.click(); await h.waitFor(() => s.state.week > w0, 'the week to be played'); await h.sleep(300);
-        Y.at = [s.screen, s.state.cur, s.state.week - w0, s.results.week - w0, s.state.managers.map(m => !!m.ready).join(), !!s.pm].join(' '); Y.end = Y.text(); Y.errs = h.errors.length; return Y; };
+        Y.at = [s.screen, s.state.cur, s.state.week - w0, s.results.week - w0, s.state.managers.map(m => !!m.ready).join(), !!s.pm].join(' '); Y.end = Y.text(); Y.errs = h.errors.length; return shut(Y); };
       const one = await run(1, 1), many = await run(3, 3);
       ok(one.mid === '1 13 true,false' && many.mid === one.mid, 'the first manager\'s Ready for kick-off tapped three times without a pause: the phone passes once, to the second manager, who is not made ready (' + many.mid + ')');
       ok(one.at === 'pass 0 1 0 false,false false' && many.at === one.at, 'the last manager\'s Ready for kick-off tapped three times without a pause plays one week (' + many.at + ')');
@@ -289,7 +292,7 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
       if (how === 'keep') await h.click('[data-a="pm-htkeep"]', 300);
       else { if (how === 'talk') await h.click('[data-a="pm-htskip"]', 200); else { await h.click('[data-a="pm-htwatch"]', 200); await h.waitFor(() => s.md && s.md.viewer && s.md.viewer.playback, 'the first half to open', 20000); Y.watched = s.screen === 'matchview' && !!s.state.weekStep; await h.click('[data-a="md-skip"]', 200); await h.waitFor(() => h.has('[data-a="md-fulltime"]'), 'the end of the first half', 20000); await h.click('[data-a="md-fulltime"]', 150); }
         await h.waitFor(() => s.screen === 'halftime', 'the team talk', 20000); Y.talk = !!s.state.weekStep && s.state.weekStep.step === 'half'; await h.click('[data-a="sb-htseal"]', 300); }
-      await h.waitFor(() => !s.state.weekStep && s.screen === 'matchpick', 'matchday', 20000); Y.pick = q(h, '#main [data-a]').map(x => x.dataset.a).join(' '); await h.click('[data-a="md-instant"]', 80); await h.click('[data-a="md-continue"]', 80); Y.end = Y.text(); Y.errs = h.errors.length; return Y; };
+      await h.waitFor(() => !s.state.weekStep && s.screen === 'matchpick', 'matchday', 20000); Y.pick = q(h, '#main [data-a]').map(x => x.dataset.a).join(' '); await h.click('[data-a="md-instant"]', 80); await h.click('[data-a="md-continue"]', 80); Y.end = Y.text(); Y.errs = h.errors.length; return shut(Y); };
     const k = await run('keep'), t = await run('talk'), w = await run('watch');
     ok(t.talk && w.talk && w.watched, 'Straight to the team talk plays the first halves and stops at the team talk; Watch the first half plays them and opens the first half, and the team talk follows');
     ok(/md-watch/.test(k.pick) && /md-instant/.test(k.pick), 'Keep the team plays the match on, to watch or not on the Matchday screen, as before (' + k.pick + ')');
