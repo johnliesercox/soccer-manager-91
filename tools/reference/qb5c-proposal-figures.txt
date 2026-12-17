@@ -1,0 +1,42 @@
+==== 1. The example of the pictures: Blackpool, season 1, week 13, away to their next opponents, nothing decided ====
+  Useless   Blackpool (4-4-2): overall 43, defence 40, midfield 46, attack 44  |  Darlington: no figures
+  Average   Blackpool (4-4-2): overall 43, defence 40, midfield 46, attack 44  |  Darlington: overall 42, defence not shown, midfield not shown, attack not shown
+  Good      Blackpool (4-4-2): overall 43, defence 40, midfield 46, attack 44  |  Darlington: overall 42, defence 41, midfield 41, attack 43
+  Excellent Blackpool (4-4-2): overall 43, defence 40, midfield 46, attack 44  |  Darlington: overall 42, defence 41, midfield 41, attack 43
+  with the plan Attacking and High press, the lines as the match will use them: defence 34, midfield 48, attack 48 (the eleven itself: 40, 46, 44)
+  in 4-4-2: overall 43, defence 40, midfield 46, attack 44
+  in 4-3-3: overall 43, defence 40, midfield 43, attack 46
+  in 5-3-2: overall 44, defence 44, midfield 43, attack 44
+  in 3-5-2: overall 42, defence 36, midfield 46, attack 44
+  in 5-4-1: overall 44, defence 44, midfield 46, attack 41
+  in 4-5-1: overall 42, defence 40, midfield 46, attack 41
+
+==== 2. The range of the figures (every club at the start of three games): one scale for every bar ====
+  Division 4: 27.9 to 50.6, middle 39.5
+  Division 3: 40.7 to 73.4, middle 51.1
+  Division 2: 52.0 to 75.5, middle 63.6
+  Division 1: 62.1 to 87.2, middle 74.6
+  Clubs abroad: 38.4 to 95.8, middle 74.1
+  above 100: 0 of 1536 figures; the highest 95.8
+  the strongest Division 1 side at the start (Arsenal): its highest line in any formation 97.2 (5-3-2)
+
+==== 3. The figures beside the words of the scout's report (an Excellent scout; four clubs, a season each) ====
+  138 fixtures
+  overall: figures and words agree 121; the report says level and the whole figures differ 17; the whole figures are equal and the report says stronger or weaker 0; pointing opposite ways 0
+  the three lines: figures and words agree 352; the report says level and the whole figures differ 62; the whole figures are equal and the report says stronger or weaker 0; pointing opposite ways 0
+
+==== 4. A club with a human manager: nothing of his side at any grade ====
+  managers at Blackpool and Hartlepool United
+  week 18, Useless  : Hartlepool United: no figures; your own: overall 43, defence 40, midfield 46, attack 44
+  week 18, Average  : Hartlepool United: no figures; your own: overall 43, defence 40, midfield 46, attack 44
+  week 18, Good     : Hartlepool United: no figures; your own: overall 43, defence 40, midfield 46, attack 44
+  week 18, Excellent: Hartlepool United: no figures; your own: overall 43, defence 40, midfield 46, attack 44
+
+==== 5. Your plan's lines against the match's own arithmetic (Engine.matchModel), every plan of mentality and pressing ====
+  9 plans: the share of the ball and the goals your play is worth, worked from the screen's lines, differ from the engine's by at most 4.4e-16
+
+==== 6. Reading the screen changes nothing ====
+  the standard game     : the game's text before and after ten readings the same (980,413 characters); the week then played the same week as in a game never read
+  substitution rules on : the game's text before and after ten readings the same (1,595,242 characters); the week then played the same week as in a game never read
+
+all as expected
