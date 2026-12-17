@@ -1,0 +1,143 @@
+Stage Q, Q-b5b: the full regression on commit 3da3fef, build 1.8.0-matchday-qb5b, run by tools/run-regression.sh
+17 December 2026. What the runner prepared and checked before the first suite, its summary, and every suite as it logged it.
+For information, after the run and on its own: test-phase25.js gave 524 ms for the setup stopwatch (563 ms in the run; the limit is 400 ms and is unchanged).
+
+---- prerequisites.txt
+Full regression of 3da3fef0894e05431a4bbc265c0908c0c54ad086 (WORK IN PROGRESS (not a checkpoint). Stage Q, Q-b5b: code complete; the full regression ru)
+Started 2026-12-17 09:13:55, 2 cores
+1. tools: node v22.23.5, Python 3.13.18
+   jsdom 24.1.3, @napi-rs/canvas 0.1.80, playwright 1.63.0
+   the test browser starts
+2. a copy of the commit is in /home/claude/r43/ci (78 suites)
+3. the customer game and the development file are built
+4. the rules-on preview is built
+5. the comparison library and the comparison preview are built; the plain build was made last
+6. the customer game built here is, byte for byte, the one in the commit (16207909 bytes)
+7. /tmp/sm91-ladder-test.html is a copy of this build (for test-hof.js)
+Prerequisites complete 09:14:29. Running the suites.
+
+---- summary.txt
+Full regression of 3da3fef0894e05431a4bbc265c0908c0c54ad086
+Finished 2026-12-17 10:22:25. Prerequisites: all seven prepared and checked before the first suite (prerequisites.txt).
+78 suites, 75 passed, 3 did not. 6079 suite-seconds in all.
+
+  test-ahead.js: KNOWN exception (exit 1 101s)
+      FAIL 366x411: during play, a goal and its wave included, a frame paints one tile at most, almost always (1 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 4)
+      FAIL 1164x756: during play, a goal and its wave included, a frame paints one tile at most, almost always (2 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 17)
+      PAINT-AHEAD TESTS FAILED
+
+  test-camera.js: KNOWN exception (exit 1 67s)
+      FAIL phone 360x640: the camera stays within its pan cap (over on 153 frames)
+
+  test-phase25.js: KNOWN exception (exit 1 67s)
+      FAIL scene build under 400ms per match (563)
+      1 FAILURES
+
+Nothing failed outside the three known exceptions.
+
+Checks worth reading even when they pass:
+  test-dev-split.js: 29 passed, 0 failed  (29 when both previews are present)
+  test-style.js: cost: a timeline builds in 8.0 ms with no lean and 15.8 ms leaning (two passes), a small part of the 350 ms a scene take
+  test-hof.js: exit 0 22s
+
+---- suites.log (suite, exit code, seconds)
+test-ball.js exit 0 57s
+test-blender-library.js exit 0 0s
+test-contracts.js exit 0 9s
+test-crowd-rise.js exit 0 19s
+test-ahead.js exit 1 101s
+test-bench-fill.js exit 0 8s
+test-camera.js exit 1 67s
+test-corners.js exit 0 60s
+test-deadball.js exit 0 164s
+test-cuts.js exit 0 126s
+test-dev-split.js exit 0 16s
+test-equivalence.js exit 0 4s
+test-finish.js exit 0 222s
+test-drama.js exit 0 360s
+test-extra-time-goals.js exit 0 22s
+test-freekicks.js exit 0 37s
+test-free-agent-counters.js exit 0 63s
+test-goal-line.js exit 0 47s
+test-goalkeeping.js exit 0 166s
+test-highlights.js exit 0 68s
+test-hof.js exit 0 22s
+test-isometric.js exit 0 14s
+test-history.js exit 0 77s
+test-match-reports-ui.js exit 0 51s
+test-movement.js exit 0 127s
+test-natural-movement.js exit 0 16s
+test-onside.js exit 0 109s
+test-incidents.js exit 0 300s
+test-penalties.js exit 0 88s
+test-presentation-only.js exit 0 0s
+test-qb2-corrections.js exit 0 57s
+test-qb5b-layout.js exit 0 21s
+test-record.js exit 0 3s
+test-replays.js exit 0 68s
+test-retraining-ui.js exit 0 22s
+test-save-safeguard.js exit 0 28s
+test-scouting-ui.js exit 0 30s
+test-setpieces.js exit 0 25s
+test-shootout.js exit 0 27s
+test-smooth.js exit 0 61s
+test-subs-ai.js exit 0 11s
+test-subs-migrate.js exit 0 20s
+test-subs-on.js exit 0 93s
+test-locomotion.js exit 0 599s
+test-subs-save.js exit 0 95s
+test-matchday-ui.js exit 0 25s
+test-names.js exit 0 73s
+test-subs-viewer.js exit 0 97s
+test-tactics.js exit 0 13s
+test-navigation.js exit 0 37s
+test-passages.js exit 0 37s
+test-touch.js exit 0 51s
+test-playback.js exit 0 32s
+test-training.js exit 0 65s
+test-programme.js exit 0 132s
+test-qb5a.js exit 0 12s
+test-qb5b.js exit 0 87s
+test-regression.js exit 0 276s
+test-restarts.js exit 0 21s
+test-retraining.js exit 0 31s
+test-save-variety.js exit 0 237s
+test-scouting.js exit 0 17s
+test-shape.js exit 0 125s
+test-situations.js exit 0 142s
+test-spectacular.js exit 0 145s
+test-subs-engine.js exit 0 43s
+test-subs-off.js exit 0 13s
+test-subs-reload.js exit 0 150s
+test-subs-ui.js exit 0 84s
+test-tactics-ui.js exit 0 30s
+test-throw.js exit 0 36s
+test-training-ui.js exit 0 22s
+test-youth.js exit 0 21s
+LANES DONE
+test-phase25.js exit 1 67s
+test-contact.js exit 0 31s
+test-matchday.js exit 0 93s
+test-match-records.js exit 0 26s
+test-style.js exit 0 228s
+ALLDONE
+
+---- test-qb5b.js as it ran
+127 passed, 0 failed
+---- test-qb5b-layout.js as it ran
+  ok   the three Money views fit a phone at 360, 375, 384, 412 points: 32 screens measured, 0 with a fault
+  ok   360 points: Summary, Forecast and both states of the Statement fit, for both clubs
+  ok   360 points: the First Division club's seven-figure sums were on the screen in all four (3, 8, 10, 31 of them), each on one line
+  ok   360 points: the statement's balances stand in one column
+  ok   375 points: Summary, Forecast and both states of the Statement fit, for both clubs
+  ok   375 points: the First Division club's seven-figure sums were on the screen in all four (3, 8, 10, 31 of them), each on one line
+  ok   375 points: the statement's balances stand in one column
+  ok   384 points: Summary, Forecast and both states of the Statement fit, for both clubs
+  ok   384 points: the First Division club's seven-figure sums were on the screen in all four (3, 8, 10, 31 of them), each on one line
+  ok   384 points: the statement's balances stand in one column
+  ok   412 points: Summary, Forecast and both states of the Statement fit, for both clubs
+  ok   412 points: the First Division club's seven-figure sums were on the screen in all four (3, 8, 10, 31 of them), each on one line
+  ok   412 points: the statement's balances stand in one column
+  ok   measured on the game as built: build 1.8.0-matchday-qb5b: 32 screens measured at 360, 375, 384, 412 points; every one fits
+
+14/14 checks passed
