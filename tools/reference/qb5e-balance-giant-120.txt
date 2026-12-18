@@ -1,0 +1,24 @@
+Q-b5e balance comparison: 120 games for each start, 3 seasons each, the same automated manager. Means over the games.
+Each difference is the arm against qb5d on the same seeds; "chance" is the same games under the same rules with another run of luck (noise), the size of difference random numbers alone produce. A difference marked * is more than twice the standard error of a difference between two such sets of games.
+
+== Fallen giant
+measure                                           qb5d                 youth                   all                chance
+league points a season                           43.17         43.73 (+0.56)         43.97 (+0.80)         42.67 (-0.50)
+goals for a season (all matches)                 47.72         47.93 (+0.21)         48.13 (+0.41)         47.15 (-0.57)
+goals against a season (all matches)             49.51         48.61 (-0.91)         49.05 (-0.46)         50.71 (+1.20)
+balance at the end (£)                       -£345,247   -£352,829 (-£7,582)-£207,254 (+£137,994*)   -£338,256 (+£6,991)
+share of games with a sacking                     0.72          0.77 (+0.05)         0.59 (-0.13*)          0.69 (-0.03)
+weeks sacked (the run carries on)                29.21         32.13 (+2.92)       18.63 (-10.58*)         28.10 (-1.11)
+promotions in the run                             0.78          0.76 (-0.02)          0.78 (+0.00)          0.84 (+0.07)
+relegations in the run                            0.53          0.53 (+0.01)          0.57 (+0.05)          0.65 (+0.13)
+starting safety                                  40.00         40.00 (+0.00)        50.00 (+10.00)         40.00 (+0.00)
+safety at the end                                15.69         16.05 (+0.36)       39.45 (+23.76*)         16.16 (+0.48)
+spent on safety (£)                           £221,917    £217,567 (-£4,350)  £124,583 (-£97,333*)    £218,908 (-£3,008)
+crowd trouble incidents                           2.60          2.35 (-0.25)         0.35 (-2.25*)          2.30 (-0.30)
+fines (£)                                      £26,983     £25,092 (-£1,892)    £3,338 (-£23,646*)     £24,050 (-£2,933)
+weeks with capacity restricted                   26.83         26.44 (-0.39)        0.71 (-26.13*)         25.23 (-1.61)
+youth wages paid (£)                            £1,834    £10,080 (+£8,246*)     £9,982 (+£8,148*)        £1,680 (-£154)
+former youth players in the first team at the end        0.89         2.92 (+2.02*)         2.96 (+2.07*)          0.90 (+0.01)
+youth team at the end                             0.14         0.68 (+0.53*)         0.61 (+0.47*)          0.15 (+0.01)
+whole league: points a club, last season         40.81         40.81 (-0.00)         40.78 (-0.03)         40.79 (-0.02)
+

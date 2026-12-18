@@ -1,0 +1,13 @@
+The time-weighted youth coach in the game: 40 seasons a case, Division 4, academy grade 1, the customer rules.
+
+case | G as recorded | rule: potential, extra prospect | measured: prospects a season, average room to grow | youth coach wages
+1. No youth coach | 0.00 | +0, no | 1.00, 14.6 | £3,360
+2. Excellent all season | 3.00 | +12, yes | 2.00, 26.4 | £50,400
+3. Average, then Excellent from week 22 | 2.00 | +8, yes | 2.00, 22.4 | £30,450
+3. None, then Excellent from week 22 | 1.50 | +6, yes | 2.00, 20.4 | £26,880
+4. Excellent, dismissed in week 39 | 2.79 | +11, yes | 2.00, 25.4 | £47,040
+4. Excellent, dismissed in week 36 | 2.57 | +10, yes | 2.00, 24.4 | £43,680
+4. One settled week without him (dismissed in week 30, back in week 32) | 2.93 | +12, yes | 2.00, 26.4 | £49,280
+5. Excellent hired for the final week only | 0.07 | +0, no | 1.00, 14.6 | £4,480
+6. None 1-10, Good from 11, Excellent from 26, Average from 31 | 1.40 | +6, no | 1.00, 20.6 | £19,750
+6. Good, Excellent from 13, Good from 35, and Excellent for a moment in week 6 | 2.57 | +10, yes | 2.00, 24.4 | £39,600

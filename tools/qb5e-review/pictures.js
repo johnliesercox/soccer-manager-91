@@ -37,6 +37,7 @@ const CASES = [
     if (o.search){ await page.click('[data-a="scoutgo"]'); await sleep(400); }
     if (o.bottom){ await page.evaluate(sel => { const e = document.querySelector(sel); if (e) e.scrollIntoView({ block: 'end' }); }, o.bottom); await sleep(250); await page.screenshot({ path: path.join(OUT, `${LABEL}-${name}-${WIDTH}.png`) }); }
     else await full(name);
+    if (o.next && await page.$('.rpager')){ await page.evaluate(() => document.querySelector('.rpager').scrollIntoView({ block: 'center' })); await sleep(250); await page.screenshot({ path: path.join(OUT, `${LABEL}-${name}-pager-${WIDTH}.png`) }); }
     if (o.next && await page.$('[data-a="rpage"][data-v="1"]')){ await page.click('[data-a="rpage"][data-v="1"]'); await sleep(350); await full(name + '-page2'); }
     console.log(LABEL, name, JSON.stringify(info));
   }
