@@ -2274,19 +2274,26 @@ function youthCoaching(club){
   if (!CFG.QB5E.YOUTH_COACH || !r || !r[1]) return { bonus: g*4, extra: g>=2, sum: g, weeks: 0, avg: g };
   return { bonus: Math.round(4*r[0]/r[1]), extra: 2*r[0] >= 3*r[1], sum: r[0], weeks: r[1], avg: r[0]/r[1] };
 }
-function youthIntake(state, club){
-  const lvl = club.academy||1, yc = youthCoaching(club);
-  const n = CFG.ACADEMY_INTAKE[lvl-1] + (yc.extra? 1 : 0);
+// The intake's own player maker: n prospects for the club's academy grade and division, with the youth coach's points of room
+// (Q-b5e: also used, at game creation, for the two starting youth players of UI22).
+function youthMake(state, club, n, bonus){
+  const lvl = club.academy||1;
   const counts = {GK:0,DEF:0,MID:0,FWD:0}; squadOf(state,club).forEach(p=>counts[p.pos]++); reservesOf(state,club).forEach(p=>counts[p.pos]++);
   const out = [];
   for (let i=0;i<n;i++){
     const want = counts.GK<2? 'GK' : pick(['DEF','DEF','MID','MID','FWD','FWD']); counts[want]++;
     const base = (CFG.DIV_MEAN[club.div]||36) - 14 + 2*lvl;
     const p = makePlayer(state, want, Math.max(15, rNorm(base, 4)), rInt(16,18), club.id);
-    p.pot = clamp(p.skill + rInt(8,18) + yc.bonus + lvl*2, p.skill+5, 99);
+    p.pot = clamp(p.skill + rInt(8,18) + bonus + lvl*2, p.skill+5, 99);
     p.reserve = true; p.wage = CFG.YOUTH_WAGE; p.years = 0; p.value = valueFor(p); p.morale = 70;
     club.reserves = club.reserves||[]; club.reserves.push(p.id); out.push(p);
   }
+  return out;
+}
+function youthIntake(state, club){
+  const lvl = club.academy||1, yc = youthCoaching(club);
+  const n = CFG.ACADEMY_INTAKE[lvl-1] + (yc.extra? 1 : 0);
+  const out = youthMake(state, club, n, yc.bonus);
   // keep the best ten
   const rs = reservesOf(state, club).sort((a,b)=>b.pot-a.pot);
   for (const p of rs.slice(CFG.RESERVES_CAP)){ p.club = -1; newsTo(state, club.id, `${p.name} released from the youth team to make room.`, 'info'); }
@@ -3189,6 +3196,11 @@ function newGame(opts={}){
   if (mode==='skint') setupSkint(st);
   if (mode==='relegation') setupRelegation(st);
   if (mode==='big') setupBigJob(st);
+  // UI22 (Q-b5e, an option of game creation, on from the New game screen): two youth team players at each human manager's club,
+  // made by the intake's own maker for the club as it stands (academy grade 1, no youth coach), after every kind of start has set
+  // up its clubs (in Relegation scrap, at the club taken over at Christmas). Without the option the game is made exactly as before.
+  if (opts.startYouth) for (const mg of activeManagers(st)){ const c = st.clubs[mg.userClub]; const two = youthMake(st, c, 2, youthCoaching(c).bonus);
+    newsTo(st, c.id, `Your youth team: ${two.map(p=>`${p.name} (${p.pos}, ${p.age})`).join(', ')}. See the Youth tab. The next intake arrives at the end of the season.`, 'info'); }
   if (CFG.SUBS.on) enableSubs(st, 1);   // (Stage S: a new game has the substitution rules from the outset, when they are switched on)
   return st;
 }

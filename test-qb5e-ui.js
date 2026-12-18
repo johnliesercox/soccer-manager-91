@@ -21,6 +21,9 @@
 //   5. UI21: the Youth screen's "Youth coaching this season" line, cut (never rounded up) to two places, so that just under 1.5
 //      never shows as 1.50; the factual sentence on the Youth and Staff screens; nothing of the kind with the switch off.
 //
+//   6. UI22: a game begun from the New game screen has two youth players in the Youth tab, with "Next intake: the end of this
+//      season."; in hot-seat each manager has his own two; begun with ?rules=qb5d, none and the Youth screen as before.
+//
 //   node test-qb5e-ui.js
 const { boot } = require('./harness.js');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c){ pass++; if (process.env.SM91_VERBOSE) console.log('ok   ', m); } else { fail++; console.log('FAIL', m); } };
@@ -30,7 +33,7 @@ const q = (H, s) => Array.from(H.d.querySelectorAll(s));
 let collect = null; try { require('v8').setFlagsFromString('--expose-gc'); collect = require('vm').runInNewContext('gc'); } catch (e){}
 const PAGES = [], done = () => { for (const H of PAGES.splice(0)){ try { H.w.close(); } catch (e){} } if (collect){ try { collect(); } catch (e){} } };
 const page = async (o = {}) => {
-  const H = boot(o.file ? { file: o.file } : {}); PAGES.push(H); await H.start(o.names || ['John']);
+  const H = boot(Object.assign(o.file ? { file: o.file } : {}, o.url ? { url: o.url } : {})); PAGES.push(H); await H.start(o.names || ['John']);
   const A = H.app(), S = A.S, E = A.E; const u = () => S.state.clubs[S.state.userClub];
   return { H, A, S, E, u };
 };
@@ -138,6 +141,15 @@ const page = async (o = {}) => {
     await tab('staff'); ok(/The summer intake goes by the youth coach over the whole season, each week at the grade paid for \(Youth tab\)\./.test(H.text()), 'and in brief on the Staff screen');
     E.CFG.QB5E.YOUTH_COACH = false; await tab('youth'); ok(!H.d.querySelector('[data-f="yc-avg"]') && /A better coach adds a prospect and raises how far they can go\./.test(H.text()), 'with the switch off, the Youth screen as before'); E.CFG.QB5E.YOUTH_COACH = true;
     ok(H.errors.length === 0, 'no page errors'); done(); }
+
+  // ---------------- 6. the starting youth players on the page
+  { const X = await page(), { H, S, A, u } = X; S.tab.club = 'youth'; A.go('club'); await H.sleep(5);
+    ok(u().reserves.length === 2 && /Youth team \(2\/10\)/.test(H.text()) && /Next intake: the end of this season\./.test(H.text()), 'a new game from the New game screen: two in the youth team, and the next intake named');
+    ok(S.state.news.some(n => /^Your youth team: /.test(n.text)), 'the news names them'); done(); }
+  { const X = await page({ names: ['John', 'Paul'] }), { S } = X; const st = S.state; const a = st.clubs[st.managers[0].userClub], b = st.clubs[st.managers[1].userClub];
+    ok(a.reserves.length === 2 && b.reserves.length === 2 && !a.reserves.some(id => b.reserves.includes(id)), 'hot-seat: each manager has his own two'); done(); }
+  { const X = await page({ url: 'http://localhost/?rules=qb5d' }), { H, S, A, u, E } = X; S.tab.club = 'youth'; A.go('club'); await H.sleep(5);
+    ok(Object.values(E.CFG.QB5E).every(v => v === false) && u().reserves.length === 0 && /Empty\. The first intake arrives at the end of the season\./.test(H.text()) && !/Next intake/.test(H.text()), '?rules=qb5d: every rule off, no starting youth players, the Youth screen as before'); done(); }
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

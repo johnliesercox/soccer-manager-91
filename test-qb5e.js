@@ -30,6 +30,12 @@
 //      The record starts again after the intake. An older game is filled once, at the grade employed when first loaded, and
 //      loading it again or changing staff never fills it again; a change of club takes over that club's record.
 //
+//   6. UI22, the two starting youth players (an option of game creation): every kind of start with one to eight managers has
+//      exactly two at each human manager's club and none at any computer club; ages, skill, room to grow, wages and the goalkeeper
+//      rule as the intake makes them (200 new games); without the option the game is made as before, and with it the game is the
+//      same game plus the two players and their news; an older game gains nobody; the first intake still arrives and ten is the
+//      limit.
+//
 //   node test-qb5e.js
 const E = require('./engine.js');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL: ' + m); } };
@@ -265,6 +271,44 @@ part('5. UI21 with Q32: the time-weighted youth coach');
     ok(nu.id === to.id && nu.youthRec.join() === rec.join() && rec.join() === '0,24', 'a change of club in week 25: he takes over that club\'s record (24 weeks, no youth coach)');
     E.setStaff(st, 'youth', 3); for (let w = 0; w < 17; w++) E.advanceWeek(st); const y = E.youthCoaching(nu);
     ok(y.sum === 51 && y.weeks === 41 && !y.extra, `Excellent hired at once: ${y.sum} over ${y.weeks} weeks before the last, no extra prospect (G ${(54 / 42).toFixed(2)} at the intake)`); }
+}
+
+// ---------- 6. the starting youth players ----------
+part('6. UI22: two starting youth players');
+{
+  const Q = E.CFG.QB5E, all = v => { for (const k of Object.keys(Q)) Q[k] = v; };
+  const NAMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  let starts = 0, right = 0, none = 0, comp = 0; const ages = new Set(); let lo = 99, hi = 0, rlo = 99, rhi = 0, wages = true, gk = true; const mean = { s: 0, n: 0 };
+  for (const mode of ['classic', 'giant', 'skint', 'relegation', 'big']) for (let m = 1; m <= 8; m++){
+    if ((mode === 'giant' || mode === 'big' || mode === 'relegation') && m > 4) continue;
+    for (let s = 0; s < 3; s++){ const st = game(9400 + m * 10 + s, { mode, managers: NAMES.slice(0, m), startYouth: true }); starts++;
+      const humans = st.managers.map(x => x.userClub); let good = true;
+      for (const id of humans){ const c = st.clubs[id], rs = (c.reserves || []).map(i => st.players[i]); if (rs.length !== 2) good = false;
+        for (const p of rs){ ages.add(p.age); lo = Math.min(lo, p.skill); hi = Math.max(hi, p.skill); rlo = Math.min(rlo, p.pot - p.skill); rhi = Math.max(rhi, p.pot - p.skill); if (p.wage !== E.CFG.YOUTH_WAGE || !p.reserve || p.club !== c.id) wages = false; if (c.div === 4){ mean.s += p.skill; mean.n++; } }
+        const gks = E.squadOf(st, c).filter(p => p.pos === 'GK').length; if (gks < 2 && !rs.some(p => p.pos === 'GK')) gk = false; }
+      if (good) right++;
+      comp += st.clubs.filter(c => !humans.includes(c.id) && (c.reserves || []).length).length; } }
+  ok(right === starts, `${starts} new games (five kinds of start, one to eight managers): exactly two youth players at each human manager's club`);
+  ok(comp === 0, 'none at any computer club');
+  ok([...ages].every(a => a >= 16 && a <= 18) && rlo >= 10 && rhi <= 20 && wages && gk, `ages ${[...ages].sort().join(', ')}; room to grow ${rlo} to ${rhi} (the intake: 8 to 18 plus 2 for academy grade 1, no youth coach); £${E.CFG.YOUTH_WAGE} a week; a goalkeeper when the squad has fewer than two`);
+  let d4 = []; for (let s = 0; s < 200; s++){ const st = game(9600 + s, { startYouth: true }); for (const i of st.clubs[st.userClub].reserves) d4.push(st.players[i]); }
+  const sk = d4.map(p => p.skill).sort((a, b) => a - b), rm = d4.map(p => p.pot - p.skill);
+  console.log(`   200 Division 4 starts: skill ${sk[0]} to ${sk[sk.length - 1]} (median ${sk[sk.length >> 1]}), room ${Math.min(...rm)} to ${Math.max(...rm)} (mean ${(rm.reduce((a, b) => a + b, 0) / rm.length).toFixed(1)})`);
+  ok(sk[sk.length >> 1] >= 18 && sk[sk.length >> 1] <= 28, 'ordinary prospects: median skill about 23, well below a Division 4 first team');
+  // in Relegation scrap: at the club taken over
+  { const st = game(9700, { mode: 'relegation', startYouth: true }), u = st.clubs[st.userClub]; ok(u.div === 1 && u.reserves.length === 2 && st.week === 20, 'Relegation scrap: the two are at the Division 1 club taken over in week 20'); }
+  // with and without the option: the same game, plus the two and their news
+  { const a = game(9701), b = game(9701, { startYouth: true }); const ub = b.clubs[b.userClub], two = new Set(ub.reserves);
+    const clean = st => JSON.stringify(st, function (k, v){ if (k === 'news') return undefined; if (k === 'reserves') return []; if (k === 'players' && v && !Array.isArray(v) && typeof v === 'object'){ const o = {}; for (const id in v) if (!two.has(+id) && !two.has(id)) o[id] = v[id]; return o; } return v; });
+    ok(a.clubs[a.userClub].reserves.length === 0 && clean(a) === clean(b), 'without the option no youth players; with it, the same game plus the two players and their news');
+    ok(b.news.some(n => /^Your youth team: .+\. See the Youth tab\. The next intake arrives at the end of the season\.$/.test(n.text)), 'the news names them'); }
+  // an older game gains nobody
+  { all(false); const og = game(9702); for (let w = 0; w < 5; w++) E.advanceWeek(og); const j = JSON.stringify(og); all(true); const re = E.restore(JSON.parse(j));
+    ok(re.clubs[re.userClub].reserves.length === 0, 'an older game, loaded: no youth players added'); }
+  // the first intake arrives, and ten is the limit
+  { const st = game(9703, { startYouth: true }), u = st.clubs[st.userClub]; u.academy = 4; u.staff.youth = 3;
+    for (let w = 0; w < 42 * 3; w++){ E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } for (const m of st.managers) m.pendingReview = false; if (u.reserves.length > 10) break; }
+    ok(st.season === 4 && u.reserves.length <= 10 && st.news.length >= 0, `three seasons with an Excellent youth coach and academy grade 4: the intakes arrive and the youth team holds ${u.reserves.length}, never more than ten`); }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

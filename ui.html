@@ -2072,7 +2072,8 @@ function youthScreen(){
     <p class="dim">${grades[lvl]} The intake arrives each summer. ${yc? `It goes by the youth coach over the whole season, each week at the grade paid for (none 0, average 1, good 2, excellent 3). An average of 1.5 or more adds a prospect; each grade of the average adds about 4 points to how far every prospect can go.` : 'A better coach adds a prospect and raises how far they can go.'} Promote them into the squad when you need them: they sign cheap three-year deals. Nobody stays past ${E.CFG.RESERVES_MAX_AGE}.</p>
     ${build}
     <h2>Youth team (${rs.length}/${E.CFG.RESERVES_CAP})</h2>
-    ${rs.length? `<table><tr><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th></th></tr>${rows}</table><p class="dim" style="margin-top:6px">Squad ${u.players.length}/20.</p>${potLegend(rs)}` : `<p class="dim">Empty. The first intake arrives at the end of the season.</p>`}`, {flow:true});
+    ${rs.length? `<table><tr><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th></th></tr>${rows}</table><p class="dim" style="margin-top:6px">Squad ${u.players.length}/20.</p>${potLegend(rs)}` : `<p class="dim">Empty.${E.CFG.QB5E.YOUTH_COACH? '' : ' The first intake arrives at the end of the season.'}</p>`}
+    ${E.CFG.QB5E.YOUTH_COACH? `<p class="dim" data-f="next-intake">Next intake: the end of this season.</p>` : ''}`, {flow:true});
 }
 function nameScreen(){
   const u = user();
@@ -2764,7 +2765,8 @@ async function act(a, d){
       const mode = names.length>1? 'classic' : (S.setupMode||'classic');
       // review aid: ?seed=1991&club=3 starts the same game every time (the club is an index into the shuffled list), so an incident can be found again
       const q = new URLSearchParams(location.search||''); const seedQ = q.get('seed');
-      S.state = seedQ!==null && seedQ!=='' && isFinite(+seedQ)? E.newGame({ managers: names, mode, seed: +seedQ, userClub: q.get('club')!==null && isFinite(+q.get('club'))? +q.get('club') : undefined }) : E.newGame({ managers: names, mode });
+      const startYouth = !/[?&]rules=(qb5d|1\.7|1\.8)(&|$)/.test(String(location.search||''));   // (UI22, Q-b5e: two starting youth players, an option of game creation that this screen turns on; the test switches leave it out)
+      S.state = seedQ!==null && seedQ!=='' && isFinite(+seedQ)? E.newGame({ managers: names, mode, startYouth, seed: +seedQ, userClub: q.get('club')!==null && isFinite(+q.get('club'))? +q.get('club') : undefined }) : E.newGame({ managers: names, mode, startYouth });
       Track.send('game_started', { number_of_managers: names.length, mode });
       S.hasSave = true; await save(); startTurn(0); break; }
     case 'continue': resumeTurn(); break;
