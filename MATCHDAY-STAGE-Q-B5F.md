@@ -1,6 +1,6 @@
 # Stage Q, Q-b5f: documentation and the Q-b5 closeout, checkpoint report
 
-**18 December 2026, evening. CHECKPOINT: completed, awaiting John's review and approval.** As he asked on 18 December 2026 at 17:06
+**APPROVED AND CLOSED BY JOHN, 18 December 2026, 19:01, at checkpoint `8217528`; Q-b5 closed as a whole (`MATCHDAY-STAGE-Q-C-DECISIONS.md`).** Before that: **18 December 2026, evening. CHECKPOINT: completed, awaiting John's review and approval.** As he asked on 18 December 2026 at 17:06
 (`MATCHDAY-STAGE-Q-B5E-APPROVAL.md`, section 9). Build `1.8.0-matchday-qb5f`; tested code `7a8fd38`; everything on
 `milestone-4-matchday`. Nothing merged, deployed or tagged; the substitution rules stay off in the customer build. The proposed
 Q-c plan is a separate note (`MATCHDAY-STAGE-Q-C-PLAN.md`); no optimisation work has started.

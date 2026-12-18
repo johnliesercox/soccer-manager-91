@@ -1,6 +1,6 @@
 # Stage Q, Q-c: proposed performance optimisation plan
 
-**18 December 2026. A proposal for John's agreement. No optimisation work starts until he has agreed it** (his message of
+**APPROVED BY JOHN, 18 December 2026, 19:01, with all five decisions and his clarifications (`MATCHDAY-STAGE-Q-C-DECISIONS.md`); Q-c1 only authorised.** Before that: **18 December 2026. A proposal for John's agreement. No optimisation work starts until he has agreed it** (his message of
 18 December 2026, 17:06, section 10, `MATCHDAY-STAGE-Q-B5E-APPROVAL.md`). It covers every measure he listed, the benchmarking
 method, the order of work, the acceptance criteria, the checkpoints and a timeline. Nothing in this note has been changed in the
 game.
