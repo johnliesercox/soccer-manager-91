@@ -1,0 +1,445 @@
+Stage Q, Q-c1 profiles, 18 December 2026, reference build 1.8.0-matchday-qb5f (tested code 7a8fd38), fixed matches sha256 df1128f30230d557add62069f6924361206849be6f436d10dacc7ec5290284fa
+
+== node tools/qc-scene-profile.js <ref> <fixture> --cold
+{
+ "cold": true,
+ "matches": 1,
+ "plainMs": 2172.1,
+ "profiledMs": 2196.5,
+ "parts": {
+  "the timeline (timeline.js withTimeline)": 121,
+  "the scene (scene.js createScene)": 1929.8,
+  "the paths (trajectories.js build, the planner included)": 1588.6,
+  "the planner (behaviour.js plan)": 874.5,
+  "the ball (interactions.js ballAt)": 53.1,
+  "the cues and control times (interactions.js actions, controlTimes)": 2.9
+ },
+ "files": {
+  "behaviour.js": 720,
+  "trajectories.js": 692,
+  "scene.js": 448.1,
+  "timeline.js": 115.2,
+  "(garbage collector)": 106.1,
+  "interactions.js": 58.6,
+  "node:inspector": 23.8,
+  "schema.js": 16,
+  "qc-scene-profile.js": 15.1,
+  "node": 0.9,
+  "(program)": 0.4,
+  "dispatch": 0.3
+ },
+ "functions": [
+  {
+   "fn": "build (trajectories.js:30)",
+   "ms": 638.1,
+   "pct": 29
+  },
+  {
+   "fn": "plan (behaviour.js:28)",
+   "ms": 354.6,
+   "pct": 16.1
+  },
+  {
+   "fn": "createScene (scene.js:50)",
+   "ms": 312.2,
+   "pct": 14.2
+  },
+  {
+   "fn": "(garbage collector)",
+   "ms": 106.1,
+   "pct": 4.8
+  },
+  {
+   "fn": "natural (behaviour.js:418)",
+   "ms": 72.1,
+   "pct": 3.3
+  },
+  {
+   "fn": "shapeFor (behaviour.js:61)",
+   "ms": 54.6,
+   "pct": 2.5
+  },
+  {
+   "fn": "ctx.ballAt (scene.js:1039)",
+   "ms": 49.8,
+   "pct": 2.3
+  },
+  {
+   "fn": "around (behaviour.js:455)",
+   "ms": 48.1,
+   "pct": 2.2
+  },
+  {
+   "fn": "steer (trajectories.js:84)",
+   "ms": 47.4,
+   "pct": 2.2
+  },
+  {
+   "fn": "nextTake (behaviour.js:74)",
+   "ms": 44.9,
+   "pct": 2
+  },
+  {
+   "fn": "ballAt (interactions.js:198)",
+   "ms": 39.2,
+   "pct": 1.8
+  },
+  {
+   "fn": "dm (behaviour.js:21)",
+   "ms": 33.9,
+   "pct": 1.5
+  },
+  {
+   "fn": "post (node:inspector:118)",
+   "ms": 23.8,
+   "pct": 1.1
+  },
+  {
+   "fn": "roleOf (behaviour.js:60)",
+   "ms": 22,
+   "pct": 1
+  },
+  {
+   "fn": "lastIndex (scene.js:44)",
+   "ms": 16.9,
+   "pct": 0.8
+  },
+  {
+   "fn": "foulSoon (behaviour.js:118)",
+   "ms": 16.7,
+   "pct": 0.8
+  },
+  {
+   "fn": "onsideHold (behaviour.js:391)",
+   "ms": 16.6,
+   "pct": 0.8
+  },
+  {
+   "fn": "clamp (behaviour.js:22)",
+   "ms": 16.5,
+   "pct": 0.7
+  },
+  {
+   "fn": "downAt (scene.js:1020)",
+   "ms": 16.4,
+   "pct": 0.7
+  },
+  {
+   "fn": "attackAt (scene.js:394)",
+   "ms": 15.5,
+   "pct": 0.7
+  },
+  {
+   "fn": "(anonymous) (qc-scene-profile.js:22)",
+   "ms": 15.1,
+   "pct": 0.7
+  },
+  {
+   "fn": "hold (behaviour.js:316)",
+   "ms": 13.2,
+   "pct": 0.6
+  },
+  {
+   "fn": "spell (timeline.js:1412)",
+   "ms": 12.4,
+   "pct": 0.6
+  },
+  {
+   "fn": "build (timeline.js:220)",
+   "ms": 9.5,
+   "pct": 0.4
+  },
+  {
+   "fn": "withTimeline (timeline.js:2394)",
+   "ms": 8.9,
+   "pct": 0.4
+  }
+ ]
+}
+
+== warm
+{
+ "cold": false,
+ "matches": 40,
+ "plainMs": 687.4,
+ "profiledMs": 688.7,
+ "parts": {
+  "the timeline (timeline.js withTimeline)": 25.9,
+  "the scene (scene.js createScene)": 636.8,
+  "the paths (trajectories.js build, the planner included)": 589.8,
+  "the planner (behaviour.js plan)": 353.4,
+  "the ball (interactions.js ballAt)": 31.4,
+  "the cues and control times (interactions.js actions, controlTimes)": 2.6
+ },
+ "files": {
+  "behaviour.js": 299.1,
+  "trajectories.js": 222.7,
+  "scene.js": 71.4,
+  "interactions.js": 37.6,
+  "timeline.js": 24.3,
+  "(garbage collector)": 22.4,
+  "schema.js": 7.2,
+  "qc-scene-profile.js": 2.1,
+  "node:inspector": 1.2,
+  "node": 0.6
+ },
+ "functions": [
+  {
+   "fn": "build (trajectories.js:30)",
+   "ms": 188.4,
+   "pct": 27.4
+  },
+  {
+   "fn": "plan (behaviour.js:28)",
+   "ms": 171.4,
+   "pct": 24.9
+  },
+  {
+   "fn": "steer (trajectories.js:84)",
+   "ms": 33.2,
+   "pct": 4.8
+  },
+  {
+   "fn": "createScene (scene.js:50)",
+   "ms": 32.9,
+   "pct": 4.8
+  },
+  {
+   "fn": "natural (behaviour.js:418)",
+   "ms": 30.4,
+   "pct": 4.4
+  },
+  {
+   "fn": "ballAt (interactions.js:198)",
+   "ms": 27.8,
+   "pct": 4
+  },
+  {
+   "fn": "around (behaviour.js:455)",
+   "ms": 26.6,
+   "pct": 3.9
+  },
+  {
+   "fn": "(garbage collector)",
+   "ms": 22.4,
+   "pct": 3.3
+  },
+  {
+   "fn": "roleOf (behaviour.js:60)",
+   "ms": 14.3,
+   "pct": 2.1
+  },
+  {
+   "fn": "onsideHold (behaviour.js:391)",
+   "ms": 12.8,
+   "pct": 1.9
+  },
+  {
+   "fn": "dm (behaviour.js:21)",
+   "ms": 12.7,
+   "pct": 1.8
+  },
+  {
+   "fn": "nextTake (behaviour.js:74)",
+   "ms": 12.1,
+   "pct": 1.8
+  },
+  {
+   "fn": "ctx.ballAt (scene.js:1039)",
+   "ms": 10.5,
+   "pct": 1.5
+  },
+  {
+   "fn": "hashString (schema.js:124)",
+   "ms": 5.3,
+   "pct": 0.8
+  },
+  {
+   "fn": "shapeFor (behaviour.js:61)",
+   "ms": 5.3,
+   "pct": 0.8
+  },
+  {
+   "fn": "nearest (timeline.js:268)",
+   "ms": 4.4,
+   "pct": 0.6
+  },
+  {
+   "fn": "(anonymous) (scene.js:392)",
+   "ms": 4.1,
+   "pct": 0.6
+  },
+  {
+   "fn": "offTimeOf (scene.js:1003)",
+   "ms": 3.8,
+   "pct": 0.6
+  },
+  {
+   "fn": "offsideAt (behaviour.js:410)",
+   "ms": 3.8,
+   "pct": 0.5
+  },
+  {
+   "fn": "(anonymous) (interactions.js:200)",
+   "ms": 3.5,
+   "pct": 0.5
+  },
+  {
+   "fn": "hold (behaviour.js:316)",
+   "ms": 3.2,
+   "pct": 0.5
+  },
+  {
+   "fn": "attackAt (scene.js:394)",
+   "ms": 2.8,
+   "pct": 0.4
+  },
+  {
+   "fn": "(anonymous) (timeline.js:254)",
+   "ms": 2.6,
+   "pct": 0.4
+  },
+  {
+   "fn": "foulSoon (behaviour.js:118)",
+   "ms": 2.3,
+   "pct": 0.3
+  },
+  {
+   "fn": "standOf (interactions.js:407)",
+   "ms": 2.2,
+   "pct": 0.3
+  }
+ ]
+}
+
+== node tools/qc-deopt.js <ref> <fixture>
+24 builds of the first 12 fixed matches, in order (ms): 1514, 939, 592, 710, 896, 987, 636, 534, 749, 749, 787, 712, 537, 541, 517, 504, 527, 561, 510, 549, 515, 502, 527, 554
+deoptimisations: 193; by function: build 39, plan 23, natural 19, onsideHold 10, ballAt 9, around 7, nextTake 6, hold 5, actions 5, distBall 4, offsideAt 4, foulSoon 4
+by reason: wrong map 109; Insufficient type feedback for generic named access 31; Insufficient type feedback for generic keyed access 15; wrong call target 13; Insufficient type feedback for binary operation 8; wrong instance type 6; Insufficient type feedback for compare operation 5; out of bounds 3
+
+== node tools/qc-frame-profile.js <ref> (six times slowed)
+{
+ "rate": 6,
+ "seconds": 70,
+ "over": 150,
+ "frames": 3427,
+ "long": [
+  {
+   "at": 422,
+   "ms": 487,
+   "top": [
+    "(anonymous) 79 ms",
+    "withTimeline (line 7011) 50 ms",
+    "serialize (line 15371) 47 ms",
+    "encode 30 ms",
+    "spell (line 6029) 29 ms",
+    "chance (line 5559) 17 ms"
+   ],
+   "stacks": [
+    "79 ms: (root)",
+    "57 ms: serialize < save < playWeekNow < playWeek < pmGo < act",
+    "50 ms: withTimeline < openViewer < act < nextMatch < startManager < nextManager"
+   ]
+  },
+  {
+   "at": 937,
+   "ms": 7657,
+   "top": [
+    "build (line 7543) 1264 ms",
+    "plan (line 7050) 828 ms",
+    "createScene (line 8283) 362 ms",
+    "steer (line 7597) 242 ms",
+    "nextTake (line 7096) 214 ms",
+    "drawImage 197 ms"
+   ],
+   "stacks": [
+    "1300 ms: build < createScene < startViewer < (root)",
+    "863 ms: plan < build < createScene < startViewer < (root)",
+    "438 ms: createScene < startViewer < (root)"
+   ]
+  },
+  {
+   "at": 24049,
+   "ms": 338,
+   "top": [
+    "(program) 96 ms",
+    "(garbage collector) 33 ms",
+    "putImageData 25 ms",
+    "getContext 21 ms",
+    "get (line 12437) 17 ms",
+    "(idle) 13 ms"
+   ],
+   "stacks": [
+    "96 ms: (program) < (root)",
+    "33 ms: (garbage collector) < (root)",
+    "25 ms: putImageData < get < actorItem < build < drawFrame < render"
+   ]
+  },
+  {
+   "at": 57490,
+   "ms": 183,
+   "top": [
+    "(program) 41 ms",
+    "(idle) 39 ms",
+    "getContext 8 ms",
+    "drawImage 8 ms",
+    "actorItem (line 13796) 6 ms",
+    "putImageData 6 ms"
+   ],
+   "stacks": [
+    "41 ms: (program) < (root)",
+    "39 ms: (idle) < (root)",
+    "8 ms: getContext < get < actorItem < build < drawFrame < render"
+   ]
+  },
+  {
+   "at": 62748,
+   "ms": 153,
+   "top": [
+    "(idle) 83 ms",
+    "(program) 29 ms",
+    "get (line 12437) 4 ms",
+    "drawImage 2 ms",
+    "fillRect 2 ms",
+    "actorItem (line 13796) 2 ms"
+   ],
+   "stacks": [
+    "83 ms: (idle) < (root)",
+    "29 ms: (program) < (root)",
+    "4 ms: get < actorItem < build < drawFrame < render < onFrame"
+   ]
+  },
+  {
+   "at": 64266,
+   "ms": 531,
+   "top": [
+    "(garbage collector) 282 ms",
+    "(program) 114 ms",
+    "(idle) 37 ms",
+    "putImageData 29 ms",
+    "getContext 29 ms",
+    "get (line 12437) 19 ms"
+   ],
+   "stacks": [
+    "282 ms: (garbage collector) < (root)",
+    "114 ms: (program) < (root)",
+    "37 ms: (idle) < (root)"
+   ]
+  }
+ ],
+ "gcMs": 1683,
+ "byFile": {
+  "the game's code": 24895,
+  "(program)": 21439,
+  "(idle)": 11493,
+  "putImageData": 2964,
+  "drawImage": 2879,
+  "getContext": 2272,
+  "(garbage collector)": 1683,
+  "fillRect": 1121,
+  "getImageData": 359,
+  "createElement": 276
+ },
+ "outside": 0,
+ "errors": []
+}

@@ -62,7 +62,9 @@ function benchMain(LABEL){
     say('Play to the Pre-match screen ' + R(pm) + ' ms; Back to club ' + R(back) + ' ms; the game and the store unchanged by it: ' + (snap() === s0? 'yes' : 'NO'));
     const pm2 = await tap('[data-a="play"]', S => S.screen === 'prematch');
     if (rules){
-      await watch('[data-a="pm-htwatch"]', 'COLD first half', true); document.querySelector('[data-a="md-fulltime"]').click(); await sleep(800);
+      await watch('[data-a="pm-htwatch"]', 'COLD first half', true);
+      const toEnd = async () => { const sk = document.querySelector('[data-a="md-skip"]'); if (sk) sk.click(); await until(() => document.querySelector('[data-a="md-fulltime"]'), 180000, 'the end of the viewing'); await sleep(300); };   // (as the Q-a bench: skip to the end of the half)
+      await toEnd(); document.querySelector('[data-a="md-fulltime"]').click(); await sleep(800);
       const keep = () => document.querySelector('[data-a="sb-htkeep"]') || document.querySelector('[data-a="sb-htseal"]'); await until(keep, 60000, 'Keep the team'); const t0 = now(); keep().click();
       await until(() => document.querySelector('[data-a="md-watch2"]'), 60000, 'Watch the second half'); await frames(); say('Keep the team to the second half\'s choices ' + R(now() - t0) + ' ms');
       await watch('[data-a="md-watch2"]', 'second half', true); await home();

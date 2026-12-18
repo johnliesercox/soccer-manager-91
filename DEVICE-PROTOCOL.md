@@ -60,3 +60,13 @@ Every existing threshold, the optimisation scope and the provisional targets sta
 ## The thresholds that stay
 
 From John, 11 December 2026: the 400 ms setup limit (`test-phase25.js`) and the phone stand-in's 1% of frames slower than 30 a second stay as they are; the setup targets are 300 ms, with 250 ms as a stretch. The final performance criteria are to be agreed at the start of Q-c.
+
+## The Q-c sessions (from Q-c1, 18 December 2026)
+
+John's decision C4 (18 December 2026, 19:01): three Galaxy sessions in Q-c (the end of Q-c1, after Q-c2, the end of Q-c), each of three alternating runs, with straightforward instructions, clearly labelled builds, no manual measurements, safeguards against touching saves or Mixpanel, and consistent phone conditions.
+
+* **The bench copy for Q-c** is made by `tools/qc-device-bench.js` (the Q-a bench, `tools/device-bench.js`, stays as it is so that its figures remain comparable). It uses exactly the same fenced store and refusal of requests as the Q-a bench, and adds the measures of the Q-c plan: the first picture of the FIRST match after the copy is opened (cold) and of the next week's match (warm), each split into its parts; Play to the Pre-match screen and Back to club, with a check that this changes nothing; Skip, Full time, Continue and the week's close; Text to the first line; Instant result; the three Money views; then the screens, the viewer setup and the week as the Q-a bench measured them, so they can still be set beside the Q-a figures.
+* **Before a copy is sent,** `tools/qc-device-bench-check.js` runs it in the stand-in browser with a saved game and a slot put there first, and proves that it finishes, leaves them byte for byte as they were, writes no other key and sends nothing.
+* **Files** are numbered in the order to run them, with the build in the name, for example `sm91-qc-bench-1-reference-qb5f.html` and `sm91-qc-bench-2-reference-qb5f-halves.html` at Q-c1 (the second is the rules-on preview, for the two halves). From Q-c2 there are four: the reference and the new build, each with its halves copy.
+* **Order:** 1, 2, 1, 2, 1, 2 at Q-c1 (only the reference exists then); from Q-c2, reference, new, reference, new, reference, new for each kind. Close the tab between runs and wait about a minute. Phone conditions as above, the same at every session: on the charger or above 50% (say which), battery saver off, other apps closed, screen kept awake.
+* **The test machine's side** is `tools/qc-bench.js` (five rounds or more, the builds alternating), run alone.

@@ -24,10 +24,12 @@
 // usage events and the leaderboard are switched off in that profile before the page starts, the browser's beacon is disabled,
 // and every request to a host other than 127.0.0.1 is refused and counted (the report shows the count, which should be 0).
 //   node tools/qc-page.js <site dir> [--file soccer-manager-91.html] [--rate 6] [--matches 20] [--seed 91] [--json out.json]
+//                         [--browser-arg <a Chromium switch>]   (for diagnosis only; qc-bench never passes one)
 // Exit code 1 if a step fails, the page has errors, or a request beyond 127.0.0.1 was attempted.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf('--' + k); return i >= 0? argv[i + 1] : d; };
 const SITE = path.resolve(argv.find((a, i) => !a.startsWith('--') && !(i > 0 && argv[i - 1].startsWith('--'))) || '.');
+const ARGS = argv.filter((a, i) => argv[i - 1] === '--browser-arg');   // (for diagnosis only, never in qc-bench: for example --browser-arg --js-flags=--no-flush-bytecode)
 const FILE = opt('file', 'soccer-manager-91.html'), RATE = +opt('rate', 6), MATCHES = +opt('matches', 20), SEED = +opt('seed', 91), JSON_OUT = opt('json', '');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => { let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/' + FILE; const f = path.join(SITE, p);
@@ -50,7 +52,7 @@ const INIT = seed => {
 };
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const URL = `http://127.0.0.1:${server.address().port}/`;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ARGS });
   const ctx = await browser.newContext({ viewport: { width: 384, height: 692 }, deviceScaleFactor: 3.75, isMobile: true, hasTouch: true });
   const outside = []; await ctx.route(u => !/^http:\/\/127\.0\.0\.1[:/]/.test(u.toString()), route => { outside.push(route.request().url().split('?')[0]); route.abort(); });
   await ctx.addInitScript(INIT, SEED);
