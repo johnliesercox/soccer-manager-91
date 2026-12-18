@@ -10,7 +10,8 @@
 //          spread evenly through the season to make 40. A match of several kinds counts once.
 //   halves 16 matches with the substitution rules on (the rules-on preview), as tools/qa-baseline-node.js picks them (seed 5): the
 //          first half as it is captured at half-time, and the whole match as it is captured to show the second half
-// Nothing in the game uses it. The file is written outside the repository (it is about 1 MB) with its SHA-256 printed.
+// Nothing in the game uses it. The file is written outside the repository (about 0.6 MB) with the SHA-256 of its matches printed:
+// the same reference build always gives the same matches.
 //   node tools/qc-fixture.js <reference site dir> <out.json>
 const path = require('path'), fs = require('fs'), crypto = require('crypto');
 const [SITE, OUT] = process.argv.slice(2).map((x, i) => i === 0? path.resolve(x) : x);
@@ -47,7 +48,8 @@ E.CFG.SUBS.on = true; const halves = [];
     for (const m of (E.subsWeekContinue(s, true) || [])){ if (halves.length >= 16) break; const f = firsts.find(x => x.v.home === m.home.id && x.v.away === m.away.id); if (f) halves.push({ first: f.p, whole: MD.capture(s, m, info) }); } } }
 E.CFG.SUBS.on = wasOn;
 let version = null; try { version = (fs.readFileSync(SITE + '/ui.html', 'utf8').match(/APP_VERSION = '([^']+)'/) || [])[1]; } catch (e) {}
-const fixture = { made: new Date().toISOString(), from: SITE, version, whole, halves,
+const matchesSha256 = crypto.createHash('sha256').update(JSON.stringify({ whole, halves })).digest('hex');   // of the matches alone, so two makings can be compared
+const fixture = { made: new Date().toISOString(), from: SITE, version, matchesSha256, whole, halves,
   kinds: Object.fromEntries(KINDS.map(([n]) => [n, whole.filter(x => x.tags.includes(n)).length])) };
 const text = JSON.stringify(fixture); fs.writeFileSync(OUT, text);
-console.log(`fixture: ${whole.length} whole matches (${Object.entries(fixture.kinds).map(([k, n]) => n + ' ' + k).join(', ')}), ${halves.length} rules-on matches in halves, from ${version}; ${(text.length/1e6).toFixed(2)} MB; sha256 ${crypto.createHash('sha256').update(text).digest('hex')}`);
+console.log(`fixture: ${whole.length} whole matches (${Object.entries(fixture.kinds).map(([k, n]) => n + ' ' + k).join(', ')}), ${halves.length} rules-on matches in halves, from ${version}; ${(text.length/1e6).toFixed(2)} MB; the matches' sha256 ${matchesSha256}`);

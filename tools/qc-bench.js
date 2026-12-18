@@ -77,6 +77,7 @@ function measure(b, round){
         'memory: after 20 matches MB': j.memSeries.length? j.memSeries[j.memSeries.length - 1].heapMB : null, 'memory: trend last 10, KB a match': j.memSlopeKBPerMatchLast10,
         'memory: pictures held after 20 matches': j.memSeries.length? j.memSeries[j.memSeries.length - 1].pictures : null, 'memory: picture MB after 20 matches': j.memSeries.length? j.memSeries[j.memSeries.length - 1].pictureMB : null,
         'memory: elements after 20 matches': j.memSeries.length? j.memSeries[j.memSeries.length - 1].nodes : null, 'page: requests beyond 127.0.0.1': j.outsideRequests });
+      { const sc = j.memSeries.map(x => x.sceneMs).filter(x => typeof x === 'number').slice(-10).sort((a, b) => a - b); m['page: scene, matches 11 to 20 at full speed (median)'] = sc.length? sc[sc.length >> 1] : null; }
       for (const k of ['cold', 'warm']){ const w = j[k]; for (const f of ['tapToFirstPicture', 'weekPlayedUntilScreen', 'timeline', 'scene', 'firstFrame', 'scenesBuilt', 'worstFrameNext10s', 'peakHeapMB']) m[`watch ${k}: ${f}`] = w[f];
         m[`watch ${k}: longest frame before first picture`] = w.longestFramesBeforeFirstPicture[0]; }
       if (j.fails.length || j.errors.length) notes.push('page: ' + j.fails.concat(j.errors).join('; '));

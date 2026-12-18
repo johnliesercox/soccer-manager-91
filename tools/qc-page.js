@@ -17,7 +17,8 @@
 //   memory      the page's memory (the JavaScript heap after a full clean-up, and the page's elements) after start-up, after
 //               the first match was built, at its highest while the first match played, and after each of 20 matches watched
 //               in a row; with the caches' contents beside it (player pictures held and their bytes, the players' sheets),
-//               so that a cache filling up can be told apart from a leak
+//               so that a cache filling up can be told apart from a leak; the scene of each of those matches is recorded too,
+//               which shows how the match code speeds up in the browser as it is used
 // Everything is from fixed seeds (the page's random numbers seeded), so every run does the same work.
 // SAFEGUARDS: the page runs in a fresh browser profile of its own on this machine (it can never see a saved game of John's);
 // usage events and the leaderboard are switched off in that profile before the page starts, the browser's beacon is disabled,
@@ -159,10 +160,12 @@ const INIT = seed => {
   const series = [];
   for (let i = 0; i < MATCHES; i++){
     if (take('Play', await tap('[data-a="play"]', "S.screen!=='home'")) === null) break;
+    await page.evaluate(() => { window.__qc.ev.length = 0; });
     if (await page.$('[data-a="pm-watch"]')){
       take('Watch', await tap('[data-a="pm-watch"]', "S.md && S.md.viewer && S.md.viewer.renderer && !S.md.viewer.building")); await sleep(1500); }
+    const sc = await page.evaluate(() => { const e = window.__qc.ev.find(x => x.k === 'scene'); return e? +e.d.toFixed(0) : null; });   // the scene of this match, at full speed: how the match code speeds up as it is used
     if (!(await home())) break;
-    const m = await heap(true); m.week = await page.evaluate(() => window.__sm91.S.state.season + '/' + window.__sm91.S.state.week); series.push(m); }
+    const m = await heap(true); m.week = await page.evaluate(() => window.__sm91.S.state.season + '/' + window.__sm91.S.state.week); m.sceneMs = sc; series.push(m); }
   out.memSeries = series;
   if (series.length >= 10){ const tail = series.slice(-10), xs = tail.map((_, i) => i), ys = tail.map(m => m.heapMB), mx = (xs.length - 1)/2, my = ys.reduce((a, b) => a + b, 0)/ys.length;
     out.memSlopeKBPerMatchLast10 = +(1024*xs.reduce((s, x, i) => s + (x - mx)*(ys[i] - my), 0)/xs.reduce((s, x) => s + (x - mx)*(x - mx), 0)).toFixed(0); }
@@ -181,6 +184,7 @@ const INIT = seed => {
   console.log(`  Text to the first line ${f(out.textFirstLine)} ms; Instant result ${f(out.instant)} ms; Money: Summary ${f(out.money.summary)}, Forecast ${f(out.money.forecast)}, Statement ${f(out.money.statement)} ms`);
   const m = x => `${x.heapMB} MB heap, ${x.nodes} elements, ${x.pictures} pictures (${x.pictureMB} MB), ${x.sheetImages} sheets`;
   console.log(`  memory: start-up ${m(out.memStartup)}; after the first match built ${m(out.memAfterFirstBuild)}; peak in the first match ${out.memPeakFirstMatch.heapMB} MB`);
+  if (series.length) console.log(`  the scene of each of those matches (full speed): ${series.map(x => x.sceneMs === null? '-' : x.sceneMs).join(', ')} ms`);
   if (series.length) console.log(`  after ${series.length} matches watched in a row: ${series.map(x => x.heapMB).join(', ')} MB; ${m(series[series.length - 1])}; trend over the last 10: ${f(out.memSlopeKBPerMatchLast10)} KB a match`);
   console.log(`  requests beyond 127.0.0.1: ${out.outsideRequests}${out.outsideRequests? ' (' + out.outsideHosts.join(', ') + ', all refused)' : ''}; page errors ${errors.length}; failed steps ${fails.length}${fails.length? ': ' + fails.join('; ') : ''}`);
   process.exit(errors.length || fails.length || outside.length? 1 : 0);
