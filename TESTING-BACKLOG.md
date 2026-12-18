@@ -444,3 +444,26 @@ Build `1.8.0-matchday-qb5d`, tested code at commit `16bd3c2`. The screens only (
 * **For Q-c:** the text match's own measure, tap to first line, beside the five timings of Q35 (John, 18:51; confirmed 22:21).
 * **For Milestone 5 (Q37):** the text match sends no usage event; how customers use the three ways is a candidate for the review.
 * **For Q-b5f:** How to play and What's new do not yet mention the text match.
+
+## 34. Q-b5e: the approved gameplay and balance changes (UI13 with Q33, UI17, UI18, UI21 with Q32, UI22), 18 December 2026
+
+* **Built as approved** (`MATCHDAY-STAGE-Q-B5E-DECISIONS.md`), each rule behind its own switch (`CFG.QB5E`) and in its own commit; the starting youth players an option of `newGame`. Report: `MATCHDAY-STAGE-Q-B5E.md`.
+* **New suites:**
+  * `test-qb5e.js` (494 checks, the engine). Part 0 holds five whole games with every rule off to `legacy/engine.qb5d.js` in every field, and each rule on alone, with nothing to act on, to the same games.
+  * `test-qb5e-ui.js` (55 checks, the screens).
+* **New tools and records:**
+  * `tools/rules-qb5d.js`: the rules off, for the suites that compare with older engines.
+  * `tools/qb5e-engine-edits.py` and `tools/reference/stage-q-b5e-engine-edits.json`: the safeguard's list of Q-b5e engine changes. Rerun the script after any change to `engine.js`.
+  * `tools/qb5e-balance.js`, `tools/qb5e-youth-coach-game.js`, `tools/qb5e-save-size.js` and their records in `tools/reference/`.
+* **CHANGED AT Q-b5e, each documented in the suite itself:**
+  * Run with the Q-b5e rules off, as they already switch off earlier approved changes: test-equivalence, test-extra-time-goals, test-free-agent-counters, test-setpieces, test-subs-migrate, test-tactics, test-training (and its bench, SM91_RULES=qb5d), test-retraining, test-match-records, test-history, test-incidents, tools/subs-on-fingerprint.js and tools/subs-off-fingerprint.js.
+  * test-qb5b: runs twice, under the customer rules and under `?rules=qb5d`.
+  * test-qb5c: its comparison with the previous build runs under `?rules=qb5d`.
+  * test-tactics-ui: three test settings in the engine, not two.
+  * test-presentation-only: a Q-b5e layer.
+* **Regressions:**
+  * The first, on `61c1600`, is kept as `tools/reference/qb5e-regression-first.txt`. 19 suites failed beyond the known three, all explained (the report, section 4); no genuine regression.
+  * The final one, on `f5f84e3` (`tools/reference/qb5e-regression.txt`): 84 suites, 81 passed, only the three known exceptions. Setup was 812 ms in the run; timed alone it was 623 and 652 ms, against 625 and 644 ms for the Q-b5d build back to back.
+* **For Q-b5f:** How to play and What's new should describe the rule changes.
+* **For the Q-d text review:** the Staff screen heads the youth coach "Useless" where its button and description say None.
+

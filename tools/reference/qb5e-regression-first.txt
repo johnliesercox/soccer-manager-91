@@ -1,0 +1,150 @@
+Full regression of 61c16005a77b773c5779948a0596ad8b671e9c86 (WORK IN PROGRESS (not a checkpoint). Stage Q, Q-b5e, commit 8 of 8 (part 1): the switched-)
+Started 2026-12-18 12:00:28, 2 cores
+1. tools: node v22.23.5, Python 3.13.18
+   jsdom 24.1.3, @napi-rs/canvas 0.1.80, playwright 1.63.0
+   the test browser starts
+2. a copy of the commit is in /home/claude/qb5e/reg1/ci (84 suites)
+3. the customer game and the development file are built
+4. the rules-on preview is built
+5. the comparison library and the comparison preview are built; the plain build was made last
+6. the customer game built here is, byte for byte, the one in the commit (16276682 bytes)
+7. /tmp/sm91-ladder-test.html is a copy of this build (for test-hof.js)
+Prerequisites complete 12:00:57. Running the suites.
+Full regression of 61c16005a77b773c5779948a0596ad8b671e9c86
+Finished 2026-12-18 13:41:29. Prerequisites: all seven prepared and checked before the first suite (prerequisites.txt).
+84 suites, 62 passed, 22 did not. 8879 suite-seconds in all.
+
+  test-ahead.js: KNOWN exception (exit 1 120s)
+      FAIL 366x411: during play, a goal and its wave included, a frame paints one tile at most, almost always (1 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 4)
+      FAIL 1164x756: during play, a goal and its wave included, a frame paints one tile at most, almost always (2 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 17)
+      PAINT-AHEAD TESTS FAILED
+
+  test-camera.js: KNOWN exception (exit 1 105s)
+      FAIL phone 360x640: the camera stays within its pan cap (over on 153 frames)
+
+  test-equivalence.js: NOT KNOWN (exit 1 4s)
+      FAIL seed 11: full state identical after two seasons
+      FAIL seed 22: full state identical after two seasons
+      FAIL seed 33: full state identical after two seasons
+      3 FAILURES
+
+  test-extra-time-goals.js: NOT KNOWN (exit 1 32s)
+      FAIL match results, scorers, goalscorers' minutes, cards, injuries, bans, gates, elevens, plans and match statistics: 4295 of 9640 matches differ from the engine before the correction
+      FAIL league tables, cup draws, European draws and cup winners differ in 153 of 336 weeks
+      FAIL the whole game is identical every week, apart from players' season goals, in 0 of 4 worlds
+      FAIL only the affected counter changes: a player's season goals are lower than the old counter by exactly his extra-time goals in such ties, and by nothing for everyone else (580880 of 690684 player-weeks)
+      FAIL once an extra-time goal has been scored the two games differ, and compare as the same without season goals
+      FAIL a different figure in a player's season goals is not noticed (it is the counter)
+
+  test-free-agent-counters.js: NOT KNOWN (exit 1 84s)
+      FAIL switched off, the engine is the engine before in every field of every week: 378 weeks of three games (one of them three managers at one machine), through 9 turns of the season (378 weeks differ)
+      FAIL and it stays so for ten seasons, one manager and four at one machine: 840 weeks, the whole game the same at each of 20 turns of the season
+      FAIL switched on, the engine is the engine before with those four counters of the players without a club set to nought at each turn of the season, and nothing else: the two games are the same in every field of every one of 672 weeks, four g
+      FAIL a first season, before any season has turned, is the engine before in every field (164 weeks)
+      FAIL nothing else of theirs is touched: age, skill, potential, fitness, injury, ban, morale, wage, value and every other field of 523 such players are as the engine before left them
+      FAIL and the clubs' all-time records and the honours are the same at every turn
+
+  test-history.js: NOT KNOWN (exit 1 113s)
+        FAIL the four men who left the game at the season's end are in it, named as the record has them ()
+
+  test-incidents.js: NOT KNOWN (exit 1 419s)
+        FAIL each of 16 goals disallowed: the ball in the net as the referee blows, then his arm raised for the indirect free kick (in the net 16, whistle 16, signal 16)
+      STAGE D (D-a) TESTS FAILED
+
+  test-presentation-only.js: NOT KNOWN (exit 1 0s)
+      FAIL engine.js is the engine as Stage D closed it with Stage Q's listed changes and nothing else: its function and its 4 listed changes taken out again leave that file to the letter
+      FAIL the engine as Stage D closed it is the engine as Stage S closed it with Stage D's listed changes and nothing else: its settings, its functions and its 4 listed lines taken out again leave that file to the letter
+      FAIL the engine as Stage S closed it is the engine before Stage S with Stage S's listed changes and nothing else: its settings, its functions and its 33 listed lines taken out again leave that file to the letter
+      PRESENTATION-ONLY SAFEGUARD FAILED
+
+  test-setpieces.js: NOT KNOWN (exit 1 26s)
+      FAIL whole games on this engine and on the Milestone 3 engine: in 210 of 210 weeks does anything but the new record differ (every club, player, result, scorer, minute, card, injury, shot, assist, rating, stored report and the saved game its
+      FAIL goals 17267 and 17186, cards 16216 and 16237, injuries 3516 and 3515: the same
+      FAIL MEASURED CHANGE to assists 43 (of 12367), to shots and shots on target 415 (of 216563), to the sum of all ratings 447 tenths (of 8430577), to the player of the match 887 matches: none
+      FAIL switched off, the saved game is the Milestone 3 saved game to the letter; switched on, it differs by the new record alone
+      FAIL carried on by this engine, the older save plays exactly as it would have on the engine that made it (given the same run of luck)
+      SET-PIECE RECORD TESTS FAILED
+
+  test-subs-migrate.js: NOT KNOWN (exit 1 25s)
+        FAIL loaded with the rules on, it plays the rest of its season (1 weeks) exactly as the S-b closing build itself does
+      43 checks, 1 FAILURES
+
+  test-subs-on.js: NOT KNOWN (exit 1 122s)
+        FAIL the officials' record off: one manager: with the rules on, the saved game identical after every week of two seasons: first differs after week 0
+        FAIL the officials' record off: two managers: with the rules on, the saved game identical after every week of two seasons: first differs after week 0
+        FAIL the officials' record off: four managers: with the rules on, the saved game identical after every week of two seasons: first differs after week 0
+        FAIL the officials' record on, left out: one manager: with the rules on, the saved game identical after every week of two seasons: first differs after week 0
+        FAIL the officials' record on, left out: two managers: with the rules on, the saved game identical after every week of two seasons: first differs after week 0
+        FAIL the officials' record on, left out: four managers: with the rules on, the saved game identical after every week of two seasons: first differs after week 0
+
+  test-tactics.js: NOT KNOWN (exit 1 16s)
+      FAIL rules off: the whole game state is identical to 1.7.1 after two seasons in 0 of 3 worlds
+      FAIL rules on, all-Balanced: the saved game is identical to 1.7.1 after two seasons in 0 of 4 worlds
+      2 FAILURES of 14933 checks
+
+  test-training.js: NOT KNOWN (exit 1 68s)
+      FAIL nothing chosen: 4215 of 12050 matches differ from the 1.8.0 engine
+      FAIL nothing chosen: the whole game state is identical to 1.8.0 after two seasons in 0 of 5 worlds
+      FAIL after 20 weeks the two saved games differ by the record and compare as the same without it
+      FAIL a different figure in the record is not noticed (it is the record)
+      FAIL the record taken away is not noticed (it is the record)
+      FAIL rules off: the game state is identical to 1.8.0 but for the two unused fields in 0 of 2 worlds
+
+  test-qb5b.js: NOT KNOWN (exit 1 192s)
+      FAIL and in the game itself, with nothing else decided, the limit is first passed in week 21 and the bank calls it in after week 30
+      FAIL the Fallen giant in week 23, with money in the bank: "Overdraft limit not expected to be reachedOn this conservative forecast the balance stays within the limit of £323,500. Its lowest point is -£270,230, after the summer wages are p
+
+  test-qb5c.js: NOT KNOWN (exit 1 203s)
+      FAIL the same game with the same decisions (one manager, 14 weeks, Instant result and Watch the match by turns, with a change of formation, plan, scout, loan and ticket price on the way): after every one of its 14 weeks the whole game is th
+      FAIL the same game with the same decisions (two managers, 6 weeks): after every one of its 6 weeks the whole game is the same in this build as in the previous one, 1.8.0-matchday-qb5b (c759ef6) | they part in week 1: {"s":1,"w":2,"fp":"03b0
+      FAIL the same game with the same decisions (the rules-on preview, 6 weeks, each first-half choice in turn): after every one of its 6 weeks the whole game is the same in this build as in the previous one, 1.8.0-matchday-qb5b (c759ef6) | they
+
+  test-retraining.js: NOT KNOWN (exit 1 38s)
+      FAIL nobody retrained: 4234 of 9640 matches differ from the game before this slice
+      FAIL nobody retrained: the whole saved game is identical after two seasons in 0 of 4 worlds
+      FAIL nothing chosen at all: 2410 matches and the saved game identical to 1.8.0
+      RETRAINING TESTS FAILED
+
+  test-subs-off.js: NOT KNOWN (exit 1 14s)
+        FAIL the officials' record off: one manager: the saved game identical after every week of three seasons: first differs after week 0
+        FAIL the officials' record off: two managers: the saved game identical after every week of three seasons: first differs after week 0
+        FAIL the officials' record off: four managers: the saved game identical after every week of three seasons: first differs after week 0
+        FAIL the officials' record on, left out: one manager: the saved game identical after every week of three seasons: first differs after week 0
+        FAIL the officials' record on, left out: two managers: the saved game identical after every week of three seasons: first differs after week 0
+        FAIL the officials' record on, left out: four managers: the saved game identical after every week of three seasons: first differs after week 0
+
+  test-subs-reload.js: NOT KNOWN (exit 1 176s)
+            "  FAIL the officials' record off: one manager: with the rules on, the saved game identical after every week of two seasons: first differs after week 0\n" +
+            "  FAIL the officials' record off: two managers: with the rules on, the saved game identical after every week of two seasons: first differs after week 0\n" +
+            "  FAIL the officials' record off: four managers: with the rules on, the saved game identical after every week of two seasons: first differs after week 0\n" +
+            "  FAIL the officials' record on, left out: one manager: with the rules on, the saved game identical after every week of two seasons: first differs after week 0\n" +
+            "  FAIL the officials' record on, left out: two managers: with the rules on, the saved game identical after every week of two seasons: first differs after week 0\n" +
+            "  FAIL the officials' record on, left out: four managers: with the rules on, the saved game identical after every week of two seasons: first differs after week 0\n" +
+
+  test-tactics-ui.js: NOT KNOWN (exit 1 36s)
+      FAIL no screen, link, manifest or offline rule mentions the rules switch
+      FAIL the engine reads it from the typed address in two lines and nowhere else
+      2 FAILURES of 80 checks
+
+  test-phase25.js: KNOWN exception (exit 1 93s)
+      FAIL scene build under 400ms per match (771)
+      1 FAILURES
+
+  test-match-records.js: NOT KNOWN (exit 1 40s)
+      FAIL results: 4910 of 10728 matches differ from the game before this stage (score, scorers, minutes, cards, injuries, bans, gate, chances, possession)
+      FAIL team selection: 4717 of 10728 matches have a different eleven or a player in a different place
+      FAIL tactics: 3295 of 10728 matches were played to a different plan
+      FAIL player development: in 173 of 368 weeks some player's skill, potential, age, value, wage, fitness, morale, injury, ban, goals, appearances, cards, club, position or contract differs
+      FAIL finances: in 368 of 368 weeks some club's money, ground, staff, sponsor, table or any other field of a club differs
+      FAIL the whole saved game is identical every week, apart from the records, in 0 of 4 worlds
+
+  test-style.js: NOT KNOWN (exit 1 317s)
+      FAIL a leaning timeline takes 28.2 ms to build (12.6 ms with no lean; a scene takes some 350 ms)
+      1 FAILURES of 91 checks
+
+19 suite(s) failed that are NOT known exceptions.
+
+Checks worth reading even when they pass:
+  test-dev-split.js: 29 passed, 0 failed  (29 when both previews are present)
+  test-style.js: cost: a timeline builds in 12.6 ms with no lean and 28.2 ms leaning (two passes), a small part of the 350 ms a scene tak
+  test-hof.js: exit 0 25s
