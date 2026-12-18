@@ -28,6 +28,7 @@ const mean = a => a.length? a.reduce((s, v) => s + v, 0)/a.length : 0;
 const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length? s[Math.floor(s.length/2)] : 0; };
 const money = n => (n < 0? '-' : '') + '£' + Math.abs(Math.round(n)).toLocaleString('en-GB');
 const KIND = process.argv[2] || 'classic', GAMES = +process.argv[3] || (KIND==='giant'? 24 : 40), SEASONS = +process.argv[4] || (KIND==='giant'? 3 : 6);
+E.CFG.QB5E.SAFETY = false;   // (Q-b5e: this run sets its own price and start, as it did before the rule; with the rule on the engine would use the approved figures instead)
 const PRICE0 = E.CFG.SAFETY_COST_PER_SEAT, PRICES = (process.argv[5] || '0.4,0.2').split(',').map(Number), STARTS = (process.argv[6] || 'now,proposed').split(','), DIV = +process.argv[7] || 4, BASE = 16*(DIV - 1);
 const startNow = p => 45 + p/64*40, startNew = p => 60 + p/64*25;
 

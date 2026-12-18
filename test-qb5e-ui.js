@@ -12,6 +12,8 @@
 //      earlier weeks are not on record and why, its oldest week is partial, and the record then grows past 200. A game whose record
 //      had not reached 200 shows its whole history from the opening balance.
 //
+//   3. UI18: the Ground screen prices safety work at 15p a seat a point, with the £5,000 least, and the work charges that price.
+//
 //   node test-qb5e-ui.js
 const { boot } = require('./harness.js');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c){ pass++; if (process.env.SM91_VERBOSE) console.log('ok   ', m); } else { fail++; console.log('FAIL', m); } };
@@ -84,6 +86,16 @@ const page = async (o = {}) => {
       recon('old save, complete', false); }
     ok(H.errors.length === 0, 'no page errors (' + H.errors.slice(0, 2).join(' | ') + ')');
     done(); }
+
+  // ---------------- 3. the Ground screen
+  { const X = await page(), { H, S, E, A, u } = X; const tab = async t => { S.tab.club = t; A.go('club'); await H.sleep(5); };
+    await tab('ground'); const c = u(), p10 = Math.max(5000, Math.round(c.capacity * 0.15 * 10 / 500) * 500), p25 = Math.max(5000, Math.round(c.capacity * 0.15 * 25 / 500) * 500);
+    const b10 = T(H.d.querySelector('[data-a="safety"][data-p="10"]')), b25 = T(H.d.querySelector('[data-a="safety"][data-p="25"]'));
+    const m = n => '£' + n.toLocaleString('en-GB');
+    ok(b10.includes(m(p10)) && b25.includes(m(p25)), `${c.capacity.toLocaleString('en-GB')} seats: +10 safety ${m(p10)}, +25 safety ${m(p25)} (${b10} | ${b25})`);
+    const bal = c.balance, s0 = c.safety; await H.click('[data-a="safety"][data-p="10"]', 30); if (H.has('[data-a="confirm"], [data-a="yes"]')) await H.click('[data-a="confirm"], [data-a="yes"]', 30);
+    ok(c.balance === bal - p10 && c.safety === Math.min(100, s0 + 10), `the work charges ${m(p10)} and raises safety from ${s0} to ${c.safety}`);
+    ok(H.errors.length === 0, 'no page errors'); done(); }
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

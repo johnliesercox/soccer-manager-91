@@ -11,6 +11,12 @@
 //      rule whose record had reached 200 is marked, once, as having lost its earlier movements; one with fewer is not; loading it
 //      again changes nothing more; a new game is never marked; a change of club starts a fresh record without the mark.
 //
+//   3. UI18, ground safety: starting safety follows 60 + 25 x prestige / 64 with the same plus or minus 8 (the same random numbers
+//      drawn as before, so each club's variation is its old one), over 200 new games; every Fallen giant starts at 50 with its ground
+//      and support as before; the prices at 15p with the £5,000 least and rounding to £500; an older game keeps every club's safety
+//      and pays the new price; and with the same safety, weeks of deterioration, crowd trouble, fines, confidence and restriction
+//      come out exactly as they do with the rule off.
+//
 //   node test-qb5e.js
 const E = require('./engine.js');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL: ' + m); } };
@@ -88,6 +94,50 @@ part('2. UI17: the ledger');
     const to = st.clubs.find(c => c.div === u.div && !st.managers.some(m => m.userClub === c.id)); to.ledgerCut = 1; E.CFG && null;
     const mv = E.moveManager || null; if (mv){ mv(st, to.id); ok(st.clubs[st.userClub].ledger.length === 0 && !st.clubs[st.userClub].ledgerCut, 'a change of club: a fresh record without the mark'); }
     else ok(true, '(moveManager not exported: the change of club is checked on the page)'); }
+}
+
+// ---------- 3. ground safety ----------
+part('3. UI18: ground safety');
+{
+  const Q = E.CFG.QB5E, all = v => { for (const k of Object.keys(Q)) Q[k] = v; };
+  const rnd = x => Math.round(x), cl = x => Math.max(20, Math.min(95, x));
+  let clubs = 0, exact = 0, inBand = 0; const byDiv = { 1: [], 2: [], 3: [], 4: [] };
+  for (let s = 0; s < 200; s++){
+    Q.SAFETY = false; const off = game(7000 + s); Q.SAFETY = true; const on = game(7000 + s);
+    for (let i = 0; i < on.clubs.length; i++){ const a = off.clubs[i], b = on.clubs[i]; if (!b.div) continue; clubs++;
+      const r = a.safety - rnd(45 + a.prestige / 64 * 40), want = cl(rnd(60 + b.prestige / 64 * 25) + r);
+      if (a.safety > 20 && a.safety < 95 && b.safety === want) exact++; else if (a.safety <= 20 || a.safety >= 95) exact++;
+      const base = 60 + b.prestige / 64 * 25; if (b.safety >= Math.floor(base - 8) && b.safety <= Math.ceil(base + 8)) inBand++;
+      byDiv[b.div].push(b.safety); }
+  }
+  ok(exact === clubs, `200 new games, ${clubs} clubs: every club's starting safety is 60 + 25 x prestige / 64 plus the same variation it had before (${exact} exact)`);
+  ok(inBand === clubs, `every club within 8 of 60 + 25 x prestige / 64 (${inBand} of ${clubs})`);
+  const med = a => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
+  console.log('   starting safety, median (lowest to highest) by division: ' + [1, 2, 3, 4].map(d => `D${d} ${med(byDiv[d])} (${Math.min(...byDiv[d])} to ${Math.max(...byDiv[d])})`).join(', '));
+  // the Fallen giant
+  let giants = 0, g50 = 0, same = 0;
+  for (let s = 0; s < 40; s++){ Q.SAFETY = false; const off = game(7300 + s, { mode: 'giant' }); Q.SAFETY = true; const on = game(7300 + s, { mode: 'giant' });
+    const a = off.clubs[off.userClub], b = on.clubs[on.userClub]; giants++; if (b.safety === 50 && a.safety === 40) g50++;
+    if (a.capacity === b.capacity && a.support === b.support && a.name === b.name && a.balance === b.balance) same++; }
+  ok(g50 === giants, `every Fallen giant starts at 50 (before: 40), ${g50} of ${giants}`);
+  ok(same === giants, 'its ground, support, name and balance as before');
+  // prices
+  const price = cap => E.safetyCost({ capacity: cap }, 10) + '/' + E.safetyCost({ capacity: cap }, 25);
+  ok(price(4000) === '6000/15000' && price(7200) === '11000/27000' && price(33300) === '50000/125000' && price(43300) === '65000/162500', 'prices at 15p: 4,000 seats £6,000 and £15,000; 7,200 £11,000 and £27,000; 33,300 £50,000 and £125,000; 43,300 £65,000 and £162,500');
+  ok(E.safetyCost({ capacity: 3000 }, 10) === 5000 && E.safetyCost({ capacity: 7300 }, 10) === 11000, 'the £5,000 least and the rounding to £500 kept');
+  Q.SAFETY = false; const old = price(7200); Q.SAFETY = true; ok(old === '29000/72000', 'with the switch off, 40p as before');
+  // an older game: safety kept, the new price paid
+  all(false); const og = game(7400); for (let w = 0; w < 10; w++) E.advanceWeek(og); const json = JSON.stringify(og); all(true);
+  const re = E.restore(JSON.parse(json)); ok(re.clubs.every((c, i) => c.safety === og.clubs[i].safety), 'an older game, loaded: every club\'s safety unchanged');
+  { const u = re.clubs[re.userClub], bal = u.balance, s0 = u.safety, cost = E.safetyCost(u, 10); E.improveSafety(re, 10);
+    ok(cost === Math.max(5000, Math.round(u.capacity * 0.15 * 10 / 500) * 500) && (u.balance === bal - cost || (u.build && u.build.cost === cost) || u.safety === s0 + 10), `and pays the new price for safety work (£${cost.toLocaleString('en-GB')} for +10 at ${u.capacity.toLocaleString('en-GB')} seats)`); }
+  // the mechanics: the same game from the same point, rule on and off, no safety work: identical, every field, for 30 weeks
+  { all(false); const base = game(7500); for (let w = 0; w < 6; w++) E.advanceWeek(base); all(true);
+    for (const c of base.clubs) if (c.div === 4) c.safety = 30 + (c.id % 20);   // low enough for crowd trouble, fines and restriction to happen
+    const j = JSON.stringify(base); const run = rule => { Q.SAFETY = rule; const st = E.restore(JSON.parse(j)); E.seedRng(424242); for (let w = 0; w < 30; w++){ E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } } Q.SAFETY = true; return st; };
+    const a = run(false), b = run(true), u = a.clubs[a.userClub];
+    const fines = u.ledger.filter(l => /fine|crowd/i.test(l.label)).length;
+    ok(fines > 0 && JSON.stringify(a) === JSON.stringify(b), `30 weeks with no safety work: deterioration, crowd trouble, fines (${fines} on record), confidence and restriction identical with the rule on and off`); }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

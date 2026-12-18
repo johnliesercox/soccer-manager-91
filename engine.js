@@ -259,7 +259,8 @@ const CFG = {
       SO_SCORE: { FWD: 0.79, MID: 0.77, DEF: 0.70, GK: 0.62 }, SO_ORDER: { FWD: 1.0, MID: 0.95, DEF: 0.8, GK: 0.5 }, SO_OUT: [0.70, 0.08, 0.22] } },
   SEAT_COST: 120,
   BUILD_WEEKS: 10,
-  SAFETY_COST_PER_SEAT: 0.4,
+  SAFETY_COST_PER_SEAT: 0.4,   // the price with the Q-b5e safety rule off
+  SAFETY_QB5E: { COST_PER_SEAT: 0.15, START: [60, 25], GIANT: 50 },   // UI18 (Q-b5e): 15p a seat a point; a start of 60 + 25 x prestige / 64, plus or minus 8; a Fallen giant at 50
   SAFETY_DECAY: 0.25,
   CROWD_TROUBLE_BELOW: 45,
   SAFETY_RESTRICT_BELOW: 25,
@@ -2602,7 +2603,7 @@ function startBuild(state, seats){
   news(state, `Work starts on a ${fmt(seats)}-seat stand. Ready in ${CFG.BUILD_WEEKS} weeks.`, 'info');
   return null;
 }
-function safetyCost(club, points){ return Math.max(5000, round500(club.capacity*CFG.SAFETY_COST_PER_SEAT*points)); }
+function safetyCost(club, points){ return Math.max(5000, round500(club.capacity*(CFG.QB5E.SAFETY? CFG.SAFETY_QB5E.COST_PER_SEAT : CFG.SAFETY_COST_PER_SEAT)*points)); }   // (the £5,000 least and the rounding to £500 as before)
 function improveSafety(state, points){
   const u = state.clubs[state.userClub]; const cost = safetyCost(u, points);
   if (u.safety>=100) return 'The ground is as safe as it gets.';
@@ -3142,7 +3143,7 @@ function newGame(opts={}){
     const c = { id:i, name, short, div, prestige: prestigeFor(div,idx), capacity: capacityFor(div,idx),
       balance: 0, players: [], formation:'4-4-2', confidence: CFG.CONF_START, overdraftWeeks:0, ledger: [], history: [],
       st:{p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}, leaguePos: idx+1, cup:{lc:{round:0,out:false}, fa:{round:0,out:false}}, xi:null,
-      staff:{coach:1, physio:1, scout:1, youth:0}, training:'normal', safety: clamp(Math.round(45 + prestigeFor(div,idx)/64*40 + rInt(-8,8)), 20, 95), build:null, academy:1, academyBuild:null, reserves:[] };
+      staff:{coach:1, physio:1, scout:1, youth:0}, training:'normal', safety: clamp(Math.round((CFG.QB5E.SAFETY? CFG.SAFETY_QB5E.START[0] + prestigeFor(div,idx)/64*CFG.SAFETY_QB5E.START[1] : 45 + prestigeFor(div,idx)/64*40) + rInt(-8,8)), 20, 95), build:null, academy:1, academyBuild:null, reserves:[] };
     const [bHi,bLo] = CFG.START_BALANCE[div]; c.balance = round500(bHi - (bHi-bLo)*idx/15);
     c.support = Math.round(c.capacity*CFG.FILL[div]);
     const mean = CFG.DIV_MEAN[div] + (7.5-idx)*CFG.PRESTIGE_SKILL_SPREAD;
@@ -3202,7 +3203,7 @@ function setupFallenGiant(state, opts){
   const gP = g.prestige; g.prestige = prestigeFor(4, 4); x.prestige = prestigeFor(1, 13);
   const gBal = g.balance; g.balance = 20000; x.balance = Math.round(gBal*0.6);
   g.support = Math.round(demandTarget(state, g)*2.2);
-  g.safety = 40;
+  g.safety = CFG.QB5E.SAFETY? CFG.SAFETY_QB5E.GIANT : 40;
   // three ageing stars on wages the club cannot afford
   for (let i=0;i<3;i++){ const p = makePlayer(state, ['FWD','MID','DEF'][i], rNorm(56, 4), rInt(32,34), g.id); refreshValues(p); p.wage = Math.round(p.wage*3.5/5)*5; p.years = 2; p.pot = p.skill; g.players.push(p.id); }
   while (g.players.length>20){ const worst = squadOf(state,g).sort((a,b)=>a.skill-b.skill)[0]; removePlayer(state, worst, g); }
