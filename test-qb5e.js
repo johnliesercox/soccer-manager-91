@@ -17,6 +17,12 @@
 //      and pays the new price; and with the same safety, weeks of deterioration, crowd trouble, fines, confidence and restriction
 //      come out exactly as they do with the rule off.
 //
+//   4. UI21 with Q32, staff wages: each role paid for the week at the highest grade employed during it, once. The exploit (an
+//      excellent scout hired, used, and made useless before the week is played) pays the week's £1,780 in Division 4, not £660;
+//      hire and keep, dismiss and rehire, a downgrade, a change in the summer; a save and reload in the middle of a week keeps the
+//      note; a game from before the rule is charged for its staff as before; staff never changed: the same game, every field, as
+//      with the rule off, over three seasons; in hot-seat each manager's change touches his own club only.
+//
 //   node test-qb5e.js
 const E = require('./engine.js');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL: ' + m); } };
@@ -139,6 +145,54 @@ part('3. UI18: ground safety');
     const fines = u.ledger.filter(l => /fine|crowd/i.test(l.label)).length;
     ok(fines > 0 && JSON.stringify(a) === JSON.stringify(b), `30 weeks with no safety work: deterioration, crowd trouble, fines (${fines} on record), confidence and restriction identical with the rule on and off`); }
 }
+
+// ---------- 4. staff wages ----------
+part('4. UI21 with Q32: staff wages');
+{
+  const Q = E.CFG.QB5E;
+  const lastStaff = u => { const l = u.ledger.filter(x => x.label === 'Staff wages'); return l.length ? -l[l.length - 1].amount : null; };
+  const fresh = (seed, extra) => { const st = game(seed, extra), u = st.clubs[st.userClub]; u.staff = { coach: 1, physio: 1, scout: 1, youth: 0 }; return { st, u }; };
+  // the exploit
+  { const { st, u } = fresh(81); ok(u.div === 4 && E.staffWages(u) === 830, 'Division 4, an average coach, physio and scout and no youth coach: £830 a week');
+    E.setStaff(st, 'scout', 3); E.scoutSearch(st, { pos: 'ANY' }); E.setStaff(st, 'scout', 0);
+    ok(E.staffWagesThisWeek(u) === 1780 && E.staffWages(u) === 660, 'Excellent scout hired, used, made useless: this week £1,780 committed, £660 a week ongoing');
+    E.advanceWeek(st); ok(lastStaff(u) === 1780, `the week is charged £1,780 (charged ${lastStaff(u)})`);
+    ok(!u.staffPaid && E.staffWagesThisWeek(u) === 660, 'the note starts again: next week £660');
+    E.advanceWeek(st); ok(lastStaff(u) === 660, 'and the next week is charged £660'); }
+  { Q.STAFF_WEEK = false; const { st, u } = fresh(81); E.setStaff(st, 'scout', 3); E.setStaff(st, 'scout', 0); E.advanceWeek(st); Q.STAFF_WEEK = true;
+    ok(lastStaff(u) === 660, 'with the switch off the exploit paid £660, as before (so the check above would notice)'); }
+  // hire and keep; dismiss and rehire; downgrade
+  { const { st, u } = fresh(82); E.setStaff(st, 'coach', 3); E.advanceWeek(st); const a = lastStaff(u); E.advanceWeek(st); const b = lastStaff(u);
+    ok(a === 1780 - 1200 + 250 + 1200 - 250 && a === b && a === 250 * 0 + 1200 + 250 + 250 + 80, `hire and keep an excellent coach: £${a} this week and £${b} the next, charged once each week`); }
+  { const { st, u } = fresh(83); const before = u.ledger.filter(x => x.label === 'Staff wages').length;
+    E.setStaff(st, 'physio', 0); E.setStaff(st, 'physio', 3); E.setStaff(st, 'physio', 1); E.setStaff(st, 'physio', 3); E.advanceWeek(st);
+    const lines = u.ledger.filter(x => x.label === 'Staff wages').length - before;
+    ok(lines === 1 && lastStaff(u) === 250 + 1200 + 250 + 80, `several changes of physio in one week: one charge, at the highest grade employed (£${lastStaff(u)})`); }
+  { const { st, u } = fresh(84); u.staff.scout = 3; E.advanceWeek(st); E.setStaff(st, 'scout', 0); ok(E.staffWagesThisWeek(u) === 1780 && E.staffWages(u) === 660, 'an excellent scout dismissed: this week still £1,780, from next week £660');
+    E.advanceWeek(st); ok(lastStaff(u) === 1780, 'the week he was there is paid at his grade'); E.advanceWeek(st); ok(lastStaff(u) === 660, 'the week after, without him'); }
+  // the summer: a change counts towards week 1
+  { const { st, u } = fresh(85); for (let w = 0; w < 42; w++){ E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } }
+    ok(st.season === 2 && st.week === 1, 'the summer (season 2, week 1 to come)'); const mult = E.CFG.STAFF_DIV_MULT[u.div];
+    E.setStaff(st, 'scout', 3); E.setStaff(st, 'scout', 1); for (const m of st.managers) m.pendingReview = false; E.advanceWeek(st);
+    ok(lastStaff(u) === Math.round(mult * (250 + 250 + 1200 + 80)), `an excellent scout for a moment in the summer is paid for in week 1 (£${lastStaff(u)})`); }
+  // save and reload in the middle of a week
+  { const { st, u } = fresh(86); E.setStaff(st, 'scout', 3); E.setStaff(st, 'scout', 0); const re = E.restore(JSON.parse(JSON.stringify(st))), ru = re.clubs[re.userClub];
+    ok(ru.staffPaid && E.staffWagesThisWeek(ru) === 1780, 'the note is in the saved game'); E.advanceWeek(re); ok(lastStaff(ru) === 1780, 'after a reload the week is still charged £1,780'); }
+  // a game from before the rule: charged for its staff
+  { Q.STAFF_WEEK = false; const { st, u } = fresh(87); u.staff.scout = 2; E.setStaff(st, 'coach', 3); const j = JSON.stringify(st); Q.STAFF_WEEK = true;
+    ok(!j.includes('staffPaid'), 'with the switch off nothing is noted'); const re = E.restore(JSON.parse(j)), ru = re.clubs[re.userClub];
+    ok(E.staffWagesThisWeek(ru) === E.staffWages(ru), 'an older game, loaded: this week is the wage of its staff, nothing retrospective');
+    E.advanceWeek(re); ok(lastStaff(ru) === 1200 + 250 + 600 + 80, `and it is charged exactly that (£${lastStaff(ru)})`); }
+  // staff never changed: the same game as with the rule off
+  { const run = rule => { Q.STAFF_WEEK = rule; const st = game(88); for (let w = 0; w < 126; w++){ E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } for (const m of st.managers){ m.pendingReview = false; } } Q.STAFF_WEEK = true; return JSON.stringify(st); };
+    ok(run(true) === run(false), 'staff never changed: three seasons, every field, the same as with the rule off'); }
+  // hot-seat
+  { const st = game(89, { managers: ['John', 'Paul'] }); const a = st.clubs[st.managers[0].userClub], b = st.clubs[st.managers[1].userClub];
+    E.withManager(st, 1, s => { E.setStaff(s, 'scout', 3); E.setStaff(s, 'scout', 0); });
+    ok(!a.staffPaid && b.staffPaid && b.staffPaid.scout === 3, 'hot-seat: the second manager\'s change is noted at his club only');
+    const wa = E.staffWagesThisWeek(a); E.advanceWeek(st); ok(lastStaff(a) === wa && lastStaff(b) === Math.round(E.CFG.STAFF_DIV_MULT[b.div] * (CFG_W(b, 'coach') + CFG_W(b, 'physio') + 1200 + CFG_W(b, 'youth'))), 'each club charged for its own week'); }
+}
+function CFG_W(c, r){ return E.CFG.STAFF_WAGE[c.staff[r] || 0]; }
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

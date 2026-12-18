@@ -14,6 +14,10 @@
 //
 //   3. UI18: the Ground screen prices safety work at 15p a seat a point, with the £5,000 least, and the work charges that price.
 //
+//   4. UI21: the Staff screen shows the wage committed for this week and the ongoing wage, with John's sentence; after a change in
+//      the middle of the week the forecast's balance for the end of the week is the balance the game arrives at, to the pound, in
+//      every week that brought only the standard movements; and in hot-seat one manager's Staff screen shows nothing of another's.
+//
 //   node test-qb5e-ui.js
 const { boot } = require('./harness.js');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c){ pass++; if (process.env.SM91_VERBOSE) console.log('ok   ', m); } else { fail++; console.log('FAIL', m); } };
@@ -96,6 +100,29 @@ const page = async (o = {}) => {
     const bal = c.balance, s0 = c.safety; await H.click('[data-a="safety"][data-p="10"]', 30); if (H.has('[data-a="confirm"], [data-a="yes"]')) await H.click('[data-a="confirm"], [data-a="yes"]', 30);
     ok(c.balance === bal - p10 && c.safety === Math.min(100, s0 + 10), `the work charges ${m(p10)} and raises safety from ${s0} to ${c.safety}`);
     ok(H.errors.length === 0, 'no page errors'); done(); }
+
+  // ---------------- 4. the Staff screen and the forecast
+  { const X = await page(), { H, S, E, A, u } = X; const tab = async t => { S.tab.club = t; delete S.tab.mview; A.go('club'); await H.sleep(5); };
+    const st = S.state; u().staff = { coach: 1, physio: 1, scout: 1, youth: 0 }; await tab('staff');
+    const V = k => { const e = H.d.querySelector(`#main [data-f="${k}"]`); return e ? +e.dataset.v : NaN; };
+    ok(V('staff-week') === 830 && V('staff-ongoing') === 830 && /This week's wages are based on the highest staff grade employed in each role during the week\./.test(H.text()), 'no change: this week £830 committed, from next week £830 a week, and the sentence John gave');
+    await H.click('[data-a="staff"][data-r="scout"][data-t="3"]', 20); await H.click('[data-a="staff"][data-r="scout"][data-t="0"]', 20);
+    ok(V('staff-week') === 1780 && V('staff-ongoing') === 660 && /This week, committed\s*£1,780/.test(H.text()) && /From next week\s*£660 a week/.test(H.text()), 'an excellent scout hired and made useless: this week £1,780 committed, from next week £660 a week');
+    ok(!/should|recommend|consider|advise/i.test(T(H.d.querySelector('#main .stfw'))), 'factual words, no advice');
+    // the forecast against the game, with a change in the middle of every week
+    const STD = /^(Wages|Staff wages|Youth wages|Ground upkeep|Bank interest|Overdraft interest|Loan repayment)$/; let clean = 0, exact = 0; const bad = [];
+    for (let w = 1; w <= 20; w++){ const g = S.state, c = u(); g.userSel = E.autoSelect(g, c, c.formation).map(x => x.p.id);
+      E.setStaff(g, 'scout', (w % 2) ? 3 : 2); E.setStaff(g, 'scout', (w % 3) ? 0 : 1);
+      S.tab.club = 'money'; S.tab.mview = 'forecast'; A.go('club'); await H.sleep(5); const first = +H.d.querySelector('#main .fstat').dataset.first, n0 = c.ledger.length;
+      E.advanceWeek(g); if (g.gameOver){ g.gameOver = null; g.sackOffer = null; } const fresh = c.ledger.slice(n0);
+      if (fresh.length && fresh.every(l => STD.test(l.label))){ clean++; if (c.balance === first) exact++; else bad.push(`week ${w}: forecast ${first}, game ${c.balance}`); } }
+    ok(clean >= 6 && exact === clean, `in each of ${clean} weeks with a change of scout in the middle and only standard movements, the forecast balance for the end of the week is the game's, to the pound` + (bad.length ? ' | ' + bad.slice(0, 3).join('; ') : ''));
+    ok(H.errors.length === 0, 'no page errors'); done(); }
+  { const X = await page({ names: ['John', 'Paul'] }), { H, S, E, A } = X; const st = S.state;
+    E.withManager(st, 1, s => { E.setStaff(s, 'scout', 3); E.setStaff(s, 'scout', 0); });
+    E.setCurrent(st, 0); S.tab.club = 'staff'; A.go('club'); await H.sleep(5); const mine = st.clubs[st.managers[0].userClub];
+    ok(+H.d.querySelector('[data-f="staff-week"]').dataset.v === E.staffWagesThisWeek(mine) && +H.d.querySelector('[data-f="staff-week"]').dataset.v === E.staffWages(mine), 'hot-seat: John\'s Staff screen shows his own wages; Paul\'s change shows nowhere on it');
+    done(); }
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

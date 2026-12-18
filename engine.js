@@ -1997,11 +1997,18 @@ function credit(state, club, amount, label){
   club.balance += amount;
   if (isHuman(state, club.id)){ club.ledger.push({s:state.season, w:state.week, label, amount}); if (club.ledger.length>ledgerKeep()) club.ledger.shift(); }
 }
-function staffWages(club){ const m = CFG.STAFF_DIV_MULT[club.div]; return Math.round(m*(CFG.STAFF_WAGE[club.staff.coach]+CFG.STAFF_WAGE[club.staff.physio]+CFG.STAFF_WAGE[club.staff.scout]+CFG.STAFF_WAGE[club.staff.youth||0])); }
+function staffWages(club){ const m = CFG.STAFF_DIV_MULT[club.div]; return Math.round(m*(CFG.STAFF_WAGE[club.staff.coach]+CFG.STAFF_WAGE[club.staff.physio]+CFG.STAFF_WAGE[club.staff.scout]+CFG.STAFF_WAGE[club.staff.youth||0])); }   // the ongoing weekly wage: the staff employed now
+// UI21 with Q32 (Q-b5e, CFG.QB5E.STAFF_WEEK): for each role, the week is paid at the highest grade employed during it. club.staffPaid
+// notes, role by role, the highest grade since the week was last settled; it exists only in a week in which the staff were changed
+// (setStaff makes it, from the staff employed before the change), is part of the saved game, and goes when the week is settled. A
+// club without it (no change this week, a game from before the rule, a club just taken over) is paid for the staff it has.
+const STAFF_ROLES = ['coach','physio','scout','youth'];
+function staffGradesThisWeek(club){ const s = club.staff, p = CFG.QB5E.STAFF_WEEK && club.staffPaid; const g = {}; for (const r of STAFF_ROLES) g[r] = Math.max(s[r]||0, p? (p[r]||0) : 0); return g; }
+function staffWagesThisWeek(club){ const m = CFG.STAFF_DIV_MULT[club.div], g = staffGradesThisWeek(club); return Math.round(m*STAFF_ROLES.reduce((a, r)=>a + CFG.STAFF_WAGE[g[r]], 0)); }   // the wage committed for this week
 function weeklyFinance(state, club){
   const wages = squadOf(state, club).reduce((s,p)=>s+p.wage,0);
   credit(state, club, -wages, 'Wages');
-  credit(state, club, -staffWages(club), 'Staff wages');
+  credit(state, club, -staffWagesThisWeek(club), 'Staff wages'); if (club.staffPaid) delete club.staffPaid;   // (UI21: the week paid, the note starts again from the staff then employed)
   if (club.reserves && club.reserves.length) credit(state, club, -club.reserves.length*CFG.YOUTH_WAGE, 'Youth wages');
   credit(state, club, -Math.round(club.capacity*CFG.GROUND_COST_PER_SEAT), 'Ground upkeep');
   if (club.balance<0) credit(state, club, -Math.round(-club.balance*CFG.INTEREST_WEEKLY), 'Overdraft interest');
@@ -2509,7 +2516,7 @@ function groundWeek(state, club, results){
   }
   if (club.safety < CFG.SAFETY_RESTRICT_BELOW && state.week%6===0) news(state, 'Your ground is a safety risk. Capacity is restricted until you spend on it.', 'warn');
 }
-function setStaff(state, role, tier){ const u = state.clubs[state.userClub]; if (['coach','physio','scout','youth'].includes(role) && tier>=0 && tier<=3) u.staff[role] = tier; }
+function setStaff(state, role, tier){ const u = state.clubs[state.userClub]; if (['coach','physio','scout','youth'].includes(role) && tier>=0 && tier<=3){ if (CFG.QB5E.STAFF_WEEK && tier!==(u.staff[role]||0)){ const p = u.staffPaid || (u.staffPaid = Object.assign({}, staffGradesThisWeek(u))); p[role] = Math.max(p[role]||0, tier, u.staff[role]||0); } u.staff[role] = tier; } }
 function setTraining(state, level){ if (CFG.TRAIN[level]) state.clubs[state.userClub].training = level; }
 // ---- training focus and the priority player. Both are optional fields on the club; a club without them trains as it always has.
 const FOCUS_KEYS = ['GK', 'DEF', 'MID', 'FWD'];
@@ -3329,7 +3336,7 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
   setPieceRows, shootOutRows,
   incidentRows, offsidesOf, dramaRows,
-  setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, matchStats, statRows, rateMatch, matchSeed, expectedPoints, playerRecord, matchReport, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages,
+  setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, matchStats, statRows, rateMatch, matchSeed, expectedPoints, playerRecord, matchReport, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages, staffWagesThisWeek, staffGradesThisWeek,
   chooseSponsor, setSeasonTickets, seasonTicketForecast, takeLoan, repayLoan, loanMax, sponsorBase,
   takeSackOffer, resign, bottomClub, updatePositions,
   isHuman, managerOf, activeManagers, setCurrent, saveCurrent, withManager, retireManager, standings, humanListings, renameClub, renamePlayer, scoutSearch, topScorers, gateSummary, supportOf, demandTarget, turnover, ticketOf, setTicketPrice, ticketAdvice, renameAnyClub,
