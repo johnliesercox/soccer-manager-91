@@ -2636,9 +2636,20 @@ function scoutSearch(state, brief){
     }
   }
   out.sort((a,b)=>b.skill-a.skill || a.age-b.age || a.value-b.value);
-  const list = tier===0? shuffle(out).slice(0, SCOUT_RESULTS[0]).sort((a,b)=>b.skill-a.skill) : out.slice(0, SCOUT_RESULTS[tier]);
-  state.scoutReport = list.map(p=>p.id);
-  return { list, total: out.length };
+  let list;
+  if (!CFG.QB5E.SEARCH) list = tier===0? shuffle(out).slice(0, SCOUT_RESULTS[0]).sort((a,b)=>b.skill-a.skill) : out.slice(0, SCOUT_RESULTS[tier]);
+  else if (tier===0){
+    // Q33 (Q-b5e): a useless scout's five are the five who fit with the lowest "noticed this week" number, worked out from the game,
+    // the season, the week, the searching club and the player. No random number of the game's is drawn, so a search no longer moves
+    // later results; the same brief in the same week gives the same five, after a reload too, and a change of brief that leaves the
+    // same players fitting gives the same five.
+    const h = subsStr(String(state.gameId || state.seed || '')), key = p => subsU(h, state.season, state.week, u.id, p.id);
+    list = out.map(p=>({ p, k: key(p) })).sort((a,b)=>a.k-b.k || a.p.id-b.p.id).slice(0, SCOUT_RESULTS[0]).map(x=>x.p).sort((a,b)=>b.skill-a.skill || a.age-b.age || a.value-b.value);
+  }
+  else list = tier===3? out : out.slice(0, SCOUT_RESULTS[tier]);   // UI13: an excellent scout brings back every match (the screen shows 40 to a page)
+  // The stored report, which lets a good scout see potential, keeps at most the 40 names of today (Q-b5e plan, 4.2).
+  state.scoutReport = list.slice(0, SCOUT_RESULTS[3]).map(p=>p.id);
+  return { list, total: out.length, tier };
 }
 
 // ---------- Sponsors, season tickets, loans, events ----------

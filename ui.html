@@ -1055,7 +1055,7 @@ const S = { state:null, screen:'title', tab:freshTabs(), hasSave:false, results:
 // manager's own division, the Squad on the league eleven with its panels as they first open, Season statistics on this season by
 // rating. Moving about inside a menu, and coming back to it from a player's page or a report (go, not enter), changes nothing.
 const MENU_DEFAULT = {
-  transfers(){ const f = freshTabs(); S.tab.transfers = f.transfers; S.tab.scout = f.scout; S.tab.brief = f.brief; S.tab.report = null; },
+  transfers(){ const f = freshTabs(); S.tab.transfers = f.transfers; S.tab.scout = f.scout; S.tab.brief = f.brief; S.tab.report = null; S.tab.rpage = 0; },
   table(){ S.tab.table = null; delete S.tab.tview; },   // (UI24: the League tables screen opens on the league table, the default)
   club(){ S.tab.club = 'money'; S.tab.rename = null; delete S.tab.mview; delete S.tab.stopen; delete S.tab.stall; },   // (Q-b5b: Money opens on Summary, with no week of the statement opened)
   squad(){ S.xiMode = 'league'; S.trainOpen = undefined; S.planOpen = undefined; S.learnOpen = null; },
@@ -2108,14 +2108,22 @@ const briefMax = v => Math.max(0, Math.round(+String(v||'').replace(/[^0-9.]/g, 
 const AGE_BANDS = { any:{label:'Any age'}, u22:{label:'Under 22', max:21}, mid:{label:'22 to 26', min:22, max:26}, prime:{label:'27 to 30', min:27, max:30}, vet:{label:'Over 30', min:31} };
 function scoutBrief(){
   const st = S.state, u = user(); const b = S.tab.brief; const tier = u.staff.scout;
-  const tierNote = ['Your scout is useless: he covers your own division and comes back with five names, picked more or less at random.','Your scout covers the divisions either side of yours and brings back the ten best matches.','Your scout covers the whole league, brings back twenty names and can tell you how far each one might go.','Your scout covers the whole league, brings back forty names with potential for every one of them.'][tier];
+  const Q = E.CFG.QB5E.SEARCH;   // (Q-b5e, UI13 with Q33)
+  const tierNote = [Q? 'Your scout is useless: he covers your own division and comes back with five names of his own choosing. Ask again this week and you get the same five.' : 'Your scout is useless: he covers your own division and comes back with five names, picked more or less at random.','Your scout covers the divisions either side of yours and brings back the ten best matches.','Your scout covers the whole league, brings back twenty names and can tell you how far each one might go.',Q? 'Your scout covers the whole league and Europe and brings back every match, forty to a page, with potential for every one of them.' : 'Your scout covers the whole league, brings back forty names with potential for every one of them.'][tier];
   const seg = (key, opts, cur) => `<div class="grid2" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v,l])=>`<button class="b ${String(cur)===String(v)?'on':''}" data-a="brief" data-k="${key}" data-v="${v}" style="padding:8px 2px;font-size:12px;text-align:center">${l}</button>`).join('')}</div>`;
   let results = '';
   if (S.tab.report){
-    const r = S.tab.report;
-    const live = r.list.filter(p=>st.players[p.id] && p.club>=0 && p.club!==u.id);
-    results = `<p class="dim">${r.total} match${r.total===1?'':'es'}${live.length<r.total? `, showing the best ${live.length}` : ''}.</p>` + (live.length? `<section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th class="n">Value</th></tr>` +
-      live.map(p=>{ const c = st.clubs[p.club]; const hm = E.managerOf(st, c.id); return `<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}<br><span class="dim">${esc(c.short)}, ${c.div? 'D'+c.div : 'Europe'}${hm? ' ('+esc(hm.managerName)+')' : ''}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${money(p.value)}</td></tr>`; }).join('') + `</table></section>${potLegend(live)}` : `<p class="dim">Nobody fits the brief. Loosen it.</p>`);
+    const r = S.tab.report, PER = 40;
+    // UI13 (Q-b5e): an excellent scout's list is shown 40 to a page. Once the scout is no longer excellent only the first 40 stay,
+    // the names the stored report already holds, as before; the further pages go.
+    const kept = tier===3? r.list : r.list.slice(0, PER);
+    const all = kept.filter(p=>st.players[p.id] && p.club>=0 && p.club!==u.id);
+    const pages = Math.max(1, Math.ceil(all.length/PER)), pg = tier===3 && all.length>PER? Math.min(Math.max(0, S.tab.rpage||0), pages-1) : 0;
+    const live = pages>1 && tier===3? all.slice(pg*PER, pg*PER+PER) : all;
+    const pager = pages>1 && tier===3? `<div class="grid2 rpager" style="grid-template-columns:repeat(2,1fr)"><button class="b" data-a="rpage" data-v="-1" style="min-height:44px;text-align:center" ${pg===0?'disabled':''}>Previous</button><button class="b" data-a="rpage" data-v="1" style="min-height:44px;text-align:center" ${pg>=pages-1?'disabled':''}>Next</button></div>` : '';
+    const line = pages>1 && tier===3? `${r.total} match${r.total===1?'':'es'}. Showing ${pg*PER+1} to ${pg*PER+live.length} of ${all.length}, page ${pg+1} of ${pages}.` : `${r.total} match${r.total===1?'':'es'}${live.length<r.total? `, showing the best ${live.length}` : ''}.`;
+    results = `<p class="dim" id="rline">${line}</p>` + (live.length? `<section class="card tb"><table><tr><th>Pos</th><th>Player</th><th class="n skh">SK / POT</th><th class="n">Age</th><th class="n">Value</th></tr>` +
+      live.map(p=>{ const c = st.clubs[p.club]; const hm = E.managerOf(st, c.id); return `<tr class="tap" data-a="player" data-id="${p.id}"><td class="ps"><span class="pos">${p.pos}</span></td><td class="wrap">${esc(p.name)}<br><span class="dim">${esc(c.short)}, ${c.div? 'D'+c.div : 'Europe'}${hm? ' ('+esc(hm.managerName)+')' : ''}</span></td><td class="n"><span class="sk">${p.skill}${potTag(p)}</span></td><td class="n">${p.age}</td><td class="n">${money(p.value)}</td></tr>`; }).join('') + `</table></section>${potLegend(live)}${pager}` : `<p class="dim">Nobody fits the brief. Loosen it.</p>`);
   }
   return `<h2>Brief the scout</h2><p class="dim">${tierNote}</p>
     ${seg('pos', [['ANY','Any'],['GK','GK'],['DEF','DEF'],['MID','MID'],['FWD','FWD']], b.pos)}
@@ -2795,7 +2803,8 @@ async function act(a, d){
     // (Engine.scoutSearch, maxValue), so nothing about it changes; it goes by a player's valuation, as the four prices always have.
     case 'brief': { const b = S.tab.brief; if (d.k==='value'){ if (d.v==='custom'){ b.custom = true; } else { b.custom = false; b.value = +d.v; } } else b[d.k] = (d.k==='pos'||d.k==='age')? d.v : +d.v; render(); break; }
     case 'briefmax': { const b = S.tab.brief, el = $('#briefmax'); b.custom = true; b.value = briefMax(el && el.value); render(); break; }
-    case 'scoutgo': { const b = S.tab.brief; if (b.custom && $('#briefmax')) b.value = briefMax($('#briefmax').value); const band = AGE_BANDS[b.age]||{}; S.tab.report = E.scoutSearch(st, { pos: b.pos, ageMin: band.min, ageMax: band.max, minSkill: b.skill, maxValue: b.value }); await save(); render(); break; }
+    case 'scoutgo': { const b = S.tab.brief; if (b.custom && $('#briefmax')) b.value = briefMax($('#briefmax').value); const band = AGE_BANDS[b.age]||{}; S.tab.report = E.scoutSearch(st, { pos: b.pos, ageMin: band.min, ageMax: band.max, minSkill: b.skill, maxValue: b.value }); S.tab.rpage = 0; await save(); render(); break; }
+    case 'rpage': { S.tab.rpage = Math.max(0, (S.tab.rpage||0) + (+d.v)); render(); const el = $('#rline'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); break; }   // (UI13: the excellent scout's pages)
     case 'scoutclub': S.tab.scout.club = +d.c; render(); break;
     case 'scoutback': S.tab.scout.club = null; render(); break;
     case 'tdiv': S.tab.table = +d.d; render(); break;
