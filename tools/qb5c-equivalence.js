@@ -31,20 +31,20 @@ const put = async (H, g) => { const A = H.app(); A.S.state = g; A.S.hasSave = tr
 const home = async H => { for (let i = 0; i < 4; i++){ await H.settle(); if (H.has('[data-a="continue-week"]')) await H.click('[data-a="continue-week"]', 60); if (H.app().S.screen === 'home') break; } };
 
 const GAMES = {
-  async one(file){ const H = boot({ file, pre: seeded(1) }); await H.start(['John']); const A = H.app(), E = A.E; const g = E.newGame({ seed: 19911216, userClub: 52, gameId: 'qb5c' }); g.managers[0].managerName = 'John'; await put(H, g); const out = [];
+  async one(file, url){ const H = boot({ file, url, pre: seeded(1) }); await H.start(['John']); const A = H.app(), E = A.E; const g = E.newGame({ seed: 19911216, userClub: 52, gameId: 'qb5c' }); g.managers[0].managerName = 'John'; await put(H, g); const out = [];
     for (let w = 1; w <= 14; w++){ const st = A.S.state, u = st.clubs[st.userClub];
       if (w === 2){ u.formation = '4-3-3'; E.setTactics(st, 'm', 1); E.setTactics(st, 'r', 1); } if (w === 4) E.setStaff(st, 'scout', 2); if (w === 5) E.takeLoan(st, 50000);
       if (w === 8){ u.formation = '4-4-2'; E.resetTactics(st); } if (w === 9) E.setTicketPrice(st, E.ticketOf(u) + 1);
       pickAll(H); await A.save(); A.go('home'); await H.sleep(20); await H.playWeek(w % 2? 'instant' : 'watch'); await home(H); out.push(print(H)); }
     if (H.errors.length) throw new Error('the page reported an error: ' + H.errors[0]); return out; },
-  async hot(file){ const H = boot({ file, pre: seeded(2) }); await H.start(['John', 'Alex']); const A = H.app(), E = A.E; const g = E.newGame({ seed: 19911216, userClub: 52, managers: ['John', 'Alex'], gameId: 'qb5c' }); await put(H, g); const out = [];
+  async hot(file, url){ const H = boot({ file, url, pre: seeded(2) }); await H.start(['John', 'Alex']); const A = H.app(), E = A.E; const g = E.newGame({ seed: 19911216, userClub: 52, managers: ['John', 'Alex'], gameId: 'qb5c' }); await put(H, g); const out = [];
     // (a game put in the page starts at its first manager's Home; from the second week on each turn begins at the hand-over screen)
     for (let w = 1; w <= 6; w++){ const st = A.S.state, n = st.managers.length;
       for (let i = 0; i < n; i++){ if (H.has('[data-a="taketurn"]')) await H.click('[data-a="taketurn"]', 60); await H.preseason(); if (st.cur === 1 && w === 2) E.setTactics(st, 'p', 1); if (st.cur === 0 && w === 3) E.takeLoan(st, 30000); pickAll(H); await A.save(); A.go('home'); await H.sleep(20); await H.ready(200); }
       for (let k = 0; k < 12 && !H.has('[data-a="nextround"]'); k++){ if (H.has('[data-a="taketurn"]')) await H.click('[data-a="taketurn"]', 60); await H.throughMatchday('instant'); }
       E.setCurrent(st, 0); out.push(print(H)); if (H.has('[data-a="nextround"]')) await H.click('[data-a="nextround"]', 80); }
     if (H.errors.length) throw new Error('the page reported an error: ' + H.errors[0]); return out; },
-  async rules(file){ const H = boot({ file, pre: seeded(3) }); await H.start(['John']); const A = H.app(), E = A.E, S = A.S; if (!E.CFG.SUBS.on) throw new Error('not a rules-on preview: ' + file);
+  async rules(file, url){ const H = boot({ file, url, pre: seeded(3) }); await H.start(['John']); const A = H.app(), E = A.E, S = A.S; if (!E.CFG.SUBS.on) throw new Error('not a rules-on preview: ' + file);
     const g = E.newGame({ seed: 19911216, userClub: 52, gameId: 'qb5c' }); g.managers[0].managerName = 'John'; await put(H, g); const out = [], HOW = ['keep', 'talk', 'watch', 'keep', 'talk', 'watch'];
     for (let w = 1; w <= 6; w++){ const st = S.state, u = st.clubs[st.userClub]; pickAll(H);
       if (w === 1){ const xi = E.buildXI(st, u, st.userSel, u.formation); u.subsPlan = { bench: E.autoBench(st, u, xi).map(p => p.id), planned: [], cover: null }; }
@@ -61,7 +61,8 @@ const GAMES = {
     if (H.errors.length) throw new Error('the page reported an error: ' + H.errors[0]); return out; },
 };
 // the three games in one build: files = { game, preview }
-async function play(files){ const out = {}; for (const k of Object.keys(GAMES)) out[k] = await GAMES[k](k === 'rules'? files.preview : files.game); return out; }
+// (Q-b5e: files.url, an address for the page, such as http://localhost/?rules=qb5d to play the build under the rules approved at Q-b5d)
+async function play(files){ const out = {}; for (const k of Object.keys(GAMES)) out[k] = await GAMES[k](k === 'rules'? files.preview : files.game, files.url); return out; }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 module.exports = { play, same, REF, GAMES: Object.keys(GAMES) };
 

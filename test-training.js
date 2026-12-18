@@ -18,7 +18,10 @@ const path = require('path'), cp = require('child_process');
 // This suite compares the engine with engines from before the extra-time goal correction (CFG.FIXES.ET_GOALS_ONCE, 29 November 2026),
 // so it loads the engine with that correction switched off. test-extra-time-goals.js proves that switching it on changes one counter,
 // a player's season goals, by exactly the goals that were counted twice, and nothing else.
-const fresh = f => { delete require.cache[require.resolve(f)]; const X = require(f); if (X.CFG && X.CFG.FIXES){ X.CFG.FIXES.ET_GOALS_ONCE = false; X.CFG.FIXES.FREE_AGENT_COUNTERS = false; } return X; };
+// CHANGED AT Q-b5e (John, 18 December 2026, 11:22): this suite holds the engine to older engines or to references recorded before the
+// approved Q-b5e rules, so it runs with those five rules off (tools/rules-qb5d.js), as it already does for earlier approved changes.
+// test-qb5e.js part 0 proves that switched off the engine is the Q-b5d engine in every field; the rules are held by test-qb5e.js.
+const fresh = f => { delete require.cache[require.resolve(f)]; const X = require('./tools/rules-qb5d.js')(require(f)); if (X.CFG && X.CFG.FIXES){ X.CFG.FIXES.ET_GOALS_ONCE = false; X.CFG.FIXES.FREE_AGENT_COUNTERS = false; } return X; };
 const E180 = require('./legacy/engine.v180.js'), E171 = require('./legacy/engine.v171.js');
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };
 const sig = m => [m.home.id, m.away.id, m.gH, m.gA, m.extra, m.att, m.xgH, m.xgA, m.poss, m.scorers.map(s => s.side + s.p.id + '@' + s.min + (s.et? 'e' : '')).join(','), m.cards.map(c => c.side + c.p.id + c.type + c.min).join(','), m.injuries.map(p => p.id + ':' + p.injury).join(',')].join('|');
@@ -202,7 +205,9 @@ const young = (E, st, c) => E.squadOf(st, c).filter(p => E.canImprove(p));
 
 // ---- 9. the quick balance bench ----
 {
-  const r = cp.spawnSync(process.execPath, [path.join(__dirname, 'tools', 'training-balance.js'), '--quick'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  // CHANGED AT Q-b5e: the bench's targets were set on games played under the rules before Q-b5e, so it is run under them
+  // (SM91_RULES=qb5d), like the rest of this suite. Training is not touched by Q-b5e; tools/qb5e-balance.js compares the rules.
+  const r = cp.spawnSync(process.execPath, [path.join(__dirname, 'tools', 'training-balance.js'), '--quick'], { encoding: 'utf8', maxBuffer: 1 << 26, env: Object.assign({}, process.env, { SM91_RULES: 'qb5d' }) });
   const out = (r.stdout || '') + (r.stderr || ''), miss = out.split('\n').filter(l => /^MISS/.test(l));
   ok(r.status === 0 && miss.length === 0, 'the quick balance bench meets its targets: ' + (miss.join(' | ') || out.split('\n').slice(-3).join(' ')));
   console.log('the quick balance bench: ' + (out.trim().split('\n').pop() || ''));

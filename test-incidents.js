@@ -19,8 +19,11 @@
 //   8. with Stage D's switch off, nothing staged and no linesmen (the viewer as before; test-subs-viewer.js holds it to S-c)
 const path = require('path');
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; console.log((c? '  ok   ' : '  FAIL ') + m); if (!c) fails++; };
-const fresh = f => { const k = require.resolve(f); delete require.cache[k]; return require(f); };
-const E = require('./engine.js'); globalThis.Engine = E;
+// CHANGED AT Q-b5e (John, 18 December 2026, 11:22): this suite holds the engine to older engines or to references recorded before the
+// approved Q-b5e rules, so it runs with those five rules off (tools/rules-qb5d.js), as it already does for earlier approved changes.
+// test-qb5e.js part 0 proves that switched off the engine is the Q-b5d engine in every field; the rules are held by test-qb5e.js.
+const fresh = f => { const k = require.resolve(f); delete require.cache[k]; return require('./tools/rules-qb5d.js')(require(f)); };
+const E = require('./tools/rules-qb5d.js')(require('./engine.js')); globalThis.Engine = E;
 for (const f of ['schema', 'capture', 'timeline', 'behaviour', 'trajectories', 'interactions', 'scene', 'playback']) require('./src/matchday/' + f + '.js');
 const MD = globalThis.Matchday, EV = MD.EVENT, PX = 105, PY = 68;
 // (Stage D, D-b, a justified change: D-b's record of appeals, consultations and confrontations, `dr`, is left out wherever D-a's `os` is: the older references have neither)

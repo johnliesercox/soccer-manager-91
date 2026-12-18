@@ -13,7 +13,10 @@ const path = require('path'), fs = require('fs');
 const args = process.argv.slice(2); const flag = (k, d) => { const i = args.indexOf(k); return i>=0? args[i+1] : d; };
 const ROOT = path.resolve(args[0] && !args[0].startsWith('--')? args[0] : path.join(__dirname, '..'));
 const SEASONS = +flag('--seasons', 2), OUT = flag('--out', null);
-const E = require(path.join(ROOT, 'engine.js'));
+// CHANGED AT Q-b5e (John, 18 December 2026, 11:22): this suite holds the engine to older engines or to references recorded before the
+// approved Q-b5e rules, so it runs with those five rules off (tools/rules-qb5d.js), as it already does for earlier approved changes.
+// test-qb5e.js part 0 proves that switched off the engine is the Q-b5d engine in every field; the rules are held by test-qb5e.js.
+const E = require(path.join(__dirname, 'rules-qb5d.js'))(require(path.join(ROOT, 'engine.js')));
 E.CFG.SUBS.on = true;
 // Stage D, D-a: --no-incidents turns the officials' record off (CFG.INCIDENTS, the Stage D development switch), so the engine
 // is the one the references were written from; --strip-incidents keeps it on and leaves the record out of the hash (the

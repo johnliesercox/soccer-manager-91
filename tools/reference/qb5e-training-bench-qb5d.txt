@@ -1,0 +1,40 @@
+Soccer Manager '91: the balance bench for training focus and the priority player (quick)
+club 20 (Division 2), 24 worlds, 3 seasons for the long arms and 3 for the fixed focuses; the manager buys and sells nobody
+the numbers under test: a focus gives its group x1.5 (goalkeepers x2) at a cost of 5% of the total; the priority player x2, 1 fitness a week, rested under 70; floor 0.4; ceiling 0.2 a week
+
+=== Hard, best coach ===
+1. Skill gained in weekly training, the whole squad, a season (first 3 seasons), and by group
+   balanced   29.8 (1.35)                     GK  3.7  DEF  9.8  MID  9.1  FWD  7.1   youth team 0.2   weeks at the floor 0.0   past potential 0
+   DEF        28.2 (1.39)  95% of balanced    GK  2.9  DEF 11.7  MID  7.7  FWD  5.9   youth team 0.1   weeks at the floor 3.7   past potential 0
+   priority   29.2 (1.31)  98% of balanced    GK  3.4  DEF  9.8  MID  8.9  FWD  7.1   youth team 0.1   weeks at the floor 0.6   past potential 0
+   eleven     28.3 (1.42)  95% of balanced    GK  3.3  DEF  9.8  MID  8.9  FWD  6.3   youth team 0.1   weeks at the floor 20.5   past potential 0
+   stack      27.3 (1.29)  92% of balanced    GK  3.7  DEF  8.9  MID  8.9  FWD  5.9   youth team 0.2   weeks at the floor 17.9   past potential 0
+2. The best prospect (the man with most room at the start of the season): what a season of training gives him
+   balanced  skill +4.5 (95 in 100 seasons: 8 or fewer; most: 9)   value x1.32 (95 in 100: x1.72; most x1.91)   his fitness 82, under 70 for 26% of weeks   | the most any one player gained in a season: 6.6 on average, 9 at most
+   priority  skill +5.3 (95 in 100 seasons: 10 or fewer; most: 10)   value x1.38 (95 in 100: x1.78; most x2.36)   his fitness 79, under 70 for 32% of weeks   | the most any one player gained in a season: 6.7 on average, 10 at most
+   stack     skill +5.8 (95 in 100 seasons: 9 or fewer; most: 11)   value x1.40 (95 in 100: x1.72; most x1.82)   his fitness 78, under 70 for 32% of weeks   | the most any one player gained in a season: 7.1 on average, 14 at most
+   eleven    skill +5.3 (95 in 100 seasons: 9 or fewer; most: 11)   value x1.37 (95 in 100: x1.75; most x2.06)   his fitness 77, under 70 for 36% of weeks   | the most any one player gained in a season: 6.6 on average, 14 at most
+3. The first eleven at the end of each season (average skill), and the average computer club of the same division
+   balanced   66.4  67.2  66.5
+   priority   66.4  67.1  67.2
+   eleven     66.4  67.4  66.1
+   stack      66.3  67.0  67.1
+   (division)  61.8  62.5  62.1
+4. League points a season, and the average division the club is in
+   balanced   41.2  42.8  44.3   all seasons 42.7 (0.9)   division 2.0 2.0 2.0
+   priority   43.3  41.7  40.4   all seasons 41.8 (1.1)   division 2.0 1.9 2.0
+   eleven     41.3  40.2  40.4   all seasons 40.6 (1.0)   division 2.0 2.0 1.9
+   stack      44.0  43.8  43.3   all seasons 43.7 (1.1)   division 2.0 2.0 1.9
+
+=== The targets ===
+MET   T2 nothing is added (Hard, best coach): DEF 95%, priority 98%, eleven 95%, stack 92% of balanced (each good to about 6 points)
+MET   T3 each group responds: its own group at least +40%, no other more than -35% (Hard, best coach): DEF: own group +19%, the others -19% (worst -23%)
+MET   T4 no runaway: never more than one skill point a man over balanced (Hard, best coach): every lever for the first eleven against balanced: first eleven +0.0 +0.2 -0.5 skill a man by season (most +0.2, average -0.1)
+MET   T5 worth 0.1 to 0.5 league points a season over balanced (Hard, best coach): by the skill it adds, about -0.15 league points a season (1.4 points for a skill point on every man); counted directly -2.1 (good to about 1.3)
+MET   T6a nobody passes his potential (Hard, best coach): 0 in any arm
+MET   T6b nobody gains more than eight points in a season from training (Hard, best coach): the most one player gained in a season: 9 as the game is, 10 as the priority player, 14 with his group's focus as well
+      T7, this setting (Hard, best coach): a season adds 32% to the best prospect's value as the game is, 38% as the priority player, 40% with his group's focus as well
+MET   T8 the youth team is untouched (Hard, best coach): its gain a season across the arms: 0.1 to 0.2
+MET   T7 the best prospect, trained with every lever for a season, gains no more than 15% above the best that can be done today: today's most, with the settings that train hardest: +32% of his value in a season; with every lever: +40% (Hard, best coach); that is 27% more
+
+every target met

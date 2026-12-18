@@ -169,13 +169,14 @@ const CFG = {
   FIXES: { ET_GOALS_ONCE: true, FREE_AGENT_COUNTERS: true },
   // Stage Q, Q-b5e (approved by John, 18 December 2026, 11:22; MATCHDAY-STAGE-Q-B5E-DECISIONS.md): five rule changes, each with its
   // own switch, on in every build. With all five off (and a game made without the starting youth players, an option of newGame)
-  // the game is the game approved at Q-b5d and writes none of the new fields; ?rules=qb5d in a page's address does that.
+  // the game is the game approved at Q-b5d and writes none of the new fields; the test switch qb5d in a page's address does that.
   //   SEARCH       UI13 with Q33: a Useless scout's five fixed for the week, no game random number drawn; Excellent lists every match
   //   LEDGER       UI17: the latest 400 movements kept instead of 200
   //   SAFETY       UI18: safety work at 15p a seat a point; starting safety 60 + 25 x prestige / 64, plus or minus 8; Fallen giant 50
   //   STAFF_WEEK   UI21 with Q32: each role paid for the week at the highest grade employed during it
   //   YOUTH_COACH  UI21 with Q32: the summer intake goes by the season's average grade of youth coach, each week at the grade paid for
   QB5E: { SEARCH: true, LEDGER: true, SAFETY: true, STAFF_WEEK: true, YOUTH_COACH: true },
+  START_YOUTH: true,   // UI22: whether the New game screen gives the two starting youth players (an option of newGame); the test switches turn it off
   LEDGER_KEEP: [200, 400],   // movements kept for each club with a human manager: [rule off, rule on] (UI17)
   // ---- Opposition scouting (milestone 3, stage 3). INFORMATION ONLY: see scoutReport. ----
   // LINE: one of their lines is called stronger or weaker than yours when it is this share above or below it (0.04: about three
@@ -3380,8 +3381,8 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   reservesOf, upgradeAcademy, promoteReserve, releaseReserve,
   clubRecords, topClubScorers, careerOf, careerScore, careerSummary, SCORE, MODES };
 for (const k of Object.keys(Engine)){ const f = Engine[k]; if (typeof f==='function' && k!=='seedRng' && k!=='restore') Engine[k] = function(state){ rngUse(state); return f.apply(this, arguments); }; }   // (Stage S, S-d reload correction: see rngGame)
-if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // a test switch for the comparison tools: the rules of 1.7.1
-if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
-if (typeof location!=='undefined' && location && /[?&]rules=qb5d(&|$)/.test(String(location.search||''))){ for (const k of Object.keys(CFG.QB5E)) CFG.QB5E[k] = false; }   // a test switch: the rules approved at Q-b5d (the page also leaves out the starting youth players)
+if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; for (const k of Object.keys(CFG.QB5E)) CFG.QB5E[k] = false; CFG.START_YOUTH = false; }   // a test switch for the comparison tools: the rules of 1.7.1
+if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; for (const k of Object.keys(CFG.QB5E)) CFG.QB5E[k] = false; CFG.START_YOUTH = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
+if (typeof location!=='undefined' && location && /[?&]rules=qb5d(&|$)/.test(String(location.search||''))){ for (const k of Object.keys(CFG.QB5E)) CFG.QB5E[k] = false; CFG.START_YOUTH = false; }   // a test switch: the rules approved at Q-b5d, without the starting youth players
 if (typeof module!=='undefined') module.exports = Engine;
 

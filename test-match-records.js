@@ -28,7 +28,10 @@ const path = require('path'), fs = require('fs'), cp = require('child_process'),
 // This suite compares the engine with engines from before the extra-time goal correction (CFG.FIXES.ET_GOALS_ONCE, 29 November 2026),
 // so it loads the engine with that correction switched off. test-extra-time-goals.js proves that switching it on changes one counter,
 // a player's season goals, by exactly the goals that were counted twice, and nothing else.
-const fresh = f => { delete require.cache[require.resolve(f)]; const X = require(f); if (X.CFG && X.CFG.FIXES){ X.CFG.FIXES.ET_GOALS_ONCE = false; X.CFG.FIXES.FREE_AGENT_COUNTERS = false; } return X; };
+// CHANGED AT Q-b5e (John, 18 December 2026, 11:22): this suite holds the engine to older engines or to references recorded before the
+// approved Q-b5e rules, so it runs with those five rules off (tools/rules-qb5d.js), as it already does for earlier approved changes.
+// test-qb5e.js part 0 proves that switched off the engine is the Q-b5d engine in every field; the rules are held by test-qb5e.js.
+const fresh = f => { delete require.cache[require.resolve(f)]; const X = require('./tools/rules-qb5d.js')(require(f)); if (X.CFG && X.CFG.FIXES){ X.CFG.FIXES.ET_GOALS_ONCE = false; X.CFG.FIXES.FREE_AGENT_COUNTERS = false; } return X; };
 const EB = require('./legacy/engine.training5.js'), E180 = require('./legacy/engine.v180.js'), E171 = require('./legacy/engine.v171.js');   // the game before this stage, 1.8.0, 1.7.1
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };
 const unsack = s => { if (s.gameOver){ s.gameOver = null; s.sackOffer = null; } };

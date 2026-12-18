@@ -165,7 +165,9 @@ const tac = (k, v) => `[data-a="tactic"][data-k="${k}"][data-v="${v}"]`;
     { // the old-rules switches are for the tests: nothing a player can see or tap mentions them, and nothing in the game builds such an address
       const fs = require('fs'), ui = fs.readFileSync(require('path').join(__dirname, 'ui.html'), 'utf8'), eng = fs.readFileSync(require('path').join(__dirname, 'engine.js'), 'utf8'), man = fs.readFileSync(require('path').join(__dirname, 'manifest.webmanifest'), 'utf8'), sw = fs.readFileSync(require('path').join(__dirname, 'sw.js'), 'utf8');
       ok(!/rules\s*=|[?&]rules\b/.test(ui) && !/rules=/.test(man) && !/rules=/.test(sw), 'no screen, link, manifest or offline rule mentions the rules switch');
-      ok((eng.match(/rules=/g) || []).length === 2 && (eng.match(/location\.search/g) || []).length === 2, 'the engine reads it from the typed address in two lines and nowhere else'); }
+      // CHANGED AT Q-b5e (John, 18 December 2026, 11:22: "Please retain the individual rule switches and the Q-b5d compatibility setting"):
+      // a third such line, ?rules=qb5d, the rules approved at Q-b5d; the page asks the engine (CFG.START_YOUTH), not the address.
+      ok((eng.match(/rules=/g) || []).length === 3 && (eng.match(/location\.search/g) || []).length === 3 && /rules=qb5d/.test(eng), 'the engine reads it from the typed address in three lines (1.7, 1.8 and, from Q-b5e, qb5d) and nowhere else'); }
     const H2 = boot({ url: 'http://localhost/?rules=1.7' }); await H2.start(['John']); await seeded(H2, 19911119, 50); ok(!H2.has('[data-a="stylepreview"]'), 'with the 1.7.1 rules there is no preview');
     const H3 = boot(); await H3.start(['Ann', 'Bob']); ok(!H3.has('[data-a="stylepreview"]'), 'nor in a hot-seat game');
     console.log(dev? 'the style preview: a friendly to two chosen plans, watched and forgotten' : 'a release build: no style preview, by button or otherwise, and What\'s new leads with this version');

@@ -2765,7 +2765,7 @@ async function act(a, d){
       const mode = names.length>1? 'classic' : (S.setupMode||'classic');
       // review aid: ?seed=1991&club=3 starts the same game every time (the club is an index into the shuffled list), so an incident can be found again
       const q = new URLSearchParams(location.search||''); const seedQ = q.get('seed');
-      const startYouth = !/[?&]rules=(qb5d|1\.7|1\.8)(&|$)/.test(String(location.search||''));   // (UI22, Q-b5e: two starting youth players, an option of game creation that this screen turns on; the test switches leave it out)
+      const startYouth = E.CFG.START_YOUTH !== false;   // (UI22, Q-b5e: two starting youth players, an option of game creation that this screen turns on; the engine's test switches leave it out)
       S.state = seedQ!==null && seedQ!=='' && isFinite(+seedQ)? E.newGame({ managers: names, mode, startYouth, seed: +seedQ, userClub: q.get('club')!==null && isFinite(+q.get('club'))? +q.get('club') : undefined }) : E.newGame({ managers: names, mode, startYouth });
       Track.send('game_started', { number_of_managers: names.length, mode });
       S.hasSave = true; await save(); startTurn(0); break; }

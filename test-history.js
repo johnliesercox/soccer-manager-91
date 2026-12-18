@@ -13,7 +13,10 @@
 //   6. nothing is stored: a saved game is byte for byte what it was (the record already holds the men)
 //   node test-history.js
 const path = require('path'), { execFileSync } = require('child_process');
-const fresh = () => { const p = require.resolve('./engine.js'); delete require.cache[p]; return require('./engine.js'); };
+// CHANGED AT Q-b5e (John, 18 December 2026, 11:22): this suite holds the engine to older engines or to references recorded before the
+// approved Q-b5e rules, so it runs with those five rules off (tools/rules-qb5d.js), as it already does for earlier approved changes.
+// test-qb5e.js part 0 proves that switched off the engine is the Q-b5d engine in every field; the rules are held by test-qb5e.js.
+const fresh = () => { const p = require.resolve('./engine.js'); delete require.cache[p]; return require('./tools/rules-qb5d.js')(require('./engine.js')); };
 let E = fresh(); globalThis.Engine = E;
 for (const f of ['schema','capture','timeline','behaviour','trajectories','interactions','scene','playback']) require('./src/matchday/' + f + '.js');
 const MD = globalThis.Matchday;

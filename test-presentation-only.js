@@ -91,13 +91,26 @@ ok(md5(SE.before) === SE.beforeMd5, 'the engine before Stage S is kept byte for 
 // byte for byte as legacy/engine.pre-stage-q.js, and every change Stage Q has made (tools/reference/stage-q-engine-edits.json)
 // taken out again must leave that file to the letter. (A justified change, as at D-a: the Stage D check below now starts from what
 // is left once Stage Q's changes are taken out, rather than from engine.js itself. MATCHDAY-STAGE-Q-A2.md; TESTING-BACKLOG.md, 16.)
+// STAGE Q, Q-b5e (John, 18 December 2026, 11:22: the approved gameplay and balance changes, MATCHDAY-STAGE-Q-B5E-DECISIONS.md):
+// the ENGINE is changed again, behind five switches (CFG.QB5E) and an option of newGame. The same method: the engine of the Q-b5d
+// checkpoint (23c13df) is kept byte for byte as legacy/engine.qb5d.js; test-qb5e.js part 0 holds whole games with every switch
+// off to it in every field; and here every change Q-b5e made (tools/reference/stage-q-b5e-engine-edits.json, written by
+// tools/qb5e-engine-edits.py) taken out again must leave that file to the letter. (A justified change, as at D-a and Q-a: the
+// Stage Q check below now starts from what is left once Q-b5e's changes are taken out, rather than from engine.js itself.)
+const SQE = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/stage-q-b5e-engine-edits.json'), 'utf8'));
+ok(md5(SQE.before) === SQE.beforeMd5, 'the engine of the Q-b5d checkpoint is kept byte for byte (legacy/engine.qb5d.js, from 23c13df)');
+let ENGINE_BEFORE_QB5E = null;
+{ let t = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8'); const pre = fs.readFileSync(path.join(__dirname, SQE.before), 'utf8'); let found = true;
+  for (const [now, before] of SQE.pairs){ if (t.indexOf(now) < 0){ found = false; break; } t = t.replace(now, before); }
+  ok(found && t === pre, 'engine.js is the engine of the Q-b5d checkpoint with Q-b5e\'s listed changes and nothing else: its ' + SQE.pairs.length + ' listed changes taken out again leave that file to the letter');
+  ENGINE_BEFORE_QB5E = t; }
 const SQ = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/stage-q-engine-edits.json'), 'utf8'));
 ok(md5(SQ.before) === SQ.beforeMd5, 'the engine as Stage D closed it is kept byte for byte (legacy/engine.pre-stage-q.js, from 7099096)');
 let ENGINE_BEFORE_Q = null;
-{ let t = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8'); const pre = fs.readFileSync(path.join(__dirname, SQ.before), 'utf8'); let found = true;
+{ let t = ENGINE_BEFORE_QB5E; const pre = fs.readFileSync(path.join(__dirname, SQ.before), 'utf8'); let found = true;
   for (const [from, to] of SQ.blocks){ const i = t.indexOf(from), j = t.indexOf(to, i); if (i < 0 || j < 0){ found = false; break; } t = t.slice(0, i) + t.slice(j); }
   for (const [now, before] of SQ.pairs){ const k = before===''? now + '\n' : now; if (t.indexOf(k) < 0){ found = false; break; } t = t.replace(k, before); }
-  ok(found && t === pre, 'engine.js is the engine as Stage D closed it with Stage Q\'s listed changes and nothing else: its function and its ' + SQ.pairs.length + ' listed changes taken out again leave that file to the letter');
+  ok(found && t === pre, 'the engine of the Q-b5d checkpoint is the engine as Stage D closed it with Stage Q\'s listed changes and nothing else: its function and its ' + SQ.pairs.length + ' listed changes taken out again leave that file to the letter');
   ENGINE_BEFORE_Q = t; }
 const SD = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/stage-d-engine-edits.json'), 'utf8'));
 ok(md5(SD.before) === SD.beforeMd5, 'the engine as Stage S closed it is kept byte for byte (legacy/engine.pre-stage-d.js, from 20a40d6)');

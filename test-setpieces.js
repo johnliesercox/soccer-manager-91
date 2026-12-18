@@ -23,7 +23,10 @@
 // played on both.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } else if (process.env.VERBOSE) console.log('  ok  ', m); };
-const fresh = f => { delete require.cache[require.resolve(f)]; return require(f); };
+// CHANGED AT Q-b5e (John, 18 December 2026, 11:22): this suite holds the engine to older engines or to references recorded before the
+// approved Q-b5e rules, so it runs with those five rules off (tools/rules-qb5d.js), as it already does for earlier approved changes.
+// test-qb5e.js part 0 proves that switched off the engine is the Q-b5d engine in every field; the rules are held by test-qb5e.js.
+const fresh = f => { delete require.cache[require.resolve(f)]; return require('./tools/rules-qb5d.js')(require(f)); };
 const E = fresh('./engine.js'), M3 = fresh('./legacy/engine.milestone3.js'), { checkMatch, referee, AREA_DEEP, AREA_HALF } = require('./tools/setpiece-check.js');
 const REF = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/milestone-3-fingerprints.json'), 'utf8'));
 const md5 = f => crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, f))).digest('hex');

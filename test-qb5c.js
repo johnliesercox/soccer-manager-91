@@ -337,7 +337,9 @@ const ref = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname
   // ---------------- 10. the previous build and this one
   { const EQ = require('./tools/qb5c-equivalence.js');
     if (!ref) ok(false, 'the previous build\'s fingerprints are missing: tools/reference/qb5c-equivalence.json (made by tools/qb5c-equivalence.js --write)');
-    else { const now = await EQ.play({ game: path.join(__dirname, 'soccer-manager-91.html'), preview: path.join(__dirname, PREVIEW) }), all = [];
+    else { // CHANGED AT Q-b5e: the previous build plays the rules approved before Q-b5e, so this build is compared with it under those rules
+      // (?rules=qb5d). That the viewing options give the same game under the customer rules is held by test-qb5d.js and test-qb5e.js.
+      const now = await EQ.play({ game: path.join(__dirname, 'soccer-manager-91.html'), preview: path.join(__dirname, PREVIEW), url: 'http://localhost/?rules=qb5d' }), all = [];
       for (const [k, what] of [['one', 'one manager, 14 weeks, Instant result and Watch the match by turns, with a change of formation, plan, scout, loan and ticket price on the way'], ['hot', 'two managers, 6 weeks'], ['rules', 'the rules-on preview, 6 weeks, each first-half choice in turn']]){ const a = ref.games[k], b = now[k], off = a.findIndex((x, i) => !EQ.same(x, b[i])); for (const x of a) all.push(x.fp);
         ok(a.length === b.length && off < 0, `the same game with the same decisions (${what}): after every one of its ${a.length} weeks the whole game is the same in this build as in the previous one, ${ref.previous.version} (${ref.previous.commit})` + (off >= 0? ` | they part in week ${off + 1}: ${JSON.stringify(a[off])} against ${JSON.stringify(b[off])}` : '')); }
       ok(new Set(all).size === all.length && all.length === 26, `(the fingerprint is of the whole game as it would be saved: all ${all.length} kept are different from one another)`); } }

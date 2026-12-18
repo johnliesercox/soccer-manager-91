@@ -29,7 +29,8 @@ const SETTINGS = { N1: ['normal', 1, 'Normal, average coach'], N3: ['normal', 3,
 const POS = ['GK', 'DEF', 'MID', 'FWD'], LONG_ARMS = ['none', 'balanced', 'priority', 'eleven', 'stack'], ARMS = QUICK? ['balanced', 'DEF', 'priority', 'eleven', 'stack'] : LONG_ARMS.concat(POS);
 
 // --set FOCUS=2,GK=3,PRIORITY=1.5,COST=0 tries other numbers without touching the engine's own (FOCUS sets the three outfield groups)
-function tune(E){ const T = E.CFG.TRAINING; for (const kv of (str('--set', '') || '').split(',').filter(Boolean)){ const [k, v] = kv.split('='); if (k === 'FOCUS'){ T.FOCUS.DEF = T.FOCUS.MID = T.FOCUS.FWD = +v; } else if (k === 'GK') T.FOCUS.GK = +v; else if (k in T) T[k] = +v; else throw new Error('no such number: ' + k); } return E; }
+function tune(E){ if (process.env.SM91_RULES === 'qb5d') require(path.join(__dirname, 'rules-qb5d.js'))(E);   // (Q-b5e: SM91_RULES=qb5d plays the rules approved at Q-b5d)
+  const T = E.CFG.TRAINING; for (const kv of (str('--set', '') || '').split(',').filter(Boolean)){ const [k, v] = kv.split('='); if (k === 'FOCUS'){ T.FOCUS.DEF = T.FOCUS.MID = T.FOCUS.FWD = +v; } else if (k === 'GK') T.FOCUS.GK = +v; else if (k in T) T[k] = +v; else throw new Error('no such number: ' + k); } return E; }
 function runSetting(key){
   const E = tune(require(path.join(__dirname, '..', 'engine.js'))); const [intensity, coach] = SETTINGS[key], W = E.CFG.WEEKS;
   const room = p => E.canImprove(p)? p.pot - p.skill : 0;

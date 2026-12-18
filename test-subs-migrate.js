@@ -9,7 +9,10 @@
 //     itself plays it.
 // (The copy kept of the old save before it is written over, and a browser that refuses that copy, are checked through the page in
 // test-subs-ui.js.)
-const E = require('./engine.js');
+// CHANGED AT Q-b5e (John, 18 December 2026, 11:22): this suite holds the engine to older engines or to references recorded before the
+// approved Q-b5e rules, so it runs with those five rules off (tools/rules-qb5d.js), as it already does for earlier approved changes.
+// test-qb5e.js part 0 proves that switched off the engine is the Q-b5d engine in every field; the rules are held by test-qb5e.js.
+const E = require('./tools/rules-qb5d.js')(require('./engine.js'));
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('  FAIL ' + m); } else console.log('  ok   ' + m); };
 const canon = v => Array.isArray(v)? '[' + v.map(canon).join(',') + ']' : v && typeof v==='object'? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v===undefined? null : v);
 const savedBy = (L, g) => JSON.stringify(Object.assign({}, g, { lastResults: null, lastWeek: null, v: L.SAVE_VERSION, clubs: g.clubs.map(c => Object.assign({}, c, { xi: null })) }));
