@@ -467,3 +467,11 @@ Build `1.8.0-matchday-qb5d`, tested code at commit `16bd3c2`. The screens only (
 * **For Q-b5f:** How to play and What's new should describe the rule changes.
 * **For the Q-d text review:** the Staff screen heads the youth coach "Useless" where its button and description say None.
 * **Approved and closed by John, 18 December 2026, 17:06** (`MATCHDAY-STAGE-Q-B5E-APPROVAL.md`) at checkpoint `edd06fc`. He accepts 81 of 84 with the three known exceptions: "All existing limits remain unchanged." Kept at his request: both regression records, every explanation of an expected difference, the balance measurements (for Q-d) and the setup measurements (for Q-c). He asks that compatibility testing under the Q-b5d rules be kept distinct from testing of the customer rules, and that the release configuration be tested extensively in Q-d (STAGE-Q-BACKLOG Q39).
+
+## 35. Q-b5f: documentation and the Q-b5 closeout, 18 December 2026
+
+* **New suite:** `test-qb5f.js` (27 checks). It holds How to play, What's new and About to the engine's own figures, checks that the paragraphs written for Q-b5f give no advice, and checks that How to play follows the rules under `?rules=qb5d`.
+* **Suites unaffected:** test-qb5a (the About words of UI02), test-tactics-ui (What's new leads with this version and keeps the tactics notes) and test-navigation pass unchanged.
+* **The full regression** (`tools/reference/qb5f-regression.txt`): 85 suites on `7a8fd38`, 82 passed, only the three known exceptions. Setup was 840 ms in the run; Q-b5f changes no matchday code.
+* **For Q-c:** the plan is `MATCHDAY-STAGE-Q-C-PLAN.md`.
+
