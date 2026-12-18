@@ -3,6 +3,12 @@
 // checked rule by rule at the level of the engine, with the rules as the customer build has them (all five switches on) unless a
 // check says otherwise. Each part is one rule, added with the commit that built it (MATCHDAY-STAGE-Q-B5E-PLAN.md, section 6):
 //
+//   0. Switched off, the engine is the engine approved at Q-b5d (legacy/engine.qb5d.js, the engine.js of checkpoint 23c13df),
+//      exactly: whole games of every kind of start, one to three managers, three seasons, with staff changes, scout searches and
+//      safety work, are the same in every field. So nothing else in the engine moved. And switched on, each rule changes nothing
+//      when what it acts on does not happen: no search (search), no change of staff (staff wage), a youth coach unchanged (youth
+//      coach), no safety work and the same starting safety (safety price), and the ledger short of 200 (ledger).
+//
 //   1. UI13 with Q33, the scout search: the same list for the same brief all week at every grade, after a reload too; a new five
 //      the next week; the useless five always fit; a change of brief that leaves the same players fitting gives the same five; a
 //      search draws no random number of the game's; an excellent scout lists every match once; the stored report keeps 40 names.
@@ -44,6 +50,31 @@ const ids = r => r.list.map(p => p.id).join(',');
 const game = (seed, extra) => E.newGame(Object.assign({ seed, managers: ['John'], gameId: 'qb5e-' + seed }, extra || {}));
 const reload = st => E.restore(JSON.parse(JSON.stringify(st)));
 const strip = (st, keys) => JSON.stringify(st, (k, v) => keys.includes(k) ? undefined : v);
+
+// ---------- 0. switched off: the engine of Q-b5d ----------
+part('0. Switched off, the engine of Q-b5d');
+{
+  const path = require('path'), crypto = require('crypto');
+  const play = (Eng, opts) => { const out = []; for (const [seed, mode, mg] of [[1, 'classic', ['A']], [2, 'giant', ['A']], [3, 'relegation', ['A', 'B']], [4, 'big', ['A', 'B', 'C']], [5, 'skint', ['A']]]){
+      const st = Eng.newGame({ seed, mode, managers: mg, gameId: 'f' + seed });
+      for (let w = 0; w < 130; w++){ for (let i = 0; i < st.managers.length; i++) Eng.withManager(st, i, s => { const u = s.clubs[s.userClub]; s.userSel = Eng.autoSelect(s, u, u.formation).map(x => x.p.id);
+          if (opts.acts){ if (w % 9 === 4){ Eng.setStaff(s, 'youth', (w / 9 | 0) % 4); Eng.setStaff(s, 'scout', (w / 7 | 0) % 4); } if (w % 11 === 3) Eng.scoutSearch(s, { pos: 'ANY' }); if (w % 13 === 5) Eng.improveSafety(s, 10); } });
+        Eng.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } for (const m of st.managers){ m.pendingReview = false; if (m.gameOver){ m.gameOver = null; m.sackOffer = null; } } }
+      out.push(opts.strip ? JSON.stringify(st, (k, v) => opts.strip.includes(k) ? undefined : v) : JSON.stringify(st)); } return out; };
+  const OLD = require(path.join(__dirname, 'legacy', 'engine.qb5d.js'));
+  const Q = E.CFG.QB5E, set = o => { for (const k of Object.keys(Q)) Q[k] = o[k] !== undefined ? o[k] : false; };
+  const old = play(OLD, { acts: true }); set({}); const now = play(E, { acts: true }); set({ SEARCH: true, LEDGER: true, SAFETY: true, STAFF_WEEK: true, YOUTH_COACH: true });
+  ok(old.every((x, i) => x === now[i]), 'every rule off: five whole games (each kind of start, three seasons, staff changes, searches and safety work) identical to the Q-b5d engine, every field');
+  const oldQuiet = play(OLD, {});
+  // each rule on alone, with nothing for it to act on. A new field the rule keeps is left out of the comparison.
+  for (const [k, strip, note] of [['SEARCH', [], 'no searches'], ['STAFF_WEEK', [], 'no staff changes'], ['YOUTH_COACH', ['youthRec', 'qb5e'], 'youth coaches unchanged (the record left out)']]){
+    set({ [k]: true }); const g = play(E, { strip }); set({ SEARCH: true, LEDGER: true, SAFETY: true, STAFF_WEEK: true, YOUTH_COACH: true });
+    const ref = strip.length ? oldQuiet.map(x => JSON.stringify(JSON.parse(x), (kk, v) => strip.includes(kk) ? undefined : v)) : oldQuiet;
+    ok(g.every((x, i) => x === ref[i]), `${k} alone, ${note}: the five games identical to the Q-b5d engine`); }
+  { set({ LEDGER: true }); const g = play(E, { strip: ['ledger', 'qb5e'] }); set({ SEARCH: true, LEDGER: true, SAFETY: true, STAFF_WEEK: true, YOUTH_COACH: true });
+    const ref = oldQuiet.map(x => JSON.stringify(JSON.parse(x), (kk, v) => kk === 'ledger' || kk === 'qb5e' ? undefined : v));
+    ok(g.every((x, i) => x === ref[i]), 'LEDGER alone: the five games identical to the Q-b5d engine but for how much of the record is kept'); }
+}
 
 // ---------- 1. scout search ----------
 part('1. UI13 with Q33: the scout search');

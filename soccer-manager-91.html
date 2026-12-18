@@ -3415,7 +3415,7 @@ const ledgerKeep = () => CFG.LEDGER_KEEP[CFG.QB5E.LEDGER? 1 : 0];
 // game again cannot make it twice. A new game is marked at once, with nothing to change. With a rule's switch off nothing is
 // written for it.
 function qb5eMigrate(state, fresh){
-  const Q = CFG.QB5E; if (!Q.LEDGER && !Q.STAFF_WEEK && !Q.YOUTH_COACH) return;
+  const Q = CFG.QB5E; if (!Q.LEDGER && !Q.YOUTH_COACH) return;   // (the staff wage rule needs nothing changed in an older game)
   const done = state.qb5e || (state.qb5e = {});
   if (Q.LEDGER && !done.ledger){
     // UI17: a game whose ledger had already reached the old limit of 200 has lost its earlier movements. Mark it, so that the
