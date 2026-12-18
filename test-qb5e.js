@@ -23,6 +23,13 @@
 //      note; a game from before the rule is charged for its staff as before; staff never changed: the same game, every field, as
 //      with the rule off, over three seasons; in hot-seat each manager's change touches his own club only.
 //
+//   5. UI21 with Q32, the time-weighted youth coach (Option A of Y1): John's cases played as real seasons in the game. For each,
+//      the season's record is the weekly grades paid for, the intake has the number of prospects the rule gives, and every
+//      prospect's room to grow is 8 to 18 points plus round(4 x G) plus the academy's 2 a grade (found exactly from the lowest and
+//      highest room over many seasons). A youth coach unchanged all season: the same intake, every field, as with the rule off.
+//      The record starts again after the intake. An older game is filled once, at the grade employed when first loaded, and
+//      loading it again or changing staff never fills it again; a change of club takes over that club's record.
+//
 //   node test-qb5e.js
 const E = require('./engine.js');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL: ' + m); } };
@@ -193,6 +200,72 @@ part('4. UI21 with Q32: staff wages');
     const wa = E.staffWagesThisWeek(a); E.advanceWeek(st); ok(lastStaff(a) === wa && lastStaff(b) === Math.round(E.CFG.STAFF_DIV_MULT[b.div] * (CFG_W(b, 'coach') + CFG_W(b, 'physio') + 1200 + CFG_W(b, 'youth'))), 'each club charged for its own week'); }
 }
 function CFG_W(c, r){ return E.CFG.STAFF_WAGE[c.staff[r] || 0]; }
+
+// ---------- 5. the time-weighted youth coach ----------
+part('5. UI21 with Q32: the time-weighted youth coach');
+{
+  const Q = E.CFG.QB5E, all = v => { for (const k of Object.keys(Q)) Q[k] = v; };
+  const W = 42, run = (...parts) => { const w = []; for (const [n, g] of parts) for (let i = 0; i < n; i++) w.push(g); return w; };
+  const rule = weeks => { const s = weeks.reduce((a, g) => a + g, 0); return { G: s / weeks.length, bonus: Math.round(4 * s / weeks.length), extra: 2 * s >= 3 * weeks.length }; };
+  // play one season of a fresh game to the summer intake, the youth coach set before each week; "moment" weeks: Excellent hired and
+  // dismissed inside the week. Answers the prospects of the intake and the record just before it.
+  const season = (seed, weeks, moment, acad) => { const st = game(seed), u = st.clubs[st.userClub]; u.academy = acad || 4; let rec = null;
+    for (let w = 1; w <= W; w++){ E.setStaff(st, 'youth', weeks[w - 1]); if (moment && moment.includes(w)){ E.setStaff(st, 'youth', 3); E.setStaff(st, 'youth', weeks[w - 1]); }
+      if (w === W) rec = { grade: E.staffGradesThisWeek(u).youth, r: u.youthRec ? u.youthRec.slice() : null };
+      let top = 0; for (const id in st.players) top = Math.max(top, +id); const seen = st.news.length;
+      E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; }
+      if (w === W){ // the intake as the game announces it (some may already have been moved up to fill the squad at the season's end)
+        const note = (st.news.slice(0, Math.max(0, st.news.length - seen + 5)).concat(st.news)).map(n => n.text || n.msg || n).find(x => typeof x === 'string' && /^Youth intake: /.test(x)) || '';
+        const names = (note.match(/([^:,]+?) \((GK|DEF|MID|FWD), \d+\)/g) || []).map(s => s.replace(/ \((GK|DEF|MID|FWD), \d+\)$/, '').trim());
+        const fresh = names.map(nm => Object.values(st.players).find(p => +p.id > top && p.name === nm && p.club === u.id)).filter(Boolean);
+        return { st, u, fresh, names, rec, after: u.youthRec ? u.youthRec.slice() : null }; } } };
+  const CASES = [
+    ['1. no youth coach', run([42, 0])], ['2. Excellent all season', run([42, 3])], ['3. Average, Excellent from halfway', run([21, 1], [21, 3])],
+    ['3. none, Excellent from halfway', run([21, 0], [21, 3])], ['4. Excellent, dismissed in week 39', run([38, 3], [4, 0])],
+    ['4. one settled week without him (dismissed in week 30, back in week 32)', run([29, 3], [2, 0], [11, 3])], ['5. Excellent for the final week only', run([41, 0], [1, 3])],
+    ['6. none, Good, Excellent, Average', run([10, 0], [15, 2], [5, 3], [12, 1])], ['6. with Excellent for a moment in week 6', run([12, 2], [22, 3], [8, 2]), [6]] ];
+  const table = [];
+  for (const [label, weeks, moment] of CASES){
+    // the grade paid for each week: the higher of the grade employed when the week began (after the last settlement) and the one
+    // set during it, since a coach employed at any point in a week is paid for it (so a dismissal counts from the next week)
+    const paid = weeks.map((g, i) => moment && moment.includes(i + 1) ? 3 : Math.max(g, i ? weeks[i - 1] : 0)), want = rule(paid);
+    let recOk = true, countOk = true, lo = 99, hi = -99, n = 0;
+    for (let s = 0; s < 14; s++){ const r = season(9100 + s, weeks, moment, 4); const sumSoFar = paid.slice(0, 41).reduce((a, g) => a + g, 0);
+      if (!r.rec.r || r.rec.r[0] !== sumSoFar || r.rec.r[1] !== 41 || r.rec.grade !== paid[41]) recOk = false;
+      if (r.names.length !== 4 + (want.extra ? 1 : 0) || r.fresh.length !== r.names.length) countOk = false;
+      for (const p of r.fresh){ if (p.pot === 99) continue; const room = p.pot - p.skill - 8 - want.bonus; lo = Math.min(lo, room); hi = Math.max(hi, room); n++; }
+      if (s === 0) ok(r.after && r.after[0] === 0 && r.after[1] === 0, `${label}: the record starts again after the intake`); }
+    ok(recOk, `${label}: the record holds each week at the grade paid for it`);
+    ok(countOk, `${label}: G ${want.G.toFixed(2)}, ${want.extra ? 'an extra prospect' : 'no extra prospect'} (academy grade 4: ${4 + (want.extra ? 1 : 0)} prospects)`);
+    ok(lo === 8 && hi === 18, `${label}: every prospect's room is 8 to 18 plus ${want.bonus} plus the academy's 8 (found ${lo} to ${hi} over ${n} prospects)`);
+    table.push(`${label}: G ${want.G.toFixed(2)}, +${want.bonus} potential, ${want.extra ? 'extra prospect' : 'no extra prospect'}`);
+  }
+  console.log('   ' + table.join('\n   '));
+  // unchanged all season: the intake of before
+  for (const g of [0, 1, 2, 3]){ const go = on => { Q.YOUTH_COACH = on; const st = game(9200 + g), u = st.clubs[st.userClub]; u.academy = 3; u.staff.youth = g; for (let w = 0; w < 50; w++){ E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } for (const m of st.managers) m.pendingReview = false; } Q.YOUTH_COACH = true; return JSON.stringify(st, (k, v) => k === 'youthRec' || k === 'qb5e' ? undefined : v); };
+    ok(go(true) === go(false), `a youth coach of grade ${g} kept all season: the game through the intake and beyond is the same, every field, as with the rule off`); }
+  // an older game, filled once
+  { all(false); const og = game(9300), ou = og.clubs[og.userClub]; ou.staff.youth = 3; for (let w = 0; w < 29; w++) E.advanceWeek(og); const json = JSON.stringify(og); all(true);
+    ok(!json.includes('youthRec'), 'a game played under the Q-b5d rules keeps no record');
+    const re = E.restore(JSON.parse(json)), u = re.clubs[re.userClub];
+    ok(re.week === 30 && u.youthRec[0] === 87 && u.youthRec[1] === 29 && re.clubs.filter(c => c.div > 0).every(c => c.youthRec && c.youthRec[1] === 29), 'loaded in week 30 with an Excellent youth coach: the 29 weeks played are counted at Excellent, for every club at its own grade');
+    E.setStaff(re, 'youth', 0); for (let w = 0; w < 3; w++) E.advanceWeek(re); const after = u.youthRec.slice();
+    const re2 = E.restore(JSON.parse(JSON.stringify(re))), u2 = re2.clubs[re2.userClub];
+    ok(after[0] === 90 && after[1] === 32 && u2.youthRec.join() === after.join(), 'dismissed in week 30 (a week he is paid for) and two weeks without him, then loaded again: 90 over 32 weeks, not filled again');
+    E.setStaff(re2, 'youth', 3); const re3 = E.restore(JSON.parse(JSON.stringify(re2))); ok(re3.clubs[re3.userClub].youthRec.join() === after.join(), 'hiring Excellent and loading again does not refill the earlier weeks either');
+    ok(re.qb5e.youth === 1, 'the game records that the change has been made'); }
+  { all(false); const og = game(9301); for (let w = 0; w < 29; w++) E.advanceWeek(og); const json = JSON.stringify(og); all(true);
+    const re = E.restore(JSON.parse(json)), u = re.clubs[re.userClub]; ok(u.youthRec.join() === '0,29', 'loaded in week 30 with no youth coach: 29 weeks at none');
+    for (let w = 0; w < 11; w++) E.advanceWeek(re); E.setStaff(re, 'youth', 3); E.advanceWeek(re); const y = E.youthCoaching(u);
+    ok(y.sum === 3 && y.weeks === 41 && !y.extra && y.bonus === 0, 'Excellent hired for the last two weeks: after the first of them 3 over 41 weeks, no extra prospect, nothing added'); }
+  // a change of club
+  { const st = game(9302), u = st.clubs[st.userClub]; for (let w = 0; w < 24; w++) E.advanceWeek(st);
+    const to = st.clubs.find(c => c.div === u.div && c.id !== u.id && !st.managers.some(m => m.userClub === c.id)); const rec = to.youthRec.slice();
+    st.jobOffer = to.id; E.acceptJob(st); const nu = st.clubs[st.userClub];
+    ok(nu.id === to.id && nu.youthRec.join() === rec.join() && rec.join() === '0,24', 'a change of club in week 25: he takes over that club\'s record (24 weeks, no youth coach)');
+    E.setStaff(st, 'youth', 3); for (let w = 0; w < 17; w++) E.advanceWeek(st); const y = E.youthCoaching(nu);
+    ok(y.sum === 51 && y.weeks === 41 && !y.extra, `Excellent hired at once: ${y.sum} over ${y.weeks} weeks before the last, no extra prospect (G ${(54 / 42).toFixed(2)} at the intake)`); }
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

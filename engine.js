@@ -2008,7 +2008,11 @@ function staffWagesThisWeek(club){ const m = CFG.STAFF_DIV_MULT[club.div], g = s
 function weeklyFinance(state, club){
   const wages = squadOf(state, club).reduce((s,p)=>s+p.wage,0);
   credit(state, club, -wages, 'Wages');
-  credit(state, club, -staffWagesThisWeek(club), 'Staff wages'); if (club.staffPaid) delete club.staffPaid;   // (UI21: the week paid, the note starts again from the staff then employed)
+  credit(state, club, -staffWagesThisWeek(club), 'Staff wages');
+  // UI21 (Q-b5e, CFG.QB5E.YOUTH_COACH): the season's youth coaching, [sum of the weekly grades, weeks], each week at the grade paid
+  // for it (under the staff wage rule the highest employed in the week). Kept for every league club; read at the summer intake.
+  if (CFG.QB5E.YOUTH_COACH && club.div>0){ const r = club.youthRec || (club.youthRec = [0, 0]); r[0] += staffGradesThisWeek(club).youth||0; r[1]++; }
+  if (club.staffPaid) delete club.staffPaid;   // (UI21: the week paid, the note starts again from the staff then employed)
   if (club.reserves && club.reserves.length) credit(state, club, -club.reserves.length*CFG.YOUTH_WAGE, 'Youth wages');
   credit(state, club, -Math.round(club.capacity*CFG.GROUND_COST_PER_SEAT), 'Ground upkeep');
   if (club.balance<0) credit(state, club, -Math.round(-club.balance*CFG.INTEREST_WEEKLY), 'Overdraft interest');
@@ -2260,16 +2264,26 @@ function upgradeAcademy(state){
   news(state, `Work starts on the grade ${lvl+1} academy. Ready in ${CFG.ACADEMY_WEEKS[lvl]} weeks.`, 'info');
   return null;
 }
+// The youth coach's part in the intake. With the Q-b5e rule (approved by John, 18 December 2026, 11:22, Option A of Y1) it goes by
+// the season's average grade G (0 none, 1 Average, 2 Good, 3 Excellent): every prospect gets round(4 x G) points of room to grow,
+// and an extra prospect comes when G is 1.5 or more. A youth coach kept unchanged all season gives G = his grade, so the intake is
+// exactly the intake of before, to the random number. Without a record (no week settled) the grade employed now. Rule off: the
+// grade employed at the intake, as before.
+function youthCoaching(club){
+  const g = club.staff.youth||0, r = club.youthRec;
+  if (!CFG.QB5E.YOUTH_COACH || !r || !r[1]) return { bonus: g*4, extra: g>=2, sum: g, weeks: 0, avg: g };
+  return { bonus: Math.round(4*r[0]/r[1]), extra: 2*r[0] >= 3*r[1], sum: r[0], weeks: r[1], avg: r[0]/r[1] };
+}
 function youthIntake(state, club){
-  const lvl = club.academy||1, coach = club.staff.youth||0;
-  const n = CFG.ACADEMY_INTAKE[lvl-1] + (coach>=2? 1 : 0);
+  const lvl = club.academy||1, yc = youthCoaching(club);
+  const n = CFG.ACADEMY_INTAKE[lvl-1] + (yc.extra? 1 : 0);
   const counts = {GK:0,DEF:0,MID:0,FWD:0}; squadOf(state,club).forEach(p=>counts[p.pos]++); reservesOf(state,club).forEach(p=>counts[p.pos]++);
   const out = [];
   for (let i=0;i<n;i++){
     const want = counts.GK<2? 'GK' : pick(['DEF','DEF','MID','MID','FWD','FWD']); counts[want]++;
     const base = (CFG.DIV_MEAN[club.div]||36) - 14 + 2*lvl;
     const p = makePlayer(state, want, Math.max(15, rNorm(base, 4)), rInt(16,18), club.id);
-    p.pot = clamp(p.skill + rInt(8,18) + coach*4 + lvl*2, p.skill+5, 99);
+    p.pot = clamp(p.skill + rInt(8,18) + yc.bonus + lvl*2, p.skill+5, 99);
     p.reserve = true; p.wage = CFG.YOUTH_WAGE; p.years = 0; p.value = valueFor(p); p.morale = 70;
     club.reserves = club.reserves||[]; club.reserves.push(p.id); out.push(p);
   }
@@ -2306,6 +2320,7 @@ function reservesSeasonEnd(state){
     reservesOf(state, c);
     youthIntake(state, c);
   }
+  if (CFG.QB5E.YOUTH_COACH) for (const c of state.clubs) if (c.youthRec) c.youthRec = [0, 0];   // (the season's record starts again after the intake)
 }
 
 // ---------- Contracts, morale, free agents ----------
@@ -2630,6 +2645,13 @@ function qb5eMigrate(state, fresh){
     // statement does not take the higher limit for a complete record (MATCHDAY-STAGE-Q-B5E-PLAN.md, 4.1).
     if (!fresh) for (const c of state.clubs) if (c.ledger && c.ledger.length >= CFG.LEDGER_KEEP[0]) c.ledgerCut = 1;
     done.ledger = 1;
+  }
+  if (Q.YOUTH_COACH && !done.youth){
+    // UI21: a game from before the rule has no record of the season's youth coaching. Once, when it is first loaded, the weeks
+    // already settled this season are counted at the grade of youth coach employed at that moment (what the old rule assumed in
+    // any case). Nothing is charged. Marked in state.qb5e, so loading again or changing staff never makes it again.
+    if (!fresh){ const w = Math.max(0, (state.week||1) - 1); for (const c of state.clubs) if (c.div>0 && !c.youthRec) c.youthRec = [(c.staff && c.staff.youth||0)*w, w]; }
+    done.youth = 1;
   }
 }
 function canSeePot(state, p){
@@ -3336,7 +3358,7 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
   setPieceRows, shootOutRows,
   incidentRows, offsidesOf, dramaRows,
-  setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, matchStats, statRows, rateMatch, matchSeed, expectedPoints, playerRecord, matchReport, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages, staffWagesThisWeek, staffGradesThisWeek,
+  setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, matchStats, statRows, rateMatch, matchSeed, expectedPoints, playerRecord, matchReport, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages, staffWagesThisWeek, staffGradesThisWeek, youthCoaching,
   chooseSponsor, setSeasonTickets, seasonTicketForecast, takeLoan, repayLoan, loanMax, sponsorBase,
   takeSackOffer, resign, bottomClub, updatePositions,
   isHuman, managerOf, activeManagers, setCurrent, saveCurrent, withManager, retireManager, standings, humanListings, renameClub, renamePlayer, scoutSearch, topScorers, gateSummary, supportOf, demandTarget, turnover, ticketOf, setTicketPrice, ticketAdvice, renameAnyClub,

@@ -18,6 +18,9 @@
 //      the middle of the week the forecast's balance for the end of the week is the balance the game arrives at, to the pound, in
 //      every week that brought only the standard movements; and in hot-seat one manager's Staff screen shows nothing of another's.
 //
+//   5. UI21: the Youth screen's "Youth coaching this season" line, cut (never rounded up) to two places, so that just under 1.5
+//      never shows as 1.50; the factual sentence on the Youth and Staff screens; nothing of the kind with the switch off.
+//
 //   node test-qb5e-ui.js
 const { boot } = require('./harness.js');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c){ pass++; if (process.env.SM91_VERBOSE) console.log('ok   ', m); } else { fail++; console.log('FAIL', m); } };
@@ -123,6 +126,18 @@ const page = async (o = {}) => {
     E.setCurrent(st, 0); S.tab.club = 'staff'; A.go('club'); await H.sleep(5); const mine = st.clubs[st.managers[0].userClub];
     ok(+H.d.querySelector('[data-f="staff-week"]').dataset.v === E.staffWagesThisWeek(mine) && +H.d.querySelector('[data-f="staff-week"]').dataset.v === E.staffWages(mine), 'hot-seat: John\'s Staff screen shows his own wages; Paul\'s change shows nowhere on it');
     done(); }
+
+  // ---------------- 5. the Youth screen
+  { const X = await page(), { H, S, E, A, u } = X; const tab = async t => { S.tab.club = t; A.go('club'); await H.sleep(5); };
+    const line = () => T(H.d.querySelector('[data-f="yc-avg"]'));
+    await tab('youth'); ok(/Youth coaching this season\s*no weeks played yet/.test(line()), 'before any week: "no weeks played yet" (' + line() + ')');
+    for (const [rec, want] of [[[299, 200], '1.49'], [[3, 2], '1.50'], [[62, 41], '1.51'], [[61, 41], '1.48'], [[87, 29], '3.00'], [[1, 3], '0.33'], [[2, 3], '0.66']]){
+      u().youthRec = rec; await tab('youth'); ok(line().includes(`${want} of 3, over ${rec[1]} weeks`), `${rec[0]} over ${rec[1]} weeks (${(rec[0] / rec[1]).toFixed(4)}) shows ${want}: "${line()}"`); }
+    ok(/It goes by the youth coach over the whole season, each week at the grade paid for \(none 0, average 1, good 2, excellent 3\)\. An average of 1\.5 or more adds a prospect; each grade of the average adds about 4 points to how far every prospect can go\./.test(H.text()), 'the factual sentence on the Youth screen');
+    ok(!/should|recommend|consider|advise|worth/i.test(H.text()), 'no advice on whom to employ');
+    await tab('staff'); ok(/The summer intake goes by the youth coach over the whole season, each week at the grade paid for \(Youth tab\)\./.test(H.text()), 'and in brief on the Staff screen');
+    E.CFG.QB5E.YOUTH_COACH = false; await tab('youth'); ok(!H.d.querySelector('[data-f="yc-avg"]') && /A better coach adds a prospect and raises how far they can go\./.test(H.text()), 'with the switch off, the Youth screen as before'); E.CFG.QB5E.YOUTH_COACH = true;
+    ok(H.errors.length === 0, 'no page errors'); done(); }
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
