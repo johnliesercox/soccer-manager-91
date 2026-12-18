@@ -1,0 +1,16 @@
+UI17: a saved game with 200 and with 400 movements kept. The same game played twice; only the ledger rule differs.
+stored = what the game writes to storage (gzip, then base64, "gz:" in front).
+
+one manager, Division 4, 3 seasons: movements kept 200 -> 400
+   JSON 828.3 KB -> 838.3 KB (+10.0 KB, 1.2%); stored 174.8 KB -> 176.2 KB (+1.3 KB, 0.8%)
+one manager, Big job (Division 1), 3 seasons: movements kept 200 -> 400
+   JSON 831.1 KB -> 841.3 KB (+10.2 KB, 1.2%); stored 175.6 KB -> 176.9 KB (+1.3 KB, 0.8%)
+eight managers, 3 seasons: movements kept 200/200/200/200/200/200/200/200 -> 400/400/400/400/400/400/400/400
+   JSON 1147.5 KB -> 1226.8 KB (+79.3 KB, 6.9%); stored 249.9 KB -> 258.5 KB (+8.6 KB, 3.4%)
+
+In Chromium, the customer build: an eight-manager game after 3 seasons (movements kept 400/400/400/400/400/400/400/400).
+   the game in progress and eight named saves: 9 of 9 reported as kept; named saves listed: 8; stored as "gz:..."
+   storage holds 11 entries, 2.24 million characters in all; one save 255 thousand characters
+   room still left after all nine: at least 2.5 million characters more were accepted
+   the newest named save, read back through the page's storage: identical to the game saved
+   page errors 0; requests to other hosts refused 1

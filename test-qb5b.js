@@ -18,6 +18,14 @@
 //   8  a change of club; two managers at one screen; a game saved by the engine as it was before Stage Q; nothing stored
 //   9  the wording he asked for: conservative and not a guaranteed minimum; a full season and not the results so far; no advice
 // The phone layouts, with seven-figure sums, are held in a browser by test-qb5b-layout.js.
+//
+// CHANGED AT Q-b5e (UI17: the ledger keeps 400 movements instead of 200; John, 18 December 2026, 11:22). The whole suite now runs
+// twice: under the rules of the customer build, and under the rules approved at Q-b5d (?rules=qb5d), which reproduce the games and
+// results it was written for. Only what depends on how much of the record is kept reads that figure from the engine: in part 7
+// two seasons do not fill a record of 400, so under the customer rules the opening balance is checked in every week (the full
+// record of 400, the old limit of 200 and an older save are held by test-qb5e-ui.js part 2); the busy club of part 7 keeps its
+// whole season at 400, so there the loan taken in week 3 must be shown; and the last check holds that the screens read the limit
+// from the engine. Nothing else is changed, and no limit is relaxed.
 const fs = require('fs'), path = require('path');
 const { boot } = require('./harness.js');
 let passes = 0, fails = 0; const ok = (c, m) => { if (c){ passes++; if (process.env.SM91_VERBOSE) console.log('ok   ', m); } else { fails++; console.log('FAIL', m); } };   // SM91_VERBOSE=1 prints what each check found
@@ -29,7 +37,8 @@ const N = (H, key) => { const e = H.d.querySelector(`#main [data-f="${key}"]`); 
 const money = n => (n < 0? '-' : '') + '£' + Math.abs(n).toLocaleString('en-GB');
 const STD = /^(Wages|Staff wages|Youth wages|Ground upkeep|Bank interest|Overdraft interest|Loan repayment)$/;   // what every week is charged, and nothing else
 // a game of the engine's own making put in the page, as test-navigation.js does; the team is picked each week by the game's own selector
-const game = async (o) => { const H = boot({ pre: seeded(o.seed || 1) }); await H.start(o.names || ['John']); const A = H.app(), S = A.S, E = A.E; let g = S.state;
+let RULES = '';   // '' the customer build's rules; 'qb5d' the rules approved at Q-b5d (CHANGED AT Q-b5e: the suite runs under both)
+const game = async (o) => { const H = boot(Object.assign({ pre: seeded(o.seed || 1) }, RULES? { url: 'http://localhost/?rules=' + RULES } : {})); await H.start(o.names || ['John']); const A = H.app(), S = A.S, E = A.E; let g = S.state;
   if (!o.names){ g = E.newGame(Object.assign({ seed: o.seed, userClub: o.club }, o.mode? { mode: o.mode } : {})); g.managers[0].managerName = 'John'; S.state = g; A.go('home'); await H.sleep(20); }
   const u = () => S.state.clubs[S.state.userClub]; const pick = () => { const st = S.state; st.userSel = E.autoSelect(st, u(), u().formation).map(x => x.p.id); st.euroSel = st.userSel.slice(); };
   const X = { H, A, S, E, u, pick, all: [], sacked: null,
@@ -40,7 +49,7 @@ const game = async (o) => { const H = boot({ pre: seeded(o.seed || 1) }); await 
   return X; };
 const eachA = (X, w) => { const g = X.S.state, u = X.u(), E = X.E; if (w === 5){ const c = g.transferList.map(t => ({ t, p: g.players[t.pid] })).filter(x => x.p && x.p.club >= 0 && x.p.club !== u.id).sort((a, b) => a.t.price - b.t.price)[0]; if (c) E.buyFromList(g, c.t.pid); } if (w === 9) E.improveSafety(g, 5); };
 
-(async () => {
+const body = async () => {
   try {
     // ---------------- 1. the three views
     { const X = await game({ seed: 19911216, club: 52 }), { H, S, E } = X; for (let w = 1; w <= 12; w++){ eachA(X, w); X.week(); }
@@ -221,10 +230,10 @@ const eachA = (X, w) => { const g = X.S.state, u = X.u(), E = X.E; if (w === 5){
         let good = true; for (let i = 0; i < R.length; i++){ if (i < R.length - 1 && R[i].open !== R[i + 1].close) good = false; if (!R[i].part && R[i].close - R[i].net !== R[i].open) good = false; } if (good) chains++; else bad.push(label + ': the chain of balances');
         // every row is one week (or one summer) of the ledger, with its total
         const g = []; for (const l of u.ledger){ const kind = l.w === W && SUMMER(l)? 'summer' : 'week', k = `${l.s}-${l.w}-${kind}`; if (g.length && g[g.length - 1].k === k) g[g.length - 1].net += l.amount; else g.push({ k, net: l.amount }); } if (!g.length || g[g.length - 1].k !== `${st.season}-${st.week}-week`) g.push({ k: `${st.season}-${st.week}-week`, net: 0 });
-        const cut = u.ledger.length >= 200, mine = R.slice().reverse(); if (mine.length === g.length && mine.every((r, i) => r.k === g[i].k && (r.part? (cut && i === 0) : r.net === g[i].net))) groups++; else bad.push(label + ': the rows against the ledger');
+        const CAP = E.CFG.LEDGER_KEEP[E.CFG.QB5E.LEDGER? 1 : 0], cut = u.ledger.length >= CAP, mine = R.slice().reverse(); if (mine.length === g.length && mine.every((r, i) => r.k === g[i].k && (r.part? (cut && i === 0) : r.net === g[i].net))) groups++; else bad.push(label + ': the rows against the ledger');
         const op = H.d.querySelector('#main [data-opening]'), ends = H.d.querySelector('#main [data-f="record-ends"]'), last = R[R.length - 1], recon = T(H.d.querySelector('#main [data-f="recon"]'));
         if (!cut){ if (op && +op.dataset.opening === start && last.open === start && !ends && !R.some(r => r.part) && recon.includes(money(u.balance)) && recon.includes(money(start))) bottoms++; else bad.push(label + ': the opening balance'); }
-        else { if (firstCut === null) firstCut = { label, len: u.ledger.length }; if (!op && ends && /The game keeps the latest 200 movements\./.test(T(ends)) && last.part && last.net === null && R.filter(r => r.part).length === 1 && recon.includes(money(u.balance))) bottoms++; else bad.push(label + ': where the record ends'); }
+        else { if (firstCut === null) firstCut = { label, len: u.ledger.length }; if (!op && ends && new RegExp(`The game keeps the latest ${CAP} movements\\.`).test(T(ends)) && last.part && last.net === null && R.filter(r => r.part).length === 1 && recon.includes(money(u.balance))) bottoms++; else bad.push(label + ': where the record ends'); }
         if (deep){ deeps++; const pickRow = R.filter(r => r.e.tagName === 'BUTTON')[Math.min(3, R.filter(r => r.e.tagName === 'BUTTON').length - 1)]; if (pickRow){ pickRow.e.click(); await H.sleep(10); const ent = q(H, `#main .ste[data-for="${pickRow.k}"] .kv`), [s, w, kind] = pickRow.k.split('-'), led = u.ledger.filter(l => l.s === +s && l.w === +w && (kind === 'summer') === (l.w === W && SUMMER(l)));
             if (ent.length === led.length && ent.every((e, i) => +e.dataset.amt === led[i].amount && T(e.firstElementChild) === led[i].label) && H.d.querySelector(`#main .stm[data-k="${pickRow.k}"]`).getAttribute('aria-expanded') === 'true') deepOk++; else bad.push(label + ': the transactions of ' + pickRow.k); } } };
       await check('season 1, week 1 (pre-season)', false);
@@ -238,7 +247,9 @@ const eachA = (X, w) => { const g = X.S.state, u = X.u(), E = X.E; if (w === 5){
       ok(weeks === 89 && tops === weeks, `in each of ${weeks} weeks the top row is this week so far and ends on the balance the game holds` + (bad.length? ' | ' + bad.slice(0, 3).join('; ') : ''));
       ok(chains === weeks, 'every week\'s balance is the one before it with that week\'s movement, all the way down, in every one of those weeks');
       ok(groups === weeks, 'every row is one week (or one summer) of the game\'s own ledger, with that week\'s total, in every one of those weeks');
-      ok(bottoms === weeks && firstCut && firstCut.len === 200 && maxLen === 200, `while the record reaches the start, the last row is the opening balance (${money(start)}) and the statement says how it adds up; once the game's ledger is full (${firstCut && firstCut.label}, at 200 movements) the oldest week is marked as part of a week, with no total, and the screen says that earlier weeks are no longer on record`);
+      const CAP7 = E.CFG.LEDGER_KEEP[E.CFG.QB5E.LEDGER? 1 : 0];
+      if (CAP7 === 400) ok(bottoms === weeks && maxLen <= 400 && (firstCut? firstCut.len === 400 : maxLen < 400), `while the record reaches the start, the last row is the opening balance (${money(start)}); ${firstCut? `once the ledger is full (${firstCut.label}, at 400 movements) the oldest week is marked as part of a week, with no total, and the screen says the game keeps the latest 400` : `two seasons keep ${maxLen}, short of 400`}`);
+      else ok(bottoms === weeks && firstCut && firstCut.len === 200 && maxLen === 200, `while the record reaches the start, the last row is the opening balance (${money(start)}) and the statement says how it adds up; once the game's ledger is full (${firstCut && firstCut.label}, at 200 movements) the oldest week is marked as part of a week, with no total, and the screen says that earlier weeks are no longer on record`);
       ok(deeps >= 10 && deepOk === deeps, `a week opened (${deeps} times through the two seasons) lists that week's transactions as the ledger has them, in order`);
       ok(summerOk, 'the summer has a row of its own, between week 42 and the next week 1: prize money, television money and the summer wages, and not the week\'s own wages');
       ok(noHeadsOk && headsOk, 'with one season on record there are no season headings; with two, each has its heading, newest first');
@@ -286,9 +297,13 @@ const eachA = (X, w) => { const g = X.S.state, u = X.u(), E = X.E; if (w === 5){
 
     { // a busy club late in its season: the ledger no longer reaches back to week 1, and the one-off card says so and does not pass for the whole season
       const X = await game({ seed: 19911216, club: 5, mode: 'big' }), { H, S, E } = X; for (let w = 1; w <= 41; w++){ if (w === 3) E.takeLoan(S.state, 900000); X.week(); } const st = S.state, u = X.u(); await X.draw('forecast'); const card = q(H, '#main section.card').find(c => /One-off movements this season/.test(T(c.querySelector('h2')))), t = T(card), since = u.ledger[0].w;
+      if (E.CFG.QB5E.LEDGER){ const loan = q(H, '#main [data-o]').find(e => e.dataset.o === 'Bank loan taken');
+        ok(st.season === 1 && u.ledger.length < 400 && since === 1 && N(H, 'oneoff-complete') === 1 && loan && +loan.dataset.v === u.ledger.filter(l => l.s === 1 && l.label === 'Bank loan').reduce((s, l) => s + l.amount, 0) && +loan.dataset.v > 0, `${u.name}, week ${st.week}: with 400 kept (${u.ledger.length} so far) the whole season is on record, and the loan taken in week 3 is shown`);
+        ok(!H.text().includes('no longer on record'), 'nothing says earlier movements are missing'); }
+      else {
       ok(st.season === 1 && u.ledger.length === 200 && u.ledger[0].s === 1 && since > 3 && N(H, 'oneoff-complete') === 0 && new RegExp(`What has actually happened since week ${since}\\. Not part of the operating result\\. Earlier movements this season are no longer on record, so this list is not the whole season\\.`).test(t), `${u.name}, week ${st.week}: the ledger reaches back only to week ${since}, and the one-off card says so: "${t.slice(30, 190)}"`);
       const rep = q(H, '#main [data-o]').find(e => e.dataset.o === 'Loan repayments'), onRecord = u.ledger.filter(l => l.s === 1 && l.label === 'Loan repayment');
-      ok(!q(H, '#main [data-o]').some(e => e.dataset.o === 'Bank loan taken') && !u.ledger.some(l => l.label === 'Bank loan') && rep && +rep.dataset.v === onRecord.reduce((s, l) => s + l.amount, 0) && onRecord.length < 36 && T(rep).includes(`(${onRecord.length})`), `the loan taken in week 3 is no longer on record and is not shown as if it were; the ${onRecord.length} repayments still on record are, and nothing is made up for the ${36 - onRecord.length} that are not`); }
+      ok(!q(H, '#main [data-o]').some(e => e.dataset.o === 'Bank loan taken') && !u.ledger.some(l => l.label === 'Bank loan') && rep && +rep.dataset.v === onRecord.reduce((s, l) => s + l.amount, 0) && onRecord.length < 36 && T(rep).includes(`(${onRecord.length})`), `the loan taken in week 3 is no longer on record and is not shown as if it were; the ${onRecord.length} repayments still on record are, and nothing is made up for the ${36 - onRecord.length} that are not`); } }
 
     // ---------------- 9. the wording John asked for
     { const X = await game({ seed: 19911216, club: 33 }), { H } = X; for (let w = 1; w <= 12; w++) X.week(); await X.draw('forecast'); const t = H.text();
@@ -298,10 +313,13 @@ const eachA = (X, w) => { const g = X.S.state, u = X.u(), E = X.E; if (w === 5){
       ok(/Not counted: cup and European ties not yet drawn, and cup prize money; matches shown live on television \(£[\d,]+ a time in this division\); transfers, building or anything else not yet decided; fines and repair bills; the promotion bonus \(£[\d,]+\), even from a promotion place\./.test(t), 'and what is not: ties not yet drawn, cup prize money, live television, the promotion bonus');
       ok(/Transfers, building work, loans and bank interest are not part of the operating result\. They are below\./.test(t) && /From today's balance, week by week, counting what is known or already scheduled\./.test(t), 'operating performance and cash movements are kept apart, and each card says which it is');
       ok(!/\b(should|consider|recommend|advise|you need|you must|try to|ought)\b/i.test(t), 'the Forecast gives information and no advice'); }
-    { // the engine keeps the latest 200 movements, and the screens say 200: if one is changed the other must be (the ledger grows to 400 in Q-b5e)
+    { // the screens read how much of the ledger is kept from the engine, so the two cannot part (CHANGED AT Q-b5e: before, both said 200)
       const ui = fs.readFileSync(path.join(__dirname, 'ui.html'), 'utf8'), eng = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8');
-      ok(/const LEDGER_CAP = 200;/.test(ui) && /club\.ledger\.length>200\) club\.ledger\.shift\(\)/.test(eng), 'the screens and the engine agree on how much of the ledger is kept (200 movements)'); }
+      ok(/const ledgerCap = \(\) => E\.CFG\.LEDGER_KEEP\[E\.CFG\.QB5E\.LEDGER\? 1 : 0\];/.test(ui) && !/LEDGER_CAP/.test(ui) && /LEDGER_KEEP: \[200, 400\]/.test(eng) && /club\.ledger\.length>ledgerKeep\(\)\) club\.ledger\.shift\(\)/.test(eng), 'the screens read the limit from the engine (200 with the rule off, 400 with it on)'); }
   } catch (e){ fails++; console.log('FAIL (the suite stopped)', e && e.stack || e); }
+};
+(async () => {
+  for (const r of ['', 'qb5d']){ RULES = r; console.log(r? '\nUnder the rules approved at Q-b5d (?rules=qb5d):' : 'Under the rules of the customer build:'); await body(); }
   console.log(`${passes} passed, ${fails} failed`);
   process.exit(fails? 1 : 0);
 })();

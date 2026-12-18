@@ -176,6 +176,7 @@ const CFG = {
   //   STAFF_WEEK   UI21 with Q32: each role paid for the week at the highest grade employed during it
   //   YOUTH_COACH  UI21 with Q32: the summer intake goes by the season's average grade of youth coach, each week at the grade paid for
   QB5E: { SEARCH: true, LEDGER: true, SAFETY: true, STAFF_WEEK: true, YOUTH_COACH: true },
+  LEDGER_KEEP: [200, 400],   // movements kept for each club with a human manager: [rule off, rule on] (UI17)
   // ---- Opposition scouting (milestone 3, stage 3). INFORMATION ONLY: see scoutReport. ----
   // LINE: one of their lines is called stronger or weaker than yours when it is this share above or below it (0.04: about three
   // points of skill on a line); otherwise level. WHOLE: the same for the side as a whole (sidePower, the weight the match gives
@@ -1993,7 +1994,7 @@ function ticketOf(club){ return club.ticket || CFG.TICKET[club.div]; }
 function priceFactor(club){ return Math.pow(ticketOf(club)/CFG.TICKET[club.div], -CFG.TICKET_ELASTICITY); }
 function credit(state, club, amount, label){
   club.balance += amount;
-  if (isHuman(state, club.id)){ club.ledger.push({s:state.season, w:state.week, label, amount}); if (club.ledger.length>200) club.ledger.shift(); }
+  if (isHuman(state, club.id)){ club.ledger.push({s:state.season, w:state.week, label, amount}); if (club.ledger.length>ledgerKeep()) club.ledger.shift(); }
 }
 function staffWages(club){ const m = CFG.STAFF_DIV_MULT[club.div]; return Math.round(m*(CFG.STAFF_WAGE[club.staff.coach]+CFG.STAFF_WAGE[club.staff.physio]+CFG.STAFF_WAGE[club.staff.scout]+CFG.STAFF_WAGE[club.staff.youth||0])); }
 function weeklyFinance(state, club){
@@ -2609,6 +2610,20 @@ function improveSafety(state, points){
   credit(state, u, -cost, 'Ground safety work'); u.safety = Math.min(100, u.safety+points);
   return null;
 }
+const ledgerKeep = () => CFG.LEDGER_KEEP[CFG.QB5E.LEDGER? 1 : 0];
+// Q-b5e: the one-time changes to a game made before a rule existed, each made once and marked in state.qb5e so that loading the
+// game again cannot make it twice. A new game is marked at once, with nothing to change. With a rule's switch off nothing is
+// written for it.
+function qb5eMigrate(state, fresh){
+  const Q = CFG.QB5E; if (!Q.LEDGER && !Q.STAFF_WEEK && !Q.YOUTH_COACH) return;
+  const done = state.qb5e || (state.qb5e = {});
+  if (Q.LEDGER && !done.ledger){
+    // UI17: a game whose ledger had already reached the old limit of 200 has lost its earlier movements. Mark it, so that the
+    // statement does not take the higher limit for a complete record (MATCHDAY-STAGE-Q-B5E-PLAN.md, 4.1).
+    if (!fresh) for (const c of state.clubs) if (c.ledger && c.ledger.length >= CFG.LEDGER_KEEP[0]) c.ledgerCut = 1;
+    done.ledger = 1;
+  }
+}
 function canSeePot(state, p){
   const u = state.clubs[state.userClub]; const scout = u.staff.scout;
   if (p.club===u.id) return scout>=1;
@@ -2813,7 +2828,7 @@ function moveManager(state, clubId){
   old.xi = null; for (const p of squadOf(state,old)) p.listed = null;
   if (old.players.length<16 && !state.managers.some(m=>!m.retired && m!==state.managers[state.cur] && m.userClub===old.id)) youthFill(state, old, 16);
   const c = state.clubs[clubId];
-  state.userClub = c.id; c.confidence = CFG.CONF_START; c.overdraftWeeks = 0; c.ledger = []; c.xi = null; c.training = 'normal'; delete c.focus; delete c.priority; delete c.retrain; delete c.trainLog;
+  state.userClub = c.id; c.confidence = CFG.CONF_START; c.overdraftWeeks = 0; c.ledger = []; if (c.ledgerCut) delete c.ledgerCut; c.xi = null; c.training = 'normal'; delete c.focus; delete c.priority; delete c.retrain; delete c.trainLog;
   state.offers = []; state.loan = null; state.jobOffer = null; state.sackOffer = null; state.gameOver = null;
   if (state.preseason && state.preseason.pending){ state.preseason.offers = sponsorOffers(state, c); state.sponsor = null; state.seasonTicket = null; }
   else { state.sponsor = null; state.seasonTicket = null; }
@@ -3140,6 +3155,7 @@ function newGame(opts={}){
   if (mode==='giant') setupFallenGiant(state, opts);
   if (mode==='big'){ opts.userClub = divClubs(state,1).slice().sort((a,b)=>b.prestige-a.prestige)[0].id; }
   const st = finishNewGame(state, opts, names);
+  qb5eMigrate(st, true);   // (Q-b5e: a new game has nothing to change from before the rules; marked, so a reload never treats it as old)
   if (mode==='skint') setupSkint(st);
   if (mode==='relegation') setupRelegation(st);
   if (mode==='big') setupBigJob(st);
@@ -3298,6 +3314,7 @@ function migrate(state){
   if (!state.clubs.some(c=>c.div===0)){ makeEuroClubs(state); state.euro = null; for (const c of state.clubs) c.euro = null; }   // Europe starts next season
   if (!state.cups && state.cup){ state.cups = { fa: state.cup }; }
   subsMigrate(state, from);
+  qb5eMigrate(state, false);
   state.v = saveVersion();
   return from;
 }

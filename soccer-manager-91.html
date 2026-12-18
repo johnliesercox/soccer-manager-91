@@ -946,6 +946,7 @@ const CFG = {
   //   STAFF_WEEK   UI21 with Q32: each role paid for the week at the highest grade employed during it
   //   YOUTH_COACH  UI21 with Q32: the summer intake goes by the season's average grade of youth coach, each week at the grade paid for
   QB5E: { SEARCH: true, LEDGER: true, SAFETY: true, STAFF_WEEK: true, YOUTH_COACH: true },
+  LEDGER_KEEP: [200, 400],   // movements kept for each club with a human manager: [rule off, rule on] (UI17)
   // ---- Opposition scouting (milestone 3, stage 3). INFORMATION ONLY: see scoutReport. ----
   // LINE: one of their lines is called stronger or weaker than yours when it is this share above or below it (0.04: about three
   // points of skill on a line); otherwise level. WHOLE: the same for the side as a whole (sidePower, the weight the match gives
@@ -2763,7 +2764,7 @@ function ticketOf(club){ return club.ticket || CFG.TICKET[club.div]; }
 function priceFactor(club){ return Math.pow(ticketOf(club)/CFG.TICKET[club.div], -CFG.TICKET_ELASTICITY); }
 function credit(state, club, amount, label){
   club.balance += amount;
-  if (isHuman(state, club.id)){ club.ledger.push({s:state.season, w:state.week, label, amount}); if (club.ledger.length>200) club.ledger.shift(); }
+  if (isHuman(state, club.id)){ club.ledger.push({s:state.season, w:state.week, label, amount}); if (club.ledger.length>ledgerKeep()) club.ledger.shift(); }
 }
 function staffWages(club){ const m = CFG.STAFF_DIV_MULT[club.div]; return Math.round(m*(CFG.STAFF_WAGE[club.staff.coach]+CFG.STAFF_WAGE[club.staff.physio]+CFG.STAFF_WAGE[club.staff.scout]+CFG.STAFF_WAGE[club.staff.youth||0])); }
 function weeklyFinance(state, club){
@@ -3379,6 +3380,20 @@ function improveSafety(state, points){
   credit(state, u, -cost, 'Ground safety work'); u.safety = Math.min(100, u.safety+points);
   return null;
 }
+const ledgerKeep = () => CFG.LEDGER_KEEP[CFG.QB5E.LEDGER? 1 : 0];
+// Q-b5e: the one-time changes to a game made before a rule existed, each made once and marked in state.qb5e so that loading the
+// game again cannot make it twice. A new game is marked at once, with nothing to change. With a rule's switch off nothing is
+// written for it.
+function qb5eMigrate(state, fresh){
+  const Q = CFG.QB5E; if (!Q.LEDGER && !Q.STAFF_WEEK && !Q.YOUTH_COACH) return;
+  const done = state.qb5e || (state.qb5e = {});
+  if (Q.LEDGER && !done.ledger){
+    // UI17: a game whose ledger had already reached the old limit of 200 has lost its earlier movements. Mark it, so that the
+    // statement does not take the higher limit for a complete record (MATCHDAY-STAGE-Q-B5E-PLAN.md, 4.1).
+    if (!fresh) for (const c of state.clubs) if (c.ledger && c.ledger.length >= CFG.LEDGER_KEEP[0]) c.ledgerCut = 1;
+    done.ledger = 1;
+  }
+}
 function canSeePot(state, p){
   const u = state.clubs[state.userClub]; const scout = u.staff.scout;
   if (p.club===u.id) return scout>=1;
@@ -3583,7 +3598,7 @@ function moveManager(state, clubId){
   old.xi = null; for (const p of squadOf(state,old)) p.listed = null;
   if (old.players.length<16 && !state.managers.some(m=>!m.retired && m!==state.managers[state.cur] && m.userClub===old.id)) youthFill(state, old, 16);
   const c = state.clubs[clubId];
-  state.userClub = c.id; c.confidence = CFG.CONF_START; c.overdraftWeeks = 0; c.ledger = []; c.xi = null; c.training = 'normal'; delete c.focus; delete c.priority; delete c.retrain; delete c.trainLog;
+  state.userClub = c.id; c.confidence = CFG.CONF_START; c.overdraftWeeks = 0; c.ledger = []; if (c.ledgerCut) delete c.ledgerCut; c.xi = null; c.training = 'normal'; delete c.focus; delete c.priority; delete c.retrain; delete c.trainLog;
   state.offers = []; state.loan = null; state.jobOffer = null; state.sackOffer = null; state.gameOver = null;
   if (state.preseason && state.preseason.pending){ state.preseason.offers = sponsorOffers(state, c); state.sponsor = null; state.seasonTicket = null; }
   else { state.sponsor = null; state.seasonTicket = null; }
@@ -3910,6 +3925,7 @@ function newGame(opts={}){
   if (mode==='giant') setupFallenGiant(state, opts);
   if (mode==='big'){ opts.userClub = divClubs(state,1).slice().sort((a,b)=>b.prestige-a.prestige)[0].id; }
   const st = finishNewGame(state, opts, names);
+  qb5eMigrate(st, true);   // (Q-b5e: a new game has nothing to change from before the rules; marked, so a reload never treats it as old)
   if (mode==='skint') setupSkint(st);
   if (mode==='relegation') setupRelegation(st);
   if (mode==='big') setupBigJob(st);
@@ -4068,6 +4084,7 @@ function migrate(state){
   if (!state.clubs.some(c=>c.div===0)){ makeEuroClubs(state); state.euro = null; for (const c of state.clubs) c.euro = null; }   // Europe starts next season
   if (!state.cups && state.cup){ state.cups = { fa: state.cup }; }
   subsMigrate(state, from);
+  qb5eMigrate(state, false);
   state.v = saveVersion();
   return from;
 }
@@ -16086,7 +16103,10 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
 // cup and European ties not yet drawn, cup prize money, live television, the promotion bonus. It is NOT a guaranteed minimum (lower
 // crowds, a lower place, repairs and fines can leave a club below it) and the screen says so. The worked proposal it was built from,
 // and its checks against played seasons, are in tools/qb5b-proposal/; test-qb5b.js holds it.
-const LEDGER_CAP = 200;   // the engine keeps a club's latest 200 movements (credit() in engine.js). Q-b5e raises both together; test-qb5b.js fails if they part
+const ledgerCap = () => E.CFG.LEDGER_KEEP[E.CFG.QB5E.LEDGER? 1 : 0];   // movements the engine keeps for a club (credit() in engine.js): read from the engine, so the two cannot part (Q-b5e, UI17: 200 to 400)
+// Whether a club's record has lost movements: it is at the limit, or the game had already reached the old limit of 200 before the
+// limit was raised (marked once, when such a game was first loaded: club.ledgerCut). Nothing lost is ever filled in.
+const ledgerLost = u => u.ledger.length >= ledgerCap() || !!u.ledgerCut;
 const FIN_WIN_RATE = 12/30;   // a sponsor who pays by the win is counted at two league wins in five: the rate that offer is built on (its bonus is the safe offer over 12)
 const FIN_SUMMER = l => l.label==='League prize money' || l.label==='Television money' || l.label==='Summer wages' || l.label==='Promotion bonus' || / clawback$/.test(l.label);   // what is settled between week 42 and the next week 1
 const FIN_ONEOFF = [ [/^Bought /, 'Players bought'], [/^Sold /, 'Players sold'], [/^Signed .*\(free agent\)$/, 'Signing-on fees'], [/^Released /, 'Contracts paid up'], [/-seat stand$/, 'New stand'], [/^Ground safety work$/, 'Ground safety work'], [/^Academy grade/, 'Academy'],
@@ -16170,7 +16190,7 @@ function finLimitStatus(f){
 }
 // The one-off movements of the present season, from the ledger, as far as it still reaches. Facts, not estimates.
 function finOneOffs(st, u){
-  const L = u.ledger.filter(l=>l.s===st.season), complete = u.ledger.length < LEDGER_CAP || (u.ledger.length>0 && u.ledger[0].s < st.season), out = {};
+  const L = u.ledger.filter(l=>l.s===st.season), complete = !ledgerLost(u) || (u.ledger.length>0 && u.ledger[0].s < st.season), out = {};
   for (const l of L){ const m = FIN_ONEOFF.find(x=>x[0].test(l.label)); if (m){ const o = out[m[1]] || (out[m[1]] = { label: m[1], amount: 0, n: 0 }); o.amount += l.amount; o.n++; } }
   return { rows: FIN_ONEOFF.map(x=>x[1]).filter((v, i, a)=>a.indexOf(v)===i).map(k=>out[k]).filter(Boolean), complete, since: L.length? L[0].w : st.week };
 }
@@ -16183,7 +16203,7 @@ function finStatement(st, u){
   const last = rows[rows.length-1]; if (!last || !(last.s===st.season && last.w===st.week && last.kind==='week')) rows.push({ s: st.season, w: st.week, kind: 'week', entries: [] });
   rows[rows.length-1].current = true;
   let bal = u.balance; for (let i=rows.length-1; i>=0; i--){ const r = rows[i]; r.key = `${r.s}-${r.w}-${r.kind}`; r.net = r.entries.reduce((s, l)=>s + l.amount, 0); r.close = bal; r.open = bal - r.net; bal = r.open; }
-  const truncated = L.length >= LEDGER_CAP; if (truncated && rows.length>1) rows[0].partial = true;
+  const truncated = ledgerLost(u); if (truncated && rows.length>1) rows[0].partial = true;
   return { rows, truncated, opening: rows[0].open, balance: u.balance };
 }
 const fsg = n => (n>0? '+' : '') + money(n), fcl = n => n>0? 'mi' : n<0? 'mo' : '';
@@ -16273,7 +16293,7 @@ function moneyStatement(st, u){
   const rest = rows.length - limit, sum = s.rows.reduce((a, r)=>a + r.net, 0);
   if (rest>0) html += `<button class="b stmore" data-a="stall">Show ${rest} earlier week${rest===1?'':'s'}</button><p class="strec" data-f="recon" data-v="${s.balance}">The top row ends on your balance today, <b>${money(s.balance)}</b>. Every balance below it is worked back from that, movement by movement.</p>`;
   else if (!s.truncated) html += `<div class="stm" data-opening="${s.opening}"><span class="stw">Opening balance<small>when you took charge</small></span><span></span><span class="stb${s.opening<0?' mo':''}">${money(s.opening)}</span><span></span></div><p class="strec" data-f="recon" data-v="${s.balance}">Opening balance ${money(s.opening)}, ${sum<0? 'less' : 'plus'} every movement shown (${fsg(sum)}), is your balance today: <b>${money(s.balance)}</b>.</p>`;
-  else html += `<p class="strec" data-f="record-ends"><b>Earlier weeks are no longer on record.</b> The game keeps the latest ${LEDGER_CAP} movements. The oldest week shown is only part of that week, so it has a closing balance and no total.</p><p class="strec" data-f="recon" data-v="${s.balance}">Each balance is worked back from your balance today, <b>${money(s.balance)}</b>, through every movement on record, so the statement always agrees with it.</p>`;
+  else html += `<p class="strec" data-f="record-ends"><b>Earlier weeks are no longer on record.</b> ${u.ledgerCut && u.ledger.length < ledgerCap()? `The game now keeps the latest ${ledgerCap()} movements, but this game had already reached the earlier limit of ${E.CFG.LEDGER_KEEP[0]} before then, so nothing older than the weeks shown was kept.` : `The game keeps the latest ${ledgerCap()} movements.`} The oldest week shown is only part of that week, so it has a closing balance and no total.</p><p class="strec" data-f="recon" data-v="${s.balance}">Each balance is worked back from your balance today, <b>${money(s.balance)}</b>, through every movement on record, so the statement always agrees with it.</p>`;
   return cards(`<h2>Weekly statement</h2><div class="fnv"><p class="flede">Each week's movement and the balance it left, newest first. Tap a week for its transactions.</p>${html}</div>`);
 }
 function groundScreen(){

@@ -7,6 +7,10 @@
 //      the next week; the useless five always fit; a change of brief that leaves the same players fitting gives the same five; a
 //      search draws no random number of the game's; an excellent scout lists every match once; the stored report keeps 40 names.
 //
+//   2. UI17, the ledger: a club's record grows to 400 movements and stays there; with the switch off, 200. A game saved before the
+//      rule whose record had reached 200 is marked, once, as having lost its earlier movements; one with fewer is not; loading it
+//      again changes nothing more; a new game is never marked; a change of club starts a fresh record without the mark.
+//
 //   node test-qb5e.js
 const E = require('./engine.js');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL: ' + m); } };
@@ -58,6 +62,32 @@ part('1. UI13 with Q33: the scout search');
   const oldPlain = play(false, false), oldSearched = play(true, false);
   ok(oldPlain !== oldSearched, 'with the rule off a useless search does move the game (so the check above would notice)');
   ok(plain === oldPlain, 'without searches the game is the same with the rule on and off');
+}
+
+// ---------- 2. ledger ----------
+part('2. UI17: the ledger');
+{
+  const Q = E.CFG.QB5E, all = v => { for (const k of Object.keys(Q)) Q[k] = v; };
+  const busy = (seed, weeks, opts) => { const st = game(seed, opts), u = st.clubs[st.userClub]; let max = 0;
+    for (let w = 0; w < weeks; w++){ if (w % 6 === 2) E.improveSafety && E.improveSafety(st, 10); E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } max = Math.max(max, u.ledger.length); }
+    return { st, u, max }; };
+  { const { u, max } = busy(41, 130, { mode: 'big' }); ok(max === 400 && u.ledger.length === 400, `rule on: the record grows to 400 and stays there (longest ${max}, now ${u.ledger.length})`); }
+  { Q.LEDGER = false; const { u, max } = busy(41, 130, { mode: 'big' }); Q.LEDGER = true; ok(max === 200 && u.ledger.length === 200, `rule off: 200, as before (longest ${max})`); }
+  // a save from before: every rule off, as at Q-b5d
+  all(false); const old = busy(42, 70, { mode: 'big', managers: ['John', 'Paul'] }); const json = JSON.stringify(old.st); all(true);
+  const ownLens = old.st.managers.map(m => old.st.clubs[m.userClub].ledger.length);
+  ok(!JSON.parse(json).qb5e && !json.includes('ledgerCut'), 'a game played under the Q-b5d rules writes none of the new fields');
+  const re = E.restore(JSON.parse(json)), cut = re.managers.map(m => !!re.clubs[m.userClub].ledgerCut);
+  ok(cut.every((c, i) => c === (ownLens[i] >= 200)), `on first loading, each club whose record had reached 200 is marked, and no other (lengths ${ownLens.join(', ')}; marked ${cut.join(', ')})`);
+  ok(re.qb5e && re.qb5e.ledger === 1, 'the game records that the change has been made');
+  const again = E.restore(JSON.parse(JSON.stringify(re))); ok(JSON.stringify(again) === JSON.stringify(re), 'loading it again changes nothing');
+  { const st = re; const u = st.clubs[st.userClub]; const n0 = u.ledger.length; for (let w = 0; w < 6; w++){ E.advanceWeek(st); if (st.gameOver){ st.gameOver = null; st.sackOffer = null; } }
+    ok(u.ledger.length > n0 && u.ledgerCut === 1, `after the mark the record keeps more (${n0} to ${u.ledger.length}) and the mark stays`); }
+  { const st = game(43), u = st.clubs[st.userClub]; ok(st.qb5e && st.qb5e.ledger === 1 && !u.ledgerCut, 'a new game is marked as needing nothing, and no club is marked'); }
+  { const st = E.restore(JSON.parse(json)), u = st.clubs[st.userClub];
+    const to = st.clubs.find(c => c.div === u.div && !st.managers.some(m => m.userClub === c.id)); to.ledgerCut = 1; E.CFG && null;
+    const mv = E.moveManager || null; if (mv){ mv(st, to.id); ok(st.clubs[st.userClub].ledger.length === 0 && !st.clubs[st.userClub].ledgerCut, 'a change of club: a fresh record without the mark'); }
+    else ok(true, '(moveManager not exported: the change of club is checked on the page)'); }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
