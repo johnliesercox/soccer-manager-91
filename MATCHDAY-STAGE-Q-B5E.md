@@ -1,6 +1,6 @@
 # Stage Q, Q-b5e: the approved gameplay and balance changes, checkpoint report
 
-**18 December 2026. CHECKPOINT: completed, awaiting John's review and approval.** Built as approved on 18 December 2026 at 11:22
+**APPROVED AND CLOSED BY JOHN, 18 December 2026, 17:06** (`MATCHDAY-STAGE-Q-B5E-APPROVAL.md`), at checkpoint `edd06fc`. Corrected at his request (section 6): the Fallen giant's restricted weeks fell from 23.8 to 0.2, not by half. **Before that: 18 December 2026. CHECKPOINT: completed, awaiting John's review and approval.** Built as approved on 18 December 2026 at 11:22
 (`MATCHDAY-STAGE-Q-B5E-DECISIONS.md`, word for word) and as planned (`MATCHDAY-STAGE-Q-B5E-PLAN.md`). Build `1.8.0-matchday-qb5e`;
 tested code `f5f84e3`; everything on `milestone-4-matchday`. Nothing merged, deployed or tagged; the substitution rules stay off in
 the customer build. Q-b5f has not been started.
@@ -168,7 +168,7 @@ What it shows:
 * **Safety:** much cheaper to keep, and far less crowd trouble at clubs that start low or cannot pay.
 * **Neglect still matters:** a Skint club that never pays for safety still falls from 64.6 to about 32 over three seasons, and
   has trouble and restrictions starting by the third. So keeping safety up is still a real decision.
-* **The Fallen giant** is the club most helped: half as many restricted weeks, and fewer of its games end in a sacking. That is
+* **The Fallen giant** is the club most helped: its weeks with capacity restricted fall from 23.8 to 0.2 over three seasons, and fewer of its games end in a sacking (78% to 55%). That is
   the 50 you chose.
 * **The starting youth players** cost about £9,000 over three seasons. In this run, with a manager who never buys, they are
   promoted to make up the numbers when the squad runs short.

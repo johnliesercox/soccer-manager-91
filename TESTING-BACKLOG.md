@@ -466,4 +466,4 @@ Build `1.8.0-matchday-qb5d`, tested code at commit `16bd3c2`. The screens only (
   * The final one, on `f5f84e3` (`tools/reference/qb5e-regression.txt`): 84 suites, 81 passed, only the three known exceptions. Setup was 812 ms in the run; timed alone it was 623 and 652 ms, against 625 and 644 ms for the Q-b5d build back to back.
 * **For Q-b5f:** How to play and What's new should describe the rule changes.
 * **For the Q-d text review:** the Staff screen heads the youth coach "Useless" where its button and description say None.
-
+* **Approved and closed by John, 18 December 2026, 17:06** (`MATCHDAY-STAGE-Q-B5E-APPROVAL.md`) at checkpoint `edd06fc`. He accepts 81 of 84 with the three known exceptions: "All existing limits remain unchanged." Kept at his request: both regression records, every explanation of an expected difference, the balance measurements (for Q-d) and the setup measurements (for Q-c). He asks that compatibility testing under the Q-b5d rules be kept distinct from testing of the customer rules, and that the release configuration be tested extensively in Q-d (STAGE-Q-BACKLOG Q39).
