@@ -1,0 +1,553 @@
+{
+ "build": "1.8.0-matchday-qb5f",
+ "rate": 1,
+ "seed": 91,
+ "file": "soccer-manager-91.html",
+ "startupMs": 1036,
+ "memStartup": {
+  "heapMB": 4.9,
+  "heapTotalMB": 6.1,
+  "nodes": 252,
+  "listeners": 295,
+  "pictures": 0,
+  "pictureMB": 0,
+  "sheetImages": 0,
+  "sheetMPixels": 0,
+  "sheetCopiesMB": 0,
+  "textures": 0,
+  "sprites": 0
+ },
+ "artReadyMs": 3260.3,
+ "playToPrematch": [
+  20.1,
+  22.7,
+  28,
+  18.7,
+  19.2
+ ],
+ "prematchBack": 27.3,
+ "prematchChangesNothing": true,
+ "cold": {
+  "tapToFirstPicture": 1912.5,
+  "weekPlayedUntilScreen": 45.6,
+  "capture": 1,
+  "timeline": 60.3,
+  "scene": 1541.5,
+  "view": 0.2,
+  "firstFrame": 206.9,
+  "screenOpen": 114.3,
+  "scenesBuilt": 1,
+  "timelinesBuilt": 1,
+  "longestFramesBeforeFirstPicture": [
+   2066.6,
+   83.3,
+   16.7,
+   16.6,
+   0
+  ],
+  "worstFrameNext10s": 16.8,
+  "framesOver100msNext10s": 0,
+  "framesOver250msNext10s": 0,
+  "slowShareNext10s": 0,
+  "tasks": [
+   {
+    "at": 43,
+    "d": 71
+   },
+   {
+    "at": 144,
+    "d": 2023
+   }
+  ],
+  "peakHeapMB": 30.6,
+  "events": [
+   {
+    "k": "capture",
+    "t": 45.6,
+    "d": 1
+   },
+   {
+    "k": "timeline",
+    "t": 46.6,
+    "d": 60.3
+   },
+   {
+    "k": "screen matchview",
+    "t": 114.3,
+    "d": 0
+   },
+   {
+    "k": "scene",
+    "t": 145,
+    "d": 1541.5
+   },
+   {
+    "k": "view",
+    "t": 1686.9,
+    "d": 0.2
+   },
+   {
+    "k": "first frame",
+    "t": 1705.6,
+    "d": 206.9
+   }
+  ]
+ },
+ "memAfterFirstBuild": {
+  "heapMB": 23.4,
+  "heapTotalMB": 39,
+  "nodes": 4249,
+  "listeners": 297,
+  "pictures": 2661,
+  "pictureMB": 14.3,
+  "sheetImages": 3,
+  "sheetMPixels": 103.3,
+  "sheetCopiesMB": 40.5,
+  "textures": 2661,
+  "sprites": 80
+ },
+ "memPeakFirstMatch": {
+  "heapMB": 30.6
+ },
+ "afterMatch": {
+  "skip": 100.2,
+  "fullTime": 28.8,
+  "continue": 31.5,
+  "closeWeek": 31.1,
+  "worstFrame": 83.3,
+  "tasks": [
+   96
+  ]
+ },
+ "warm": {
+  "tapToFirstPicture": 1435.2,
+  "weekPlayedUntilScreen": 37.4,
+  "capture": 0.5,
+  "timeline": 61.8,
+  "scene": 1234.1,
+  "view": 0,
+  "firstFrame": 67.2,
+  "screenOpen": 102.3,
+  "scenesBuilt": 1,
+  "timelinesBuilt": 1,
+  "longestFramesBeforeFirstPicture": [
+   1583.3,
+   66.7,
+   16.8,
+   16.6,
+   16.6
+  ],
+  "worstFrameNext10s": 33.3,
+  "framesOver100msNext10s": 0,
+  "framesOver250msNext10s": 0,
+  "slowShareNext10s": 0,
+  "tasks": [
+   {
+    "at": 35,
+    "d": 67
+   },
+   {
+    "at": 132,
+    "d": 1585
+   }
+  ],
+  "peakHeapMB": 35.7,
+  "events": [
+   {
+    "k": "capture",
+    "t": 37.4,
+    "d": 0.5
+   },
+   {
+    "k": "timeline",
+    "t": 37.9,
+    "d": 61.8
+   },
+   {
+    "k": "screen matchview",
+    "t": 102.3,
+    "d": 0
+   },
+   {
+    "k": "scene",
+    "t": 132.3,
+    "d": 1234.1
+   },
+   {
+    "k": "view",
+    "t": 1366.5,
+    "d": 0
+   },
+   {
+    "k": "first frame",
+    "t": 1368,
+    "d": 67.2
+   }
+  ]
+ },
+ "textFirstLine": 114.7,
+ "instant": 48.2,
+ "money": {
+  "summary": 30.6,
+  "forecast": 30.6,
+  "statement": 32.1
+ },
+ "sceneSeries": [
+  {
+   "week": "1/6",
+   "sceneMs": 866
+  },
+  {
+   "week": "1/7",
+   "sceneMs": 524
+  },
+  {
+   "week": "1/8",
+   "sceneMs": null
+  },
+  {
+   "week": "1/9",
+   "sceneMs": 489
+  },
+  {
+   "week": "1/10",
+   "sceneMs": 494
+  },
+  {
+   "week": "1/11",
+   "sceneMs": 414
+  },
+  {
+   "week": "1/12",
+   "sceneMs": null
+  },
+  {
+   "week": "1/13",
+   "sceneMs": 650
+  },
+  {
+   "week": "1/14",
+   "sceneMs": 1267
+  },
+  {
+   "week": "1/15",
+   "sceneMs": 505
+  },
+  {
+   "week": "1/16",
+   "sceneMs": null
+  },
+  {
+   "week": "1/17",
+   "sceneMs": 512
+  }
+ ],
+ "memSeries": [
+  {
+   "heapMB": 13.9,
+   "heapTotalMB": 15.1,
+   "nodes": 1835,
+   "listeners": 295,
+   "pictures": 779,
+   "pictureMB": 6.2,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 779,
+   "sprites": 0,
+   "week": "1/18",
+   "sceneMs": 386
+  },
+  {
+   "heapMB": 13.8,
+   "heapTotalMB": 14.8,
+   "nodes": 1964,
+   "listeners": 295,
+   "pictures": 895,
+   "pictureMB": 7.4,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 895,
+   "sprites": 0,
+   "week": "1/19",
+   "sceneMs": 1168
+  },
+  {
+   "heapMB": 13.5,
+   "heapTotalMB": 14.6,
+   "nodes": 1979,
+   "listeners": 295,
+   "pictures": 895,
+   "pictureMB": 7.4,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 895,
+   "sprites": 0,
+   "week": "1/20",
+   "sceneMs": null
+  },
+  {
+   "heapMB": 13.8,
+   "heapTotalMB": 14.8,
+   "nodes": 1898,
+   "listeners": 295,
+   "pictures": 786,
+   "pictureMB": 6.8,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 786,
+   "sprites": 0,
+   "week": "1/21",
+   "sceneMs": 1134
+  },
+  {
+   "heapMB": 13.9,
+   "heapTotalMB": 15.1,
+   "nodes": 2037,
+   "listeners": 295,
+   "pictures": 887,
+   "pictureMB": 6.3,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 887,
+   "sprites": 0,
+   "week": "1/22",
+   "sceneMs": 1210
+  },
+  {
+   "heapMB": 13.9,
+   "heapTotalMB": 14.8,
+   "nodes": 2002,
+   "listeners": 295,
+   "pictures": 842,
+   "pictureMB": 6.1,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 842,
+   "sprites": 0,
+   "week": "1/23",
+   "sceneMs": 1334
+  },
+  {
+   "heapMB": 13.5,
+   "heapTotalMB": 14.6,
+   "nodes": 2017,
+   "listeners": 295,
+   "pictures": 842,
+   "pictureMB": 6.1,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 842,
+   "sprites": 0,
+   "week": "1/24",
+   "sceneMs": null
+  },
+  {
+   "heapMB": 13.9,
+   "heapTotalMB": 14.8,
+   "nodes": 2115,
+   "listeners": 295,
+   "pictures": 906,
+   "pictureMB": 6.6,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 906,
+   "sprites": 0,
+   "week": "1/25",
+   "sceneMs": 1093
+  },
+  {
+   "heapMB": 14,
+   "heapTotalMB": 15.1,
+   "nodes": 2027,
+   "listeners": 295,
+   "pictures": 796,
+   "pictureMB": 6.1,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 796,
+   "sprites": 0,
+   "week": "1/26",
+   "sceneMs": 1111
+  },
+  {
+   "heapMB": 14,
+   "heapTotalMB": 15.1,
+   "nodes": 2130,
+   "listeners": 295,
+   "pictures": 871,
+   "pictureMB": 6.8,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 871,
+   "sprites": 0,
+   "week": "1/27",
+   "sceneMs": 1028
+  },
+  {
+   "heapMB": 14,
+   "heapTotalMB": 14.8,
+   "nodes": 2089,
+   "listeners": 295,
+   "pictures": 809,
+   "pictureMB": 6.7,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 809,
+   "sprites": 0,
+   "week": "1/28",
+   "sceneMs": 1066
+  },
+  {
+   "heapMB": 14.1,
+   "heapTotalMB": 15.1,
+   "nodes": 2159,
+   "listeners": 295,
+   "pictures": 838,
+   "pictureMB": 6.2,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 838,
+   "sprites": 0,
+   "week": "1/29",
+   "sceneMs": 1027
+  },
+  {
+   "heapMB": 14.2,
+   "heapTotalMB": 15.1,
+   "nodes": 2242,
+   "listeners": 295,
+   "pictures": 921,
+   "pictureMB": 7.2,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 921,
+   "sprites": 0,
+   "week": "1/30",
+   "sceneMs": 1124
+  },
+  {
+   "heapMB": 14,
+   "heapTotalMB": 14.8,
+   "nodes": 2257,
+   "listeners": 295,
+   "pictures": 921,
+   "pictureMB": 7.2,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 921,
+   "sprites": 0,
+   "week": "1/31",
+   "sceneMs": null
+  },
+  {
+   "heapMB": 14.1,
+   "heapTotalMB": 15.1,
+   "nodes": 2197,
+   "listeners": 295,
+   "pictures": 833,
+   "pictureMB": 7.1,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 833,
+   "sprites": 0,
+   "week": "1/32",
+   "sceneMs": 774
+  },
+  {
+   "heapMB": 14.1,
+   "heapTotalMB": 15.1,
+   "nodes": 2332,
+   "listeners": 295,
+   "pictures": 933,
+   "pictureMB": 7,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 933,
+   "sprites": 0,
+   "week": "1/33",
+   "sceneMs": 1087
+  },
+  {
+   "heapMB": 14.2,
+   "heapTotalMB": 15.1,
+   "nodes": 2255,
+   "listeners": 295,
+   "pictures": 843,
+   "pictureMB": 6.2,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 843,
+   "sprites": 0,
+   "week": "1/34",
+   "sceneMs": 1163
+  },
+  {
+   "heapMB": 13.9,
+   "heapTotalMB": 14.8,
+   "nodes": 2270,
+   "listeners": 295,
+   "pictures": 843,
+   "pictureMB": 6.2,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 843,
+   "sprites": 0,
+   "week": "1/35",
+   "sceneMs": null
+  },
+  {
+   "heapMB": 14.2,
+   "heapTotalMB": 15.1,
+   "nodes": 2245,
+   "listeners": 295,
+   "pictures": 784,
+   "pictureMB": 6.1,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 784,
+   "sprites": 0,
+   "week": "1/36",
+   "sceneMs": 1265
+  },
+  {
+   "heapMB": 14.3,
+   "heapTotalMB": 15.3,
+   "nodes": 2398,
+   "listeners": 295,
+   "pictures": 930,
+   "pictureMB": 6.4,
+   "sheetImages": 3,
+   "sheetMPixels": 103.3,
+   "sheetCopiesMB": 40.5,
+   "textures": 930,
+   "sprites": 0,
+   "week": "1/37",
+   "sceneMs": 1186
+  }
+ ],
+ "memSlopeKBPerMatchLast10": 16,
+ "outsideRequests": 0,
+ "outsideHosts": [],
+ "errors": [],
+ "fails": [],
+ "playToPrematchMedian": 20.1
+}
