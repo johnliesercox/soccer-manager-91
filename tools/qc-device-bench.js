@@ -20,6 +20,7 @@
 //      statistics, Saves, saving to a named slot and loading it back
 //   8. the viewer setup and a week in the engine, as the Q-a bench measured them (after everything above, so it is warm)
 //   9. memory where Chrome reports it (the page's JavaScript heap) at the start, after the first match was built, and at the end
+//  10. (from Q-c2) whether a background worker can be started from the file, for the Option 10 assessment
 // The results appear as one block of text with a Copy button, to paste back into the chat.
 //   node tools/qc-device-bench.js <built development file .html> <label> [out.html]
 const fs = require('fs'), path = require('path');
@@ -110,6 +111,14 @@ function benchMain(LABEL){
     const wo = []; E.CFG.SUBS.on = false; const s1 = E.newGame({ seed: 11, managers: ['John'], gameId: 'bench' }); for (let w = 0; w < 6; w++){ const t1 = now(); E.advanceWeek(s1); wo.push(now() - t1); }
     E.CFG.SUBS.on = wasOn;
     say('viewer setup (median, warm): rules off, whole match ' + R(med(off)) + ' ms; rules on, first half ' + R(med(fh)) + ' ms; rules on, whole match for the second half ' + R(med(wh)) + ' ms; a week in the engine, rules off ' + R(med(wo)) + ' ms');
+    // (Q-c2, for the Option 10 assessment John asked for: can this page, opened from a file, start a background worker? A worker
+    // made from text held in the page, doing a fixed piece of arithmetic and answering; nothing of the game runs in it)
+    await new Promise(res => { let w = null, url = null; const t0 = now(), fin = s2 => { say('background worker: ' + s2); try { if (w) w.terminate(); if (url) URL.revokeObjectURL(url); } catch (e) {} res(); };
+      try { url = URL.createObjectURL(new Blob(['onmessage = e => { let h = 0; for (let i = 0; i < e.data; i++) h = (h + Math.sqrt(i)) % 1e9; postMessage(h); };'], { type: 'text/javascript' }));
+        w = new Worker(url); const to = setTimeout(() => fin('no answer within 5 s'), 5000);
+        w.onmessage = () => { clearTimeout(to); fin('started from this file and answered in ' + Math.round(now() - t0) + ' ms'); };
+        w.onerror = e => { clearTimeout(to); fin('could not run (' + ((e && e.message) || 'error') + ')'); }; w.postMessage(2e6);
+      } catch (e) { fin('could not be started (' + e.message + ')'); } });
     say('heap at the end ' + heap()); say('done');
   }
   document.getElementById('qa-run').onclick = () => { run().catch(e => say('STOPPED: ' + e.message)).then(() => { const c = document.getElementById('qa-copy'); c.style.display = 'inline-block';
