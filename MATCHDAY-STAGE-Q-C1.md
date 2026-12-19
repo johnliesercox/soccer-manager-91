@@ -257,3 +257,20 @@ this baseline), Q36 (test-contracts.js correction, before final acceptance), Q37
 text review in Q-d, and the artwork, camera, offside and mobile observations.
 
 **For your decision:** the acceptance criteria of section 8; whether option 10 is wanted; and then approval to start Q-c2.
+
+## Correction, 19 December 2026 (after approval; the text above is left as approved)
+
+**One Q-c1 finding was partly a measurement artefact.** Section 5 says that real play rarely reaches the settled speed and that a
+player pays 1.5 to 3 times the settled cost for many matches, citing "the scene of matches 11 to 20 watched in a row" at 1,320 ms
+(section 3). That run forced a memory clean-up through the browser's developer tools after every match, to measure memory, and
+those forced clean-ups slow the match code's next builds. Run with and without them (twice each, 19 December): with them, the
+builds took about 1,100 to 1,300 ms; without them, they settled to about 400 to 600 ms after the first few matches.
+
+**What stands:** the deoptimisations (counted in Node, with no forced clean-up); the first builds after opening the game being the
+slow ones; and every Galaxy figure (the phone bench never forced a clean-up). On the Galaxy the first match's build is about 1.5
+times its settled time and the next match's about 1.2 times.
+
+**What changed:** from Q-c2, `tools/qc-page.js` times matches with no clean-up forced and measures memory in a run of its own
+(commit `134277c`). The reference and the optimised builds are measured with the corrected probe under the same conditions.
+The corrected figures are in `MATCHDAY-STAGE-Q-C2-INTERIM.md` and will be in the Q-c2 report. John accepted this correction on
+19 December 2026, 12:01 (`MATCHDAY-STAGE-Q-C2-DECISIONS.md`).
