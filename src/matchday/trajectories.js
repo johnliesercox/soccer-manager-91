@@ -37,11 +37,19 @@
     // state in pitch units for position, metres per second for velocity
     const px = new Float64Array(n), py = new Float64Array(n), vx = new Float64Array(n), vy = new Float64Array(n), face = new Float64Array(n);
     let rpx = 0.5, rpy = 0.62, rvx = 0, rvy = 0, rface = 0;
-    const mem = {};
+    // (Stage Q, Q-c2: the planner's memory, every field it uses declared here and left undefined until the planner sets it, so the
+    // memory has one shape in every match whichever field a match happens to use first; the planner reads an undefined field
+    // exactly as a missing one)
+    const mem = { lastTeam: undefined, possSince: undefined, cache: undefined, takePtr: undefined, takeT: undefined, press: undefined, cover: undefined, brake: undefined, hold: undefined, show: undefined };
     let maxSpeed = 0, maxAccel = 0;
     const offTime = players.map(pl => ctx.offTimeOf(pl.id));
     const onAt = ctx.isOnIdx? ctx.isOnIdx : ((i, t) => offTime[i]===null || t < offTime[i]);   // (Stage S, S-d: a substitute is on from when he comes on)
-    const pos = players.map(()=>({ x:0, y:0 }));
+    // (Stage Q, Q-c2: made with fractional numbers and with the speed the planner may read (v), so every man's place has one
+    // shape from the start and keeps it: made with whole zeros, and given v later, it changed shape as play began, and the
+    // browser threw its fastest code away. Every tick sets x and y before anything reads them, and v is read as (v || 0), for
+    // which -0 is the same as no v at all)
+    const pos = players.map(()=>({ x: 0.5, y: 0.5, v: -0 }));
+    pos.ref = { x: 0.5, y: 0.62 };   // (Stage Q, Q-c2: and the referee's entry from the start too, so the list keeps one shape; every tick sets it before the planner reads it)
     let out = null;
 
     // put everyone on their kick-off spots: each side in its own half in its formation, squeezed towards its own goal
@@ -183,6 +191,10 @@
     const moving = new Uint8Array(n); let refMoving = 0;
     let cutIdx = 0, setIdx = 0;
     const cuts = ctx.cutTimes, sets = ctx.setCuts || [];
+    // (Stage Q, Q-c2: the tick loop runs in a function of its own. The browser compiles a long loop while it runs; with the loop in
+    // the middle of build, the code it compiled also carried the rest of build, which had never yet run, and was thrown away as the
+    // loop ended, in every match, so the next match started slow again. Nothing the loop does has changed.)
+    const runTicks = () => {
     for (let k=0;k<ticks;k++){
       const t = k*DT;
       // a new period: everyone is placed, not run, to the kick-off (the camera cuts here too)
@@ -248,6 +260,8 @@
       // referee
       { const r = out.ref; const rd = Math.sqrt(((r.x - rpx)*PX)**2 + ((r.y - rpy)*PY)**2); if (refMoving){ if (rd < PULL_UP) refMoving = 0; } else if (rd > SET_OFF) refMoving = 1; steer(rpx, rpy, rvx, rvy, r.x, r.y, refMoving? r.band : 0); rvx = nvx; rvy = nvy; rpx += rvx*DT/PX; rpy += rvy*DT/PY; rpx = Math.max(0.01, Math.min(0.99, rpx)); rpy = Math.max(0.01, Math.min(0.99, rpy)); if (Math.sqrt((rvx)*(rvx) + (rvy)*(rvy)) > FACE_SPEED) rface = turn(rface, Math.atan2(rvy, rvx)); }
     }
+    };
+    runTicks();
 
     // ---- sampling ----
     const outP = players.map(()=>({ x:0, y:0, vx:0, vy:0, speed:0, facing:0, role:'shape' }));

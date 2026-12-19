@@ -315,7 +315,7 @@
   const TOUCH_M = 0.7, LOOK_PACE = 0.45, SHIELD_PACE = 0.3, PRESSED = 2.8;   // (TOUCH_M: as close to the spot as he need be when the game's own last second begins; PRESSED: a challenger this near is on him)
   function hold(ctx, t, pos, i, pl, k1, ct, s1, s2, mem, own, tail){
     const n = ctx.players.length, me = pos[i], end = k1.t - (tail || HOLD_END), left = end - t;
-    const key = k1.idx + ':' + pl.id + (k1.free? ':w' : ''); let H = mem.hold; if (!H || H.key!==key) H = mem.hold = { key, n: 0, shields: 0, looks: 0, last: '', beat: null, total: end - (ct + HOLD_START) };
+    const key = k1.idx + ':' + pl.id + (k1.free? ':w' : ''); let H = mem.hold; if (!H || H.key!==key) H = mem.hold = { key, n: 0, shields: 0, looks: 0, last: '', beat: null, total: end - (ct + HOLD_START), t: undefined, i: undefined, ang: undefined };   // (Stage Q, Q-c2: t, i and ang declared, undefined, so a hold keeps one shape)
     H.t = t; H.i = i;
     let opp = -1, dO = 1e9; for (let j=0;j<n;j++){ const q = ctx.players[j]; if (q.teamId===pl.teamId || q.role==='GK' || (ctx.offAtIdx && ctx.offAtIdx(j, t))) continue; const d = dm(pos[j].x, pos[j].y, me.x, me.y); if (d < dO){ dO = d; opp = j; } }
     let ux = 1, uy = 0; if (opp >= 0){ const dx = (pos[opp].x - me.x)*PX, dy = (pos[opp].y - me.y)*PY, d = Math.hypot(dx, dy) || 1; ux = dx/d; uy = dy/d; }

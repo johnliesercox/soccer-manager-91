@@ -195,10 +195,12 @@
     }
     return (k0.q1 = { f, ux, uy });
   }
+  // (Stage Q, Q-c2: every ball returned has the same fields in the same order, placed and deflected left undefined where they
+  // do not apply, so the code reading it keeps one shape to deal with; an undefined field reads exactly as a missing one)
   function ballAt(ctx, t){
     const keys = ctx.keys;
     const i = ctx.lastIndex(keys, t, k=>k.t);
-    if (i<0) return { x:0.5, y:0.5, z:0, carrier:null, team: ctx.H, state:'dead', inFlight:false, from:null, to:null, progress:0 };
+    if (i<0) return { x:0.5, y:0.5, z:0, carrier:null, team: ctx.H, state:'dead', placed:undefined, inFlight:false, deflected:undefined, from:null, to:null, progress:0 };
     const k0 = keys[i], k1 = keys[i+1];
     const lerp = (a,b,u) => a + (b-a)*u; const smooth = u => u<0? 0 : u>1? 1 : u*u*(3-2*u);
     const held = !k1 || k1.t<=k0.t || k1.cut;
@@ -217,7 +219,7 @@
           const hop = (w0, w1) => { const tb = (w1 - w0)*Tg, hm = 9.8*tb*tb/8; return (w >= w0 && w < w1)? Math.min(H*0.35, hm/3)*Math.sin(Math.PI*(w - w0)/(w1 - w0)) : 0; };
           z = hop(0, 0.45) + hop(0.45, 0.7) + z1*w; }
       }
-      return { x: lerp(k0.x,k1.x,s), y: lerp(k0.y,k1.y,s), z, carrier:null, team:k0.team, state:'travelling', inFlight:true, from:k0, to:k1, progress:u };
+      return { x: lerp(k0.x,k1.x,s), y: lerp(k0.y,k1.y,s), z, carrier:null, team:k0.team, state:'travelling', placed:undefined, inFlight:true, deflected:undefined, from:k0, to:k1, progress:u };
     }
     if (k0.kind==='launch' && k1){
       const u = (t-k0.t)/(k1.t-k0.t); const dist = Math.hypot(k1.x-k0.x, k1.y-k0.y);
@@ -232,7 +234,7 @@
       // (a small bounce), then along the ground to where it lies for the corner
       if (k0.tipOver){ const tau = t - k0.t, z0 = (k0.z0||0)*3; z = (tau < 0.35? z0 + (3.3 - z0)*Math.sin(Math.PI/2*tau/0.35) : tau < 1.1? 3.3*(1 - Math.pow((tau - 0.35)/0.75, 2)) : tau < 1.4? 0.3*Math.sin(Math.PI*(tau - 1.1)/0.3) : 0)/3; }
       if (k0.bend){ const dx = (k1.x - k0.x)*DIM.L, dy = (k1.y - k0.y)*DIM.W, len = Math.sqrt(dx*dx + dy*dy) || 1, off = k0.bend*4*u*(1 - u); x += -dy/len*off/DIM.L; y += dx/len*off/DIM.W; }
-      return { x, y, z, carrier:null, team:k0.team, state:'travelling', inFlight:true, from:k0, to:k1, progress:u };
+      return { x, y, z, carrier:null, team:k0.team, state:'travelling', placed:undefined, inFlight:true, deflected:undefined, from:k0, to:k1, progress:u };
     }
     // a ball that has gone out of play is dead where it crossed the line: it runs on for a moment with what is left of
     // its pace (behind the goal, towards the boards) and lies there until the restart places it on its spot. It never
@@ -240,7 +242,7 @@
     // to a defender's feet)
     if (k0.out && k0.miss && !k0.touch && MD.stageQb2On && MD.stageQb2On()){   // (Stage Q, Q-b2, Q1: missPath above)
       const q = missPath(ctx, keys, i, k0), m = q.f(Math.max(0, t - k0.t));
-      return { x: k0.x + q.ux*m[0]/DIM.L, y: Math.max(0, Math.min(1, k0.y + q.uy*m[0]/DIM.W)), z: Math.max(0, m[1])/3, carrier: null, team: k0.team, state: 'dead', inFlight: false, from: k0, to: k1, progress: 0 };
+      return { x: k0.x + q.ux*m[0]/DIM.L, y: Math.max(0, Math.min(1, k0.y + q.uy*m[0]/DIM.W)), z: Math.max(0, m[1])/3, carrier: null, team: k0.team, state: 'dead', placed: undefined, inFlight: false, deflected: undefined, from: k0, to: k1, progress: 0 };
     }
     if (k0.out){
       if (k0.rx===undefined && k0.touch){ k0.rx = k0.restX!==undefined? k0.restX : k0.x; k0.ry = k0.restY!==undefined? k0.restY : k0.y; }   // stage C2b: over the touchline, to where the thrower will find it
@@ -257,21 +259,21 @@
         k0.rx = rx; k0.ry = Math.max(0, Math.min(1, ry));
       }
       const u = Math.max(0, Math.min(1, (t - k0.t)/0.8)); const e = 1 - (1-u)*(1-u);
-      return { x: lerp(k0.x, k0.rx, e), y: lerp(k0.y, k0.ry, e), z: 0, carrier: null, team: k0.team, state: 'dead', inFlight: false, from: k0, to: k1, progress: 0 };
+      return { x: lerp(k0.x, k0.rx, e), y: lerp(k0.y, k0.ry, e), z: 0, carrier: null, team: k0.team, state: 'dead', placed: undefined, inFlight: false, deflected: undefined, from: k0, to: k1, progress: 0 };
     }
     // a hand-over waits for its carrier: loose at the key point until controlT
     const ct = k0.controlT||k0.t;
-    if (t < ct) return { x:k0.x, y:k0.y, z: k0.z1||0, carrier:null, team:k0.team, state:'loose', inFlight:false, from:k0, to:k1, progress:0 };
+    if (t < ct) return { x:k0.x, y:k0.y, z: k0.z1||0, carrier:null, team:k0.team, state:'loose', placed:undefined, inFlight:false, deflected:undefined, from:k0, to:k1, progress:0 };
     if (held){
       // (a catch with nothing after it, as the whistle goes: taken where the ball arrived and brought down to the chest, as below)
       // in the net after a goal, a little behind the line
       const behind = k0.kind==='goal';
       const x = behind? k0.x + (k0.x>0.5? 0.012 : -0.012) : k0.x;
       // a restart nobody takes (the whistle goes first) stays placed on its spot
-      return { x, y:k0.y, z: (k0.catch && k0.carrier && k0.save)? lerp(k0.z1||1.15/3, 1.15/3, Math.min(1, (t - ct)/0.3)) : 0, carrier:k0.carrier, team:k0.team, state: k0.carrier? 'controlled' : (dead? 'dead' : 'loose'), placed: k0.kind==='restart', inFlight:false, from:k0, to:null, progress:1 };
+      return { x, y:k0.y, z: (k0.catch && k0.carrier && k0.save)? lerp(k0.z1||1.15/3, 1.15/3, Math.min(1, (t - ct)/0.3)) : 0, carrier:k0.carrier, team:k0.team, state: k0.carrier? 'controlled' : (dead? 'dead' : 'loose'), placed: k0.kind==='restart', inFlight:false, deflected:undefined, from:k0, to:null, progress:1 };
     }
     // a restart is placed: the ball lies on its spot (the corner arc, the centre spot, the six-yard line) until it is kicked
-    if (k0.kind==='restart' && k1 && k1.kind==='launch' && k1.carrier===k0.carrier) return { x:k0.x, y:k0.y, z:0, carrier:k0.carrier, team:k0.team, state:'controlled', placed:true, inFlight:false, from:k0, to:k1, progress:0 };
+    if (k0.kind==='restart' && k1 && k1.kind==='launch' && k1.carrier===k0.carrier) return { x:k0.x, y:k0.y, z:0, carrier:k0.carrier, team:k0.team, state:'controlled', placed:true, inFlight:false, deflected:undefined, from:k0, to:k1, progress:0 };
     // a carried ball moves at a steady pace with a short ease at each end (a smoothstep over a long carry peaks at one and a
     // half times the average speed, which the man carrying it cannot match, so he was left behind at the strike)
     // stage C1: at the end of a run with the ball he has it at his feet a moment before he plays it (half a second), so
@@ -282,7 +284,7 @@
     let bx0 = k0.x, by0 = k0.y, bct = ct;
     if (k0.c2d && c2on){ const d = k0.c2d, te = ct + d.dur;
       if (t < te){ const w = (t - ct)/d.dur, sd = (2*w - 0.6*w*w)/1.4, z = w < 0.5? (d.hop||0.25)/3*Math.sin(Math.PI*w/0.5) : 0;
-        return { x: lerp(k0.x, d.x, sd), y: lerp(k0.y, d.y, sd), z, carrier:null, team:k0.team, state:'loose', inFlight:false, deflected:true, from:k0, to:k1, progress:0 }; }
+        return { x: lerp(k0.x, d.x, sd), y: lerp(k0.y, d.y, sd), z, carrier:null, team:k0.team, state:'loose', placed:undefined, inFlight:false, deflected:true, from:k0, to:k1, progress:0 }; }
       if (k1.t > te + 0.05){ bx0 = d.x; by0 = d.y; bct = te; } }
     const early = (c1on && k0.carrier && k1.kind==='launch' && k1.carrier===k0.carrier && k1.t - bct > 1.2 && Math.hypot((k1.x - bx0)*DIM.L, (k1.y - by0)*DIM.W)/(k1.t - bct) > 1.6)? 0.5 : 0;
     const T = Math.max(0.01, k1.t-bct-early); let ramp = Math.min(0.3, 0.25*T)/T; const uu = Math.max(0, Math.min(1, (t-bct)/T));
@@ -305,8 +307,8 @@
     }
     // the ball rolls to the next key (a dribble when carried, a slow roll when loose); a dead ball stays in the net until the
     // restart, which is a cut (it used to glide to the centre spot over the last two seconds, dragging the camera across an empty pitch)
-    if (k0.kind==='goal'){ const x = k0.x + (k0.x>0.5? 0.012 : -0.012); return { x, y: k0.y, z:0, carrier:null, team:k0.team, state:'dead', inFlight:false, from:k0, to:k1, progress:0 }; }
-    return { x: lerp(bx0,k1.x,u), y: lerp(by0,k1.y,u), z: zHold, carrier:k0.carrier, team:k0.team, state, inFlight:false, from:k0, to:k1, progress:u };
+    if (k0.kind==='goal'){ const x = k0.x + (k0.x>0.5? 0.012 : -0.012); return { x, y: k0.y, z:0, carrier:null, team:k0.team, state:'dead', placed:undefined, inFlight:false, deflected:undefined, from:k0, to:k1, progress:0 }; }
+    return { x: lerp(bx0,k1.x,u), y: lerp(by0,k1.y,u), z: zHold, carrier:k0.carrier, team:k0.team, state, placed:undefined, inFlight:false, deflected:undefined, from:k0, to:k1, progress:u };
   }
 
   // Where the camera should look: the ball plus whoever is about to matter

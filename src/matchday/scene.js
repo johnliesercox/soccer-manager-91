@@ -1032,7 +1032,11 @@
     }
     const shotFor = eventId => shots.find(s => s.eventId===eventId) || null;
     const subMoments = SUBS? p.events.filter(e => (e.type===EV.SUBSTITUTION && e.why!=='half-time') || e.type===EV.INJURY).map(e => e.type===EV.INJURY? { from: e.matchSecond, to: e.until - 3, who: [[e.playerId, 'hard']] } : { from: e.matchSecond - 0.5, to: e.matchSecond + 9, who: [[e.onId, 'hard'], [e.playerId, 'must']] }) : [];
-    const ctx = { p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes: kickCuts, setCuts, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot,
+    // Stage Q, Q-c2: every field the planner adds to ctx on first use (behaviour.js: foulsBy, takeOnDef, qb4Free, qb1Off, qb1Pace) is
+    // declared here, empty, so ctx has the same shape in every match and the browser keeps its fastest code for the match code
+    // (Q-c1 profile: the shape differed with the order of first use, and the code was thrown away again and again). The planner
+    // treats an empty field exactly as a missing one, so nothing it does changes.
+    const ctx = { foulsBy: null, takeOnDef: null, qb4Free: null, qb1Off: null, qb1Pace: null, p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes: kickCuts, setCuts, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot,
       leaveBy: QB4SUBS? (id => leaveWin[id] || null) : null,
       haltAt: SUBS? (t => halts.some(h => t >= h[0] && t <= h[1])) : null, isOnIdx: SUBS? ((i, t) => !offAt(players[i].id, t)) : null, walkOff: SUBS? (id => outTime[id]!==undefined || onTime[id]!==undefined) : null,
       extraCues: (SUBS || incCues.length || dbCues.length)? incCues.concat(dbCues, SUBS? injuries.flatMap(e => { const up = e.until - (e.leaves? 8 : 2); return [{ id: e.playerId, from: e.matchSecond, to: up - 1.2, action: 'dismay', extra: { variant: 1 } }, { id: e.playerId, from: up - 1.2, to: up, action: 'getup', extra: {} }]; }) : []) : null, dirAt, attackAt, lastIndex };

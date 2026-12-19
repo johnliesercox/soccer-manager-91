@@ -17,20 +17,22 @@
 //   memory      the page's memory (the JavaScript heap after a full clean-up, and the page's elements) after start-up, after
 //               the first match was built, at its highest while the first match played, and after each of 20 matches watched
 //               in a row; with the caches' contents beside it (player pictures held and their bytes, the players' sheets),
-//               so that a cache filling up can be told apart from a leak; the scene of each of those matches is recorded too,
-//               which shows how the match code speeds up in the browser as it is used
+//               so that a cache filling up can be told apart from a leak. Before it, a run of 12 weeks with no clean-up forced records
+//               the scene of each match, which shows how the match code speeds up in the browser as it is used (from Q-c2: a
+//               forced clean-up slows the next builds, so none is forced where time is measured)
 // Everything is from fixed seeds (the page's random numbers seeded), so every run does the same work.
 // SAFEGUARDS: the page runs in a fresh browser profile of its own on this machine (it can never see a saved game of John's);
 // usage events and the leaderboard are switched off in that profile before the page starts, the browser's beacon is disabled,
 // and every request to a host other than 127.0.0.1 is refused and counted (the report shows the count, which should be 0).
-//   node tools/qc-page.js <site dir> [--file soccer-manager-91.html] [--rate 6] [--matches 20] [--seed 91] [--json out.json]
+//   node tools/qc-page.js <site dir> [--file soccer-manager-91.html] [--rate 6] [--matches 20] [--scenes 12] [--seed 91] [--json out.json]
 //                         [--browser-arg <a Chromium switch>]   (for diagnosis only; qc-bench never passes one)
 // Exit code 1 if a step fails, the page has errors, or a request beyond 127.0.0.1 was attempted.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf('--' + k); return i >= 0? argv[i + 1] : d; };
 const SITE = path.resolve(argv.find((a, i) => !a.startsWith('--') && !(i > 0 && argv[i - 1].startsWith('--'))) || '.');
 const ARGS = argv.filter((a, i) => argv[i - 1] === '--browser-arg');   // (for diagnosis only, never in qc-bench: for example --browser-arg --js-flags=--no-flush-bytecode)
-const FILE = opt('file', 'soccer-manager-91.html'), RATE = +opt('rate', 6), MATCHES = +opt('matches', 20), SEED = +opt('seed', 91), JSON_OUT = opt('json', '');
+const DUMP = opt('dump', '');   // (diagnosis only: --dump <file> keeps the matches captured in the run of 20, to build again elsewhere)
+const FILE = opt('file', 'soccer-manager-91.html'), RATE = +opt('rate', 6), MATCHES = +opt('matches', 20), SCENES = +opt('scenes', 12), SEED = +opt('seed', 91), JSON_OUT = opt('json', '');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => { let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/' + FILE; const f = path.join(SITE, p);
   if (path.resolve(f).indexOf(SITE) !== 0 || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ res.writeHead(404); res.end('no'); return; }
@@ -92,7 +94,7 @@ const INIT = seed => {
   // the counters around the match's building: capture, timeline, scene, the view and its first picture, the match screen opening
   await page.evaluate(() => { const MD = window.Matchday, Q = window.__qc; Q.ev = [];
     const wrap = (obj, k, name) => { const f = obj[k]; obj[k] = function(){ const t0 = performance.now(); const r = f.apply(this, arguments); Q.ev.push({ k: name, t: t0, d: performance.now() - t0 }); return r; }; };
-    wrap(MD, 'capture', 'capture'); if (MD.captureFirstHalf) wrap(MD, 'captureFirstHalf', 'capture first half'); wrap(MD, 'withTimeline', 'timeline'); wrap(MD, 'createScene', 'scene');
+    wrap(MD, 'capture', 'capture'); Q.caps = []; { const c0 = MD.capture; MD.capture = function(){ const r = c0.apply(this, arguments); if (Q.keepCaps) try { Q.caps.push(JSON.stringify(r)); } catch (e) {} return r; }; } if (MD.captureFirstHalf) wrap(MD, 'captureFirstHalf', 'capture first half'); wrap(MD, 'withTimeline', 'timeline'); wrap(MD, 'createScene', 'scene');
     const def = MD.renderers.isometric, make = def.create; def.create = function(o){ const t0 = performance.now(); const r = make.apply(this, arguments); Q.ev.push({ k: 'view', t: t0, d: performance.now() - t0 });
       const orig = r.render.bind(r); let first = true; r.render = (s, h) => { if (!first) return orig(s, h); first = false; const t1 = performance.now(); const x = orig(s, h); Q.ev.push({ k: 'first frame', t: t1, d: performance.now() - t1 }); return x; }; return r; };
     const mainEl = document.getElementById('main'); new MutationObserver(() => { if (mainEl.dataset.s) Q.ev.push({ k: 'screen ' + mainEl.dataset.s, t: performance.now(), d: 0 }); }).observe(mainEl, { attributes: true, attributeFilter: ['data-s'] }); });
@@ -128,7 +130,10 @@ const INIT = seed => {
     if (W.firstPicture === null) fails.push(label + ': the first picture was not seen');
     return res; };
   out.cold = await watch('cold');
-  out.memAfterFirstBuild = await heap(true); out.memPeakFirstMatch = { heapMB: out.cold.peakHeapMB };
+  // (Q-c2, 19 December 2026: no clean-up is forced here any more. A clean-up forced through the browser's developer tools slows the
+  // match code's next builds (shown in Q-c2: the run of 20 took about twice as long with one after each match), so from Q-c2
+  // the timing measures are taken with none forced, and memory is measured with forced clean-ups in a run of its own)
+  out.memAfterFirstBuild = await heap(false); out.memPeakFirstMatch = { heapMB: out.cold.peakHeapMB };
   // the taps after the match: planned transitions
   const trans = {};
   await page.evaluate(() => { const Q = window.__qc; Q.beats.length = 0; Q.tasks.length = 0; Q.beat(true); });
@@ -157,18 +162,25 @@ const INIT = seed => {
     for (const v of ['forecast', 'statement', 'summary']) money[v].push(take('Money ' + v, await tap(`[data-a="mview"][data-v="${v}"]`, v === 'summary'? "!S.tab.mview" : `S.tab.mview==='${v}'`)));
     take('Home', await tap('#nav [data-nav="home"]', "S.screen==='home'")); }
   out.money = { summary: med(money.summary), forecast: med(money.forecast), statement: med(money.statement) };
-  // ---- memory over matches watched in a row (the processor at full speed: memory does not depend on it)
+  // ---- two runs of matches in a row (the processor at full speed). First the scene of each match, with no clean-up forced: how
+  // the match code speeds up as it is used. Then memory: a clean-up forced after each match, the heap and the caches read.
   await throttle(false);
-  const series = [];
-  for (let i = 0; i < MATCHES; i++){
-    if (take('Play', await tap('[data-a="play"]', "S.screen!=='home'")) === null) break;
-    await page.evaluate(() => { window.__qc.ev.length = 0; });
-    if (await page.$('[data-a="pm-watch"]')){
-      take('Watch', await tap('[data-a="pm-watch"]', "S.md && S.md.viewer && S.md.viewer.renderer && !S.md.viewer.building")); await sleep(1500); }
-    const sc = await page.evaluate(() => { const e = window.__qc.ev.find(x => x.k === 'scene'); return e? +e.d.toFixed(0) : null; });   // the scene of this match, at full speed: how the match code speeds up as it is used
-    if (!(await home())) break;
-    const m = await heap(true); m.week = await page.evaluate(() => window.__sm91.S.state.season + '/' + window.__sm91.S.state.week); m.sceneMs = sc; series.push(m); }
+  const runOf = async (withMemory, count) => { const list = [];
+    for (let i = 0; i < count; i++){
+      if (take('Play', await tap('[data-a="play"]', "S.screen!=='home'")) === null) break;
+      await page.evaluate(() => { window.__qc.ev.length = 0; });
+      if (await page.$('[data-a="pm-watch"]')){
+        take('Watch', await tap('[data-a="pm-watch"]', "S.md && S.md.viewer && S.md.viewer.renderer && !S.md.viewer.building")); await sleep(1500); }
+      const sc = await page.evaluate(() => { const e = window.__qc.ev.find(x => x.k === 'scene'); return e? +e.d.toFixed(0) : null; });
+      if (!(await home())) break;
+      const m = withMemory? await heap(true) : {}; m.week = await page.evaluate(() => window.__sm91.S.state.season + '/' + window.__sm91.S.state.week); m.sceneMs = sc; list.push(m); }
+    return list; };
+  if (DUMP) await page.evaluate(() => { window.__qc.keepCaps = true; });
+  out.sceneSeries = await runOf(false, SCENES);   // (12 weeks, so that the two runs fit in the season: 4 + 12 + 20 weeks of 42)
+  if (DUMP) await page.evaluate(() => { window.__qc.keepCaps = false; });
+  const series = await runOf(true, MATCHES);
   out.memSeries = series;
+  if (DUMP){ const caps = await page.evaluate(() => window.__qc.caps); fs.writeFileSync(DUMP, '[' + caps.join(',') + ']'); }
   if (series.length >= 10){ const tail = series.slice(-10), xs = tail.map((_, i) => i), ys = tail.map(m => m.heapMB), mx = (xs.length - 1)/2, my = ys.reduce((a, b) => a + b, 0)/ys.length;
     out.memSlopeKBPerMatchLast10 = +(1024*xs.reduce((s, x, i) => s + (x - mx)*(ys[i] - my), 0)/xs.reduce((s, x) => s + (x - mx)*(x - mx), 0)).toFixed(0); }
   out.outsideRequests = outside.length; out.outsideHosts = [...new Set(outside.map(u => { try { return new globalThis.URL(u).host; } catch (e) { return u; } }))];
@@ -185,8 +197,8 @@ const INIT = seed => {
   console.log(`  after the match: Skip ${f(trans.skip)}, Full time ${f(trans.fullTime)}, Continue ${f(trans.continue)}, the week's close ${f(trans.closeWeek)} ms; worst frame in them ${f(trans.worstFrame)} ms`);
   console.log(`  Text to the first line ${f(out.textFirstLine)} ms; Instant result ${f(out.instant)} ms; Money: Summary ${f(out.money.summary)}, Forecast ${f(out.money.forecast)}, Statement ${f(out.money.statement)} ms`);
   const m = x => `${x.heapMB} MB heap, ${x.nodes} elements, ${x.pictures} pictures (${x.pictureMB} MB), ${x.sheetImages} sheets`;
-  console.log(`  memory: start-up ${m(out.memStartup)}; after the first match built ${m(out.memAfterFirstBuild)}; peak in the first match ${out.memPeakFirstMatch.heapMB} MB`);
-  if (series.length) console.log(`  the scene of each of those matches (full speed): ${series.map(x => x.sceneMs === null? '-' : x.sceneMs).join(', ')} ms`);
+  console.log(`  memory: start-up ${m(out.memStartup)}; after the first match built (no clean-up forced) ${m(out.memAfterFirstBuild)}; peak in the first match ${out.memPeakFirstMatch.heapMB} MB`);
+  if (out.sceneSeries.length) console.log(`  the scene of each of ${out.sceneSeries.length} matches in a row, no clean-up forced (full speed): ${out.sceneSeries.map(x => x.sceneMs === null? '-' : x.sceneMs).join(', ')} ms`);
   if (series.length) console.log(`  after ${series.length} matches watched in a row: ${series.map(x => x.heapMB).join(', ')} MB; ${m(series[series.length - 1])}; trend over the last 10: ${f(out.memSlopeKBPerMatchLast10)} KB a match`);
   console.log(`  requests beyond 127.0.0.1: ${out.outsideRequests}${out.outsideRequests? ' (' + out.outsideHosts.join(', ') + ', all refused)' : ''}; page errors ${errors.length}; failed steps ${fails.length}${fails.length? ': ' + fails.join('; ') : ''}`);
   process.exit(errors.length || fails.length || outside.length? 1 : 0);
