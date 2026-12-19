@@ -206,7 +206,16 @@
   function startViewer(v, m){
     const S = C.S; const pres = v.pres;
     const t0 = (root.performance && root.performance.now)? root.performance.now() : Date.now();
-    const scene = MD.createScene(pres); v.scene = scene; v.building = false;
+    // Stage Q, Q-c2, step 3: a first half keeps its carry-over (the scene decides: only a first half has one), and the second half
+    // of the same match is built from it, unless it does not fit (the scene then builds from the kick-off, as before). At most two
+    // are kept (two managers' matches in one week), each dropped once its second half is built.
+    const carries = MD.ui.carries || (MD.ui.carries = new Map());
+    const second = !!(v.startAt && MD.PERIODS && v.startAt===MD.PERIODS.regulation.half);
+    const carry = second? carries.get(pres.matchId) || null : null;
+    const scene = MD.createScene(pres, carry? { resume: carry } : { carry: true }); v.scene = scene; v.building = false;
+    if (second) carries.delete(pres.matchId);
+    if (scene.carry){ carries.delete(pres.matchId); carries.set(pres.matchId, scene.carry); while (carries.size > 2) carries.delete(carries.keys().next().value); }
+    v.stat.resumed = !!scene.resumed;
     v.stat.buildMs = Math.round(((root.performance && root.performance.now)? root.performance.now() : Date.now()) - t0);
     mountRenderer(getView());
     const us = C.user(); const usHome = pres.teams.home.clubId===us.id;

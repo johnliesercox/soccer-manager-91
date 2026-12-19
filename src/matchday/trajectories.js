@@ -197,9 +197,117 @@
     // (Stage Q, Q-c2: the development trace (TRACE_ID, under Node only) is looked up once a match, not at every tick: reading
     // Node's environment at every tick cost some 15 ms a match under Node; in a browser there is no such lookup)
     const TRACE_ID = (typeof process!=='undefined' && process.env)? process.env.TRACE_ID : undefined;
+    const ROLE_OFF = B.ROLE_CODE['off'];
+    // a copy of a value the build put on a moment; one holding a function (a ball's flight, worked out once and never changed) is
+    // shared as it is
+    const cloneOr = v => { try { return structuredClone(v); } catch (e){ return v; } };
+    // what the paths up to the carry-over rest on, as text: the moments of the match as they were before the build moved any, the
+    // events and the windows, all up to the horizon (a minute past the tick)
+    function leadText(horizon){
+      try { const a = [];
+        ctx.keys.forEach((kk, j) => { if (kk.t < horizon) a.push('k' + keyText(Object.assign({}, kk, Object.fromEntries(KF.map((f, q) => [f, keysBefore[j][q]]))))); });
+        (ctx.events || []).forEach(e => { if (e.matchSecond < horizon) a.push('e' + JSON.stringify(e)); });
+        (ctx.windows || []).forEach(w => { if (w.from < horizon) a.push('w' + keyText(w)); });
+        return a; } catch (e){ return null; }
+    }
+    // the carry-over at the start of tick k, every man by id
+    function carryOut(k){
+      const ids = players.map(pl => pl.id), T = k*DT, horizon = T + 60;
+      const men = {}; for (let i=0;i<n;i++){ const x = new Float32Array(k), y = new Float32Array(k), f = new Float32Array(k), r = new Uint8Array(k);
+        for (let j=0;j<k;j++){ x[j] = X[j*n+i]; y[j] = Y[j*n+i]; f[j] = F[j*n+i]; r[j] = role[j*n+i]; }
+        const o = out? out[i] : null;
+        let offAll = true, offSome = false; for (let j=0;j<k;j++){ if (r[j]===ROLE_OFF) offSome = true; else offAll = false; }
+        const sp = ctx.offSpot(ids[i]);
+        men[ids[i]] = { px: px[i], py: py[i], vx: vx[i], vy: vy[i], face: face[i], moving: moving[i], X: x, Y: y, F: f, R: r, takePtr: mem.takePtr? mem.takePtr[i] : 0, offAll: offAll && !onAt(i, T), offSome, spot: [sp.x, sp.y],
+          out: o? { x: o.x, y: o.y, band: o.band, role: o.role, tight: o.tight, face: o.face } : null }; }
+      const idOf = i => (i===undefined || i===null || i < 0)? i : ids[i];
+      // every field the build has set, changed or removed on a moment of the match so far (a moment it points to would not carry over)
+      const moved = []; ctx.keys.forEach((kk, j) => { const was = keysStart[j], set = {}, gone = []; let any = false;
+        for (const f of Object.keys(kk)) if (!Object.is(kk[f], was[f]) || !(f in was)){ const v = kk[f]; if (v && typeof v==='object' && v.t!==undefined && v.kind!==undefined) throw new Error('a moment points to another'); set[f] = (v && typeof v==='object')? cloneOr(v) : v; any = true; }
+        for (const f of Object.keys(was)) if (!(f in kk)){ gone.push(f); any = true; }
+        if (any) moved.push({ j, set, gone }); });
+      const lead = leadStart;
+      const hold = mem.hold? Object.assign(structuredClone(Object.assign({}, mem.hold, { beat: null })), { beat: mem.hold.beat? structuredClone(mem.hold.beat) : mem.hold.beat, i: idOf(mem.hold.i) }) : mem.hold;
+      const td = {}; if (ctx.takeOnDef) for (const key of Object.keys(ctx.takeOnDef)) td[key] = idOf(ctx.takeOnDef[key]);
+      return { k, n, ids, men, horizon, lead,
+        lists: { cuts: cuts.slice(0, cutIdx), sets: sets.slice(0, setIdx).map(x => [x.t, x.kind]), launches: launches.slice(0, nextLaunch).map(x => x.idx), lates: lates.slice(0, nextLate).map(x => [x.k.idx, x.at]) },
+        at: { cutIdx, setIdx, nextLaunch, nextLate }, moved,
+        ref: { px: rpx, py: rpy, vx: rvx, vy: rvy, face: rface, moving: refMoving, X: RX.slice(0, k), Y: RY.slice(0, k), F: RF.slice(0, k), out: out? { x: out.ref.x, y: out.ref.y, band: out.ref.band, role: out.ref.role } : null },
+        settled, focusWin: focusWin? { from: focusWin.from, kind: focusWin.kind } : null, maxSpeed, maxAccel,
+        out: out? { press: idOf(out.press), cover: idOf(out.cover), possession: out.possession } : null,
+        mem: { lastTeam: mem.lastTeam, possSince: mem.possSince, takeT: mem.takeT, press: idOf(mem.press), cover: idOf(mem.cover), brake: mem.brake? structuredClone(mem.brake) : mem.brake,
+          hold, show: mem.show? structuredClone(mem.show) : mem.show, runSlot: mem.runSlot, runH: mem.runH, hasTakePtr: !!mem.takePtr, hasOut: !!out },
+        takeOnDef: ctx.takeOnDef? td : null };
+    }
+    // the carry-over taken in: null (and the whole match built from the kick-off) unless everything it rests on is the same here
+    function carryIn(c){
+      try {
+        const no = why => { ctx.resumeWhy = why; return null; };
+        if (!c || c.k <= 0 || c.k >= ticks) return no('no carry-over');
+        const index = {}; players.forEach((pl, i) => { index[pl.id] = i; });
+        if (!c.ids.every(id => index[id]!==undefined)) return no('a man of the first half missing');
+        // a man off the pitch at some time before the tick: where the men off it stand can differ between the two builds (a bench
+        // placed in a different order); one off it all along is placed here as a substitute is, and for one who came on or went off
+        // the spot must be the same, or the carry-over is not taken
+        for (const id of c.ids){ const m = c.men[id]; if (m.offAll || !m.offSome) continue; const sp = ctx.offSpot(id); if (sp.x!==m.spot[0] || sp.y!==m.spot[1]) return no('a man who came on or went off stands elsewhere off the pitch'); }   // every man of the first half is in this match
+        const T = c.k*DT; for (let i=0;i<n;i++){ const m = c.men[players[i].id]; if ((!m || m.offAll) && (onAt(i, 0) || onAt(i, T + DT) || onAt(i, Math.max(0, T - DT)))) return no('a man off the pitch all the first half is on here'); }   // and the rest are not yet on
+        const lead = leadText(c.horizon);
+        if (!lead || lead.length!==c.lead.length) return no('the moments before half-time differ in number');
+        { const j = lead.findIndex((x, q) => x!==c.lead[q]); if (j >= 0) return no('the moments before half-time differ at ' + j + ': ' + lead[j].slice(0, 300) + ' | ' + c.lead[j].slice(0, 300)); }   // the same moments of the match, well past the tick
+        // the same items read before the tick, and the next item here not yet due then (the second half adds items after it)
+        const L = { cuts: cuts.slice(0, c.at.cutIdx), sets: sets.slice(0, c.at.setIdx).map(x => [x.t, x.kind]), launches: launches.slice(0, c.at.nextLaunch).map(x => x.idx), lates: lates.slice(0, c.at.nextLate).map(x => [x.k.idx, x.at]) };
+        const last = (c.k - 1)*DT;
+        if (c.at.cutIdx < cuts.length && cuts[c.at.cutIdx] <= last) return no('a cut before the tick');
+        if (c.at.setIdx < sets.length && sets[c.at.setIdx].t <= last) return no('a set piece before the tick');
+        if (c.at.nextLaunch < launches.length && launches[c.at.nextLaunch].t <= last + DT) return no('a pass before the tick');
+        if (c.at.nextLate < lates.length && lates[c.at.nextLate].at <= last + DT) return no('a late challenge before the tick');
+        for (const name of Object.keys(L)) if (JSON.stringify(L[name])!==JSON.stringify(c.lists[name])) return no('the list of ' + name + ' differs: ' + JSON.stringify(L[name]).slice(-120) + ' | ' + JSON.stringify(c.lists[name]).slice(-120));   // the same lists, read to the same places
+        if (c.moved.some(m => !ctx.keys[m.j])) return no('a moved moment missing');
+        if (c.focusWin && !ctx.windows.some(w => w.from===c.focusWin.from && w.kind===c.focusWin.kind)) return no('the celebration differs');
+        // all checked: take it in
+        const idx = id => (id===undefined || id===null || (typeof id==='number' && id < 0))? id : index[id];
+        for (const m of c.moved){ const kk = ctx.keys[m.j]; for (const f of Object.keys(m.set)){ const v = m.set[f]; kk[f] = (v && typeof v==='object')? cloneOr(v) : v; } for (const f of m.gone) delete kk[f]; }
+        if (c.mem.hasTakePtr) mem.takePtr = new Int32Array(n);
+        if (c.mem.hasOut){ out = new Array(n); for (let i=0;i<n;i++) out[i] = { x:0, y:0, band:0, role:'shape', tight: false, face: undefined }; out.ref = { x:0.5, y:0.6, band:B.BAND.RUN, role:'ref' }; }
+        for (let i=0;i<n;i++){ const id = players[i].id, m = c.men[id];
+          if (m && !m.offAll){ px[i] = m.px; py[i] = m.py; vx[i] = m.vx; vy[i] = m.vy; face[i] = m.face; moving[i] = m.moving; if (mem.takePtr) mem.takePtr[i] = m.takePtr;
+            for (let j=0;j<c.k;j++){ X[j*n+i] = m.X[j]; Y[j*n+i] = m.Y[j]; F[j*n+i] = m.F[j]; role[j*n+i] = m.R[j]; }
+            if (out && m.out) Object.assign(out[i], m.out); }
+          else { const s = ctx.offSpot(id); px[i] = s.x; py[i] = s.y; vx[i] = 0; vy[i] = 0; face[i] = 0; moving[i] = 0; if (mem.takePtr) mem.takePtr[i] = m? m.takePtr : 0;   // off the pitch all the first half (a substitute, or on the bench)
+            for (let j=0;j<c.k;j++){ X[j*n+i] = s.x; Y[j*n+i] = s.y; F[j*n+i] = 0; role[j*n+i] = ROLE_OFF; }
+            if (out) Object.assign(out[i], { x: s.x, y: s.y, band: 0, role: 'off', tight: false, face: undefined }); } }
+        rpx = c.ref.px; rpy = c.ref.py; rvx = c.ref.vx; rvy = c.ref.vy; rface = c.ref.face; refMoving = c.ref.moving; RX.set(c.ref.X); RY.set(c.ref.Y); RF.set(c.ref.F);
+        if (out && c.ref.out) Object.assign(out.ref, c.ref.out);
+        if (out && c.out){ out.press = idx(c.out.press); out.cover = idx(c.out.cover); out.possession = c.out.possession; }
+        settled = c.settled; focusWin = c.focusWin? ctx.windows.find(w => w.from===c.focusWin.from && w.kind===c.focusWin.kind) : null; maxSpeed = c.maxSpeed; maxAccel = c.maxAccel;
+        cutIdx = c.at.cutIdx; setIdx = c.at.setIdx; nextLaunch = c.at.nextLaunch; nextLate = c.at.nextLate;
+        const M = c.mem; mem.lastTeam = M.lastTeam; mem.possSince = M.possSince; mem.takeT = M.takeT; mem.press = idx(M.press); mem.cover = idx(M.cover);
+        mem.brake = M.brake? structuredClone(M.brake) : M.brake; mem.show = M.show? structuredClone(M.show) : M.show; mem.runSlot = M.runSlot; mem.runH = M.runH;
+        mem.hold = M.hold? Object.assign(structuredClone(M.hold), { i: idx(M.hold.i) }) : M.hold;
+        if (c.takeOnDef){ ctx.takeOnDef = {}; for (const key of Object.keys(c.takeOnDef)) ctx.takeOnDef[key] = idx(c.takeOnDef[key]); }
+        return { k: c.k };
+      } catch (e){ ctx.resumeWhy = 'failed: ' + e.message; return null; }
+    }
+    // Stage Q, Q-c2, step 3 (John, 19 December 2026: "Avoid rebuilding the first half when preparing the second half"): the
+    // carry-over. The whole match, built to show the second half, follows exactly the paths of the first half built at half-time
+    // up to some seconds before the whistle (only the end of a first half is drawn differently). So the first half's build keeps
+    // everything the build has at the start of tick CARRY.k (a minute before half-time): every man's place, speed, facing and
+    // paths so far, the referee's, the planner's memory and records, the moments of the match moved so far, and where each list
+    // has been read to; and the second half's build starts from there instead of from the kick-off. Men are matched by id, not by
+    // their place in the list (the second half's list has its substitutes in it). Everything the carry-over rests on is checked
+    // first (the same men, the same moments of the match up to well past that tick, the same lists), and any difference means the
+    // whole match is built from the kick-off as before. tools/qc-fingerprint.js and test-qc2-carry.js prove the pictures the same.
+    const CARRY_AT = ctx.carryAt!==undefined && ctx.carryAt!==null? Math.round(ctx.carryAt/DT) : -1;
+    const KF = ['x', 'y', 'late', 'sox', 'soy'];   // (the fields of a moment of the match that the build may move)
+    const keyText = k => JSON.stringify(k, (f, v) => (typeof v === 'object' && v!==null && f!=='' && v.t!==undefined && v.kind!==undefined)? undefined : v);
+    const keysBefore = (CARRY_AT >= 0 || ctx.resume)? ctx.keys.map(k => KF.map(f => k[f])) : null;
+    const keysStart = (CARRY_AT >= 0 || ctx.resume)? ctx.keys.map(k => Object.assign({}, k)) : null;   // (every field of every moment as the build found it)
+    const leadStart = CARRY_AT >= 0? leadText(CARRY_AT*DT + 60) : null;
+    const resume = ctx.resume? carryIn(ctx.resume) : null; ctx.resumed = !!resume;
     const runTicks = () => {
-    for (let k=0;k<ticks;k++){
+    for (let k=(resume? resume.k : 0);k<ticks;k++){
       const t = k*DT;
+      if (k===CARRY_AT){ try { const c = carryOut(k); ctx.carryOut = c.lead? c : null; if (!c.lead) ctx.carryWhy = 'no record of the moments before half-time'; } catch (e){ ctx.carryOut = null; ctx.carryWhy = 'not kept: ' + e.message; } }
       // a new period: everyone is placed, not run, to the kick-off (the camera cuts here too)
       while (cutIdx < cuts.length && cuts[cutIdx] <= t){ placeAll(cuts[cutIdx]); cutIdx++; mem.press = mem.cover = undefined; }
       while (setIdx < sets.length && sets[setIdx].t <= t){ placeSet(sets[setIdx]); setIdx++; mem.press = mem.cover = undefined; }

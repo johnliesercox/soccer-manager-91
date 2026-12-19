@@ -47,7 +47,9 @@
     return ans;
   }
 
-  function createScene(p){
+  // opts (Stage Q, Q-c2, step 3), from the viewer only: { carry: true } keeps, for a first half, what the second half's build can
+  // start from (scene.carry, not enumerable); { resume: c } starts the build from such a carry-over when it fits (scene.resumed)
+  function createScene(p, opts){
     if (!p.events) throw new Error('createScene needs a presentation with events');
     const H = p.teams.home.id, A = p.teams.away.id;
     const other = id => id===H? A : H;
@@ -1036,7 +1038,8 @@
     // declared here, empty, so ctx has the same shape in every match and the browser keeps its fastest code for the match code
     // (Q-c1 profile: the shape differed with the order of first use, and the code was thrown away again and again). The planner
     // treats an empty field exactly as a missing one, so nothing it does changes.
-    const ctx = { foulsBy: null, takeOnDef: null, qb4Free: null, qb1Off: null, qb1Pace: null, p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes: kickCuts, setCuts, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot,
+    const CARRY_AT = (opts && opts.carry && end <= P.regulation.half + 1)? P.regulation.half - 60 : null;   // (a first half: keep the carry-over a minute before half-time)
+    const ctx = { foulsBy: null, takeOnDef: null, qb4Free: null, qb1Off: null, qb1Pace: null, carryAt: CARRY_AT, resume: (opts && opts.resume) || null, carryOut: null, resumed: false, resumeWhy: null, carryWhy: null, p, events: p.events, players, index, byId, H, A, other, gkOf, keys, carries, windows, windowAt, downAt, cutTimes: kickCuts, setCuts, cutFloor, end, anchorsAt, roleAt, offAt, offAtIdx, offTimeOf, offSpot,
       leaveBy: QB4SUBS? (id => leaveWin[id] || null) : null,
       haltAt: SUBS? (t => halts.some(h => t >= h[0] && t <= h[1])) : null, isOnIdx: SUBS? ((i, t) => !offAt(players[i].id, t)) : null, walkOff: SUBS? (id => outTime[id]!==undefined || onTime[id]!==undefined) : null,
       extraCues: (SUBS || incCues.length || dbCues.length)? incCues.concat(dbCues, SUBS? injuries.flatMap(e => { const up = e.until - (e.leaves? 8 : 2); return [{ id: e.playerId, from: e.matchSecond, to: up - 1.2, action: 'dismay', extra: { variant: 1 } }, { id: e.playerId, from: up - 1.2, to: up, action: 'getup', extra: {} }]; }) : []) : null, dirAt, attackAt, lastIndex };
@@ -1458,7 +1461,10 @@
     // the camera's cuts are the scene's: every restart from the centre spot after the first (a half placed rather than run
     // to, the kick-off after a goal), where the picture cuts to the centre circle rather than whipping across the pitch
     const lastCutAt = t => { let c = -1; for (const x of cutTimes){ if (x <= t) c = x; else break; } return c; };
-    return { shots: shots.map(s => ({ id: s.id, kind: s.kind, from: s.from, to: s.to, phone: !!s.phone, ifOut: !!s.ifOut, eventId: s.eventId, who: s.who || null })), getSceneAt, frameAt, duration, keyframes: keys, anchors: anchorSets[0].anchors, anchorSets, phases, windows, formations, trajectory: traj, cutTimes, takeOns: ctx.takeOns, controls, throwIns: throwKeys.map(k => { const e = evById[k.eventId] || {}; return { t: e.release, ready: k.t, collect: e.collect, playerId: k.carrier, teamId: k.team, long: !!e.long, outcome: e.outcome || null, at: e.at }; }) };   // (takeOns: stage C1, the duels drawn as such)
+    const SCENE = { shots: shots.map(s => ({ id: s.id, kind: s.kind, from: s.from, to: s.to, phone: !!s.phone, ifOut: !!s.ifOut, eventId: s.eventId, who: s.who || null })), getSceneAt, frameAt, duration, keyframes: keys, anchors: anchorSets[0].anchors, anchorSets, phases, windows, formations, trajectory: traj, cutTimes, takeOns: ctx.takeOns, controls, throwIns: throwKeys.map(k => { const e = evById[k.eventId] || {}; return { t: e.release, ready: k.t, collect: e.collect, playerId: k.carrier, teamId: k.team, long: !!e.long, outcome: e.outcome || null, at: e.at }; }) };   // (takeOns: stage C1, the duels drawn as such)
+    // (Stage Q, Q-c2, step 3: the carry-over and whether this build started from one, kept off the scene's own data)
+    Object.defineProperty(SCENE, 'carry', { value: ctx.carryOut || null }); Object.defineProperty(SCENE, 'resumed', { value: !!ctx.resumed }); Object.defineProperty(SCENE, 'resumeWhy', { value: ctx.resumeWhy || null }); Object.defineProperty(SCENE, 'carryWhy', { value: ctx.carryWhy || null });
+    return SCENE;
   }
 
   MD.createScene = createScene; MD.PHASE_LABEL = PHASE_LABEL;
