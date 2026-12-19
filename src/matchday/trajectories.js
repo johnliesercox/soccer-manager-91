@@ -40,7 +40,7 @@
     // (Stage Q, Q-c2: the planner's memory, every field it uses declared here and left undefined until the planner sets it, so the
     // memory has one shape in every match whichever field a match happens to use first; the planner reads an undefined field
     // exactly as a missing one)
-    const mem = { lastTeam: undefined, possSince: undefined, cache: undefined, takePtr: undefined, takeT: undefined, press: undefined, cover: undefined, brake: undefined, hold: undefined, show: undefined };
+    const mem = { lastTeam: undefined, possSince: undefined, cache: undefined, takePtr: undefined, takeT: undefined, press: undefined, cover: undefined, brake: undefined, hold: undefined, show: undefined, runSlot: undefined, runH: undefined };
     let maxSpeed = 0, maxAccel = 0;
     const offTime = players.map(pl => ctx.offTimeOf(pl.id));
     const onAt = ctx.isOnIdx? ctx.isOnIdx : ((i, t) => offTime[i]===null || t < offTime[i]);   // (Stage S, S-d: a substitute is on from when he comes on)
@@ -194,6 +194,9 @@
     // (Stage Q, Q-c2: the tick loop runs in a function of its own. The browser compiles a long loop while it runs; with the loop in
     // the middle of build, the code it compiled also carried the rest of build, which had never yet run, and was thrown away as the
     // loop ended, in every match, so the next match started slow again. Nothing the loop does has changed.)
+    // (Stage Q, Q-c2: the development trace (TRACE_ID, under Node only) is looked up once a match, not at every tick: reading
+    // Node's environment at every tick cost some 15 ms a match under Node; in a browser there is no such lookup)
+    const TRACE_ID = (typeof process!=='undefined' && process.env)? process.env.TRACE_ID : undefined;
     const runTicks = () => {
     for (let k=0;k<ticks;k++){
       const t = k*DT;
@@ -210,7 +213,7 @@
       for (let i=0;i<n;i++){ X[k*n+i] = px[i]; Y[k*n+i] = py[i]; F[k*n+i] = face[i]; }
       RX[k] = rpx; RY[k] = rpy; RF[k] = rface;
       out = B.plan(ctx, t, pos, mem, out);
-      if (typeof process!=='undefined' && process.env && process.env.TRACE_ID){ const ti = ctx.index[process.env.TRACE_ID]; const [ta, tb] = (process.env.TRACE_T||'0,0').split(',').map(Number); if (ti!==undefined && t >= ta && t <= tb){ const tg = out[ti]; console.log('trace', t.toFixed(2), 'at', (px[ti]*PX).toFixed(2), (py[ti]*PY).toFixed(2), 'target', (tg.x*PX).toFixed(2), (tg.y*PY).toFixed(2), 'band', tg.band, tg.role); } }
+      if (TRACE_ID){ const ti = ctx.index[TRACE_ID]; const [ta, tb] = (process.env.TRACE_T||'0,0').split(',').map(Number); if (ti!==undefined && t >= ta && t <= tb){ const tg = out[ti]; console.log('trace', t.toFixed(2), 'at', (px[ti]*PX).toFixed(2), (py[ti]*PY).toFixed(2), 'target', (tg.x*PX).toFixed(2), (tg.y*PY).toFixed(2), 'band', tg.band, tg.role); } }
       if (t >= end){ for (let i=0;i<n;i++) out[i].band = 0; out.ref.band = 0; }   // the whistle has gone: pull up
       for (let i=0;i<n;i++){
         const tg = out[i];

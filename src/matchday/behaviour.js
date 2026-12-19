@@ -103,7 +103,7 @@
     if (C1 && ball.carrier && ball.state==='controlled' && !win){
       const dirP = P===H? dirH : dirA, bAx = dirP===1? ball.x : 1 - ball.x;
       const nx = ball.to; carrierRunning = !!(nx && ball.from && nx.t > ball.from.t && dm(nx.x, nx.y, ball.from.x, ball.from.y)/(nx.t - ball.from.t) > 2.5);
-      const slot = Math.floor(t/7), ph = t - slot*7, h = MD.hashString(ctx.p.matchId + ':run:' + slot) % 100;
+      const slot = Math.floor(t/7), ph = t - slot*7; if (mem.runSlot!==slot){ mem.runSlot = slot; mem.runH = MD.hashString(ctx.p.matchId + ':run:' + slot) % 100; } const h = mem.runH;   // (Stage Q, Q-c2: the slot's number, worked out once a slot, not at every tick)
       if (bAx > 0.3 && bAx < 0.78 && h < 45 && ph < 3.6){
         let best = -1, bx = -1;
         for (let i=0;i<n;i++){ const pl = players[i]; if (pl.teamId!==P || ball.carrier===pl.id || roleOf(i)!=='FWD' || ctx.offAtIdx(i, t)) continue; shapeFor(i); const ax = dirP===1? sx : 1 - sx; if (ax > bx + (h % 2? 0.05 : -0.05)){ bx = ax; best = i; } }
