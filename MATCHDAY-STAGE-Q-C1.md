@@ -216,7 +216,9 @@ left them byte for byte as they were, wrote nothing outside their own keys, and 
 * `sm91-qc-bench-2-reference-qb5f-halves.html`: the rules-on preview (first half cold, Keep the team, second half)
 
 **Steps:** phone on the charger or above 50% (please say which), battery saver off, other apps closed, screen kept awake. Save both
-files and open them from the Files app in Chrome. Run them in the order 1, 2, 1, 2, 1, 2: open, tap "Run the bench", leave the
+files and open them from the Files app in Chrome. **Not in the Claude app's own file viewer:** that viewer gives a page no
+storage, so on 19 December both copies stopped there at once, having measured, changed and sent nothing (the copies now say this
+plainly if opened there). In the Claude app, tap the download arrow, then open the file from Files, choosing Chrome. Run them in the order 1, 2, 1, 2, 1, 2: open, tap "Run the bench", leave the
 phone still for about four minutes until "done", tap "Copy the results", paste them into the chat, close the tab, wait a minute.
 If a run says STOPPED, paste it anyway. The copies cannot touch your games and send nothing; nothing has to be timed by hand.
 

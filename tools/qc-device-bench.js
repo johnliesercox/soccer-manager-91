@@ -51,7 +51,12 @@ function benchMain(LABEL){
   const snap = () => { const A = window.__sm91, h = s => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619); return (x >>> 0).toString(16) + ':' + s.length; };
     const st = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); st.push(k + '=' + localStorage.getItem(k)); } st.sort(); return h(JSON.stringify(A.S.state)) + '/' + h(st.join('\n')); };
   async function run(){
-    document.getElementById('qa-run').disabled = true; lines = []; const A = window.__sm91, E = A.E, MD = window.Matchday, now = () => performance.now();
+    document.getElementById('qa-run').disabled = true; lines = [];
+    // (19 December 2026: opened inside the Claude app's file viewer, a sandboxed view with no storage, the fence could not be set
+    // up and the bench stopped at its first look at the store. Nothing was touched or sent there. It now says so plainly at once.)
+    if (!window.__benchRealStore){ say('This copy cannot run here: this viewer gives it no storage of its own (it is not Chrome). Nothing was measured, changed or sent. Please save the file, then open it from the Files app in Chrome.'); return; }
+    const A = window.__sm91, E = A.E, MD = window.Matchday, now = () => performance.now();
+    if (/; wv\)/.test(navigator.userAgent) || innerHeight < 600) say('NOTE: this looks like an app\'s built-in viewer rather than Chrome (' + innerWidth + 'x' + innerHeight + '); the figures will not be comparable with Chrome.');
     say('Q-c bench ' + A.version + ' (' + LABEL + '), ' + new Date().toISOString().slice(0, 16) + ', screen ' + innerWidth + 'x' + innerHeight + ' at ' + devicePixelRatio + ', cores ' + (navigator.hardwareConcurrency || '?'));
     say(navigator.userAgent); say('heap at the start ' + heap());
     const cal = []; for (let k = 0; k < 3; k++){ const t0 = now(); let h = 0x811c9dc5; const arr = new Float64Array(1 << 16); for (let i = 0; i < 3e7; i++){ const j = i & 0xffff; arr[j] = arr[j]*0.5 + Math.sqrt(i); h = Math.imul(h ^ (arr[j] | 0), 16777619); } if (h === 42) console.log(''); cal.push(now() - t0); await sleep(50); }
