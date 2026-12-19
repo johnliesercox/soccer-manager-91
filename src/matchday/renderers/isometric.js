@@ -379,6 +379,7 @@
       // at the scale the first frame will be drawn at (the camera chooses it for the opening highlight, as that frame will)
       const first = sceneAt(from||0); const whole = cameraMode==='whole'; const P = whole? PR.fit(canvas.width, canvas.height, DIM.runoff + 1.5).P : followP(first, { segment: segment||null, sinceCut: 0 });
       const cam = { P, ox: 0, oy: 0, mode: whole? 'whole' : 'follow' }; const shadow = { anim: {} }; let n = 0;
+      MD.openingP = P;   // (Stage Q, Q-c2, step 4: the scale the last match opened at, for the next Pre-match screen's preparation)
       try { ISO.stadium.warmCrowd(P, seed, [teams.home.kit.primary, teams.away.kit.primary]); } catch(e){}   // and the stands' crowd strips at that scale
       for (let t = from||0; t <= (from||0) + (span||3); t += 0.05){ pictures(n? sceneAt(t) : first, shadow, cam); n++; }
       return n;
@@ -408,7 +409,8 @@
       id: 'isometric',
       mount(el, presentation){
         container = el; teams = presentation.teams; seed = presentation.seed;
-        if (MD.isoAssets){ MD.isoAssets.setStyle(opts.style || 'B'); if (opts.style!=='none'){ const ld = assetLoad(opts.assetUrl); if (!ld.done) ld.then(() => { if (!canvas) return; for (const wld of worlds.values()) wld.dispose(); worlds.clear(); SP.clear(); if (lastScene) r.render(lastScene, r.lastHud||{}); }); } }
+        // (Stage Q, Q-c2, step 4: this match's crowd, made on the Pre-match screen, is kept when the style is unchanged)
+        if (MD.isoAssets){ MD.isoAssets.setStyle(opts.style || 'B', k => k.indexOf('crowd|')===0 && k.indexOf('|' + (seed||1) + '|') > 0); if (opts.style!=='none'){ const ld = assetLoad(opts.assetUrl); if (!ld.done) ld.then(() => { if (!canvas) return; for (const wld of worlds.values()) wld.dispose(); worlds.clear(); SP.clear(); if (lastScene) r.render(lastScene, r.lastHud||{}); }); } }
         canvas = root.document.createElement('canvas'); canvas.className = 'md-canvas';
         canvas.setAttribute('role','img'); canvas.setAttribute('aria-label', presentation.teams.home.name+' v '+presentation.teams.away.name+', isometric match view');
         canvas.style.display = 'block'; canvas.style.width = '100%'; canvas.style.height = '100%'; canvas.style.imageRendering = 'pixelated'; canvas.style.touchAction = 'manipulation';

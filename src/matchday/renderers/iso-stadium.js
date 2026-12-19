@@ -399,17 +399,19 @@
 
   // the crowd strips the four stands will ask for at this scale, made beforehand (the renderer does it before the clock
   // starts): the same stands, seed and colours as the terrace calls in groundSteps below
-  function warmCrowd(P, seed, colours){
-    const AS = MD.isoAssets; if (!AS || !AS.crowdStrip) return 0; const c = colours || []; let n = 0;
-    for (const [fam, cols] of [['far', c], ['left', c.slice(1)], ['right', c.slice(0, 1)], ['near', c]]) for (let v=0; v<4; v++) for (const up of [false, true]) if (AS.crowdStrip(P, fam, v, up, seed||1, cols)) n++;
+  // (Stage Q, Q-c2, step 4: the same work as a list of small jobs, so that it can also be done a piece at a time while the manager
+  // is on the Pre-match screen; each job makes one strip or one stand's people and keeps it, so the warm-up below finds it made)
+  function crowdJobs(P, seed, colours){
+    const AS = MD.isoAssets; if (!AS || !AS.crowdStrip) return []; const c = colours || [], jobs = [];
+    for (const [fam, cols] of [['far', c], ['left', c.slice(1)], ['right', c.slice(0, 1)], ['near', c]]) for (let v=0; v<4; v++) for (const up of [false, true]) jobs.push(() => AS.crowdStrip(P, fam, v, up, seed||1, cols)? 1 : 0);
     // and the people of each stand and corner fan, cut out for each of its placings (what rises for a goal): made here, before
     // the clock starts, so that the first goal's celebration does not have to make them in the middle of a frame
-    if (AS.pieceCrowd && AS.pieceTexture) for (const name of ['far', 'left', 'right', 'near', 'cornerA', 'cornerB', 'cornerC', 'cornerD']){
-      const tex = AS.pieceTexture(P, name); if (!tex) continue; const k = tex.riseImgs? tex.riseImgs.length : 0;
-      for (let i = 0; i < Math.max(1, k); i++) AS.pieceCrowd(tex, k? i : undefined);
-    }
-    return n;
+    if (AS.pieceCrowd && AS.pieceTexture) for (const name of ['far', 'left', 'right', 'near', 'cornerA', 'cornerB', 'cornerC', 'cornerD']) jobs.push(() => {
+      const tex = AS.pieceTexture(P, name); if (!tex) return 0; const k = tex.riseImgs? tex.riseImgs.length : 0;
+      for (let i = 0; i < Math.max(1, k); i++) AS.pieceCrowd(tex, k? i : undefined); return 0; });
+    return jobs;
   }
+  function warmCrowd(P, seed, colours){ let n = 0; for (const job of crowdJobs(P, seed, colours)) n += job(); return n; }
 
   // The whole ground except the goals, for camera cam; clip is an optional canvas-pixel rectangle
   // (the renderer paints tiles). opts.colours are the two kits' primaries for the crowd.
@@ -532,5 +534,5 @@
     }
   }
 
-  MD.iso.stadium = { drawGround, groundSteps, warmCrowd, drawGoal, netState, goalGeometry, drawDugout, dugoutBox, placedPiece, CORNER_T, CORNER_ROWS, CORNER_FIRST, TOWER, drawCrowdReaction, nearPylons, drawPylon, CORNERS, cornerPylonAt, CROWD_SIDES, WAVE, WAVE_ROWS, DUGOUT, STAND, COATS, BRIGHT, cropEnds: v => { if (v!==undefined) cropEnds = !!v; return cropEnds; } };
+  MD.iso.stadium = { drawGround, groundSteps, warmCrowd, crowdJobs, drawGoal, netState, goalGeometry, drawDugout, dugoutBox, placedPiece, CORNER_T, CORNER_ROWS, CORNER_FIRST, TOWER, drawCrowdReaction, nearPylons, drawPylon, CORNERS, cornerPylonAt, CROWD_SIDES, WAVE, WAVE_ROWS, DUGOUT, STAND, COATS, BRIGHT, cropEnds: v => { if (v!==undefined) cropEnds = !!v; return cropEnds; } };
 })(typeof window!=='undefined'? window : globalThis);

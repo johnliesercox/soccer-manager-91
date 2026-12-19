@@ -203,6 +203,21 @@
     const a = Math.min(...mine.map(e => e.matchSecond - (e.duration||0))) - 5, kick = mine.find(e => e.setPiece===sp && e.duration);
     return { a: Math.max(0, a), b: Math.max(...mine.map(e => e.matchSecond), kick? kick.matchSecond : 0) + (kick && kick.type===EV.GOAL? 9 : 4.5), kick: kick? kick.matchSecond : null, pen: sp==='pen' };
   }
+  // Stage Q, Q-c2, step 4 (John, 19 December 2026, 12:01: "prepare appropriate graphical resources in small pieces while the manager
+  // reviews the Pre-match screen"): the stands' crowd for the match about to be played, at the scale the last match opened at (16,
+  // the phone's, before any), made a piece at a time when the browser is idle and only while still(): a few milliseconds a piece,
+  // so a tap is never kept waiting. What is made is kept under the match's own seed and shirt colours, so a different match, or
+  // different shirts, simply finds nothing made for it. Nothing is played, no random number is drawn and nothing is saved.
+  function prepareAhead(look, still){
+    const ST = MD.iso && MD.iso.stadium; if (!look || !ST || !ST.crowdJobs) return 0;
+    // (in the style the match view will draw in: the first match after opening has not set it yet)
+    { const AS = MD.isoAssets, want = MD.isoDefaultStyle || 'B'; if (AS && AS.getStyle && AS.getStyle()!==want && (!AS.expects || AS.expects(want))) AS.setStyle(want); }
+    const token = prepareAhead.token = (prepareAhead.token || 0) + 1, jobs = ST.crowdJobs(MD.openingP || 16, look.seed, look.colours), total = jobs.length; prepareAhead.look = look;
+    const now = () => (root.performance && root.performance.now)? root.performance.now() : Date.now();
+    const later = fn => (root.requestIdleCallback? root.requestIdleCallback(fn, { timeout: 250 }) : root.setTimeout(fn, 40));
+    const step = () => { if (token!==prepareAhead.token || !still()) return; const t0 = now(); try { while (jobs.length && now() - t0 < 4) jobs.shift()(); } catch (e){ jobs.length = 0; } prepareAhead.done = total - jobs.length; if (jobs.length) later(step); };
+    prepareAhead.done = 0; later(step); return total;
+  }
   function startViewer(v, m){
     const S = C.S; const pres = v.pres;
     const t0 = (root.performance && root.performance.now)? root.performance.now() : Date.now();
@@ -614,5 +629,5 @@
   function textHalf(pres, label, onDone){ const S = C.S; S.md = { round: [], ri: 0, queue: [], passing: false, viewer: null, current: null, half: { onDone }, label };
     const t = openText(null, { pres, label }); if (!t){ S.md = null; C.toast('Could not tell the first half.'); onDone(); } }
   const halfKey = m => m.home.id + '-' + m.away.id;
-  MD.ui = { install, startWeek, afterPass, act, closeViewer, mountRenderer, getView, compLabel, matchesFor, previewMatch, watchHalf, textHalf, halfKey };
+  MD.ui = { prepareAhead, install, startWeek, afterPass, act, closeViewer, mountRenderer, getView, compLabel, matchesFor, previewMatch, watchHalf, textHalf, halfKey };
 })(typeof window!=='undefined'? window : globalThis);

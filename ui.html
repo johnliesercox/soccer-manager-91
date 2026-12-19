@@ -807,7 +807,7 @@ const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qb5f';   // milestone 4, Stage Q, Q-b5f: How to play, What's new and About updated for the completed Q-b5 functionality (John, 18 December 2026, 17:06, MATCHDAY-STAGE-Q-B5E-APPROVAL.md, section 9). Before that, Q-b5e: the approved gameplay and balance changes (John, 18 December 2026, 11:22, MATCHDAY-STAGE-Q-B5E-DECISIONS.md): the scout search, the 400-entry ledger, ground safety, staff wages, the time-weighted youth coach, two starting youth players. Before that, Q-b5d: the text match (UI14; John, 17 December 2026, 18:51, MATCHDAY-STAGE-Q-B5D-DECISIONS.md): a third way to follow a match, in the middle of the choices; the durations stated for each way measured and reworded (his D5). Before that, Q-b5c: the Pre-match screen
+const APP_VERSION = '1.8.0-matchday-qc2';   // milestone 4, Stage Q, Q-c2: setup and first picture (stable shapes in the match code, the second half built from the first half's carry-over, the crowd prepared on the Pre-match screen); no change to any picture
 const CHANGELOG = [
   { v:'1.8.0', when:'December 2026', notes:[
     'Three ways to follow a match. Play the match now opens a Pre-match screen, and from there you can watch the match, follow it as a text match in about 50 seconds, or take the instant result. All three give exactly the same result, and you can skip to the result at any time.',
@@ -3111,10 +3111,20 @@ SCREENS.prematch = function(){
   const go = many? `<div class="pm-go n1"><button class="b" data-a="ready">Ready for kick-off</button></div>`
     : (subsNow && ht!=='never')? `<div class="pm-go n4">${b1('pm-htwatch', 'Watch', 'the first half')}${b2('pm-httext', 'Text', 'the first half')}${b2('pm-htskip', 'Straight to', 'the team talk')}${b2('pm-htkeep', 'Keep', 'the team')}</div>`   // (Stage Q, Q-b5d: two rows of two, John, 17 December 2026, 18:51)
     : `<div class="pm-go n3">${b1('pm-watch', 'Watch', 'the match')}${b2('pm-text', 'Text', 'match')}${b2('pm-instant', 'Instant', 'result')}</div>`;   // (Stage Q, Q-b5d: the text match in its middle place)   // (the text match takes the middle place at Q-b5d: John, 17 December 2026, "the Text button should not appear until the text-based match viewer is functional")
+  pmPrepare(st, fx, many);
   return { main: `<div class="pm" data-s="${st.season}" data-w="${st.week}"><h1 class="pg">Pre-match</h1><p class="pm-sub" data-k="fixture">${comp}. ${where(fx)} <b>${esc(m0.O.name)}</b>.</p>${pmBlock(st, m0)}${also}
     <section class="card pm-team"><div class="pm-h"><span>Your team</span></div>${team}</section>${tail}</div>`,
     action: `<div class="pm-act${!many && subsNow && ht!=='never'? ' four' : ''}"><p class="pm-cap">${many? 'Nothing is played until every manager is ready.' : 'Nothing has been played yet.'}</p>${go}<button class="b quiet pm-back" data-a="pm-back">&lsaquo;&nbsp; Back to club</button></div>` };
 };
+// Stage Q, Q-c2, step 4: while the manager looks at the Pre-match screen, the stands' crowd for the match is made a piece at a time
+// when the browser is idle (Matchday.ui.prepareAhead), for a league or cup match of one manager; it stops when the screen is left.
+// It reads the fixture only: nothing is played, no random number is drawn and the game is not changed.
+function pmPrepare(st, fx, many){
+  try { const MD = window.Matchday; if (many || !fx || fx.type==='euro' || !fx.opp || !MD || !MD.openingLook || !MD.ui || !MD.ui.prepareAhead) return;
+    const u = user(), home = fx.home? u : fx.opp, away = fx.home? fx.opp : u;
+    MD.ui.prepareAhead(MD.openingLook(st, home, away, fx.type==='cup'? 'cup-' + fx.cup : 'league'), () => S.screen==='prematch');
+  } catch (e) {}
+}
 // The week is played from the Pre-match screen, once. `how` is what was pressed there. It acts only on the Pre-match screen of the week
 // and the manager it was opened for, and never while a week is already being played, so that a repeated or a rapid tap cannot play a
 // week twice (John, 17 December 2026: "repeated or rapid taps on the match options cannot accidentally commit the same week twice").
