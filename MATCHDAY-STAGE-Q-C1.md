@@ -185,10 +185,10 @@ Galaxy: by the Q-c bench copy, three alternating runs. All existing limits stay;
 | Regression stopwatch | 654 ms | under its unchanged 400 ms limit in the full regression |
 | Watch to first picture in real use, customer game (test machine) | cold 1,922; warm 1,617 ms | **cold 1,000 or less; warm 700 or less** |
 | Rules on: first half; the second half's build | 297; 652 ms | 250 or less; 400 or less (no first half rebuilt) |
-| Galaxy: first picture, first half; second half | Q-a 443; 726 ms (warm) | 350 or less; 450 or less, as agreed, now required **cold as well as warm** |
-| Galaxy: first picture, first match after opening | to come from your session | 40% or more below your session's figure, and 600 ms or less (figure confirmed after your session) |
-| Worst frame outside planned transitions | stand-in 3 frames over 250 ms a minute | Galaxy none over 250 ms; stand-in none over 250 ms outside the hold before the first picture |
-| Slow frames | stand-in 0.47% (one round 1.66%) | Galaxy 0.5% or less; stand-in under 1% in every round |
+| Galaxy: first picture, first half; second half | **785; 1,096 ms** (session, cold first half); Q-a 443; 726 ms (warm) | 350 or less; 450 or less, as agreed, now required **cold as well as warm** |
+| Galaxy: first picture, first match after opening; the next match | **1,102; 866 ms** (session) | **600 ms or less; 500 ms or less** |
+| Worst frame outside planned transitions | Galaxy 417 (the match), 350 (first half), **884 ms (second half)**; stand-in 3 frames over 250 ms a minute | Galaxy none over 250 ms; stand-in none over 250 ms outside the hold before the first picture |
+| Slow frames | Galaxy 0.1 to 0.2%; stand-in 0.47% (one round 1.66%) | Galaxy 0.5% or less; stand-in under 1% in every round |
 | Pre-match, Instant result, text first line, half-time, week, screens | all quick (section 3) | no slower than baseline beyond the noise; Galaxy each under 300 ms, the bottom bar under 100 ms |
 | Memory | 13.9 MB after 20 matches; +17 KB a match | within 2 MB of match 5 after 20 matches; picture cache 1,000 pictures and 8 MB at most; peak in a match 45 MB at most |
 | Integrity | | frame checksums, scene and game fingerprints identical; Pre-match changes nothing; full regression with only agreed exceptions |
@@ -222,6 +222,14 @@ storage, so on 19 December both copies stopped there at once, having measured, c
 plainly if opened there). In the Claude app, tap the download arrow, then open the file from Files, choosing Chrome. Run them in the order 1, 2, 1, 2, 1, 2: open, tap "Run the bench", leave the
 phone still for about four minutes until "done", tap "Copy the results", paste them into the chat, close the tab, wait a minute.
 If a run says STOPPED, paste it anyway. The copies cannot touch your games and send nothing; nothing has to be timed by hand.
+
+**The session (19 December 2026, 10:00 to 10:10, six runs in Chrome, battery 52 to 54%):** all six finished; the game and the
+store were unchanged by the Pre-match screen in every run. Full transcription: `tools/reference/qc1-galaxy-session.md`. Medians: the
+first match after opening 1,102 ms to the first picture, the next match 866 ms; rules on, first half 785 ms, second half 1,096 ms.
+Your phone is about 1.7 to 1.9 times as fast as the test machine for these. Smoothness is already within the criteria (0.1 to 0.2%
+slow frames), but every second half had a pause of 750 to 1,034 ms during play, and the whole match and first half pauses of 334 to
+434 ms. The Galaxy targets in section 8 now carry your session's figures: they ask for the first picture to come in about half the
+time, which is the scale of gain the profile points to, not a certainty.
 
 ## 11. Revised estimate and risks
 
