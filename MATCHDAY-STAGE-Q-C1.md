@@ -99,11 +99,12 @@ The reference measured against itself: `tools/qc-bench.js --build ref=<Q-b5f> --
 on the shortest menu timings on the slowed stand-in. So in Q-c a change is judged only on alternating rounds, and an improvement
 smaller than about 15% on setup needs more than five rounds to be shown.
 
-**One correction to an earlier figure:** the "worst frame" of the game's own measuring screen includes the hold at the very start
-of the viewing (the build before the first picture). The bench check on the stand-in showed it plainly: worst frame 1,150 ms against
-1,083 ms tap to first picture for the first half, and 1,883 against 1,773 for the second. The Q-a phone figures of 400 and 425 ms
-were therefore mostly that hold, which is a planned transition. In Q-c the hold is measured as tap to first picture, and worst
-frames are reported outside it.
+**Worst frames: an earlier reading withdrawn (19 December).** On the test machine, the worst frame of the game's own measuring
+screen came out close to the hold before the first picture (1,150 against 1,083 ms; 1,883 against 1,773), and I read the Q-a phone
+figures of 400 and 425 ms as mostly that hold. **Your Galaxy runs show that reading was wrong:** there the worst frames in the
+minute (417, 384 and 884 ms) are well below the hold (1,102, 764 and 1,101 ms), so they are real pauses during play, and the 884 ms
+one in the second half is the largest yet. They stay a Q-c3 target, and the worst frame on the test machine's measuring screen is
+not used as a measure.
 
 ## 4. Where setup time goes (profile)
 
