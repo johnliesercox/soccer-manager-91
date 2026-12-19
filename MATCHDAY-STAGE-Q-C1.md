@@ -1,6 +1,8 @@
 # Stage Q, Q-c1: the controlled baseline and the profile
 
-**CHECKPOINT, 18 December 2026. Completed; awaiting John's review and approval.** Q-c1 only, as John authorised on 18 December
+**APPROVED BY JOHN AND CLOSED, 19 December 2026, 10:17** (`MATCHDAY-STAGE-Q-C1-APPROVAL.md`): checkpoint `a2f1042`, with the Galaxy
+record and report update at `67b069c`; the acceptance criteria of section 8 agreed; Q-c2 authorised; Option 10 deferred to the end
+of Q-c2. (Originally: CHECKPOINT, 18 December 2026, completed and awaiting John's review and approval.) Q-c1 only, as John authorised on 18 December
 2026, 19:01 (`MATCHDAY-STAGE-Q-C-DECISIONS.md`, section 10). **No game file has been changed and no optimisation has started.**
 The build measured is the Q-b5f reference, `1.8.0-matchday-qb5f` (tested code `7a8fd38`; the game files at this checkpoint are
 identical to it). Everything stays on `milestone-4-matchday`; nothing merged, deployed or tagged.
