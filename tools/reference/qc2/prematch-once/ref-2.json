@@ -1,0 +1,70 @@
+{
+ "build": "1.8.0-matchday-qb5f",
+ "wait": 0,
+ "rate": 6,
+ "seed": 91,
+ "first": {
+  "tapToFirstPicture": 4910.9,
+  "warmUp": 625.4,
+  "crowdInWarmUp": 182.5,
+  "firstFrame": 303.6,
+  "warmUpAndFirstFrame": 929,
+  "preparedPiecesWhenTapped": null,
+  "piecesRunOnPrematch": 0,
+  "longestPiece": null,
+  "worstFrameOnPrematch": 0,
+  "pieceList": [],
+  "events": [
+   [
+    "first frame",
+    4607,
+    304
+   ],
+   [
+    "crowd",
+    4981,
+    183
+   ],
+   [
+    "warm",
+    4978,
+    625
+   ]
+  ]
+ },
+ "next": {
+  "tapToFirstPicture": 3374.2,
+  "warmUp": 438.8,
+  "crowdInWarmUp": 127.5,
+  "firstFrame": 177.9,
+  "warmUpAndFirstFrame": 616.7,
+  "preparedPiecesWhenTapped": null,
+  "piecesRunOnPrematch": 0,
+  "longestPiece": null,
+  "worstFrameOnPrematch": 0,
+  "pieceList": [],
+  "events": [
+   [
+    "first frame",
+    3196,
+    178
+   ],
+   [
+    "crowd",
+    3425,
+    128
+   ],
+   [
+    "warm",
+    3424,
+    439
+   ]
+  ]
+ },
+ "backToClub": 30.4,
+ "textFirstLine": 369.2,
+ "instant": 230.3,
+ "outsideRequests": 0,
+ "errors": [],
+ "fails": []
+}

@@ -1,0 +1,3 @@
+48 builds of the first 24 fixed matches, in order (ms): 1165, 790, 508, 526, 414, 456, 378, 367, 558, 461, 342, 329, 395, 349, 385, 344, 388, 571, 870, 629, 572, 369, 426, 525, 400, 405, 399, 388, 356, 385, 455, 365, 379, 379, 389, 388, 408, 411, 393, 396, 410, 519, 497, 590, 515, 365, 362, 520
+deoptimisations: 154; by function: runTicks 21, plan 19, natural 14, ballAt 10, onsideHold 6, keepers 6, around 5, actions 5, foulSoon 4, offsideAt 3, hold 3, finishes 3
+by reason: wrong map 51; Insufficient type feedback for generic named access 38; wrong call target 15; Insufficient type feedback for generic keyed access 15; Insufficient type feedback for binary operation 11; wrong instance type 9; Insufficient type feedback for compare operation 6; out of bounds 4

@@ -1,0 +1,5 @@
+qc-prematch: 1.8.0-matchday-qb5f, Watch at once, processor slowed 6x
+  first match: tap to first picture 5063.3 ms; warm-up 619.8 (crowd 180.3) + first frame 313.8 = 933.6 ms; pieces prepared when tapped -, longest piece - ms, worst frame on the Pre-match screen 0 ms
+  next match : tap to first picture 3298.2 ms; warm-up 492.3 (crowd 108.2) + first frame 219.1 = 711.4 ms; pieces prepared when tapped -, longest piece - ms, worst frame on the Pre-match screen 0 ms
+  with the preparation running: Back to club 31.6, Text to the first line 440.8, Instant result 242.5 ms
+  requests beyond 127.0.0.1: 0; page errors 0; failed steps 0

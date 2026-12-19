@@ -1,0 +1,34 @@
+{
+ "build": "1.8.0-matchday-qc2",
+ "wait": 0,
+ "rate": 6,
+ "seed": 91,
+ "first": {
+  "tapToFirstPicture": 5389.5,
+  "warmUp": 803.1,
+  "crowdInWarmUp": 299.7,
+  "firstFrame": 404.3,
+  "warmUpAndFirstFrame": 1207.4,
+  "preparedPiecesWhenTapped": 0,
+  "piecesRunOnPrematch": 0,
+  "longestPiece": null,
+  "worstFrameOnPrematch": 0
+ },
+ "next": {
+  "tapToFirstPicture": 3147.7,
+  "warmUp": 610.3,
+  "crowdInWarmUp": 182.1,
+  "firstFrame": 208.2,
+  "warmUpAndFirstFrame": 818.5,
+  "preparedPiecesWhenTapped": 1,
+  "piecesRunOnPrematch": 1,
+  "longestPiece": 6.3,
+  "worstFrameOnPrematch": 0
+ },
+ "backToClub": 47.7,
+ "textFirstLine": 395.2,
+ "instant": 274.2,
+ "outsideRequests": 0,
+ "errors": [],
+ "fails": []
+}
