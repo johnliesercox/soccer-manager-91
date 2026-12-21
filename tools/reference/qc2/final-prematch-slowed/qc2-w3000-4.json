@@ -1,0 +1,402 @@
+{
+ "build": "1.8.0-matchday-qc2",
+ "wait": 3000,
+ "rate": 6,
+ "seed": 91,
+ "first": {
+  "playToPrematch": 82.9,
+  "idleCallbacksOnPrematch": 30,
+  "timersOnPrematch": 198,
+  "tapToFirstPicture": 4526.9,
+  "tapToMovingPlay": 5218.3,
+  "stillOpening": 691.4,
+  "warmUp": 503.1,
+  "crowdInWarmUp": 0.5,
+  "firstFrame": 190.9,
+  "warmUpAndFirstFrame": 694,
+  "preparedPiecesWhenTapped": 40,
+  "piecesRunOnPrematch": 40,
+  "longestPiece": 36.5,
+  "worstFrameOnPrematch": 133.4,
+  "pieceList": [
+   [
+    0,
+    37
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    12
+   ],
+   [
+    3,
+    10
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    6,
+    8
+   ],
+   [
+    7,
+    13
+   ],
+   [
+    8,
+    1
+   ],
+   [
+    9,
+    1
+   ],
+   [
+    10,
+    1
+   ],
+   [
+    11,
+    1
+   ],
+   [
+    12,
+    12
+   ],
+   [
+    13,
+    7
+   ],
+   [
+    14,
+    2
+   ],
+   [
+    15,
+    6
+   ],
+   [
+    16,
+    8
+   ],
+   [
+    17,
+    8
+   ],
+   [
+    18,
+    5
+   ],
+   [
+    19,
+    16
+   ],
+   [
+    20,
+    5
+   ],
+   [
+    21,
+    8
+   ],
+   [
+    22,
+    5
+   ],
+   [
+    23,
+    4
+   ],
+   [
+    24,
+    5
+   ],
+   [
+    25,
+    4
+   ],
+   [
+    26,
+    5
+   ],
+   [
+    27,
+    6
+   ],
+   [
+    28,
+    4
+   ],
+   [
+    29,
+    5
+   ],
+   [
+    30,
+    5
+   ],
+   [
+    31,
+    4
+   ],
+   [
+    32,
+    29
+   ],
+   [
+    33,
+    12
+   ],
+   [
+    34,
+    10
+   ],
+   [
+    35,
+    8
+   ],
+   [
+    36,
+    4
+   ],
+   [
+    37,
+    2
+   ],
+   [
+    38,
+    2
+   ],
+   [
+    39,
+    2
+   ]
+  ],
+  "events": [
+   [
+    "first frame",
+    4336,
+    191
+   ],
+   [
+    "crowd",
+    4618,
+    1
+   ],
+   [
+    "warm",
+    4612,
+    503
+   ]
+  ]
+ },
+ "next": {
+  "playToPrematch": 54.3,
+  "idleCallbacksOnPrematch": 28,
+  "timersOnPrematch": 0,
+  "tapToFirstPicture": 3387.5,
+  "tapToMovingPlay": 3901.4,
+  "stillOpening": 513.9,
+  "warmUp": 414.1,
+  "crowdInWarmUp": 0,
+  "firstFrame": 110,
+  "warmUpAndFirstFrame": 524.1,
+  "preparedPiecesWhenTapped": 40,
+  "piecesRunOnPrematch": 40,
+  "longestPiece": 7.9,
+  "worstFrameOnPrematch": 33.3,
+  "pieceList": [
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    7
+   ],
+   [
+    5,
+    7
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    8,
+    6
+   ],
+   [
+    9,
+    6
+   ],
+   [
+    10,
+    6
+   ],
+   [
+    11,
+    6
+   ],
+   [
+    12,
+    6
+   ],
+   [
+    13,
+    5
+   ],
+   [
+    14,
+    5
+   ],
+   [
+    15,
+    6
+   ],
+   [
+    16,
+    4
+   ],
+   [
+    17,
+    7
+   ],
+   [
+    18,
+    8
+   ],
+   [
+    19,
+    5
+   ],
+   [
+    20,
+    5
+   ],
+   [
+    21,
+    3
+   ],
+   [
+    22,
+    7
+   ],
+   [
+    23,
+    5
+   ],
+   [
+    24,
+    6
+   ],
+   [
+    25,
+    3
+   ],
+   [
+    26,
+    1
+   ],
+   [
+    27,
+    5
+   ],
+   [
+    28,
+    5
+   ],
+   [
+    29,
+    8
+   ],
+   [
+    30,
+    6
+   ],
+   [
+    31,
+    4
+   ],
+   [
+    32,
+    0
+   ],
+   [
+    33,
+    0
+   ],
+   [
+    34,
+    0
+   ],
+   [
+    35,
+    0
+   ],
+   [
+    36,
+    0
+   ],
+   [
+    37,
+    0
+   ],
+   [
+    38,
+    0
+   ],
+   [
+    39,
+    0
+   ]
+  ],
+  "events": [
+   [
+    "first frame",
+    3278,
+    110
+   ],
+   [
+    "crowd",
+    3424,
+    0
+   ],
+   [
+    "warm",
+    3423,
+    414
+   ]
+  ]
+ },
+ "backToClub": 39.4,
+ "textFirstLine": 465.7,
+ "instant": 184.7,
+ "outsideRequests": 0,
+ "errors": [],
+ "fails": []
+}

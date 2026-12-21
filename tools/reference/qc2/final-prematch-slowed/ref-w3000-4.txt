@@ -1,0 +1,5 @@
+qc-prematch: 1.8.0-matchday-qb5f, Watch after 3000 ms on the Pre-match screen, processor slowed 6x
+  first match: Play to Pre-match 70.8 ms (idle callbacks 0, timers 199 while it was up); tap to first picture 5312.9 ms, to moving play 6372.1 ms (opening held still 1059.2 ms); warm-up 634.8 (crowd 156.7) + first frame 359.9 = 994.7 ms; pieces prepared when tapped -, longest piece - ms, worst frame on the Pre-match screen 16.8 ms
+  next match : Play to Pre-match 41.4 ms (idle callbacks 0, timers 0 while it was up); tap to first picture 3761 ms, to moving play 4335.4 ms (opening held still 574.4 ms); warm-up 470.9 (crowd 118.7) + first frame 274.8 = 745.7 ms; pieces prepared when tapped -, longest piece - ms, worst frame on the Pre-match screen 16.8 ms
+  tapped 60 ms after the Pre-match screen appeared: Back to club 34.2, Text to the first line 412.4, Instant result 177.4 ms
+  requests beyond 127.0.0.1: 0; page errors 0; failed steps 0

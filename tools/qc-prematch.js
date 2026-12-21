@@ -71,6 +71,7 @@ const INIT = seed => {
     return !A.planeState || [16, 12].every(s => ['ready', 'old way', 'no sheets'].indexOf(A.planeState(s, st)) >= 0); }, null, { timeout: 120000 });
   // the counters: the pictures' warm-up (and the crowd's part of it), the first frame, and each piece the Pre-match screen prepares
   await page.evaluate(() => { const MD = window.Matchday, Q = window.__qp;
+    for (const [k, name] of [['capture', 'capture'], ['withTimeline', 'timeline'], ['createScene', 'scene']]){ const f = MD[k]; if (f) MD[k] = function(){ const t0 = performance.now(); const r = f.apply(this, arguments); Q.ev.push({ k: name, t: t0, d: performance.now() - t0 }); return r; }; }
     const ST = MD.iso.stadium; const wc = ST.warmCrowd; ST.warmCrowd = function(){ const t0 = performance.now(); const r = wc.apply(this, arguments); Q.ev.push({ k: 'crowd', t: t0, d: performance.now() - t0 }); return r; };
     if (ST.crowdJobs){ const cj = ST.crowdJobs; ST.crowdJobs = function(){ const jobs = cj.apply(this, arguments); if (Q.inWarm) return jobs; return jobs.map((j, i) => function(){ const t0 = performance.now(); const r = j.apply(this, arguments); Q.ev.push({ k: "piece", i, t: t0, d: performance.now() - t0 }); return r; }); }; }
     const def = MD.renderers.isometric, make = def.create; def.create = function(o){ const r = make.apply(this, arguments);

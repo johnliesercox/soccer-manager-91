@@ -1,0 +1,80 @@
+{
+ "build": "1.8.0-matchday-qb5f",
+ "wait": 0,
+ "rate": 6,
+ "seed": 91,
+ "first": {
+  "playToPrematch": 98.7,
+  "idleCallbacksOnPrematch": 0,
+  "timersOnPrematch": 1,
+  "tapToFirstPicture": 5244.1,
+  "tapToMovingPlay": 6348.5,
+  "stillOpening": 1104.4,
+  "warmUp": 690.8,
+  "crowdInWarmUp": 204.2,
+  "firstFrame": 293.9,
+  "warmUpAndFirstFrame": 984.7,
+  "preparedPiecesWhenTapped": null,
+  "piecesRunOnPrematch": 0,
+  "longestPiece": null,
+  "worstFrameOnPrematch": 0,
+  "pieceList": [],
+  "events": [
+   [
+    "first frame",
+    4950,
+    294
+   ],
+   [
+    "crowd",
+    5314,
+    204
+   ],
+   [
+    "warm",
+    5312,
+    691
+   ]
+  ]
+ },
+ "next": {
+  "playToPrematch": 42.1,
+  "idleCallbacksOnPrematch": 0,
+  "timersOnPrematch": 1,
+  "tapToFirstPicture": 4061.7,
+  "tapToMovingPlay": 4585.9,
+  "stillOpening": 524.2,
+  "warmUp": 409,
+  "crowdInWarmUp": 131.1,
+  "firstFrame": 439.4,
+  "warmUpAndFirstFrame": 848.4,
+  "preparedPiecesWhenTapped": null,
+  "piecesRunOnPrematch": 0,
+  "longestPiece": null,
+  "worstFrameOnPrematch": 0,
+  "pieceList": [],
+  "events": [
+   [
+    "first frame",
+    3622,
+    439
+   ],
+   [
+    "crowd",
+    4121,
+    131
+   ],
+   [
+    "warm",
+    4117,
+    409
+   ]
+  ]
+ },
+ "backToClub": 37.6,
+ "textFirstLine": 464.7,
+ "instant": 187.8,
+ "outsideRequests": 0,
+ "errors": [],
+ "fails": []
+}
