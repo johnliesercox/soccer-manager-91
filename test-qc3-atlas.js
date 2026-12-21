@@ -55,15 +55,15 @@ const INIT = () => { try { localStorage.setItem('sm91-analytics', 'off'); localS
       if (zk !== 1){ sx.imageSmoothingEnabled = true; sx.drawImage(p.canvas? AS.alone(p) : p, bx, by, sw, sh); sx.imageSmoothingEnabled = false; }
       else { const x = 80 - (p.width>>1), y = 120 - p.feet; if (p.canvas) sx.drawImage(p.canvas, p.sx, p.sy, p.width, p.height, x, y, p.width, p.height); else sx.drawImage(p, x, y); }
       return hashOf(sx.getImageData(0, 0, 160, 160).data); };
-    const run = on => { AS.useAtlas(on); const out = []; let inCells = 0; for (const a of asked){ const p = G.apply(AS, a); if (!p){ out.push(null); continue; } if (p.canvas) inCells++;
-        out.push({ w: p.width, h: p.height, feet: p.feet, own: hashOf(px(p)), drawn: ZK.map(z => draw(p, z)) }); } return { out, inCells }; };
+    const run = on => { AS.useAtlas(on); const out = []; let inCells = 0, fromSheet = 0; for (const a of asked){ const p = G.apply(AS, a); if (!p){ out.push(null); continue; } if (p.canvas) inCells++; else if (p.fromSheet) fromSheet++; else if (on && (window.__alone = window.__alone || []).length < 5) window.__alone.push(JSON.stringify([a[0].gk, a[0].card, a[2], a[3], a[4], a[5], p.width, p.height]));
+        out.push({ w: p.width, h: p.height, feet: p.feet, own: hashOf(px(p)), drawn: ZK.map(z => draw(p, z)) }); } return { out, inCells, fromSheet }; };
     const byZ = ZK.map(() => 0); const off = run(false), on = run(true); let same = 0, sameDrawn = 0, sizes = new Set(), diffs = []; const sprs = new Set();
     for (let i = 0; i < asked.length; i++){ const a = off.out[i], b = on.out[i]; if (!a || !b){ if (a !== b) diffs.push('missing ' + JSON.stringify(asked[i].slice(2))); continue; }
       sizes.add(a.w + 'x' + a.h); sprs.add(asked[i][5]);
       if (a.w === b.w && a.h === b.h && a.feet === b.feet && a.own === b.own) same++; else diffs.push('pixels ' + JSON.stringify(asked[i].slice(2)));
       if (a.drawn.every((x, k) => x === b.drawn[k])) sameDrawn++; else diffs.push('drawn ' + JSON.stringify(asked[i].slice(2))); a.drawn.forEach((x, k) => { if (x !== b.drawn[k]) byZ[k]++; }); }
-    return { n: asked.length, same, sameDrawn, inCells: on.inCells, offCells: off.inCells, sizes: sizes.size, sprs: Array.from(sprs), byZ, diffs: diffs.slice(0, 5) }; });
-  ok(cmp.offCells === 0 && cmp.inCells === cmp.n, `with the pages off every picture is a canvas of its own, with them on every picture sits in a cell (${cmp.inCells} of ${cmp.n})`);
+    return { n: asked.length, same, sameDrawn, inCells: on.inCells, fromSheet: on.fromSheet, offCells: off.inCells, sizes: sizes.size, sprs: Array.from(sprs), byZ, alone: window.__alone || [], diffs: diffs.slice(0, 5) }; });
+  ok(cmp.offCells === 0 && cmp.inCells + cmp.fromSheet === cmp.n && cmp.fromSheet < cmp.n*0.01, `with the pages off every picture is a canvas of its own, with them on every picture made from the library's one-byte copy sits in a cell (${cmp.inCells} of ${cmp.n}; ${cmp.fromSheet} drawn from the sheet image keep a canvas of their own, as before)` + (cmp.alone.length? ': not in a cell ' + cmp.alone.join(' ') : ''));
   ok(cmp.same === cmp.n, `every picture has exactly the same pixels in its cell as on a canvas of its own (${cmp.same} of ${cmp.n}, ${cmp.sizes} sizes, picture scales ${cmp.sprs.join(', ')})` + (cmp.diffs.length? ': ' + cmp.diffs.join('; ') : ''));
   ok(cmp.sameDrawn === cmp.n, `drawn as the view draws it, full size and at 0.85, 0.7, 0.62 and 0.5 with smoothing, every picture puts the same pixels on the screen (${cmp.sameDrawn} of ${cmp.n}; differing at each scale ${cmp.byZ.join(', ')})`);
   // 3: a picture given up is marked dead and its cell is used again

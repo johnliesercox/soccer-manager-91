@@ -29,7 +29,16 @@
     // phone (7.5 MB), up to seventy-two on the largest desktop stage (19 MB); two scales may be live at once
     const tiles = new Map(); const MAX = Math.max(P >= 16? 40 : 30, Math.min(72, room||0)); let painted = 0, kept = null, job = null;
     // the tile given up when the cache is full: the least recently drawn that is not being kept for the next cut
-    const giveUp = () => { if (kept) for (const k of tiles.keys()) if (!kept.has(k)){ tiles.delete(k); return; } tiles.delete(tiles.keys().next().value); };
+    // (Stage Q, Q-c3, Q25: of those, the one farthest from the view last drawn, the least recently drawn among equals. Until Q-c3 it
+    // was simply the least recently drawn, which when the cache was full was often a tile just off the edge of the screen: the
+    // camera then moved a few pixels and a whole column of them had to be painted again in one frame. The tiles look the same
+    // however they are kept; only when they are painted changes)
+    let view = null;
+    const giveUp = () => { let best = null, far = -1;
+      for (const k of tiles.keys()){ if (kept && kept.has(k)) continue; if (!view){ best = k; break; }
+        const i = k.indexOf(':'), tx = +k.slice(1, i), ty = +k.slice(i + 1); const d = Math.max(view[0] - tx, tx - view[1], view[2] - ty, ty - view[3], 0);
+        if (d > far){ far = d; best = k; } }
+      tiles.delete(best!==null? best : tiles.keys().next().value); };
     const blank = () => { const cv = createCanvas(TILE, TILE); const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; painted++; ctx.fillStyle = OUTSIDE; ctx.fillRect(0, 0, TILE, TILE); return { cv, ctx }; };
     const store = (key, t) => { if (tiles.size >= MAX) giveUp(); tiles.set(key, t); return t; };
     function get(tx, ty, jump){
@@ -57,19 +66,19 @@
       while (job.i < job.steps.length){ job.crowd = job.steps[job.i++]() || job.crowd; if (now && job.i < job.steps.length && now() >= until) return null; }
       const j = job; job = null; return store(j.key, { cv: j.cv, crowd: j.crowd });
     }
-    return { P, TILE, get, has: (tx, ty) => tiles.has('s'+tx+':'+ty), needsJump: (tx, ty) => { const t = tiles.get('s'+tx+':'+ty); return !!(t && t.crowd && !tiles.has('j'+tx+':'+ty)); }, keep(list){ kept = list? new Set(list.flatMap(t => ['s'+t[0]+':'+t[1], 'j'+t[0]+':'+t[1]])) : null; }, size: () => tiles.size, painted: () => painted, max: MAX, start, advance, building: () => !!job, dispose(){ tiles.clear(); job = null; } };
+    return { P, TILE, get, look(tx0, tx1, ty0, ty1){ view = [tx0, tx1, ty0, ty1]; }, has: (tx, ty) => tiles.has('s'+tx+':'+ty), needsJump: (tx, ty) => { const t = tiles.get('s'+tx+':'+ty); return !!(t && t.crowd && !tiles.has('j'+tx+':'+ty)); }, keep(list){ kept = list? new Set(list.flatMap(t => ['s'+t[0]+':'+t[1], 'j'+t[0]+':'+t[1]])) : null; }, size: () => tiles.size, painted: () => painted, max: MAX, start, advance, building: () => !!job, dispose(){ tiles.clear(); job = null; } };
   }
   // the tiles a view of w x h at this camera needs, as [tx, ty] pairs
   function tilesIn(w, h, cam, T){ const out = []; const tx0 = Math.floor(-cam.ox/T), tx1 = Math.floor((w - cam.ox)/T), ty0 = Math.floor(-cam.oy/T), ty1 = Math.floor((h - cam.oy)/T); for (let ty=ty0; ty<=ty1; ty++) for (let tx=tx0; tx<=tx1; tx++) out.push([tx, ty]); return out; }
   // the ground painted at one scale drawn at a smaller one (k < 1): the tiles in view, each drawn k times its size, smoothed
   function drawWorldScaled(ctx, w, h, cam, world, jump, k){
     const T = world.TILE, S = T*k; const tx0 = Math.floor(-cam.ox/S), tx1 = Math.floor((w - cam.ox)/S), ty0 = Math.floor(-cam.oy/S), ty1 = Math.floor((h - cam.oy)/S);
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = true; if (world.look) world.look(tx0, tx1, ty0, ty1);
     for (let ty=ty0; ty<=ty1; ty++) for (let tx=tx0; tx<=tx1; tx++){ const t = world.get(tx, ty, jump); const x0 = Math.floor(cam.ox + tx*S), y0 = Math.floor(cam.oy + ty*S); ctx.drawImage(t.cv, x0, y0, Math.floor(cam.ox + (tx+1)*S) - x0 + 1, Math.floor(cam.oy + (ty+1)*S) - y0 + 1); }
     ctx.imageSmoothingEnabled = false;
   }
   function drawWorld(ctx, w, h, cam, world, jump){
-    const T = world.TILE; const tx0 = Math.floor(-cam.ox/T), tx1 = Math.floor((w - cam.ox)/T), ty0 = Math.floor(-cam.oy/T), ty1 = Math.floor((h - cam.oy)/T);
+    const T = world.TILE; const tx0 = Math.floor(-cam.ox/T), tx1 = Math.floor((w - cam.ox)/T), ty0 = Math.floor(-cam.oy/T), ty1 = Math.floor((h - cam.oy)/T); if (world.look) world.look(tx0, tx1, ty0, ty1);
     for (let ty=ty0; ty<=ty1; ty++) for (let tx=tx0; tx<=tx1; tx++){ const t = world.get(tx, ty, jump); ctx.drawImage(t.cv, cam.ox + tx*T, cam.oy + ty*T); }
   }
 

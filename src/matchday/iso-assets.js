@@ -31,21 +31,25 @@
   // canvas. Drawn at full size it is drawn straight from its cell, which puts the same pixels on the screen; drawn smaller with
   // smoothing (the zoomed-out camera) a browser blends a part of a page differently from a whole canvas at the edges, so it is first
   // copied to a canvas of its own size, one kept for each size and used again (alone()), and drawn from that as before.
-  // The pages are limited (MAX_PAGES, about 39 MB, what the pictures held before Q-c3): once they are all in use, a size class
+  // The pages are limited to about 39 MB in all (MAX_PIXELS, what the pictures held before Q-c3): once that is used, a size class
   // with no free cell gives up its own picture longest unused (each class keeps its pictures in the order last used, lru), so that
-  // the cells freed in one class cannot make the pages grow in another. A class seen for the first time always gets a page.
-  const PAGE = 248, CELL_STEP = 4, MAX_PAGES = 160; const atlas = new Map(); let pagesMade = 0, pagesInUse = 0, atlasOn = true;   // (atlasOn: test-qc3-atlas.js compares the pages with canvases of their own)
-  const clearAtlas = () => { atlas.clear(); pagesInUse = 0; };
+  // the cells freed in one class cannot make the pages grow in another. A class seen for the first time always gets a page. Most
+  // classes are rare (an unusual frame of an unusual pose), so a class's first page has room for four pictures, its second for
+  // sixteen, then sixty-four, and so on up to the full page: no class keeps a large page nearly empty.
+  const PAGE = 248, CELL_STEP = 4, MAX_PIXELS = 160*248*248; const atlas = new Map(); let pagesMade = 0, pagesInUse = 0, pagePixels = 0, atlasOn = true;   // (atlasOn: test-qc3-atlas.js compares the pages with canvases of their own)
+  const clearAtlas = () => { atlas.clear(); pagesInUse = 0; pagePixels = 0; };
   function slotFor(spr, w, h){
     if (!atlasOn) return null;
     const cw = Math.ceil(w/CELL_STEP)*CELL_STEP, ch = Math.ceil(h/CELL_STEP)*CELL_STEP; if (cw > PAGE || ch > PAGE) return null;
     const bk = spr+'|'+cw+'x'+ch; let b = atlas.get(bk); if (!b){ b = { free: [], pages: 0, lru: new Map() }; atlas.set(bk, b); }
     if (b.free.length) return b.free.pop();
-    if (pagesInUse < MAX_PAGES || !b.pages){ const page = createCanvas(PAGE, PAGE); const ctx = page.getContext('2d'); pagesMade++; pagesInUse++; b.pages++;
-      const nx = Math.floor(PAGE/cw), ny = Math.floor(PAGE/ch); for (let y=ny-1; y>=0; y--) for (let x=nx-1; x>=0; x--) b.free.push({ page, ctx, x: x*cw, y: y*ch, b });
+    const want = b.pages >= 5? 4096 : 4 << (2*b.pages), nx = Math.min(Math.floor(PAGE/cw), Math.max(1, Math.ceil(Math.sqrt(want)))), ny = Math.max(1, Math.min(Math.floor(PAGE/ch), Math.ceil(want/nx)));
+    if (pagePixels + nx*cw*ny*ch <= MAX_PIXELS || !b.pages){ const page = createCanvas(nx*cw, ny*ch); const ctx = page.getContext('2d'); pagesMade++; pagesInUse++; pagePixels += nx*cw*ny*ch; b.pages++;
+      for (let y=ny-1; y>=0; y--) for (let x=nx-1; x>=0; x--) b.free.push({ page, ctx, x: x*cw, y: y*ch, b });
       return b.free.pop(); }
     const k = b.lru.keys().next().value, p = b.lru.get(k); b.lru.delete(k); cache.delete(k); p.dead = true; return p.slot;
   }
+
   // a picture in a cell: drawn as ctx.drawImage(p.canvas, p.sx, p.sy, p.width, p.height, ...); getContext('2d').getImageData
   // reads its own pixels, as from a canvas of its own (the tools and the suites that look at a picture's pixels use it)
   function Pic(slot, w, h){ this.canvas = slot.page; this.sx = slot.x; this.sy = slot.y; this.width = w; this.height = h; this.slot = slot; this.dead = false; this.feet = 0; this.spr = 0; }
@@ -272,7 +276,7 @@
     let mask = null; const pscale = patternScaleOf(set.manifest);
     if (!kit.gk && pattern!=='plain' && set.patterns){ const mc = createCanvas(f.w, f.h); const mx = mc.getContext('2d'); mx.drawImage(set.patterns, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); mask = mx.getImageData(0, 0, f.w, f.h).data; }
     for (let i=0;i<d.length;i+=4){ if (d[i+3]===0) continue; let m = d[i] >> 4; const k = Math.round((d[i+1] - 20)/40); if (mask && m===SHIRT && mask[i+3] && (Math.round(mask[i]/pscale) & bit)) m = TRIM; const c = table[m*8 + Math.max(0, Math.min(7, k))]; if (!c) continue; d[i] = c[0]; d[i+1] = c[1]; d[i+2] = c[2]; }
-    ctx.putImageData(img, 0, 0); cv.feet = f.feet; cv.spr = spr;
+    ctx.putImageData(img, 0, 0); cv.feet = f.feet; cv.spr = spr; cv.fromSheet = true;   // (Stage Q, Q-c3: drawn from the sheet image, not the one-byte copy: it keeps a canvas of its own, as before)
     }
     // A style with its own library moves in more frames (an eight-frame walk and a twelve-frame run against four and six),
     // so one match's working set of pictures is over twice as many, each a smaller canvas: it is given room for them, so
@@ -379,7 +383,7 @@
     // (Stage Q, Q-c3: bytes is now what is really held, the pages in use and any picture on a canvas of its own; pictureBytes is
     // the pictures' own pixels, the figure bytes gave before; pages counts the pages in use, pagesMade every page since loading)
     held(){ let px = 0, own = 0; for (const cv of cache.values()){ px += cv.width*cv.height; if (!(cv instanceof Pic)) own += cv.width*cv.height; } const pages = pagesInUse;
-      return { pictures: cache.size, bytes: (pages*PAGE*PAGE + own)*4, pictureBytes: px*4, pages, pagesMade, heldOver: heldOverCount, heldOverLongest }; },
+      return { pictures: cache.size, bytes: (pagePixels + own)*4, pictureBytes: px*4, pages, pagesMade, heldOver: heldOverCount, heldOverLongest }; },
     // the players' sheets the drawn style holds: how many sheet images and their pixels (a browser may keep a sheet at four
     // bytes a pixel while it is being read), and the bytes of the one-byte-a-pixel copies the pictures are made from
     sheetsHeld(){ const by = sheets[style] || {}; const seen = new Set(); let images = 0, pixels = 0, copies = 0;
