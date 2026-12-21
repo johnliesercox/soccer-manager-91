@@ -10,7 +10,8 @@
 //   1. calibration: the fixed piece of plain JavaScript of Q-a, best of three (it does not touch the match code)
 //   2. the same game as the Q-a bench (seed 19911129, played to week 10); the match art made ready
 //   3. Play the match to the Pre-match screen; Back to club; and a check that this changed nothing (the game and the store)
-//   4. COLD: Play, then Watch the match (the first half, in the preview) chosen at once: from the tap to the first picture,
+//   4. COLD: Play, then Watch the match (the first half, in the preview) chosen at once: from the tap to the first picture (and,
+//      since 21 December 2026, to moving playback),
 //      split into its parts (the week played, the match's presentation, its scene, the view, the first frame), then the game's
 //      own measuring screen over a minute of play; then Skip, Full time, Continue and the week's close, each tap to painted
 //      (in the preview: Keep the team, then the second half from its tap to the first picture and its minute measured)
@@ -43,9 +44,15 @@ function benchMain(LABEL){
       const orig = r.render.bind(r); let first = true; r.render = (s, h) => { if (!first) return orig(s, h); first = false; const t1 = performance.now(); const x = orig(s, h); Q.ev.push({ k: 'first frame', t: t1, d: performance.now() - t1 }); return x; }; return r; }; };
   // from the tap to the first picture, split into its parts; then, if asked, the measuring screen over a minute of play
   const watch = async (sel, label, measure) => { const MD = window.Matchday, Q = window.__qcb; await until(ready, 120000, 'the match art'); Q.ev.length = 0; MD.ui.measuring = !!measure; MD.ui.lastMeasure = null;
+    // (21 December 2026, John's section 7: also the time to moving playback: the first frame on which the view's clock has started and
+    // the match time shown has moved from where it started; within one frame of the true start)
+    Q.moving = undefined; { let base = null; const tw = performance.now(); const tick = () => { const v = window.__sm91.S.md && window.__sm91.S.md.viewer;
+      if (v && v.started && v.playback){ const st = v.playback.state(), sec = st.sceneSecond === undefined? st.matchSecond : st.sceneSecond; if (base === null) base = sec; else if (st.playing && sec !== base){ Q.moving = performance.now(); return; } }
+      if (performance.now() - tw > 60000){ Q.moving = null; return; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
     const t0 = performance.now(); document.querySelector(sel).click(); await until(() => Q.ev.some(e => e.k === 'first frame'), 120000, 'the first picture');
     const ev = Q.ev.map(e => ({ k: e.k, t: e.t - t0, d: e.d })), part = k => { const e = ev.find(x => x.k === k); return e? e.d : null; }, ff = ev.find(e => e.k === 'first frame'), cap = ev.find(e => e.k === 'capture');
     say(label + ': tap to first picture ' + R(ff.t + ff.d) + ' ms = the week played ' + R(cap? cap.t : null) + ', capture ' + R(part('capture')) + ', timeline ' + R(part('timeline')) + ', scene ' + R(part('scene')) + ', view ' + R(part('view')) + ', first frame ' + R(part('first frame')) + ' (scenes built ' + ev.filter(e => e.k === 'scene').length + '); heap ' + heap());
+    await until(() => Q.moving !== undefined, 60000, 'moving playback'); say('   moving play ' + (Q.moving? R(Q.moving - t0) + ' ms after the tap (the opening held still ' + R(Q.moving - t0 - ff.t - ff.d) + ' ms after the first picture)' : 'not seen within a minute'));
     if (!measure) return; await until(() => MD.ui.lastMeasure, 400000, 'the measuring screen'); const m = MD.ui.lastMeasure;
     say('   a minute of play: ' + m.fps + ' frames a second, typical ' + m.typicalMs + ' ms, slowest 5% ' + m.p95Ms + ', slowest 1% ' + m.p99Ms + ', worst ' + m.worstMs + ' ms; slower than 30 a second ' + m.slow30 + ' of ' + m.frames + ' frames (' + (100*m.slow30/Math.max(1, m.frames)).toFixed(1) + '%); heap ' + heap());
     const c = document.querySelector('[data-a="md-measure-close"]'); if (c) c.click(); await sleep(300); };

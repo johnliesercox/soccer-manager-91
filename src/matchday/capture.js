@@ -176,14 +176,6 @@
     const homeId = 'club-'+home.id, awayId = 'club-'+away.id;
     return { schemaVersion: MD.SCHEMA_VERSION, matchId, seed: MD.hashString(matchId), competition,
       teams: { home: { id: homeId, clubId: home.id, name: home.name, short: home.short, kit: kitFor(home) }, away: { id: awayId, clubId: away.id, name: away.name, short: away.short, kit: kitFor(away) } } }; }
-  // Stage Q, Q-c2, step 4: what a match about to be played will look like, before it is played: its id, the seed its stands are
-  // drawn from, and the two shirts' colours after any clash (exactly as capture() will make them). Read only, and no random number
-  // is drawn. home and away are the clubs; comp is 'league' or 'cup-' + the cup's key, as in the match's id.
-  function openingLook(state, home, away, comp, season, week){
-    const matchId = ['s'+(season||state.season), 'w'+(week||state.week), home.id, away.id, comp].join('-');
-    const p = { teams: { home: { kit: kitFor(home) }, away: { kit: kitFor(away) } } }; kitsOf(p);
-    return { matchId, seed: MD.hashString(matchId), colours: [p.teams.home.kit.primary, p.teams.away.kit.primary] };
-  }
   function kitsOf(p){ const spare = SPARE_KITS.map(k => ({ primary: k[0], secondary: k[1], pattern:'plain', changed: true })), swapped = k => ({ primary: k.secondary, secondary: k.primary, pattern:'plain', changed: true });
     if (pitchGreen(p.teams.home.kit)){ const own = p.teams.home.kit; p.teams.home.kit = [swapped(own)].concat(spare).find(k => !pitchGreen(k)) || own; }
     const hk = p.teams.home.kit, own = p.teams.away.kit; if (kitsClash(hk, own) || pitchGreen(own)) p.teams.away.kit = [swapped(own)].concat(spare).find(k => !kitsClash(hk, k) && !pitchGreen(k)) || swapped(own); }
@@ -265,5 +257,5 @@
     const competition = (info && info.competition) || { kind: 'league', key: 'league', name: 'League', division: home.div };
     return Object.freeze(firstHalf(state, home, away, v.first, matchId, competition)); }
 
-  MD.capture = capture; MD.openingLook = openingLook; MD.menOf = menOf; MD.kitFor = kitFor; MD.captureSubs = captureSubs; MD.captureFirstHalf = captureFirstHalf; MD.KITS = KITS; MD.shirtColours = shirtColours; MD.kitsClash = kitsClash; MD.coloursAlike = similar; MD.rgbOf = rgb;
+  MD.capture = capture; MD.menOf = menOf; MD.kitFor = kitFor; MD.captureSubs = captureSubs; MD.captureFirstHalf = captureFirstHalf; MD.KITS = KITS; MD.shirtColours = shirtColours; MD.kitsClash = kitsClash; MD.coloursAlike = similar; MD.rgbOf = rgb;
 })(typeof window!=='undefined'? window : globalThis);

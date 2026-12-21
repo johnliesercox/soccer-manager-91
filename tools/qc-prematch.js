@@ -4,7 +4,7 @@
 // not delayed"). The page half of step 4's measure, on the build John's customers get, in the same browser set-up as
 // tools/qc-page.js (John's Galaxy S23 Ultra's screen, the processor slowed RATE times, fixed seeds):
 //   for the FIRST match after the page was opened and the NEXT week's match: Play to the Pre-match screen, then Watch either at
-//   once or after WAIT ms on the Pre-match screen; from the tap to the first picture, with the pictures' warm-up before the first
+//   once or after WAIT ms on the Pre-match screen; from the tap to the first picture and to moving playback (21 December), with the pictures' warm-up before the first
 //   frame (and the crowd's part of it) and the first frame itself; how much of the preparation was done when Watch was tapped;
 //   and the longest frame while the Pre-match screen was shown (the preparation must never hold up a frame noticeably)
 //   then, with the preparation running (each tapped 60 ms after the Pre-match screen was painted): Back to club, Text to the
@@ -23,11 +23,23 @@ const server = http.createServer((req, res) => { let p = decodeURIComponent(req.
   res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); fs.createReadStream(f).pipe(res); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const r1 = x => x === null || x === undefined? null : Math.round(x*10)/10;
+// (John, 21 December 2026, section 7: the time to moving playback as well as to the first picture.) Moving playback is taken
+// as the first frame on which the match view's clock has started and the match time shown differs from the time it started at;
+// a frame-loop watcher started just before Watch is tapped records it (performance.now(), so within one frame of the true start).
+const MOVING_WATCH = () => { const Q = window.__qp; Q.moving = undefined; let base = null; const t1 = performance.now();
+  const tick = () => { const A = window.__sm91, v = A && A.S.md && A.S.md.viewer;
+    if (v && v.started && v.playback){ const st = v.playback.state(), sec = st.sceneSecond === undefined? st.matchSecond : st.sceneSecond;
+      if (base === null) base = sec; else if (st.playing && sec !== base){ Q.moving = performance.now(); return; } }
+    if (performance.now() - t1 > 60000){ Q.moving = null; return; } requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); };
 const INIT = seed => {
   let a = seed >>> 0; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   try { localStorage.setItem('sm91-analytics', 'off'); localStorage.setItem('sm91-ladder', 'off'); localStorage.setItem('sm91-nick-skipped', '1'); } catch (e) {}
   try { if (navigator.sendBeacon) navigator.sendBeacon = () => false; } catch (e) {}
-  const Q = window.__qp = { ev: [], beats: [], beating: false };
+  const Q = window.__qp = { ev: [], beats: [], beating: false, idle: 0, timers: 0, counting: false };
+  // (21 December 2026: with step 4 withdrawn, nothing should be scheduled while the Pre-match screen is up; counted here)
+  if (window.requestIdleCallback){ const ric = window.requestIdleCallback.bind(window); window.requestIdleCallback = function(f, o){ if (Q.counting) Q.idle++; return ric(f, o); }; }
+  { const st = window.setTimeout.bind(window); window.setTimeout = function(f, ms){ if (Q.counting) Q.timers++; return st.apply(null, arguments); }; }
   Q.beat = on => { Q.beating = on; if (!on) return; const raf = window.requestAnimationFrame.bind(window); const tick = ts => { if (!Q.beating) return; Q.beats.push(ts); raf(tick); }; raf(tick); };
 };
 (async () => {
@@ -68,22 +80,25 @@ const INIT = seed => {
   const prepared = () => page.evaluate(() => { const P = window.Matchday.ui && window.Matchday.ui.prepareAhead; return P && P.look? { done: P.done || 0 } : null; });
   const watch = async label => {
     await page.evaluate(() => { window.__qp.ev.length = 0; });
-    take(label + ': Play to the Pre-match screen', await tap('[data-a="play"]', "S.screen==='prematch'"));
-    await page.evaluate(() => { const Q = window.__qp; Q.beats.length = 0; Q.beat(true); });   // (frames from the Pre-match screen painted)
+    const pmPlay = take(label + ': Play to the Pre-match screen', await tap('[data-a="play"]', "S.screen==='prematch'"));
+    await page.evaluate(() => { const Q = window.__qp; Q.beats.length = 0; Q.idle = 0; Q.timers = 0; Q.counting = true; Q.beat(true); });   // (frames from the Pre-match screen painted)
     if (WAIT) await sleep(WAIT);
     const prep = await prepared();
-    const pm = await page.evaluate(() => { const Q = window.__qp; const B = Q.beats; let g = 0; for (let i = 1; i < B.length; i++) g = Math.max(g, B[i] - B[i - 1]); Q.beat(false); return { worstFrame: g, pieces: Q.ev.filter(e => e.k === "piece").map(e => e.d), pieceList: Q.ev.filter(e => e.k === "piece").map(e => [e.i, Math.round(e.d)]) }; });
+    const pm = await page.evaluate(() => { const Q = window.__qp; Q.counting = false; const B = Q.beats; let g = 0; for (let i = 1; i < B.length; i++) g = Math.max(g, B[i] - B[i - 1]); Q.beat(false); return { worstFrame: g, pieces: Q.ev.filter(e => e.k === "piece").map(e => e.d), pieceList: Q.ev.filter(e => e.k === "piece").map(e => [e.i, Math.round(e.d)]), idle: Q.idle, timers: Q.timers }; });
+    await page.evaluate(MOVING_WATCH);
     const r = await tap('[data-a="pm-watch"]', "S.md && S.md.viewer && S.md.viewer.renderer && !S.md.viewer.building");
     await page.waitForFunction(() => window.__qp.ev.some(e => e.k === 'first frame'), null, { timeout: 120000 }).catch(() => fails.push(label + ': no first picture'));
+    await page.waitForFunction(() => window.__qp.moving !== undefined, null, { timeout: 60000 }).catch(() => fails.push(label + ': no moving playback'));
+    const moving = await page.evaluate(t0 => { const m = window.__qp.moving; return m? m - t0 : null; }, r && r.t0);
     const W = await page.evaluate(t0 => { const ev = window.__qp.ev.filter(e => e.t >= t0); const g = k => { const e = ev.find(x => x.k === k); return e? e : null; };
       const ff = g('first frame'), w = g('warm'), c = ev.find(x => x.k === 'crowd' && w && x.t >= w.t);
       return { firstPicture: ff? ff.t + ff.d - t0 : null, warm: w? w.d : null, crowd: c? c.d : null, firstFrame: ff? ff.d : null, events: ev.filter(e => e.k !== 'piece').map(e => [e.k, Math.round(e.t - t0), Math.round(e.d)]) }; }, r && r.t0);
     await home();
-    return { tapToFirstPicture: r1(W.firstPicture), warmUp: r1(W.warm), crowdInWarmUp: r1(W.crowd), firstFrame: r1(W.firstFrame), warmUpAndFirstFrame: r1((W.warm || 0) + (W.firstFrame || 0)),
+    return { playToPrematch: pmPlay, idleCallbacksOnPrematch: pm.idle, timersOnPrematch: pm.timers, tapToFirstPicture: r1(W.firstPicture), tapToMovingPlay: r1(moving), stillOpening: r1(moving !== null && W.firstPicture !== null? moving - W.firstPicture : null), warmUp: r1(W.warm), crowdInWarmUp: r1(W.crowd), firstFrame: r1(W.firstFrame), warmUpAndFirstFrame: r1((W.warm || 0) + (W.firstFrame || 0)),
       preparedPiecesWhenTapped: prep? prep.done : null, piecesRunOnPrematch: pm.pieces.length, longestPiece: r1(pm.pieces.length? Math.max(...pm.pieces) : null), worstFrameOnPrematch: r1(pm.worstFrame), pieceList: pm.pieceList, events: W.events }; };
   out.first = await watch('the first match');
   out.next = await watch("the next week's match");
-  // the taps the preparation must not delay, each 60 ms after the Pre-match screen was painted (the preparation then running)
+  // the taps the preparation must not delay, each 60 ms after the Pre-match screen was painted (the preparation, where a build has it, then running)
   const during = async (label, sel, doneSrc) => { take(label + ': Play to the Pre-match screen', await tap('[data-a="play"]', "S.screen==='prematch'")); await sleep(60); const ms = take(label, await tap(sel, doneSrc)); await home(); return ms; };
   out.backToClub = await during('Back to club', '[data-a="pm-back"]', "S.screen==='home'");
   out.textFirstLine = await during('Text to the first line', '[data-a="pm-text"]', "!!document.querySelector('#mt-feed .mt-l')");
@@ -93,8 +108,8 @@ const INIT = seed => {
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(out, null, 1));
   const f = x => x === null || x === undefined? '-' : x;
   console.log(`qc-prematch: ${out.build}, Watch ${WAIT? 'after ' + WAIT + ' ms on the Pre-match screen' : 'at once'}, processor slowed ${RATE}x`);
-  for (const k of ['first', 'next']){ const w = out[k]; console.log(`  ${k === 'first'? 'first match' : 'next match '}: tap to first picture ${f(w.tapToFirstPicture)} ms; warm-up ${f(w.warmUp)} (crowd ${f(w.crowdInWarmUp)}) + first frame ${f(w.firstFrame)} = ${f(w.warmUpAndFirstFrame)} ms; pieces prepared when tapped ${f(w.preparedPiecesWhenTapped)}, longest piece ${f(w.longestPiece)} ms, worst frame on the Pre-match screen ${f(w.worstFrameOnPrematch)} ms`); }
-  console.log(`  with the preparation running: Back to club ${f(out.backToClub)}, Text to the first line ${f(out.textFirstLine)}, Instant result ${f(out.instant)} ms`);
+  for (const k of ['first', 'next']){ const w = out[k]; console.log(`  ${k === 'first'? 'first match' : 'next match '}: Play to Pre-match ${f(w.playToPrematch)} ms (idle callbacks ${f(w.idleCallbacksOnPrematch)}, timers ${f(w.timersOnPrematch)} while it was up); tap to first picture ${f(w.tapToFirstPicture)} ms, to moving play ${f(w.tapToMovingPlay)} ms (opening held still ${f(w.stillOpening)} ms); warm-up ${f(w.warmUp)} (crowd ${f(w.crowdInWarmUp)}) + first frame ${f(w.firstFrame)} = ${f(w.warmUpAndFirstFrame)} ms; pieces prepared when tapped ${f(w.preparedPiecesWhenTapped)}, longest piece ${f(w.longestPiece)} ms, worst frame on the Pre-match screen ${f(w.worstFrameOnPrematch)} ms`); }
+  console.log(`  tapped 60 ms after the Pre-match screen appeared: Back to club ${f(out.backToClub)}, Text to the first line ${f(out.textFirstLine)}, Instant result ${f(out.instant)} ms`);
   console.log(`  requests beyond 127.0.0.1: ${outside.length}; page errors ${errors.length}; failed steps ${fails.length}${fails.length? ': ' + fails.join('; ') : ''}`);
   process.exit(errors.length || fails.length || outside.length? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

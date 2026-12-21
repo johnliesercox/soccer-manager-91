@@ -329,9 +329,7 @@
   const maskAt = (mask, u, v) => mask[Math.min(MASK_N-1, Math.floor(v*MASK_N))*MASK_N + Math.min(MASK_N-1, Math.floor(u*MASK_N))]===1;
 
   MD.isoAssets = { MATS, load, register, has, get, crowdStrip, crowdReach, grass, standTexture, pieceTexture, pieceMask, pieceCrowd, maskAt, MASK_N, available, paletteFor, toneRGB,
-    // (Stage Q, Q-c2, step 4: keep(key), when the style is unchanged, names the stands' pictures to keep: the crowd made on the
-    // Pre-match screen for the match being opened. Everything else is cleared, as before)
-    setStyle(s, keep){ const same = s===style; style = s; cache.clear(); if (same && typeof keep==='function'){ for (const k of Array.from(texCache.keys())) if (!keep(k)) texCache.delete(k); } else texCache.clear(); }, getStyle(){ return style; },
+    setStyle(s){ style = s; cache.clear(); texCache.clear(); }, getStyle(){ return style; },
     setCanvasFactory(f){ createCanvas = f; cache.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, libBuilt(){ return libCount; },
     // the view's allowance of new pictures for the frame it is about to draw (Infinity: no limit), and whether the last picture asked for was refused under it
     allow(n){ allowance = n; }, refused(){ return refusedLast; },
