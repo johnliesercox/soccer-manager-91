@@ -1,0 +1,33 @@
+Full regression of 494b2d5f421ecec9c1eada7035dd30f60ed89318 (WORK IN PROGRESS (not a checkpoint). Stage Q, Q-c3 steps 2 and 3: pages grown to fit, and )
+Started 2026-12-21 17:40:55, 2 cores
+1. tools: node v22.23.5, Python 3.13.18
+   jsdom 24.1.3, @napi-rs/canvas 0.1.80, playwright 1.63.0
+   the test browser starts
+2. a copy of the commit is in /home/claude/qc3/regression/ci (87 suites)
+3. the customer game and the development file are built
+4. the rules-on preview is built
+5. the comparison library and the comparison preview are built; the plain build was made last
+6. the customer game built here is, byte for byte, the one in the commit (16308289 bytes)
+7. /tmp/sm91-ladder-test.html is a copy of this build (for test-hof.js)
+Prerequisites complete 17:41:19. Running the suites.
+Full regression of 494b2d5f421ecec9c1eada7035dd30f60ed89318
+Finished 2026-12-21 19:05:12. Prerequisites: all seven prepared and checked before the first suite (prerequisites.txt).
+87 suites, 84 passed, 3 did not. 8083 suite-seconds in all.
+
+  test-ahead.js: KNOWN exception (exit 1 95s)
+      FAIL 1164x756: during play, a goal and its wave included, a frame paints one tile at most, almost always (3 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 16)
+      PAINT-AHEAD TESTS FAILED
+
+  test-camera.js: KNOWN exception (exit 1 61s)
+      FAIL phone 360x640: the camera stays within its pan cap (over on 153 frames)
+
+  test-phase25.js: KNOWN exception (exit 1 71s)
+      FAIL scene build under 400ms per match (538)
+      1 FAILURES
+
+Nothing failed outside the three known exceptions.
+
+Checks worth reading even when they pass:
+  test-dev-split.js: 29 passed, 0 failed  (29 when both previews are present)
+  test-style.js: cost: a timeline builds in 10.0 ms with no lean and 18.6 ms leaning (two passes), a small part of the 350 ms a scene tak
+  test-hof.js: exit 0 23s

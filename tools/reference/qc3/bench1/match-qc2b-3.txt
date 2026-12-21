@@ -1,0 +1,10 @@
+qc3-pauses: 1.8.0-matchday-qc2b, soccer-manager-91.html, processor slowed 6x, 60 s of play each; requests beyond 127.0.0.1 0; page errors 0
+whole match: tap to first picture 5340 ms, to moving play 6450 ms; 60.9 s of play, 55.7 frames a second, slowest 1% 38.1 ms, slower than 30 a second 50 (1.47%); worst frame in play 535 ms, at a cut 96 ms; in play over 100 ms 5, over 250 ms 2; cuts over 250 ms 0; new pictures 9714 (picture cache up to 5600, 5600 at the end), new canvases 9959; heap 30.8 MB; pictures held 5600 in 26.5 MB (their own pixels - MB)
+   400 ms preparation at 0.2 s (match null to null); drawing 0, new pictures 0, new canvases 0, memory clean-up 6; (program) 98; pack:15492 45; serialize:15517 44; withTimeline:7011 40; spell:6029 35; build:4837 31
+   5708 ms preparation at 0.6 s (match null to 0); drawing 970, new pictures 578, new canvases 638, memory clean-up 84; runTicks:7820 1108; plan:7050 613; steer:7605 243; nextTake:7096 223; roleOf:7082 178; ballAt:8147 173
+   119 ms preparation at 6.3 s (match 0 to 0); drawing 27, new pictures 0, new canvases 0, memory clean-up 0; (idle) 149
+   163 ms play at 17.3 s (match 570.2 to 570.3); drawing 157, new pictures 10, new canvases 11, memory clean-up 0; (program) 39; drawImage 17; putImageData 15; getContext 13; get:12574 11; (idle) 8
+   108 ms play at 27.1 s (match 579 to 579); drawing 97, new pictures 6, new canvases 6, memory clean-up 0; (program) 32; (idle) 11; drawImage 6; fillRect 5; terrace:13046 4; get:12574 4
+   196 ms play at 36.1 s (match 1051.1 to 1051.2); drawing 1, new pictures 3, new canvases 3, memory clean-up 5; (program) 70; (idle) 26; drawImage 12; get:12574 9; putImageData 8; getContext 7
+   407 ms play at 47.7 s (match 1195.6 to 1195.7); drawing 7, new pictures 2, new canvases 2, memory clean-up 245; (garbage collector) 245; (program) 58; putImageData 32; getContext 19; actorItem:13933 8; build:13992 7
+   535 ms play at 63.4 s (match 2424.3 to 2424.4); drawing 8, new pictures 0, new canvases 0, memory clean-up 406; (garbage collector) 406; (program) 88; drawImage 9; fillRect 9; onFrame:15007 6; get:12574 6

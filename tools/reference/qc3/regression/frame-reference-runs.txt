@@ -1,0 +1,4 @@
+frame-reference runs against Q-c2b (48 frames):
+1 (after the fingerprint): 2 desktop frames differed (desktop|close|2697.5, desktop|close|2700.75)
+2 to 7: all 48 identical (Q-c3, six runs)
+Q-c2b against itself: 3 runs, all 48 identical

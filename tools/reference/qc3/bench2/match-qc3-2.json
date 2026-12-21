@@ -1,0 +1,114 @@
+{
+ "build": "1.8.0-matchday-qc3",
+ "file": "soccer-manager-91.html",
+ "rate": 6,
+ "seconds": 60,
+ "over": 100,
+ "periods": [
+  {
+   "label": "whole match",
+   "tapToFirstPicture": 4873,
+   "tapToMovingPlay": 5907,
+   "playSeconds": 60.5,
+   "frames": 3600,
+   "fps": 59.5,
+   "p99": 25.1,
+   "slowerThan30": 15,
+   "slowShare": 0.42,
+   "worstPlay": 73,
+   "worstTransition": 83,
+   "playOver100": 0,
+   "playOver250": 0,
+   "transitionsOver250": 0,
+   "picturesMade": 10401,
+   "cacheMax": 5600,
+   "cacheEnd": 5600,
+   "canvasesMade": 489,
+   "heapUsedMB": 30.5,
+   "held": {
+    "pictures": 5600,
+    "bytes": 39351104,
+    "pictureBytes": 30227464,
+    "pages": 224,
+    "pagesMade": 224,
+    "heldOver": 2199,
+    "heldOverLongest": 1
+   },
+   "distinctPictures": null,
+   "distinctPicturesMB": null,
+   "pictureSizes": null,
+   "long": [
+    {
+     "at": 173,
+     "afterMoving": -5734,
+     "ms": 365,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": null,
+     "draw": 0,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 1,
+     "top": [
+      "(program) 82",
+      "pack:15551 50",
+      "serialize:15576 49",
+      "withTimeline:7011 35",
+      "build:4837 23",
+      "spell:6029 23"
+     ],
+     "stacks": [
+      "82 ms: (program) < (root)",
+      "49 ms: serialize < save < playWeekNow < playWeek < pmGo",
+      "40 ms: pack < set < save < playWeekNow < playWeek"
+     ]
+    },
+    {
+     "at": 553,
+     "afterMoving": -5354,
+     "ms": 5204,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": 0,
+     "draw": 862,
+     "newPictures": 578,
+     "newCanvases": 102,
+     "gc": 82,
+     "top": [
+      "runTicks:7820 820",
+      "plan:7050 521",
+      "steer:7605 180",
+      "nextTake:7096 172",
+      "ballAt:8147 158",
+      "roleOf:7082 152"
+     ],
+     "stacks": [
+      "836 ms: runTicks < build < createScene < startViewer < (root)",
+      "550 ms: plan < runTicks < build < createScene < startViewer",
+      "180 ms: steer < runTicks < build < createScene < startViewer"
+     ]
+    },
+    {
+     "at": 5757,
+     "afterMoving": -151,
+     "ms": 127,
+     "phase": "preparation",
+     "matchSecond": 0,
+     "toSecond": 0,
+     "draw": 21,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 0,
+     "top": [
+      "(idle) 162"
+     ],
+     "stacks": [
+      "162 ms: (idle) < (root)"
+     ]
+    }
+   ]
+  }
+ ],
+ "outside": 0,
+ "errors": []
+}

@@ -1,0 +1,186 @@
+{
+ "build": "1.8.0-matchday-qc2b",
+ "file": "soccer-manager-91.html",
+ "rate": 6,
+ "seconds": 60,
+ "over": 100,
+ "periods": [
+  {
+   "label": "whole match",
+   "tapToFirstPicture": 5052,
+   "tapToMovingPlay": 6281,
+   "playSeconds": 60.6,
+   "frames": 3530,
+   "fps": 58.2,
+   "p99": 27.3,
+   "slowerThan30": 14,
+   "slowShare": 0.4,
+   "worstPlay": 481,
+   "worstTransition": 88,
+   "playOver100": 3,
+   "playOver250": 2,
+   "transitionsOver250": 0,
+   "picturesMade": 9837,
+   "cacheMax": 5600,
+   "cacheEnd": 5600,
+   "canvasesMade": 10091,
+   "heapUsedMB": 29.7,
+   "held": {
+    "pictures": 5600,
+    "bytes": 27690936,
+    "heldOver": 2054,
+    "heldOverLongest": 1
+   },
+   "distinctPictures": null,
+   "distinctPicturesMB": null,
+   "pictureSizes": null,
+   "long": [
+    {
+     "at": 207,
+     "afterMoving": -6075,
+     "ms": 408,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": null,
+     "draw": 0,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 6,
+     "top": [
+      "(program) 80",
+      "serialize:15517 59",
+      "pack:15492 49",
+      "withTimeline:7011 38",
+      "spell:6029 26",
+      "build:4837 19"
+     ],
+     "stacks": [
+      "80 ms: (program) < (root)",
+      "60 ms: serialize < save < playWeekNow < playWeek < pmGo",
+      "38 ms: pack < set < save < playWeekNow < playWeek"
+     ]
+    },
+    {
+     "at": 627,
+     "afterMoving": -5654,
+     "ms": 5507,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": 0,
+     "draw": 1150,
+     "newPictures": 578,
+     "newCanvases": 638,
+     "gc": 78,
+     "top": [
+      "runTicks:7820 967",
+      "plan:7050 581",
+      "steer:7605 282",
+      "nextTake:7096 189",
+      "ballAt:8147 172",
+      "putImageData 171"
+     ],
+     "stacks": [
+      "980 ms: runTicks < build < createScene < startViewer < (root)",
+      "602 ms: plan < runTicks < build < createScene < startViewer",
+      "279 ms: steer < runTicks < build < createScene < startViewer"
+     ]
+    },
+    {
+     "at": 6134,
+     "afterMoving": -147,
+     "ms": 125,
+     "phase": "preparation",
+     "matchSecond": 0,
+     "toSecond": 0,
+     "draw": 16,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 0,
+     "top": [
+      "(idle) 158"
+     ],
+     "stacks": [
+      "158 ms: (idle) < (root)"
+     ]
+    },
+    {
+     "at": 34923,
+     "afterMoving": 28642,
+     "ms": 152,
+     "phase": "play",
+     "matchSecond": 1049.3,
+     "toSecond": 1049.3,
+     "draw": 9,
+     "newPictures": 7,
+     "newCanvases": 7,
+     "gc": 1,
+     "top": [
+      "(program) 54",
+      "(idle) 39",
+      "putImageData 17",
+      "drawImage 8",
+      "getContext 6",
+      "build:13992 3"
+     ],
+     "stacks": [
+      "54 ms: (program) < (root)",
+      "39 ms: (idle) < (root)",
+      "17 ms: putImageData < get < actorItem < build < drawFrame"
+     ]
+    },
+    {
+     "at": 47140,
+     "afterMoving": 40859,
+     "ms": 481,
+     "phase": "play",
+     "matchSecond": 1195.1,
+     "toSecond": 1195.1,
+     "draw": 17,
+     "newPictures": 7,
+     "newCanvases": 7,
+     "gc": 266,
+     "top": [
+      "(garbage collector) 266",
+      "(program) 71",
+      "putImageData 39",
+      "getContext 28",
+      "get:12574 17",
+      "drawImage 10"
+     ],
+     "stacks": [
+      "266 ms: (garbage collector) < (root)",
+      "71 ms: (program) < (root)",
+      "21 ms: putImageData < get < actorItem < build < pictures"
+     ]
+    },
+    {
+     "at": 64142,
+     "afterMoving": 57861,
+     "ms": 412,
+     "phase": "play",
+     "matchSecond": 2426.4,
+     "toSecond": 2426.4,
+     "draw": 8,
+     "newPictures": 1,
+     "newCanvases": 1,
+     "gc": 219,
+     "top": [
+      "(garbage collector) 219",
+      "(program) 67",
+      "(idle) 50",
+      "fillRect 14",
+      "drawImage 11",
+      "getContext 6"
+     ],
+     "stacks": [
+      "219 ms: (garbage collector) < (root)",
+      "67 ms: (program) < (root)",
+      "50 ms: (idle) < (root)"
+     ]
+    }
+   ]
+  }
+ ],
+ "outside": 0,
+ "errors": []
+}

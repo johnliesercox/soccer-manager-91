@@ -1,0 +1,3 @@
+frames hashed 48 (44 different) | Blackpool v Hartlepool United, 0 goals | page errors: 0
+FAIL too few frames, or too many of them alike
+FAIL 2 of 48 frames differ from the reference: [ 'desktop|close|2697.5', 'desktop|close|2700.75' ]

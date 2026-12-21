@@ -1,0 +1,10 @@
+qc3-pauses: 1.8.0-matchday-qc2b, soccer-manager-91.html, processor slowed 6x, 60 s of play each; requests beyond 127.0.0.1 0; page errors 0
+whole match: tap to first picture 4907 ms, to moving play 6155 ms; 60.1 s of play, 54 frames a second, slowest 1% 40.2 ms, slower than 30 a second 68 (2.09%); worst frame in play 575 ms, at a cut 107 ms; in play over 100 ms 4, over 250 ms 2; cuts over 250 ms 0; new pictures 9285 (picture cache up to 5600, 5600 at the end), new canvases 9522; heap 26.2 MB; pictures held 5600 in 26.0 MB (their own pixels - MB)
+   453 ms preparation at 0.2 s (match null to null); drawing 0, new pictures 0, new canvases 0, memory clean-up 6; (program) 88; serialize:15517 49; withTimeline:7011 47; pack:15492 42; spell:6029 38; build:4837 32
+   5335 ms preparation at 0.7 s (match null to 0); drawing 1083, new pictures 578, new canvases 638, memory clean-up 80; runTicks:7820 928; plan:7050 622; steer:7605 273; ballAt:8147 207; dm:7043 178; putImageData 167
+   121 ms preparation at 6.0 s (match 0 to 0); drawing 23, new pictures 0, new canvases 0, memory clean-up 0; (idle) 152
+   109 ms play at 24.5 s (match 579 to 579); drawing 91, new pictures 2, new canvases 2, memory clean-up 0; (idle) 53; (program) 25; fillRect 2; drawImage 2; onFrame:15007 2; angleTo:13889 1
+   219 ms play at 35.0 s (match 1049.6 to 1049.7); drawing 19, new pictures 4, new canvases 4, memory clean-up 6; (program) 82; putImageData 17; getContext 11; get:12574 11; drawImage 8; createElement 8
+   575 ms play at 47.7 s (match 1196.3 to 1196.4); drawing 21, new pictures 4, new canvases 4, memory clean-up 361; (garbage collector) 361; (program) 60; putImageData 43; getContext 32; get:12574 17; actorItem:13933 7
+   107 ms transition at 50.9 s (match 1394.4 to 1404.3); drawing 12, new pictures 9, new canvases 9, memory clean-up 0; (program) 74; getContext 6; get:12574 6; drawImage 4; drawFrame:14130 4; count:12338 2
+   523 ms play at 62.6 s (match 2423.2 to 2423.2); drawing 12, new pictures 0, new canvases 0, memory clean-up 254; (garbage collector) 254; (program) 115; get:12574 12; drawImage 10; library:12720 7; actorItem:13933 7

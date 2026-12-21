@@ -1,0 +1,96 @@
+{
+ "build": "1.8.0-matchday-qc3",
+ "file": "soccer-manager-91.html",
+ "rate": 6,
+ "seconds": 60,
+ "over": 100,
+ "periods": [
+  {
+   "label": "whole match",
+   "tapToFirstPicture": 4631,
+   "tapToMovingPlay": 5586,
+   "playSeconds": 60.5,
+   "frames": 3605,
+   "fps": 59.6,
+   "p99": 23.8,
+   "slowerThan30": 13,
+   "slowShare": 0.36,
+   "worstPlay": 55,
+   "worstTransition": 87,
+   "playOver100": 0,
+   "playOver250": 0,
+   "transitionsOver250": 0,
+   "picturesMade": 10458,
+   "cacheMax": 5600,
+   "cacheEnd": 5600,
+   "canvasesMade": 487,
+   "heapUsedMB": 19.7,
+   "held": {
+    "pictures": 5600,
+    "bytes": 39397184,
+    "pictureBytes": 30352992,
+    "pages": 224,
+    "pagesMade": 224,
+    "heldOver": 2237,
+    "heldOverLongest": 1
+   },
+   "distinctPictures": null,
+   "distinctPicturesMB": null,
+   "pictureSizes": null,
+   "long": [
+    {
+     "at": 183,
+     "afterMoving": -5402,
+     "ms": 404,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": null,
+     "draw": 0,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 7,
+     "top": [
+      "(program) 86",
+      "serialize:15576 49",
+      "withTimeline:7011 49",
+      "pack:15551 41",
+      "spell:6029 31",
+      "build:4837 27"
+     ],
+     "stacks": [
+      "86 ms: (program) < (root)",
+      "50 ms: serialize < save < playWeekNow < playWeek < pmGo",
+      "49 ms: withTimeline < openViewer < act < nextMatch < startManager"
+     ]
+    },
+    {
+     "at": 611,
+     "afterMoving": -4975,
+     "ms": 4862,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": 0,
+     "draw": 807,
+     "newPictures": 578,
+     "newCanvases": 102,
+     "gc": 61,
+     "top": [
+      "runTicks:7820 900",
+      "plan:7050 541",
+      "steer:7605 272",
+      "natural:7440 159",
+      "ballAt:8147 158",
+      "nextTake:7096 150"
+     ],
+     "stacks": [
+      "922 ms: runTicks < build < createScene < startViewer < (root)",
+      "597 ms: plan < runTicks < build < createScene < startViewer",
+      "269 ms: steer < runTicks < build < createScene < startViewer"
+     ]
+    }
+   ]
+  }
+ ],
+ "outside": 0,
+ "errors": []
+}

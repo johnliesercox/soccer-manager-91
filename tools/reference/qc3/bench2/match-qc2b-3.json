@@ -1,0 +1,193 @@
+{
+ "build": "1.8.0-matchday-qc2b",
+ "file": "soccer-manager-91.html",
+ "rate": 6,
+ "seconds": 60,
+ "over": 100,
+ "periods": [
+  {
+   "label": "whole match",
+   "tapToFirstPicture": 5590,
+   "tapToMovingPlay": 6865,
+   "playSeconds": 60,
+   "frames": 3470,
+   "fps": 57.8,
+   "p99": 28.3,
+   "slowerThan30": 18,
+   "slowShare": 0.52,
+   "worstPlay": 410,
+   "worstTransition": 83,
+   "playOver100": 4,
+   "playOver250": 3,
+   "transitionsOver250": 0,
+   "picturesMade": 9608,
+   "cacheMax": 5600,
+   "cacheEnd": 5600,
+   "canvasesMade": 9862,
+   "heapUsedMB": 23.8,
+   "held": {
+    "pictures": 5600,
+    "bytes": 27337456,
+    "heldOver": 1953,
+    "heldOverLongest": 1
+   },
+   "distinctPictures": null,
+   "distinctPicturesMB": null,
+   "pictureSizes": null,
+   "long": [
+    {
+     "at": 237,
+     "afterMoving": -6628,
+     "ms": 419,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": null,
+     "draw": 0,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 2,
+     "top": [
+      "(program) 81",
+      "pack:15492 65",
+      "spell:6029 44",
+      "withTimeline:7011 39",
+      "serialize:15517 37",
+      "build:4837 20"
+     ],
+     "stacks": [
+      "81 ms: (program) < (root)",
+      "60 ms: pack < set < save < playWeekNow < playWeek",
+      "42 ms: spell < build < build < withTimeline < openViewer"
+     ]
+    },
+    {
+     "at": 677,
+     "afterMoving": -6188,
+     "ms": 6072,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": 0,
+     "draw": 1257,
+     "newPictures": 578,
+     "newCanvases": 638,
+     "gc": 100,
+     "top": [
+      "runTicks:7820 1075",
+      "plan:7050 640",
+      "nextTake:7096 216",
+      "roleOf:7082 200",
+      "steer:7605 192",
+      "ballAt:8147 172"
+     ],
+     "stacks": [
+      "1096 ms: runTicks < build < createScene < startViewer < (root)",
+      "687 ms: plan < runTicks < build < createScene < startViewer",
+      "210 ms: nextTake < plan < runTicks < build < createScene"
+     ]
+    },
+    {
+     "at": 34684,
+     "afterMoving": 27818,
+     "ms": 106,
+     "phase": "play",
+     "matchSecond": 1047.5,
+     "toSecond": 1047.6,
+     "draw": 19,
+     "newPictures": 5,
+     "newCanvases": 5,
+     "gc": 0,
+     "top": [
+      "(program) 33",
+      "putImageData 8",
+      "getContext 8",
+      "build:13992 7",
+      "drawImage 6",
+      "library:12720 5"
+     ],
+     "stacks": [
+      "33 ms: (program) < (root)",
+      "8 ms: putImageData < get < actorItem < build < drawFrame",
+      "8 ms: getContext < get < actorItem < build < drawFrame"
+     ]
+    },
+    {
+     "at": 46259,
+     "afterMoving": 39394,
+     "ms": 410,
+     "phase": "play",
+     "matchSecond": 1192.2,
+     "toSecond": 1192.3,
+     "draw": 6,
+     "newPictures": 2,
+     "newCanvases": 2,
+     "gc": 216,
+     "top": [
+      "(garbage collector) 216",
+      "(program) 95",
+      "(idle) 40",
+      "drawImage 14",
+      "getContext 10",
+      "putImageData 7"
+     ],
+     "stacks": [
+      "216 ms: (garbage collector) < (root)",
+      "95 ms: (program) < (root)",
+      "40 ms: (idle) < (root)"
+     ]
+    },
+    {
+     "at": 53173,
+     "afterMoving": 46308,
+     "ms": 283,
+     "phase": "play",
+     "matchSecond": 2403.4,
+     "toSecond": 2403.5,
+     "draw": 273,
+     "newPictures": 1,
+     "newCanvases": 1,
+     "gc": 64,
+     "top": [
+      "(program) 88",
+      "(garbage collector) 64",
+      "putImageData 9",
+      "turnTo:13903 8",
+      "drawFrame:14130 6",
+      "getContext 6"
+     ],
+     "stacks": [
+      "88 ms: (program) < (root)",
+      "64 ms: (garbage collector) < (root)",
+      "9 ms: putImageData < get < actorItem < build < drawFrame"
+     ]
+    },
+    {
+     "at": 66130,
+     "afterMoving": 59265,
+     "ms": 320,
+     "phase": "play",
+     "matchSecond": 2429,
+     "toSecond": 2429,
+     "draw": 1,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 121,
+     "top": [
+      "(garbage collector) 121",
+      "(idle) 67",
+      "(program) 50",
+      "drawImage 9",
+      "fillRect 8",
+      "frame:10424 7"
+     ],
+     "stacks": [
+      "121 ms: (garbage collector) < (root)",
+      "67 ms: (idle) < (root)",
+      "50 ms: (program) < (root)"
+     ]
+    }
+   ]
+  }
+ ],
+ "outside": 0,
+ "errors": []
+}

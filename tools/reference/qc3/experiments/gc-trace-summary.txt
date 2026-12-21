@@ -1,0 +1,12 @@
+qc3-pauses: 1.8.0-matchday-qc2b subs preview, soccer-manager-91-subs-preview.html, processor slowed 6x, 60 s of play each; requests beyond 127.0.0.1 0; page errors 0
+first half: tap to first picture 3702 ms, to moving play 4824 ms; 60.8 s of play, 56.8 frames a second, slowest 1% 31.7 ms, slower than 30 a second 27 (0.78%); worst frame in play 699 ms, at a cut 42 ms; in play over 100 ms 3, over 250 ms 3; cuts over 250 ms 0; new pictures 11337 (picture cache up to 5600, 5600 at the end), new canvases 11593; heap 37.5 MB
+   268 ms preparation at 0.6 s (match null to null); drawing 0, new pictures 0, new canvases 0, memory clean-up 0; 
+   3858 ms preparation at 0.9 s (match null to 0); drawing 988, new pictures 582, new canvases 642, memory clean-up 0; 
+   284 ms play at 40.0 s (match 304.6 to 304.6); drawing 7, new pictures 4, new canvases 4, memory clean-up 0; 
+   699 ms play at 48.7 s (match 499.3 to 499.4); drawing 675, new pictures 3, new canvases 3, memory clean-up 0; 
+   423 ms play at 60.9 s (match 747 to 747); drawing 405, new pictures 4, new canvases 4, memory clean-up 0; 
+second half: tap to first picture 2671 ms, to moving play 3464 ms; 60.4 s of play, 57.3 frames a second, slowest 1% 26.5 ms, slower than 30 a second 11 (0.32%); worst frame in play 1341 ms, at a cut 59 ms; in play over 100 ms 3, over 250 ms 3; cuts over 250 ms 0; new pictures 8326 (picture cache up to 5600, 5600 at the end), new canvases 8634; heap 44.9 MB
+   3137 ms preparation at 0.2 s (match null to 2699.9); drawing 566, new pictures 603, new canvases 645, memory clean-up 0; 
+   1341 ms play at 20.8 s (match 3819 to 3819); drawing 1, new pictures 0, new canvases 0, memory clean-up 0; 
+   353 ms play at 40.3 s (match 4622.1 to 4622.2); drawing 6, new pictures 0, new canvases 0, memory clean-up 0; 
+   422 ms play at 53.2 s (match 4650.2 to 4650.8); drawing 8, new pictures 6, new canvases 6, memory clean-up 0; 

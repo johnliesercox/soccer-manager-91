@@ -1,0 +1,139 @@
+{
+ "build": "1.8.0-matchday-qc3",
+ "file": "soccer-manager-91.html",
+ "rate": 6,
+ "seconds": 60,
+ "over": 100,
+ "periods": [
+  {
+   "label": "whole match",
+   "tapToFirstPicture": 5391,
+   "tapToMovingPlay": 6439,
+   "playSeconds": 60.6,
+   "frames": 3593,
+   "fps": 59.3,
+   "p99": 28.1,
+   "slowerThan30": 15,
+   "slowShare": 0.42,
+   "worstPlay": 63,
+   "worstTransition": 101,
+   "playOver100": 0,
+   "playOver250": 0,
+   "transitionsOver250": 0,
+   "picturesMade": 11748,
+   "cacheMax": 4895,
+   "cacheEnd": 4895,
+   "canvasesMade": 425,
+   "heapUsedMB": 26.1,
+   "held": {
+    "pictures": 4895,
+    "bytes": 39854592,
+    "pictureBytes": 29049864,
+    "pages": 162,
+    "pagesMade": 162,
+    "heldOver": 2974,
+    "heldOverLongest": 1
+   },
+   "distinctPictures": null,
+   "distinctPicturesMB": null,
+   "pictureSizes": null,
+   "long": [
+    {
+     "at": 203,
+     "afterMoving": -6235,
+     "ms": 464,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": null,
+     "draw": 0,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 5,
+     "top": [
+      "(program) 85",
+      "pack:15538 53",
+      "withTimeline:7011 51",
+      "serialize:15563 42",
+      "build:4837 32",
+      "spell:6029 29"
+     ],
+     "stacks": [
+      "85 ms: (program) < (root)",
+      "51 ms: withTimeline < openViewer < act < nextMatch < startManager",
+      "46 ms: pack < set < save < playWeekNow < playWeek"
+     ]
+    },
+    {
+     "at": 685,
+     "afterMoving": -5753,
+     "ms": 5616,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": 0,
+     "draw": 877,
+     "newPictures": 578,
+     "newCanvases": 95,
+     "gc": 82,
+     "top": [
+      "runTicks:7820 1044",
+      "plan:7050 590",
+      "steer:7605 323",
+      "nextTake:7096 192",
+      "ballAt:8147 190",
+      "roleOf:7082 178"
+     ],
+     "stacks": [
+      "1065 ms: runTicks < build < createScene < startViewer < (root)",
+      "621 ms: plan < runTicks < build < createScene < startViewer",
+      "316 ms: steer < runTicks < build < createScene < startViewer"
+     ]
+    },
+    {
+     "at": 6302,
+     "afterMoving": -137,
+     "ms": 101,
+     "phase": "preparation",
+     "matchSecond": 0,
+     "toSecond": 0,
+     "draw": 24,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 0,
+     "top": [
+      "(idle) 121"
+     ],
+     "stacks": [
+      "121 ms: (idle) < (root)"
+     ]
+    },
+    {
+     "at": 50600,
+     "afterMoving": 44161,
+     "ms": 101,
+     "phase": "transition",
+     "matchSecond": 1394.4,
+     "toSecond": 1404.3,
+     "draw": 7,
+     "newPictures": 8,
+     "newCanvases": 0,
+     "gc": 0,
+     "top": [
+      "(program) 32",
+      "(idle) 10",
+      "drawImage 8",
+      "drawFrame:14174 3",
+      "build:14036 2",
+      "scratchImage:12604 2"
+     ],
+     "stacks": [
+      "32 ms: (program) < (root)",
+      "10 ms: (idle) < (root)",
+      "5 ms: drawImage < drawFrame < render < r.render < onFrame"
+     ]
+    }
+   ]
+  }
+ ],
+ "outside": 0,
+ "errors": []
+}

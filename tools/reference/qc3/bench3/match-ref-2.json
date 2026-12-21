@@ -1,0 +1,186 @@
+{
+ "build": "1.8.0-matchday-qb5f",
+ "file": "soccer-manager-91.html",
+ "rate": 6,
+ "seconds": 60,
+ "over": 100,
+ "periods": [
+  {
+   "label": "whole match",
+   "tapToFirstPicture": 4885,
+   "tapToMovingPlay": 6015,
+   "playSeconds": 59.9,
+   "frames": 3504,
+   "fps": 58.5,
+   "p99": 25.1,
+   "slowerThan30": 13,
+   "slowShare": 0.37,
+   "worstPlay": 419,
+   "worstTransition": 88,
+   "playOver100": 3,
+   "playOver250": 2,
+   "transitionsOver250": 0,
+   "picturesMade": 9684,
+   "cacheMax": 5600,
+   "cacheEnd": 5600,
+   "canvasesMade": 9934,
+   "heapUsedMB": 25.7,
+   "held": {
+    "pictures": 5600,
+    "bytes": 27338336,
+    "heldOver": 1908,
+    "heldOverLongest": 1
+   },
+   "distinctPictures": null,
+   "distinctPicturesMB": null,
+   "pictureSizes": null,
+   "long": [
+    {
+     "at": 173,
+     "afterMoving": -5842,
+     "ms": 370,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": null,
+     "draw": 0,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 1,
+     "top": [
+      "(program) 85",
+      "pack:15346 44",
+      "serialize:15371 41",
+      "withTimeline:7011 39",
+      "spell:6029 18",
+      "build:4837 16"
+     ],
+     "stacks": [
+      "85 ms: (program) < (root)",
+      "41 ms: serialize < save < playWeekNow < playWeek < pmGo",
+      "39 ms: withTimeline < openViewer < act < nextMatch < startManager"
+     ]
+    },
+    {
+     "at": 560,
+     "afterMoving": -5454,
+     "ms": 5314,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": 0,
+     "draw": 958,
+     "newPictures": 578,
+     "newCanvases": 638,
+     "gc": 86,
+     "top": [
+      "build:7543 1014",
+      "plan:7050 644",
+      "createScene:8283 202",
+      "steer:7597 168",
+      "roleOf:7082 165",
+      "dm:7043 159"
+     ],
+     "stacks": [
+      "1025 ms: build < createScene < startViewer < (root)",
+      "697 ms: plan < build < createScene < startViewer < (root)",
+      "235 ms: createScene < startViewer < (root)"
+     ]
+    },
+    {
+     "at": 5874,
+     "afterMoving": -141,
+     "ms": 116,
+     "phase": "preparation",
+     "matchSecond": 0,
+     "toSecond": 0,
+     "draw": 24,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 0,
+     "top": [
+      "(idle) 149"
+     ],
+     "stacks": [
+      "149 ms: (idle) < (root)"
+     ]
+    },
+    {
+     "at": 43241,
+     "afterMoving": 37226,
+     "ms": 419,
+     "phase": "play",
+     "matchSecond": 1187.9,
+     "toSecond": 1188,
+     "draw": 4,
+     "newPictures": 1,
+     "newCanvases": 1,
+     "gc": 259,
+     "top": [
+      "(garbage collector) 259",
+      "(program) 91",
+      "(idle) 19",
+      "getContext 11",
+      "putImageData 10",
+      "drawImage 6"
+     ],
+     "stacks": [
+      "259 ms: (garbage collector) < (root)",
+      "91 ms: (program) < (root)",
+      "19 ms: (idle) < (root)"
+     ]
+    },
+    {
+     "at": 52949,
+     "afterMoving": 46934,
+     "ms": 360,
+     "phase": "play",
+     "matchSecond": 2404.7,
+     "toSecond": 2404.7,
+     "draw": 4,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 174,
+     "top": [
+      "(garbage collector) 174",
+      "(idle) 79",
+      "(program) 56",
+      "drawImage 8",
+      "actorItem:13796 7",
+      "drawFrame:13993 6"
+     ],
+     "stacks": [
+      "174 ms: (garbage collector) < (root)",
+      "79 ms: (idle) < (root)",
+      "56 ms: (program) < (root)"
+     ]
+    },
+    {
+     "at": 64646,
+     "afterMoving": 58631,
+     "ms": 202,
+     "phase": "play",
+     "matchSecond": 2427.6,
+     "toSecond": 2427.6,
+     "draw": 4,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 6,
+     "top": [
+      "(program) 55",
+      "getContext 28",
+      "putImageData 21",
+      "get:12437 13",
+      "(idle) 11",
+      "library:12583 9"
+     ],
+     "stacks": [
+      "55 ms: (program) < (root)",
+      "27 ms: getContext < get < actorItem < build < pictures",
+      "21 ms: putImageData < get < actorItem < build < pictures"
+     ]
+    }
+   ]
+  }
+ ],
+ "outside": 0,
+ "errors": []
+}

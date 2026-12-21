@@ -1,0 +1,186 @@
+{
+ "build": "1.8.0-matchday-qc2b",
+ "file": "soccer-manager-91.html",
+ "rate": 6,
+ "seconds": 60,
+ "over": 100,
+ "periods": [
+  {
+   "label": "whole match",
+   "tapToFirstPicture": 4822,
+   "tapToMovingPlay": 6140,
+   "playSeconds": 59.9,
+   "frames": 3461,
+   "fps": 57.8,
+   "p99": 26.8,
+   "slowerThan30": 18,
+   "slowShare": 0.52,
+   "worstPlay": 476,
+   "worstTransition": 99,
+   "playOver100": 3,
+   "playOver250": 3,
+   "transitionsOver250": 0,
+   "picturesMade": 9630,
+   "cacheMax": 5600,
+   "cacheEnd": 5600,
+   "canvasesMade": 9873,
+   "heapUsedMB": 25.4,
+   "held": {
+    "pictures": 5600,
+    "bytes": 27335368,
+    "heldOver": 1907,
+    "heldOverLongest": 1
+   },
+   "distinctPictures": null,
+   "distinctPicturesMB": null,
+   "pictureSizes": null,
+   "long": [
+    {
+     "at": 211,
+     "afterMoving": -5928,
+     "ms": 410,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": null,
+     "draw": 0,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 0,
+     "top": [
+      "(program) 87",
+      "serialize:15517 54",
+      "pack:15492 53",
+      "withTimeline:7011 47",
+      "spell:6029 29",
+      "build:4837 26"
+     ],
+     "stacks": [
+      "87 ms: (program) < (root)",
+      "55 ms: serialize < save < playWeekNow < playWeek < pmGo",
+      "47 ms: withTimeline < openViewer < act < nextMatch < startManager"
+     ]
+    },
+    {
+     "at": 646,
+     "afterMoving": -5493,
+     "ms": 5283,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": 0,
+     "draw": 1088,
+     "newPictures": 578,
+     "newCanvases": 638,
+     "gc": 82,
+     "top": [
+      "runTicks:7820 872",
+      "plan:7050 531",
+      "steer:7605 215",
+      "nextTake:7096 188",
+      "dm:7043 161",
+      "ballAt:8147 159"
+     ],
+     "stacks": [
+      "887 ms: runTicks < build < createScene < startViewer < (root)",
+      "564 ms: plan < runTicks < build < createScene < startViewer",
+      "212 ms: steer < runTicks < build < createScene < startViewer"
+     ]
+    },
+    {
+     "at": 5930,
+     "afterMoving": -210,
+     "ms": 183,
+     "phase": "preparation",
+     "matchSecond": 0,
+     "toSecond": 0,
+     "draw": 20,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 0,
+     "top": [
+      "(idle) 225"
+     ],
+     "stacks": [
+      "225 ms: (idle) < (root)"
+     ]
+    },
+    {
+     "at": 42563,
+     "afterMoving": 36424,
+     "ms": 376,
+     "phase": "play",
+     "matchSecond": 1116.2,
+     "toSecond": 1117.8,
+     "draw": 362,
+     "newPictures": 2,
+     "newCanvases": 2,
+     "gc": 182,
+     "top": [
+      "(garbage collector) 182",
+      "(program) 87",
+      "getContext 12",
+      "putImageData 11",
+      "(idle) 10",
+      "refine:12271 8"
+     ],
+     "stacks": [
+      "182 ms: (garbage collector) < (root)",
+      "87 ms: (program) < (root)",
+      "12 ms: getContext < get < actorItem < build < drawFrame"
+     ]
+    },
+    {
+     "at": 50967,
+     "afterMoving": 44828,
+     "ms": 476,
+     "phase": "play",
+     "matchSecond": 1631.7,
+     "toSecond": 1641.6,
+     "draw": 461,
+     "newPictures": 4,
+     "newCanvases": 4,
+     "gc": 297,
+     "top": [
+      "(garbage collector) 297",
+      "(program) 95",
+      "putImageData 17",
+      "getContext 10",
+      "get:12574 8",
+      "drawImage 6"
+     ],
+     "stacks": [
+      "297 ms: (garbage collector) < (root)",
+      "95 ms: (program) < (root)",
+      "10 ms: putImageData < get < actorItem < build < pictures"
+     ]
+    },
+    {
+     "at": 64692,
+     "afterMoving": 58552,
+     "ms": 290,
+     "phase": "play",
+     "matchSecond": 2427.3,
+     "toSecond": 2427.3,
+     "draw": 16,
+     "newPictures": 15,
+     "newCanvases": 15,
+     "gc": 73,
+     "top": [
+      "(garbage collector) 73",
+      "(program) 59",
+      "getContext 27",
+      "putImageData 25",
+      "get:12574 15",
+      "(idle) 9"
+     ],
+     "stacks": [
+      "73 ms: (garbage collector) < (root)",
+      "59 ms: (program) < (root)",
+      "26 ms: getContext < get < actorItem < build < pictures"
+     ]
+    }
+   ]
+  }
+ ],
+ "outside": 0,
+ "errors": []
+}

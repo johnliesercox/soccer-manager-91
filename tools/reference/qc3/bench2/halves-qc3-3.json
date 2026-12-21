@@ -1,0 +1,181 @@
+{
+ "build": "1.8.0-matchday-qc3 subs preview",
+ "file": "soccer-manager-91-subs-preview.html",
+ "rate": 6,
+ "seconds": 60,
+ "over": 100,
+ "periods": [
+  {
+   "label": "first half",
+   "tapToFirstPicture": 3902,
+   "tapToMovingPlay": 4854,
+   "playSeconds": 60.5,
+   "frames": 3611,
+   "fps": 59.7,
+   "p99": 23.5,
+   "slowerThan30": 9,
+   "slowShare": 0.25,
+   "worstPlay": 51,
+   "worstTransition": 25,
+   "playOver100": 0,
+   "playOver250": 0,
+   "transitionsOver250": 0,
+   "picturesMade": 14368,
+   "cacheMax": 5540,
+   "cacheEnd": 5540,
+   "canvasesMade": 488,
+   "heapUsedMB": 42.8,
+   "held": {
+    "pictures": 5540,
+    "bytes": 39345472,
+    "pictureBytes": 36820712,
+    "pages": 238,
+    "pagesMade": 238,
+    "heldOver": 4463,
+    "heldOverLongest": 1
+   },
+   "distinctPictures": null,
+   "distinctPicturesMB": null,
+   "pictureSizes": null,
+   "long": [
+    {
+     "at": 566,
+     "afterMoving": -4288,
+     "ms": 270,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": null,
+     "draw": 0,
+     "newPictures": 0,
+     "newCanvases": 0,
+     "gc": 0,
+     "top": [
+      "(program) 118",
+      "pack:15604 90",
+      "serialize:15629 82",
+      "setItem 5",
+      "subsPlay:1652 3",
+      "subsSnapshot:1804 3"
+     ],
+     "stacks": [
+      "118 ms: (program) < (root)",
+      "85 ms: serialize < save < playWeekNow < playWeek < pmGo",
+      "78 ms: pack < set < save < playWeekNow < playWeek"
+     ]
+    },
+    {
+     "at": 854,
+     "afterMoving": -4000,
+     "ms": 3923,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": 0,
+     "draw": 856,
+     "newPictures": 582,
+     "newCanvases": 104,
+     "gc": 27,
+     "top": [
+      "runTicks:7825 601",
+      "plan:7055 315",
+      "drawImage 148",
+      "build:7548 118",
+      "get:12618 116",
+      "roleOf:7087 111"
+     ],
+     "stacks": [
+      "615 ms: runTicks < build < createScene < startViewer < (root)",
+      "334 ms: plan < runTicks < build < createScene < startViewer",
+      "144 ms: build < createScene < startViewer < (root)"
+     ]
+    }
+   ]
+  },
+  {
+   "label": "second half",
+   "tapToFirstPicture": 3511,
+   "tapToMovingPlay": 4156,
+   "playSeconds": 60.5,
+   "frames": 3608,
+   "fps": 59.6,
+   "p99": 23.5,
+   "slowerThan30": 6,
+   "slowShare": 0.17,
+   "worstPlay": 160,
+   "worstTransition": 49,
+   "playOver100": 1,
+   "playOver250": 0,
+   "transitionsOver250": 0,
+   "picturesMade": 8437,
+   "cacheMax": 5600,
+   "cacheEnd": 5600,
+   "canvasesMade": 515,
+   "heapUsedMB": 30.7,
+   "held": {
+    "pictures": 5600,
+    "bytes": 39355712,
+    "pictureBytes": 29343336,
+    "pages": 225,
+    "pagesMade": 463,
+    "heldOver": 5806,
+    "heldOverLongest": 1
+   },
+   "distinctPictures": null,
+   "distinctPicturesMB": null,
+   "pictureSizes": null,
+   "long": [
+    {
+     "at": 292,
+     "afterMoving": -3864,
+     "ms": 3770,
+     "phase": "preparation",
+     "matchSecond": null,
+     "toSecond": 2699.9,
+     "draw": 424,
+     "newPictures": 603,
+     "newCanvases": 85,
+     "gc": 29,
+     "top": [
+      "runTicks:7825 666",
+      "plan:7055 387",
+      "steer:7610 133",
+      "subOff:8444 123",
+      "nextTake:7101 110",
+      "dm:7048 107"
+     ],
+     "stacks": [
+      "689 ms: runTicks < build < createScene < startViewer < (root)",
+      "463 ms: plan < runTicks < build < createScene < startViewer",
+      "129 ms: steer < runTicks < build < createScene < startViewer"
+     ]
+    },
+    {
+     "at": 4220,
+     "afterMoving": 64,
+     "ms": 160,
+     "phase": "play",
+     "matchSecond": 2700.3,
+     "toSecond": 2700.4,
+     "draw": 150,
+     "newPictures": 0,
+     "newCanvases": 2,
+     "gc": 2,
+     "top": [
+      "get:12618 57",
+      "putImageData 32",
+      "library:12772 10",
+      "crowdStrip:12678 8",
+      "rgb:12443 7",
+      "getImageData 6"
+     ],
+     "stacks": [
+      "57 ms: get < actorItem < build < pictures < warm",
+      "31 ms: putImageData < get < actorItem < build < pictures",
+      "8 ms: crowdStrip < warmCrowd < warm < r.warm < go"
+     ]
+    }
+   ]
+  }
+ ],
+ "outside": 0,
+ "errors": []
+}

@@ -1,0 +1,8 @@
+qc3-pauses: 1.8.0-matchday-qc2b, soccer-manager-91.html, processor slowed 6x, 60 s of play each; requests beyond 127.0.0.1 0; page errors 0
+whole match: tap to first picture 4822 ms, to moving play 6140 ms; 59.9 s of play, 57.8 frames a second, slowest 1% 26.8 ms, slower than 30 a second 18 (0.52%); worst frame in play 476 ms, at a cut 99 ms; in play over 100 ms 3, over 250 ms 3; cuts over 250 ms 0; new pictures 9630 (picture cache up to 5600, 5600 at the end), new canvases 9873; heap 25.4 MB; pictures held 5600 in 26.1 MB (their own pixels - MB)
+   410 ms preparation at 0.2 s (match null to null); drawing 0, new pictures 0, new canvases 0, memory clean-up 0; (program) 87; serialize:15517 54; pack:15492 53; withTimeline:7011 47; spell:6029 29; build:4837 26
+   5283 ms preparation at 0.6 s (match null to 0); drawing 1088, new pictures 578, new canvases 638, memory clean-up 82; runTicks:7820 872; plan:7050 531; steer:7605 215; nextTake:7096 188; dm:7043 161; ballAt:8147 159
+   183 ms preparation at 5.9 s (match 0 to 0); drawing 20, new pictures 0, new canvases 0, memory clean-up 0; (idle) 225
+   376 ms play at 42.6 s (match 1116.2 to 1117.8); drawing 362, new pictures 2, new canvases 2, memory clean-up 182; (garbage collector) 182; (program) 87; getContext 12; putImageData 11; (idle) 10; refine:12271 8
+   476 ms play at 51.0 s (match 1631.7 to 1641.6); drawing 461, new pictures 4, new canvases 4, memory clean-up 297; (garbage collector) 297; (program) 95; putImageData 17; getContext 10; get:12574 8; drawImage 6
+   290 ms play at 64.7 s (match 2427.3 to 2427.3); drawing 16, new pictures 15, new canvases 15, memory clean-up 73; (garbage collector) 73; (program) 59; getContext 27; putImageData 25; get:12574 15; (idle) 9
