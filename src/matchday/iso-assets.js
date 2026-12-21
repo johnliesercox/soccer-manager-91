@@ -20,6 +20,41 @@
   const sheets = {};                               // style -> spr -> { img, manifest, keepers, crowd, grass, index }
   const cache = new Map(); const CACHE_MAX = 2400, LIB_CACHE_MAX = 5600; let builtCount = 0, libCount = 0;   // builtCount: every frame recoloured since the page loaded (for tools)
   let createCanvas = (w, h) => { const c = root.document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  // Stage Q, Q-c3 (John, 21 December 2026: "Reduce unnecessary player picture and canvas creation during playback"; "Address
+  // garbage collection pauses"). A match asks for about 14,000 different player pictures, and until Q-c3 each was made on a canvas
+  // of its own: some 11,000 canvases a minute of play, made and thrown away, and the browser's memory clean-ups grew with them to
+  // freezes of 150 to 1,800 ms on the six-times-slowed stand-in. The pictures the library makes now share small canvases ("pages",
+  // each kept under the size at which a browser moves a canvas to the graphics card, so that writing a picture into one stays
+  // cheap). A page is divided into cells of one size; a picture takes a cell of its size class. A cell freed when the cache gives
+  // up a picture is used again by the next picture of that class, and the picture given up is marked dead (dead: true), so that
+  // nothing goes on drawing it from a cell that now holds another. The pixels of every picture are exactly those it had on its own
+  // canvas. Drawn at full size it is drawn straight from its cell, which puts the same pixels on the screen; drawn smaller with
+  // smoothing (the zoomed-out camera) a browser blends a part of a page differently from a whole canvas at the edges, so it is first
+  // copied to a canvas of its own size, one kept for each size and used again (alone()), and drawn from that as before.
+  // The pages are limited (MAX_PAGES, about 39 MB, what the pictures held before Q-c3): once they are all in use, a size class
+  // with no free cell gives up its own picture longest unused (each class keeps its pictures in the order last used, lru), so that
+  // the cells freed in one class cannot make the pages grow in another. A class seen for the first time always gets a page.
+  const PAGE = 248, CELL_STEP = 4, MAX_PAGES = 160; const atlas = new Map(); let pagesMade = 0, pagesInUse = 0, atlasOn = true;   // (atlasOn: test-qc3-atlas.js compares the pages with canvases of their own)
+  const clearAtlas = () => { atlas.clear(); pagesInUse = 0; };
+  function slotFor(spr, w, h){
+    if (!atlasOn) return null;
+    const cw = Math.ceil(w/CELL_STEP)*CELL_STEP, ch = Math.ceil(h/CELL_STEP)*CELL_STEP; if (cw > PAGE || ch > PAGE) return null;
+    const bk = spr+'|'+cw+'x'+ch; let b = atlas.get(bk); if (!b){ b = { free: [], pages: 0, lru: new Map() }; atlas.set(bk, b); }
+    if (b.free.length) return b.free.pop();
+    if (pagesInUse < MAX_PAGES || !b.pages){ const page = createCanvas(PAGE, PAGE); const ctx = page.getContext('2d'); pagesMade++; pagesInUse++; b.pages++;
+      const nx = Math.floor(PAGE/cw), ny = Math.floor(PAGE/ch); for (let y=ny-1; y>=0; y--) for (let x=nx-1; x>=0; x--) b.free.push({ page, ctx, x: x*cw, y: y*ch, b });
+      return b.free.pop(); }
+    const k = b.lru.keys().next().value, p = b.lru.get(k); b.lru.delete(k); cache.delete(k); p.dead = true; return p.slot;
+  }
+  // a picture in a cell: drawn as ctx.drawImage(p.canvas, p.sx, p.sy, p.width, p.height, ...); getContext('2d').getImageData
+  // reads its own pixels, as from a canvas of its own (the tools and the suites that look at a picture's pixels use it)
+  function Pic(slot, w, h){ this.canvas = slot.page; this.sx = slot.x; this.sy = slot.y; this.width = w; this.height = h; this.slot = slot; this.dead = false; this.feet = 0; this.spr = 0; }
+  Pic.prototype.getContext = function(){ const p = this; return { canvas: p, getImageData: (x, y, w, h) => p.slot.ctx.getImageData(p.sx + x, p.sy + y, w, h) }; };
+  const forget = cv => { if (cv instanceof Pic){ cv.dead = true; cv.slot.b.lru.delete(cv.key); cv.slot.b.free.push(cv.slot); } };
+  const lone = new Map();
+  function alone(p){ if (!(p instanceof Pic)) return p; const k = p.width+'x'+p.height; let c = lone.get(k);
+    if (!c){ c = createCanvas(p.width, p.height); c.g = c.getContext('2d'); lone.set(k, c); }
+    c.g.globalCompositeOperation = 'copy'; c.g.drawImage(p.canvas, p.sx, p.sy, p.width, p.height, 0, 0, p.width, p.height); c.g.globalCompositeOperation = 'source-over'; return c; }
   let style = 'B';
 
   // ---- colours ----
@@ -204,7 +239,7 @@
     const set = sheets[style] && sheets[style][spr]; if (!set) return null;
     const pattern = kit.gk? 'plain' : (kit.pattern||'plain'); const hs = (variant.style||0);
     const key = style+'|'+spr+'|'+kit.primary+'|'+kit.secondary+'|'+pattern+'|'+(kit.gk?'g':'')+'|'+(kit.card||'')+'|'+variant.skin+'|'+variant.hair+'|'+hs+'|'+dir+'|'+pose+'|'+frame;
-    let cv = cache.get(key); if (cv){ cache.delete(key); cache.set(key, cv); return cv; }   // the one given up when the cache is full is the one longest unused
+    let cv = cache.get(key); if (cv){ cache.delete(key); cache.set(key, cv); if (cv instanceof Pic){ const L = cv.slot.b.lru; L.delete(key); L.set(key, cv); } return cv; }   // the one given up when the cache is full is the one longest unused
     // the style's own library first (a goalkeeper has a row for each hairstyle there), then the sheets
     const lib = set.lib && set.lib.plane? set.lib : null; const lk = (kit.gk? 'gk|' : '')+pose+'|'+frame+'|';
     const fl = lib? (lib.index.get(lk+hs+'|'+dir) || lib.index.get(lk+'0|'+dir)) : null;
@@ -221,13 +256,15 @@
     const plane = fl? lib.plane : (kit.gk? set.keeperPlane : set.plane);
     if (plane && f.x >= 0 && f.y >= 0 && f.x + f.w <= plane.w && f.y + f.h <= plane.h){
       // the quick way: the cell is read from the sheet's one-byte-a-pixel copy and written straight to its canvas
-      cv = createCanvas(f.w, f.h); const ctx = cv.getContext('2d'); const img = scratchImage(ctx, f.w, f.h); const d = img.data; const src = plane.data, W = plane.w; const table = tableFor(kit, variant, fl? (lib.meta.tones || set.manifest.tones) : set.manifest.tones);
+      const slot = slotFor(spr, f.w, f.h);   // (Stage Q, Q-c3: a cell of a shared page; null only with the pages switched off)
+      const ctx = slot? slot.ctx : (cv = createCanvas(f.w, f.h)).getContext('2d'); const img = scratchImage(ctx, f.w, f.h); const d = img.data; const src = plane.data, W = plane.w; const table = tableFor(kit, variant, fl? (lib.meta.tones || set.manifest.tones) : set.manifest.tones);
       const stripe = !kit.gk && pattern!=='plain' && plane.patterned? bit : 0;
       for (let y=0, o=0; y<f.h; y++){ let i = (f.y + y)*W + f.x; for (let x=0; x<f.w; x++, i++, o+=4){
         const v = src[i]; if (!v){ d[o] = 0; d[o+1] = 0; d[o+2] = 0; d[o+3] = 0; continue; }
         let m, k; if (v < PLANE_SHIRT){ m = (v - 1) >> 3; k = (v - 1) & 7; } else { const u = v - PLANE_SHIRT; k = u & 7; m = ((u >> 3) & stripe)? TRIM : SHIRT; }
         const c = (m*8 + k)*3; d[o] = table[c]; d[o+1] = table[c+1]; d[o+2] = table[c+2]; d[o+3] = 255; } }
-      ctx.putImageData(img, 0, 0); cv.feet = f.feet; cv.spr = spr;
+      if (slot){ ctx.putImageData(img, slot.x, slot.y); cv = new Pic(slot, f.w, f.h); cv.key = key; slot.b.lru.set(key, cv); } else ctx.putImageData(img, 0, 0);
+      cv.feet = f.feet; cv.spr = spr;
     } else {
     const src = kit.gk? set.keepers : set.img;
     cv = createCanvas(f.w, f.h); const ctx = cv.getContext('2d'); ctx.drawImage(src, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
@@ -240,7 +277,7 @@
     // A style with its own library moves in more frames (an eight-frame walk and a twelve-frame run against four and six),
     // so one match's working set of pictures is over twice as many, each a smaller canvas: it is given room for them, so
     // that pictures are not made, thrown away and made again all match (which the browser pays for in long frames)
-    if (cache.size >= (set.lib? LIB_CACHE_MAX : CACHE_MAX)) cache.delete(cache.keys().next().value);
+    if (cache.size >= (set.lib? LIB_CACHE_MAX : CACHE_MAX)){ const old = cache.keys().next().value; forget(cache.get(old)); cache.delete(old); }
     cache.set(key, cv); return cv;
   }
 
@@ -329,14 +366,20 @@
   const maskAt = (mask, u, v) => mask[Math.min(MASK_N-1, Math.floor(v*MASK_N))*MASK_N + Math.min(MASK_N-1, Math.floor(u*MASK_N))]===1;
 
   MD.isoAssets = { MATS, load, register, has, get, crowdStrip, crowdReach, grass, standTexture, pieceTexture, pieceMask, pieceCrowd, maskAt, MASK_N, available, paletteFor, toneRGB,
-    setStyle(s){ style = s; cache.clear(); texCache.clear(); }, getStyle(){ return style; },
-    setCanvasFactory(f){ createCanvas = f; cache.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, libBuilt(){ return libCount; },
+    // (Stage Q, Q-c3: clearing the cache drops its pages too; a picture still held elsewhere keeps its page and its pixels, as a
+    // canvas of its own did, since no cell of a dropped page is used again)
+    setStyle(s){ style = s; cache.clear(); clearAtlas(); texCache.clear(); }, getStyle(){ return style; },
+    useAtlas(on){ atlasOn = !!on; cache.clear(); clearAtlas(); }, alone,
+    setCanvasFactory(f){ createCanvas = f; cache.clear(); clearAtlas(); lone.clear(); texCache.clear(); scratch.clear(); }, cacheSize(){ return cache.size; }, built(){ return builtCount; }, libBuilt(){ return libCount; },
     // the view's allowance of new pictures for the frame it is about to draw (Infinity: no limit), and whether the last picture asked for was refused under it
     allow(n){ allowance = n; }, refused(){ return refusedLast; },
     // a man was shown his last picture once more under the allowance (n: how many frames running, never more than one)
     heldOver(n){ heldOverCount++; if (n > heldOverLongest) heldOverLongest = n; },
     // how many player pictures are being kept ready and what they hold in memory (four bytes a pixel): watched as the library grows
-    held(){ let px = 0; for (const cv of cache.values()) px += cv.width*cv.height; return { pictures: cache.size, bytes: px*4, heldOver: heldOverCount, heldOverLongest }; },
+    // (Stage Q, Q-c3: bytes is now what is really held, the pages in use and any picture on a canvas of its own; pictureBytes is
+    // the pictures' own pixels, the figure bytes gave before; pages counts the pages in use, pagesMade every page since loading)
+    held(){ let px = 0, own = 0; for (const cv of cache.values()){ px += cv.width*cv.height; if (!(cv instanceof Pic)) own += cv.width*cv.height; } const pages = pagesInUse;
+      return { pictures: cache.size, bytes: (pages*PAGE*PAGE + own)*4, pictureBytes: px*4, pages, pagesMade, heldOver: heldOverCount, heldOverLongest }; },
     // the players' sheets the drawn style holds: how many sheet images and their pixels (a browser may keep a sheet at four
     // bytes a pixel while it is being read), and the bytes of the one-byte-a-pixel copies the pictures are made from
     sheetsHeld(){ const by = sheets[style] || {}; const seen = new Set(); let images = 0, pixels = 0, copies = 0;

@@ -153,9 +153,11 @@
       }
       const sp = it.sprite;
       if (zk!==1){ const sw = Math.max(1, Math.round(sp.width*zk)), sh = Math.max(1, Math.round(sp.height*zk)), bx = it.sx - (sw>>1), by = it.sy - Math.round(sp.feet*zk);
-        ctx.imageSmoothingEnabled = true; ctx.drawImage(sp, bx, by, sw, sh); ctx.imageSmoothingEnabled = false; it.box = { x: bx, y: by, w: sw, h: sh }; continue; }
+        // (Stage Q, Q-c3: a picture of the library sits in a cell of a shared page, p.canvas at p.sx, p.sy; drawn smaller it is
+        // drawn from a canvas of its own size, as before, so that its edges blend exactly as they did; iso-assets.js)
+        ctx.imageSmoothingEnabled = true; ctx.drawImage(sp.canvas? MD.isoAssets.alone(sp) : sp, bx, by, sw, sh); ctx.imageSmoothingEnabled = false; it.box = { x: bx, y: by, w: sw, h: sh }; continue; }
       const bx = it.sx - (sp.width>>1), by = it.sy - sp.feet;
-      ctx.drawImage(sp, bx, by);
+      if (sp.canvas) ctx.drawImage(sp.canvas, sp.sx, sp.sy, sp.width, sp.height, bx, by, sp.width, sp.height); else ctx.drawImage(sp, bx, by);
       it.box = { x: bx, y: by, w: sp.width, h: sp.height };
     }
     // a flash of contact: a header or volley struck, a catch, a parry, a block, the woodwork (two frames of a small burst,

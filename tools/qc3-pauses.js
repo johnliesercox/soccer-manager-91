@@ -79,7 +79,7 @@ const INIT = () => {
     const tEnd = Date.now() + (SECONDS*RATE + 240)*1000;
     for (;;){ await sleep(1000); const run = await page.evaluate(() => { const F = window.__q3.frames; let s = 0; for (let i = 1; i < F.length; i++) if (F[i].playing && F[i - 1].playing) s += F[i].t - F[i - 1].t; return s; });
       if (run >= SECONDS*1000 || Date.now() > tEnd) break; }
-    const data = await page.evaluate(() => { window.__q3.stop(); const Q = window.__q3; let kp = 0; if (Q.keys) for (const v of Q.keys.values()) kp += v; return { frames: Q.frames.slice(), renders: Q.renders.slice(), heap: performance.memory? performance.memory.usedJSHeapSize : null, sizes: Q.sizes || null, keys: Q.keys? Q.keys.size : null, keyMB: Q.keys? +(kp*4/1048576).toFixed(1) : null }; });
+    const data = await page.evaluate(() => { window.__q3.stop(); const Q = window.__q3; let kp = 0; if (Q.keys) for (const v of Q.keys.values()) kp += v; return { frames: Q.frames.slice(), renders: Q.renders.slice(), heap: performance.memory? performance.memory.usedJSHeapSize : null, sizes: Q.sizes || null, held: (window.Matchday.isoAssets && window.Matchday.isoAssets.held)? window.Matchday.isoAssets.held() : null, keys: Q.keys? Q.keys.size : null, keyMB: Q.keys? +(kp*4/1048576).toFixed(1) : null }; });
     let samples = [], nodes = new Map(), parent = new Map();
     if (PROFILE){ const { profile } = await cdp.send('Profiler.stop'); nodes = new Map(profile.nodes.map(n => [n.id, n])); for (const n of profile.nodes) for (const c of (n.children || [])) parent.set(c, n.id);
       let t = profile.startTime; samples = profile.samples.map((s, i) => { t += profile.timeDeltas[i] || 0; return { id: s, t: (t - profile.startTime)/1000 + at0 }; }); }
@@ -110,7 +110,7 @@ const INIT = () => {
       worstPlay: genuine.length? Math.round(Math.max(...genuine.map(f => f.d))) : null, worstTransition: inPlay.some(f => f.phase === 'transition')? Math.round(Math.max(...inPlay.filter(f => f.phase === 'transition').map(f => f.d))) : null,
       playOver100: genuine.filter(f => f.d > 100).length, playOver250: genuine.filter(f => f.d > 250).length, transitionsOver250: inPlay.filter(f => f.phase === 'transition' && f.d > 250).length,
       picturesMade: frames.reduce((x, f) => x + (f.newPictures || 0), 0), cacheMax: Math.max(...F.map(f => f.cache || 0)), cacheEnd: F.length? F[F.length - 1].cache : null, canvasesMade: frames.reduce((x, f) => x + (f.newCanvases || 0), 0),
-      heapUsedMB: heapUse? +(heapUse.usedSize/1048576).toFixed(1) : null, distinctPictures: data.keys, distinctPicturesMB: data.keyMB, pictureSizes: data.sizes, long };
+      heapUsedMB: heapUse? +(heapUse.usedSize/1048576).toFixed(1) : null, held: data.held, distinctPictures: data.keys, distinctPicturesMB: data.keyMB, pictureSizes: data.sizes, long };
     periods.push(per); return per; };
   if (HALVES){
     await watch('[data-a="pm-htwatch"]', 'first half');
@@ -127,7 +127,7 @@ const INIT = () => {
   if (OUT) fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
   console.log(`qc3-pauses: ${build}, ${FILE}, processor slowed ${RATE}x, ${SECONDS} s of play each; requests beyond 127.0.0.1 ${outside}; page errors ${errors.length}`);
   for (const p of periods){
-    console.log(`${p.label}: tap to first picture ${p.tapToFirstPicture} ms, to moving play ${p.tapToMovingPlay} ms; ${p.playSeconds} s of play, ${p.fps} frames a second, slowest 1% ${p.p99} ms, slower than 30 a second ${p.slowerThan30} (${p.slowShare}%); worst frame in play ${p.worstPlay} ms, at a cut ${p.worstTransition} ms; in play over 100 ms ${p.playOver100}, over 250 ms ${p.playOver250}; cuts over 250 ms ${p.transitionsOver250}; new pictures ${p.picturesMade} (picture cache up to ${p.cacheMax}, ${p.cacheEnd} at the end), new canvases ${p.canvasesMade}; heap ${p.heapUsedMB} MB${p.distinctPictures !== null? `; different pictures asked for so far ${p.distinctPictures} (${p.distinctPicturesMB} MB)` : ''}`);
+    console.log(`${p.label}: tap to first picture ${p.tapToFirstPicture} ms, to moving play ${p.tapToMovingPlay} ms; ${p.playSeconds} s of play, ${p.fps} frames a second, slowest 1% ${p.p99} ms, slower than 30 a second ${p.slowerThan30} (${p.slowShare}%); worst frame in play ${p.worstPlay} ms, at a cut ${p.worstTransition} ms; in play over 100 ms ${p.playOver100}, over 250 ms ${p.playOver250}; cuts over 250 ms ${p.transitionsOver250}; new pictures ${p.picturesMade} (picture cache up to ${p.cacheMax}, ${p.cacheEnd} at the end), new canvases ${p.canvasesMade}; heap ${p.heapUsedMB} MB; pictures held ${p.held? p.held.pictures + ' in ' + (p.held.bytes/1048576).toFixed(1) + ' MB (their own pixels ' + (p.held.pictureBytes !== undefined? (p.held.pictureBytes/1048576).toFixed(1) : '-') + ' MB' + (p.held.pages !== undefined? ', ' + p.held.pages + ' pages' : '') + ')' : '-'}${p.distinctPictures !== null? `; different pictures asked for so far ${p.distinctPictures} (${p.distinctPicturesMB} MB)` : ''}`);
     for (const f of p.long) console.log(`   ${f.ms} ms ${f.phase} at ${(f.at/1000).toFixed(1)} s (match ${f.matchSecond} to ${f.toSecond}); drawing ${f.draw}, new pictures ${f.newPictures}, new canvases ${f.newCanvases}, memory clean-up ${f.gc}; ${f.top.join('; ')}`);
   }
   process.exit(errors.length || outside? 1 : 0);

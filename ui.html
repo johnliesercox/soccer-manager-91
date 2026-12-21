@@ -807,7 +807,7 @@ const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qc2b';   // milestone 4, Stage Q, Q-c2 final: setup and first picture (stable shapes in the match code, the second half built from the first half's carry-over; the Pre-match screen's crowd preparation of the Q-c2 test build withdrawn, John, 21 December 2026); no change to any picture
+const APP_VERSION = '1.8.0-matchday-qc3';   // milestone 4, Stage Q, Q-c3: smoothness and memory (the player pictures on shared pages, so that playback no longer makes and throws away a canvas for every picture); no change to any picture
 const CHANGELOG = [
   { v:'1.8.0', when:'December 2026', notes:[
     'Three ways to follow a match. Play the match now opens a Pre-match screen, and from there you can watch the match, follow it as a text match in about 50 seconds, or take the instant result. All three give exactly the same result, and you can skip to the result at any time.',

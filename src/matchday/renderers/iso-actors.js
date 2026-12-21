@@ -285,7 +285,8 @@
     // over this frame's allowance of new pictures (a style with its own library; iso-assets.js): the picture he was last shown
     // in at this size, once more, and failing that the picture is made after all. A man is never left without one.
     if (!sprite && MD.isoAssets && MD.isoAssets.refused && MD.isoAssets.refused()){
-      if (a.shown && a.shownSpr===spr){ sprite = a.shown; a.stale = (a.stale||0) + 1; if (MD.isoAssets.heldOver) MD.isoAssets.heldOver(a.stale); }
+      // (Stage Q, Q-c3: not a picture the library has since given up, whose cell may now hold another; iso-assets.js)
+      if (a.shown && a.shownSpr===spr && !a.shown.dead){ sprite = a.shown; a.stale = (a.stale||0) + 1; if (MD.isoAssets.heldOver) MD.isoAssets.heldOver(a.stale); }
       else sprite = MD.isoAssets.get(k, variant, a.dir, pose, frame, spr, true);
     } else a.stale = 0;
     if (!sprite && MD.isoMoves){ const fb = MD.isoMoves.fallback(pose, frame); if (fb) sprite = (MD.isoAssets && MD.isoAssets.get(k, variant, a.dir, fb.pose, fb.frame, spr)) || SP.get(k, variant, a.dir, fb.pose, fb.frame, spr); }   // a style's own movement asked for before its sheet is read
