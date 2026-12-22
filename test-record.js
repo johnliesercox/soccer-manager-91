@@ -8,6 +8,10 @@
 // test-extra-time-goals.js and test-free-agent-counters.js prove what each of them changes, and that switched off the engine is the engine before.
 const E = require('./engine.js'); E.CFG.FIXES.ET_GOALS_ONCE = false; E.CFG.FIXES.FREE_AGENT_COUNTERS = false; const E150 = require('./legacy/engine.v150.js');
 E.CFG.TACTICS.on = false;   // the comparison with 1.5.0 is of everything but the match plans (the tactics milestone), which test-tactics.js covers
+E.CFG.QB5E.NO_YOUTH_WAGE = false;   // (Q-d1, 22 December 2026) Q38, approved by John that day: a club with no youth coach pays no youth
+// coach wage. Every club starts without one, so the rule changes every club's balance by design; this suite holds the balances to
+// the 1.5.0 engine, so it compares with Q38 off, as it does with the two corrections above. Q38 is tested in test-qd1.js. No check
+// here is changed.
 let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c){ fails++; console.log('FAIL', m); } };
 const SEEDS = [1991, 7, 42, 2026];
 let matches = 0, goals = 0, afterRed = 0, secondYellows = 0, outOfOrder = 0, movedGoals = 0, movedCards = 0, oddMinutes = 0;
