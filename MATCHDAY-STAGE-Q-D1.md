@@ -25,7 +25,8 @@ section 13) under the approved plan (`MATCHDAY-STAGE-Q-D-PLAN.md`, sections 5.1 
   in any career.
 * **Saves:** the largest game (eight managers, 25 seasons) stores about 391 KB; a single-player game about 150 KB in its first
   season and 320 KB after 50 (section 8). Whether nine of the largest fit in a phone's storage is measured in the browser in Q-d2.
-* **Final regression:** section 10.
+* **Final regression:** 88 suites, 85 passed. Only the three accepted exceptions failed, with their limits unchanged, and every
+  matchday scene is identical to the reference (section 10).
 * **Estimate:** Q-d1 used about three quarters of a day of its 1.5. The remaining Q-d estimate is in section 11.
 
 ## 2. What Q-d1 covered
@@ -253,7 +254,35 @@ never the repository, and each was caught by the career runner or the suite:
 * `test-contracts.js` with its old loop;
 * Q38 ignored by the weekly charge.
 
-**Final regression:** (to follow).
+**Changes to existing suites, each documented in the suite, no check removed or loosened:**
+* `test-presentation-only.js`: the same method as at D-a, Q-a and Q-b5e. The engine of the approved Q-c3 build is kept byte for
+  byte as `legacy/engine.qc3.js`, and Q-d1's four listed engine changes, taken out again, must leave it to the letter. The Q-b5e
+  check then starts from what is left.
+* `test-record.js`: it holds every club's balance to the 1.5.0 engine, and Q38 changes every club's balance by design, so it
+  compares with Q38 off, as it already does with the two earlier corrections.
+* `test-qb5e.js` and `test-qb5e-ui.js`: section 3.
+* `test-contracts.js`: section 4.
+
+**Full regression** (`tools/run-regression.sh` on `239c780`, whose game files are those of `0a28254`; clean tree, all seven
+prerequisites prepared and checked; 19:50 to 21:13; `tools/reference/qd1/regression.txt`): **88 suites, 85 passed** (one more suite
+than at Q-c4, `test-qd1.js`). The three that did not are the accepted exceptions, failing as before with their limits unchanged:
+* Q25 on large desktop screens, 3 of 2,950 frames;
+* Q30, 153 frames against 150;
+* the setup stopwatch, 421 ms against 400.
+
+**Two runs that did not count:**
+* The first full regression, of `0a28254`, was stopped when the presentation-only safeguard failed for want of its Q-d1 layer.
+* The second, of `c19518e` (`tools/reference/qd1/regression-first.txt`), found two suites failing outside the exceptions:
+  `test-record.js`, corrected as above; and `test-qb5b.js`, stopped by the machine for lack of memory while it ran beside another
+  suite (exit 137), which passed in the run that counts.
+* While those runs were going I ran three things briefly: a check of the career runner's file (it played its two-season smoke set,
+  about two seconds), the presentation-only suite and `test-record.js`. All three happened during the parallel part, not the timed
+  suites, and neither of those runs is the one reported. The run that counts had nothing else beside it.
+* The machine's session process restarted during the run that counts; the run carried on to the end undisturbed.
+
+**Pictures unchanged:** the strict scene fingerprint, run alone afterwards, is identical to the reference in all 72 scenes
+(`tools/reference/qd1/fingerprint.txt`). Q-d1 changes no picture, and the whole-frame checksum suites passed in the regression. The
+three repeated whole-frame runs he asked for are in Q-d3 and Q-d6.
 
 ## 11. Proposed correction, estimate, and the rest of Q-d
 
@@ -294,4 +323,6 @@ The six-day estimate stands. With Q-d1 finishing early, the extra coverage fits 
 |---|---|
 | `a3d72e8` | APPROVED BY JOHN: Q-c4 and Q-c closed, the Q-d plan approved; `MATCHDAY-STAGE-Q-C4-APPROVAL.md`; the release checklist's migration items (3.6 to 3.8) |
 | `0a28254` | WORK IN PROGRESS: Q38, `test-qd1.js`, Q36, the career runner, the balance tool and the records |
-| This commit | CHECKPOINT: this report, the backlog, the regression record |
+| `c19518e` | WORK IN PROGRESS: the presentation-only safeguard's Q-d1 layer; the boundary cases; the draft report |
+| `239c780` | WORK IN PROGRESS: `test-record.js` with Q38 off; the first regression record. The tested code (game files as `0a28254`) |
+| This commit | CHECKPOINT: this report, the backlog, the final regression record |
