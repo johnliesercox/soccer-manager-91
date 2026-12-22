@@ -1,0 +1,15 @@
+qc3-pauses: 1.8.0-matchday-qc2b subs preview, soccer-manager-91-subs-preview.html, processor slowed 6x, 60 s of play each; requests beyond 127.0.0.1 0; page errors 0
+first half: tap to first picture 4729 ms, to moving play 6600 ms; 60.2 s of play, 47.7 frames a second, slowest 1% 44.5 ms, slower than 30 a second 144 (5.02%); worst frame in play 732 ms, at a cut 49 ms; in play over 100 ms 4, over 250 ms 3; cuts over 250 ms 0; new pictures 10533 (picture cache up to 5600, 5600 at the end), new canvases 10748; heap 22.4 MB; pictures held 5600 in 26.9 MB (their own pixels - MB)
+   458 ms preparation at 0.9 s (match null to null); drawing 0, new pictures 0, new canvases 0, memory clean-up 0; 
+   5083 ms preparation at 1.4 s (match null to 0); drawing 1695, new pictures 582, new canvases 642, memory clean-up 0; 
+   108 ms preparation at 6.5 s (match 0 to 0); drawing 23, new pictures 0, new canvases 0, memory clean-up 0; 
+   113 ms play at 32.0 s (match 284.8 to 284.9); drawing 24, new pictures 2, new canvases 2, memory clean-up 0; 
+   732 ms play at 46.0 s (match 490.7 to 490.8); drawing 20, new pictures 3, new canvases 3, memory clean-up 0; 
+   652 ms play at 57.9 s (match 737.5 to 737.6); drawing 635, new pictures 0, new canvases 0, memory clean-up 0; 
+   262 ms play at 65.5 s (match 751.7 to 751.7); drawing 4, new pictures 5, new canvases 5, memory clean-up 0; 
+second half: tap to first picture 4485 ms, to moving play 5531 ms; 60.1 s of play, 50.2 frames a second, slowest 1% 43.6 ms, slower than 30 a second 118 (3.91%); worst frame in play 1758 ms, at a cut 90 ms; in play over 100 ms 3, over 250 ms 2; cuts over 250 ms 0; new pictures 7915 (picture cache up to 5600, 5600 at the end), new canvases 8180; heap 27.6 MB; pictures held 5600 in 28.4 MB (their own pixels - MB)
+   5079 ms preparation at 0.3 s (match null to 2699.9); drawing 795, new pictures 603, new canvases 645, memory clean-up 0; 
+   124 ms preparation at 5.4 s (match 2699.9 to 2700.1); drawing 10, new pictures 3, new canvases 3, memory clean-up 0; 
+   1758 ms play at 5.8 s (match 2700.7 to 2700.8); drawing 1702, new pictures 0, new canvases 0, memory clean-up 0; 
+   206 ms play at 42.2 s (match 4621 to 4621.1); drawing 186, new pictures 0, new canvases 1, memory clean-up 0; 
+   384 ms play at 57.2 s (match 4659.1 to 4659.2); drawing 362, new pictures 4, new canvases 4, memory clean-up 0; 

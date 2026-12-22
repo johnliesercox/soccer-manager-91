@@ -1,0 +1,7 @@
+qc3-pauses: 1.8.0-matchday-qc3 subs preview, soccer-manager-91-subs-preview.html, processor slowed 6x, 60 s of play each; requests beyond 127.0.0.1 0; page errors 0
+first half: tap to first picture 4644 ms, to moving play 5653 ms; 60.9 s of play, 54.1 frames a second, slowest 1% 35.2 ms, slower than 30 a second 48 (1.46%); worst frame in play 76 ms, at a cut 40 ms; in play over 100 ms 0, over 250 ms 0; cuts over 250 ms 0; new pictures 13762 (picture cache up to 5560, 5560 at the end), new canvases 478; heap 35.5 MB; pictures held 5560 in 37.5 MB (their own pixels 35.2 MB, 237 pages)
+   361 ms preparation at 0.6 s (match null to null); drawing 0, new pictures 0, new canvases 0, memory clean-up 0; 
+   4642 ms preparation at 0.9 s (match null to 0); drawing 954, new pictures 582, new canvases 104, memory clean-up 0; 
+second half: tap to first picture 4269 ms, to moving play 5038 ms; 60.8 s of play, 55.4 frames a second, slowest 1% 32.7 ms, slower than 30 a second 32 (0.95%); worst frame in play 250 ms, at a cut 46 ms; in play over 100 ms 1, over 250 ms 0; cuts over 250 ms 0; new pictures 8213 (picture cache up to 5600, 5600 at the end), new canvases 498; heap 21.9 MB; pictures held 5600 in 37.5 MB (their own pixels 28.4 MB, 224 pages)
+   4605 ms preparation at 0.3 s (match null to 2699.9); drawing 587, new pictures 603, new canvases 85, memory clean-up 0; 
+   250 ms play at 5.1 s (match 2700.4 to 2700.5); drawing 218, new pictures 0, new canvases 4, memory clean-up 0; 

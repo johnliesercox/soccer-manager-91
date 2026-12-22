@@ -1,0 +1,2346 @@
+{
+ "started": "2026-12-22T10:42:04.978Z",
+ "builds": [
+  {
+   "label": "ref",
+   "dir": "/home/claude/qc-sites/ref"
+  },
+  {
+   "label": "qc2b",
+   "dir": "/home/claude/qc-sites/qc2b"
+  },
+  {
+   "label": "qc3",
+   "dir": "/home/claude/soccer-manager-91"
+  }
+ ],
+ "rounds": 3,
+ "parts": [
+  "page",
+  "subs",
+  "menu"
+ ],
+ "fixture": "/home/claude/qc4/bench/fixture.json",
+ "machine": {
+  "cores": 2,
+  "model": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+ },
+ "results": {
+  "ref": [
+   {
+    "m": {
+     "page: start-up to the title": 1063.2,
+     "page: art ready": 3325.1,
+     "page: Play to Pre-match (median)": 17.2,
+     "page: Back to club": 27.1,
+     "page: Pre-match changes nothing (1 = yes)": 1,
+     "page: Text to first line": 113.9,
+     "page: Instant result": 63.8,
+     "page: Money summary": 31,
+     "page: Money forecast": 31.2,
+     "page: Money statement": 30.9,
+     "page: after match, Skip": 126,
+     "page: after match, Full time": 28.7,
+     "page: after match, Continue": 30.3,
+     "page: after match, the week's close": 30.6,
+     "page: after match, worst frame": 100,
+     "memory: start-up heap MB": 5,
+     "memory: after first match built MB (no clean-up forced from Q-c2)": 19.5,
+     "memory: peak in first match MB": 29.4,
+     "memory: after 20 matches MB": 14.3,
+     "memory: trend last 10, KB a match": 19,
+     "memory: pictures held after 20 matches": 921,
+     "memory: picture MB after 20 matches": 6.3,
+     "memory: elements after 20 matches": 2389,
+     "page: requests beyond 127.0.0.1": 0,
+     "page: scene, matches 11 to 20 at full speed (median)": 971,
+     "watch cold: tapToFirstPicture": 1862.6,
+     "watch cold: weekPlayedUntilScreen": 54.6,
+     "watch cold: timeline": 56.9,
+     "watch cold: scene": 1570.7,
+     "watch cold: firstFrame": 128.4,
+     "watch cold: scenesBuilt": 1,
+     "watch cold: worstFrameNext10s": 16.8,
+     "watch cold: peakHeapMB": 29.4,
+     "watch cold: longest frame before first picture": 1983.3,
+     "watch warm: tapToFirstPicture": 1453.3,
+     "watch warm: weekPlayedUntilScreen": 31.3,
+     "watch warm: timeline": 61.1,
+     "watch warm: scene": 1259.1,
+     "watch warm: firstFrame": 52.7,
+     "watch warm: scenesBuilt": 1,
+     "watch warm: worstFrameNext10s": 83.3,
+     "watch warm: peakHeapMB": 30.9,
+     "watch warm: longest frame before first picture": 1516.6,
+     "preview stand-in: tap to first picture, first half": 4012,
+     "preview stand-in: tap to first picture, second half": 5087,
+     "preview stand-in: worst frame, first half": 466.6,
+     "preview stand-in: worst frame, second half": 6099.8,
+     "preview stand-in: slower than 30 a second %, first half": 1.5,
+     "preview stand-in: slower than 30 a second %, second half": 1.7,
+     "preview stand-in: heap at the end MB": 113.2,
+     "half-time, desktop: Play to half-time": 115,
+     "half-time, desktop: Keep the team to matchday": 101,
+     "half-time, phone 4x: Play to half-time": 515,
+     "half-time, phone 4x: Keep the team to matchday": 432,
+     "menu stand-in: bar: squad": 88.4,
+     "menu stand-in: bar: transfers": 65.1,
+     "menu stand-in: bar: table": 87.7,
+     "menu stand-in: bar: club": 61.4,
+     "menu stand-in: bar: home": 55.3,
+     "menu stand-in: the season's statistics": 90.2,
+     "menu stand-in: Saves screen": 94.2,
+     "menu stand-in: save to a named slot": 315.8,
+     "menu stand-in: load it back": 337,
+     "menu stand-in: Play to the Pre-match screen": 119,
+     "menu stand-in: Play to the matchday screen": 539.2,
+     "round": 1,
+     "seconds": 361,
+     "machine load before": 1.15
+    },
+    "notes": []
+   },
+   {
+    "m": {
+     "page: start-up to the title": 1139.3,
+     "page: art ready": 3448.5,
+     "page: Play to Pre-match (median)": 17.7,
+     "page: Back to club": 17.8,
+     "page: Pre-match changes nothing (1 = yes)": 1,
+     "page: Text to first line": 86.1,
+     "page: Instant result": 63.8,
+     "page: Money summary": 30.1,
+     "page: Money forecast": 31.1,
+     "page: Money statement": 31.2,
+     "page: after match, Skip": 114.7,
+     "page: after match, Full time": 28.1,
+     "page: after match, Continue": 24.9,
+     "page: after match, the week's close": 31,
+     "page: after match, worst frame": 100,
+     "memory: start-up heap MB": 5,
+     "memory: after first match built MB (no clean-up forced from Q-c2)": 20.5,
+     "memory: peak in first match MB": 28.4,
+     "memory: after 20 matches MB": 14.3,
+     "memory: trend last 10, KB a match": 19,
+     "memory: pictures held after 20 matches": 916,
+     "memory: picture MB after 20 matches": 6.3,
+     "memory: elements after 20 matches": 2384,
+     "page: requests beyond 127.0.0.1": 0,
+     "page: scene, matches 11 to 20 at full speed (median)": 808,
+     "watch cold: tapToFirstPicture": 2106.2,
+     "watch cold: weekPlayedUntilScreen": 47.8,
+     "watch cold: timeline": 73.9,
+     "watch cold: scene": 1748.6,
+     "watch cold: firstFrame": 188.7,
+     "watch cold: scenesBuilt": 1,
+     "watch cold: worstFrameNext10s": 16.8,
+     "watch cold: peakHeapMB": 28.4,
+     "watch cold: longest frame before first picture": 2333.2,
+     "watch warm: tapToFirstPicture": 1811.8,
+     "watch warm: weekPlayedUntilScreen": 38,
+     "watch warm: timeline": 44.4,
+     "watch warm: scene": 1587.7,
+     "watch warm: firstFrame": 107.6,
+     "watch warm: scenesBuilt": 1,
+     "watch warm: worstFrameNext10s": 33.4,
+     "watch warm: peakHeapMB": 40.5,
+     "watch warm: longest frame before first picture": 1983.2,
+     "preview stand-in: tap to first picture, first half": 4013,
+     "preview stand-in: tap to first picture, second half": 5600,
+     "preview stand-in: worst frame, first half": 866.6,
+     "preview stand-in: worst frame, second half": 1049.9,
+     "preview stand-in: slower than 30 a second %, first half": 2,
+     "preview stand-in: slower than 30 a second %, second half": 1.4,
+     "preview stand-in: heap at the end MB": 127.1,
+     "half-time, desktop: Play to half-time": 118,
+     "half-time, desktop: Keep the team to matchday": 112,
+     "half-time, phone 4x: Play to half-time": 589,
+     "half-time, phone 4x: Keep the team to matchday": 452,
+     "menu stand-in: bar: squad": 119.3,
+     "menu stand-in: bar: transfers": 68.7,
+     "menu stand-in: bar: table": 94.5,
+     "menu stand-in: bar: club": 67.4,
+     "menu stand-in: bar: home": 61.1,
+     "menu stand-in: the season's statistics": 90.6,
+     "menu stand-in: Saves screen": 80.1,
+     "menu stand-in: save to a named slot": 354.7,
+     "menu stand-in: load it back": 339.8,
+     "menu stand-in: Play to the Pre-match screen": 119.9,
+     "menu stand-in: Play to the matchday screen": 555.2,
+     "round": 2,
+     "seconds": 363,
+     "machine load before": 1.5
+    },
+    "notes": []
+   },
+   {
+    "m": {
+     "page: start-up to the title": 1064.6,
+     "page: art ready": 3401.5,
+     "page: Play to Pre-match (median)": 19.1,
+     "page: Back to club": 16.6,
+     "page: Pre-match changes nothing (1 = yes)": 1,
+     "page: Text to first line": 95.3,
+     "page: Instant result": 81.1,
+     "page: Money summary": 31.1,
+     "page: Money forecast": 31,
+     "page: Money statement": 31.3,
+     "page: after match, Skip": 125.3,
+     "page: after match, Full time": 27.3,
+     "page: after match, Continue": 31.1,
+     "page: after match, the week's close": 31,
+     "page: after match, worst frame": 100.1,
+     "memory: start-up heap MB": 4.9,
+     "memory: after first match built MB (no clean-up forced from Q-c2)": 20.3,
+     "memory: peak in first match MB": 28.1,
+     "memory: after 20 matches MB": 14.2,
+     "memory: trend last 10, KB a match": 20,
+     "memory: pictures held after 20 matches": 922,
+     "memory: picture MB after 20 matches": 6.3,
+     "memory: elements after 20 matches": 2390,
+     "page: requests beyond 127.0.0.1": 0,
+     "page: scene, matches 11 to 20 at full speed (median)": 742,
+     "watch cold: tapToFirstPicture": 2002.5,
+     "watch cold: weekPlayedUntilScreen": 58.6,
+     "watch cold: timeline": 80.6,
+     "watch cold: scene": 1608.8,
+     "watch cold: firstFrame": 197.2,
+     "watch cold: scenesBuilt": 1,
+     "watch cold: worstFrameNext10s": 33.4,
+     "watch cold: peakHeapMB": 28.1,
+     "watch cold: longest frame before first picture": 2233.2,
+     "watch warm: tapToFirstPicture": 1852.1,
+     "watch warm: weekPlayedUntilScreen": 27.3,
+     "watch warm: timeline": 26.6,
+     "watch warm: scene": 1496.6,
+     "watch warm: firstFrame": 266.1,
+     "watch warm: scenesBuilt": 1,
+     "watch warm: worstFrameNext10s": 16.8,
+     "watch warm: peakHeapMB": 39.3,
+     "watch warm: longest frame before first picture": 1899.9,
+     "preview stand-in: tap to first picture, first half": 3429,
+     "preview stand-in: tap to first picture, second half": 6367,
+     "preview stand-in: worst frame, first half": 750,
+     "preview stand-in: worst frame, second half": 7199.8,
+     "preview stand-in: slower than 30 a second %, first half": 3.1,
+     "preview stand-in: slower than 30 a second %, second half": 1.7,
+     "preview stand-in: heap at the end MB": 117.4,
+     "half-time, desktop: Play to half-time": 97,
+     "half-time, desktop: Keep the team to matchday": 98,
+     "half-time, phone 4x: Play to half-time": 520,
+     "half-time, phone 4x: Keep the team to matchday": 532,
+     "menu stand-in: bar: squad": 121,
+     "menu stand-in: bar: transfers": 84.7,
+     "menu stand-in: bar: table": 106.3,
+     "menu stand-in: bar: club": 72.6,
+     "menu stand-in: bar: home": 72.1,
+     "menu stand-in: the season's statistics": 91,
+     "menu stand-in: Saves screen": 79.9,
+     "menu stand-in: save to a named slot": 344.2,
+     "menu stand-in: load it back": 353.7,
+     "menu stand-in: Play to the Pre-match screen": 97.4,
+     "menu stand-in: Play to the matchday screen": 595.7,
+     "round": 3,
+     "seconds": 361,
+     "machine load before": 1.24
+    },
+    "notes": []
+   }
+  ],
+  "qc2b": [
+   {
+    "m": {
+     "page: start-up to the title": 1493.4,
+     "page: art ready": 3748.9,
+     "page: Play to Pre-match (median)": 17.7,
+     "page: Back to club": 18.5,
+     "page: Pre-match changes nothing (1 = yes)": 1,
+     "page: Text to first line": 117,
+     "page: Instant result": 61.5,
+     "page: Money summary": 30.6,
+     "page: Money forecast": 31.3,
+     "page: Money statement": 31,
+     "page: after match, Skip": 126.7,
+     "page: after match, Full time": 36.5,
+     "page: after match, Continue": 30.6,
+     "page: after match, the week's close": 30.9,
+     "page: after match, worst frame": 116.7,
+     "memory: start-up heap MB": 4.9,
+     "memory: after first match built MB (no clean-up forced from Q-c2)": 19.6,
+     "memory: peak in first match MB": 27.4,
+     "memory: after 20 matches MB": 14.2,
+     "memory: trend last 10, KB a match": 19,
+     "memory: pictures held after 20 matches": 928,
+     "memory: picture MB after 20 matches": 6.4,
+     "memory: elements after 20 matches": 2396,
+     "page: requests beyond 127.0.0.1": 0,
+     "page: scene, matches 11 to 20 at full speed (median)": 520,
+     "watch cold: tapToFirstPicture": 2247.3,
+     "watch cold: weekPlayedUntilScreen": 57.7,
+     "watch cold: timeline": 80.7,
+     "watch cold: scene": 1858.3,
+     "watch cold: firstFrame": 194.6,
+     "watch cold: scenesBuilt": 1,
+     "watch cold: worstFrameNext10s": 33.3,
+     "watch cold: peakHeapMB": 27.4,
+     "watch cold: longest frame before first picture": 2483.3,
+     "watch warm: tapToFirstPicture": 1030.7,
+     "watch warm: weekPlayedUntilScreen": 36.6,
+     "watch warm: timeline": 40.7,
+     "watch warm: scene": 857.6,
+     "watch warm: firstFrame": 51.7,
+     "watch warm: scenesBuilt": 1,
+     "watch warm: worstFrameNext10s": 150,
+     "watch warm: peakHeapMB": 32.5,
+     "watch warm: longest frame before first picture": 1150,
+     "preview stand-in: tap to first picture, first half": 3830,
+     "preview stand-in: tap to first picture, second half": 3532,
+     "preview stand-in: worst frame, first half": 749.9,
+     "preview stand-in: worst frame, second half": 5083.2,
+     "preview stand-in: slower than 30 a second %, first half": 1.4,
+     "preview stand-in: slower than 30 a second %, second half": 1.7,
+     "preview stand-in: heap at the end MB": 122.5,
+     "half-time, desktop: Play to half-time": 103,
+     "half-time, desktop: Keep the team to matchday": 106,
+     "half-time, phone 4x: Play to half-time": 477,
+     "half-time, phone 4x: Keep the team to matchday": 495,
+     "menu stand-in: bar: squad": 109.7,
+     "menu stand-in: bar: transfers": 62.9,
+     "menu stand-in: bar: table": 72.6,
+     "menu stand-in: bar: club": 60.9,
+     "menu stand-in: bar: home": 67.1,
+     "menu stand-in: the season's statistics": 62.8,
+     "menu stand-in: Saves screen": 75.9,
+     "menu stand-in: save to a named slot": 276,
+     "menu stand-in: load it back": 313.3,
+     "menu stand-in: Play to the Pre-match screen": 115.6,
+     "menu stand-in: Play to the matchday screen": 469.9,
+     "round": 1,
+     "seconds": 357,
+     "machine load before": 1.29
+    },
+    "notes": []
+   },
+   {
+    "m": {
+     "page: start-up to the title": 1003.1,
+     "page: art ready": 3275.2,
+     "page: Play to Pre-match (median)": 21.1,
+     "page: Back to club": 32.1,
+     "page: Pre-match changes nothing (1 = yes)": 1,
+     "page: Text to first line": 130.3,
+     "page: Instant result": 63.8,
+     "page: Money summary": 31,
+     "page: Money forecast": 29.5,
+     "page: Money statement": 31.1,
+     "page: after match, Skip": 100.6,
+     "page: after match, Full time": 36.8,
+     "page: after match, Continue": 29.2,
+     "page: after match, the week's close": 32.1,
+     "page: after match, worst frame": 83.3,
+     "memory: start-up heap MB": 4.9,
+     "memory: after first match built MB (no clean-up forced from Q-c2)": 17.7,
+     "memory: peak in first match MB": 25.6,
+     "memory: after 20 matches MB": 14.2,
+     "memory: trend last 10, KB a match": 19,
+     "memory: pictures held after 20 matches": 931,
+     "memory: picture MB after 20 matches": 6.4,
+     "memory: elements after 20 matches": 2399,
+     "page: requests beyond 127.0.0.1": 0,
+     "page: scene, matches 11 to 20 at full speed (median)": 554,
+     "watch cold: tapToFirstPicture": 1878.1,
+     "watch cold: weekPlayedUntilScreen": 53.7,
+     "watch cold: timeline": 93.7,
+     "watch cold: scene": 1538,
+     "watch cold: firstFrame": 126.1,
+     "watch cold: scenesBuilt": 1,
+     "watch cold: worstFrameNext10s": 33.3,
+     "watch cold: peakHeapMB": 25.6,
+     "watch cold: longest frame before first picture": 2099.9,
+     "watch warm: tapToFirstPicture": 2109.1,
+     "watch warm: weekPlayedUntilScreen": 56.4,
+     "watch warm: timeline": 59.4,
+     "watch warm: scene": 1867.9,
+     "watch warm: firstFrame": 84,
+     "watch warm: scenesBuilt": 1,
+     "watch warm: worstFrameNext10s": 33.4,
+     "watch warm: peakHeapMB": 39.9,
+     "watch warm: longest frame before first picture": 2166.6,
+     "preview stand-in: tap to first picture, first half": 2775,
+     "preview stand-in: tap to first picture, second half": 3628,
+     "preview stand-in: worst frame, first half": 783.3,
+     "preview stand-in: worst frame, second half": 5283.1,
+     "preview stand-in: slower than 30 a second %, first half": 3.8,
+     "preview stand-in: slower than 30 a second %, second half": 1.6,
+     "preview stand-in: heap at the end MB": 115.9,
+     "half-time, desktop: Play to half-time": 106,
+     "half-time, desktop: Keep the team to matchday": 97,
+     "half-time, phone 4x: Play to half-time": 486,
+     "half-time, phone 4x: Keep the team to matchday": 377,
+     "menu stand-in: bar: squad": 63.1,
+     "menu stand-in: bar: transfers": 42.8,
+     "menu stand-in: bar: table": 61.6,
+     "menu stand-in: bar: club": 48.8,
+     "menu stand-in: bar: home": 39.7,
+     "menu stand-in: the season's statistics": 62.5,
+     "menu stand-in: Saves screen": 65.9,
+     "menu stand-in: save to a named slot": 233.6,
+     "menu stand-in: load it back": 288.6,
+     "menu stand-in: Play to the Pre-match screen": 101.5,
+     "menu stand-in: Play to the matchday screen": 557.1,
+     "round": 2,
+     "seconds": 353,
+     "machine load before": 1.24
+    },
+    "notes": []
+   },
+   {
+    "m": {
+     "page: start-up to the title": 1150.4,
+     "page: art ready": 3367.3,
+     "page: Play to Pre-match (median)": 18.1,
+     "page: Back to club": 21.8,
+     "page: Pre-match changes nothing (1 = yes)": 1,
+     "page: Text to first line": 116.2,
+     "page: Instant result": 48,
+     "page: Money summary": 30.5,
+     "page: Money forecast": 30.7,
+     "page: Money statement": 31.7,
+     "page: after match, Skip": 108.5,
+     "page: after match, Full time": 29.6,
+     "page: after match, Continue": 29.7,
+     "page: after match, the week's close": 29.4,
+     "page: after match, worst frame": 100,
+     "memory: start-up heap MB": 4.9,
+     "memory: after first match built MB (no clean-up forced from Q-c2)": 19.8,
+     "memory: peak in first match MB": 26.2,
+     "memory: after 20 matches MB": 14.2,
+     "memory: trend last 10, KB a match": 19,
+     "memory: pictures held after 20 matches": 926,
+     "memory: picture MB after 20 matches": 6.4,
+     "memory: elements after 20 matches": 2394,
+     "page: requests beyond 127.0.0.1": 0,
+     "page: scene, matches 11 to 20 at full speed (median)": 440,
+     "watch cold: tapToFirstPicture": 1673.9,
+     "watch cold: weekPlayedUntilScreen": 57.5,
+     "watch cold: timeline": 75.9,
+     "watch cold: scene": 1292.3,
+     "watch cold: firstFrame": 201.7,
+     "watch cold: scenesBuilt": 1,
+     "watch cold: worstFrameNext10s": 33.2,
+     "watch cold: peakHeapMB": 26.2,
+     "watch cold: longest frame before first picture": 2050,
+     "watch warm: tapToFirstPicture": 1795,
+     "watch warm: weekPlayedUntilScreen": 42.3,
+     "watch warm: timeline": 43.3,
+     "watch warm: scene": 1553.6,
+     "watch warm: firstFrame": 120.9,
+     "watch warm: scenesBuilt": 1,
+     "watch warm: worstFrameNext10s": 100,
+     "watch warm: peakHeapMB": 37.8,
+     "watch warm: longest frame before first picture": 1999.9,
+     "preview stand-in: tap to first picture, first half": 3344,
+     "preview stand-in: tap to first picture, second half": 3578,
+     "preview stand-in: worst frame, first half": 4933.2,
+     "preview stand-in: worst frame, second half": 5233.1,
+     "preview stand-in: slower than 30 a second %, first half": 1.4,
+     "preview stand-in: slower than 30 a second %, second half": 0.9,
+     "preview stand-in: heap at the end MB": 120.9,
+     "half-time, desktop: Play to half-time": 118,
+     "half-time, desktop: Keep the team to matchday": 79,
+     "half-time, phone 4x: Play to half-time": 429,
+     "half-time, phone 4x: Keep the team to matchday": 466,
+     "menu stand-in: bar: squad": 108.3,
+     "menu stand-in: bar: transfers": 81.6,
+     "menu stand-in: bar: table": 101.7,
+     "menu stand-in: bar: club": 76.4,
+     "menu stand-in: bar: home": 67.8,
+     "menu stand-in: the season's statistics": 86.5,
+     "menu stand-in: Saves screen": 85.8,
+     "menu stand-in: save to a named slot": 299.1,
+     "menu stand-in: load it back": 376.5,
+     "menu stand-in: Play to the Pre-match screen": 166,
+     "menu stand-in: Play to the matchday screen": 689.5,
+     "round": 3,
+     "seconds": 350,
+     "machine load before": 1.28
+    },
+    "notes": []
+   }
+  ],
+  "qc3": [
+   {
+    "m": {
+     "page: start-up to the title": 2002.3,
+     "page: art ready": 4296.9,
+     "page: Play to Pre-match (median)": 19.4,
+     "page: Back to club": 20.2,
+     "page: Pre-match changes nothing (1 = yes)": 1,
+     "page: Text to first line": 96.9,
+     "page: Instant result": 64.1,
+     "page: Money summary": 30.7,
+     "page: Money forecast": 30.8,
+     "page: Money statement": 31.2,
+     "page: after match, Skip": 108.7,
+     "page: after match, Full time": 31.5,
+     "page: after match, Continue": 21.2,
+     "page: after match, the week's close": 31.2,
+     "page: after match, worst frame": 83.3,
+     "memory: start-up heap MB": 5,
+     "memory: after first match built MB (no clean-up forced from Q-c2)": 20,
+     "memory: peak in first match MB": 27.4,
+     "memory: after 20 matches MB": 14.3,
+     "memory: trend last 10, KB a match": 16,
+     "memory: pictures held after 20 matches": 934,
+     "memory: picture MB after 20 matches": 7.3,
+     "memory: elements after 20 matches": 1523,
+     "page: requests beyond 127.0.0.1": 0,
+     "page: scene, matches 11 to 20 at full speed (median)": 520,
+     "watch cold: tapToFirstPicture": 2075,
+     "watch cold: weekPlayedUntilScreen": 62.4,
+     "watch cold: timeline": 76.2,
+     "watch cold: scene": 1705.3,
+     "watch cold: firstFrame": 175.3,
+     "watch cold: scenesBuilt": 1,
+     "watch cold: worstFrameNext10s": 33.3,
+     "watch cold: peakHeapMB": 27.4,
+     "watch cold: longest frame before first picture": 2200,
+     "watch warm: tapToFirstPicture": 1541,
+     "watch warm: weekPlayedUntilScreen": 36.5,
+     "watch warm: timeline": 40.1,
+     "watch warm: scene": 1364.3,
+     "watch warm: firstFrame": 65.6,
+     "watch warm: scenesBuilt": 1,
+     "watch warm: worstFrameNext10s": 33.3,
+     "watch warm: peakHeapMB": 39,
+     "watch warm: longest frame before first picture": 1566.7,
+     "preview stand-in: tap to first picture, first half": 3039,
+     "preview stand-in: tap to first picture, second half": 3327,
+     "preview stand-in: worst frame, first half": 116.7,
+     "preview stand-in: worst frame, second half": 3899.9,
+     "preview stand-in: slower than 30 a second %, first half": 1.1,
+     "preview stand-in: slower than 30 a second %, second half": 0.4,
+     "preview stand-in: heap at the end MB": 132.6,
+     "half-time, desktop: Play to half-time": 127,
+     "half-time, desktop: Keep the team to matchday": 87,
+     "half-time, phone 4x: Play to half-time": 484,
+     "half-time, phone 4x: Keep the team to matchday": 430,
+     "menu stand-in: bar: squad": 113.5,
+     "menu stand-in: bar: transfers": 66.1,
+     "menu stand-in: bar: table": 94.2,
+     "menu stand-in: bar: club": 60,
+     "menu stand-in: bar: home": 44,
+     "menu stand-in: the season's statistics": 55.4,
+     "menu stand-in: Saves screen": 58.3,
+     "menu stand-in: save to a named slot": 223.3,
+     "menu stand-in: load it back": 254.8,
+     "menu stand-in: Play to the Pre-match screen": 71.2,
+     "menu stand-in: Play to the matchday screen": 393.3,
+     "round": 1,
+     "seconds": 350,
+     "machine load before": 1.01
+    },
+    "notes": []
+   },
+   {
+    "m": {
+     "page: start-up to the title": 1111.3,
+     "page: art ready": 3318.4,
+     "page: Play to Pre-match (median)": 19.3,
+     "page: Back to club": 19.5,
+     "page: Pre-match changes nothing (1 = yes)": 1,
+     "page: Text to first line": 97.7,
+     "page: Instant result": 63.8,
+     "page: Money summary": 30.5,
+     "page: Money forecast": 30.9,
+     "page: Money statement": 31,
+     "page: after match, Skip": 121.1,
+     "page: after match, Full time": 24.3,
+     "page: after match, Continue": 30.2,
+     "page: after match, the week's close": 31.1,
+     "page: after match, worst frame": 116.8,
+     "memory: start-up heap MB": 4.9,
+     "memory: after first match built MB (no clean-up forced from Q-c2)": 24.2,
+     "memory: peak in first match MB": 28,
+     "memory: after 20 matches MB": 14.3,
+     "memory: trend last 10, KB a match": 19,
+     "memory: pictures held after 20 matches": 916,
+     "memory: picture MB after 20 matches": 7.2,
+     "memory: elements after 20 matches": 1522,
+     "page: requests beyond 127.0.0.1": 0,
+     "page: scene, matches 11 to 20 at full speed (median)": 606,
+     "watch cold: tapToFirstPicture": 1453.1,
+     "watch cold: weekPlayedUntilScreen": 46.6,
+     "watch cold: timeline": 69.9,
+     "watch cold: scene": 1170.4,
+     "watch cold: firstFrame": 114.2,
+     "watch cold: scenesBuilt": 1,
+     "watch cold: worstFrameNext10s": 16.8,
+     "watch cold: peakHeapMB": 28,
+     "watch cold: longest frame before first picture": 1650,
+     "watch warm: tapToFirstPicture": 1323.5,
+     "watch warm: weekPlayedUntilScreen": 30.3,
+     "watch warm: timeline": 31.8,
+     "watch warm: scene": 1125.8,
+     "watch warm: firstFrame": 90,
+     "watch warm: scenesBuilt": 1,
+     "watch warm: worstFrameNext10s": 33.3,
+     "watch warm: peakHeapMB": 32.8,
+     "watch warm: longest frame before first picture": 1350,
+     "preview stand-in: tap to first picture, first half": 3501,
+     "preview stand-in: tap to first picture, second half": 3523,
+     "preview stand-in: worst frame, first half": 83.3,
+     "preview stand-in: worst frame, second half": 4633.2,
+     "preview stand-in: slower than 30 a second %, first half": 1,
+     "preview stand-in: slower than 30 a second %, second half": 0.7,
+     "preview stand-in: heap at the end MB": 116,
+     "half-time, desktop: Play to half-time": 100,
+     "half-time, desktop: Keep the team to matchday": 112,
+     "half-time, phone 4x: Play to half-time": 488,
+     "half-time, phone 4x: Keep the team to matchday": 407,
+     "menu stand-in: bar: squad": 83.9,
+     "menu stand-in: bar: transfers": 47.1,
+     "menu stand-in: bar: table": 65.1,
+     "menu stand-in: bar: club": 40.3,
+     "menu stand-in: bar: home": 50.4,
+     "menu stand-in: the season's statistics": 65.3,
+     "menu stand-in: Saves screen": 86.5,
+     "menu stand-in: save to a named slot": 379.4,
+     "menu stand-in: load it back": 389.7,
+     "menu stand-in: Play to the Pre-match screen": 129.4,
+     "menu stand-in: Play to the matchday screen": 533.9,
+     "round": 2,
+     "seconds": 349,
+     "machine load before": 1.16
+    },
+    "notes": []
+   },
+   {
+    "m": {
+     "page: start-up to the title": 1070.4,
+     "page: art ready": 3342.2,
+     "page: Play to Pre-match (median)": 19.9,
+     "page: Back to club": 12,
+     "page: Pre-match changes nothing (1 = yes)": 1,
+     "page: Text to first line": 92.5,
+     "page: Instant result": 48.2,
+     "page: Money summary": 27.2,
+     "page: Money forecast": 30.5,
+     "page: Money statement": 32.5,
+     "page: after match, Skip": 109.3,
+     "page: after match, Full time": 28.6,
+     "page: after match, Continue": 30.9,
+     "page: after match, the week's close": 31.2,
+     "page: after match, worst frame": 99.9,
+     "memory: start-up heap MB": 4.9,
+     "memory: after first match built MB (no clean-up forced from Q-c2)": 19.3,
+     "memory: peak in first match MB": 29.5,
+     "memory: after 20 matches MB": 14.3,
+     "memory: trend last 10, KB a match": 19,
+     "memory: pictures held after 20 matches": 922,
+     "memory: picture MB after 20 matches": 7.3,
+     "memory: elements after 20 matches": 1522,
+     "page: requests beyond 127.0.0.1": 0,
+     "page: scene, matches 11 to 20 at full speed (median)": 539,
+     "watch cold: tapToFirstPicture": 2052.4,
+     "watch cold: weekPlayedUntilScreen": 49.4,
+     "watch cold: timeline": 81.8,
+     "watch cold: scene": 1681.7,
+     "watch cold: firstFrame": 192.1,
+     "watch cold: scenesBuilt": 1,
+     "watch cold: worstFrameNext10s": 33.3,
+     "watch cold: peakHeapMB": 29.5,
+     "watch cold: longest frame before first picture": 2183.2,
+     "watch warm: tapToFirstPicture": 1332.4,
+     "watch warm: weekPlayedUntilScreen": 45.9,
+     "watch warm: timeline": 44.2,
+     "watch warm: scene": 1118.8,
+     "watch warm: firstFrame": 81.9,
+     "watch warm: scenesBuilt": 1,
+     "watch warm: worstFrameNext10s": 16.8,
+     "watch warm: peakHeapMB": 31.7,
+     "watch warm: longest frame before first picture": 1333.3,
+     "preview stand-in: tap to first picture, first half": 3880,
+     "preview stand-in: tap to first picture, second half": 4229,
+     "preview stand-in: worst frame, first half": 4983.2,
+     "preview stand-in: worst frame, second half": 5616.4,
+     "preview stand-in: slower than 30 a second %, first half": 0.5,
+     "preview stand-in: slower than 30 a second %, second half": 1.2,
+     "preview stand-in: heap at the end MB": 130,
+     "half-time, desktop: Play to half-time": 101,
+     "half-time, desktop: Keep the team to matchday": 88,
+     "half-time, phone 4x: Play to half-time": 543,
+     "half-time, phone 4x: Keep the team to matchday": 476,
+     "menu stand-in: bar: squad": 122.8,
+     "menu stand-in: bar: transfers": 71.7,
+     "menu stand-in: bar: table": 97.8,
+     "menu stand-in: bar: club": 84.1,
+     "menu stand-in: bar: home": 64.3,
+     "menu stand-in: the season's statistics": 62.4,
+     "menu stand-in: Saves screen": 80.5,
+     "menu stand-in: save to a named slot": 314.7,
+     "menu stand-in: load it back": 356.8,
+     "menu stand-in: Play to the Pre-match screen": 79.5,
+     "menu stand-in: Play to the matchday screen": 491.4,
+     "round": 3,
+     "seconds": 344,
+     "machine load before": 1.53
+    },
+    "notes": []
+   }
+  ]
+ },
+ "finished": "2026-12-22T11:35:12.861Z",
+ "summary": {
+  "page: start-up to the title": {
+   "ref": {
+    "median": 1064.6,
+    "slowestTenth": 1139.3,
+    "low": 1063.2,
+    "high": 1139.3,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1150.4,
+    "slowestTenth": 1493.4,
+    "low": 1003.1,
+    "high": 1493.4,
+    "n": 3,
+    "diffPct": 8.1
+   },
+   "qc3": {
+    "median": 1111.3,
+    "slowestTenth": 2002.3,
+    "low": 1070.4,
+    "high": 2002.3,
+    "n": 3,
+    "diffPct": 4.4
+   }
+  },
+  "page: art ready": {
+   "ref": {
+    "median": 3401.5,
+    "slowestTenth": 3448.5,
+    "low": 3325.1,
+    "high": 3448.5,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 3367.3,
+    "slowestTenth": 3748.9,
+    "low": 3275.2,
+    "high": 3748.9,
+    "n": 3,
+    "diffPct": -1
+   },
+   "qc3": {
+    "median": 3342.2,
+    "slowestTenth": 4296.9,
+    "low": 3318.4,
+    "high": 4296.9,
+    "n": 3,
+    "diffPct": -1.7
+   }
+  },
+  "page: Play to Pre-match (median)": {
+   "ref": {
+    "median": 17.7,
+    "slowestTenth": 19.1,
+    "low": 17.2,
+    "high": 19.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 18.1,
+    "slowestTenth": 21.1,
+    "low": 17.7,
+    "high": 21.1,
+    "n": 3,
+    "diffPct": 2.3
+   },
+   "qc3": {
+    "median": 19.4,
+    "slowestTenth": 19.9,
+    "low": 19.3,
+    "high": 19.9,
+    "n": 3,
+    "diffPct": 9.6
+   }
+  },
+  "page: Back to club": {
+   "ref": {
+    "median": 17.8,
+    "slowestTenth": 27.1,
+    "low": 16.6,
+    "high": 27.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 21.8,
+    "slowestTenth": 32.1,
+    "low": 18.5,
+    "high": 32.1,
+    "n": 3,
+    "diffPct": 22.5
+   },
+   "qc3": {
+    "median": 19.5,
+    "slowestTenth": 20.2,
+    "low": 12,
+    "high": 20.2,
+    "n": 3,
+    "diffPct": 9.6
+   }
+  },
+  "page: Pre-match changes nothing (1 = yes)": {
+   "ref": {
+    "median": 1,
+    "slowestTenth": 1,
+    "low": 1,
+    "high": 1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1,
+    "slowestTenth": 1,
+    "low": 1,
+    "high": 1,
+    "n": 3,
+    "diffPct": 0
+   },
+   "qc3": {
+    "median": 1,
+    "slowestTenth": 1,
+    "low": 1,
+    "high": 1,
+    "n": 3,
+    "diffPct": 0
+   }
+  },
+  "page: Text to first line": {
+   "ref": {
+    "median": 95.3,
+    "slowestTenth": 113.9,
+    "low": 86.1,
+    "high": 113.9,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 117,
+    "slowestTenth": 130.3,
+    "low": 116.2,
+    "high": 130.3,
+    "n": 3,
+    "diffPct": 22.8
+   },
+   "qc3": {
+    "median": 96.9,
+    "slowestTenth": 97.7,
+    "low": 92.5,
+    "high": 97.7,
+    "n": 3,
+    "diffPct": 1.7
+   }
+  },
+  "page: Instant result": {
+   "ref": {
+    "median": 63.8,
+    "slowestTenth": 81.1,
+    "low": 63.8,
+    "high": 81.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 61.5,
+    "slowestTenth": 63.8,
+    "low": 48,
+    "high": 63.8,
+    "n": 3,
+    "diffPct": -3.6
+   },
+   "qc3": {
+    "median": 63.8,
+    "slowestTenth": 64.1,
+    "low": 48.2,
+    "high": 64.1,
+    "n": 3,
+    "diffPct": 0
+   }
+  },
+  "page: Money summary": {
+   "ref": {
+    "median": 31,
+    "slowestTenth": 31.1,
+    "low": 30.1,
+    "high": 31.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 30.6,
+    "slowestTenth": 31,
+    "low": 30.5,
+    "high": 31,
+    "n": 3,
+    "diffPct": -1.3
+   },
+   "qc3": {
+    "median": 30.5,
+    "slowestTenth": 30.7,
+    "low": 27.2,
+    "high": 30.7,
+    "n": 3,
+    "diffPct": -1.6
+   }
+  },
+  "page: Money forecast": {
+   "ref": {
+    "median": 31.1,
+    "slowestTenth": 31.2,
+    "low": 31,
+    "high": 31.2,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 30.7,
+    "slowestTenth": 31.3,
+    "low": 29.5,
+    "high": 31.3,
+    "n": 3,
+    "diffPct": -1.3
+   },
+   "qc3": {
+    "median": 30.8,
+    "slowestTenth": 30.9,
+    "low": 30.5,
+    "high": 30.9,
+    "n": 3,
+    "diffPct": -1
+   }
+  },
+  "page: Money statement": {
+   "ref": {
+    "median": 31.2,
+    "slowestTenth": 31.3,
+    "low": 30.9,
+    "high": 31.3,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 31.1,
+    "slowestTenth": 31.7,
+    "low": 31,
+    "high": 31.7,
+    "n": 3,
+    "diffPct": -0.3
+   },
+   "qc3": {
+    "median": 31.2,
+    "slowestTenth": 32.5,
+    "low": 31,
+    "high": 32.5,
+    "n": 3,
+    "diffPct": 0
+   }
+  },
+  "page: after match, Skip": {
+   "ref": {
+    "median": 125.3,
+    "slowestTenth": 126,
+    "low": 114.7,
+    "high": 126,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 108.5,
+    "slowestTenth": 126.7,
+    "low": 100.6,
+    "high": 126.7,
+    "n": 3,
+    "diffPct": -13.4
+   },
+   "qc3": {
+    "median": 109.3,
+    "slowestTenth": 121.1,
+    "low": 108.7,
+    "high": 121.1,
+    "n": 3,
+    "diffPct": -12.8
+   }
+  },
+  "page: after match, Full time": {
+   "ref": {
+    "median": 28.1,
+    "slowestTenth": 28.7,
+    "low": 27.3,
+    "high": 28.7,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 36.5,
+    "slowestTenth": 36.8,
+    "low": 29.6,
+    "high": 36.8,
+    "n": 3,
+    "diffPct": 29.9
+   },
+   "qc3": {
+    "median": 28.6,
+    "slowestTenth": 31.5,
+    "low": 24.3,
+    "high": 31.5,
+    "n": 3,
+    "diffPct": 1.8
+   }
+  },
+  "page: after match, Continue": {
+   "ref": {
+    "median": 30.3,
+    "slowestTenth": 31.1,
+    "low": 24.9,
+    "high": 31.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 29.7,
+    "slowestTenth": 30.6,
+    "low": 29.2,
+    "high": 30.6,
+    "n": 3,
+    "diffPct": -2
+   },
+   "qc3": {
+    "median": 30.2,
+    "slowestTenth": 30.9,
+    "low": 21.2,
+    "high": 30.9,
+    "n": 3,
+    "diffPct": -0.3
+   }
+  },
+  "page: after match, the week's close": {
+   "ref": {
+    "median": 31,
+    "slowestTenth": 31,
+    "low": 30.6,
+    "high": 31,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 30.9,
+    "slowestTenth": 32.1,
+    "low": 29.4,
+    "high": 32.1,
+    "n": 3,
+    "diffPct": -0.3
+   },
+   "qc3": {
+    "median": 31.2,
+    "slowestTenth": 31.2,
+    "low": 31.1,
+    "high": 31.2,
+    "n": 3,
+    "diffPct": 0.6
+   }
+  },
+  "page: after match, worst frame": {
+   "ref": {
+    "median": 100,
+    "slowestTenth": 100.1,
+    "low": 100,
+    "high": 100.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 100,
+    "slowestTenth": 116.7,
+    "low": 83.3,
+    "high": 116.7,
+    "n": 3,
+    "diffPct": 0
+   },
+   "qc3": {
+    "median": 99.9,
+    "slowestTenth": 116.8,
+    "low": 83.3,
+    "high": 116.8,
+    "n": 3,
+    "diffPct": -0.1
+   }
+  },
+  "memory: start-up heap MB": {
+   "ref": {
+    "median": 5,
+    "slowestTenth": 5,
+    "low": 4.9,
+    "high": 5,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 4.9,
+    "slowestTenth": 4.9,
+    "low": 4.9,
+    "high": 4.9,
+    "n": 3,
+    "diffPct": -2
+   },
+   "qc3": {
+    "median": 4.9,
+    "slowestTenth": 5,
+    "low": 4.9,
+    "high": 5,
+    "n": 3,
+    "diffPct": -2
+   }
+  },
+  "memory: after first match built MB (no clean-up forced from Q-c2)": {
+   "ref": {
+    "median": 20.3,
+    "slowestTenth": 20.5,
+    "low": 19.5,
+    "high": 20.5,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 19.6,
+    "slowestTenth": 19.8,
+    "low": 17.7,
+    "high": 19.8,
+    "n": 3,
+    "diffPct": -3.4
+   },
+   "qc3": {
+    "median": 20,
+    "slowestTenth": 24.2,
+    "low": 19.3,
+    "high": 24.2,
+    "n": 3,
+    "diffPct": -1.5
+   }
+  },
+  "memory: peak in first match MB": {
+   "ref": {
+    "median": 28.4,
+    "slowestTenth": 29.4,
+    "low": 28.1,
+    "high": 29.4,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 26.2,
+    "slowestTenth": 27.4,
+    "low": 25.6,
+    "high": 27.4,
+    "n": 3,
+    "diffPct": -7.7
+   },
+   "qc3": {
+    "median": 28,
+    "slowestTenth": 29.5,
+    "low": 27.4,
+    "high": 29.5,
+    "n": 3,
+    "diffPct": -1.4
+   }
+  },
+  "memory: after 20 matches MB": {
+   "ref": {
+    "median": 14.3,
+    "slowestTenth": 14.3,
+    "low": 14.2,
+    "high": 14.3,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 14.2,
+    "slowestTenth": 14.2,
+    "low": 14.2,
+    "high": 14.2,
+    "n": 3,
+    "diffPct": -0.7
+   },
+   "qc3": {
+    "median": 14.3,
+    "slowestTenth": 14.3,
+    "low": 14.3,
+    "high": 14.3,
+    "n": 3,
+    "diffPct": 0
+   }
+  },
+  "memory: trend last 10, KB a match": {
+   "ref": {
+    "median": 19,
+    "slowestTenth": 20,
+    "low": 19,
+    "high": 20,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 19,
+    "slowestTenth": 19,
+    "low": 19,
+    "high": 19,
+    "n": 3,
+    "diffPct": 0
+   },
+   "qc3": {
+    "median": 19,
+    "slowestTenth": 19,
+    "low": 16,
+    "high": 19,
+    "n": 3,
+    "diffPct": 0
+   }
+  },
+  "memory: pictures held after 20 matches": {
+   "ref": {
+    "median": 921,
+    "slowestTenth": 922,
+    "low": 916,
+    "high": 922,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 928,
+    "slowestTenth": 931,
+    "low": 926,
+    "high": 931,
+    "n": 3,
+    "diffPct": 0.8
+   },
+   "qc3": {
+    "median": 922,
+    "slowestTenth": 934,
+    "low": 916,
+    "high": 934,
+    "n": 3,
+    "diffPct": 0.1
+   }
+  },
+  "memory: picture MB after 20 matches": {
+   "ref": {
+    "median": 6.3,
+    "slowestTenth": 6.3,
+    "low": 6.3,
+    "high": 6.3,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 6.4,
+    "slowestTenth": 6.4,
+    "low": 6.4,
+    "high": 6.4,
+    "n": 3,
+    "diffPct": 1.6
+   },
+   "qc3": {
+    "median": 7.3,
+    "slowestTenth": 7.3,
+    "low": 7.2,
+    "high": 7.3,
+    "n": 3,
+    "diffPct": 15.9
+   }
+  },
+  "memory: elements after 20 matches": {
+   "ref": {
+    "median": 2389,
+    "slowestTenth": 2390,
+    "low": 2384,
+    "high": 2390,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 2396,
+    "slowestTenth": 2399,
+    "low": 2394,
+    "high": 2399,
+    "n": 3,
+    "diffPct": 0.3
+   },
+   "qc3": {
+    "median": 1522,
+    "slowestTenth": 1523,
+    "low": 1522,
+    "high": 1523,
+    "n": 3,
+    "diffPct": -36.3
+   }
+  },
+  "page: requests beyond 127.0.0.1": {
+   "ref": {
+    "median": 0,
+    "slowestTenth": 0,
+    "low": 0,
+    "high": 0,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 0,
+    "slowestTenth": 0,
+    "low": 0,
+    "high": 0,
+    "n": 3,
+    "diffPct": null
+   },
+   "qc3": {
+    "median": 0,
+    "slowestTenth": 0,
+    "low": 0,
+    "high": 0,
+    "n": 3,
+    "diffPct": null
+   }
+  },
+  "page: scene, matches 11 to 20 at full speed (median)": {
+   "ref": {
+    "median": 808,
+    "slowestTenth": 971,
+    "low": 742,
+    "high": 971,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 520,
+    "slowestTenth": 554,
+    "low": 440,
+    "high": 554,
+    "n": 3,
+    "diffPct": -35.6
+   },
+   "qc3": {
+    "median": 539,
+    "slowestTenth": 606,
+    "low": 520,
+    "high": 606,
+    "n": 3,
+    "diffPct": -33.3
+   }
+  },
+  "watch cold: tapToFirstPicture": {
+   "ref": {
+    "median": 2002.5,
+    "slowestTenth": 2106.2,
+    "low": 1862.6,
+    "high": 2106.2,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1878.1,
+    "slowestTenth": 2247.3,
+    "low": 1673.9,
+    "high": 2247.3,
+    "n": 3,
+    "diffPct": -6.2
+   },
+   "qc3": {
+    "median": 2052.4,
+    "slowestTenth": 2075,
+    "low": 1453.1,
+    "high": 2075,
+    "n": 3,
+    "diffPct": 2.5
+   }
+  },
+  "watch cold: weekPlayedUntilScreen": {
+   "ref": {
+    "median": 54.6,
+    "slowestTenth": 58.6,
+    "low": 47.8,
+    "high": 58.6,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 57.5,
+    "slowestTenth": 57.7,
+    "low": 53.7,
+    "high": 57.7,
+    "n": 3,
+    "diffPct": 5.3
+   },
+   "qc3": {
+    "median": 49.4,
+    "slowestTenth": 62.4,
+    "low": 46.6,
+    "high": 62.4,
+    "n": 3,
+    "diffPct": -9.5
+   }
+  },
+  "watch cold: timeline": {
+   "ref": {
+    "median": 73.9,
+    "slowestTenth": 80.6,
+    "low": 56.9,
+    "high": 80.6,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 80.7,
+    "slowestTenth": 93.7,
+    "low": 75.9,
+    "high": 93.7,
+    "n": 3,
+    "diffPct": 9.2
+   },
+   "qc3": {
+    "median": 76.2,
+    "slowestTenth": 81.8,
+    "low": 69.9,
+    "high": 81.8,
+    "n": 3,
+    "diffPct": 3.1
+   }
+  },
+  "watch cold: scene": {
+   "ref": {
+    "median": 1608.8,
+    "slowestTenth": 1748.6,
+    "low": 1570.7,
+    "high": 1748.6,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1538,
+    "slowestTenth": 1858.3,
+    "low": 1292.3,
+    "high": 1858.3,
+    "n": 3,
+    "diffPct": -4.4
+   },
+   "qc3": {
+    "median": 1681.7,
+    "slowestTenth": 1705.3,
+    "low": 1170.4,
+    "high": 1705.3,
+    "n": 3,
+    "diffPct": 4.5
+   }
+  },
+  "watch cold: firstFrame": {
+   "ref": {
+    "median": 188.7,
+    "slowestTenth": 197.2,
+    "low": 128.4,
+    "high": 197.2,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 194.6,
+    "slowestTenth": 201.7,
+    "low": 126.1,
+    "high": 201.7,
+    "n": 3,
+    "diffPct": 3.1
+   },
+   "qc3": {
+    "median": 175.3,
+    "slowestTenth": 192.1,
+    "low": 114.2,
+    "high": 192.1,
+    "n": 3,
+    "diffPct": -7.1
+   }
+  },
+  "watch cold: scenesBuilt": {
+   "ref": {
+    "median": 1,
+    "slowestTenth": 1,
+    "low": 1,
+    "high": 1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1,
+    "slowestTenth": 1,
+    "low": 1,
+    "high": 1,
+    "n": 3,
+    "diffPct": 0
+   },
+   "qc3": {
+    "median": 1,
+    "slowestTenth": 1,
+    "low": 1,
+    "high": 1,
+    "n": 3,
+    "diffPct": 0
+   }
+  },
+  "watch cold: worstFrameNext10s": {
+   "ref": {
+    "median": 16.8,
+    "slowestTenth": 33.4,
+    "low": 16.8,
+    "high": 33.4,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 33.3,
+    "slowestTenth": 33.3,
+    "low": 33.2,
+    "high": 33.3,
+    "n": 3,
+    "diffPct": 98.2
+   },
+   "qc3": {
+    "median": 33.3,
+    "slowestTenth": 33.3,
+    "low": 16.8,
+    "high": 33.3,
+    "n": 3,
+    "diffPct": 98.2
+   }
+  },
+  "watch cold: peakHeapMB": {
+   "ref": {
+    "median": 28.4,
+    "slowestTenth": 29.4,
+    "low": 28.1,
+    "high": 29.4,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 26.2,
+    "slowestTenth": 27.4,
+    "low": 25.6,
+    "high": 27.4,
+    "n": 3,
+    "diffPct": -7.7
+   },
+   "qc3": {
+    "median": 28,
+    "slowestTenth": 29.5,
+    "low": 27.4,
+    "high": 29.5,
+    "n": 3,
+    "diffPct": -1.4
+   }
+  },
+  "watch cold: longest frame before first picture": {
+   "ref": {
+    "median": 2233.2,
+    "slowestTenth": 2333.2,
+    "low": 1983.3,
+    "high": 2333.2,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 2099.9,
+    "slowestTenth": 2483.3,
+    "low": 2050,
+    "high": 2483.3,
+    "n": 3,
+    "diffPct": -6
+   },
+   "qc3": {
+    "median": 2183.2,
+    "slowestTenth": 2200,
+    "low": 1650,
+    "high": 2200,
+    "n": 3,
+    "diffPct": -2.2
+   }
+  },
+  "watch warm: tapToFirstPicture": {
+   "ref": {
+    "median": 1811.8,
+    "slowestTenth": 1852.1,
+    "low": 1453.3,
+    "high": 1852.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1795,
+    "slowestTenth": 2109.1,
+    "low": 1030.7,
+    "high": 2109.1,
+    "n": 3,
+    "diffPct": -0.9
+   },
+   "qc3": {
+    "median": 1332.4,
+    "slowestTenth": 1541,
+    "low": 1323.5,
+    "high": 1541,
+    "n": 3,
+    "diffPct": -26.5
+   }
+  },
+  "watch warm: weekPlayedUntilScreen": {
+   "ref": {
+    "median": 31.3,
+    "slowestTenth": 38,
+    "low": 27.3,
+    "high": 38,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 42.3,
+    "slowestTenth": 56.4,
+    "low": 36.6,
+    "high": 56.4,
+    "n": 3,
+    "diffPct": 35.1
+   },
+   "qc3": {
+    "median": 36.5,
+    "slowestTenth": 45.9,
+    "low": 30.3,
+    "high": 45.9,
+    "n": 3,
+    "diffPct": 16.6
+   }
+  },
+  "watch warm: timeline": {
+   "ref": {
+    "median": 44.4,
+    "slowestTenth": 61.1,
+    "low": 26.6,
+    "high": 61.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 43.3,
+    "slowestTenth": 59.4,
+    "low": 40.7,
+    "high": 59.4,
+    "n": 3,
+    "diffPct": -2.5
+   },
+   "qc3": {
+    "median": 40.1,
+    "slowestTenth": 44.2,
+    "low": 31.8,
+    "high": 44.2,
+    "n": 3,
+    "diffPct": -9.7
+   }
+  },
+  "watch warm: scene": {
+   "ref": {
+    "median": 1496.6,
+    "slowestTenth": 1587.7,
+    "low": 1259.1,
+    "high": 1587.7,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1553.6,
+    "slowestTenth": 1867.9,
+    "low": 857.6,
+    "high": 1867.9,
+    "n": 3,
+    "diffPct": 3.8
+   },
+   "qc3": {
+    "median": 1125.8,
+    "slowestTenth": 1364.3,
+    "low": 1118.8,
+    "high": 1364.3,
+    "n": 3,
+    "diffPct": -24.8
+   }
+  },
+  "watch warm: firstFrame": {
+   "ref": {
+    "median": 107.6,
+    "slowestTenth": 266.1,
+    "low": 52.7,
+    "high": 266.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 84,
+    "slowestTenth": 120.9,
+    "low": 51.7,
+    "high": 120.9,
+    "n": 3,
+    "diffPct": -21.9
+   },
+   "qc3": {
+    "median": 81.9,
+    "slowestTenth": 90,
+    "low": 65.6,
+    "high": 90,
+    "n": 3,
+    "diffPct": -23.9
+   }
+  },
+  "watch warm: scenesBuilt": {
+   "ref": {
+    "median": 1,
+    "slowestTenth": 1,
+    "low": 1,
+    "high": 1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1,
+    "slowestTenth": 1,
+    "low": 1,
+    "high": 1,
+    "n": 3,
+    "diffPct": 0
+   },
+   "qc3": {
+    "median": 1,
+    "slowestTenth": 1,
+    "low": 1,
+    "high": 1,
+    "n": 3,
+    "diffPct": 0
+   }
+  },
+  "watch warm: worstFrameNext10s": {
+   "ref": {
+    "median": 33.4,
+    "slowestTenth": 83.3,
+    "low": 16.8,
+    "high": 83.3,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 100,
+    "slowestTenth": 150,
+    "low": 33.4,
+    "high": 150,
+    "n": 3,
+    "diffPct": 199.4
+   },
+   "qc3": {
+    "median": 33.3,
+    "slowestTenth": 33.3,
+    "low": 16.8,
+    "high": 33.3,
+    "n": 3,
+    "diffPct": -0.3
+   }
+  },
+  "watch warm: peakHeapMB": {
+   "ref": {
+    "median": 39.3,
+    "slowestTenth": 40.5,
+    "low": 30.9,
+    "high": 40.5,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 37.8,
+    "slowestTenth": 39.9,
+    "low": 32.5,
+    "high": 39.9,
+    "n": 3,
+    "diffPct": -3.8
+   },
+   "qc3": {
+    "median": 32.8,
+    "slowestTenth": 39,
+    "low": 31.7,
+    "high": 39,
+    "n": 3,
+    "diffPct": -16.5
+   }
+  },
+  "watch warm: longest frame before first picture": {
+   "ref": {
+    "median": 1899.9,
+    "slowestTenth": 1983.2,
+    "low": 1516.6,
+    "high": 1983.2,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1999.9,
+    "slowestTenth": 2166.6,
+    "low": 1150,
+    "high": 2166.6,
+    "n": 3,
+    "diffPct": 5.3
+   },
+   "qc3": {
+    "median": 1350,
+    "slowestTenth": 1566.7,
+    "low": 1333.3,
+    "high": 1566.7,
+    "n": 3,
+    "diffPct": -28.9
+   }
+  },
+  "preview stand-in: tap to first picture, first half": {
+   "ref": {
+    "median": 4012,
+    "slowestTenth": 4013,
+    "low": 3429,
+    "high": 4013,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 3344,
+    "slowestTenth": 3830,
+    "low": 2775,
+    "high": 3830,
+    "n": 3,
+    "diffPct": -16.7
+   },
+   "qc3": {
+    "median": 3501,
+    "slowestTenth": 3880,
+    "low": 3039,
+    "high": 3880,
+    "n": 3,
+    "diffPct": -12.7
+   }
+  },
+  "preview stand-in: tap to first picture, second half": {
+   "ref": {
+    "median": 5600,
+    "slowestTenth": 6367,
+    "low": 5087,
+    "high": 6367,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 3578,
+    "slowestTenth": 3628,
+    "low": 3532,
+    "high": 3628,
+    "n": 3,
+    "diffPct": -36.1
+   },
+   "qc3": {
+    "median": 3523,
+    "slowestTenth": 4229,
+    "low": 3327,
+    "high": 4229,
+    "n": 3,
+    "diffPct": -37.1
+   }
+  },
+  "preview stand-in: worst frame, first half": {
+   "ref": {
+    "median": 750,
+    "slowestTenth": 866.6,
+    "low": 466.6,
+    "high": 866.6,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 783.3,
+    "slowestTenth": 4933.2,
+    "low": 749.9,
+    "high": 4933.2,
+    "n": 3,
+    "diffPct": 4.4
+   },
+   "qc3": {
+    "median": 116.7,
+    "slowestTenth": 4983.2,
+    "low": 83.3,
+    "high": 4983.2,
+    "n": 3,
+    "diffPct": -84.4
+   }
+  },
+  "preview stand-in: worst frame, second half": {
+   "ref": {
+    "median": 6099.8,
+    "slowestTenth": 7199.8,
+    "low": 1049.9,
+    "high": 7199.8,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 5233.1,
+    "slowestTenth": 5283.1,
+    "low": 5083.2,
+    "high": 5283.1,
+    "n": 3,
+    "diffPct": -14.2
+   },
+   "qc3": {
+    "median": 4633.2,
+    "slowestTenth": 5616.4,
+    "low": 3899.9,
+    "high": 5616.4,
+    "n": 3,
+    "diffPct": -24
+   }
+  },
+  "preview stand-in: slower than 30 a second %, first half": {
+   "ref": {
+    "median": 2,
+    "slowestTenth": 3.1,
+    "low": 1.5,
+    "high": 3.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1.4,
+    "slowestTenth": 3.8,
+    "low": 1.4,
+    "high": 3.8,
+    "n": 3,
+    "diffPct": -30
+   },
+   "qc3": {
+    "median": 1,
+    "slowestTenth": 1.1,
+    "low": 0.5,
+    "high": 1.1,
+    "n": 3,
+    "diffPct": -50
+   }
+  },
+  "preview stand-in: slower than 30 a second %, second half": {
+   "ref": {
+    "median": 1.7,
+    "slowestTenth": 1.7,
+    "low": 1.4,
+    "high": 1.7,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1.6,
+    "slowestTenth": 1.7,
+    "low": 0.9,
+    "high": 1.7,
+    "n": 3,
+    "diffPct": -5.9
+   },
+   "qc3": {
+    "median": 0.7,
+    "slowestTenth": 1.2,
+    "low": 0.4,
+    "high": 1.2,
+    "n": 3,
+    "diffPct": -58.8
+   }
+  },
+  "preview stand-in: heap at the end MB": {
+   "ref": {
+    "median": 117.4,
+    "slowestTenth": 127.1,
+    "low": 113.2,
+    "high": 127.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 120.9,
+    "slowestTenth": 122.5,
+    "low": 115.9,
+    "high": 122.5,
+    "n": 3,
+    "diffPct": 3
+   },
+   "qc3": {
+    "median": 130,
+    "slowestTenth": 132.6,
+    "low": 116,
+    "high": 132.6,
+    "n": 3,
+    "diffPct": 10.7
+   }
+  },
+  "half-time, desktop: Play to half-time": {
+   "ref": {
+    "median": 115,
+    "slowestTenth": 118,
+    "low": 97,
+    "high": 118,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 106,
+    "slowestTenth": 118,
+    "low": 103,
+    "high": 118,
+    "n": 3,
+    "diffPct": -7.8
+   },
+   "qc3": {
+    "median": 101,
+    "slowestTenth": 127,
+    "low": 100,
+    "high": 127,
+    "n": 3,
+    "diffPct": -12.2
+   }
+  },
+  "half-time, desktop: Keep the team to matchday": {
+   "ref": {
+    "median": 101,
+    "slowestTenth": 112,
+    "low": 98,
+    "high": 112,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 97,
+    "slowestTenth": 106,
+    "low": 79,
+    "high": 106,
+    "n": 3,
+    "diffPct": -4
+   },
+   "qc3": {
+    "median": 88,
+    "slowestTenth": 112,
+    "low": 87,
+    "high": 112,
+    "n": 3,
+    "diffPct": -12.9
+   }
+  },
+  "half-time, phone 4x: Play to half-time": {
+   "ref": {
+    "median": 520,
+    "slowestTenth": 589,
+    "low": 515,
+    "high": 589,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 477,
+    "slowestTenth": 486,
+    "low": 429,
+    "high": 486,
+    "n": 3,
+    "diffPct": -8.3
+   },
+   "qc3": {
+    "median": 488,
+    "slowestTenth": 543,
+    "low": 484,
+    "high": 543,
+    "n": 3,
+    "diffPct": -6.2
+   }
+  },
+  "half-time, phone 4x: Keep the team to matchday": {
+   "ref": {
+    "median": 452,
+    "slowestTenth": 532,
+    "low": 432,
+    "high": 532,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 466,
+    "slowestTenth": 495,
+    "low": 377,
+    "high": 495,
+    "n": 3,
+    "diffPct": 3.1
+   },
+   "qc3": {
+    "median": 430,
+    "slowestTenth": 476,
+    "low": 407,
+    "high": 476,
+    "n": 3,
+    "diffPct": -4.9
+   }
+  },
+  "menu stand-in: bar: squad": {
+   "ref": {
+    "median": 119.3,
+    "slowestTenth": 121,
+    "low": 88.4,
+    "high": 121,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 108.3,
+    "slowestTenth": 109.7,
+    "low": 63.1,
+    "high": 109.7,
+    "n": 3,
+    "diffPct": -9.2
+   },
+   "qc3": {
+    "median": 113.5,
+    "slowestTenth": 122.8,
+    "low": 83.9,
+    "high": 122.8,
+    "n": 3,
+    "diffPct": -4.9
+   }
+  },
+  "menu stand-in: bar: transfers": {
+   "ref": {
+    "median": 68.7,
+    "slowestTenth": 84.7,
+    "low": 65.1,
+    "high": 84.7,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 62.9,
+    "slowestTenth": 81.6,
+    "low": 42.8,
+    "high": 81.6,
+    "n": 3,
+    "diffPct": -8.4
+   },
+   "qc3": {
+    "median": 66.1,
+    "slowestTenth": 71.7,
+    "low": 47.1,
+    "high": 71.7,
+    "n": 3,
+    "diffPct": -3.8
+   }
+  },
+  "menu stand-in: bar: table": {
+   "ref": {
+    "median": 94.5,
+    "slowestTenth": 106.3,
+    "low": 87.7,
+    "high": 106.3,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 72.6,
+    "slowestTenth": 101.7,
+    "low": 61.6,
+    "high": 101.7,
+    "n": 3,
+    "diffPct": -23.2
+   },
+   "qc3": {
+    "median": 94.2,
+    "slowestTenth": 97.8,
+    "low": 65.1,
+    "high": 97.8,
+    "n": 3,
+    "diffPct": -0.3
+   }
+  },
+  "menu stand-in: bar: club": {
+   "ref": {
+    "median": 67.4,
+    "slowestTenth": 72.6,
+    "low": 61.4,
+    "high": 72.6,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 60.9,
+    "slowestTenth": 76.4,
+    "low": 48.8,
+    "high": 76.4,
+    "n": 3,
+    "diffPct": -9.6
+   },
+   "qc3": {
+    "median": 60,
+    "slowestTenth": 84.1,
+    "low": 40.3,
+    "high": 84.1,
+    "n": 3,
+    "diffPct": -11
+   }
+  },
+  "menu stand-in: bar: home": {
+   "ref": {
+    "median": 61.1,
+    "slowestTenth": 72.1,
+    "low": 55.3,
+    "high": 72.1,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 67.1,
+    "slowestTenth": 67.8,
+    "low": 39.7,
+    "high": 67.8,
+    "n": 3,
+    "diffPct": 9.8
+   },
+   "qc3": {
+    "median": 50.4,
+    "slowestTenth": 64.3,
+    "low": 44,
+    "high": 64.3,
+    "n": 3,
+    "diffPct": -17.5
+   }
+  },
+  "menu stand-in: the season's statistics": {
+   "ref": {
+    "median": 90.6,
+    "slowestTenth": 91,
+    "low": 90.2,
+    "high": 91,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 62.8,
+    "slowestTenth": 86.5,
+    "low": 62.5,
+    "high": 86.5,
+    "n": 3,
+    "diffPct": -30.7
+   },
+   "qc3": {
+    "median": 62.4,
+    "slowestTenth": 65.3,
+    "low": 55.4,
+    "high": 65.3,
+    "n": 3,
+    "diffPct": -31.1
+   }
+  },
+  "menu stand-in: Saves screen": {
+   "ref": {
+    "median": 80.1,
+    "slowestTenth": 94.2,
+    "low": 79.9,
+    "high": 94.2,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 75.9,
+    "slowestTenth": 85.8,
+    "low": 65.9,
+    "high": 85.8,
+    "n": 3,
+    "diffPct": -5.2
+   },
+   "qc3": {
+    "median": 80.5,
+    "slowestTenth": 86.5,
+    "low": 58.3,
+    "high": 86.5,
+    "n": 3,
+    "diffPct": 0.5
+   }
+  },
+  "menu stand-in: save to a named slot": {
+   "ref": {
+    "median": 344.2,
+    "slowestTenth": 354.7,
+    "low": 315.8,
+    "high": 354.7,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 276,
+    "slowestTenth": 299.1,
+    "low": 233.6,
+    "high": 299.1,
+    "n": 3,
+    "diffPct": -19.8
+   },
+   "qc3": {
+    "median": 314.7,
+    "slowestTenth": 379.4,
+    "low": 223.3,
+    "high": 379.4,
+    "n": 3,
+    "diffPct": -8.6
+   }
+  },
+  "menu stand-in: load it back": {
+   "ref": {
+    "median": 339.8,
+    "slowestTenth": 353.7,
+    "low": 337,
+    "high": 353.7,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 313.3,
+    "slowestTenth": 376.5,
+    "low": 288.6,
+    "high": 376.5,
+    "n": 3,
+    "diffPct": -7.8
+   },
+   "qc3": {
+    "median": 356.8,
+    "slowestTenth": 389.7,
+    "low": 254.8,
+    "high": 389.7,
+    "n": 3,
+    "diffPct": 5
+   }
+  },
+  "menu stand-in: Play to the Pre-match screen": {
+   "ref": {
+    "median": 119,
+    "slowestTenth": 119.9,
+    "low": 97.4,
+    "high": 119.9,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 115.6,
+    "slowestTenth": 166,
+    "low": 101.5,
+    "high": 166,
+    "n": 3,
+    "diffPct": -2.9
+   },
+   "qc3": {
+    "median": 79.5,
+    "slowestTenth": 129.4,
+    "low": 71.2,
+    "high": 129.4,
+    "n": 3,
+    "diffPct": -33.2
+   }
+  },
+  "menu stand-in: Play to the matchday screen": {
+   "ref": {
+    "median": 555.2,
+    "slowestTenth": 595.7,
+    "low": 539.2,
+    "high": 595.7,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 557.1,
+    "slowestTenth": 689.5,
+    "low": 469.9,
+    "high": 689.5,
+    "n": 3,
+    "diffPct": 0.3
+   },
+   "qc3": {
+    "median": 491.4,
+    "slowestTenth": 533.9,
+    "low": 393.3,
+    "high": 533.9,
+    "n": 3,
+    "diffPct": -11.5
+   }
+  },
+  "machine load before": {
+   "ref": {
+    "median": 1.24,
+    "slowestTenth": 1.5,
+    "low": 1.15,
+    "high": 1.5,
+    "n": 3
+   },
+   "qc2b": {
+    "median": 1.28,
+    "slowestTenth": 1.29,
+    "low": 1.24,
+    "high": 1.29,
+    "n": 3,
+    "diffPct": 3.2
+   },
+   "qc3": {
+    "median": 1.16,
+    "slowestTenth": 1.53,
+    "low": 1.01,
+    "high": 1.53,
+    "n": 3,
+    "diffPct": -6.5
+   }
+  }
+ }
+}
