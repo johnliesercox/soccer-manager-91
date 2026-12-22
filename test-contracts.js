@@ -26,9 +26,19 @@ const { boot } = require('./harness.js');
   H.d.querySelector('#cwage').value = String(E.contractAsk(st, fringe)); await H.click(`[data-a="signfree"][data-id="${fringe.id}"]`, 100); console.log('sign:', H.toast(), '| back in squad', fringe.club===u.id, '| screen', H.text().slice(0,20));
   // play a season and a bit, make sure cards show and bans happen
   await H.click('[data-nav="home"]');
-  let cardsSeen = 0, bansSeen = 0;
-  for (let i=0;i<45;i++){ await H.settle(); if (!H.has('[data-a="play"]')) continue; await H.preseason(); await H.kickOff(undefined, 150);   /* (Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match opens the Pre-match screen and Instant result there plays the week; before, Play played it. The week is played as it was.) */ if (H.has('[data-a="afteranim"]')){ const t = H.text(); if (/Booked|RED CARD|Sent off/.test(t)) cardsSeen++; await H.click('[data-a="afteranim"]'); } if (/Suspended:/.test(H.text())) bansSeen++; if (H.has('[data-a="continue-week"]')) await H.click('[data-a="continue-week"]', 60); }
-  console.log('weeks with cards on match screen', cardsSeen, '| weeks with a suspension line', bansSeen, '| season', st.season, 'week', st.week);
+  // (Stage Q, Q-d1, Q36; John, 17 December 2026: "I would like the test corrected so that it actually covers the intended number of
+  // weeks before we complete final acceptance." Until Q-d1 this loop played one week: after a week the game stops on the week's
+  // results screen (Continue), which settle() does not press, so every later turn found no Play and went round doing nothing; and
+  // since Q-b5c a week played by Instant result shows its cards on the result screen, not after the old animation. Now each turn
+  // first presses Continue on the week's results, the cards are read on whichever screen shows the match, and the suite fails if
+  // it has not played the weeks it is written for, or never saw a card or a suspension. Nothing else is changed.)
+  let cardsSeen = 0, bansSeen = 0, played = 0; const w0 = st.week, s0 = st.season;
+  for (let i=0;i<45;i++){ await H.settle(); if (H.has('[data-a="continue-week"]')){ if (/Suspended:/.test(H.text())) bansSeen++; await H.click('[data-a="continue-week"]', 60); await H.settle(); } if (!H.has('[data-a="play"]')) continue; played++; await H.preseason(); await H.kickOff(undefined, 150);   /* (Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match opens the Pre-match screen and Instant result there plays the week; before, Play played it. The week is played as it was.) */ if (H.app().S.screen==='matchresult' && /Booked|RED CARD|Sent off/.test(H.text())) cardsSeen++; if (H.has('[data-a="afteranim"]')){ const t = H.text(); if (/Booked|RED CARD|Sent off/.test(t)) cardsSeen++; await H.click('[data-a="afteranim"]'); } if (/Suspended:/.test(H.text())) bansSeen++; if (H.has('[data-a="continue-week"]')) await H.click('[data-a="continue-week"]', 60); }
+  const weeks = (st.season - s0) * E.CFG.WEEKS + st.week - w0;
+  console.log('weeks with cards on match screen', cardsSeen, '| weeks with a suspension line', bansSeen, '| weeks played', played, '| season', st.season, 'week', st.week);
+  if (played < 40 || weeks < 40) throw new Error(`the loop played ${played} weeks (the game moved on ${weeks}); it is written for about 45`);
+  if (!cardsSeen) throw new Error('no card seen on a match screen in the weeks played');
+  if (!bansSeen) throw new Error('no suspension line seen in the weeks played');
   await H.settle(); console.log('news sample:', (st.news||[]).slice(0,5).map(n=>n.text).join(' | '));
-  console.log('errors:', H.errors.length? H.errors : 'none');
+  console.log('errors:', H.errors.length? H.errors : 'none'); if (H.errors.length) throw new Error('page errors');
 })().catch(e=>{ console.error('TEST FAIL', e.message); process.exit(1); });

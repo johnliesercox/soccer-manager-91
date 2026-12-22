@@ -1,0 +1,58 @@
+Q38 (no youth coach, no youth coach wage): balance comparison, 30 games for each start, 3 seasons each, the same automated manager.
+Weeks in which staff wages are charged, by season, in one game of four seasons: {"1":42,"2":42,"3":42,"4":42}
+The annual effect of Q38 on a club with no youth coach, at 42 weeks a season (the lowest grade's £80 times the division's rate):
+  Division 1: £240 a week, £10,080 a season
+  Division 2: £160 a week, £6,720 a season
+  Division 3: £112 a week, £4,704 a season
+  Division 4: £80 a week, £3,360 a season
+  European clubs (division 0): £240 a week, £10,080 a season
+
+== Classic (Division 4)
+measure                                                 qb5e                 qd1 (Q38)            chance (noise)
+league points a season                                 37.46             37.46 (+0.00)             36.36 (-1.10)
+his balance at the end (£)                          £310,882       £321,908 (+£11,026)       £294,679 (-£16,203)
+staff wages he paid (£)                             £107,369       £97,020 (-£10,349*)            £107,369 (+£0)
+share of games in which he was sacked                   0.03              0.03 (+0.00)              0.03 (+0.00)
+promotions                                              0.17              0.17 (+0.00)              0.20 (+0.03)
+relegations                                             0.03              0.03 (+0.00)              0.10 (+0.07)
+computer clubs, Division 1: mean balance (£)      £3,707,825     £3,738,238 (+£30,414)     £3,689,070 (-£18,754)
+computer clubs, Division 2: mean balance (£)      £1,222,984     £1,245,299 (+£22,316)     £1,289,621 (+£66,638)
+computer clubs, Division 3: mean balance (£)        £512,709       £528,190 (+£15,481)       £497,122 (-£15,587)
+computer clubs, Division 4: mean balance (£)        £277,285       £288,725 (+£11,440)        £275,707 (-£1,578)
+European clubs: mean balance (£)                   -£853,989     -£820,640 (+£33,349*)       -£862,799 (-£8,810)
+computer clubs: mean weekly squad wage (£)           £21,975             £21,975 (+£0)            £22,022 (+£47)
+whole league: points a club, last season               40.74             40.74 (+0.00)             40.82 (+0.08)
+
+== Fallen giant
+measure                                                 qb5e                 qd1 (Q38)            chance (noise)
+league points a season                                 45.39             45.18 (-0.21)             43.84 (-1.54)
+his balance at the end (£)                         -£190,919      -£177,752 (+£13,167)      -£231,415 (-£40,496)
+staff wages he paid (£)                             £117,594      £106,260 (-£11,334*)        £118,989 (+£1,394)
+share of games in which he was sacked                   0.67              0.63 (-0.03)              0.60 (-0.07)
+promotions                                              0.90              0.87 (-0.03)              0.90 (+0.00)
+relegations                                             0.60              0.60 (+0.00)              0.73 (+0.13)
+computer clubs, Division 1: mean balance (£)      £3,315,087     £3,363,415 (+£48,328)     £3,352,519 (+£37,432)
+computer clubs, Division 2: mean balance (£)      £1,197,093      £1,201,605 (+£4,512)     £1,167,663 (-£29,430)
+computer clubs, Division 3: mean balance (£)        £512,052       £525,146 (+£13,094)        £510,411 (-£1,641)
+computer clubs, Division 4: mean balance (£)        £270,819       £282,650 (+£11,831)        £275,667 (+£4,848)
+European clubs: mean balance (£)                   -£865,201     -£831,500 (+£33,701*)       -£860,510 (+£4,690)
+computer clubs: mean weekly squad wage (£)           £22,041             £22,049 (+£8)            £21,965 (-£77)
+whole league: points a club, last season               40.78             40.79 (+0.01)             40.83 (+0.05)
+
+== Skint
+measure                                                 qb5e                 qd1 (Q38)            chance (noise)
+league points a season                                 36.89             36.89 (+0.00)             36.96 (+0.07)
+his balance at the end (£)                         -£317,523      -£305,327 (+£12,196)       -£315,171 (+£2,352)
+staff wages he paid (£)                             £107,834       £97,440 (-£10,394*)          £108,298 (+£465)
+share of games in which he was sacked                   0.90              0.90 (+0.00)              0.97 (+0.07)
+promotions                                              0.20              0.20 (+0.00)              0.33 (+0.13)
+relegations                                             0.17              0.17 (+0.00)              0.13 (-0.03)
+computer clubs, Division 1: mean balance (£)      £3,706,786     £3,737,414 (+£30,628)      £3,704,220 (-£2,566)
+computer clubs, Division 2: mean balance (£)      £1,216,882     £1,239,059 (+£22,176)    £1,296,948 (+£80,066*)
+computer clubs, Division 3: mean balance (£)        £534,599       £549,978 (+£15,379)      £504,951 (-£29,648*)
+computer clubs, Division 4: mean balance (£)        £276,203       £287,636 (+£11,432)        £278,297 (+£2,094)
+European clubs: mean balance (£)                   -£859,028     -£825,695 (+£33,333*)      -£873,771 (-£14,742)
+computer clubs: mean weekly squad wage (£)           £22,002             £22,002 (+£0)            £22,070 (+£68)
+whole league: points a club, last season               40.75             40.75 (+0.00)             40.84 (+0.09)
+
+A difference marked * is more than twice its standard error against qb5e. "chance" is the size of difference random numbers alone produce.

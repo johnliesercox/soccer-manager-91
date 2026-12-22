@@ -807,7 +807,7 @@ const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qc3';   // milestone 4, Stage Q, Q-c3: smoothness and memory (the player pictures on shared pages, so that playback no longer makes and throws away a canvas for every picture); no change to any picture
+const APP_VERSION = '1.8.0-matchday-qd1';   // milestone 4, Stage Q, Q-d1: final acceptance; Q38, a club with no youth coach pays no youth coach wage (John, 22 December 2026). Before: Q-c3, smoothness and memory (the player pictures on shared pages); no change to any picture
 const CHANGELOG = [
   { v:'1.8.0', when:'December 2026', notes:[
     'Three ways to follow a match. Play the match now opens a Pre-match screen, and from there you can watch the match, follow it as a text match in about 50 seconds, or take the instant result. All three give exactly the same result, and you can skip to the result at any time.',
@@ -2064,10 +2064,13 @@ const STAFF_INFO = {
 function staffScreen(){
   const st = S.state, u = user();
   const tiers = ['Useless','Average','Good','Excellent'];
+  // (Q38, Q-d1; John, 22 December 2026: Option 2) the lowest youth coach grade is "None" wherever it is named, as its button and the
+  // Youth tab already called it, and its wage is the engine's (£0 under the rule)
+  const tierName = (r, i) => r==='youth' && i===0? 'None' : tiers[i];
   const mult = E.CFG.STAFF_DIV_MULT[u.div];
   return cards(`<h1>Backroom staff</h1><p class="dim note">Paid weekly, no notice needed. Division ${u.div} rates.</p>` +
-    ['coach','physio','scout','youth'].map(r=>`<h2>${STAFF_INFO[r].name}: ${tiers[u.staff[r]||0]}</h2><p class="dim">${STAFF_INFO[r].blurb[u.staff[r]]}${r==='youth' && E.CFG.QB5E.YOUTH_COACH? ' The summer intake goes by the youth coach over the whole season, each week at the grade paid for (Youth tab).' : ''}</p>
-      <div class="grid2" style="grid-template-columns:repeat(4,1fr)">${tiers.map((t,i)=>`<button class="b ${(u.staff[r]||0)===i?'on':''}" data-a="staff" data-r="${r}" data-t="${i}" style="padding:8px 2px;font-size:12px">${r==='youth'&&i===0?'None':t}<br><span class="dim">${money(Math.round(E.CFG.STAFF_WAGE[i]*mult))}</span></button>`).join('')}</div>`).join(''), {bare:true, flow:true}) +
+    ['coach','physio','scout','youth'].map(r=>`<h2>${STAFF_INFO[r].name}: ${tierName(r, u.staff[r]||0)}</h2><p class="dim">${STAFF_INFO[r].blurb[u.staff[r]]}${r==='youth' && E.CFG.QB5E.YOUTH_COACH? ' The summer intake goes by the youth coach over the whole season, each week at the grade paid for (Youth tab).' : ''}</p>
+      <div class="grid2" style="grid-template-columns:repeat(4,1fr)">${tiers.map((t,i)=>`<button class="b ${(u.staff[r]||0)===i?'on':''}" data-a="staff" data-r="${r}" data-t="${i}" style="padding:8px 2px;font-size:12px">${tierName(r, i)}<br><span class="dim" data-f="staff-wage">${money(Math.round(E.staffRoleWage(r, i)*mult))}</span></button>`).join('')}</div>`).join(''), {bare:true, flow:true}) +
     (E.CFG.QB5E.STAFF_WEEK? `<section class="card stfw"><div class="kv" data-f="staff-week" data-v="${E.staffWagesThisWeek(u)}"><span>This week, committed</span><span>${money(E.staffWagesThisWeek(u))}</span></div><div class="kv" data-f="staff-ongoing" data-v="${E.staffWages(u)}"><span>From next week</span><span>${money(E.staffWages(u))} a week</span></div><p class="dim note">This week's wages are based on the highest staff grade employed in each role during the week. From next week, the staff employed now.</p></section>`
       : `<p class="dim note" style="margin-top:8px">Total ${money(E.staffWages(u))} a week.</p>`);   // (UI21 with Q32, Q-b5e: the wage committed for this week and the ongoing wage)
 }

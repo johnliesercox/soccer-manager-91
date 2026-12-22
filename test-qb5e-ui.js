@@ -109,6 +109,10 @@ const page = async (o = {}) => {
 
   // ---------------- 4. the Staff screen and the forecast
   { const X = await page(), { H, S, E, A, u } = X; const tab = async t => { S.tab.club = t; delete S.tab.mview; A.go('club'); await H.sleep(5); };
+    // (Q-d1, 22 December 2026) This page holds the Staff screen of Q-b5e as John approved it, with £80 for no youth coach, so Q38
+    // (CFG.QB5E.NO_YOUTH_WAGE, approved 22 December) is off in this page only; the screen with Q38, and the forecast against the game
+    // with it, are tested in test-qd1.js. No check here is changed.
+    E.CFG.QB5E.NO_YOUTH_WAGE = false;
     const st = S.state; u().staff = { coach: 1, physio: 1, scout: 1, youth: 0 }; await tab('staff');
     const V = k => { const e = H.d.querySelector(`#main [data-f="${k}"]`); return e ? +e.dataset.v : NaN; };
     ok(V('staff-week') === 830 && V('staff-ongoing') === 830 && /This week's wages are based on the highest staff grade employed in each role during the week\./.test(H.text()), 'no change: this week £830 committed, from next week £830 a week, and the sentence John gave');

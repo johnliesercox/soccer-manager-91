@@ -1,0 +1,15 @@
+gate receipts not in the record =>    FAIL season 1 week 2: Stockport County: balance 114000 + record 61979 = 175979, but the balance is 190939
+   FAIL season 1 week 5: Stockport County: balance 173218 + record -107578 = 65640, but the balance is 77100
+three promoted from each division =>    FAIL season 2 week 1: season 2: division 1 has 17 clubs
+   FAIL season 2 week 1: season 1: Sheffield Wednesday, 3 in division 2, is now in division 1 (should be 2)
+players do not age =>    FAIL season 2 week 1: season 1: 256 players not one year older: at a club before, the same club after, +0
+   FAIL season 3 week 1: season 2: 269 players not one year older: at a club before, the same club after, +0
+the honours miss a season =>    FAIL season 3 week 1: season 2: 0 entries in the honours
+   FAIL season 3 week 1: season 2: 0 entries in the honours
+a player kept with no contract =>    FAIL season 2 week 1: season 2: Peter Ward at Arsenal has 0 years left
+   FAIL season 2 week 1: season 2: Kerry Young at Arsenal has 0 years left
+a save that loses the club's training on loading =>    FAIL season 2 week 3: saved and loaded at the end of season 1: the next two weeks differ (first at character 273: ws":0,"reds":0,"ban":0,"pot":76,"wage":3990,"value":432500,"perf":[2,2,0,0,0,0,130,70,1,1,[60,70],[33,0,0,2038]],
+   FAIL season 2 week 3: saved and loaded at the end of season 1: the next two weeks differ (first at character 181: s":100,"injury":0,"club":0,"goals":0,"apps":0,"listed":null,"years":3,"morale":49.18406642786077,"yellows":0,"red
+the league table's points =>    FAIL season 2 week 1: season 1: Manchester United's history holds [{"season":1,"div":1,"pos":1,"pts":55,"lc":2,"fa":1,"euro":null}]
+   FAIL season 2 week 1: season 1: West Ham United's history holds [{"season":1,"div":2,"pos":1,"pts":57,"lc":0,"fa":0,"euro":null}]
+test-contracts.js with the loop as it was => TEST FAIL the loop played 1 weeks (the game moved on 1); it is written for about 45

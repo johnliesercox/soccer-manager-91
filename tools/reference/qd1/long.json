@@ -1,0 +1,2191 @@
+[
+ {
+  "id": "long-1",
+  "mode": "classic",
+  "managers": 1,
+  "youth": true,
+  "seed": 81001,
+  "seasons": 25,
+  "event": null,
+  "reached": {
+   "season": 26,
+   "week": 1
+  },
+  "error": null,
+  "secs": 10.4,
+  "failures": [],
+  "more": 0,
+  "failureKinds": {},
+  "notes": [],
+  "short": {
+   "computer": 29
+  },
+  "shortEx": [
+   "season 1 week 28: Burnley (computer) fielded 8",
+   "season 2 week 29: Stockport County (computer) fielded 10",
+   "season 2 week 31: Scarborough (computer) fielded 10",
+   "season 3 week 30: Wimbledon (computer) fielded 10",
+   "season 4 week 36: Notts County (computer) fielded 10"
+  ],
+  "findings": [],
+  "sacked": 11,
+  "sackOffersTaken": 11,
+  "jobsTaken": 0,
+  "loans": 16,
+  "comps": {
+   "lc": 25,
+   "fa": 25,
+   "ec": 25,
+   "cwc": 25,
+   "uefa": 25
+  },
+  "weeks": {
+   "league": 750,
+   "cup": 300,
+   "other": 0
+  },
+  "extra": {
+   "aet": 408,
+   "pens": 401
+  },
+  "counts": {
+   "moneyWeeks": 1050,
+   "moneySkipped": 0,
+   "tables": 100,
+   "aged": 46238,
+   "reloads": 24,
+   "intakes": 25
+  },
+  "sizes": [
+   {
+    "season": 1,
+    "text": 782427,
+    "stored": 156087,
+    "players": 2075,
+    "freeAgents": 23,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 25.5,
+      "skill": 71.9,
+      "squad": 16
+     },
+     {
+      "age": 26.4,
+      "skill": 60.4,
+      "squad": 16
+     },
+     {
+      "age": 25.9,
+      "skill": 48.2,
+      "squad": 16
+     },
+     {
+      "age": 26.3,
+      "skill": 35.9,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     1770979,
+     602202,
+     263166,
+     138489
+    ],
+    "honours": 1,
+    "maxHistory": 1,
+    "ledger": 259,
+    "news": 40
+   },
+   {
+    "season": 2,
+    "text": 830188,
+    "stored": 172395,
+    "players": 2087,
+    "freeAgents": 28,
+    "cpuYouth": 1,
+    "divs": [
+     {
+      "age": 25.7,
+      "skill": 72.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 60.7,
+      "squad": 16.1
+     },
+     {
+      "age": 25.7,
+      "skill": 48,
+      "squad": 16.1
+     },
+     {
+      "age": 26.7,
+      "skill": 36.1,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     2444260,
+     1181004,
+     344023,
+     196919
+    ],
+    "honours": 2,
+    "maxHistory": 2,
+    "ledger": 53,
+    "news": 40
+   },
+   {
+    "season": 3,
+    "text": 867351,
+    "stored": 180763,
+    "players": 2104,
+    "freeAgents": 35,
+    "cpuYouth": 1,
+    "divs": [
+     {
+      "age": 25.9,
+      "skill": 71.8,
+      "squad": 16.2
+     },
+     {
+      "age": 26.4,
+      "skill": 60.5,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 47.7,
+      "squad": 16.3
+     },
+     {
+      "age": 26.9,
+      "skill": 36,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     3548523,
+     1290002,
+     463567,
+     284629
+    ],
+    "honours": 3,
+    "maxHistory": 3,
+    "ledger": 297,
+    "news": 40
+   },
+   {
+    "season": 4,
+    "text": 877114,
+    "stored": 185727,
+    "players": 2107,
+    "freeAgents": 39,
+    "cpuYouth": 2,
+    "divs": [
+     {
+      "age": 26.3,
+      "skill": 72.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26.8,
+      "skill": 60.4,
+      "squad": 16.2
+     },
+     {
+      "age": 25.9,
+      "skill": 48,
+      "squad": 16
+     },
+     {
+      "age": 27.1,
+      "skill": 35.8,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     4676992,
+     1389783,
+     718561,
+     313075
+    ],
+    "honours": 4,
+    "maxHistory": 4,
+    "ledger": 76,
+    "news": 40
+   },
+   {
+    "season": 5,
+    "text": 899952,
+    "stored": 190407,
+    "players": 2106,
+    "freeAgents": 38,
+    "cpuYouth": 2,
+    "divs": [
+     {
+      "age": 26.2,
+      "skill": 72.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26.4,
+      "skill": 59.9,
+      "squad": 16.2
+     },
+     {
+      "age": 26.4,
+      "skill": 48.5,
+      "squad": 16.2
+     },
+     {
+      "age": 26.9,
+      "skill": 36,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     5171319,
+     2078966,
+     844095,
+     422728
+    ],
+    "honours": 5,
+    "maxHistory": 5,
+    "ledger": 285,
+    "news": 40
+   },
+   {
+    "season": 6,
+    "text": 921470,
+    "stored": 195959,
+    "players": 2114,
+    "freeAgents": 39,
+    "cpuYouth": 2,
+    "divs": [
+     {
+      "age": 26.4,
+      "skill": 72,
+      "squad": 16.3
+     },
+     {
+      "age": 26.6,
+      "skill": 59.9,
+      "squad": 16.3
+     },
+     {
+      "age": 26.2,
+      "skill": 48,
+      "squad": 16.3
+     },
+     {
+      "age": 27.1,
+      "skill": 36.6,
+      "squad": 16.4
+     }
+    ],
+    "balances": [
+     6206291,
+     2402261,
+     878985,
+     471100
+    ],
+    "honours": 6,
+    "maxHistory": 6,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 7,
+    "text": 940182,
+    "stored": 201147,
+    "players": 2106,
+    "freeAgents": 43,
+    "cpuYouth": 6,
+    "divs": [
+     {
+      "age": 26.6,
+      "skill": 71.9,
+      "squad": 16.1
+     },
+     {
+      "age": 25.8,
+      "skill": 60.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26.6,
+      "skill": 48.1,
+      "squad": 16.1
+     },
+     {
+      "age": 27.3,
+      "skill": 36.5,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     6892256,
+     2982200,
+     1065233,
+     499858
+    ],
+    "honours": 7,
+    "maxHistory": 7,
+    "ledger": 94,
+    "news": 40
+   },
+   {
+    "season": 8,
+    "text": 963216,
+    "stored": 206175,
+    "players": 2106,
+    "freeAgents": 40,
+    "cpuYouth": 6,
+    "divs": [
+     {
+      "age": 26.7,
+      "skill": 72.2,
+      "squad": 16.1
+     },
+     {
+      "age": 25.9,
+      "skill": 59.8,
+      "squad": 16
+     },
+     {
+      "age": 26.3,
+      "skill": 48.1,
+      "squad": 16.3
+     },
+     {
+      "age": 27,
+      "skill": 36.5,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     8133666,
+     3433384,
+     1286936,
+     425106
+    ],
+    "honours": 8,
+    "maxHistory": 8,
+    "ledger": 358,
+    "news": 40
+   },
+   {
+    "season": 9,
+    "text": 974393,
+    "stored": 209343,
+    "players": 2113,
+    "freeAgents": 49,
+    "cpuYouth": 6,
+    "divs": [
+     {
+      "age": 26.8,
+      "skill": 71.9,
+      "squad": 16.1
+     },
+     {
+      "age": 25.6,
+      "skill": 59.6,
+      "squad": 16.1
+     },
+     {
+      "age": 26.1,
+      "skill": 47.8,
+      "squad": 16.1
+     },
+     {
+      "age": 26.7,
+      "skill": 36.2,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     8972448,
+     4040441,
+     1408957,
+     528657
+    ],
+    "honours": 9,
+    "maxHistory": 9,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 10,
+    "text": 986792,
+    "stored": 212591,
+    "players": 2101,
+    "freeAgents": 35,
+    "cpuYouth": 9,
+    "divs": [
+     {
+      "age": 26.7,
+      "skill": 71.7,
+      "squad": 16.1
+     },
+     {
+      "age": 25.8,
+      "skill": 60,
+      "squad": 16.1
+     },
+     {
+      "age": 26.1,
+      "skill": 48.2,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 36.5,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     10476436,
+     4203286,
+     1577246,
+     414777
+    ],
+    "honours": 10,
+    "maxHistory": 10,
+    "ledger": 68,
+    "news": 40
+   },
+   {
+    "season": 11,
+    "text": 1006427,
+    "stored": 216071,
+    "players": 2106,
+    "freeAgents": 37,
+    "cpuYouth": 9,
+    "divs": [
+     {
+      "age": 26,
+      "skill": 71.7,
+      "squad": 16
+     },
+     {
+      "age": 25.5,
+      "skill": 59.6,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 48.3,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 36.9,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     11808225,
+     4076886,
+     2083468,
+     473585
+    ],
+    "honours": 11,
+    "maxHistory": 11,
+    "ledger": 263,
+    "news": 40
+   },
+   {
+    "season": 12,
+    "text": 1026396,
+    "stored": 220571,
+    "players": 2114,
+    "freeAgents": 50,
+    "cpuYouth": 9,
+    "divs": [
+     {
+      "age": 25.8,
+      "skill": 71.7,
+      "squad": 16
+     },
+     {
+      "age": 25.4,
+      "skill": 59.7,
+      "squad": 16
+     },
+     {
+      "age": 25.4,
+      "skill": 48.2,
+      "squad": 16.2
+     },
+     {
+      "age": 25.8,
+      "skill": 36,
+      "squad": 16
+     }
+    ],
+    "balances": [
+     12360376,
+     5411922,
+     2226407,
+     546434
+    ],
+    "honours": 12,
+    "maxHistory": 12,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 13,
+    "text": 1040175,
+    "stored": 223879,
+    "players": 2125,
+    "freeAgents": 50,
+    "cpuYouth": 9,
+    "divs": [
+     {
+      "age": 25.5,
+      "skill": 71.7,
+      "squad": 16.1
+     },
+     {
+      "age": 25.9,
+      "skill": 59.9,
+      "squad": 16
+     },
+     {
+      "age": 25.5,
+      "skill": 48.1,
+      "squad": 16.3
+     },
+     {
+      "age": 25.5,
+      "skill": 36.4,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     14193621,
+     5279854,
+     2632941,
+     506282
+    ],
+    "honours": 13,
+    "maxHistory": 13,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 14,
+    "text": 1046841,
+    "stored": 225295,
+    "players": 2110,
+    "freeAgents": 30,
+    "cpuYouth": 9,
+    "divs": [
+     {
+      "age": 25.6,
+      "skill": 71.8,
+      "squad": 16.1
+     },
+     {
+      "age": 25.9,
+      "skill": 59.8,
+      "squad": 16.2
+     },
+     {
+      "age": 25.3,
+      "skill": 48,
+      "squad": 16.2
+     },
+     {
+      "age": 25.7,
+      "skill": 36.5,
+      "squad": 16.4
+     }
+    ],
+    "balances": [
+     15387665,
+     5729663,
+     3015410,
+     639283
+    ],
+    "honours": 14,
+    "maxHistory": 14,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 15,
+    "text": 1062885,
+    "stored": 229911,
+    "players": 2119,
+    "freeAgents": 36,
+    "cpuYouth": 9,
+    "divs": [
+     {
+      "age": 25.5,
+      "skill": 72,
+      "squad": 16.2
+     },
+     {
+      "age": 26.1,
+      "skill": 60.1,
+      "squad": 16.2
+     },
+     {
+      "age": 25.8,
+      "skill": 48.2,
+      "squad": 16.2
+     },
+     {
+      "age": 26,
+      "skill": 36.7,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     16761729,
+     6134267,
+     3561879,
+     566087
+    ],
+    "honours": 15,
+    "maxHistory": 15,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 16,
+    "text": 1080986,
+    "stored": 233583,
+    "players": 2119,
+    "freeAgents": 36,
+    "cpuYouth": 17,
+    "divs": [
+     {
+      "age": 25.9,
+      "skill": 72.2,
+      "squad": 16
+     },
+     {
+      "age": 26.2,
+      "skill": 60.2,
+      "squad": 16.2
+     },
+     {
+      "age": 25.9,
+      "skill": 48.4,
+      "squad": 16.1
+     },
+     {
+      "age": 26.1,
+      "skill": 36.3,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     17588611,
+     7445363,
+     3538480,
+     747339
+    ],
+    "honours": 16,
+    "maxHistory": 16,
+    "ledger": 156,
+    "news": 40
+   },
+   {
+    "season": 17,
+    "text": 1110895,
+    "stored": 238131,
+    "players": 2137,
+    "freeAgents": 55,
+    "cpuYouth": 17,
+    "divs": [
+     {
+      "age": 25.5,
+      "skill": 71.8,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 60.4,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 48.2,
+      "squad": 16.1
+     },
+     {
+      "age": 25.8,
+      "skill": 37.2,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     19304689,
+     7789793,
+     3625895,
+     904168
+    ],
+    "honours": 17,
+    "maxHistory": 17,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 18,
+    "text": 1116696,
+    "stored": 239571,
+    "players": 2121,
+    "freeAgents": 30,
+    "cpuYouth": 17,
+    "divs": [
+     {
+      "age": 25.5,
+      "skill": 71.8,
+      "squad": 16.1
+     },
+     {
+      "age": 26.6,
+      "skill": 60,
+      "squad": 16.3
+     },
+     {
+      "age": 25.9,
+      "skill": 48.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26.7,
+      "skill": 37,
+      "squad": 16.4
+     }
+    ],
+    "balances": [
+     21517307,
+     7901882,
+     3859287,
+     848283
+    ],
+    "honours": 18,
+    "maxHistory": 18,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 19,
+    "text": 1107512,
+    "stored": 239499,
+    "players": 2121,
+    "freeAgents": 43,
+    "cpuYouth": 20,
+    "divs": [
+     {
+      "age": 25.7,
+      "skill": 71.8,
+      "squad": 16
+     },
+     {
+      "age": 26.7,
+      "skill": 59.7,
+      "squad": 16.2
+     },
+     {
+      "age": 25.7,
+      "skill": 47.7,
+      "squad": 16.2
+     },
+     {
+      "age": 26.3,
+      "skill": 36.7,
+      "squad": 16
+     }
+    ],
+    "balances": [
+     22183192,
+     9494426,
+     4147418,
+     880684
+    ],
+    "honours": 19,
+    "maxHistory": 19,
+    "ledger": 38,
+    "news": 40
+   },
+   {
+    "season": 20,
+    "text": 1129334,
+    "stored": 243255,
+    "players": 2127,
+    "freeAgents": 46,
+    "cpuYouth": 22,
+    "divs": [
+     {
+      "age": 25.6,
+      "skill": 71.9,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 60,
+      "squad": 16.1
+     },
+     {
+      "age": 25.5,
+      "skill": 48,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 35.8,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     25192163,
+     8579579,
+     4807903,
+     749062
+    ],
+    "honours": 20,
+    "maxHistory": 20,
+    "ledger": 194,
+    "news": 40
+   },
+   {
+    "season": 21,
+    "text": 1149937,
+    "stored": 246371,
+    "players": 2125,
+    "freeAgents": 37,
+    "cpuYouth": 22,
+    "divs": [
+     {
+      "age": 25.4,
+      "skill": 71.6,
+      "squad": 16
+     },
+     {
+      "age": 26.3,
+      "skill": 60,
+      "squad": 16.1
+     },
+     {
+      "age": 25.7,
+      "skill": 48.4,
+      "squad": 16.3
+     },
+     {
+      "age": 26.3,
+      "skill": 36.4,
+      "squad": 16.4
+     }
+    ],
+    "balances": [
+     25945360,
+     10525537,
+     4832773,
+     741358
+    ],
+    "honours": 21,
+    "maxHistory": 21,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 22,
+    "text": 1156892,
+    "stored": 247271,
+    "players": 2122,
+    "freeAgents": 33,
+    "cpuYouth": 22,
+    "divs": [
+     {
+      "age": 25.3,
+      "skill": 71.9,
+      "squad": 16.1
+     },
+     {
+      "age": 26.4,
+      "skill": 59.9,
+      "squad": 16.2
+     },
+     {
+      "age": 25.7,
+      "skill": 47.9,
+      "squad": 16.2
+     },
+     {
+      "age": 25.9,
+      "skill": 36.6,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     27675688,
+     11146101,
+     5392699,
+     782412
+    ],
+    "honours": 22,
+    "maxHistory": 22,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 23,
+    "text": 1164590,
+    "stored": 248075,
+    "players": 2119,
+    "freeAgents": 37,
+    "cpuYouth": 22,
+    "divs": [
+     {
+      "age": 25.6,
+      "skill": 72.1,
+      "squad": 16
+     },
+     {
+      "age": 26.1,
+      "skill": 59.8,
+      "squad": 16
+     },
+     {
+      "age": 25.6,
+      "skill": 48.5,
+      "squad": 16.1
+     },
+     {
+      "age": 25.6,
+      "skill": 36.9,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     29827955,
+     11500360,
+     5731566,
+     825966
+    ],
+    "honours": 23,
+    "maxHistory": 23,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 24,
+    "text": 1176644,
+    "stored": 250775,
+    "players": 2121,
+    "freeAgents": 35,
+    "cpuYouth": 22,
+    "divs": [
+     {
+      "age": 25.7,
+      "skill": 72.5,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 60.2,
+      "squad": 16.1
+     },
+     {
+      "age": 25.8,
+      "skill": 48.5,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 36.3,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     31758267,
+     11997086,
+     6243077,
+     888834
+    ],
+    "honours": 24,
+    "maxHistory": 24,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 25,
+    "text": 1183931,
+    "stored": 252367,
+    "players": 2122,
+    "freeAgents": 31,
+    "cpuYouth": 22,
+    "divs": [
+     {
+      "age": 25.9,
+      "skill": 72,
+      "squad": 16.1
+     },
+     {
+      "age": 26.3,
+      "skill": 60.2,
+      "squad": 16.2
+     },
+     {
+      "age": 25.9,
+      "skill": 47.8,
+      "squad": 16.2
+     },
+     {
+      "age": 26.6,
+      "skill": 36.6,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     34650158,
+     12165184,
+     5573905,
+     1682977
+    ],
+    "honours": 25,
+    "maxHistory": 25,
+    "ledger": 400,
+    "news": 40
+   }
+  ],
+  "ageKinds": {
+   "at a club before, a free agent after, +0": 911,
+   "a free agent before, a free agent after, +0": 44,
+   "in a computer club's youth team before, the same club after, +0": 283
+  },
+  "players": 2122,
+  "honours": 25,
+  "firstClub": {
+   "name": "Scarborough",
+   "div": 3,
+   "balance": 120128
+  },
+  "ledger": 400
+ },
+ {
+  "id": "long-8",
+  "mode": "classic",
+  "managers": 8,
+  "youth": true,
+  "seed": 81002,
+  "seasons": 25,
+  "event": null,
+  "reached": {
+   "season": 26,
+   "week": 1
+  },
+  "error": null,
+  "secs": 13.2,
+  "failures": [
+   "season 11 week 17: two managers at one club: Ann and Fay at Cardiff City (took the job offered after a sacking, at Cardiff City, season 11 week 16; took the job offered after a sacking, at Cardiff City, season 11 week 16)",
+   "season 11 week 18: two managers at one club: Ann and Fay at Cardiff City (took the job offered after a sacking, at Cardiff City, season 11 week 16; took the job offered after a sacking, at Cardiff City, season 11 week 16)",
+   "season 11 week 19: two managers at one club: Ann and Fay at Cardiff City (took the job offered after a sacking, at Cardiff City, season 11 week 16; took the job offered after a sacking, at Cardiff City, season 11 week 16)",
+   "season 11 week 20: two managers at one club: Ann and Fay at Cardiff City (took the job offered after a sacking, at Cardiff City, season 11 week 16; took the job offered after a sacking, at Cardiff City, season 11 week 16)",
+   "season 11 week 22: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 23: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 24: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 25: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 26: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 27: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 28: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 29: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 30: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 31: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 32: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 33: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 34: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 35: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 36: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 37: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 38: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 39: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 40: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 41: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 11 week 42: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 1: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 2: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 3: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 4: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 5: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 6: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 7: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 8: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 9: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 10: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 11: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 12: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 13: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 14: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)",
+   "season 12 week 15: two managers at one club: Ann and Eve at Hartlepool United (took the job offered after a sacking, at Hartlepool United, season 11 week 21; took the job offered after a sacking, at Hartlepool United, season 11 week 21)"
+  ],
+  "more": 107,
+  "failureKinds": {
+   "two managers at one club": 147
+  },
+  "notes": [],
+  "short": {
+   "computer": 82
+  },
+  "shortEx": [
+   "season 1 week 29: Cambridge United (computer) fielded 10",
+   "season 2 week 21: Cardiff City (computer) fielded 10",
+   "season 2 week 29: Torquay United (computer) fielded 10",
+   "season 2 week 32: Northampton Town (computer) fielded 10",
+   "season 2 week 33: Northampton Town (computer) fielded 10"
+  ],
+  "findings": [],
+  "sacked": 122,
+  "sackOffersTaken": 122,
+  "jobsTaken": 24,
+  "loans": 149,
+  "comps": {
+   "lc": 25,
+   "fa": 25,
+   "ec": 25,
+   "cwc": 25,
+   "uefa": 25
+  },
+  "weeks": {
+   "league": 750,
+   "cup": 300,
+   "other": 0
+  },
+  "extra": {
+   "aet": 392,
+   "pens": 416
+  },
+  "counts": {
+   "moneyWeeks": 8253,
+   "moneySkipped": 0,
+   "tables": 100,
+   "aged": 47045,
+   "reloads": 24,
+   "intakes": 197
+  },
+  "sizes": [
+   {
+    "season": 1,
+    "text": 1139129,
+    "stored": 239079,
+    "players": 2109,
+    "freeAgents": 17,
+    "cpuYouth": 1,
+    "divs": [
+     {
+      "age": 25.8,
+      "skill": 72.2,
+      "squad": 16.1
+     },
+     {
+      "age": 25.8,
+      "skill": 60.4,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 47.5,
+      "squad": 16.4
+     },
+     {
+      "age": 25.6,
+      "skill": 36.1,
+      "squad": 17.1
+     }
+    ],
+    "balances": [
+     1686340,
+     696240,
+     227615,
+     89178
+    ],
+    "honours": 1,
+    "maxHistory": 1,
+    "ledger": 249,
+    "news": 40
+   },
+   {
+    "season": 2,
+    "text": 1251711,
+    "stored": 267619,
+    "players": 2125,
+    "freeAgents": 26,
+    "cpuYouth": 4,
+    "divs": [
+     {
+      "age": 25.9,
+      "skill": 72.1,
+      "squad": 16.3
+     },
+     {
+      "age": 26.3,
+      "skill": 60.4,
+      "squad": 16.2
+     },
+     {
+      "age": 26.2,
+      "skill": 48.2,
+      "squad": 16.6
+     },
+     {
+      "age": 25.5,
+      "skill": 36.4,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     2633188,
+     909629,
+     422987,
+     104583
+    ],
+    "honours": 2,
+    "maxHistory": 2,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 3,
+    "text": 1314377,
+    "stored": 282135,
+    "players": 2140,
+    "freeAgents": 30,
+    "cpuYouth": 13,
+    "divs": [
+     {
+      "age": 26.3,
+      "skill": 72.3,
+      "squad": 16.3
+     },
+     {
+      "age": 26.5,
+      "skill": 60,
+      "squad": 16.3
+     },
+     {
+      "age": 26.4,
+      "skill": 48.6,
+      "squad": 16.3
+     },
+     {
+      "age": 25.8,
+      "skill": 36.5,
+      "squad": 16.6
+     }
+    ],
+    "balances": [
+     3547007,
+     1334492,
+     476202,
+     154245
+    ],
+    "honours": 3,
+    "maxHistory": 3,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 4,
+    "text": 1393119,
+    "stored": 297099,
+    "players": 2176,
+    "freeAgents": 45,
+    "cpuYouth": 22,
+    "divs": [
+     {
+      "age": 26.3,
+      "skill": 71.9,
+      "squad": 16.2
+     },
+     {
+      "age": 26.3,
+      "skill": 59.9,
+      "squad": 16.3
+     },
+     {
+      "age": 26,
+      "skill": 48,
+      "squad": 16.3
+     },
+     {
+      "age": 26.3,
+      "skill": 37.2,
+      "squad": 16.8
+     }
+    ],
+    "balances": [
+     4670016,
+     1773391,
+     442500,
+     178799
+    ],
+    "honours": 4,
+    "maxHistory": 4,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 5,
+    "text": 1487105,
+    "stored": 312103,
+    "players": 2190,
+    "freeAgents": 38,
+    "cpuYouth": 34,
+    "divs": [
+     {
+      "age": 26.1,
+      "skill": 72.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 59.5,
+      "squad": 16.4
+     },
+     {
+      "age": 26,
+      "skill": 48.7,
+      "squad": 16.6
+     },
+     {
+      "age": 26.8,
+      "skill": 37.2,
+      "squad": 16.8
+     }
+    ],
+    "balances": [
+     5597310,
+     2013443,
+     789495,
+     64993
+    ],
+    "honours": 5,
+    "maxHistory": 5,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 6,
+    "text": 1582388,
+    "stored": 330771,
+    "players": 2225,
+    "freeAgents": 59,
+    "cpuYouth": 47,
+    "divs": [
+     {
+      "age": 26.5,
+      "skill": 72.2,
+      "squad": 16.3
+     },
+     {
+      "age": 26,
+      "skill": 59.9,
+      "squad": 16.6
+     },
+     {
+      "age": 25.8,
+      "skill": 47,
+      "squad": 16.6
+     },
+     {
+      "age": 26.6,
+      "skill": 37,
+      "squad": 16.7
+     }
+    ],
+    "balances": [
+     6790820,
+     2178542,
+     611524,
+     42571
+    ],
+    "honours": 6,
+    "maxHistory": 6,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 7,
+    "text": 1651314,
+    "stored": 344919,
+    "players": 2225,
+    "freeAgents": 42,
+    "cpuYouth": 54,
+    "divs": [
+     {
+      "age": 26.3,
+      "skill": 70.8,
+      "squad": 16.5
+     },
+     {
+      "age": 26,
+      "skill": 60,
+      "squad": 16.6
+     },
+     {
+      "age": 26.1,
+      "skill": 47.5,
+      "squad": 16.9
+     },
+     {
+      "age": 25.8,
+      "skill": 36.2,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     7522668,
+     2809443,
+     821052,
+     97356
+    ],
+    "honours": 7,
+    "maxHistory": 7,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 8,
+    "text": 1678158,
+    "stored": 348463,
+    "players": 2227,
+    "freeAgents": 40,
+    "cpuYouth": 52,
+    "divs": [
+     {
+      "age": 26.1,
+      "skill": 70.7,
+      "squad": 16.3
+     },
+     {
+      "age": 25.7,
+      "skill": 59.5,
+      "squad": 16.6
+     },
+     {
+      "age": 26.2,
+      "skill": 48.6,
+      "squad": 16.3
+     },
+     {
+      "age": 26.1,
+      "skill": 36.4,
+      "squad": 16.4
+     }
+    ],
+    "balances": [
+     8527393,
+     2703573,
+     1387135,
+     49707
+    ],
+    "honours": 8,
+    "maxHistory": 8,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 9,
+    "text": 1678120,
+    "stored": 356007,
+    "players": 2228,
+    "freeAgents": 40,
+    "cpuYouth": 69,
+    "divs": [
+     {
+      "age": 26.1,
+      "skill": 71.7,
+      "squad": 16.5
+     },
+     {
+      "age": 25.8,
+      "skill": 59.5,
+      "squad": 16.4
+     },
+     {
+      "age": 25.9,
+      "skill": 48.2,
+      "squad": 16.3
+     },
+     {
+      "age": 26.1,
+      "skill": 36,
+      "squad": 16
+     }
+    ],
+    "balances": [
+     9412037,
+     3283912,
+     1055985,
+     121480
+    ],
+    "honours": 9,
+    "maxHistory": 9,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 10,
+    "text": 1719423,
+    "stored": 361675,
+    "players": 2233,
+    "freeAgents": 43,
+    "cpuYouth": 73,
+    "divs": [
+     {
+      "age": 25.7,
+      "skill": 71.4,
+      "squad": 16.4
+     },
+     {
+      "age": 25.5,
+      "skill": 60,
+      "squad": 16.4
+     },
+     {
+      "age": 25.8,
+      "skill": 47.8,
+      "squad": 16.3
+     },
+     {
+      "age": 26,
+      "skill": 36.5,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     10248586,
+     3811455,
+     810711,
+     123223
+    ],
+    "honours": 10,
+    "maxHistory": 10,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 11,
+    "text": 1681756,
+    "stored": 356299,
+    "players": 2227,
+    "freeAgents": 42,
+    "cpuYouth": 76,
+    "divs": [
+     {
+      "age": 25.7,
+      "skill": 71.4,
+      "squad": 16.4
+     },
+     {
+      "age": 25.7,
+      "skill": 60,
+      "squad": 16.3
+     },
+     {
+      "age": 25.4,
+      "skill": 47.9,
+      "squad": 16.1
+     },
+     {
+      "age": 25.9,
+      "skill": 36.9,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     11633107,
+     3589603,
+     1404948,
+     174264
+    ],
+    "honours": 11,
+    "maxHistory": 11,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 12,
+    "text": 1683675,
+    "stored": 364719,
+    "players": 2221,
+    "freeAgents": 36,
+    "cpuYouth": 88,
+    "divs": [
+     {
+      "age": 25.3,
+      "skill": 71.7,
+      "squad": 16.3
+     },
+     {
+      "age": 25.2,
+      "skill": 60.5,
+      "squad": 16.2
+     },
+     {
+      "age": 25.7,
+      "skill": 48.5,
+      "squad": 16.3
+     },
+     {
+      "age": 25.6,
+      "skill": 36.5,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     12221749,
+     4823676,
+     1438898,
+     164151
+    ],
+    "honours": 12,
+    "maxHistory": 12,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 13,
+    "text": 1732025,
+    "stored": 370715,
+    "players": 2233,
+    "freeAgents": 42,
+    "cpuYouth": 89,
+    "divs": [
+     {
+      "age": 25.2,
+      "skill": 71.8,
+      "squad": 16.4
+     },
+     {
+      "age": 25.3,
+      "skill": 60.8,
+      "squad": 16.3
+     },
+     {
+      "age": 25.7,
+      "skill": 48.6,
+      "squad": 16.3
+     },
+     {
+      "age": 25.9,
+      "skill": 36.3,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     12254188,
+     5683537,
+     2462292,
+     -243158
+    ],
+    "honours": 13,
+    "maxHistory": 13,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 14,
+    "text": 1740981,
+    "stored": 373979,
+    "players": 2234,
+    "freeAgents": 42,
+    "cpuYouth": 94,
+    "divs": [
+     {
+      "age": 25.7,
+      "skill": 72,
+      "squad": 16.4
+     },
+     {
+      "age": 25,
+      "skill": 60.1,
+      "squad": 16.2
+     },
+     {
+      "age": 26,
+      "skill": 48.1,
+      "squad": 16.3
+     },
+     {
+      "age": 25.9,
+      "skill": 36.8,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     14782850,
+     5640316,
+     1802221,
+     -213840
+    ],
+    "honours": 14,
+    "maxHistory": 14,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 15,
+    "text": 1714834,
+    "stored": 371735,
+    "players": 2240,
+    "freeAgents": 38,
+    "cpuYouth": 84,
+    "divs": [
+     {
+      "age": 25.6,
+      "skill": 71.3,
+      "squad": 16.6
+     },
+     {
+      "age": 25.5,
+      "skill": 60.2,
+      "squad": 16.3
+     },
+     {
+      "age": 25.7,
+      "skill": 48.3,
+      "squad": 16.3
+     },
+     {
+      "age": 26.1,
+      "skill": 37.2,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     14594364,
+     6549690,
+     2803695,
+     -124665
+    ],
+    "honours": 15,
+    "maxHistory": 15,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 16,
+    "text": 1759857,
+    "stored": 378531,
+    "players": 2247,
+    "freeAgents": 39,
+    "cpuYouth": 88,
+    "divs": [
+     {
+      "age": 25.4,
+      "skill": 71.4,
+      "squad": 16.9
+     },
+     {
+      "age": 25.5,
+      "skill": 60.4,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 48.1,
+      "squad": 16.4
+     },
+     {
+      "age": 26.2,
+      "skill": 36.8,
+      "squad": 16.4
+     }
+    ],
+    "balances": [
+     12946638,
+     10473420,
+     2302807,
+     -512890
+    ],
+    "honours": 16,
+    "maxHistory": 16,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 17,
+    "text": 1795159,
+    "stored": 384647,
+    "players": 2255,
+    "freeAgents": 40,
+    "cpuYouth": 86,
+    "divs": [
+     {
+      "age": 25.7,
+      "skill": 71.6,
+      "squad": 17
+     },
+     {
+      "age": 25.3,
+      "skill": 60.5,
+      "squad": 16.1
+     },
+     {
+      "age": 26.1,
+      "skill": 48,
+      "squad": 16.4
+     },
+     {
+      "age": 26.2,
+      "skill": 37,
+      "squad": 16.4
+     }
+    ],
+    "balances": [
+     16629425,
+     7928190,
+     2675611,
+     -427738
+    ],
+    "honours": 17,
+    "maxHistory": 17,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 18,
+    "text": 1824293,
+    "stored": 389159,
+    "players": 2270,
+    "freeAgents": 47,
+    "cpuYouth": 84,
+    "divs": [
+     {
+      "age": 25.8,
+      "skill": 71.4,
+      "squad": 16.8
+     },
+     {
+      "age": 25.4,
+      "skill": 60.2,
+      "squad": 16.1
+     },
+     {
+      "age": 25.9,
+      "skill": 47.9,
+      "squad": 16.5
+     },
+     {
+      "age": 25.9,
+      "skill": 36.7,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     14591429,
+     11187880,
+     3540126,
+     -716231
+    ],
+    "honours": 18,
+    "maxHistory": 18,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 19,
+    "text": 1823293,
+    "stored": 391971,
+    "players": 2262,
+    "freeAgents": 38,
+    "cpuYouth": 87,
+    "divs": [
+     {
+      "age": 25.5,
+      "skill": 72.1,
+      "squad": 16.4
+     },
+     {
+      "age": 25.9,
+      "skill": 60.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 48.1,
+      "squad": 16.7
+     },
+     {
+      "age": 26,
+      "skill": 36.4,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     17149360,
+     11485732,
+     3017485,
+     -838393
+    ],
+    "honours": 19,
+    "maxHistory": 19,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 20,
+    "text": 1794018,
+    "stored": 383883,
+    "players": 2258,
+    "freeAgents": 37,
+    "cpuYouth": 91,
+    "divs": [
+     {
+      "age": 26,
+      "skill": 72.1,
+      "squad": 16.3
+     },
+     {
+      "age": 25.3,
+      "skill": 59.8,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 48.1,
+      "squad": 16.4
+     },
+     {
+      "age": 25.5,
+      "skill": 36.6,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     17616109,
+     13039823,
+     2265471,
+     -141322
+    ],
+    "honours": 20,
+    "maxHistory": 20,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 21,
+    "text": 1830188,
+    "stored": 390799,
+    "players": 2269,
+    "freeAgents": 41,
+    "cpuYouth": 94,
+    "divs": [
+     {
+      "age": 25.9,
+      "skill": 72.1,
+      "squad": 16.6
+     },
+     {
+      "age": 25.4,
+      "skill": 60,
+      "squad": 16.1
+     },
+     {
+      "age": 26.1,
+      "skill": 48.3,
+      "squad": 16.4
+     },
+     {
+      "age": 25.3,
+      "skill": 36.7,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     19758596,
+     12522428,
+     2740861,
+     -641808
+    ],
+    "honours": 21,
+    "maxHistory": 21,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 22,
+    "text": 1862521,
+    "stored": 395919,
+    "players": 2282,
+    "freeAgents": 50,
+    "cpuYouth": 101,
+    "divs": [
+     {
+      "age": 25.7,
+      "skill": 72.3,
+      "squad": 16.5
+     },
+     {
+      "age": 25.6,
+      "skill": 59.8,
+      "squad": 16.2
+     },
+     {
+      "age": 26.4,
+      "skill": 48.5,
+      "squad": 16.4
+     },
+     {
+      "age": 25.8,
+      "skill": 36.9,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     21747819,
+     12244294,
+     3141480,
+     -1081702
+    ],
+    "honours": 22,
+    "maxHistory": 22,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 23,
+    "text": 1873197,
+    "stored": 397651,
+    "players": 2281,
+    "freeAgents": 41,
+    "cpuYouth": 101,
+    "divs": [
+     {
+      "age": 25.6,
+      "skill": 71.8,
+      "squad": 16.4
+     },
+     {
+      "age": 25.8,
+      "skill": 60.3,
+      "squad": 16.3
+     },
+     {
+      "age": 25.9,
+      "skill": 48.6,
+      "squad": 16.4
+     },
+     {
+      "age": 25.7,
+      "skill": 36.2,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     22327131,
+     13861590,
+     2813818,
+     -613817
+    ],
+    "honours": 23,
+    "maxHistory": 23,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 24,
+    "text": 1865688,
+    "stored": 399271,
+    "players": 2286,
+    "freeAgents": 49,
+    "cpuYouth": 97,
+    "divs": [
+     {
+      "age": 25.8,
+      "skill": 71.6,
+      "squad": 16.4
+     },
+     {
+      "age": 25.6,
+      "skill": 59.9,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 48.3,
+      "squad": 16.4
+     },
+     {
+      "age": 25.8,
+      "skill": 36.8,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     26249142,
+     11220505,
+     3458347,
+     -820535
+    ],
+    "honours": 24,
+    "maxHistory": 24,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 25,
+    "text": 1869979,
+    "stored": 400683,
+    "players": 2278,
+    "freeAgents": 39,
+    "cpuYouth": 104,
+    "divs": [
+     {
+      "age": 25.3,
+      "skill": 71.4,
+      "squad": 16.6
+     },
+     {
+      "age": 26,
+      "skill": 59.9,
+      "squad": 16.1
+     },
+     {
+      "age": 26.4,
+      "skill": 48.5,
+      "squad": 16.4
+     },
+     {
+      "age": 25.5,
+      "skill": 36.5,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     28455009,
+     12651177,
+     2645583,
+     -1011767
+    ],
+    "honours": 25,
+    "maxHistory": 25,
+    "ledger": 400,
+    "news": 40
+   }
+  ],
+  "ageKinds": {
+   "at a club before, a free agent after, +0": 644,
+   "a free agent before, a free agent after, +0": 357,
+   "in a computer club's youth team before, the same club after, +0": 1733
+  },
+  "players": 2278,
+  "honours": 25,
+  "firstClub": {
+   "name": "Darlington",
+   "div": 4,
+   "balance": -5642277
+  },
+  "ledger": 41
+ }
+]

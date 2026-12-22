@@ -1,0 +1,2113 @@
+[
+ {
+  "id": "extreme-1",
+  "mode": "classic",
+  "managers": 1,
+  "youth": true,
+  "seed": 61001,
+  "seasons": 4,
+  "event": "many injuries and suspensions",
+  "reached": {
+   "season": 5,
+   "week": 1
+  },
+  "error": null,
+  "secs": 1.9,
+  "failures": [],
+  "more": 0,
+  "failureKinds": {},
+  "notes": [
+   "season 2 week 5: 9 injured and 4 suspended of 17; 4 available; the selector picks 4"
+  ],
+  "short": {
+   "human": 5,
+   "computer": 2
+  },
+  "shortEx": [
+   "season 2 week 5: Peterborough United (human) fielded 4",
+   "season 2 week 6: Peterborough United (human) fielded 4",
+   "season 2 week 8: Peterborough United (human) fielded 5",
+   "season 2 week 9: Peterborough United (human) fielded 7",
+   "season 2 week 10: Peterborough United (human) fielded 7"
+  ],
+  "findings": [],
+  "sacked": 0,
+  "sackOffersTaken": 0,
+  "jobsTaken": 1,
+  "loans": 1,
+  "comps": {
+   "lc": 4,
+   "fa": 4,
+   "ec": 4,
+   "cwc": 4,
+   "uefa": 4
+  },
+  "weeks": {
+   "league": 120,
+   "cup": 48,
+   "other": 0
+  },
+  "extra": {
+   "aet": 47,
+   "pens": 65
+  },
+  "counts": {
+   "moneyWeeks": 168,
+   "moneySkipped": 0,
+   "tables": 16,
+   "aged": 7471,
+   "reloads": 3,
+   "intakes": 4
+  },
+  "sizes": [
+   {
+    "season": 1,
+    "text": 778305,
+    "stored": 155543,
+    "players": 2064,
+    "freeAgents": 13,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 25.9,
+      "skill": 72.3,
+      "squad": 16
+     },
+     {
+      "age": 26.2,
+      "skill": 60.1,
+      "squad": 16
+     },
+     {
+      "age": 25.8,
+      "skill": 48.2,
+      "squad": 16
+     },
+     {
+      "age": 26.3,
+      "skill": 36.2,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     1894511,
+     566129,
+     259235,
+     127519
+    ],
+    "honours": 1,
+    "maxHistory": 1,
+    "ledger": 235,
+    "news": 40
+   },
+   {
+    "season": 2,
+    "text": 826042,
+    "stored": 171579,
+    "players": 2089,
+    "freeAgents": 28,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.3,
+      "skill": 72,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 60.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 48.2,
+      "squad": 16.1
+     },
+     {
+      "age": 26.8,
+      "skill": 36.4,
+      "squad": 16.4
+     }
+    ],
+    "balances": [
+     2764100,
+     853417,
+     426354,
+     180368
+    ],
+    "honours": 2,
+    "maxHistory": 2,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 3,
+    "text": 847093,
+    "stored": 178027,
+    "players": 2093,
+    "freeAgents": 28,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.8,
+      "skill": 72,
+      "squad": 16
+     },
+     {
+      "age": 26.6,
+      "skill": 60.1,
+      "squad": 16.2
+     },
+     {
+      "age": 26.3,
+      "skill": 47.8,
+      "squad": 16.2
+     },
+     {
+      "age": 27,
+      "skill": 36.7,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     3535946,
+     1318632,
+     558236,
+     260818
+    ],
+    "honours": 3,
+    "maxHistory": 3,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 4,
+    "text": 871069,
+    "stored": 184327,
+    "players": 2109,
+    "freeAgents": 43,
+    "cpuYouth": 5,
+    "divs": [
+     {
+      "age": 26.5,
+      "skill": 71.9,
+      "squad": 16.1
+     },
+     {
+      "age": 26.6,
+      "skill": 60.3,
+      "squad": 16.2
+     },
+     {
+      "age": 26.8,
+      "skill": 47.9,
+      "squad": 16.3
+     },
+     {
+      "age": 27,
+      "skill": 36.3,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     4239757,
+     1848050,
+     768530,
+     335247
+    ],
+    "honours": 4,
+    "maxHistory": 4,
+    "ledger": 59,
+    "news": 40
+   }
+  ],
+  "ageKinds": {
+   "at a club before, a free agent after, +0": 109,
+   "a free agent before, a free agent after, +0": 3,
+   "in a computer club's youth team before, the same club after, +0": 5
+  },
+  "players": 2109,
+  "honours": 4,
+  "firstClub": {
+   "name": "Bournemouth",
+   "div": 3,
+   "balance": 945714
+  },
+  "ledger": 59
+ },
+ {
+  "id": "extreme-2",
+  "mode": "skint",
+  "managers": 1,
+  "youth": true,
+  "seed": 61002,
+  "seasons": 4,
+  "event": "too few players",
+  "reached": {
+   "season": 5,
+   "week": 1
+  },
+  "error": null,
+  "secs": 1.3,
+  "failures": [],
+  "more": 0,
+  "failureKinds": {},
+  "notes": [
+   "season 2 week 5: released down to 14 (refused: You cannot go below 14 players.)"
+  ],
+  "short": {
+   "computer": 3
+  },
+  "shortEx": [
+   "season 1 week 28: Exeter City (computer) fielded 10",
+   "season 1 week 35: Notts County (computer) fielded 10",
+   "season 1 week 36: Notts County (computer) fielded 10"
+  ],
+  "findings": [],
+  "sacked": 2,
+  "sackOffersTaken": 2,
+  "jobsTaken": 0,
+  "loans": 3,
+  "comps": {
+   "lc": 4,
+   "fa": 4,
+   "ec": 4,
+   "cwc": 4,
+   "uefa": 4
+  },
+  "weeks": {
+   "league": 120,
+   "cup": 48,
+   "other": 0
+  },
+  "extra": {
+   "aet": 59,
+   "pens": 59
+  },
+  "counts": {
+   "moneyWeeks": 168,
+   "moneySkipped": 0,
+   "tables": 16,
+   "aged": 7553,
+   "reloads": 3,
+   "intakes": 4
+  },
+  "sizes": [
+   {
+    "season": 1,
+    "text": 780109,
+    "stored": 155899,
+    "players": 2073,
+    "freeAgents": 22,
+    "cpuYouth": 1,
+    "divs": [
+     {
+      "age": 26.1,
+      "skill": 72.4,
+      "squad": 16
+     },
+     {
+      "age": 25.7,
+      "skill": 59.7,
+      "squad": 16
+     },
+     {
+      "age": 25.6,
+      "skill": 48,
+      "squad": 16
+     },
+     {
+      "age": 25.9,
+      "skill": 36.3,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     1834704,
+     594651,
+     307503,
+     118232
+    ],
+    "honours": 1,
+    "maxHistory": 1,
+    "ledger": 90,
+    "news": 40
+   },
+   {
+    "season": 2,
+    "text": 827636,
+    "stored": 171863,
+    "players": 2082,
+    "freeAgents": 23,
+    "cpuYouth": 1,
+    "divs": [
+     {
+      "age": 26.2,
+      "skill": 71.7,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 60.7,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 48.2,
+      "squad": 16.1
+     },
+     {
+      "age": 26.7,
+      "skill": 36.7,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     2755593,
+     1013841,
+     339962,
+     227556
+    ],
+    "honours": 2,
+    "maxHistory": 2,
+    "ledger": 295,
+    "news": 40
+   },
+   {
+    "season": 3,
+    "text": 855090,
+    "stored": 178867,
+    "players": 2091,
+    "freeAgents": 28,
+    "cpuYouth": 1,
+    "divs": [
+     {
+      "age": 26.8,
+      "skill": 72.2,
+      "squad": 16.1
+     },
+     {
+      "age": 26.6,
+      "skill": 60.3,
+      "squad": 16.1
+     },
+     {
+      "age": 26.4,
+      "skill": 48,
+      "squad": 16.3
+     },
+     {
+      "age": 26.9,
+      "skill": 36.6,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     3742535,
+     1392266,
+     429113,
+     309915
+    ],
+    "honours": 3,
+    "maxHistory": 3,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 4,
+    "text": 878190,
+    "stored": 185023,
+    "players": 2103,
+    "freeAgents": 45,
+    "cpuYouth": 1,
+    "divs": [
+     {
+      "age": 26.6,
+      "skill": 72.1,
+      "squad": 16
+     },
+     {
+      "age": 26.6,
+      "skill": 60.6,
+      "squad": 16
+     },
+     {
+      "age": 26.7,
+      "skill": 48,
+      "squad": 16.1
+     },
+     {
+      "age": 27.3,
+      "skill": 36.5,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     5009403,
+     1544740,
+     610282,
+     333393
+    ],
+    "honours": 4,
+    "maxHistory": 4,
+    "ledger": 37,
+    "news": 40
+   }
+  ],
+  "ageKinds": {
+   "at a club before, a free agent after, +0": 118,
+   "in a computer club's youth team before, the same club after, +0": 4
+  },
+  "players": 2103,
+  "honours": 4,
+  "firstClub": {
+   "name": "Cardiff City",
+   "div": 4,
+   "balance": 150814
+  },
+  "ledger": 37
+ },
+ {
+  "id": "extreme-3",
+  "mode": "classic",
+  "managers": 1,
+  "youth": true,
+  "seed": 61003,
+  "seasons": 4,
+  "event": "severe financial difficulty",
+  "reached": {
+   "season": 5,
+   "week": 1
+  },
+  "error": null,
+  "secs": 1.4,
+  "failures": [],
+  "more": 0,
+  "failureKinds": {},
+  "notes": [
+   "season 2 week 5: balance set to £-255000"
+  ],
+  "short": {
+   "computer": 1
+  },
+  "shortEx": [
+   "season 3 week 18: Manchester United (computer) fielded 10"
+  ],
+  "findings": [],
+  "sacked": 0,
+  "sackOffersTaken": 0,
+  "jobsTaken": 1,
+  "loans": 3,
+  "comps": {
+   "lc": 4,
+   "fa": 4,
+   "ec": 4,
+   "cwc": 4,
+   "uefa": 4
+  },
+  "weeks": {
+   "league": 120,
+   "cup": 48,
+   "other": 0
+  },
+  "extra": {
+   "aet": 71,
+   "pens": 62
+  },
+  "counts": {
+   "moneyWeeks": 168,
+   "moneySkipped": 0,
+   "tables": 16,
+   "aged": 7448,
+   "reloads": 3,
+   "intakes": 4
+  },
+  "sizes": [
+   {
+    "season": 1,
+    "text": 778466,
+    "stored": 155339,
+    "players": 2068,
+    "freeAgents": 16,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26,
+      "skill": 72.4,
+      "squad": 16
+     },
+     {
+      "age": 25.9,
+      "skill": 60,
+      "squad": 16
+     },
+     {
+      "age": 25.8,
+      "skill": 48.3,
+      "squad": 16
+     },
+     {
+      "age": 26.1,
+      "skill": 36.6,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     1798331,
+     772381,
+     209925,
+     111858
+    ],
+    "honours": 1,
+    "maxHistory": 1,
+    "ledger": 244,
+    "news": 40
+   },
+   {
+    "season": 2,
+    "text": 825691,
+    "stored": 171019,
+    "players": 2082,
+    "freeAgents": 25,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.3,
+      "skill": 72.1,
+      "squad": 16
+     },
+     {
+      "age": 26.3,
+      "skill": 60.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 48.3,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 36.2,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     2867541,
+     1016337,
+     369955,
+     161386
+    ],
+    "honours": 2,
+    "maxHistory": 2,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 3,
+    "text": 847042,
+    "stored": 177483,
+    "players": 2098,
+    "freeAgents": 38,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.5,
+      "skill": 72,
+      "squad": 16.1
+     },
+     {
+      "age": 26.4,
+      "skill": 60,
+      "squad": 16.1
+     },
+     {
+      "age": 26.4,
+      "skill": 48.1,
+      "squad": 16
+     },
+     {
+      "age": 27,
+      "skill": 36.4,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     3858823,
+     1230801,
+     534501,
+     220901
+    ],
+    "honours": 3,
+    "maxHistory": 3,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 4,
+    "text": 870060,
+    "stored": 184147,
+    "players": 2109,
+    "freeAgents": 47,
+    "cpuYouth": 2,
+    "divs": [
+     {
+      "age": 26.3,
+      "skill": 71.8,
+      "squad": 16.1
+     },
+     {
+      "age": 26.4,
+      "skill": 60.3,
+      "squad": 16.1
+     },
+     {
+      "age": 26.6,
+      "skill": 48.4,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 36.2,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     4741882,
+     1596873,
+     717119,
+     285483
+    ],
+    "honours": 4,
+    "maxHistory": 4,
+    "ledger": 57,
+    "news": 40
+   }
+  ],
+  "ageKinds": {
+   "at a club before, a free agent after, +0": 121,
+   "a free agent before, a free agent after, +0": 5,
+   "in a computer club's youth team before, the same club after, +0": 2
+  },
+  "players": 2109,
+  "honours": 4,
+  "firstClub": {
+   "name": "Exeter City",
+   "div": 4,
+   "balance": 290293
+  },
+  "ledger": 57
+ },
+ {
+  "id": "extreme-4",
+  "mode": "skint",
+  "managers": 1,
+  "youth": true,
+  "seed": 61004,
+  "seasons": 4,
+  "event": "a very large bank balance",
+  "reached": {
+   "season": 5,
+   "week": 1
+  },
+  "error": null,
+  "secs": 1.3,
+  "failures": [],
+  "more": 0,
+  "failureKinds": {},
+  "notes": [
+   "season 2 week 5: balance set to £2,000,000,000"
+  ],
+  "short": {
+   "computer": 2
+  },
+  "shortEx": [
+   "season 1 week 40: Liverpool (computer) fielded 9",
+   "season 4 week 32: Leeds United (computer) fielded 10"
+  ],
+  "findings": [],
+  "sacked": 0,
+  "sackOffersTaken": 0,
+  "jobsTaken": 0,
+  "loans": 2,
+  "comps": {
+   "lc": 4,
+   "fa": 4,
+   "ec": 4,
+   "cwc": 4,
+   "uefa": 4
+  },
+  "weeks": {
+   "league": 120,
+   "cup": 48,
+   "other": 0
+  },
+  "extra": {
+   "aet": 58,
+   "pens": 73
+  },
+  "counts": {
+   "moneyWeeks": 168,
+   "moneySkipped": 0,
+   "tables": 16,
+   "aged": 7558,
+   "reloads": 3,
+   "intakes": 4
+  },
+  "sizes": [
+   {
+    "season": 1,
+    "text": 779607,
+    "stored": 155495,
+    "players": 2063,
+    "freeAgents": 10,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 25.8,
+      "skill": 72.3,
+      "squad": 16
+     },
+     {
+      "age": 25.7,
+      "skill": 60.3,
+      "squad": 16
+     },
+     {
+      "age": 26.1,
+      "skill": 48,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 36.1,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     2006939,
+     502598,
+     263482,
+     124475
+    ],
+    "honours": 1,
+    "maxHistory": 1,
+    "ledger": 247,
+    "news": 40
+   },
+   {
+    "season": 2,
+    "text": 826969,
+    "stored": 171747,
+    "players": 2086,
+    "freeAgents": 22,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.4,
+      "skill": 72.2,
+      "squad": 16
+     },
+     {
+      "age": 25.9,
+      "skill": 60.3,
+      "squad": 16.2
+     },
+     {
+      "age": 26.4,
+      "skill": 48.3,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 35.9,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     2976815,
+     737406,
+     414276,
+     129941454
+    ],
+    "honours": 2,
+    "maxHistory": 2,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 3,
+    "text": 849125,
+    "stored": 178287,
+    "players": 2107,
+    "freeAgents": 37,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.3,
+      "skill": 71.6,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 60.1,
+      "squad": 16.2
+     },
+     {
+      "age": 26.2,
+      "skill": 48.3,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 36.2,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     3960124,
+     1032555,
+     560988,
+     135523962
+    ],
+    "honours": 3,
+    "maxHistory": 3,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 4,
+    "text": 872089,
+    "stored": 184811,
+    "players": 2123,
+    "freeAgents": 44,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.4,
+      "skill": 72,
+      "squad": 16.3
+     },
+     {
+      "age": 26.5,
+      "skill": 60.1,
+      "squad": 16.3
+     },
+     {
+      "age": 26.5,
+      "skill": 48.1,
+      "squad": 16.1
+     },
+     {
+      "age": 27.2,
+      "skill": 37.3,
+      "squad": 16.4
+     }
+    ],
+    "balances": [
+     4841784,
+     1584021,
+     687453,
+     141270926
+    ],
+    "honours": 4,
+    "maxHistory": 4,
+    "ledger": 400,
+    "news": 40
+   }
+  ],
+  "ageKinds": {
+   "at a club before, a free agent after, +0": 109,
+   "a free agent before, a free agent after, +0": 4
+  },
+  "players": 2123,
+  "honours": 4,
+  "firstClub": {
+   "name": "Scarborough",
+   "div": 4,
+   "balance": 2254932234
+  },
+  "ledger": 400
+ },
+ {
+  "id": "extreme-5",
+  "mode": "classic",
+  "managers": 1,
+  "youth": true,
+  "seed": 61005,
+  "seasons": 4,
+  "event": "stadium built up to the limit of the purse",
+  "reached": {
+   "season": 5,
+   "week": 1
+  },
+  "error": null,
+  "secs": 1.4,
+  "failures": [],
+  "more": 0,
+  "failureKinds": {},
+  "notes": [
+   "season 2 week 39: capacity 7000, balance £94595",
+   "season 3 week 39: capacity 7000, balance £214537",
+   "season 4 week 39: capacity 7000, balance £-231462"
+  ],
+  "short": {
+   "computer": 3
+  },
+  "shortEx": [
+   "season 1 week 36: West Ham United (computer) fielded 10",
+   "season 2 week 29: Wimbledon (computer) fielded 10",
+   "season 3 week 24: Huddersfield Town (computer) fielded 10"
+  ],
+  "findings": [],
+  "sacked": 0,
+  "sackOffersTaken": 0,
+  "jobsTaken": 1,
+  "loans": 2,
+  "comps": {
+   "lc": 4,
+   "fa": 4,
+   "ec": 4,
+   "cwc": 4,
+   "uefa": 4
+  },
+  "weeks": {
+   "league": 120,
+   "cup": 48,
+   "other": 0
+  },
+  "extra": {
+   "aet": 67,
+   "pens": 64
+  },
+  "counts": {
+   "moneyWeeks": 168,
+   "moneySkipped": 0,
+   "tables": 16,
+   "aged": 7544,
+   "reloads": 3,
+   "intakes": 4
+  },
+  "sizes": [
+   {
+    "season": 1,
+    "text": 780916,
+    "stored": 155415,
+    "players": 2066,
+    "freeAgents": 13,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.1,
+      "skill": 72.2,
+      "squad": 16
+     },
+     {
+      "age": 25.9,
+      "skill": 60.2,
+      "squad": 16
+     },
+     {
+      "age": 26,
+      "skill": 48.3,
+      "squad": 16
+     },
+     {
+      "age": 26.1,
+      "skill": 36.4,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     1824898,
+     683507,
+     268531,
+     147570
+    ],
+    "honours": 1,
+    "maxHistory": 1,
+    "ledger": 263,
+    "news": 40
+   },
+   {
+    "season": 2,
+    "text": 831077,
+    "stored": 172995,
+    "players": 2077,
+    "freeAgents": 18,
+    "cpuYouth": 3,
+    "divs": [
+     {
+      "age": 26.4,
+      "skill": 72.2,
+      "squad": 16
+     },
+     {
+      "age": 26.1,
+      "skill": 60.1,
+      "squad": 16
+     },
+     {
+      "age": 26.3,
+      "skill": 48.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 36.2,
+      "squad": 16.4
+     }
+    ],
+    "balances": [
+     2558993,
+     965767,
+     486265,
+     3340229
+    ],
+    "honours": 2,
+    "maxHistory": 2,
+    "ledger": 97,
+    "news": 40
+   },
+   {
+    "season": 3,
+    "text": 860908,
+    "stored": 179947,
+    "players": 2094,
+    "freeAgents": 31,
+    "cpuYouth": 3,
+    "divs": [
+     {
+      "age": 26.6,
+      "skill": 72.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26.2,
+      "skill": 60.2,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 47.9,
+      "squad": 16.2
+     },
+     {
+      "age": 26.9,
+      "skill": 35.9,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     3462839,
+     1295762,
+     556425,
+     3560307
+    ],
+    "honours": 3,
+    "maxHistory": 3,
+    "ledger": 312,
+    "news": 40
+   },
+   {
+    "season": 4,
+    "text": 891585,
+    "stored": 187575,
+    "players": 2114,
+    "freeAgents": 54,
+    "cpuYouth": 3,
+    "divs": [
+     {
+      "age": 26.4,
+      "skill": 71.9,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 60.1,
+      "squad": 16
+     },
+     {
+      "age": 26.8,
+      "skill": 48.1,
+      "squad": 16.3
+     },
+     {
+      "age": 27.1,
+      "skill": 35.8,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     4455237,
+     1589578,
+     630959,
+     3788534
+    ],
+    "honours": 4,
+    "maxHistory": 4,
+    "ledger": 400,
+    "news": 40
+   }
+  ],
+  "ageKinds": {
+   "at a club before, a free agent after, +0": 113,
+   "a free agent before, a free agent after, +0": 3,
+   "in a computer club's youth team before, the same club after, +0": 9
+  },
+  "players": 2114,
+  "honours": 4,
+  "firstClub": {
+   "name": "Exeter City",
+   "div": 3,
+   "balance": -52494
+  },
+  "ledger": 400
+ },
+ {
+  "id": "extreme-6",
+  "mode": "skint",
+  "managers": 1,
+  "youth": true,
+  "seed": 61006,
+  "seasons": 4,
+  "event": "a full youth team",
+  "reached": {
+   "season": 5,
+   "week": 1
+  },
+  "error": null,
+  "secs": 1.3,
+  "failures": [],
+  "more": 0,
+  "failureKinds": {},
+  "notes": [
+   "season 2 week 2: youth team 2 of 10 (academy 1, youth coach 2)",
+   "season 2 week 5: youth team 5 of 10, academy grade 4, Excellent youth coach",
+   "season 2 week 42: youth team 5 of 10 (academy 4, youth coach 1)",
+   "season 3 week 2: youth team 9 of 10 (academy 4, youth coach 1)",
+   "season 3 week 42: youth team 9 of 10 (academy 4, youth coach 1)",
+   "season 4 week 2: youth team 10 of 10 (academy 4, youth coach 1)",
+   "season 4 week 42: youth team 10 of 10 (academy 4, youth coach 2)"
+  ],
+  "short": {
+   "human": 1,
+   "computer": 5
+  },
+  "shortEx": [
+   "season 1 week 6: Torquay United (human) fielded 10",
+   "season 1 week 8: Charlton Athletic (computer) fielded 10",
+   "season 1 week 37: Sheffield United (computer) fielded 9",
+   "season 2 week 21: Arsenal (computer) fielded 10",
+   "season 3 week 41: Manchester United (computer) fielded 9"
+  ],
+  "findings": [],
+  "sacked": 0,
+  "sackOffersTaken": 0,
+  "jobsTaken": 0,
+  "loans": 2,
+  "comps": {
+   "lc": 4,
+   "fa": 4,
+   "ec": 4,
+   "cwc": 4,
+   "uefa": 4
+  },
+  "weeks": {
+   "league": 120,
+   "cup": 48,
+   "other": 0
+  },
+  "extra": {
+   "aet": 63,
+   "pens": 55
+  },
+  "counts": {
+   "moneyWeeks": 168,
+   "moneySkipped": 0,
+   "tables": 16,
+   "aged": 7591,
+   "reloads": 3,
+   "intakes": 4
+  },
+  "sizes": [
+   {
+    "season": 1,
+    "text": 784778,
+    "stored": 155875,
+    "players": 2075,
+    "freeAgents": 23,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 25.8,
+      "skill": 72.6,
+      "squad": 16
+     },
+     {
+      "age": 26.1,
+      "skill": 60.6,
+      "squad": 16.1
+     },
+     {
+      "age": 25.7,
+      "skill": 48,
+      "squad": 16
+     },
+     {
+      "age": 25.8,
+      "skill": 36,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     1873141,
+     517762,
+     266788,
+     127263
+    ],
+    "honours": 1,
+    "maxHistory": 1,
+    "ledger": 288,
+    "news": 40
+   },
+   {
+    "season": 2,
+    "text": 833609,
+    "stored": 172519,
+    "players": 2102,
+    "freeAgents": 33,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.1,
+      "skill": 72,
+      "squad": 16
+     },
+     {
+      "age": 26.1,
+      "skill": 60.4,
+      "squad": 16.2
+     },
+     {
+      "age": 26.1,
+      "skill": 48,
+      "squad": 16.1
+     },
+     {
+      "age": 26.3,
+      "skill": 36,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     2701000,
+     684980,
+     456105,
+     249790
+    ],
+    "honours": 2,
+    "maxHistory": 2,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 3,
+    "text": 855821,
+    "stored": 178975,
+    "players": 2119,
+    "freeAgents": 41,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.5,
+      "skill": 72.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 60.3,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 48,
+      "squad": 16.3
+     },
+     {
+      "age": 26.9,
+      "skill": 36.2,
+      "squad": 16.4
+     }
+    ],
+    "balances": [
+     3653223,
+     913368,
+     675355,
+     308366
+    ],
+    "honours": 3,
+    "maxHistory": 3,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 4,
+    "text": 880052,
+    "stored": 185943,
+    "players": 2135,
+    "freeAgents": 56,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.5,
+      "skill": 71.8,
+      "squad": 16.2
+     },
+     {
+      "age": 26.6,
+      "skill": 60,
+      "squad": 16.1
+     },
+     {
+      "age": 26.6,
+      "skill": 47.8,
+      "squad": 16.1
+     },
+     {
+      "age": 27,
+      "skill": 36.3,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     4824455,
+     1197027,
+     734141,
+     384782
+    ],
+    "honours": 4,
+    "maxHistory": 4,
+    "ledger": 400,
+    "news": 40
+   }
+  ],
+  "ageKinds": {
+   "at a club before, a free agent after, +0": 142,
+   "a free agent before, a free agent after, +0": 11
+  },
+  "players": 2135,
+  "honours": 4,
+  "firstClub": {
+   "name": "Torquay United",
+   "div": 4,
+   "balance": 473144
+  },
+  "ledger": 400
+ },
+ {
+  "id": "extreme-7",
+  "mode": "classic",
+  "managers": 1,
+  "youth": true,
+  "seed": 61007,
+  "seasons": 4,
+  "event": "the largest squad",
+  "reached": {
+   "season": 5,
+   "week": 1
+  },
+  "error": null,
+  "secs": 1.4,
+  "failures": [],
+  "more": 0,
+  "failureKinds": {},
+  "notes": [
+   "season 2 week 5: squad 18 after 0 signings; a 21st: no free agent left to try"
+  ],
+  "short": {
+   "computer": 10
+  },
+  "shortEx": [
+   "season 1 week 33: Bristol City (computer) fielded 10",
+   "season 2 week 21: Huddersfield Town (computer) fielded 10",
+   "season 2 week 36: Wimbledon (computer) fielded 10",
+   "season 2 week 37: Wimbledon (computer) fielded 10",
+   "season 2 week 38: Wimbledon (computer) fielded 10"
+  ],
+  "findings": [],
+  "sacked": 0,
+  "sackOffersTaken": 0,
+  "jobsTaken": 0,
+  "loans": 0,
+  "comps": {
+   "lc": 4,
+   "fa": 4,
+   "ec": 4,
+   "cwc": 4,
+   "uefa": 4
+  },
+  "weeks": {
+   "league": 120,
+   "cup": 48,
+   "other": 0
+  },
+  "extra": {
+   "aet": 54,
+   "pens": 66
+  },
+  "counts": {
+   "moneyWeeks": 168,
+   "moneySkipped": 0,
+   "tables": 16,
+   "aged": 7531,
+   "reloads": 3,
+   "intakes": 4
+  },
+  "sizes": [
+   {
+    "season": 1,
+    "text": 779691,
+    "stored": 155931,
+    "players": 2066,
+    "freeAgents": 12,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26,
+      "skill": 72.4,
+      "squad": 16
+     },
+     {
+      "age": 25.9,
+      "skill": 60.2,
+      "squad": 16
+     },
+     {
+      "age": 25.4,
+      "skill": 48.3,
+      "squad": 16
+     },
+     {
+      "age": 25.8,
+      "skill": 36.2,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     1882418,
+     508955,
+     280804,
+     139624
+    ],
+    "honours": 1,
+    "maxHistory": 1,
+    "ledger": 241,
+    "news": 40
+   },
+   {
+    "season": 2,
+    "text": 823977,
+    "stored": 171215,
+    "players": 2080,
+    "freeAgents": 23,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.3,
+      "skill": 72.5,
+      "squad": 16.1
+     },
+     {
+      "age": 26.6,
+      "skill": 60.5,
+      "squad": 16.1
+     },
+     {
+      "age": 25.9,
+      "skill": 48.3,
+      "squad": 16
+     },
+     {
+      "age": 26.2,
+      "skill": 36.3,
+      "squad": 16
+     }
+    ],
+    "balances": [
+     2740731,
+     926735,
+     441919,
+     453739
+    ],
+    "honours": 2,
+    "maxHistory": 2,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 3,
+    "text": 848258,
+    "stored": 178403,
+    "players": 2100,
+    "freeAgents": 32,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.8,
+      "skill": 72.2,
+      "squad": 16.3
+     },
+     {
+      "age": 26.6,
+      "skill": 60,
+      "squad": 16.1
+     },
+     {
+      "age": 26.3,
+      "skill": 48.2,
+      "squad": 16.1
+     },
+     {
+      "age": 26.4,
+      "skill": 36.5,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     3765549,
+     1303728,
+     568497,
+     514066
+    ],
+    "honours": 3,
+    "maxHistory": 3,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 4,
+    "text": 866129,
+    "stored": 182787,
+    "players": 2112,
+    "freeAgents": 43,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 26.8,
+      "skill": 71.9,
+      "squad": 16.1
+     },
+     {
+      "age": 26.8,
+      "skill": 60.2,
+      "squad": 16
+     },
+     {
+      "age": 26.5,
+      "skill": 48.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26.7,
+      "skill": 36.6,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     4503061,
+     1783344,
+     702744,
+     471149
+    ],
+    "honours": 4,
+    "maxHistory": 4,
+    "ledger": 400,
+    "news": 40
+   }
+  ],
+  "ageKinds": {
+   "at a club before, a free agent after, +0": 96,
+   "a free agent before, a free agent after, +0": 14
+  },
+  "players": 2112,
+  "honours": 4,
+  "firstClub": {
+   "name": "Stockport County",
+   "div": 4,
+   "balance": 2299715
+  },
+  "ledger": 400
+ },
+ {
+  "id": "extreme-8",
+  "mode": "skint",
+  "managers": 1,
+  "youth": true,
+  "seed": 61008,
+  "seasons": 4,
+  "event": "resignation and a change of club",
+  "reached": {
+   "season": 5,
+   "week": 1
+  },
+  "error": null,
+  "secs": 1.4,
+  "failures": [],
+  "more": 0,
+  "failureKinds": {},
+  "notes": [
+   "season 2 week 5: resigned from Doncaster Rovers; offered Walsall"
+  ],
+  "short": {
+   "computer": 6,
+   "human": 1
+  },
+  "shortEx": [
+   "season 1 week 26: Southend United (computer) fielded 10",
+   "season 2 week 22: Tottenham Hotspur (computer) fielded 10",
+   "season 2 week 30: Walsall (human) fielded 10",
+   "season 3 week 9: Crystal Palace (computer) fielded 10",
+   "season 3 week 32: Leeds United (computer) fielded 9"
+  ],
+  "findings": [],
+  "sacked": 3,
+  "sackOffersTaken": 3,
+  "jobsTaken": 0,
+  "loans": 4,
+  "comps": {
+   "lc": 4,
+   "fa": 4,
+   "ec": 4,
+   "cwc": 4,
+   "uefa": 4
+  },
+  "weeks": {
+   "league": 120,
+   "cup": 48,
+   "other": 0
+  },
+  "extra": {
+   "aet": 54,
+   "pens": 59
+  },
+  "counts": {
+   "moneyWeeks": 168,
+   "moneySkipped": 0,
+   "tables": 16,
+   "aged": 7538,
+   "reloads": 3,
+   "intakes": 4
+  },
+  "sizes": [
+   {
+    "season": 1,
+    "text": 784946,
+    "stored": 156459,
+    "players": 2072,
+    "freeAgents": 21,
+    "cpuYouth": 0,
+    "divs": [
+     {
+      "age": 25.9,
+      "skill": 72,
+      "squad": 16
+     },
+     {
+      "age": 26,
+      "skill": 60.3,
+      "squad": 16
+     },
+     {
+      "age": 25.3,
+      "skill": 48.2,
+      "squad": 16
+     },
+     {
+      "age": 26.3,
+      "skill": 36.9,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     1870680,
+     549812,
+     211834,
+     123043
+    ],
+    "honours": 1,
+    "maxHistory": 1,
+    "ledger": 265,
+    "news": 40
+   },
+   {
+    "season": 2,
+    "text": 835759,
+    "stored": 173767,
+    "players": 2086,
+    "freeAgents": 25,
+    "cpuYouth": 1,
+    "divs": [
+     {
+      "age": 26.4,
+      "skill": 72.2,
+      "squad": 16.1
+     },
+     {
+      "age": 26.3,
+      "skill": 60.3,
+      "squad": 16.1
+     },
+     {
+      "age": 25.6,
+      "skill": 48,
+      "squad": 16.1
+     },
+     {
+      "age": 26.3,
+      "skill": 36.6,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     2858159,
+     841087,
+     338912,
+     186700
+    ],
+    "honours": 2,
+    "maxHistory": 2,
+    "ledger": 190,
+    "news": 40
+   },
+   {
+    "season": 3,
+    "text": 862139,
+    "stored": 179531,
+    "players": 2092,
+    "freeAgents": 31,
+    "cpuYouth": 2,
+    "divs": [
+     {
+      "age": 26.8,
+      "skill": 72.2,
+      "squad": 16.1
+     },
+     {
+      "age": 26.3,
+      "skill": 60.4,
+      "squad": 16.1
+     },
+     {
+      "age": 25.9,
+      "skill": 48.2,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 37,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     3810918,
+     1107582,
+     477110,
+     279992
+    ],
+    "honours": 3,
+    "maxHistory": 3,
+    "ledger": 83,
+    "news": 40
+   },
+   {
+    "season": 4,
+    "text": 874684,
+    "stored": 184783,
+    "players": 2095,
+    "freeAgents": 31,
+    "cpuYouth": 1,
+    "divs": [
+     {
+      "age": 26.8,
+      "skill": 71.9,
+      "squad": 16
+     },
+     {
+      "age": 26.5,
+      "skill": 60,
+      "squad": 16.2
+     },
+     {
+      "age": 26.6,
+      "skill": 48.6,
+      "squad": 16.1
+     },
+     {
+      "age": 27,
+      "skill": 36.2,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     4743586,
+     1421003,
+     663047,
+     311629
+    ],
+    "honours": 4,
+    "maxHistory": 4,
+    "ledger": 24,
+    "news": 40
+   }
+  ],
+  "ageKinds": {
+   "at a club before, a free agent after, +0": 106,
+   "a free agent before, a free agent after, +0": 2,
+   "in a computer club's youth team before, the same club after, +0": 4
+  },
+  "players": 2095,
+  "honours": 4,
+  "firstClub": {
+   "name": "Walsall",
+   "div": 4,
+   "balance": -225310
+  },
+  "ledger": 24
+ },
+ {
+  "id": "extreme-9",
+  "mode": "classic",
+  "managers": 1,
+  "youth": true,
+  "seed": 61009,
+  "seasons": 4,
+  "event": "a job taken in the middle of a season",
+  "reached": {
+   "season": 5,
+   "week": 1
+  },
+  "error": null,
+  "secs": 1.4,
+  "failures": [],
+  "more": 0,
+  "failureKinds": {},
+  "notes": [
+   "season 2 week 5: moved from Gillingham to Manchester City"
+  ],
+  "short": {
+   "computer": 7
+  },
+  "shortEx": [
+   "season 1 week 32: Crystal Palace (computer) fielded 10",
+   "season 1 week 33: Crystal Palace (computer) fielded 10",
+   "season 2 week 10: Port Vale (computer) fielded 10",
+   "season 2 week 13: Tottenham Hotspur (computer) fielded 10",
+   "season 2 week 30: Manchester United (computer) fielded 10"
+  ],
+  "findings": [],
+  "sacked": 1,
+  "sackOffersTaken": 1,
+  "jobsTaken": 0,
+  "loans": 1,
+  "comps": {
+   "lc": 4,
+   "fa": 4,
+   "ec": 4,
+   "cwc": 4,
+   "uefa": 4
+  },
+  "weeks": {
+   "league": 120,
+   "cup": 48,
+   "other": 0
+  },
+  "extra": {
+   "aet": 56,
+   "pens": 65
+  },
+  "counts": {
+   "moneyWeeks": 168,
+   "moneySkipped": 0,
+   "tables": 16,
+   "aged": 7559,
+   "reloads": 3,
+   "intakes": 4
+  },
+  "sizes": [
+   {
+    "season": 1,
+    "text": 781598,
+    "stored": 156211,
+    "players": 2070,
+    "freeAgents": 16,
+    "cpuYouth": 1,
+    "divs": [
+     {
+      "age": 26.2,
+      "skill": 72.2,
+      "squad": 16
+     },
+     {
+      "age": 26,
+      "skill": 60.5,
+      "squad": 16
+     },
+     {
+      "age": 25.8,
+      "skill": 48.3,
+      "squad": 16
+     },
+     {
+      "age": 26.3,
+      "skill": 35.9,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     1901225,
+     723757,
+     251776,
+     111509
+    ],
+    "honours": 1,
+    "maxHistory": 1,
+    "ledger": 59,
+    "news": 40
+   },
+   {
+    "season": 2,
+    "text": 837892,
+    "stored": 175127,
+    "players": 2090,
+    "freeAgents": 31,
+    "cpuYouth": 2,
+    "divs": [
+     {
+      "age": 26.2,
+      "skill": 72.1,
+      "squad": 16.3
+     },
+     {
+      "age": 26.5,
+      "skill": 60.9,
+      "squad": 16.1
+     },
+     {
+      "age": 25.7,
+      "skill": 48.4,
+      "squad": 16.1
+     },
+     {
+      "age": 26.5,
+      "skill": 36.2,
+      "squad": 16.1
+     }
+    ],
+    "balances": [
+     2415611,
+     1228602,
+     349648,
+     187904
+    ],
+    "honours": 2,
+    "maxHistory": 2,
+    "ledger": 192,
+    "news": 40
+   },
+   {
+    "season": 3,
+    "text": 870596,
+    "stored": 182883,
+    "players": 2098,
+    "freeAgents": 31,
+    "cpuYouth": 2,
+    "divs": [
+     {
+      "age": 26.7,
+      "skill": 72.3,
+      "squad": 16.2
+     },
+     {
+      "age": 26.7,
+      "skill": 60.2,
+      "squad": 16.2
+     },
+     {
+      "age": 26.6,
+      "skill": 48.1,
+      "squad": 16.3
+     },
+     {
+      "age": 26.4,
+      "skill": 36.4,
+      "squad": 16.2
+     }
+    ],
+    "balances": [
+     3546700,
+     1139771,
+     512379,
+     255181
+    ],
+    "honours": 3,
+    "maxHistory": 3,
+    "ledger": 400,
+    "news": 40
+   },
+   {
+    "season": 4,
+    "text": 891230,
+    "stored": 188899,
+    "players": 2111,
+    "freeAgents": 39,
+    "cpuYouth": 2,
+    "divs": [
+     {
+      "age": 26.8,
+      "skill": 71.8,
+      "squad": 16.3
+     },
+     {
+      "age": 26.8,
+      "skill": 59.8,
+      "squad": 16.2
+     },
+     {
+      "age": 26.8,
+      "skill": 48.2,
+      "squad": 16.1
+     },
+     {
+      "age": 26.7,
+      "skill": 36.3,
+      "squad": 16.3
+     }
+    ],
+    "balances": [
+     4464519,
+     1481529,
+     605731,
+     326309
+    ],
+    "honours": 4,
+    "maxHistory": 4,
+    "ledger": 400,
+    "news": 40
+   }
+  ],
+  "ageKinds": {
+   "at a club before, a free agent after, +0": 108,
+   "in a computer club's youth team before, the same club after, +0": 7,
+   "a free agent before, a free agent after, +0": 9
+  },
+  "players": 2111,
+  "honours": 4,
+  "firstClub": {
+   "name": "Manchester City",
+   "div": 1,
+   "balance": 1940798
+  },
+  "ledger": 400
+ }
+]

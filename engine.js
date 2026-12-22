@@ -175,7 +175,13 @@ const CFG = {
   //   SAFETY       UI18: safety work at 15p a seat a point; starting safety 60 + 25 x prestige / 64, plus or minus 8; Fallen giant 50
   //   STAFF_WEEK   UI21 with Q32: each role paid for the week at the highest grade employed during it
   //   YOUTH_COACH  UI21 with Q32: the summer intake goes by the season's average grade of youth coach, each week at the grade paid for
-  QB5E: { SEARCH: true, LEDGER: true, SAFETY: true, STAFF_WEEK: true, YOUTH_COACH: true },
+  // and, kept with them so that the same switches give the game of Q-b5d:
+  //   NO_YOUTH_WAGE  Q38 (Stage Q, Q-d1; John, 22 December 2026, 17:04, Option 2, a specifically authorised exception to the feature
+  //                  freeze; MATCHDAY-STAGE-Q-C4-APPROVAL.md, section 4): a club with no youth coach pays no youth coach wage (£0
+  //                  instead of the lowest grade's £80, times the division's rate). Every other grade and every other role is paid
+  //                  as before; the highest grade employed in a week is still what that week costs (STAFF_WEEK); the youth coaching
+  //                  record and the intake are untouched. It applies from the next week settled: nothing already paid is changed.
+  QB5E: { SEARCH: true, LEDGER: true, SAFETY: true, STAFF_WEEK: true, YOUTH_COACH: true, NO_YOUTH_WAGE: true },
   START_YOUTH: true,   // UI22: whether the New game screen gives the two starting youth players (an option of newGame); the test switches turn it off
   LEDGER_KEEP: [200, 400],   // movements kept for each club with a human manager: [rule off, rule on] (UI17)
   // ---- Opposition scouting (milestone 3, stage 3). INFORMATION ONLY: see scoutReport. ----
@@ -1998,14 +2004,16 @@ function credit(state, club, amount, label){
   club.balance += amount;
   if (isHuman(state, club.id)){ club.ledger.push({s:state.season, w:state.week, label, amount}); if (club.ledger.length>ledgerKeep()) club.ledger.shift(); }
 }
-function staffWages(club){ const m = CFG.STAFF_DIV_MULT[club.div]; return Math.round(m*(CFG.STAFF_WAGE[club.staff.coach]+CFG.STAFF_WAGE[club.staff.physio]+CFG.STAFF_WAGE[club.staff.scout]+CFG.STAFF_WAGE[club.staff.youth||0])); }   // the ongoing weekly wage: the staff employed now
+// the wage of one role at one grade before the division's rate: the table, except that no youth coach costs nothing (Q38)
+function staffRoleWage(role, grade){ return role==='youth' && !grade && CFG.QB5E.NO_YOUTH_WAGE? 0 : CFG.STAFF_WAGE[grade||0]; }
+function staffWages(club){ const m = CFG.STAFF_DIV_MULT[club.div]; return Math.round(m*(CFG.STAFF_WAGE[club.staff.coach]+CFG.STAFF_WAGE[club.staff.physio]+CFG.STAFF_WAGE[club.staff.scout]+staffRoleWage('youth', club.staff.youth||0))); }   // the ongoing weekly wage: the staff employed now
 // UI21 with Q32 (Q-b5e, CFG.QB5E.STAFF_WEEK): for each role, the week is paid at the highest grade employed during it. club.staffPaid
 // notes, role by role, the highest grade since the week was last settled; it exists only in a week in which the staff were changed
 // (setStaff makes it, from the staff employed before the change), is part of the saved game, and goes when the week is settled. A
 // club without it (no change this week, a game from before the rule, a club just taken over) is paid for the staff it has.
 const STAFF_ROLES = ['coach','physio','scout','youth'];
 function staffGradesThisWeek(club){ const s = club.staff, p = CFG.QB5E.STAFF_WEEK && club.staffPaid; const g = {}; for (const r of STAFF_ROLES) g[r] = Math.max(s[r]||0, p? (p[r]||0) : 0); return g; }
-function staffWagesThisWeek(club){ const m = CFG.STAFF_DIV_MULT[club.div], g = staffGradesThisWeek(club); return Math.round(m*STAFF_ROLES.reduce((a, r)=>a + CFG.STAFF_WAGE[g[r]], 0)); }   // the wage committed for this week
+function staffWagesThisWeek(club){ const m = CFG.STAFF_DIV_MULT[club.div], g = staffGradesThisWeek(club); return Math.round(m*STAFF_ROLES.reduce((a, r)=>a + staffRoleWage(r, g[r]), 0)); }   // the wage committed for this week
 function weeklyFinance(state, club){
   const wages = squadOf(state, club).reduce((s,p)=>s+p.wage,0);
   credit(state, club, -wages, 'Wages');
@@ -3371,7 +3379,7 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   nextFixture, buildXI, listPlayer, unlistPlayer, rejectOffer, declineJob, boardMood, restore, prizeFor, overdraftLimit,
   setPieceRows, shootOutRows,
   incidentRows, offsidesOf, dramaRows,
-  setStaff, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, matchStats, statRows, rateMatch, matchSeed, expectedPoints, playerRecord, matchReport, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages, staffWagesThisWeek, staffGradesThisWeek, youthCoaching,
+  setStaff, staffRoleWage, setTraining, FOCUS_KEYS, focusOf, priorityOf, setFocus, setPriority, canImprove, trainingShare, trainingChance, coachingNote, focusCount, resetTraining, trainingRecord, OUTFIELD, posPenalty, slotWorth, canLearn, retrainKind, retrainPace, retrainWeeks, learnerOf, coachedOf, setRetrain, retrainWeek, retrainInfo, POS_WORD, matchStats, statRows, rateMatch, matchSeed, expectedPoints, playerRecord, matchReport, startBuild, buildCost, improveSafety, safetyCost, canSeePot, staffWages, staffWagesThisWeek, staffGradesThisWeek, youthCoaching,
   chooseSponsor, setSeasonTickets, seasonTicketForecast, takeLoan, repayLoan, loanMax, sponsorBase,
   takeSackOffer, resign, bottomClub, updatePositions,
   isHuman, managerOf, activeManagers, setCurrent, saveCurrent, withManager, retireManager, standings, humanListings, renameClub, renamePlayer, scoutSearch, topScorers, gateSummary, supportOf, demandTarget, turnover, ticketOf, setTicketPrice, ticketAdvice, renameAnyClub,

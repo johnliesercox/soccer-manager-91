@@ -194,6 +194,11 @@ part('3. UI18: ground safety');
 part('4. UI21 with Q32: staff wages');
 {
   const Q = E.CFG.QB5E;
+  // (Q-d1, 22 December 2026) This part holds the staff wage rule of Q-b5e as John approved it on 18 December, with £80 a week for no
+  // youth coach, so Q38 (CFG.QB5E.NO_YOUTH_WAGE, £0 for no youth coach, approved 22 December) is switched off for this part only and
+  // put back after it. Q38 itself, with every rule on, and these same cases at its wages, are tested in test-qd1.js. No check here
+  // is changed.
+  Q.NO_YOUTH_WAGE = false;
   const lastStaff = u => { const l = u.ledger.filter(x => x.label === 'Staff wages'); return l.length ? -l[l.length - 1].amount : null; };
   const fresh = (seed, extra) => { const st = game(seed, extra), u = st.clubs[st.userClub]; u.staff = { coach: 1, physio: 1, scout: 1, youth: 0 }; return { st, u }; };
   // the exploit
@@ -235,6 +240,7 @@ part('4. UI21 with Q32: staff wages');
     E.withManager(st, 1, s => { E.setStaff(s, 'scout', 3); E.setStaff(s, 'scout', 0); });
     ok(!a.staffPaid && b.staffPaid && b.staffPaid.scout === 3, 'hot-seat: the second manager\'s change is noted at his club only');
     const wa = E.staffWagesThisWeek(a); E.advanceWeek(st); ok(lastStaff(a) === wa && lastStaff(b) === Math.round(E.CFG.STAFF_DIV_MULT[b.div] * (CFG_W(b, 'coach') + CFG_W(b, 'physio') + 1200 + CFG_W(b, 'youth'))), 'each club charged for its own week'); }
+  Q.NO_YOUTH_WAGE = true;   // (Q-d1: put back, as the customer build has it)
 }
 function CFG_W(c, r){ return E.CFG.STAFF_WAGE[c.staff[r] || 0]; }
 
