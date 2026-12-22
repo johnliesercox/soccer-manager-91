@@ -164,8 +164,12 @@ function career(cfg){
     counts: { moneyWeeks: 0, moneySkipped: 0, tables: 0, aged: 0, reloads: 0, intakes: 0 }, sizes: [], ageKinds: {}, lastMove: {}, notes: [], short: {}, shortEx: [] };
   C.kinds = {}; C.fail = m => { const k = m.replace(/\d+/g, 'n').replace(/: .*$/, '').slice(0, 60); C.kinds[k] = (C.kinds[k] || 0) + 1; if (C.failures.length < 40) C.failures.push(`season ${st.season} week ${st.week}: ${m}`); else C.failures.more = (C.failures.more || 0) + 1; };
   C.finding = m => { if (C.findings.length < 40) C.findings.push(`season ${st.season} week ${st.week}: ${m}`); };
+  // (a case that needs its manager kept at his club: never sacked or tempted away from season 2 on; applied the same way to the
+  // game and to its reloaded copy)
+  const stay = g => { if (cfg.event && cfg.event.stay && g.season >= 2){ const c = g.clubs[g.managers[0].userClub]; c.confidence = 100; if (c.balance < 0) c.balance = 0; E.withManager(g, 0, x => { x.jobOffer = null; }); } };
   C.keepYouth = !!(cfg.event && cfg.event.keepYouth); const end = cfg.seasons + 1; let w = 0, guard = 0, ages = null;
   const playWeek = () => {
+    stay(st);
     if (cfg.event && cfg.event.at(st)){ const note = cfg.event.run(st, C, R); if (note && C.notes.length < 16) C.notes.push(`season ${st.season} week ${st.week}: ${note}`); }   // (a boundary state is put in before the week's money is taken)
     const pre = preMoney(st);
     for (let i = 0; i < st.managers.length; i++) if (!st.managers[i].retired) E.withManager(st, i, s => decide(s, R, i, w, C));
@@ -207,7 +211,7 @@ function career(cfg){
           const keepAges = ages; ages = null; playWeek(); playWeek(); ages = keepAges; const aRaw = serialize(st);
           const re = E.restore(keep); E.seedRng(seedHere); const R2 = rngOf(0); R2.set(rs); let w2 = w0;
           const C2 = { fail(){}, finding(){}, counts: {}, sacked: 0, sackOffersTaken: 0, jobsTaken: 0, buys: 0, loans: 0, keepYouth: C.keepYouth, notes: [] };
-          for (let k = 0; k < 2; k++){ if (cfg.event && cfg.event.at(re)) cfg.event.run(re, C2, R2); for (let i = 0; i < re.managers.length; i++) if (!re.managers[i].retired) E.withManager(re, i, s => decide(s, R2, i, w2, C2)); E.advanceWeek(re); w2++; }
+          for (let k = 0; k < 2; k++){ stay(re); if (cfg.event && cfg.event.at(re)) cfg.event.run(re, C2, R2); for (let i = 0; i < re.managers.length; i++) if (!re.managers[i].retired) E.withManager(re, i, s => decide(s, R2, i, w2, C2)); E.advanceWeek(re); w2++; }
           const bRaw = serialize(re), a = serialize(E.restore(JSON.parse(aRaw))), b = serialize(E.restore(JSON.parse(bRaw))); C.counts.reloads++;
           if (a !== b){ let k = 0; while (k < a.length && a[k] === b[k]) k++; C.fail(`saved and loaded at the end of season ${season0}: the next two weeks differ (first at character ${k}: ${a.slice(Math.max(0, k - 80), k + 60)} | ${b.slice(Math.max(0, k - 80), k + 60)})`); }
           if (R.get() !== R2.get()) C.fail('the decisions after a reload were not the same');
@@ -230,7 +234,7 @@ const EXTREME = [
   { name: 'too few players', at: S2W5, run(st){ const c = me(st); const msgs = new Set(); for (const p of E.squadOf(st, c).sort((a, b) => a.skill - b.skill)) if (c.players.length > 9){ const m = E.releasePlayer(st, p.id); if (m) msgs.add(m); } return `released down to ${c.players.length} (refused: ${[...msgs].join(' / ')})`; } },
   { name: 'severe financial difficulty', at: S2W5, run(st){ const c = me(st); c.balance = -Math.round(E.overdraftLimit(st, c) * 1.5); return `balance set to £${c.balance}`; } },
   { name: 'a very large bank balance', at: S2W5, run(st){ me(st).balance = 2000000000; return 'balance set to £2,000,000,000'; } },
-  { name: 'stadium built up to the limit of the purse', at: st => st.season >= 2 && st.week % 3 === 0, run(st){ const c = me(st); if (st.season === 2 && st.week === 3) c.balance += 50000000; if (!c.build) E.startBuild(st, 5000); return st.week === 39 ? `capacity ${c.capacity}, balance £${c.balance}` : null; } },
+  { name: 'stadium built up to the limit of the purse', stay: true, at: st => st.season >= 2 && st.week % 3 === 0, run(st){ const c = me(st); if (st.season === 2 && st.week === 3) c.balance += 50000000; if (!c.build) E.startBuild(st, 5000); return st.week === 39 ? `capacity ${c.capacity}, balance £${c.balance}` : null; } },
   { name: 'a full youth team', keepYouth: true, at: st => st.season >= 2, run(st){ const c = me(st);
       // (the manager is kept at his club, so the cap is met by the club's own intakes: academy grade 4 and an Excellent youth coach
       // bring five a season, and the youth team is first filled from the squad as far as the squad allows)
@@ -238,8 +242,17 @@ const EXTREME = [
       if (S2W5(st)){ c.academy = 4; E.setStaff(st, 'youth', 3); for (let k = 0; c.reserves.length < E.CFG.RESERVES_CAP && k < 20; k++){ const p = E.squadOf(st, c).sort((a, b) => a.age - b.age)[0]; if (!p || c.players.length <= 14) break; c.players = c.players.filter(id => id !== p.id); p.reserve = true; c.reserves.push(p.id); }
         return `youth team ${c.reserves.length} of ${E.CFG.RESERVES_CAP}, academy grade 4, Excellent youth coach`; }
       if (st.week === E.CFG.WEEKS || st.week === 2) return `youth team ${(c.reserves || []).length} of ${E.CFG.RESERVES_CAP} (academy ${c.academy}, youth coach ${c.staff.youth})`; return null; } },
-  { name: 'the largest squad', at: S2W5, run(st, C){ const c = me(st); c.balance += 5000000; let n = 0; for (const fa of E.freeAgentsList(st)){ if (c.players.length >= 20) break; E.signFreeAgent(st, fa.id, E.contractAsk(st, fa), 2); n++; }
-      const fa = E.freeAgentsList(st)[0]; let msg = 'no free agent left to try'; if (c.players.length >= 20 && fa){ const r = E.signFreeAgent(st, fa.id, E.contractAsk(st, fa), 2); msg = JSON.stringify(r); if (!r || r.ok !== false || c.players.length > 20) C.fail(`a 21st player was not refused (${JSON.stringify(r)})`); } return `squad ${c.players.length} after ${n} signings; a 21st: ${msg}`; } },
+  { name: 'the largest squad', stay: true, at: S2W5, run(st, C){ const c = me(st); c.balance += 5000000;
+      // (filled to 20 by the engine's own signings where there are players to sign, otherwise from the weakest computer club of the
+      // division, moved directly; the 21st is then tried through the engine, both ways a customer could)
+      let signed = 0, moved = 0; for (const fa of E.freeAgentsList(st)){ if (c.players.length >= 20) break; if (!E.signFreeAgent(st, fa.id, E.contractAsk(st, fa), 2).ok === false) signed++; }
+      for (const t of (st.transferList || []).slice()){ if (c.players.length >= 20) break; if (!E.buyFromList(st, t.pid)) signed++; }
+      const donor = st.clubs.filter(x => x.div === c.div && !E.isHuman(st, x.id)).sort((a, b) => b.players.length - a.players.length)[0];
+      while (c.players.length < 20 && donor.players.length > 11){ const p = st.players[donor.players[donor.players.length - 1]]; donor.players.pop(); p.club = c.id; p.listed = null; c.players.push(p.id); moved++; }
+      const fa = E.freeAgentsList(st)[0], tl = (st.transferList || [])[0]; const tries = [];
+      if (fa){ const r = E.signFreeAgent(st, fa.id, E.contractAsk(st, fa), 2); tries.push('free agent: ' + (r && r.msg)); if (!r || r.ok !== false || c.players.length > 20) C.fail(`a 21st player was not refused (${JSON.stringify(r)})`); }
+      if (tl){ const r = E.buyFromList(st, tl.pid); tries.push('transfer list: ' + r); if (!r || c.players.length > 20) C.fail(`a 21st player was bought (${r})`); }
+      return `squad ${c.players.length} (${signed} signed, ${moved} moved); a 21st: ${tries.join('; ') || 'nobody to try'}`; } },
   { name: 'resignation and a change of club', at: S2W5, run(st){ const from = me(st).name; E.resign(st); return `resigned from ${from}; offered ${st.clubs[st.sackOffer].name}`; } },
   { name: 'a job taken in the middle of a season', at: S2W5, run(st){ const from = me(st).name, c = st.clubs.find(x => x.div === 2 && !E.isHuman(st, x.id)); st.jobOffer = c.id; st.jobOfferExpires = 2; E.acceptJob(st); return `moved from ${from} to ${me(st).name}`; } },
 ];

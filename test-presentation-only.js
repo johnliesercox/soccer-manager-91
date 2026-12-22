@@ -97,12 +97,25 @@ ok(md5(SE.before) === SE.beforeMd5, 'the engine before Stage S is kept byte for 
 // off to it in every field; and here every change Q-b5e made (tools/reference/stage-q-b5e-engine-edits.json, written by
 // tools/qb5e-engine-edits.py) taken out again must leave that file to the letter. (A justified change, as at D-a and Q-a: the
 // Stage Q check below now starts from what is left once Q-b5e's changes are taken out, rather than from engine.js itself.)
+// STAGE Q, Q-d1 (John, 22 December 2026, 17:04: Q38, Option 2, "a specifically authorised exception to the feature freeze";
+// MATCHDAY-STAGE-Q-C4-APPROVAL.md, section 4): the ENGINE is changed again, behind one more switch (CFG.QB5E.NO_YOUTH_WAGE). The same
+// method: the engine of the approved Q-c3 build (494b2d5) is kept byte for byte as legacy/engine.qc3.js, and every change Q-d1 made
+// (tools/reference/stage-q-d1-engine-edits.json, written by tools/qd1-engine-edits.py) taken out again must leave that file to the
+// letter. (A justified change, as at D-a, Q-a and Q-b5e: the Q-b5e check below now starts from what is left once Q-d1's changes are
+// taken out, rather than from engine.js itself. No check is removed and none is loosened.)
+const SQD1 = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/stage-q-d1-engine-edits.json'), 'utf8'));
+ok(md5(SQD1.before) === SQD1.beforeMd5, 'the engine of the approved Q-c3 build is kept byte for byte (legacy/engine.qc3.js, from 494b2d5)');
+let ENGINE_BEFORE_QD1 = null;
+{ let t = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8'); const pre = fs.readFileSync(path.join(__dirname, SQD1.before), 'utf8'); let found = true;
+  for (const [now, before] of SQD1.pairs){ if (t.indexOf(now) < 0){ found = false; break; } t = t.replace(now, before); }
+  ok(found && t === pre, 'engine.js is the engine of the approved Q-c3 build with Q-d1\'s listed changes and nothing else: its ' + SQD1.pairs.length + ' listed changes taken out again leave that file to the letter');
+  ENGINE_BEFORE_QD1 = t; }
 const SQE = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/stage-q-b5e-engine-edits.json'), 'utf8'));
 ok(md5(SQE.before) === SQE.beforeMd5, 'the engine of the Q-b5d checkpoint is kept byte for byte (legacy/engine.qb5d.js, from 23c13df)');
 let ENGINE_BEFORE_QB5E = null;
-{ let t = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8'); const pre = fs.readFileSync(path.join(__dirname, SQE.before), 'utf8'); let found = true;
+{ let t = ENGINE_BEFORE_QD1; const pre = fs.readFileSync(path.join(__dirname, SQE.before), 'utf8'); let found = true;
   for (const [now, before] of SQE.pairs){ if (t.indexOf(now) < 0){ found = false; break; } t = t.replace(now, before); }
-  ok(found && t === pre, 'engine.js is the engine of the Q-b5d checkpoint with Q-b5e\'s listed changes and nothing else: its ' + SQE.pairs.length + ' listed changes taken out again leave that file to the letter');
+  ok(found && t === pre, 'the engine of the approved Q-c3 build is the engine of the Q-b5d checkpoint with Q-b5e\'s listed changes and nothing else: its ' + SQE.pairs.length + ' listed changes taken out again leave that file to the letter');
   ENGINE_BEFORE_QB5E = t; }
 const SQ = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/reference/stage-q-engine-edits.json'), 'utf8'));
 ok(md5(SQ.before) === SQ.beforeMd5, 'the engine as Stage D closed it is kept byte for byte (legacy/engine.pre-stage-q.js, from 7099096)');

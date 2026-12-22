@@ -248,7 +248,7 @@
    "week": 1
   },
   "error": null,
-  "secs": 1.3,
+  "secs": 1.4,
   "failures": [],
   "more": 0,
   "failureKinds": {},
@@ -711,7 +711,7 @@
    "week": 1
   },
   "error": null,
-  "secs": 1.3,
+  "secs": 1.4,
   "failures": [],
   "more": 0,
   "failureKinds": {},
@@ -942,28 +942,28 @@
    "week": 1
   },
   "error": null,
-  "secs": 1.4,
+  "secs": 1.3,
   "failures": [],
   "more": 0,
   "failureKinds": {},
   "notes": [
-   "season 2 week 39: capacity 7000, balance £94595",
-   "season 3 week 39: capacity 7000, balance £214537",
-   "season 4 week 39: capacity 7000, balance £-231462"
+   "season 2 week 39: capacity 20200, balance £48730476",
+   "season 3 week 39: capacity 35200, balance £48002622",
+   "season 4 week 39: capacity 55200, balance £47497802"
   ],
   "short": {
    "computer": 3
   },
   "shortEx": [
    "season 1 week 36: West Ham United (computer) fielded 10",
-   "season 2 week 29: Wimbledon (computer) fielded 10",
-   "season 3 week 24: Huddersfield Town (computer) fielded 10"
+   "season 3 week 12: Tottenham Hotspur (computer) fielded 10",
+   "season 4 week 41: Torquay United (computer) fielded 10"
   ],
   "findings": [],
   "sacked": 0,
   "sackOffersTaken": 0,
-  "jobsTaken": 1,
-  "loans": 2,
+  "jobsTaken": 0,
+  "loans": 1,
   "comps": {
    "lc": 4,
    "fa": 4,
@@ -977,14 +977,14 @@
    "other": 0
   },
   "extra": {
-   "aet": 67,
-   "pens": 64
+   "aet": 72,
+   "pens": 66
   },
   "counts": {
    "moneyWeeks": 168,
    "moneySkipped": 0,
    "tables": 16,
-   "aged": 7544,
+   "aged": 7561,
    "reloads": 3,
    "intakes": 4
   },
@@ -1031,118 +1031,118 @@
    },
    {
     "season": 2,
-    "text": 831077,
-    "stored": 172995,
-    "players": 2077,
-    "freeAgents": 18,
-    "cpuYouth": 3,
+    "text": 828220,
+    "stored": 171935,
+    "players": 2089,
+    "freeAgents": 30,
+    "cpuYouth": 0,
     "divs": [
      {
-      "age": 26.4,
-      "skill": 72.2,
-      "squad": 16
-     },
-     {
-      "age": 26.1,
-      "skill": 60.1,
-      "squad": 16
-     },
-     {
       "age": 26.3,
-      "skill": 48.1,
-      "squad": 16.1
+      "skill": 72,
+      "squad": 16
      },
      {
-      "age": 26.5,
-      "skill": 36.2,
-      "squad": 16.4
+      "age": 25.9,
+      "skill": 60.2,
+      "squad": 16
+     },
+     {
+      "age": 26,
+      "skill": 48.2,
+      "squad": 16
+     },
+     {
+      "age": 26.6,
+      "skill": 36.4,
+      "squad": 16.3
      }
     ],
     "balances": [
-     2558993,
-     965767,
-     486265,
-     3340229
+     2477759,
+     1082511,
+     466296,
+     3268692
     ],
     "honours": 2,
     "maxHistory": 2,
-    "ledger": 97,
+    "ledger": 400,
     "news": 40
    },
    {
     "season": 3,
-    "text": 860908,
-    "stored": 179947,
-    "players": 2094,
-    "freeAgents": 31,
-    "cpuYouth": 3,
+    "text": 847571,
+    "stored": 177731,
+    "players": 2101,
+    "freeAgents": 30,
+    "cpuYouth": 0,
     "divs": [
      {
       "age": 26.6,
-      "skill": 72.1,
-      "squad": 16.1
+      "skill": 71.8,
+      "squad": 16
      },
      {
-      "age": 26.2,
-      "skill": 60.2,
-      "squad": 16.1
-     },
-     {
-      "age": 26.5,
-      "skill": 47.9,
+      "age": 26.7,
+      "skill": 60.3,
       "squad": 16.2
      },
      {
-      "age": 26.9,
-      "skill": 35.9,
+      "age": 26.3,
+      "skill": 47.6,
+      "squad": 16.3
+     },
+     {
+      "age": 26.5,
+      "skill": 36.6,
       "squad": 16.3
      }
     ],
     "balances": [
-     3462839,
-     1295762,
-     556425,
-     3560307
+     3402781,
+     1269911,
+     613759,
+     3317530
     ],
     "honours": 3,
     "maxHistory": 3,
-    "ledger": 312,
+    "ledger": 400,
     "news": 40
    },
    {
     "season": 4,
-    "text": 891585,
-    "stored": 187575,
-    "players": 2114,
-    "freeAgents": 54,
-    "cpuYouth": 3,
+    "text": 867857,
+    "stored": 182991,
+    "players": 2119,
+    "freeAgents": 44,
+    "cpuYouth": 0,
     "divs": [
      {
       "age": 26.4,
-      "skill": 71.9,
-      "squad": 16.1
-     },
-     {
-      "age": 26.5,
-      "skill": 60.1,
+      "skill": 71.8,
       "squad": 16
      },
      {
-      "age": 26.8,
-      "skill": 48.1,
+      "age": 26.6,
+      "skill": 60,
+      "squad": 16.1
+     },
+     {
+      "age": 26.6,
+      "skill": 47.9,
       "squad": 16.3
      },
      {
-      "age": 27.1,
-      "skill": 35.8,
-      "squad": 16.1
+      "age": 26.7,
+      "skill": 36.8,
+      "squad": 16.5
      }
     ],
     "balances": [
-     4455237,
-     1589578,
-     630959,
-     3788534
+     4436748,
+     1512175,
+     780001,
+     3376882
     ],
     "honours": 4,
     "maxHistory": 4,
@@ -1151,16 +1151,15 @@
    }
   ],
   "ageKinds": {
-   "at a club before, a free agent after, +0": 113,
-   "a free agent before, a free agent after, +0": 3,
-   "in a computer club's youth team before, the same club after, +0": 9
+   "at a club before, a free agent after, +0": 100,
+   "a free agent before, a free agent after, +0": 17
   },
-  "players": 2114,
+  "players": 2119,
   "honours": 4,
   "firstClub": {
-   "name": "Exeter City",
-   "div": 3,
-   "balance": -52494
+   "name": "Cardiff City",
+   "div": 4,
+   "balance": 47653002
   },
   "ledger": 400
  },
@@ -1177,7 +1176,7 @@
    "week": 1
   },
   "error": null,
-  "secs": 1.3,
+  "secs": 1.2,
   "failures": [],
   "more": 0,
   "failureKinds": {},
@@ -1418,22 +1417,19 @@
    "week": 1
   },
   "error": null,
-  "secs": 1.4,
+  "secs": 1.2,
   "failures": [],
   "more": 0,
   "failureKinds": {},
   "notes": [
-   "season 2 week 5: squad 18 after 0 signings; a 21st: no free agent left to try"
+   "season 2 week 5: squad 20 (2 signed, 0 moved); a 21st: transfer list: Squad is full (20 max)."
   ],
   "short": {
-   "computer": 10
+   "computer": 2
   },
   "shortEx": [
    "season 1 week 33: Bristol City (computer) fielded 10",
-   "season 2 week 21: Huddersfield Town (computer) fielded 10",
-   "season 2 week 36: Wimbledon (computer) fielded 10",
-   "season 2 week 37: Wimbledon (computer) fielded 10",
-   "season 2 week 38: Wimbledon (computer) fielded 10"
+   "season 3 week 22: Oldham Athletic (computer) fielded 10"
   ],
   "findings": [],
   "sacked": 0,
@@ -1453,14 +1449,14 @@
    "other": 0
   },
   "extra": {
-   "aet": 54,
-   "pens": 66
+   "aet": 68,
+   "pens": 68
   },
   "counts": {
    "moneyWeeks": 168,
    "moneySkipped": 0,
    "tables": 16,
-   "aged": 7531,
+   "aged": 7559,
    "reloads": 3,
    "intakes": 4
   },
@@ -1507,38 +1503,38 @@
    },
    {
     "season": 2,
-    "text": 823977,
-    "stored": 171215,
-    "players": 2080,
-    "freeAgents": 23,
+    "text": 830711,
+    "stored": 172611,
+    "players": 2093,
+    "freeAgents": 31,
     "cpuYouth": 0,
     "divs": [
      {
-      "age": 26.3,
-      "skill": 72.5,
+      "age": 26.2,
+      "skill": 72,
       "squad": 16.1
-     },
-     {
-      "age": 26.6,
-      "skill": 60.5,
-      "squad": 16.1
-     },
-     {
-      "age": 25.9,
-      "skill": 48.3,
-      "squad": 16
      },
      {
       "age": 26.2,
-      "skill": 36.3,
-      "squad": 16
+      "skill": 59.8,
+      "squad": 16.1
+     },
+     {
+      "age": 25.5,
+      "skill": 47.8,
+      "squad": 16.2
+     },
+     {
+      "age": 26.1,
+      "skill": 36.1,
+      "squad": 16.1
      }
     ],
     "balances": [
-     2740731,
-     926735,
-     441919,
-     453739
+     2665699,
+     830924,
+     680470,
+     210500
     ],
     "honours": 2,
     "maxHistory": 2,
@@ -1547,38 +1543,38 @@
    },
    {
     "season": 3,
-    "text": 848258,
-    "stored": 178403,
-    "players": 2100,
+    "text": 851288,
+    "stored": 179251,
+    "players": 2104,
     "freeAgents": 32,
     "cpuYouth": 0,
     "divs": [
      {
-      "age": 26.8,
-      "skill": 72.2,
+      "age": 26.9,
+      "skill": 72,
+      "squad": 16.2
+     },
+     {
+      "age": 26.7,
+      "skill": 60.1,
+      "squad": 16.1
+     },
+     {
+      "age": 26,
+      "skill": 48.2,
       "squad": 16.3
      },
      {
-      "age": 26.6,
-      "skill": 60,
-      "squad": 16.1
-     },
-     {
-      "age": 26.3,
-      "skill": 48.2,
-      "squad": 16.1
-     },
-     {
-      "age": 26.4,
-      "skill": 36.5,
+      "age": 26.2,
+      "skill": 36.3,
       "squad": 16.3
      }
     ],
     "balances": [
-     3765549,
-     1303728,
-     568497,
-     514066
+     3738041,
+     1119297,
+     693237,
+     303558
     ],
     "honours": 3,
     "maxHistory": 3,
@@ -1587,38 +1583,38 @@
    },
    {
     "season": 4,
-    "text": 866129,
-    "stored": 182787,
-    "players": 2112,
-    "freeAgents": 43,
+    "text": 872999,
+    "stored": 184535,
+    "players": 2122,
+    "freeAgents": 50,
     "cpuYouth": 0,
     "divs": [
      {
-      "age": 26.8,
-      "skill": 71.9,
-      "squad": 16.1
-     },
-     {
-      "age": 26.8,
-      "skill": 60.2,
+      "age": 27,
+      "skill": 71.7,
       "squad": 16
      },
      {
-      "age": 26.5,
-      "skill": 48.1,
+      "age": 26.6,
+      "skill": 59.8,
       "squad": 16.1
      },
      {
-      "age": 26.7,
-      "skill": 36.6,
-      "squad": 16.3
+      "age": 26.3,
+      "skill": 48,
+      "squad": 16.4
+     },
+     {
+      "age": 26.6,
+      "skill": 36.3,
+      "squad": 16.2
      }
     ],
     "balances": [
-     4503061,
-     1783344,
-     702744,
-     471149
+     4643257,
+     1369562,
+     830581,
+     393249
     ],
     "honours": 4,
     "maxHistory": 4,
@@ -1627,15 +1623,15 @@
    }
   ],
   "ageKinds": {
-   "at a club before, a free agent after, +0": 96,
-   "a free agent before, a free agent after, +0": 14
+   "at a club before, a free agent after, +0": 113,
+   "a free agent before, a free agent after, +0": 12
   },
-  "players": 2112,
+  "players": 2122,
   "honours": 4,
   "firstClub": {
    "name": "Stockport County",
-   "div": 4,
-   "balance": 2299715
+   "div": 3,
+   "balance": 1918944
   },
   "ledger": 400
  },
@@ -1652,7 +1648,7 @@
    "week": 1
   },
   "error": null,
-  "secs": 1.4,
+  "secs": 1.3,
   "failures": [],
   "more": 0,
   "failureKinds": {},
@@ -1888,7 +1884,7 @@
    "week": 1
   },
   "error": null,
-  "secs": 1.4,
+  "secs": 1.3,
   "failures": [],
   "more": 0,
   "failureKinds": {},
