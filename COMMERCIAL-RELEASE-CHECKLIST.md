@@ -32,6 +32,9 @@ I am not a lawyer. Where an item is a legal question, this file records what was
 | 3.3 | The game runs offline as a single file | Held at each stage; to be confirmed on the release build |
 | 3.4 | Phone performance and memory within limits | Measured at each stage; to be confirmed on the release build |
 | 3.5 | Tool licences: Blender (GPL, a tool: pictures made with it are their maker's), the test tools (not shipped) | Recorded in `ARTWORK-MANIFEST.md`, section 2 |
+| 3.6 | **Real-device migration of existing saves from the live game: a mandatory pre-launch requirement** (John, 22 December 2026, 17:04, `MATCHDAY-STAGE-Q-C4-APPROVAL.md`, section 5) | Not started. Q-d2 tests migration in the test browser on the same origin (Option A); the check on a real phone, from the live game's own web address, is done in Milestone 5 before launch. "Please ensure the migration verification is completed before exposing existing customers' saves to any irreversible changes." |
+| 3.7 | **A migration recovery and rollback proposal, before commercial deployment** (same message, section 5): preservation of existing saved careers; active games and named save slots; failed or interrupted migration; prevention of repeated migration; recovery from an unsuccessful deployment, including compatibility with saves already migrated | Not started; for Milestone 5, for John's approval before any deployment |
+| 3.8 | Broader real-device and browser compatibility testing (another older or lower-specification phone where available) | John is checking whether another phone is available for Q-d; otherwise kept for commercial preparation (same message, section 6) |
 
 ## 4. How this file is kept
 
