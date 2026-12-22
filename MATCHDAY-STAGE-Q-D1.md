@@ -199,7 +199,7 @@ youth team); these runs add the long view.
 | A full youth team (academy grade 4, an Excellent youth coach, the manager kept at his club) | 5, then 9, then 10 of 10 after the intakes; never more than ten | All passed |
 | The largest squad | 20, and a 21st refused through the engine ("Squad is full (20 max).") | All passed |
 | Resignation in mid-season | Offered and took the bottom club | All passed |
-| A job taken in mid-season | Moved from Cardiff City to Queens Park Rangers; the old club's record kept | All passed |
+| A job taken in mid-season | Moved from Gillingham to Manchester City; the old club's record kept | All passed |
 
 **Still to come:** the largest hot-seat game near the storage limits is measured in the browser in Q-d2, and so are failed and
 interrupted saves.
@@ -270,7 +270,7 @@ than at Q-c4, `test-qd1.js`). The three that did not are the accepted exceptions
 * Q30, 153 frames against 150;
 * the setup stopwatch, 421 ms against 400.
 
-**Two runs that did not count:**
+**Runs that did not count, and notes:**
 * The first full regression, of `0a28254`, was stopped when the presentation-only safeguard failed for want of its Q-d1 layer.
 * The second, of `c19518e` (`tools/reference/qd1/regression-first.txt`), found two suites failing outside the exceptions:
   `test-record.js`, corrected as above; and `test-qb5b.js`, stopped by the machine for lack of memory while it ran beside another
