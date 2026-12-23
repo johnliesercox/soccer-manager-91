@@ -1,6 +1,7 @@
-# Galaxy session 1: saves, files and offline play (Q-d2)
+# Galaxy session 1: saves, files, taps and offline play (Q-d2, for the corrected build)
 
-**For John. About one hour, in one sitting or two.** Galaxy S23 Ultra, Chrome.
+**For John. About one hour, in one sitting or two.** Galaxy S23 Ultra, Chrome. This replaces the instructions of 23 December, morning,
+which were for the build before the corrections.
 
 **Your existing careers are safe.** The test copy is a separate file. It keeps everything under its own names, cannot see or change
 your real saves, sends nothing anywhere, and has the ladder and usage counts switched off. I checked this by storing a career at the
@@ -11,8 +12,8 @@ is useful, and the instructions work both ways. It says nothing about the real g
 
 ## The two files
 
-* `sm91-galaxy-test-qd2.html`: the test copy (16 MB)
-* `sample-eight-managers-season-26.sm91`: a career with eight managers in season 26, to load into it
+* `sm91-galaxy-test-qd2b.html`: the test copy (16 MB). The title screen's strip should say **qd2b**.
+* `sample-eight-managers-season-26.sm91`: the same eight-manager career as before.
 
 Download both to the phone. Open the first from the Files app, choosing Chrome.
 
@@ -22,34 +23,46 @@ Download both to the phone. Open the first from the Files app, choosing Chrome.
    two figures.
 2. Start a new game with one manager and play two weeks. Close the Chrome tab completely. Open the file again from the Files app.
    - "Opened 2 times: storage KEPT" and **Continue current game** offered: carry on with everything.
-   - If not: note it. Do every part in one go without closing the tab, and skip steps 5 and 12.
+   - If not: note it. Do every part in one go without closing the tab, and skip steps 5, 6 and 15.
 
-## Part 2. Named saves (10 minutes)
+## Part 2. Named saves and choices (10 minutes)
 
 3. Home, **Saves**. Save the game under a name of your choice. Play a week. Save again under another name.
 4. Load the first one. Check you are back in the earlier week. Load the second and check that too.
-5. Lock the phone for five minutes in the middle of a watched match. Unlock it. Note whether the match is still there. If Chrome has
+5. On **Squad**, change a player or two and the formation. Close the tab without playing a week. Open the copy again and tap
+   **Continue**. Your choices should still be there.
+6. Lock the phone for five minutes in the middle of a watched match. Unlock it. Note whether the match is still there. If Chrome has
    reopened the page, tap **Continue** and check that the week was played once and the result stands.
-6. Delete one named save. It should ask first. **Leave a second or two between the two taps** (see the note at the end).
 
-## Part 3. Files (15 minutes)
+## Part 3. Taps (5 minutes)
 
-7. In Saves, tap **Export this game to a file**. Find the file in your downloads and note its name.
-8. Play a week. Then **Load a game from a file** and choose the file from step 7. You should be back a week.
-9. **Load a game from a file** again, and choose a photo. The game should refuse it in words, and your game should be as it was.
+*Try to catch the game out. Nothing real can be lost here.*
 
-## Part 4. The eight-manager career (15 minutes)
+7. **Double tap** quickly on **Abandon this game** on Home. It should turn red and ask, and go no further. Leave it a few seconds and
+   the question goes away. Do the same with **Resign**, and with **Delete** on a named save.
+8. Now delete a named save on purpose: tap, wait a moment, tap again. It should feel natural, not slow.
+9. On **Market**, **double tap** quickly on **Buy**. You should sign one player, not two. Then buy another on purpose.
 
-10. **Load a game from a file** and choose `sample-eight-managers-season-26.sm91`. Play one full round, all eight managers. Watch one
+## Part 4. Files (10 minutes)
+
+10. In Saves, tap **Export this game to a file**. Find the file in your downloads and note its name.
+11. Play a week. Then **Load a game from a file** and choose the file from step 10. You should be back a week.
+12. **Load a game from a file** again, and choose a photo. The game should refuse it in words, and your game should be as it was.
+
+## Part 5. The eight-manager career (15 minutes)
+
+13. **Load a game from a file** and choose `sample-eight-managers-season-26.sm91`. Play one full round, all eight managers. Watch one
     match and settle the others at once.
-11. Save it as a named save three times. Note whether anything feels slow: opening, saving, passing the phone, the end of the week.
-12. Close the tab and open the copy again. **Continue** should bring back the eight-manager game.
+14. Save it as a named save three times. Note whether anything feels slow: opening, saving, picking a team, passing the phone, the end
+    of the week.
+15. Close the tab and open the copy again. **Continue** should bring back the eight-manager game. Then go to the title (reload the page)
+    and tap **Start a new game**: it should say which game would be replaced, offer to save it first, and ask twice. Go back.
 
-## Part 5. Flight mode (10 minutes)
+## Part 6. Flight mode (10 minutes)
 
-13. Turn on flight mode. Close the tab and open the copy again from the Files app.
-14. Play a week. Watch a match. Follow one as text. Save, load, and export to a file.
-15. Turn flight mode off.
+16. Turn on flight mode. Close the tab and open the copy again from the Files app.
+17. Play a week. Watch a match. Follow one as text. Save, load, and export to a file.
+18. Turn flight mode off.
 
 *This shows the game itself needs no network. The installed game's own offline copy, from a web address, was tested in the test
 browser and will be tested on your phone in Milestone 5.*
@@ -62,24 +75,21 @@ Copy this back to me with your answers. "Fine" is a complete answer.
 1.  Storage check: used ____ KB, room left ____ KB
 2.  Saves kept after closing the tab?  yes / no
 3-4. Named saves came back as they were?
-5.  Locked for five minutes: match still there / page reopened / something else
-6.  Delete asked first?
-7.  Export: file found? its name:
-8.  Loading the file took you back a week?
-9.  The photo was refused, and your game was untouched?
-10. Eight managers: any problem in the round?
-11. Anything slow? where, roughly how long:
-12. Eight-manager game came back?
-13-14. Flight mode: anything that did not work?
+5.  Squad choices still there after closing the tab?
+6.  Locked for five minutes: match still there / page reopened / something else
+7.  Did any double tap go through? which:
+8.  Deleting on purpose: natural / too slow / other
+9.  Buy: one player from a double tap?
+10. Export: file found? its name:
+11. Loading the file took you back a week?
+12. The photo was refused, and your game was untouched?
+13. Eight managers: any problem in the round?
+14. Anything slow? where, roughly how long:
+15. Eight-manager game came back? New game warning clear?
+16-17. Flight mode: anything that did not work?
 Anything that looked or felt wrong:
 Phone: Android version ____  Chrome version ____
 ```
-
-## A note on double taps
-
-This copy still has the findings waiting for your decision (`MATCHDAY-STAGE-Q-D2.md`, section 5). A quick double tap on **Abandon this
-game**, **Delete** or **Resign** goes straight through its own "Really?" question, and a double tap on **Buy** or **Accept** can take
-the next player as well. If you want to see it, try it here, where nothing real can be lost.
 
 ## Afterwards
 

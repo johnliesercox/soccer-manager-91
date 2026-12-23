@@ -163,9 +163,12 @@ const dirt = S => { const h = held(S), out = []; for (const k of Object.keys(CLE
     ok(dirt(S).length >= 3, `then a goalkeeper search, a player's page and the Staff tab: ${dirt(S).length} kinds of thing are held`);
     await nav(H, 'home'); await H.click('[data-a="saves"]', 80); await H.click('[data-a="loadslot"]', 300); if (H.has('[data-a="taketurn"]')) await H.click('[data-a="taketurn"]', 30);
     ok(S.screen === 'home' && dirt(S).length === 0, 'the saved game is loaded: every menu is at its default, no search and no player are held' + (dirt(S).length? ' | ' + dirt(S).join('; ') : ''));
-    // the two functions that put a game in place both clear, whatever the screens did
-    const src = require('fs').readFileSync(__dirname + '/ui.html', 'utf8'); const puts = src.match(/S\.state = [^;]+; S\.hasSave = true; S\.pendingReview = false; S\.results = null; [^\n]*/g) || [];
-    ok(puts.length === 2 && puts.every(l => /clearManagerUI\(\)/.test(l)), 'both places that put a loaded game on the screen clear the last game\'s menus first');
+// the functions that put a game in place all clear, whatever the screens did
+    // (Changed at Q-d2, 23 December 2026: a named save and a file are now put in play by one function, putInPlay (Q54, Q55), and a repaired
+    // game by recCommit (Q49), so there are still two such places. That the two loaders use the first, and put nothing in place themselves, is
+    // checked as well, which the check before did not need to.)
+    const src = require('fs').readFileSync(__dirname + '/ui.html', 'utf8'); const puts = src.match(/S\.state = E\.restore\([^\n]*S\.pendingReview = false; S\.results = null; [^\n]*/g) || [], body = f => { const a = src.indexOf('async function ' + f + '('); return a < 0? '' : src.slice(a, src.indexOf('\n}', a) < 0? a + 2000 : src.indexOf('return null; }', a)); };
+    ok(puts.length === 2 && puts.every(l => /clearManagerUI\(\)/.test(l)) && ['loadSlot', 'importGame'].every(f => /await putInPlay\(/.test(body(f)) && !/S\.state = /.test(body(f))), 'both places that put a loaded game on the screen clear the last game\'s menus first');
     ok(/function startTurn\(idx\)\{\s*const st = S\.state; E\.saveCurrent\(st\); E\.setCurrent\(st, idx\); clearManagerUI\(\);/.test(src) && /if \(screen==='pass'\) clearManagerUI\(\);/.test(src), 'and both places where the manager at the controls changes do the same: the start of a turn, and the hand-over screen (which the match round uses)');
     const sets = (src + require('fs').readFileSync(__dirname + '/src/matchday/matchday-ui.js', 'utf8')).match(/E\.setCurrent\(/g) || []; ok(sets.length === 2, 'there are exactly two places in the interface where the manager at the controls changes; a third would need the same care'); }
 

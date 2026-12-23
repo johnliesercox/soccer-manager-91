@@ -39,6 +39,8 @@ I am not a lawyer. Where an item is a legal question, this file records what was
 | 3.10 | **The storage limit in Safari** (same report, section 6): nine of the largest games fit in Chromium; under a limit of half the size, six of the largest named saves fit beside the game in progress, and the next is refused in words | To be checked on a real iPhone or iPad, with 3.8 |
 | 3.11 | **Other projects at the same web address** (Q58): an update of the game removes their offline copies, and they could remove its own | With 3.9 |
 | 3.12 | **Rollback evidence** (same report, section 7): two games saved by 1.8.0 opened in 1.7.0 with every value, played on and came back | An input to 3.7, not a complete test |
+| 3.13 | **Rollback and the extra saves** (Q-d2 closeout, `MATCHDAY-STAGE-Q-D2-CLOSEOUT.md`, section 7): 1.8.0 can list more than eight saves ("Before repair" copies are extras). The next named save made in 1.7.0 keeps only the newest eight and removes the rest | An input to 3.7: the rollback proposal must say what happens to them |
+| 3.14 | **John's mandatory list for commercial migration** (23 December 2026, 17:09, `MATCHDAY-STAGE-Q-D2-REVIEW.md`, section 8): real-device migration; careers kept if the address changes; a way out of 1.7.0 if needed; recovery and rollback; migrated saves and rollback; Safari on a real device; broader mobile browsers; offline cache isolation (3.11); the Mixpanel validation | Mandatory, Milestone 5; the address and the transfer strategy early in it |
 
 ## 4. How this file is kept
 

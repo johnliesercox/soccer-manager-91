@@ -17446,7 +17446,7 @@ async function recCommit(){
     const r = await putActive(serialize(w)); if (r.stale){ if (R.fresh) await deleteSlot(made.id); S.rec = null; goStale(); return; } if (!r.ok){ if (R.fresh) await deleteSlot(made.id); return fail('noroom'); }
     done = w;
   }catch(e){ if (made && R.fresh) try{ await deleteSlot(made.id); }catch(e2){} return fail('failed', e && e.message); }
-  S.state = E.restore(JSON.parse(serialize(done))); S.hasSave = true; S.fresh = false; S.found = null; S.problem = null; S.saveFailed = false; S.pendingReview = false; S.results = null; S.md = null; S.copyName = made.name; S.slots = await listSlots(); S.slotCount = S.slots.length; R.step = 'done'; go('recover');
+  S.state = E.restore(JSON.parse(serialize(done))); S.hasSave = true; S.fresh = false; S.found = null; S.problem = null; S.saveFailed = false; S.pendingReview = false; S.results = null; S.md = null; clearManagerUI(); S.copyName = made.name; S.slots = await listSlots(); S.slotCount = S.slots.length; R.step = 'done'; go('recover');
 }
 async function recAct(a, d){
   const R = S.rec; if (!R){ go('title'); return; }
@@ -17615,7 +17615,7 @@ async function act(a, d){
     case 'stats': S.from = 'squad'; enter('stats'); break;
     case 'statsseason': S.tab.statsSeason = d.s; render(); break;
     case 'statssort': S.tab.statsSort = d.s; render(); break;
-    case 'saves': S.from = S.screen==='title'? 'title' : S.screen; S.healed = null; await healSlots(); S.slots = await listSlots(); S.slotCount = S.slots.length; S.kept = keptList(); S.slotBad = null; S.slotName = null; S.slotFailed = false; S.fileMsg = null; go('saves'); break;
+    case 'saves': S.from = S.screen==='title'? 'title' : S.screen; S.healed = null; await healSlots(); S.healed = S.healed || S.healedAtStart || null; S.healedAtStart = null; S.slots = await listSlots(); S.slotCount = S.slots.length; S.kept = keptList(); S.slotBad = null; S.slotName = null; S.slotFailed = false; S.fileMsg = null; go('saves'); break;
     case 'exporthold': if (S.hold) toast(fileOut(S.hold.raw, `soccer-manager-91-${S.hold.kind}-game.sm91`)? 'Exported to your downloads.' : 'This browser would not make the file.'); break;
     case 'exportslot': { const s = (S.slots||[]).find(x=>x.id===+d.i), raw = s && rawOf(s.key); if (raw!==null && raw!==undefined) toast(fileOut(raw, 'soccer-manager-91-damaged-save.sm91')? 'Exported to your downloads.' : 'This browser would not make the file.'); break; }
     case 'exportkept': { const k = (S.kept||[]).find(x=>x.key===d.k), raw = k && rawOf(k.key); if (raw!==null && raw!==undefined) toast(fileOut(raw, `soccer-manager-91-${k.what==='list'? 'damaged-list' : k.what+'-game'}.sm91`)? 'Exported to your downloads.' : 'This browser would not make the file.'); break; }
@@ -18140,7 +18140,7 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && docume
 }
 (async function init(){
   S.storageOff = !Store.works();
-  await openStored(); await healSlots(); if (S.healed!=='list') S.healed = null;
+  await openStored(); await healSlots(); S.healedAtStart = S.healed; if (S.healed!=='list') S.healed = null;   // (what was put right in the list is said on the Saved games screen, once)
   S.slots = await listSlots(); S.slotCount = S.slots.length;
   S.up = true; go('title');   // (S.up: the game has been read in, so another window's doings may now be looked at)
   // the match viewer's painted art is decoded now, while the player is on the title screen, so the first match
