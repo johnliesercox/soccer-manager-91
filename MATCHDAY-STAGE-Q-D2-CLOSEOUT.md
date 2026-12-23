@@ -4,7 +4,7 @@
 (`MATCHDAY-STAGE-Q-D2-REVIEW.md`). The testing itself was reported in `MATCHDAY-STAGE-Q-D2.md`. **Q-d3 has not been started.**
 
 * **Build:** `1.8.0-matchday-qd2b`
-* **Tested commit:** TESTED-COMMIT
+* **Tested commit:** `5f06468` (what follows it is documents and one test tool)
 
 ## 1. In short
 
@@ -13,7 +13,8 @@
   damaged, and every value in them was kept.
 * **The Q49 fault is real in the live game.** An ordinary eight-manager career, played for the migration tests by my test runner on
   1.7.0's own engine, had put two managers at one club by itself. The new build noticed, asked, and put it right. So this repair will be used.
-* **Final regression:** REGRESSION-SHORT
+* **Final regression:** 92 suites, 89 passed. Only the three accepted exceptions failed, with their limits unchanged. Scenes and frames
+  are identical.
 * **Effort:** within the approved 1.25 days. **0.30 day of the defect allowance is left** (section 9).
 * **Galaxy session 1** is ready with the corrected build (section 8).
 
@@ -37,8 +38,8 @@ to 1.7.0 has one new point to plan for in Milestone 5; and very old browsers hav
 * Before every save, the game checks whether another window has stored something since. **Checking and saving are one step that no other
   window can come between.**
 * **Two windows saving in the same millisecond:** 60 times with the main protection and 60 with the reserve one. One save was kept every
-  time, and the other window was always told. **As a control, the same without the protection let both windows save nearly every time**,
-  so the test does prove something.
+  time, and the other window was always told. **As a control, the same without the protection let both windows save in 150 of 150
+  attempts**, so the test does prove something.
 * The older window stops, says what has happened and which game is the latest, and offers to load it. It can export its own game first.
   Nothing else can be done there until that is answered.
 * Covered: tabs, separate windows, a window put to sleep and come back to, a window still running the live 1.7.0, Abandon, loading a
@@ -50,9 +51,11 @@ to 1.7.0 has one new point to plan for in Milestone 5; and very old browsers hav
 ### Q52, a double tap that takes the next thing as well
 
 * For 0.6 seconds after something is committed, another commitment is not taken. Menus, tabs and picking the team never wait.
-* **All 251 buttons were tapped twice again.** Before, 27 of them did something more on the second tap. Now nine do, all of them meant
-  to: ticking a player on and off, starting and stopping his extra coaching, stepping a ticket price, and retyping a name. None signs,
-  sells or releases anyone, and none spends money.
+* **All 251 buttons were tapped twice again.** Before, 27 of them did something more on the second tap. Now nine do. None
+  signs, sells or releases anyone, and none spends money. Eight are the same button used twice: ticking a player on and off, starting
+  and stopping his extra coaching, stepping a ticket price, retyping a name. The ninth is a small one left: a double tap on **List
+  him** also makes him the priority player, whose button moves under the finger. It is one tap to undo, so I have left it.
+* In the same sweep, **every one of the 69 buttons that change the game stored its change.** Before, 27 did not.
 
 ### Q53, choices saved when they are made
 
@@ -131,15 +134,42 @@ repaired and the game cannot be played on.
 
 ## 4. Unaffected saves
 
-MIGRATION-RESULTS
+| | Result |
+|---|---|
+| 1,336 saves from 144 games by nine earlier engines | None wrongly called damaged. All 95.6 million values kept. Every one played on, 112,224 weeks in all, and 271,437 weekly balances added up |
+| Saves the old engines had already harmed (two managers at one club) | 9, all recognised |
+| Twelve earlier builds updated at the same address in the browser, 1.7.0 included | 110 checks, none failed. 8.7 million values compared, none changed. The stored saves are byte for byte as they were |
+| Games put right on the way, through the screens | 2, both from the old engines' own play |
+
+Looking at a save before it is opened takes at most 47 milliseconds here, and leaves it, the random numbers and the player numbers
+untouched.
 
 ## 5. Interruptions, failed saves and windows
 
-SUITE-RESULTS
+| Suite, in the final regression | Checks | Failed |
+|---|---|---|
+| `test-qd2-fixes.js`: taps 23, windows 24, choices 13, damaged saves 33, files 2 (21 files), new game 8 | 103 | 0 |
+| `test-qd2-recover.js`: the Q49 repairs through the screens | 104 | 0 |
+| `test-qd2-browser.js`: update from 1.7.0, interruptions, files, rollback, storage off, offline, poor network | 119 | 0 |
+| `test-qd2.js`: Q44 and Q45 | 81 | 0 |
+
+Run besides, on the same build: a full store in Chromium (nine of the largest games fit; when full, it says so and loses nothing),
+the smaller limit that stands in for Safari, and the preview beside the customer game. No failures.
 
 ## 6. The final regression
 
-REGRESSION-LONG
+Run by itself on commit `5f06468`.
+
+* **92 suites, 89 passed.** Q25 (3 of 2,950 frames), Q30 (153 against 150) and the setup stopwatch (421 milliseconds against 400).
+  `test-qb5b.js` passed (254 checks).
+* **Scene fingerprint:** identical in all 72 scenes. **Whole frames:** all 48 identical in six runs of six. That does not settle Q60,
+  which shows itself only now and then.
+* **The setup stopwatch** read 565 in an earlier run today, so I compared this build with the approved Q-d1 build in turn, three times
+  each: 428 on average against 430. My changes have not slowed it.
+* **Two existing tests changed**, each with its reason written in it. `test-save-safeguard.js` expected the old words for a damaged and
+  an empty file. `test-navigation.js` looked for two functions that are now one, and is stricter than before.
+* **The game's own test tools are not held back** by the 0.6 seconds, because their clicks are not a finger's. The new tests use real
+  taps.
 
 ## 7. What he should know
 
