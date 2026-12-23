@@ -21,7 +21,8 @@ Build `1.8.0-matchday-qd2`. Q-d3 does not start until he has reviewed and approv
   asks him to decide.
 
 **A correction to the Q-d1 report** (`MATCHDAY-STAGE-Q-D1.md`). On bids, it said that "a second tap is ignored". That is true only when
-there is no other bid below. When there is, the second tap accepts the next one (Q52). No player or money is duplicated; it is a second, proper sale that the player did not mean to make.
+there is no other bid below. When there is, the second tap accepts the next one (Q52). No player or money is
+duplicated; it is a second, proper sale that the player did not mean to make.
 
 ## 2. The two approved corrections
 
@@ -217,8 +218,9 @@ Run by itself on commit `e64ef23`, with the updated runner.
 | Q-d2 (this one) | 9 | 7 | 2 |
 
 So it is **not caused by Q-d2**. It is an intermittent difference that was already there before Q-c3, and which I reported once then. I
-have not found the cause or looked at how visible it is. It is recorded as Q60, and I propose to settle it in the graphical checks of
-Q-d3. No drawing code has changed since Q-d1.
+have not found the cause or looked at how visible it is. It is recorded as Q60. His decision of 22 December was
+that this difference is investigated before acceptance if it recurs (plan, section 5.15). It has, so it will be investigated in the
+graphical checks of Q-d3. No drawing code has changed since Q-d1.
 
 ## 13. New tests and tools
 
