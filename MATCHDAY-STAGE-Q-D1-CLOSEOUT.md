@@ -74,8 +74,12 @@ weak; it was made explicit and now catches it.
 * **Q36:** `test-contracts.js` now verifies the completed weeks by the game's own calendar: a whole season of 42, one for every Play.
 * **Reloading:** section 5.5 of the Q-d plan is restated as your four separate points, with the rule that reloading never alters
   anything already committed. Q-d2 is tested against it.
-* **736 and 664:** all 736 season ends were saved, loaded and compared. The further check, playing on two weeks from both copies, needs
-  a next season, so it was made at every season end but the last of each of the 72 careers: 736 less 72 is 664.
+* **736 and 664:** there were two checks at a season's end. The first, that a loaded game is preserved, was made at all 736. The second,
+  playing on two weeks from both copies, needs a next season, so it was made at every season end but the last of each of the 72
+  careers: 736 less 72 is 664.
+* **The first check is now stricter.** It had compared a game loaded once with the same game loaded twice, not with the original. It
+  now compares every saved field with the original. At all 786 season ends (the 736 and the 50 added in section 3) nothing was lost or
+  changed. Loading adds only blank defaults for the 64 overseas clubs, such as "no youth team".
 
 ## 5. Games already affected
 

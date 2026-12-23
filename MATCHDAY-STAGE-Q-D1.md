@@ -336,6 +336,6 @@ The six-day estimate stands. With Q-d1 finishing early, the extra coverage fits 
   to what the screen shows. The harm a customer could meet is the shared club itself (closeout, section 5).
 * **The 25-season careers:** the two reported above both had the starting youth players. The same two have now been run without them
   as well (closeout, section 3), so all four of the plan are covered.
-* **736 seasons and 664 reloads:** every one of the 736 season ends was saved, loaded and compared for complete preservation. The further
-  check, playing two weeks on from both copies, needs a next season, so it was made at every season end except the last of each
-  career: 736 less 72 careers is 664.
+* **736 seasons and 664 reloads:** the check that a loaded game is preserved was made at all 736 season ends, and has since been made
+  stricter (closeout, section 4). The further check, playing two weeks on from both copies, needs a next season, so it was made at
+  every season end except the last of each career: 736 less 72 careers is 664.

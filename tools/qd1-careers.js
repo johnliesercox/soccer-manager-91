@@ -92,6 +92,14 @@ function decide(s, R, i, w, C){
 
 // ---------------------------------------------------------------- the checks
 const serialize = st => { E.saveCurrent(st); const copy = Object.assign({}, st, { lastResults: null, lastWeek: null, v: E.saveVersion(), app: 'qd1-careers' }); copy.clubs = st.clubs.map(c => Object.assign({}, c, { xi: null })); return JSON.stringify(copy); };
+// every field of the saved game comes back from loading with the same value (John, 23 December 2026: "Complete preservation of the saved
+// game state"). The loader may add a field an old save lacks; what it adds, and the value, is counted, never passed over.
+function preserved(a, b, at, C, season){
+  if (a === null || typeof a !== 'object' || b === null || typeof b !== 'object'){ if (a !== b) C.fail(`season ${season}, loaded: ${at} was ${JSON.stringify(a)}, is ${JSON.stringify(b)}`); return; }
+  if (Array.isArray(a) !== Array.isArray(b) || (Array.isArray(a) && a.length !== b.length)){ C.fail(`season ${season}, loaded: ${at} is not the same list`); return; }
+  for (const k in a) if (!(k in b)) C.fail(`season ${season}, loaded: ${at}.${k} is lost`); else preserved(a[k], b[k], at + '.' + (/^\d+$/.test(k) ? '#' : k), C, season);
+  for (const k in b) if (!(k in a)){ const n = `${at}.${k} = ${JSON.stringify(b[k])}`; C.added[n] = (C.added[n] || 0) + 1; }
+}
 const humanIds = st => new Set(E.activeManagers(st).map(m => m.userClub));
 function weekChecks(st, pre, C){
   { const at = new Map(); for (const m of E.activeManagers(st)){ if (at.has(m.userClub)) C.fail(`two managers at one club: ${at.get(m.userClub)} and ${m.managerName} at ${st.clubs[m.userClub].name} (${C.lastMove[m.managerName] || '?'}; ${C.lastMove[at.get(m.userClub)] || '?'})`); at.set(m.userClub, m.managerName); } }
@@ -165,7 +173,7 @@ function career(cfg){
   const st = E.newGame({ seed: cfg.seed, managers: names, mode: cfg.mode, startYouth: cfg.youth, gameId: cfg.id });
   const R = rngOf(cfg.seed * 7919 + cfg.managers * 104729 + (cfg.youth ? 1 : 0));
   const C = { failures: [], findings: [], sacked: 0, sackOffersTaken: 0, jobsTaken: 0, buys: 0, loans: 0, comps: { lc: 0, fa: 0 }, weeks: { league: 0, cup: 0, other: 0 }, extra: { aet: 0, pens: 0 },
-    counts: { moneyWeeks: 0, moneySkipped: 0, tables: 0, aged: 0, reloads: 0, intakes: 0 }, sizes: [], ageKinds: {}, lastMove: {}, notes: [], short: {}, shortEx: [] };
+    counts: { moneyWeeks: 0, moneySkipped: 0, tables: 0, aged: 0, reloads: 0, intakes: 0 }, sizes: [], added: {}, ageKinds: {}, lastMove: {}, notes: [], short: {}, shortEx: [] };
   C.kinds = {}; C.fail = m => { const k = m.replace(/\d+/g, 'n').replace(/: .*$/, '').slice(0, 60); C.kinds[k] = (C.kinds[k] || 0) + 1; if (C.failures.length < 40) C.failures.push(`season ${st.season} week ${st.week}: ${m}`); else C.failures.more = (C.failures.more || 0) + 1; };
   C.finding = m => { if (C.findings.length < 40) C.findings.push(`season ${st.season} week ${st.week}: ${m}`); };
   // (a case that needs its manager kept at his club: never sacked or tempted away from season 2 on; applied the same way to the
@@ -205,7 +213,7 @@ function career(cfg){
           balances: [1, 2, 3, 4].map(d => Math.round(st.clubs.filter(c => c.div === d).reduce((a2, c) => a2 + c.balance, 0) / 16)),
           honours: st.honours.length, maxHistory: Math.max(...st.clubs.map(c => c.history.length)), ledger: Math.max(...[...hum].map(id => st.clubs[id].ledger.length)), news: Math.max(...st.managers.map((m, i) => (E.withManager(st, i, x => x.news) || []).length)) });
         // reload: the game saved and loaded as the page does, the next two weeks played from both with the same decisions
-        { const once = serialize(E.restore(JSON.parse(text))), twice = serialize(E.restore(JSON.parse(once))); if (once !== twice) C.fail(`the game loaded and saved twice is not the game loaded and saved once (season ${season0})`); }
+        { const once = serialize(E.restore(JSON.parse(text))), twice = serialize(E.restore(JSON.parse(once))); C.counts.loads = (C.counts.loads || 0) + 1; preserved(JSON.parse(text), JSON.parse(once), '', C, season0); if (once !== twice) C.fail(`the game loaded and saved twice is not the game loaded and saved once (season ${season0})`); }
         if (st.season < end){
           const rs = R.get(), w0 = w, keep = JSON.parse(text);
           // (with the substitution rules off the game's random numbers are, by design, the page's and not kept in a saved game
@@ -227,7 +235,7 @@ function career(cfg){
   return { id: cfg.id, mode: cfg.mode, managers: cfg.managers, youth: cfg.youth, seed: cfg.seed, seasons: cfg.seasons, event: cfg.event ? cfg.event.name : null,
     reached: { season: st.season, week: st.week }, error: C.error || null, secs: +((Date.now() - t0) / 1000).toFixed(1), failures: C.failures, more: C.failures.more || 0, failureKinds: C.kinds, notes: C.notes, short: C.short, shortEx: C.shortEx, findings: C.findings,
     sacked: C.sacked, sackOffersTaken: C.sackOffersTaken, refused: C.refused || 0, jobsTaken: C.jobsTaken, loans: C.loans, comps: C.comps, weeks: C.weeks, extra: C.extra, counts: C.counts,
-    sizes: C.sizes, ageKinds: C.ageKinds, players: Object.keys(st.players).length, honours: st.honours.length, firstClub: { name: u.name, div: u.div, balance: u.balance }, ledger: u.ledger.length };
+    sizes: C.sizes, ageKinds: C.ageKinds, added: C.added, players: Object.keys(st.players).length, honours: st.honours.length, firstClub: { name: u.name, div: u.div, balance: u.balance }, ledger: u.ledger.length };
 }
 
 // ---------------------------------------------------------------- boundary states (John, 22 December 2026, section 9)
