@@ -2199,7 +2199,7 @@ function weekClose(state, ctx, results){
       if (u.overdraftWeeks>=CFG.OVERDRAFT_SACK_WEEKS){ st.gameOver = 'The bank called in the overdraft. The board have sacked you.'; }
       if (u.confidence<=CFG.SACK_CONF && st.week>8){ st.gameOver = 'The board have lost patience with results. You have been sacked.'; }
       midSeasonJobs(st, u);
-      if (st.jobOffer!==null && st.jobOfferExpires!==undefined && st.week>st.jobOfferExpires){ news(st, `${st.clubs[st.jobOffer].name} have appointed someone else.`, 'job'); st.jobOffer = null; }
+      if (st.jobOffer!==null && ((st.jobOfferExpires!==undefined && st.week>st.jobOfferExpires) || heldByAnother(st, st.jobOffer))){ news(st, `${st.clubs[st.jobOffer].name} have appointed someone else.`, 'job'); st.jobOffer = null; }
       if (st.gameOver && !st.sackOffer) st.sackOffer = bottomClub(st);
     });
   }
@@ -2864,11 +2864,21 @@ function renamePlayer(state, pid, name){
 }
 
 // ---------- Careers: sackings, resignations, job offers ----------
+// Q42 (Stage Q, Q-d1; John, 23 December 2026; MATCHDAY-STAGE-Q-D1-REVIEW.md, section 2): two human managers never run one club.
+// Both look only at the OTHER managers still in the game, so a single-player game never meets them:
+//   heldByAnother     another manager is at the club
+//   offeredToAnother  another manager holds an offer from it, whenever it was made: after a sacking, and (jobs) a job offer
+function heldByAnother(state, clubId){ const me = state.managers[state.cur]; return state.managers.some(m=>!m.retired && m!==me && m.userClub===clubId); }
+function offeredToAnother(state, clubId, jobs=true){ const me = state.managers[state.cur]; return state.managers.some(m=>!m.retired && m!==me && (m.sackOffer===clubId || (jobs && m.jobOffer===clubId))); }
 function bottomClub(state){
   const tb = tableFor(state, 4).filter(c=>!isHuman(state, c.id));
-  return tb[tb.length-1].id;
+  // the lowest computer club, as always, passing over one already offered to another manager (Q42); eight managers can leave a
+  // division of sixteen without a club free of job offers too, and then only the sacking offers are passed over
+  let free = tb.filter(c=>!offeredToAnother(state, c.id)); if (!free.length) free = tb.filter(c=>!offeredToAnother(state, c.id, false)); if (!free.length) free = tb;
+  return free[free.length-1].id;
 }
 function moveManager(state, clubId){
+  if (heldByAnother(state, clubId)) return;   // (Q42: the last guard; the callers have already checked)
   const old = state.clubs[state.userClub];
   { const cr = careerOf(state.managers[state.cur]); const last = cr.clubs[cr.clubs.length-1]; if (last && last.id===old.id) last.to = state.season; }
   old.xi = null; for (const p of squadOf(state,old)) p.listed = null;
@@ -2883,6 +2893,7 @@ function moveManager(state, clubId){
 function takeSackOffer(state){
   const id = state.sackOffer; if (id===null || id===undefined) return 'No offer on the table.';
   const c = state.clubs[id];
+  if (heldByAnother(state, id)){ state.sackOffer = bottomClub(state); return `${c.name} have appointed someone else. ${state.clubs[state.sackOffer].name} will take you.`; }   // (Q42)
   moveManager(state, id);
   news(state, `You start again at ${c.name}, bottom of Division 4. The only way is up. Probably.`, 'job');
   return null;
@@ -2892,6 +2903,12 @@ function resign(state){
   state.gameOver = `You resigned from ${u.name}.`;
   state.sackOffer = bottomClub(state);
 }
+// the club that offers a job: picked as always; only if another manager already holds an offer from it is another picked, from those
+// nobody has been offered (Q42). A game in which that never happens draws the same numbers and makes the same offers as before.
+function jobClub(state, cands){
+  const c = pick(cands); if (!offeredToAnother(state, c.id)) return c;
+  const free = cands.filter(x=>!offeredToAnother(state, x.id)); return free.length? pick(free) : null;
+}
 function midSeasonJobs(state, user){
   if (![12,21,30].includes(state.week) || state.jobOffer!==null || state.gameOver) return;
   updatePositions(state);
@@ -2900,7 +2917,7 @@ function midSeasonJobs(state, user){
   if (!(user.leaguePos <= exp-4 || cupRun) || rand()>0.3) return;
   const cands = state.clubs.filter(c=>c.div>=1 && !isHuman(state, c.id) && c.prestige>user.prestige+8 && c.prestige<=user.prestige+24);
   if (!cands.length) return;
-  const c = pick(cands);
+  const c = jobClub(state, cands); if (!c) return;
   state.jobOffer = c.id; state.jobOfferExpires = state.week+2;
   news(state, `${c.name} have sacked their manager and want to talk to you. Decide within two weeks.`, 'job');
 }
@@ -3138,7 +3155,8 @@ function endSeason(state){
         const overach = (sm.userExpected - sm.userPos) >= 4 || sm.promoted.includes(user.id);
         if (overach && rand()<0.45){
           const cands = st.clubs.filter(c=>c.div>=1 && !isHuman(st, c.id) && c.prestige>user.prestige+8 && c.prestige<=user.prestige+28 && !sm.relegated.includes(c.id));
-          if (cands.length){ const c = pick(cands); st.jobOffer = c.id; st.jobOfferExpires = 2; news(st, `${c.name} have approached you about their vacant manager's job.`, 'job'); }
+          const c = cands.length? jobClub(st, cands) : null;
+          if (c){ st.jobOffer = c.id; st.jobOfferExpires = 2; news(st, `${c.name} have approached you about their vacant manager's job.`, 'job'); }
         }
       }
       st.seasonSummary = sm; mg.pendingReview = true;
@@ -3173,6 +3191,7 @@ function endSeason(state){
 function updatePositionsByPrestige(state){ for (const d of [1,2,3,4]) divClubs(state,d).slice().sort((a,b)=>b.prestige-a.prestige).forEach((c,i)=>c.leaguePos=i+1); }
 function acceptJob(state){
   const c = state.clubs[state.jobOffer]; if (!c) return;
+  if (heldByAnother(state, c.id)){ const gone = `${c.name} have appointed someone else.`; news(state, gone, 'job'); state.jobOffer = null; return gone; }   // (Q42)
   moveManager(state, c.id);
   news(state, `You have taken over at ${c.name}.`, 'job');
 }

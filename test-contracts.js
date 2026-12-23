@@ -36,7 +36,10 @@ const { boot } = require('./harness.js');
   for (let i=0;i<45;i++){ await H.settle(); if (H.has('[data-a="continue-week"]')){ if (/Suspended:/.test(H.text())) bansSeen++; await H.click('[data-a="continue-week"]', 60); await H.settle(); } if (!H.has('[data-a="play"]')) continue; played++; await H.preseason(); await H.kickOff(undefined, 150);   /* (Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match opens the Pre-match screen and Instant result there plays the week; before, Play played it. The week is played as it was.) */ if (H.app().S.screen==='matchresult' && /Booked|RED CARD|Sent off/.test(H.text())) cardsSeen++; if (H.has('[data-a="afteranim"]')){ const t = H.text(); if (/Booked|RED CARD|Sent off/.test(t)) cardsSeen++; await H.click('[data-a="afteranim"]'); } if (/Suspended:/.test(H.text())) bansSeen++; if (H.has('[data-a="continue-week"]')) await H.click('[data-a="continue-week"]', 60); }
   const weeks = (st.season - s0) * E.CFG.WEEKS + st.week - w0;
   console.log('weeks with cards on match screen', cardsSeen, '| weeks with a suspension line', bansSeen, '| weeks played', played, '| season', st.season, 'week', st.week);
-  if (played < 40 || weeks < 40) throw new Error(`the loop played ${played} weeks (the game moved on ${weeks}); it is written for about 45`);
+  // (John, 23 December 2026: "the test should explicitly verify the intended number of completed weeks, rather than merely relying on
+  // its loop count." The weeks are counted by the game's own calendar: one whole season, and every Play one completed week.)
+  if (weeks < E.CFG.WEEKS || st.season <= s0) throw new Error(`the game completed ${weeks} weeks (${played} played); a whole season of ${E.CFG.WEEKS} is intended`);
+  if (weeks !== played) throw new Error(`${played} weeks played, but the game completed ${weeks}`);
   if (!cardsSeen) throw new Error('no card seen on a match screen in the weeks played');
   if (!bansSeen) throw new Error('no suspension line seen in the weeks played');
   await H.settle(); console.log('news sample:', (st.news||[]).slice(0,5).map(n=>n.text).join(' | '));

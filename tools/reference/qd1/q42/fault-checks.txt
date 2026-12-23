@@ -1,0 +1,7 @@
+sacked managers offered one club => FAIL 2 during a season: each a different club, none with a human manager (Doncaster Rovers, Doncaster Rovers)|
+taking a sacking offer not checked => FAIL the second is told so and stays where he is (null)|
+accepting a job not checked => FAIL one job offered to two: the first gets it, the second is told they have appointed someone else and stays|
+one job offered to two => FAIL one club after any of eight managers, twelve games: offered 26 times, never to two of them|
+an unanswered job at a taken club not withdrawn => FAIL the third, who had not answered, is told the same at the end of the week|
+offers to managers who have left still counted => FAIL an offer to a manager who has left the game holds nothing back (caught once the check was made explicit; the first version of it missed this)
+the sacked screen not redrawn => FAIL he is not put there: the screen now names Torquay United|

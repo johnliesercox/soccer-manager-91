@@ -116,8 +116,14 @@ back; files that are damaged, cut short, from another game, or not a save at all
 export, import and slots by hand.
 
 **Acceptance criteria:**
-* a game saved and loaded plays on identically to the game that was never saved (the same results, money and records for the rest of
-  its season, checked by fingerprint), including a save made at half-time and in mid-week;
+* (restated 23 December 2026, at John's request: `MATCHDAY-STAGE-Q-D1-REVIEW.md`, section 5; four separate things)
+  1. **the saved state is preserved completely:** every field of the game comes back, and a game loaded and saved again is the same;
+  2. **equivalent continuation:** the saved and the unsaved copy, given the same random numbers and decisions, play on identically;
+  3. **the customer build's behaviour, unchanged:** its random numbers are not kept in the save, so what has not yet been played may
+     fall differently after a reload. That is by design and not a failure;
+  4. **the rules-on preview, separately:** it keeps its random numbers in the save, so it plays on identically without help;
+  * and throughout, **reloading never alters anything already committed**: results, transactions, injuries, records or other events,
+    including after a save at half-time or in mid-week;
 * the active game and all eight slots fit in the browser's storage with the largest game, measured, with the margin stated;
 * when storage is full or switched off, the existing failed-save warning appears and nothing already saved is lost
   (`test-save-safeguard.js`, run again on the largest games);

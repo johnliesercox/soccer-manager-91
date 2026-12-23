@@ -1,0 +1,6 @@
+Q-d1 careers, set "long": 2 careers, the customer rules (every approved rule on, Q38 included; substitution rules off).
+long-1      classic     1 mgr youth  25 seasons: reached 26/1, 8.2s, 0 failed checks, 0 findings, sacked 11, jobs 0, money weeks 1050, tables 100, reloads 24, save 1156 KB text, 246 KB stored
+long-8      classic     8 mgr youth  25 seasons: reached 26/1, 11.1s, 0 failed checks, 0 findings, sacked 167, jobs 21, money weeks 8400, tables 100, reloads 24, save 1862 KB text, 399 KB stored
+
+In all: 2 careers, 50 seasons checked, 9450 club-weeks reconciled to the pound (0 skipped on a change of club), 48 reloads compared, 93313 player-seasons aged, league weeks 1500, cup weeks 600, League Cups 50, FA Cups 50, European finals ec 50, cwc 50, uefa 50, extra time 828, shoot-outs 832, sackings 178, jobs taken 21.
+Every check passed.

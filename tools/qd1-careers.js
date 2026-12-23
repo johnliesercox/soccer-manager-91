@@ -27,6 +27,7 @@
 //   main     the five kinds of start, one manager and the most each allows (eight for Classic and Skint, four for the others),
 //            three seeds, with and without the two starting youth players: 60 careers of 10 seasons
 //   long     one single-player and one eight-manager career of 25 seasons
+//   long-no-youth  the same two without the starting youth players
 //   stress   one single-player career of 50 seasons
 //   extreme  boundary states put into a game in season 2 and played on for 3 seasons (see EXTREME below)
 //   smoke    two short careers, to try the tool
@@ -55,9 +56,9 @@ const rngOf = seed => { let a = seed >>> 0; const r = () => { a = (a + 0x6D2B79F
 // ---------------------------------------------------------------- the managers' decisions
 function decide(s, R, i, w, C){
   const u = s.clubs[s.userClub]; const pick = a => a[Math.floor(R() * a.length)];
-  if (s.gameOver){ C.sacked++; if (s.sackOffer !== null && s.sackOffer !== undefined){ const to = s.sackOffer; E.takeSackOffer(s); C.sackOffersTaken++; if (C.lastMove) C.lastMove[s.managerName] = `took the job offered after a sacking, at ${s.clubs[to].name}, season ${s.season} week ${s.week}`; } else { C.finding(`manager ${i}: game over with no job offered (${s.gameOver})`); s.gameOver = null; } return; }
+  if (s.gameOver){ C.sacked++; if (s.sackOffer !== null && s.sackOffer !== undefined){ let to = s.sackOffer; if (E.takeSackOffer(s)){ C.refused = (C.refused || 0) + 1; to = s.sackOffer; E.takeSackOffer(s); } C.sackOffersTaken++; if (C.lastMove) C.lastMove[s.managerName] = `took the job offered after a sacking, at ${s.clubs[to].name}, season ${s.season} week ${s.week}`; } else { C.finding(`manager ${i}: game over with no job offered (${s.gameOver})`); s.gameOver = null; } return; }
   const m = s.managers[s.cur]; m.pendingReview = false;
-  if (s.jobOffer !== null && s.jobOffer !== undefined){ if (R() < 0.4){ const to = s.jobOffer; E.acceptJob(s); C.jobsTaken++; if (C.lastMove) C.lastMove[s.managerName] = `accepted a job offer from ${s.clubs[to].name}, season ${s.season} week ${s.week}`; } else E.declineJob(s); }
+  if (s.jobOffer !== null && s.jobOffer !== undefined){ if (R() < 0.4){ const to = s.jobOffer; if (E.acceptJob(s)) C.refused = (C.refused || 0) + 1; else C.jobsTaken++; if (C.lastMove) C.lastMove[s.managerName] = `accepted a job offer from ${s.clubs[to].name}, season ${s.season} week ${s.week}`; } else E.declineJob(s); }
   const c = s.clubs[s.userClub];
   if (s.preseason && s.preseason.pending){ if (!s.preseason.sponsorDone) E.chooseSponsor(s, Math.floor(R() * s.preseason.offers.length)); if (!s.preseason.ticketsDone) E.setSeasonTickets(s, pick([8, 10, 12, 14, 16])); }
   if (R() < 0.04) E.setTicketPrice(s, Math.max(1, Math.round(E.ticketOf(c) * (0.85 + 0.3 * R()))));
@@ -94,6 +95,9 @@ const serialize = st => { E.saveCurrent(st); const copy = Object.assign({}, st, 
 const humanIds = st => new Set(E.activeManagers(st).map(m => m.userClub));
 function weekChecks(st, pre, C){
   { const at = new Map(); for (const m of E.activeManagers(st)){ if (at.has(m.userClub)) C.fail(`two managers at one club: ${at.get(m.userClub)} and ${m.managerName} at ${st.clubs[m.userClub].name} (${C.lastMove[m.managerName] || '?'}; ${C.lastMove[at.get(m.userClub)] || '?'})`); at.set(m.userClub, m.managerName); } }
+  { E.saveCurrent(st); const by = new Map(), hold = new Map(E.activeManagers(st).map(m => [m.userClub, m])); for (const m of E.activeManagers(st)) for (const id of new Set([m.sackOffer, m.jobOffer])) if (id !== null && id !== undefined){
+      if (by.has(id)) C.fail(`one club offered to two managers: ${st.clubs[id].name}, to ${by.get(id)} and ${m.managerName}`); by.set(id, m.managerName);
+      if (hold.has(id) && hold.get(id) !== m) C.fail(`a club with a human manager on offer: ${st.clubs[id].name}`); } }
   const owner = new Map();
   for (const c of st.clubs){
     for (const id of c.players){ const p = st.players[id]; if (!p){ C.fail(`${c.name}: listed player ${id} does not exist`); continue; } if (p.club !== c.id) C.fail(`${p.name} is listed by ${c.name} but belongs to ${p.club}`); if (owner.has(id)) C.fail(`${p.name} is in two lists`); owner.set(id, c.id); }
@@ -222,7 +226,7 @@ function career(cfg){
   const u = E.withManager(st, 0, s => s.clubs[s.userClub]);
   return { id: cfg.id, mode: cfg.mode, managers: cfg.managers, youth: cfg.youth, seed: cfg.seed, seasons: cfg.seasons, event: cfg.event ? cfg.event.name : null,
     reached: { season: st.season, week: st.week }, error: C.error || null, secs: +((Date.now() - t0) / 1000).toFixed(1), failures: C.failures, more: C.failures.more || 0, failureKinds: C.kinds, notes: C.notes, short: C.short, shortEx: C.shortEx, findings: C.findings,
-    sacked: C.sacked, sackOffersTaken: C.sackOffersTaken, jobsTaken: C.jobsTaken, loans: C.loans, comps: C.comps, weeks: C.weeks, extra: C.extra, counts: C.counts,
+    sacked: C.sacked, sackOffersTaken: C.sackOffersTaken, refused: C.refused || 0, jobsTaken: C.jobsTaken, loans: C.loans, comps: C.comps, weeks: C.weeks, extra: C.extra, counts: C.counts,
     sizes: C.sizes, ageKinds: C.ageKinds, players: Object.keys(st.players).length, honours: st.honours.length, firstClub: { name: u.name, div: u.div, balance: u.balance }, ledger: u.ledger.length };
 }
 
@@ -262,6 +266,7 @@ function careers(set){
   const L = []; let n = 0;
   if (set === 'main') for (const mode of MODES) for (const mg of [1, MAXM[mode]]) for (const k of [0, 1, 2]) for (const youth of [true, false]) L.push({ id: `main-${++n}`, mode, managers: mg, seed: 70001 + 97 * k + 13 * MODES.indexOf(mode) + mg, youth, seasons: 10 });
   if (set === 'long'){ L.push({ id: 'long-1', mode: 'classic', managers: 1, seed: 81001, youth: true, seasons: 25 }); L.push({ id: 'long-8', mode: 'classic', managers: 8, seed: 81002, youth: true, seasons: 25 }); }
+  if (set === 'long-no-youth'){ L.push({ id: 'long-1n', mode: 'classic', managers: 1, seed: 81001, youth: false, seasons: 25 }); L.push({ id: 'long-8n', mode: 'classic', managers: 8, seed: 81002, youth: false, seasons: 25 }); }   // (John, 23 December 2026: the long careers without the starting youth players)
   if (set === 'stress') L.push({ id: 'stress-50', mode: 'classic', managers: 1, seed: 91001, youth: true, seasons: 50 });
   if (set === 'extreme') EXTREME.forEach((ev, k) => L.push({ id: `extreme-${k + 1}`, mode: k % 2 ? 'skint' : 'classic', managers: 1, seed: 61001 + k, youth: true, seasons: 4, event: ev }));
   if (set === 'smoke'){ L.push({ id: 'smoke-1', mode: 'classic', managers: 1, seed: 5, youth: true, seasons: 2 }); L.push({ id: 'smoke-4', mode: 'big', managers: 4, seed: 6, youth: false, seasons: 2 }); }

@@ -1,0 +1,24 @@
+
+== seed 11
+B. one club offered to two managers. Found: doubleOffers [Gillingham: Ann and Bob]
+   the first takes it (null); the second: "Gillingham have appointed someone else. Scarborough will take you."; found afterwards: nothing
+A. two managers at one club. Found: sharedClubs [Gillingham: Ann and Bob]
+   played on 126 weeks: no error; last week with two managers at one club: s4w11; with a player in the wrong list or two lists: none; with a double offer: none
+C. two players each sold twice; the club was paid £200,000 for £100,000 of players. Found: sharedClubs [Gillingham: Ann and Bob], playersInTwoSquads [Warren Edwards: Cambridge United and Southend United], listedByWrongClub [Warren Edwards: in Cambridge United's list, belongs to Southend United], twiceInOneSquad [Mel White: Grimsby Town and Grimsby Town]
+   played on 31 weeks: ERROR after 31 weeks: TypeError: Cannot read properties of undefined (reading 'injury') |     at available (/home/claude/soccer-manager-91/engine.js:456:33) |     at /home/claude/soccer-manager-91/engine.js:485:60; last week with two managers at one club: s1w42; with a player in the wrong list or two lists: s1w42; with a double offer: none
+
+== seed 12
+B. one club offered to two managers. Found: doubleOffers [Rochdale: Ann and Bob]
+   the first takes it (null); the second: "Rochdale have appointed someone else. Lincoln City will take you."; found afterwards: nothing
+A. two managers at one club. Found: sharedClubs [Rochdale: Ann and Bob]
+   played on 126 weeks: no error; last week with two managers at one club: s4w11; with a player in the wrong list or two lists: none; with a double offer: none
+C. two players each sold twice; the club was paid £200,000 for £100,000 of players. Found: sharedClubs [Rochdale: Ann and Bob], playersInTwoSquads [Andy Smith: Cambridge United and Southend United], listedByWrongClub [Andy Smith: in Cambridge United's list, belongs to Southend United], twiceInOneSquad [Nicky Green: Grimsby Town and Grimsby Town]
+   played on 126 weeks: no error; last week with two managers at one club: s4w11; with a player in the wrong list or two lists: s4w11; with a double offer: none
+
+== seed 13
+B. one club offered to two managers. Found: doubleOffers [Walsall: Ann and Bob]
+   the first takes it (null); the second: "Walsall have appointed someone else. Scarborough will take you."; found afterwards: nothing
+A. two managers at one club. Found: sharedClubs [Walsall: Ann and Bob]
+   played on 126 weeks: no error; last week with two managers at one club: s4w11; with a player in the wrong list or two lists: none; with a double offer: none
+C. two players each sold twice; the club was paid £200,000 for £100,000 of players. Found: sharedClubs [Walsall: Ann and Bob], playersInTwoSquads [Liam Elliott: Cambridge United and Southend United], listedByWrongClub [Liam Elliott: in Cambridge United's list, belongs to Southend United], twiceInOneSquad [Trevor Nolan: Grimsby Town and Grimsby Town]
+   played on 126 weeks: no error; last week with two managers at one club: s4w11; with a player in the wrong list or two lists: s1w41; with a double offer: none

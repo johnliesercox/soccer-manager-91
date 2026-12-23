@@ -19,6 +19,9 @@
 //      the staff wages the game charges; after a change of youth coach in the middle of a week the forecast's balance for the end of
 //      the week is the game's, to the pound.
 //
+//   7. Q42 (John, 23 December 2026): two human managers never run one club: managers sacked together, offers of both kinds across weeks,
+//      offers no longer there, saves, repeated taps, ownership and money, and games that never meet the defect unchanged.
+//
 //   node test-qd1.js            (SM91_VERBOSE=1 prints every check)
 const E = require('./engine.js');
 let pass = 0, fail = 0; const ok = (c, m) => { if (c){ pass++; if (process.env.SM91_VERBOSE) console.log('ok   ', m); } else { fail++; console.log('FAIL ' + m); } };
@@ -160,6 +163,92 @@ part('6. The screens');
   ok(line && +line.dataset.amt === -expect && lastStaff(c) === expect, `Statement: the week's staff wages line is the charge (${line ? line.dataset.amt : 'none'}; expected -${expect})`);
   ok(H.errors.length === 0, 'no page errors' + (H.errors.length ? ': ' + H.errors.slice(0, 2).join(' | ') : ''));
   try { H.w.close(); } catch (e){}
+}
+
+// ---------- 7. Q42: two human managers never run one club ----------
+// (John, 23 December 2026, MATCHDAY-STAGE-Q-D1-REVIEW.md, section 2.) The engine before the correction (legacy/engine.qc3.js) is put
+// through the same cases, so that each is known to show the defect.
+part('7. Q42: two human managers never run one club');
+{
+  const O = require('./legacy/engine.qc3.js'), NM = ['Ann', 'Bob', 'Cat', 'Dan', 'Eve', 'Fay', 'Gus', 'Hal'];
+  const make = (X, n, seed) => X.newGame({ seed, managers: NM.slice(0, n), gameId: 'q42-' + seed, mode: 'classic', startYouth: true });
+  const each = (X, st, f) => st.managers.map((m, i) => m.retired ? null : X.withManager(st, i, s => f(s, i)));
+  const ready = (X, st) => each(X, st, s => { const c = s.clubs[s.userClub]; s.managers[s.cur].pendingReview = false; if (s.preseason && s.preseason.pending){ if (!s.preseason.sponsorDone) X.chooseSponsor(s, 0); if (!s.preseason.ticketsDone) X.setSeasonTickets(s, 12); } s.userSel = X.autoSelect(s, c, c.formation).map(x => x.p.id); s.euroSel = s.userSel.slice(); });
+  const clubsOf = st => st.managers.filter(m => !m.retired).map(m => m.userClub), distinct = a => new Set(a).size === a.length;
+  const sacks = (X, st) => each(X, st, s => s.gameOver ? s.sackOffer : null);
+  const lists = st => { const own = new Map(), bad = []; for (const c of st.clubs) for (const id of c.players.concat(c.reserves || [])){ const p = st.players[id]; if (!p || p.club !== c.id || own.has(id)) bad.push(id); own.set(id, c.id); } return bad.length; };
+  // every manager sacked in one week (the bank), or at the season's end (the rule that ends a Fallen giant career)
+  const midSeason = (X, n, seed) => { const st = make(X, n, seed); for (let w = 0; w < 10; w++){ ready(X, st); X.advanceWeek(st); } for (const m of st.managers){ const c = st.clubs[m.userClub]; c.balance = -5000000; c.overdraftWeeks = X.CFG.OVERDRAFT_SACK_WEEKS; } ready(X, st); X.advanceWeek(st); return st; };
+  const seasonEnd = (X, n, seed) => { const st = make(X, n, seed); while (st.season === 1){ if (st.week === X.CFG.WEEKS) for (const m of st.managers){ m.career.mode = 'giant'; m.career.seasons = 1; } each(X, st, s => { const c = s.clubs[s.userClub]; c.confidence = 60; c.overdraftWeeks = 0; s.jobOffer = null; }); ready(X, st); X.advanceWeek(st); } return st; };
+  const eligible = (X, st) => X.tableFor(st, 4).filter(c => !X.isHuman(st, c.id)).map(c => c.id).reverse();   // lowest first
+  for (const [when, play] of [['during a season', midSeason], ['at a season\'s end', seasonEnd]]) for (const n of [2, 4, 8]){
+    const st = play(E, n, 300 + n), off = sacks(E, st), low = eligible(E, st), old = play(O, n, 300 + n), oldOff = sacks(O, old);
+    ok(st.managers.every(m => m.gameOver) && off.every(x => x !== null && x !== undefined), `${n} managers sacked together ${when}: every one is offered a club`);
+    ok(distinct(off) && off.every(id => !E.isHuman(st, id)), `${n} ${when}: each a different club, none with a human manager (${off.map(id => st.clubs[id].name).join(', ')})`);
+    ok(off[0] === low[0] && off.every((id, i) => id === low[i]), `${n} ${when}: the lowest computer clubs of Division 4, lowest first`);
+    ok(old.managers.every(m => m.gameOver) && new Set(oldOff).size === 1, `${n} ${when}: the engine before offered them all one club, so this check would notice`);
+    // saved and loaded with the offers on the table
+    const re = E.restore(JSON.parse(JSON.stringify(st))); ok(JSON.stringify(sacks(E, re)) === JSON.stringify(off), `${n} ${when}: the offers are in the saved game and come back the same`);
+    const errs = each(E, re, s => E.takeSackOffer(s)); ok(errs.every(x => x === null) && distinct(clubsOf(re)) && JSON.stringify(clubsOf(re)) === JSON.stringify(off), `${n} ${when}: after the reload all take their jobs, each at the club he was offered`);
+    const again = each(E, re, s => { const at = s.userClub, led = s.clubs[at].ledger.length, r = E.takeSackOffer(s); return r === 'No offer on the table.' && s.userClub === at && s.clubs[at].ledger.length === led; });
+    ok(again.every(Boolean), `${n} ${when}: taking the job a second time does nothing`);
+    // they play on, selling to every bid the Transfers screen shows: ownership and money
+    let sold = 0, moneyBad = 0, listBad = 0; const paid = new Set(); let twice = 0;
+    for (let w = 0; w < 12; w++){
+      const pre = clubsOf(re).map(id => { const c = re.clubs[id]; return { id, b: c.balance, last: c.ledger[c.ledger.length - 1] || null }; });
+      each(E, re, s => { if (s.gameOver) return; for (let k = s.offers.length - 1; k >= 0; k--){ const o = s.offers[k]; if (!o) continue; const p = s.players[o.pid]; if (!p || p.club !== s.userClub) continue; if (s.clubs[s.userClub].players.length > 13 && E.acceptOffer(s, k) === null){ sold++; const key = o.pid + '/' + s.userClub + '/' + s.season + '/' + s.week; if (paid.has(key)) twice++; paid.add(key); } } });
+      ready(E, re); E.advanceWeek(re); each(E, re, s => { s.gameOver = null; s.sackOffer = null; s.jobOffer = null; s.clubs[s.userClub].confidence = 60; s.clubs[s.userClub].overdraftWeeks = 0; });
+      listBad += lists(re); for (const x of pre){ const c = re.clubs[x.id], L = c.ledger, i = x.last ? L.lastIndexOf(x.last) : -1; if (x.last && i < 0) continue; if (c.balance !== x.b + L.slice(i + 1).reduce((a, l) => a + l.amount, 0)) moneyBad++; } }
+    ok(listBad === 0 && twice === 0 && moneyBad === 0 && distinct(clubsOf(re)), `${n} ${when}: twelve weeks on, every player at one club only, no sale paid twice (${sold} sales), every balance matching its statement`);
+  }
+
+  // offers made in different weeks, and of different kinds
+  { const st = make(E, 4, 321); for (let w = 0; w < 6; w++){ ready(E, st); E.advanceWeek(st); } const low = eligible(E, st);
+    E.withManager(st, 0, s => E.resign(s)); ok(E.withManager(st, 0, s => s.sackOffer) === low[0], 'Ann resigns: she is offered the lowest computer club, as before');
+    st.managers[1].jobOffer = low[1]; st.managers[1].jobOfferExpires = st.week + 2;
+    E.withManager(st, 2, s => E.resign(s)); ok(E.withManager(st, 2, s => s.sackOffer) === low[2], 'Cat resigns later: the club offered to Ann and the one that has offered Bob a job are both passed over');
+    ok(E.withManager(st, 0, s => E.takeSackOffer(s)) === null && E.withManager(st, 1, s => E.acceptJob(s)) === undefined && E.withManager(st, 2, s => E.takeSackOffer(s)) === null && distinct(clubsOf(st)), 'all three take their clubs: three different clubs');
+    // a manager who has left the game holds nothing back
+    E.withManager(st, 3, s => E.resign(s)); E.setCurrent(st, 3); E.retireManager(st, 3); const held = eligible(E, st)[0]; st.managers[3].sackOffer = held; E.withManager(st, 0, s => E.resign(s)); ok(E.withManager(st, 0, s => s.sackOffer) === held, `an offer to a manager who has left the game holds nothing back (${st.clubs[held].name})`); }
+
+  // an offer that is no longer available: games saved before the correction can hold one club offered to two managers
+  { const st = midSeason(O, 2, 330), re = E.restore(JSON.parse(JSON.stringify(st))), id = re.managers[0].sackOffer; ok(id === re.managers[1].sackOffer, 'a game saved by the engine before, one club offered to both');
+    ok(E.withManager(re, 0, s => E.takeSackOffer(s)) === null, 'the first takes it'); const was = re.managers[1].userClub, led = JSON.stringify(re.clubs[was].ledger);
+    const msg = E.withManager(re, 1, s => E.takeSackOffer(s)); ok(/have appointed someone else\./.test(msg || '') && re.managers[1].userClub === was && re.managers[1].gameOver && JSON.stringify(re.clubs[was].ledger) === led, `the second is told so and stays where he is (${msg})`);
+    ok(re.managers[1].sackOffer !== id && !E.isHuman(re, re.managers[1].sackOffer) && re.managers[1].sackOffer === eligible(E, re)[0], 'and is offered the next lowest computer club');
+    ok(E.withManager(re, 1, s => E.takeSackOffer(s)) === null && distinct(clubsOf(re)), 'which he can take'); }
+  { const st = make(E, 3, 331); for (let w = 0; w < 5; w++){ ready(E, st); E.advanceWeek(st); } const x = st.clubs.find(c => c.div === 3).id;
+    for (const i of [0, 1, 2]){ st.managers[i].jobOffer = x; st.managers[i].jobOfferExpires = st.week + 2; } E.setCurrent(st, 0);
+    E.withManager(st, 0, s => E.acceptJob(s)); const was = st.managers[1].userClub, r = E.withManager(st, 1, s => E.acceptJob(s));
+    ok(st.managers[0].userClub === x && r === `${st.clubs[x].name} have appointed someone else.` && st.managers[1].userClub === was && st.managers[1].jobOffer === null && st.managers[1].news[0].text === r, 'one job offered to two: the first gets it, the second is told they have appointed someone else and stays');
+    ok(E.withManager(st, 1, s => E.acceptJob(s)) === undefined && st.managers[1].userClub === was, 'asking again does nothing');
+    ready(E, st); E.advanceWeek(st); ok(st.managers[2].jobOffer !== x && st.managers[2].news.some(n => n.text === r), 'the third, who had not answered, is told the same at the end of the week');
+    const b = make(E, 2, 332), low = eligible(E, b)[0]; b.managers[0].jobOffer = low; b.managers[0].jobOfferExpires = 9; b.managers[1].gameOver = 'x'; b.managers[1].sackOffer = low; E.setCurrent(b, 0);
+    E.withManager(b, 1, s => E.takeSackOffer(s)); ok(/appointed someone else/.test(E.withManager(b, 0, s => E.acceptJob(s))) && distinct(clubsOf(b)), 'a job offer and a sacking offer for one club: whoever takes it first has it'); }
+
+  // the job offers the game makes: eight managers doing well in week 12, and one club that wants any of them
+  { const run = X => { let offered = 0, doubles = 0; for (let seed = 340; seed < 352; seed++){ const st = make(X, 8, seed); while (st.week < 12){ ready(X, st); X.advanceWeek(st); }
+      const hum = clubsOf(st); for (const c of st.clubs) if (c.div >= 1 && !hum.includes(c.id)) c.prestige = Math.max(c.prestige, 40); for (const id of hum){ st.clubs[id].prestige = 2; st.clubs[id].st.pts += 60; st.clubs[id].confidence = 60; st.clubs[id].overdraftWeeks = 0; } const want = st.clubs.find(c => c.div === 3 && !hum.includes(c.id)); want.prestige = 15;
+      ready(X, st); X.advanceWeek(st); const j = st.managers.map(m => m.jobOffer).filter(x => x !== null && x !== undefined); offered += j.length; doubles += j.length - new Set(j).size; } return { offered, doubles }; };
+    const now = run(E), old = run(O); ok(now.offered > 0 && now.doubles === 0, `one club after any of eight managers, twelve games: offered ${now.offered} times, never to two of them`); ok(old.doubles > 0, `the engine before offered it to two or more (${old.doubles} times over), so this check would notice`); }
+
+  // games that never meet the defect, played on both engines from the same numbers
+  { Q.NO_YOUTH_WAGE = false; const play = (X, n, seed) => { const st = make(X, n, seed); let moves = 0; for (let w = 0; w < 84; w++){ if (w === 20){ X.withManager(st, 0, s => X.resign(s)); }
+        each(X, st, s => { if (s.gameOver){ X.takeSackOffer(s); moves++; } else if (s.jobOffer !== null && s.jobOffer !== undefined){ X.acceptJob(s); moves++; } }); ready(X, st); X.advanceWeek(st); X.saveCurrent(st); } return { text: JSON.stringify(Object.assign({}, st, { lastResults: null })), moves }; };
+    for (const [n, seed] of [[1, 360], [1, 361], [1, 362], [3, 363]]){ const a = play(E, n, seed), b = play(O, n, seed); ok(a.text === b.text && a.moves > 0, `${n === 1 ? 'single-player' : 'three managers, no two after one club'}, seed ${seed}: two seasons with ${a.moves} changes of club, the whole game identical to the engine before`); }
+    Q.NO_YOUTH_WAGE = true; }
+
+  // the screens
+  { const { boot } = require('./harness.js'); const H = boot(); await H.start(['Ann', 'Bob']); const A = H.app(), S = A.S, X = A.E, st = S.state, T = () => H.d.querySelector('#main').textContent.replace(/\s+/g, ' ');
+    const low = X.tableFor(st, 4).filter(c => !X.isHuman(st, c.id)).pop().id; X.saveCurrent(st); for (const m of st.managers){ m.gameOver = 'You have been sacked.'; m.sackOffer = low; } X.setCurrent(st, 0);
+    A.go('sacked'); await H.sleep(10); H.d.querySelector('[data-a="takesack"]').click(); H.d.querySelector('[data-a="takesack"]').click(); await H.sleep(60); X.saveCurrent(st);
+    ok(st.managers[0].userClub === low && !st.managers[0].gameOver, 'two quick taps on Take the job: he is at the club once');
+    X.setCurrent(st, 1); const was = st.userClub; A.go('sacked'); await H.sleep(10); ok(T().includes(st.clubs[low].name), 'the other manager\'s screen still names the club that has gone');
+    await H.click('[data-a="takesack"]', 60); const nx = st.sackOffer; ok(st.userClub === was && nx !== low && S.screen === 'sacked' && T().includes(st.clubs[nx].name) && !T().includes(st.clubs[low].name + ','), `he is not put there: the screen now names ${st.clubs[nx].name}`);
+    await H.click('[data-a="takesack"]', 60); ok(st.userClub === nx && st.managers[0].userClub === low, 'and he takes that');
+    st.managers[1].pendingReview = false; st.jobOffer = low; st.jobOfferExpires = st.week + 2; A.go('home'); await H.sleep(10);
+    if (H.has('[data-a="acceptjob"]')) await H.click('[data-a="acceptjob"]', 60); ok(st.userClub === nx && st.jobOffer === null && !H.has('[data-a="acceptjob"]'), 'a job at a club that has since appointed the other manager: refused, and the offer leaves the screen');
+    ok(H.errors.length === 0, 'no page errors' + (H.errors.length ? ': ' + H.errors.slice(0, 2).join(' | ') : '')); try { H.w.close(); } catch (e){} }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

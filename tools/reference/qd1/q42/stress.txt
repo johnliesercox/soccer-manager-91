@@ -1,0 +1,5 @@
+Q-d1 careers, set "stress": 1 careers, the customer rules (every approved rule on, Q38 included; substitution rules off).
+stress-50   classic     1 mgr youth  50 seasons: reached 51/1, 16.8s, 0 failed checks, 0 findings, sacked 13, jobs 10, money weeks 2100, tables 200, reloads 49, save 1545 KB text, 322 KB stored
+
+In all: 1 careers, 50 seasons checked, 2100 club-weeks reconciled to the pound (0 skipped on a change of club), 49 reloads compared, 92227 player-seasons aged, league weeks 1500, cup weeks 600, League Cups 50, FA Cups 50, European finals ec 50, cwc 50, uefa 50, extra time 845, shoot-outs 842, sackings 13, jobs taken 10.
+Every check passed.

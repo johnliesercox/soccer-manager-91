@@ -1,0 +1,27 @@
+Q-d1 careers, set "extreme": 9 careers, the customer rules (every approved rule on, Q38 included; substitution rules off).
+extreme-1   classic     1 mgr youth   4 seasons [many injuries and suspensions]: reached 5/1, 1.6s, 0 failed checks, 0 findings, sacked 0, jobs 1, money weeks 168, tables 16, reloads 3, save 851 KB text, 180 KB stored
+   state: season 2 week 5: 9 injured and 4 suspended of 17; 4 available; the selector picks 4
+extreme-2   skint       1 mgr youth   4 seasons [too few players]: reached 5/1, 1s, 0 failed checks, 0 findings, sacked 2, jobs 0, money weeks 168, tables 16, reloads 3, save 858 KB text, 181 KB stored
+   state: season 2 week 5: released down to 14 (refused: You cannot go below 14 players.)
+extreme-3   classic     1 mgr youth   4 seasons [severe financial difficulty]: reached 5/1, 1s, 0 failed checks, 0 findings, sacked 0, jobs 1, money weeks 168, tables 16, reloads 3, save 850 KB text, 180 KB stored
+   state: season 2 week 5: balance set to £-255000
+extreme-4   skint       1 mgr youth   4 seasons [a very large bank balance]: reached 5/1, 1.1s, 0 failed checks, 0 findings, sacked 0, jobs 0, money weeks 168, tables 16, reloads 3, save 852 KB text, 180 KB stored
+   state: season 2 week 5: balance set to £2,000,000,000
+extreme-5   classic     1 mgr youth   4 seasons [stadium built up to the limit of the purse]: reached 5/1, 0.9s, 0 failed checks, 0 findings, sacked 0, jobs 0, money weeks 168, tables 16, reloads 3, save 848 KB text, 179 KB stored
+   state: season 2 week 39: capacity 20200, balance £48730476
+   state: season 3 week 39: capacity 35200, balance £48002622
+   state: season 4 week 39: capacity 55200, balance £47497802
+extreme-6   skint       1 mgr youth   4 seasons [a full youth team]: reached 5/1, 1.1s, 0 failed checks, 0 findings, sacked 0, jobs 0, money weeks 168, tables 16, reloads 3, save 859 KB text, 182 KB stored
+   state: season 2 week 2: youth team 2 of 10 (academy 1, youth coach 2)
+   state: season 2 week 5: youth team 5 of 10, academy grade 4, Excellent youth coach
+   state: season 2 week 42: youth team 5 of 10 (academy 4, youth coach 1)
+   state: season 3 week 2: youth team 9 of 10 (academy 4, youth coach 1)
+extreme-7   classic     1 mgr youth   4 seasons [the largest squad]: reached 5/1, 1s, 0 failed checks, 0 findings, sacked 0, jobs 0, money weeks 168, tables 16, reloads 3, save 853 KB text, 180 KB stored
+   state: season 2 week 5: squad 20 (2 signed, 0 moved); a 21st: transfer list: Squad is full (20 max).
+extreme-8   skint       1 mgr youth   4 seasons [resignation and a change of club]: reached 5/1, 1s, 0 failed checks, 0 findings, sacked 3, jobs 0, money weeks 168, tables 16, reloads 3, save 854 KB text, 180 KB stored
+   state: season 2 week 5: resigned from Doncaster Rovers; offered Walsall
+extreme-9   classic     1 mgr youth   4 seasons [a job taken in the middle of a season]: reached 5/1, 1s, 0 failed checks, 0 findings, sacked 1, jobs 0, money weeks 168, tables 16, reloads 3, save 870 KB text, 184 KB stored
+   state: season 2 week 5: moved from Gillingham to Manchester City
+
+In all: 9 careers, 36 seasons checked, 1512 club-weeks reconciled to the pound (0 skipped on a change of club), 27 reloads compared, 67838 player-seasons aged, league weeks 1080, cup weeks 432, League Cups 36, FA Cups 36, European finals ec 36, cwc 36, uefa 36, extra time 548, shoot-outs 572, sackings 6, jobs taken 2.
+Every check passed.

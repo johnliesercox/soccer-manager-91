@@ -807,7 +807,7 @@ const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qd1';   // milestone 4, Stage Q, Q-d1: final acceptance; Q38, a club with no youth coach pays no youth coach wage (John, 22 December 2026). Before: Q-c3, smoothness and memory (the player pictures on shared pages); no change to any picture
+const APP_VERSION = '1.8.0-matchday-qd1b';   // milestone 4, Stage Q, Q-d1: final acceptance; Q42, two human managers never run one club (John, 23 December 2026); Q38, a club with no youth coach pays no youth coach wage (John, 22 December 2026). Before: Q-c3, smoothness and memory (the player pictures on shared pages); no change to any picture
 const CHANGELOG = [
   { v:'1.8.0', when:'December 2026', notes:[
     'Three ways to follow a match. Play the match now opens a Pre-match screen, and from there you can watch the match, follow it as a text match in about 50 seconds, or take the instant result. All three give exactly the same result, and you can skip to the result at any time.',
@@ -2881,7 +2881,7 @@ async function act(a, d){
     case 'results': S.from = (S.screen==='weekdone'||S.screen==='weekmulti')? S.screen : 'home'; enter('results'); break;
     case 'rdiv': S.tab.results = +d.d; render(); break;
     case 'resign': if (!S.confirmResign){ S.confirmResign = true; render(); toast('Tap again to hand in your notice.'); setTimeout(()=>{ S.confirmResign=false; if (S.screen==='home') render(); }, 4000); } else { S.confirmResign=false; E.resign(st); await save(); go('sacked'); } break;
-    case 'takesack': { const err = E.takeSackOffer(st); if (err) toast(err); else { st.userSel = []; await save(); if (mgr().pendingReview) go('review'); else go('home'); } } break;
+    case 'takesack': { const err = E.takeSackOffer(st); if (err){ toast(err); if (st.gameOver){ await save(); render(); } /* (Q42: the club had gone, and another is offered) */ } else { st.userSel = []; await save(); if (mgr().pendingReview) go('review'); else go('home'); } } break;
     case 'walkaway': {
       if (multi()){ E.retireManager(st, st.cur); if (E.activeManagers(st).length){ await save(); toast('Off into the sunset.'); startTurn(firstActive()); break; } }
       await Store.del(SAVE_KEY); S.state=null; S.hasSave=false; go('title'); break; }
@@ -2961,7 +2961,8 @@ async function act(a, d){
     case 'continue-week':
       if (st.gameOver){ S.pendingReview=false; go('sacked'); } else if (mgr().pendingReview){ S.pendingReview=false; go('review'); } else go('home');
       break;
-    case 'acceptjob': E.acceptJob(st); st.userSel = []; await save(); render(); toast('New club, new problems.'); break;
+    case 'acceptjob': { const err = E.acceptJob(st); if (err){ toast(err); await save(); render(); break; } }   // (Q42: the club has appointed someone else)
+      st.userSel = []; await save(); render(); toast('New club, new problems.'); break;
     case 'declinejob': E.declineJob(st); await save(); render(); break;
     case 'newseason': st.userSel = (st.userSel||[]).filter(id=>st.players[id]&&st.players[id].club===st.userClub); mgr().pendingReview = false; await save(); go('home'); break;
     default: if (a.startsWith('md-') || a.startsWith('mt-')) await Matchday.ui.act(a, d);   // (mt-: the text match's controls, Stage Q, Q-b5d)

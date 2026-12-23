@@ -1,0 +1,10 @@
+{
+  hotSeat: 31,
+  hadClashBefore: 12,
+  failingNow: 0,
+  identicalToBefore: 19,
+  differsThoughNoClashBefore: [],
+  single: 41,
+  singleSame: 41,
+  refused: 0
+}
