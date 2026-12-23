@@ -2326,7 +2326,14 @@ function releaseReserve(state, pid){
 }
 function reservesSeasonEnd(state){
   for (const c of state.clubs){
-    if (!isHuman(state, c.id)) continue;
+    if (!isHuman(state, c.id)){
+      // Q44 (Stage Q, Q-d2; John, 23 December 2026, 12:08; MATCHDAY-STAGE-Q-D1-APPROVAL.md, section 5): a youth team left at a club with no
+      // human manager grows a year older and leaves at the usual age. No development, no intake, and no random number is drawn.
+      if (!c.reserves || !c.reserves.length) continue;
+      for (const p of reservesOf(state, c)){ p.age++; p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.value = valueFor(p); if (p.subApps!==undefined || p.mins!==undefined){ p.subApps = 0; p.mins = 0; }
+        if (p.age>CFG.RESERVES_MAX_AGE) p.club = -1; }
+      reservesOf(state, c); continue;
+    }
     for (const p of reservesOf(state, c)){
       p.age++;
       const room = p.pot - p.skill; const d = room>0? Math.min(room, rInt(0,2) + Math.round(room/8)) : 0;
@@ -3011,6 +3018,9 @@ function acceptOffer(state, offerIdx){
   const user = state.clubs[state.userClub];
   const o = state.offers[offerIdx]; if (!o) return 'Offer gone.';
   const p = state.players[o.pid];
+  // Q45 (Stage Q, Q-d2; John, 23 December 2026, 12:08; MATCHDAY-STAGE-Q-D1-APPROVAL.md, section 4): the player must still exist, belong to
+  // this club and be in its squad. If not, the offer goes and nothing else happens. (The Transfers screen never shows such an offer.)
+  if (!p || p.club!==user.id || !user.players.includes(p.id)){ state.offers = state.offers.filter(x=>x!==o); return 'Offer gone.'; }
   if (user.players.length<=11) return 'You cannot go below 11 players.';
   if (o.human!==undefined){
     const buyer = state.clubs[o.club]; const bm = state.managers[o.human];

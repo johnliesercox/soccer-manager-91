@@ -157,7 +157,6 @@ function seasonChecks(st, before, C, ended){
     const k = `${club0 >= 0 ? (res0 ? (hum0 ? 'in a human club\'s youth team' : 'in a computer club\'s youth team') : 'at a club') : club0 === -2 ? 'a free agent' : 'club ' + club0} before, ${p.club >= 0 ? (p.club === club0 ? 'the same club' : 'another club') : p.club === -2 ? 'a free agent' : 'club ' + p.club} after, ${p.age - age >= 0 ? '+' : ''}${p.age - age}`;
     kinds[k] = (kinds[k] || 0) + 1; }
   C.counts.aged += aged; for (const k in kinds){ C.ageKinds[k] = (C.ageKinds[k] || 0) + kinds[k]; if (/^(a free agent|at a club) before, (a free agent|another club) after, \+0$/.test(k)) continue;   // finding F1: a player out of work over the summer is not a year older
-    if (/^in a computer club's youth team before, the same club after, \+0$/.test(k)) continue;   // finding F2: a youth team left at a club a human manager has left does not age
     C.fail(`season ${ended}: ${kinds[k]} players not one year older: ${k}`); }
   for (const c of st.clubs) if (c.div >= 1) for (const p of E.squadOf(st, c)) if (!(p.years >= 1)) C.fail(`season ${ended + 1}: ${p.name} at ${c.name} has ${p.years} years left`);
   for (const id in st.players) if (st.players[id].club === -1) C.fail(`season ${ended + 1}: retired player ${st.players[id].name} still in the game`);

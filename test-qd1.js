@@ -235,8 +235,14 @@ part('7. Q42: two human managers never run one club');
     const now = run(E), old = run(O); ok(now.offered > 0 && now.doubles === 0, `one club after any of eight managers, twelve games: offered ${now.offered} times, never to two of them`); ok(old.doubles > 0, `the engine before offered it to two or more (${old.doubles} times over), so this check would notice`); }
 
   // games that never meet the defect, played on both engines from the same numbers
+  // (Changed at Q-d2, 23 December 2026: John approved Q44 (MATCHDAY-STAGE-Q-D1-APPROVAL.md, section 5), by which a youth team left behind at a
+  // computer's club grows older and leaves. That alone made these four games differ from the engine before Q42. What is checked here is that
+  // the Q42 correction touches nothing else, so on BOTH engines a youth team is let go as its manager leaves the club, and everything else must
+  // still be identical to the last character. What Q44 changes, and that it changes nothing else, is checked in test-qd2.js.)
   { Q.NO_YOUTH_WAGE = false; const play = (X, n, seed) => { const st = make(X, n, seed); let moves = 0; for (let w = 0; w < 84; w++){ if (w === 20){ X.withManager(st, 0, s => X.resign(s)); }
-        each(X, st, s => { if (s.gameOver){ X.takeSackOffer(s); moves++; } else if (s.jobOffer !== null && s.jobOffer !== undefined){ X.acceptJob(s); moves++; } }); ready(X, st); X.advanceWeek(st); X.saveCurrent(st); } return { text: JSON.stringify(Object.assign({}, st, { lastResults: null })), moves }; };
+        each(X, st, s => { if (s.gameOver){ X.takeSackOffer(s); moves++; } else if (s.jobOffer !== null && s.jobOffer !== undefined){ X.acceptJob(s); moves++; } });
+        for (const c of st.clubs) if ((c.reserves || []).length && !clubsOf(st).includes(c.id)){ for (const id of c.reserves) delete st.players[id]; c.reserves = []; }
+        ready(X, st); X.advanceWeek(st); X.saveCurrent(st); } return { text: JSON.stringify(Object.assign({}, st, { lastResults: null })), moves }; };
     for (const [n, seed] of [[1, 360], [1, 361], [1, 362], [3, 363]]){ const a = play(E, n, seed), b = play(O, n, seed); ok(a.text === b.text && a.moves > 0, `${n === 1 ? 'single-player' : 'three managers, no two after one club'}, seed ${seed}: two seasons with ${a.moves} changes of club, the whole game identical to the engine before`); }
     Q.NO_YOUTH_WAGE = true; }
 

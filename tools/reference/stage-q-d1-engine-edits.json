@@ -1,5 +1,5 @@
 {
- "note": "Stage Q, Q-d1's engine changes: Q38, no youth coach wage for no youth coach (John, 22 December 2026, 17:04, Option 2, a specifically authorised exception to the feature freeze; MATCHDAY-STAGE-Q-C4-APPROVAL.md, section 4): the switch CFG.QB5E.NO_YOUTH_WAGE and staffRoleWage; and Q42, two human managers never run one club (John, 23 December 2026, 09:46; MATCHDAY-STAGE-Q-D1-REVIEW.md, section 2): heldByAnother and offeredToAnother, and their checks where offers are made and taken. Taken out of engine.js again, in order, they must leave the engine of the approved Q-c3 build (494b2d5), kept as legacy/engine.qc3.js. Written by tools/qd1-engine-edits.py; test-presentation-only.js.",
+ "note": "Stage Q, Q-d1's engine changes: Q38, no youth coach wage for no youth coach (John, 22 December 2026, 17:04, Option 2, a specifically authorised exception to the feature freeze; MATCHDAY-STAGE-Q-C4-APPROVAL.md, section 4): the switch CFG.QB5E.NO_YOUTH_WAGE and staffRoleWage; and Q42, two human managers never run one club (John, 23 December 2026, 09:46; MATCHDAY-STAGE-Q-D1-REVIEW.md, section 2): heldByAnother and offeredToAnother, and their checks where offers are made and taken; and, from Q-d2, Q45 (a bid for a player no longer at the club is refused by the engine) and Q44 (youth players at a club with no human manager grow older and leave), both John, 23 December 2026, 12:08 (MATCHDAY-STAGE-Q-D1-APPROVAL.md, sections 4 and 5). Taken out of engine.js again, in order, they must leave the engine of the approved Q-c3 build (494b2d5), kept as legacy/engine.qc3.js. Written by tools/qd1-engine-edits.py; test-presentation-only.js.",
  "before": "legacy/engine.qc3.js",
  "beforeMd5": "e1e64a0821d7932be007403a41fc8e5e",
  "pairs": [
@@ -18,6 +18,10 @@
   [
    "      midSeasonJobs(st, u);\n      if (st.jobOffer!==null && ((st.jobOfferExpires!==undefined && st.week>st.jobOfferExpires) || heldByAnother(st, st.jobOffer))){ news(st, `${st.clubs[st.jobOffer].name} have appointed someone else.`, 'job'); st.jobOffer = null; }\n      if (st.gameOver && !st.sackOffer) st.sackOffer = bottomClub(st);",
    "      midSeasonJobs(st, u);\n      if (st.jobOffer!==null && st.jobOfferExpires!==undefined && st.week>st.jobOfferExpires){ news(st, `${st.clubs[st.jobOffer].name} have appointed someone else.`, 'job'); st.jobOffer = null; }\n      if (st.gameOver && !st.sackOffer) st.sackOffer = bottomClub(st);"
+  ],
+  [
+   "  for (const c of state.clubs){\n    if (!isHuman(state, c.id)){\n      // Q44 (Stage Q, Q-d2; John, 23 December 2026, 12:08; MATCHDAY-STAGE-Q-D1-APPROVAL.md, section 5): a youth team left at a club with no\n      // human manager grows a year older and leaves at the usual age. No development, no intake, and no random number is drawn.\n      if (!c.reserves || !c.reserves.length) continue;\n      for (const p of reservesOf(state, c)){ p.age++; p.fitness = 100; p.injury = 0; p.goals = 0; p.apps = 0; p.yellows = 0; p.reds = 0; p.value = valueFor(p); if (p.subApps!==undefined || p.mins!==undefined){ p.subApps = 0; p.mins = 0; }\n        if (p.age>CFG.RESERVES_MAX_AGE) p.club = -1; }\n      reservesOf(state, c); continue;\n    }\n    for (const p of reservesOf(state, c)){",
+   "  for (const c of state.clubs){\n    if (!isHuman(state, c.id)) continue;\n    for (const p of reservesOf(state, c)){"
   ],
   [
    "// ---------- Careers: sackings, resignations, job offers ----------\n// Q42 (Stage Q, Q-d1; John, 23 December 2026; MATCHDAY-STAGE-Q-D1-REVIEW.md, section 2): two human managers never run one club.\n// Both look only at the OTHER managers still in the game, so a single-player game never meets them:\n//   heldByAnother     another manager is at the club\n//   offeredToAnother  another manager holds an offer from it, whenever it was made: after a sacking, and (jobs) a job offer\nfunction heldByAnother(state, clubId){ const me = state.managers[state.cur]; return state.managers.some(m=>!m.retired && m!==me && m.userClub===clubId); }\nfunction offeredToAnother(state, clubId, jobs=true){ const me = state.managers[state.cur]; return state.managers.some(m=>!m.retired && m!==me && (m.sackOffer===clubId || (jobs && m.jobOffer===clubId))); }\nfunction bottomClub(state){",
@@ -42,6 +46,10 @@
   [
    "  if (!cands.length) return;\n  const c = jobClub(state, cands); if (!c) return;\n  state.jobOffer = c.id; state.jobOfferExpires = state.week+2;",
    "  if (!cands.length) return;\n  const c = pick(cands);\n  state.jobOffer = c.id; state.jobOfferExpires = state.week+2;"
+  ],
+  [
+   "  const p = state.players[o.pid];\n  // Q45 (Stage Q, Q-d2; John, 23 December 2026, 12:08; MATCHDAY-STAGE-Q-D1-APPROVAL.md, section 4): the player must still exist, belong to\n  // this club and be in its squad. If not, the offer goes and nothing else happens. (The Transfers screen never shows such an offer.)\n  if (!p || p.club!==user.id || !user.players.includes(p.id)){ state.offers = state.offers.filter(x=>x!==o); return 'Offer gone.'; }\n  if (user.players.length<=11) return 'You cannot go below 11 players.';",
+   "  const p = state.players[o.pid];\n  if (user.players.length<=11) return 'You cannot go below 11 players.';"
   ],
   [
    "          const cands = st.clubs.filter(c=>c.div>=1 && !isHuman(st, c.id) && c.prestige>user.prestige+8 && c.prestige<=user.prestige+28 && !sm.relegated.includes(c.id));\n          const c = cands.length? jobClub(st, cands) : null;\n          if (c){ st.jobOffer = c.id; st.jobOfferExpires = 2; news(st, `${c.name} have approached you about their vacant manager's job.`, 'job'); }\n        }",
