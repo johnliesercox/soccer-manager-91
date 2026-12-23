@@ -49,6 +49,8 @@ function check(X, st, moment, label){
       const at = N.activeManagers(re).map(m => m.userClub); if (!shared0 && new Set(at).size !== at.length){ fail('two managers at one club, which the save did not have: ' + JSON.stringify(st.managers.map(m => [m.userClub, m.jobOffer, m.sackOffer, !!m.gameOver]))); break; }
       for (const x of pre){ if (!at.includes(x.c.id)) continue; const i = x.last ? x.c.ledger.lastIndexOf(x.last) : -1; if (x.last && i < 0) continue; const g = x.c.ledger.slice(i + 1).reduce((a, l) => a + l.amount, 0); if (x.c.balance !== x.b + g){ fail(`the balance is ${x.c.balance}, not ${x.b} and ${g}`); } else T.money++; } } } catch (e){ T.stops++; fail('stopped while playing on: ' + e.stack.split('\n').slice(0, 3).join(' | ')); }
 }
+module.exports = { rngOf, ser, decide, team, week, each, NAMES, BUILDS };
+if (require.main !== module) return;
 const per = []; const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null, QUICK = process.argv.includes('--quick');
 for (const [name, file] of BUILDS){ if (ONLY && !ONLY.includes(file)) continue;
   const X = require(path.join(R, 'legacy', `engine.${file}.js`)); const before = { g: T.games, s: T.saves, f: T.fails.length };
@@ -63,6 +65,7 @@ for (const [name, file] of BUILDS){ if (ONLY && !ONLY.includes(file)) continue;
   per.push({ build: name, games: T.games - before.g, saves: T.saves - before.s, failures: T.fails.length - before.f }); console.log(`${name}: ${T.games - before.g} games, ${T.saves - before.s} saves, ${T.fails.length - before.f} failures`);
 }
 console.log(`\n${T.saves} saves from ${T.games} games; ${T.fields.toLocaleString('en-GB')} saved values compared; played on ${T.weeks.toLocaleString('en-GB')} weeks; ${T.money.toLocaleString('en-GB')} club-weeks of money matched; ${T.stops} stopped; money records marked incomplete ${T.cut}, complete ${T.notCut}`);
-console.log('saves that already had two managers at one club (Q42 in the old build; Q49):', T.sharedBefore); console.log('moments:', JSON.stringify(T.moments)); console.log('values changed by loading:', JSON.stringify(T.changed, null, 1)); console.log('fields added by loading:', JSON.stringify(T.added, null, 1));
+console.log('saves that already had two managers at one club (Q42 in the old build; Q49):', T.sharedBefore); for (const k in T.changed) T.fails.push('a saved value is not what it was: ' + k + ' (' + T.changed[k] + ' times)');
+console.log('moments:', JSON.stringify(T.moments)); console.log('values changed by loading:', JSON.stringify(T.changed, null, 1)); console.log('fields added by loading:', JSON.stringify(T.added, null, 1));
 for (const f of T.fails.slice(0, 25)) console.log('FAIL ' + f.slice(0, 420)); console.log(T.fails.length ? `${T.fails.length} FAILURES` : 'EVERY SAVE LOADS, KEEPS WHAT IT HELD AND PLAYS ON');
 if (process.argv[2] && !process.argv[2].startsWith('--')) fs.writeFileSync(process.argv[2], JSON.stringify({ per, T }, null, 1)); process.exit(T.fails.length ? 1 : 0);

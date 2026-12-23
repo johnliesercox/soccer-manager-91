@@ -1,0 +1,26 @@
+'use strict';
+// Stage Q, Q-d2: the TEST COPY for John's Galaxy session 1 (saves, files, storage, offline). NOT PART OF THE GAME.
+// The customer build as one file, with a script put before everything else in it:
+//   * everything it stores goes under names beginning "sm91-qd2-test:", so it sees an empty store and can never read, change or remove
+//     a saved career; unlike the measuring copies of Q-a and Q-c it does NOT clear itself on opening, because keeping saves is what is tested;
+//   * the usage counts and the ladder are off, and every request beyond the file itself is refused;
+//   * a strip at the foot of the title screen (and of no other, so that it never covers a button) says that it is the test copy, how many times it has been opened with its storage kept (so it is
+//     plain at once whether this phone keeps a file's storage), and has a storage check: how much this browser allows, measured with a
+//     filler that is removed again.
+//   node tools/qd2-galaxy-copy.js <customer build .html> <out.html>
+const fs = require('fs'); const [IN, OUT] = process.argv.slice(2); let html = fs.readFileSync(IN, 'utf8');
+if (/window\.SM91_PREVIEW\s*=/.test(html.slice(0, 5000))){ console.error('That is a preview or development file; the test copy is made from the customer build.'); process.exit(2); }
+const HEAD = `<script>/* sm91 test copy (tools/qd2-galaxy-copy.js): its own store, and no requests beyond this file */
+(function(){ var P = 'sm91-qd2-test:', real = null; try { real = window.localStorage; real.getItem('x'); } catch (e){ real = null; }
+  var keys = function(){ var a = []; if (real) for (var i = 0; i < real.length; i++){ var k = real.key(i); if (k && k.indexOf(P) === 0) a.push(k.slice(P.length)); } return a; }, off = function(){ throw new Error('no storage in this window'); };
+  var shim = { getItem: function(k){ return real ? real.getItem(P + k) : off(); }, setItem: function(k, v){ if (!real) off(); real.setItem(P + k, String(v)); }, removeItem: function(k){ if (!real) off(); real.removeItem(P + k); }, key: function(i){ var a = keys(); return i < a.length ? a[i] : null; }, clear: function(){ keys().forEach(function(k){ real.removeItem(P + k); }); } };
+  Object.defineProperty(shim, 'length', { get: function(){ return keys().length; } }); Object.defineProperty(window, 'localStorage', { value: shim, configurable: true });
+  try { shim.setItem('sm91-analytics', 'off'); shim.setItem('sm91-ladder', 'off'); shim.setItem('sm91-nick-skipped', '1'); } catch (e){}
+  var local = function(u){ try { var x = String(u && u.url || u); return /^(blob|data):/.test(x); } catch (e){ return false; } }; var f = window.fetch; window.fetch = function(u, o){ return local(u) ? f.apply(this, arguments) : Promise.reject(new Error('the test copy sends nothing')); };
+  var X = window.XMLHttpRequest; if (X) X.prototype.open = function(){ throw new Error('the test copy sends nothing'); }; try { navigator.sendBeacon = function(){ return false; }; } catch (e){}
+  var opened = 0; try { opened = (+shim.getItem('test-opened') || 0) + 1; shim.setItem('test-opened', String(opened)); } catch (e){}
+  window.addEventListener('DOMContentLoaded', function(){ var d = document.createElement('div'); d.id = 'qd2-strip'; d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#101810;color:#e8f0e8;border-top:2px solid #f0b030;padding:4px 8px;font:12px/1.35 monospace;display:flex;gap:8px;align-items:center';
+    var t = document.createElement('div'); t.style.flex = '1'; var say = function(x){ t.textContent = x; }; say('TEST COPY. ' + (!real ? 'This phone gives a file no storage.' : opened > 1 ? 'Opened ' + opened + ' times: storage KEPT.' : 'First opening, or storage not kept.')); var b = document.createElement('button'); b.textContent = 'Storage check'; b.style.cssText = 'font:inherit;padding:6px 8px'; var c = document.createElement('button'); c.textContent = 'x'; c.setAttribute('aria-label', 'Hide this strip'); c.style.cssText = 'font:inherit;padding:6px 10px';
+    b.onclick = function(){ if (!real){ say('No storage in this window.'); return; } var used = 0, n = 1 << 20, s = ''; keys().forEach(function(k){ used += (P + k).length + (shim.getItem(k) || '').length; }); try { while (n >= 1024){ try { real.setItem(P + 'filler', s + new Array(n + 1).join('x')); s += new Array(n + 1).join('x'); } catch (e){ n = n >> 1; } } } finally { real.removeItem(P + 'filler'); } say('Used ' + Math.round(used / 1000) + ' KB, room left ' + Math.round(s.length / 1000) + ' KB. Opened ' + opened + ' times.'); };
+    var shut = false; c.onclick = function(){ shut = true; show(); }; var show = function(){ var on = !shut && window.__sm91 && window.__sm91.S.screen === 'title', m = document.querySelector('#main'); d.style.display = on ? 'flex' : 'none'; if (m) m.style.paddingBottom = on ? '64px' : ''; }; setInterval(show, 150); d.appendChild(t); d.appendChild(b); d.appendChild(c); document.body.appendChild(d); show(); }); })();</script>`;
+html = html.replace('<head>', '<head>' + HEAD).replace("<title>Soccer Manager '91</title>", "<title>SM91 test copy (Q-d2)</title>"); if (!html.includes('sm91-qd2-test:')) throw new Error('not made'); fs.writeFileSync(OUT, html); console.log(OUT, html.length);
