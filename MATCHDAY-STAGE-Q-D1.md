@@ -326,3 +326,16 @@ The six-day estimate stands. With Q-d1 finishing early, the extra coverage fits 
 | `c19518e` | WORK IN PROGRESS: the presentation-only safeguard's Q-d1 layer; the boundary cases; the draft report |
 | `239c780` | WORK IN PROGRESS: `test-record.js` with Q38 off; the first regression record. The tested code (game files as `0a28254`) |
 | This commit | CHECKPOINT: this report, the backlog, the final regression record |
+
+## 13. Added 23 December 2026, after John's review
+
+* **Q42 is corrected:** `MATCHDAY-STAGE-Q-D1-CLOSEOUT.md`.
+* **A correction to section 6:** it says that with two managers at one club a player can be sold twice and stand in two squads. That is
+  true of the engine called directly, but not of the game a customer plays: the Transfers screen, in 1.7.0 and since, hides a bid for
+  a player who has gone, and a second tap is ignored. In the careers it was the runner that accepted such bids, before it was limited
+  to what the screen shows. The harm a customer could meet is the shared club itself (closeout, section 5).
+* **The 25-season careers:** the two reported above both had the starting youth players. The same two have now been run without them
+  as well (closeout, section 3), so all four of the plan are covered.
+* **736 seasons and 664 reloads:** every one of the 736 season ends was saved, loaded and compared for complete preservation. The further
+  check, playing two weeks on from both copies, needs a next season, so it was made at every season end except the last of each
+  career: 736 less 72 careers is 664.

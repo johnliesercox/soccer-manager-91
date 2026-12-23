@@ -70,3 +70,8 @@ Not a backlog item but a reference point. With the substitution rules on (they a
 
 **How it would start.** With a proposal and the two benches, and with the present placing kept behind a switch so that "nothing else moved" can be proved. Nothing here is authorised for work.
 
+## 3. Computer clubs' bank balances grow without limit over long careers (Q47)
+
+**John's decision, 23 December 2026** (`MATCHDAY-STAGE-Q-D1-REVIEW.md`, section 6): "Please retain this finding in the longer-term gameplay balance backlog. [...] We can reconsider this after launch if it becomes a material gameplay issue." Nothing here is authorised for work.
+
+**What is known** (`MATCHDAY-STAGE-Q-D1.md`, sections 6 and 9): Division 1's mean balance is about £2 million in season 1, £10.7 million by season 10 and £25 to £31 million later. The clubs' squads do not change with it: every division's mean age and skill were the same at season 50 as at season 1.

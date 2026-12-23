@@ -43,6 +43,7 @@ fi
 SHA="$(git rev-parse --verify "$REF^{commit}" 2>/dev/null)" || { echo "not a commit: $REF"; exit 2; }
 KNOWN="test-phase25.js test-ahead.js test-camera.js"                 # the three known exceptions (STAGE-Q-BACKLOG.md): the setup stopwatch, Q25, Q30
 ALONE="test-phase25.js test-contact.js test-matchday.js test-match-records.js test-style.js"   # the suites that time themselves
+HEAVY="test-qb5b.js"   # needs about 4.9 GB: twice stopped by the machine for want of memory beside another suite (22 and 23 December 2026), so it runs by itself
 CI="$OUT/ci"; LOG="$OUT/suites.log"; PRE="$OUT/prerequisites.txt"; mkdir -p "$CI" "$OUT/suites"; : > "$LOG"; : > "$PRE"
 say(){ echo "$@" | tee -a "$PRE"; }
 fail(){ say "PREREQUISITE FAILED: $*"; say "No suite was run."; exit 3; }
@@ -86,9 +87,10 @@ say "Prerequisites complete $(date '+%H:%M:%S'). Running the suites."
 
 # the suites
 ALL=$(ls test-*.js); A=""; B=""; i=0
-for f in $ALL; do case " $ALONE " in *" $f "*) continue;; esac; if [ $((i % 2)) -eq 0 ]; then A="$A $f"; else B="$B $f"; fi; i=$((i+1)); done
+for f in $ALL; do case " $ALONE $HEAVY " in *" $f "*) continue;; esac; if [ $((i % 2)) -eq 0 ]; then A="$A $f"; else B="$B $f"; fi; i=$((i+1)); done
 run(){ for f in "$@"; do s=$(date +%s); timeout 2400 node "$f" > "$OUT/suites/$f.log" 2>&1; c=$?; e=$(date +%s); echo "$f exit $c $((e-s))s" >> "$LOG"; done; }
 run $A & run $B & wait
+run $HEAVY
 echo "LANES DONE" >> "$LOG"; sleep 20
 run $ALONE
 echo "ALLDONE" >> "$LOG"
