@@ -32,6 +32,7 @@ const HEAD = `<script>/* sm91 device bench (tools/device-bench.js): a fenced-off
     key: function(i){ var a = keys(); return i < a.length? a[i] : null; }, clear: function(){ keys().forEach(function(k){ real.removeItem(P + k); }); } };
   Object.defineProperty(shim, 'length', { get: function(){ return keys().length; } });
   Object.defineProperty(window, 'localStorage', { value: shim, configurable: true }); window.__benchRealStore = real;
+  try { var io = window.indexedDB && window.indexedDB.open; if (io) window.indexedDB.open = function(n, v){ return io.call(window.indexedDB, P + n, v); }; } catch (e){}   /* the game's database of marks (Q-d2, Q51), fenced off by name as well */
   shim.setItem('sm91-analytics', 'off'); shim.setItem('sm91-ladder', 'off'); shim.setItem('sm91-nick-skipped', '1');
   var local = function(u){ try { var x = new URL(String(u && u.url || u), location.href); return x.protocol === 'file:' || x.origin === location.origin; } catch(e){ return false; } };
   var f = window.fetch; window.fetch = function(u, o){ return local(u)? f.apply(this, arguments) : Promise.reject(new Error('the bench sends nothing')); };

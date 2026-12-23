@@ -126,8 +126,10 @@ const fileOf = (w, text, name = 'game.sm91') => { const f = { name, text: async 
     const keep = strip(B.S.state), refuse = async (what, text, re) => { const e = await B.importGame(fileOf(H3.w, text)); ok(typeof e === 'string' && re.test(e) && strip(B.S.state) === keep, `${what} is refused in words ("${e}") and the game in hand is untouched`); };
     await refuse('a file that is not a saved game', 'hello', /not a Soccer Manager '91 saved game/);
     await refuse('some other JSON', JSON.stringify({ players: 3 }), /not a Soccer Manager '91 saved game/);
-    await refuse('a damaged packed file', 'gz:AAAA!!not-base64', /not a Soccer Manager '91 saved game/);
-    await refuse('an empty file', '', /not a Soccer Manager '91 saved game/);
+    // (Changed at Q-d2, 23 December 2026: both were answered "not a Soccer Manager '91 saved game". John asked that a damaged game be told apart
+    // from other things (Q54, Q55, MATCHDAY-STAGE-Q-D2-REVIEW.md, section 2). They are refused as before, with nothing changed; the words are truer.)
+    await refuse('a damaged packed file', 'gz:AAAA!!not-base64', /damaged saved game/);
+    await refuse('an empty file', '', /That file is empty/);
     await refuse('a game saved by a newer version', JSON.stringify(Object.assign({}, inFile, { v: E.SAVE_VERSION + 1 })), /newer version/);
     { const e = await B.importGame({ name: 'x', text: async () => { throw new Error('no'); } }); ok(e === 'That file could not be read.' && strip(B.S.state) === keep, 'a file the browser cannot read is refused in words'); }
     // through the screen: the chooser, a bad file and a good one

@@ -15794,7 +15794,7 @@ async function goStale(){
 // newer game is simply read in; otherwise the player is told. Answers true when what was on the screen is no longer so.
 async function lookAgain(){
   if (S.stale) return true; if (!movedOn()) return false;
-  if (S.fresh || !S.state){ if (S.screen==='setup') S.setupNames = Array.from(document.querySelectorAll('.mgrname')).map(i=>i.value); await openStored(); return true; }
+  if ((S.fresh || !S.state) && !S.rec){ if (S.screen==='setup') S.setupNames = Array.from(document.querySelectorAll('.mgrname')).map(i=>i.value); await openStored(); return true; }
   goStale(); return true; }
 
 const SAVE_FAIL_WORDS = 'Your browser\'s storage is full or switched off.';
@@ -17499,10 +17499,10 @@ const recKeep = () => S.rec.from==='slot'? '<p class="dim">Your named save is st
 // by a tap at least TAP_GAP after it was drawn, and a tap that comes sooner starts the wait again. The question goes when anything else is
 // tapped, when the screen changes and after four seconds, whichever is first; so it is never left armed out of sight.
 const TAP_GAP = 600, clock = () => typeof performance!=='undefined' && performance.now? performance.now() : Date.now();
-let armed = null, realTap = false, lastCommit = -1e9;
+let armed = null, realTap = false, tapAt = 0, lastCommit = -1e9;   // tapAt: when the finger touched, which on a busy phone can be well before the tap is dealt with
 function disarm(){ if (!armed) return; const x = armed; armed = null; clearTimeout(x.t); S[x.flag] = null; }
 function sure(flag, value, words){
-  if (armed && armed.flag===flag && armed.value===value){ if (realTap && clock()-armed.at<TAP_GAP){ armed.at = clock(); return false; } disarm(); return true; }
+  if (armed && armed.flag===flag && armed.value===value){ if (realTap && tapAt-armed.at<TAP_GAP){ armed.at = clock(); return false; } disarm(); return true; }
   disarm(); S[flag] = value; const x = armed = { flag, value, at: 0, t: 0 }, on = S.screen; render(); if (words) toast(words); x.at = clock();
   x.t = setTimeout(()=>{ if (armed===x){ disarm(); if (S.screen===on) render(); } }, 4000); return false; }
 const CONFIRMS = { retire:'confirmRetire', quit:'confirmQuit', resign:'confirmResign', release:'confirmRelease', releasereserve:'confirmRelease', delslot:'confirmDel', delkept:'confirmKept', start:'confirmStart' };
@@ -17512,10 +17512,11 @@ const CONFIRMS = { retire:'confirmRetire', quit:'confirmQuit', resign:'confirmRe
 const COMMITS = new Set(['buy','accept','reject','bid','list','unlist','signfree','contract','letgo','promote','academy','sponsor','tickets','loan','repay','safety','build','takesack','walkaway','acceptjob','declinejob','start','saveslot','loadslot','keepfirst','retrainyes','stalekeep','staleload','staletitle','rc-squads','rc-stay','rc-accept','rc-play','rc-done','rc-keep',...Object.keys(CONFIRMS)]);
 // Q53: the choices that are stored as they are made (the others that change the game already saved)
 const CHOICES = new Set(['bid','contract','signfree','buy','accept',/* (a refusal is remembered too) */'toggle','formation','autopick','clearpick','training','focus','trainreset','priority','nopriority','primode','retrain','retrainyes','tactic','planreset','unlist','sb-bench','sb-benchauto','sb-pcadd','sb-pccond','sb-pcrm','sb-cover','sb-htset']);
-async function tapped(a, d, real){
+async function tapped(a, d, real, when){
+  const now = clock(); tapAt = when>0 && when<=now? when : now;
   const view = a.startsWith('md-') || a.startsWith('mt-') || a==='skipanim';   // the match viewer's own controls: they only show what is already stored
   if (S.stale && !a.startsWith('stale') && a!=='exportgame'){ go('conflict'); return; }
-  if (real && COMMITS.has(a) && clock()-lastCommit<TAP_GAP) return;
+  if (real && COMMITS.has(a) && tapAt-lastCommit<TAP_GAP) return;
   if (!view && !S.stale && await lookAgain()){ if (S.stale || a!=='continue'){ if (!S.stale) render(); return; } if (!S.hasSave){ render(); return; } }   // (Q51)
   if (armed && CONFIRMS[a]!==armed.flag){ const had = S.screen; disarm(); if (a==='exportgame' || a==='importgame') if (S.screen===had) render(); }
   realTap = !!real; try{ await act(a, d); } finally { realTap = false; if (COMMITS.has(a) && !armed) lastCommit = clock(); }
@@ -17543,8 +17544,8 @@ async function act(a, d){
       S.problem = null; S.found = null; S.fresh = false; S.setupNames = null; S.hasSave = true; await save(); startTurn(0); break; }
     case 'continue': if (S.found && S.fresh){ startRecovery(S.found, 'active'); break; } resumeTurn(); break;
     // Q51: the answers on the "Another window" screen
-    case 'staleload': case 'staletitle': S.stale = null; await openStored(); S.slots = await listSlots(); S.slotCount = S.slots.length; if (a==='staleload' && S.hasSave){ if (S.found) startRecovery(S.found, 'active'); else resumeTurn(); } else go('title'); break;
-    case 'stalekeep': { if (rawOf(SAVE_KEY)!==null){ S.stale = null; goStale(); break; } const mine = S.state; await readActive(); if (Held.raw!==null){ S.stale = null; goStale(); break; } S.stale = null; S.state = mine; if (await save() || !S.stale) resumeTurn(); break; }
+    case 'staleload': case 'staletitle': S.stale = null; S.rec = null; await openStored(); S.slots = await listSlots(); S.slotCount = S.slots.length; if (a==='staleload' && S.hasSave){ if (S.found) startRecovery(S.found, 'active'); else resumeTurn(); } else go('title'); break;
+    case 'stalekeep': { if (rawOf(SAVE_KEY)!==null){ S.stale = null; goStale(); break; } const mine = S.state; S.rec = null; await readActive(); if (Held.raw!==null){ S.stale = null; goStale(); break; } S.stale = null; S.state = mine; if (await save() || !S.stale) resumeTurn(); break; }
     case 'taketurn': if (S.md && S.md.passing) Matchday.ui.afterPass(); else arriveAtTurn(); break;
     case 'ready': if (S.screen==='prematch'){ const p = S.pm; if (!p || p.s!==st.season || p.w!==st.week || p.cur!==st.cur) break; S.pm = null; }   // (Q-b5c: Ready for kick-off on the Pre-match screen is for the week and the manager it was opened for)
       await endTurn(); break;
@@ -18114,11 +18115,11 @@ document.addEventListener('click', async e => {
   if (S.anim && t.dataset.a!=='skipanim') return;
   if (busy) return;
   busy = true;
-  try { await tapped(t.dataset.a, t.dataset, e.isTrusted); } catch(err){ console.error(err); } finally { busy = false; }
+  try { await tapped(t.dataset.a, t.dataset, e.isTrusted, e.timeStamp); } catch(err){ console.error(err); } finally { busy = false; }
 });
-document.addEventListener('keydown', async e => { if (e.key!=='Enter' || S.screen!=='setup' || (S.setupCount||1)!==1 || busy || (e.target && e.target.closest && e.target.closest('[data-a]'))) return; busy = true; try { await tapped('start', {}, e.isTrusted); } catch(err){ console.error(err); } finally { busy = false; } });
+document.addEventListener('keydown', async e => { if (e.key!=='Enter' || S.screen!=='setup' || (S.setupCount||1)!==1 || busy || (e.target && e.target.closest && e.target.closest('[data-a]'))) return; busy = true; try { await tapped('start', {}, e.isTrusted, e.timeStamp); } catch(err){ console.error(err); } finally { busy = false; } });
 // Q51: another window has stored something, or this one has been come back to. A match being watched is left to finish: the next tap after it asks.
-const cameBack = async () => { if (!S.up || busy || S.weekBusy || S.anim || inMatchday() || S.rec) return; busy = true; try { const on = S.screen; if (await lookAgain() && !S.stale && S.screen===on) render(); } catch(e){ console.error(e); } finally { busy = false; } };
+const cameBack = async () => { if (!S.up || busy || S.weekBusy || S.anim || inMatchday() || (S.rec && S.rec.step==='busy')) return; busy = true; try { const on = S.screen; if (await lookAgain() && !S.stale && S.screen===on) render(); } catch(e){ console.error(e); } finally { busy = false; } };
 window.addEventListener('storage', async e => { if (e.key===null || e.key===SAVE_KEY) await cameBack(); if (e.key===SLOT_INDEX && S.screen==='saves' && !armed){ S.slots = await listSlots(); S.slotCount = S.slots.length; if (S.screen==='saves' && !(document.activeElement && document.activeElement.id==='slotname')) render(); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState==='hidden'){ if (soon) save(); } else cameBack(); }); window.addEventListener('pageshow', cameBack); window.addEventListener('focus', cameBack);
 document.addEventListener('keydown', e => { if (e.key==='Tab' || e.key==='Enter' || e.key===' ') KB = true; const r = e.target; if ((e.key==='Enter' || e.key===' ') && r && r.matches && r.matches('tr.tap, .kv.tap')){ e.preventDefault(); r.click(); } }, true);
