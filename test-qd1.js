@@ -224,7 +224,9 @@ part('7. Q42: two human managers never run one club');
     ok(E.withManager(st, 1, s => E.acceptJob(s)) === undefined && st.managers[1].userClub === was, 'asking again does nothing');
     ready(E, st); E.advanceWeek(st); ok(st.managers[2].jobOffer !== x && st.managers[2].news.some(n => n.text === r), 'the third, who had not answered, is told the same at the end of the week');
     const b = make(E, 2, 332), low = eligible(E, b)[0]; b.managers[0].jobOffer = low; b.managers[0].jobOfferExpires = 9; b.managers[1].gameOver = 'x'; b.managers[1].sackOffer = low; E.setCurrent(b, 0);
-    E.withManager(b, 1, s => E.takeSackOffer(s)); ok(/appointed someone else/.test(E.withManager(b, 0, s => E.acceptJob(s))) && distinct(clubsOf(b)), 'a job offer and a sacking offer for one club: whoever takes it first has it'); }
+    E.withManager(b, 1, s => E.takeSackOffer(s)); ok(/appointed someone else/.test(E.withManager(b, 0, s => E.acceptJob(s))) && distinct(clubsOf(b)), 'a job offer and a sacking offer for one club: whoever takes it first has it');
+    const d = make(E, 2, 333), lo = eligible(E, d)[0]; d.managers[0].jobOffer = lo; d.managers[0].jobOfferExpires = 9; d.managers[1].gameOver = 'x'; d.managers[1].sackOffer = lo; E.setCurrent(d, 0); E.withManager(d, 0, s => E.acceptJob(s));
+    ok(d.managers[0].userClub === lo && /appointed someone else/.test(E.withManager(d, 1, s => E.takeSackOffer(s)) || '') && d.managers[1].sackOffer !== lo && E.withManager(d, 1, s => E.takeSackOffer(s)) === null && distinct(clubsOf(d)), 'and the other way about: the job taken first, the sacked manager is offered another club and takes it'); }
 
   // the job offers the game makes: eight managers doing well in week 12, and one club that wants any of them
   { const run = X => { let offered = 0, doubles = 0; for (let seed = 340; seed < 352; seed++){ const st = make(X, 8, seed); while (st.week < 12){ ready(X, st); X.advanceWeek(st); }

@@ -53,7 +53,7 @@ eight managers, 25 seasons each. Every check passed. They cost under half a minu
 **Player ownership and money:** in every career, every week, each player belonged to one club and one list, and each human club's
 balance matched its statement to the pound. All five sets are included.
 
-**Your list of tests** (`test-qd1.js`, part 7, 73 new checks, 142 in all):
+**Your list of tests** (`test-qd1.js`, part 7, 74 new checks, 143 in all; the last, the job taken before the sacking offer, was added after the regression and passes):
 
 | Asked for | Covered by |
 |---|---|
