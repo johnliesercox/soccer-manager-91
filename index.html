@@ -3655,11 +3655,11 @@ function bottomClub(state){
   let free = tb.filter(c=>!offeredToAnother(state, c.id)); if (!free.length) free = tb.filter(c=>!offeredToAnother(state, c.id, false)); if (!free.length) free = tb;
   return free[free.length-1].id;
 }
-function moveManager(state, clubId){
+function moveManager(state, clubId, recovering){
   if (heldByAnother(state, clubId)) return;   // (Q42: the last guard; the callers have already checked)
   const old = state.clubs[state.userClub];
   { const cr = careerOf(state.managers[state.cur]); const last = cr.clubs[cr.clubs.length-1]; if (last && last.id===old.id) last.to = state.season; }
-  old.xi = null; for (const p of squadOf(state,old)) p.listed = null;
+  old.xi = null; if (!recovering) for (const p of squadOf(state,old)) p.listed = null;   // (Q49: when a second manager leaves a club another still runs, that manager's players stay listed)
   if (old.players.length<16 && !state.managers.some(m=>!m.retired && m!==state.managers[state.cur] && m.userClub===old.id)) youthFill(state, old, 16);
   const c = state.clubs[clubId];
   state.userClub = c.id; c.confidence = CFG.CONF_START; c.overdraftWeeks = 0; c.ledger = []; if (c.ledgerCut) delete c.ledgerCut; c.xi = null; c.training = 'normal'; delete c.focus; delete c.priority; delete c.retrain; delete c.trainLog;
@@ -4171,6 +4171,105 @@ function migrate(state){
 }
 function restore(state){ let m=0; for (const id in state.players) m=Math.max(m, +id); nextPlayerId = m+1; migrate(state); if (state.subs && state.subs.rng===undefined) state.subs.rng = subsRngSeed(state); rngUse(state); if (state.managers) setCurrent(state, state.cur||0); return state; }
 
+// ---------- Stage Q, Q-d2: looking at a saved game before it is opened, and the repairs of Q49 ----------
+// (John, 23 December 2026, 17:09, MATCHDAY-STAGE-Q-D2-REVIEW.md.) Nothing here runs on its own: the interface asks. A game with nothing
+// wrong is only read, and opens exactly as before.
+
+// Something done to a COPY of a game, without leaving a mark on the game being played: the numbers players are given next and the random
+// numbers are put back as they were, whatever happens, and not one of the page's own random numbers is drawn.
+function isolated(fn){ const keep = [rngA, rngGame, rngOwn, nextPlayerId]; rngA = 0x51A91; rngGame = null; rngOwn = false; try { return fn(); } finally { [rngA, rngGame, rngOwn, nextPlayerId] = keep; } }
+
+// Is this a whole game? Answers what is wrong, in the order found (nothing, for a sound one). It asks only what the game cannot do without:
+// every value here is used as it stands somewhere in a week.
+function saveFaults(st){
+  const bad = [], no = w => { if (bad.length<8) bad.push(w); }, int = (x,a,b) => Number.isInteger(x) && x>=a && x<=b, num = x => typeof x==='number' && isFinite(x), obj = x => !!x && typeof x==='object' && !Array.isArray(x);
+  if (!obj(st) || !obj(st.players) || !Array.isArray(st.clubs) || !Array.isArray(st.managers)) return ['not a game'];
+  if (!int(st.season,1,100000)) no('season'); if (!int(st.week,1,CFG.WEEKS)) no('week');
+  if (st.clubs.length<CLUB_DATA.length) no('clubs missing');
+  if (!Array.isArray(st.schedule) || st.schedule.length!==CFG.WEEKS || !st.schedule.every(w=>obj(w) && typeof w.type==='string')) no('the list of weeks');
+  const club = x => int(x,0,st.clubs.length-1), div = {};
+  st.clubs.forEach((c,i)=>{ if (!obj(c) || c.id!==i || typeof c.name!=='string' || !Array.isArray(c.players) || !Array.isArray(c.reserves) || !Array.isArray(c.ledger) || !Array.isArray(c.history) || !num(c.balance) || !num(c.capacity) || !int(c.div,0,4) || !obj(c.st) || !obj(c.staff) || !obj(c.cup) || !c.ledger.every(l=>obj(l) && num(l.amount)) || !['p','w','d','l','gf','ga','pts'].every(k=>num(c.st[k]))){ no('club '+i); return; } div[c.div] = (div[c.div]||0)+1; if (c.div>=1 && c.players.length<1) no(c.name+' has no players'); });
+  for (const d of [1,2,3,4]) if (div[d]!==16) no('division '+d);
+  if (!obj(st.fixtures) || ![1,2,3,4].every(d=>Array.isArray(st.fixtures[d]) && st.fixtures[d].every(r=>Array.isArray(r) && r.every(f=>obj(f) && club(f.h) && club(f.a))))) no('fixtures');
+  for (const id in st.players){ const p = st.players[id]; if (!obj(p) || String(p.id)!==id || typeof p.name!=='string' || !['GK','DEF','MID','FWD'].includes(p.pos) || !['skill','age','fitness','injury','goals','apps','wage','value','years','morale'].every(k=>num(p[k])) || !(club(p.club) || int(p.club,-2,-1))){ no('player '+id); if (bad.length>=8) break; } }
+  if (!st.managers.length || !int(st.cur,0,st.managers.length-1)) no('managers');
+  st.managers.forEach((m,i)=>{ if (!obj(m) || !club(m.userClub) || typeof m.managerName!=='string' || !Array.isArray(m.userSel) || !Array.isArray(m.offers) || !Array.isArray(m.transferList) || !Array.isArray(m.news) || !obj(m.career) || !obj(m.trophies) || (!m.retired && !m.gameOver && st.clubs[m.userClub] && !(st.clubs[m.userClub].div>=1))) no('manager '+(i+1)); });
+  if (st.managers.length && st.managers.every(m=>m && m.retired)) no('no manager left');
+  return bad;
+}
+
+// The two kinds of damage a fault of earlier versions could leave (Q42, Q49), told apart from anything that cannot be put right for certain.
+//   shared   clubs with more than one manager still in post: { club, managers: [their places in the game's list] }
+//   stale    a player entered in a squad he does not belong to, or twice in the one he does, his own record being clear: { pid, owner, from: [clubs], twice }
+//   unclear  anything where the record does not say which is right: words for whoever looks into it, and nothing is done
+function inspectSave(st){
+  const out = { shared: [], stale: [], unclear: [] }, by = {}, at = {};
+  st.managers.forEach((m,i)=>{ if (!m.retired && !m.gameOver) (by[m.userClub] = by[m.userClub]||[]).push(i); });
+  for (const id in by) if (by[id].length>1) out.shared.push({ club: +id, managers: by[id] });
+  for (const c of st.clubs) for (const k of ['players','reserves']) for (const id of c[k]) (at[id] = at[id]||[]).push([c.id, k]);
+  for (const id in at){ const p = st.players[id], e = at[id]; if (e.length===1 && p && p.club===e[0][0]) continue;
+    const names = [...new Set(e.map(x=>st.clubs[x[0]].name))].join(' and '), mine = p? e.filter(x=>x[0]===p.club) : [];
+    if (!p) out.unclear.push(`player ${id} has no record, and is listed at ${names}`);
+    else if (!mine.length) out.unclear.push(`${p.name} is listed at ${names}, but his record says ${st.clubs[p.club]? st.clubs[p.club].name : 'he has no club'}`);
+    else if (new Set(mine.map(x=>x[1])).size>1) out.unclear.push(`${p.name} is in both the squad and the youth team of ${st.clubs[p.club].name}`);
+    else out.stale.push({ pid: p.id, owner: p.club, from: [...new Set(e.filter(x=>x[0]!==p.club).map(x=>x[0]))], twice: mine.length>1 }); }
+  for (const id in st.players){ const p = st.players[id]; if (p.club>=0 && !at[id]) out.unclear.push(`${p.name}'s record says ${st.clubs[p.club].name}, which does not list him`); }
+  if (st.weekStep && (out.shared.length || out.stale.length)) out.unclear.push('the game was saved in the middle of a week');
+  // the same damage a second time, in a game that says it has been put right: something else is wrong
+  for (const r of st.repaired||[]){ for (const x of out.stale) if ((r.players||[]).includes(x.pid)) out.unclear.push(`${st.players[x.pid].name} has been put right before`); }
+  out.any = !!(out.shared.length || out.stale.length || out.unclear.length); return out;
+}
+
+// A saved game looked at on a copy: what is wrong with it, if anything, and what it would be once opened. Changes nothing anywhere.
+function examineSave(data){
+  if (!data || typeof data!=='object' || !data.players || typeof data.players!=='object' || !Array.isArray(data.clubs) || !data.season) return { bad: ['not a game'] };
+  return isolated(() => { let st = null; try { st = restore(JSON.parse(JSON.stringify(data))); } catch(e){ return { bad: ['it cannot be read: '+e.message] }; }
+    let bad = null; try { bad = saveFaults(st); } catch(e){ bad = ['it cannot be checked: '+e.message]; } if (bad.length) return { bad };
+    return { bad: null, found: inspectSave(st), state: st }; });
+}
+
+// Q49, the player in two squads: only the entries that are wrong go. Answers the managers whose chosen team held such an entry.
+function repairSquads(st, stale){
+  saveCurrent(st); const touched = [];
+  for (const x of stale){ const p = st.players[x.pid];
+    for (const id of x.from){ const c = st.clubs[id]; for (const k of ['players','reserves']) c[k] = c[k].filter(q=>q!==p.id);
+      st.managers.forEach((m,i)=>{ if (m.retired || m.userClub!==id) return; for (const k of ['userSel','euroSel']) if ((m[k]||[]).includes(p.id)){ m[k] = m[k].filter(q=>q!==p.id); if (!touched.includes(i)) touched.push(i); } }); }
+    if (x.twice){ const c = st.clubs[x.owner]; for (const k of ['players','reserves']) c[k] = c[k].filter((q,i,a)=>q!==p.id || a.indexOf(q)===i); } }
+  setCurrent(st, st.cur); return touched;
+}
+// Q49, two managers at one club: the club that would take the one who leaves (the lowest computer club, as after a sacking), and the move,
+// made only when he has accepted. He is not sacked and nothing says he was. His loan goes, as whenever a manager changes club.
+function recoveryOffer(st, i){ return isolated(() => { restore(st); return withManager(st, i, s => bottomClub(s)); }); }
+function recoveryMove(st, i, clubId){ return isolated(() => { restore(st); return withManager(st, i, s => { const was = s.clubs[s.userClub]; if (!s.managers.some((m,k)=>k!==i && !m.retired && m.userClub===was.id) || isHuman(s, clubId)) return false;
+  moveManager(s, clubId, true); s.userSel = []; s.euroSel = [];
+  news(s, `By agreement you have left ${was.name} and taken over at ${s.clubs[clubId].name}. Your career record comes with you.`, 'job'); return s.userClub===clubId; }); }); }
+
+// Held against the game as it was: everything a repair must leave alone. Answers what is different that should not be (nothing, if all is well).
+function recoveryFaults(before, after, moves, stale){
+  const bad = [], same = (a,b,w) => { if (JSON.stringify(a)!==JSON.stringify(b)) bad.push(w); }, gone = new Map(); saveCurrent(before); saveCurrent(after);
+  for (const x of stale){ for (const id of x.from) gone.set(id, (gone.get(id)||new Set()).add(x.pid)); if (x.twice) gone.set(x.owner, (gone.get(x.owner)||new Set())); }
+  same(before.players, after.players, 'the players'); const to = new Set(moves.map(m=>m.to)), left = new Set(moves.map(m=>m.i));
+  before.clubs.forEach((c,i)=>{ const d = after.clubs[i]; same(c.balance, d.balance, c.name+"'s balance"); const strip = (k, x) => k==='xi' || (to.has(i) && ['ledger','ledgerCut','confidence','overdraftWeeks','training','focus','priority','retrain','trainLog'].includes(k))? undefined : x;
+    const list = q => gone.has(i)? [...new Set(q)].filter(id=>!gone.get(i).has(id)) : q; bad.push(...(JSON.stringify(Object.assign({}, c, { players: list(c.players), reserves: list(c.reserves) }), strip)===JSON.stringify(d, strip)? [] : [c.name])); });
+  before.managers.forEach((m,i)=>{ const n = after.managers[i], wrong = new Set(); for (const [c,s] of gone) if (c===m.userClub) for (const id of s) wrong.add(id);
+    if (!left.has(i)) same(Object.assign({}, m, { userSel: (m.userSel||[]).filter(id=>!wrong.has(id)), euroSel: (m.euroSel||[]).filter(id=>!wrong.has(id)) }), n, m.managerName);
+    else { same(m.trophies, n.trophies, m.managerName+"'s honours"); same(Object.assign({}, m.career, { clubs: null }), Object.assign({}, n.career, { clubs: null }), m.managerName+"'s career"); same((m.career.clubs||[]).map(c=>[c.id,c.name,c.from]), (n.career.clubs||[]).slice(0,(m.career.clubs||[]).length).map(c=>[c.id,c.name,c.from]), m.managerName+"'s clubs"); if (n.gameOver) bad.push(m.managerName+' has been sacked'); } });
+  for (const k of ['season','week','honours','records','fixtures','schedule','cups','euro','cupWinners','freeAgents','gameId']) same(before[k], after[k], k);
+  return bad;
+}
+// Can it be played? A copy is played to the end of the next season with the plainest of decisions, and thrown away. Answers what went wrong, or null.
+function trialSave(state){
+  return isolated(() => { try { const st = restore(JSON.parse(JSON.stringify(state))), end = st.season+2;
+    for (let n=0; st.season<end; n++){ if (n>3*CFG.WEEKS) return 'the seasons do not go on';
+      st.managers.forEach((m,i)=>{ if (m.retired) return; withManager(st, i, s=>{ if (s.gameOver){ for (let k=0; k<3 && s.gameOver; k++) takeSackOffer(s); } const c = s.clubs[s.userClub]; s.managers[i].pendingReview = false;
+        if (s.preseason && s.preseason.pending){ if (!s.preseason.sponsorDone) chooseSponsor(s, 0); if (!s.preseason.ticketsDone) setSeasonTickets(s, 12); } s.userSel = autoSelect(s, c, c.formation).map(x=>x.p.id); s.euroSel = s.userSel.slice(); }); });
+      const pre = activeManagers(st).map(m=>{ const c = st.clubs[m.userClub]; return [c, c.balance, c.ledger[c.ledger.length-1]]; });
+      if (subsOn(st)) subsAdvanceWeek(st); else advanceWeek(st);
+      const f = inspectSave(st); if (f.any) return 'the damage comes back';
+      for (const [c, b, last] of pre){ const i = last? c.ledger.lastIndexOf(last) : -1; if ((last && i<0) || !isHuman(st, c.id)) continue; if (c.balance!==b+c.ledger.slice(i+1).reduce((a,l)=>a+l.amount, 0)) return c.name+"'s money does not add up"; } }
+    return saveFaults(st)[0] || null; } catch(e){ return e.message; } });
+}
+
 // ---------- Exports ----------
 const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, autoSelect, tableFor, squadOf, divClubs, expectedPos,
   subsWeekStart, subsWeekPending, subsWeekView, subsWeekDecide, subsWeekContinue, subsAdvanceWeek, subsFreeze, subsThaw, subsHalfTimeSetting, subsNeedsAttention, weekFixtures, euroFixtures,
@@ -4187,8 +4286,10 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   PLAN_KEYS, BALANCED, cleanPlan, planOf, setTactics, resetTactics, clubStyle, styleHint, sidePower, planFor, matchModel, playMatch, scoutReport, scoutGrade, scoutFixture, scoutEuroFixture, clubForm,
   contractAsk, offerContract, releasePlayer, freeAgentsList, signFreeAgent, playerStatus, moraleWord, moraleFactor, available, wantsYears, letGo,
   reservesOf, upgradeAcademy, promoteReserve, releaseReserve,
-  clubRecords, topClubScorers, careerOf, careerScore, careerSummary, SCORE, MODES };
-for (const k of Object.keys(Engine)){ const f = Engine[k]; if (typeof f==='function' && k!=='seedRng' && k!=='restore') Engine[k] = function(state){ rngUse(state); return f.apply(this, arguments); }; }   // (Stage S, S-d reload correction: see rngGame)
+  clubRecords, topClubScorers, careerOf, careerScore, careerSummary, SCORE, MODES,
+  examineSave, inspectSave, saveFaults, repairSquads, recoveryOffer, recoveryMove, recoveryFaults, trialSave, isolated };
+const APART = new Set(['examineSave','inspectSave','saveFaults','recoveryFaults','trialSave','isolated','repairSquads','recoveryOffer','recoveryMove']);   // (Q-d2: these look at a game that is not the one being played)
+for (const k of Object.keys(Engine)){ const f = Engine[k]; if (typeof f==='function' && k!=='seedRng' && k!=='restore' && !APART.has(k)) Engine[k] = function(state){ rngUse(state); return f.apply(this, arguments); }; }   // (Stage S, S-d reload correction: see rngGame)
 if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; for (const k of Object.keys(CFG.QB5E)) CFG.QB5E[k] = false; CFG.START_YOUTH = false; }   // a test switch for the comparison tools: the rules of 1.7.1
 if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; for (const k of Object.keys(CFG.QB5E)) CFG.QB5E[k] = false; CFG.START_YOUTH = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
 if (typeof location!=='undefined' && location && /[?&]rules=qb5d(&|$)/.test(String(location.search||''))){ for (const k of Object.keys(CFG.QB5E)) CFG.QB5E[k] = false; CFG.START_YOUTH = false; }   // a test switch: the rules approved at Q-b5d, without the starting youth players
@@ -15425,7 +15526,7 @@ const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qd2';   // milestone 4, Stage Q, Q-d2: saves, migration and offline; Q44 and Q45 (John, 23 December 2026, 12:08); from Q-d1: Q42, two human managers never run one club (John, 23 December 2026); Q38, a club with no youth coach pays no youth coach wage (John, 22 December 2026). Before: Q-c3, smoothness and memory (the player pictures on shared pages); no change to any picture
+const APP_VERSION = '1.8.0-matchday-qd2b';   // milestone 4, Stage Q, Q-d2: saves, migration and offline; Q44 and Q45 (John, 23 December 2026, 12:08); from Q-d1: Q42, two human managers never run one club (John, 23 December 2026); Q38, a club with no youth coach pays no youth coach wage (John, 22 December 2026). Before: Q-c3, smoothness and memory (the player pictures on shared pages); no change to any picture
 const CHANGELOG = [
   { v:'1.8.0', when:'December 2026', notes:[
     'Three ways to follow a match. Play the match now opens a Pre-match screen, and from there you can watch the match, follow it as a text match in about 50 seconds, or take the instant result. All three give exactly the same result, and you can skip to the result at any time.',
@@ -15586,8 +15687,8 @@ const Track = {
 const mem = {};
 // Saves are gzipped (about 6x smaller) so eight named saves fit inside the browser's storage limit; older plain saves still load.
 const Pack = {
-  async pack(str){ try{ if (typeof CompressionStream==='undefined' || str.length<20000) return str; const cs = new CompressionStream('gzip'); const w = cs.writable.getWriter(); w.write(new TextEncoder().encode(str)); w.close(); const buf = await new Response(cs.readable).arrayBuffer(); let bin=''; const bytes = new Uint8Array(buf); for (let i=0;i<bytes.length;i+=0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000)); return 'gz:'+btoa(bin); }catch(e){ return str; } },
-  async unpack(str){ if (!str || !str.startsWith('gz:')) return str; try{ const bin = atob(str.slice(3)); const bytes = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i); const ds = new DecompressionStream('gzip'); const w = ds.writable.getWriter(); w.write(bytes); w.close(); return await new Response(ds.readable).text(); }catch(e){ return null; } },
+  async pack(str){ try{ if (typeof CompressionStream==='undefined' || str.length<20000) return str; const cs = new CompressionStream('gzip'); const w = cs.writable.getWriter(); w.write(new TextEncoder().encode(str)).catch(()=>{}); w.close().catch(()=>{}); const buf = await new Response(cs.readable).arrayBuffer(); let bin=''; const bytes = new Uint8Array(buf); for (let i=0;i<bytes.length;i+=0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000)); return 'gz:'+btoa(bin); }catch(e){ return str; } },
+  async unpack(str){ if (!str || !str.startsWith('gz:')) return str; try{ const bin = atob(str.slice(3)); const bytes = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i); const ds = new DecompressionStream('gzip'); const w = ds.writable.getWriter(); w.write(bytes).catch(()=>{}); w.close().catch(()=>{}); return await new Response(ds.readable).text(); }catch(e){ return null; } },
 };
 const Store = {
   async get(k){
@@ -15611,69 +15712,206 @@ const Store = {
     try{ localStorage.removeItem(k); }catch(e){} delete mem[k];
   }
 };
+// ---------- Stage Q, Q-d2 (John, 23 December 2026, 17:09): one game, however many windows it is open in ----------
+// Q51: an older window never saves over what a newer one has stored. Each window remembers exactly what it last read from the browser, or
+// last wrote there (Held), and before every write asks whether that is still what is there. Asking and writing are one step that no other
+// window can come between: a transaction of the browser's own database, which it runs one at a time across every window of the site (Guard;
+// the database holds a mark for each write and a copy of the list of saves, and nothing of the game). Where there is no such database the browser's locks are used, and
+// without those the question alone, asked in the same instant as the write. The question itself also sees a window that knows nothing of
+// this (the live 1.7.0).
+const LS = !(typeof window!=='undefined' && window.storage && window.storage.get);
+const rawOf = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const Held = { raw: null, mark: undefined };
+const Guard = {
+  db: null,
+  open(){
+    if (this.db) return this.db; if (typeof indexedDB==='undefined' || !indexedDB) return Promise.resolve(null);
+    return this.db = new Promise(res => { let done = false; const end = d => { if (done){ if (d) try{ d.close(); }catch(e){} return; } done = true; clearTimeout(t); if (!d) this.db = null; res(d); };
+      const t = setTimeout(()=>end(null), 1500);   // (a browser that never answers must not hold up a save)
+      try{ const q = indexedDB.open('sm91-guard', 1); q.onupgradeneeded = () => { q.result.createObjectStore('marks'); }; q.onsuccess = () => { const d = q.result; d.onclose = () => { this.db = null; }; d.onversionchange = () => { this.db = null; d.close(); }; end(d); }; q.onerror = () => end(null); q.onblocked = () => end(null); }catch(e){ end(null); } }); },
+  // Runs fn(mark) once, alone. mark: the last mark left under this key, null if none, undefined where no database keeps them. fn does its
+  // reading and writing at once and answers an object; a `mark` in it is the new one, kept only if fn gives it.
+  async run(key, fn){
+    const db = await this.open();
+    if (db){ const r = await new Promise(res => { let at = 0, out = null, tx = null; const t = setTimeout(()=>{ if (at===0){ at = 2; try{ tx && tx.abort(); }catch(e){} res(null); } }, 3000);
+        try{ tx = db.transaction('marks', 'readwrite'); const os = tx.objectStore('marks'), q = os.get(key);
+          q.onsuccess = () => { if (at) return; at = 1; clearTimeout(t); out = fn(q.result===undefined? null : q.result) || {}; if (out.mark!==undefined) os.put(out.mark, key); };
+          tx.oncomplete = () => res(out); tx.onerror = tx.onabort = () => { clearTimeout(t); if (at!==2) res(at===1? Object.assign({}, out, { mark: undefined }) : null); };
+        }catch(e){ clearTimeout(t); this.db = null; if (at===0){ at = 2; res(null); } } });
+      if (r) return r; }
+    if (typeof navigator!=='undefined' && navigator.locks && navigator.locks.request){ let ran = false; try{ return await navigator.locks.request('sm91-'+key, () => { ran = true; return fn(undefined) || {}; }); }catch(e){ if (ran) throw e; } }
+    return fn(undefined) || {}; },
+};
+const newMark = () => Date.now().toString(36)+'-'+Math.floor((typeof performance!=='undefined'? performance.now() : 0)*1000).toString(36)+'-'+(typeof crypto!=='undefined' && crypto.getRandomValues? Array.from(crypto.getRandomValues(new Uint32Array(2))).map(x=>x.toString(36)).join('') : '');   // (none of the game's random numbers is used)
+// has another window stored a different game in progress since this one last read or wrote it?
+const movedOn = () => LS && rawOf(SAVE_KEY)!==Held.raw;
+// Puts the game in progress in the browser (or, given null, takes it out). Answers { ok }, { stale } when another window has been there
+// since, with nothing written, or { failed } when the browser refused, with what was there still there.
+async function putActive(json){
+  if (!LS){ if (json===null){ await Store.del(SAVE_KEY); return { ok: true }; } return (await Store.set(SAVE_KEY, json))? { ok: true } : { failed: true }; }
+  const packed = json===null? null : await Pack.pack(json), mark = newMark();
+  const r = await Guard.run(SAVE_KEY, was => {
+    if ((was!==undefined && Held.mark!==undefined && was!==Held.mark) || movedOn()) return { stale: true };
+    try{ if (packed===null) localStorage.removeItem(SAVE_KEY); else localStorage.setItem(SAVE_KEY, packed); }catch(e){ if (json!==null) mem[SAVE_KEY] = json; return { failed: true }; }
+    Held.raw = packed; delete mem[SAVE_KEY]; return { ok: true, mark }; });
+  if (r.ok && r.mark!==undefined && Held.mark!==undefined) Held.mark = r.mark; return r; }
+// what is there now, and the mark that goes with it
+async function readActive(){
+  if (!LS) return Store.get(SAVE_KEY);
+  await Guard.run(SAVE_KEY, was => { Held.raw = rawOf(SAVE_KEY); Held.mark = was; return {}; });
+  return Held.raw===null? (mem[SAVE_KEY]||null) : { raw: Held.raw }; }
+
 function serialize(state){
   const copy = Object.assign({}, state, { lastResults: null, lastWeek: null, v: E.saveVersion(), app: APP_VERSION });
   copy.clubs = state.clubs.map(c=>Object.assign({}, c, { xi: null }));
   return JSON.stringify(copy);
 }
-// The game in progress is saved after every action. If the browser will not take it, S.saveFailed is set and every screen says so
-// until a save succeeds again (saveWarn, in render): a failed save is never passed over in silence.
-async function save(){ if (!S.state) return false; let ok = false; try{ E.saveCurrent(S.state); ok = S.keepOld? false : await Store.set(SAVE_KEY, serialize(S.state)); }catch(e){ ok = false; }
-  const was = !!S.saveFailed; S.saveFailed = !ok; if (was !== S.saveFailed && S.screen && S.screen!=='matchview' && S.screen!=='matchtext'){ try{ render(); }catch(e){} } return ok; }
+// The game in progress is saved after every action (Q53: the choices made on the Squad screen included, by saveSoon). If the browser will
+// not take it, S.saveFailed is set and every screen says so until a save succeeds again (saveWarn, in render): a failed save is never
+// passed over in silence. Saves go one after another: one asked for while another is being written follows it, with the game as it is by
+// then, so an older state can never land on top of a newer one.
+let saving = null, queued = null, soon = null;
+function save(){
+  if (soon){ clearTimeout(soon); soon = null; }
+  if (!S.state) return Promise.resolve(false);
+  if (saving) return queued || (queued = saving.then(()=>{ queued = null; return save(); }));
+  return saving = saveNow().then(ok=>{ saving = null; return ok; }, ()=>{ saving = null; return false; });
+}
+const settle = async () => { if (soon) await save(); while (saving || queued) await (queued || saving); };
+// Q53: a choice is stored as soon as the screen has been drawn, without holding up the next tap; several in quick succession become one save
+function saveSoon(){ if (!S.state || S.stale) return; if (soon) clearTimeout(soon); soon = setTimeout(()=>{ soon = null; save(); }, 120); }
+async function saveNow(){
+  let r; if (S.stale) return false;
+  try{ E.saveCurrent(S.state); r = S.keepOld || !(await holdDone())? { failed: true } : await putActive(serialize(S.state)); }catch(e){ r = { failed: true }; }
+  if (r.stale){ goStale(); return false; }
+  const ok = !!r.ok, was = !!S.saveFailed; S.saveFailed = !ok; if (ok) S.hasSave = true;
+  if (was !== S.saveFailed && S.screen && S.screen!=='matchview' && S.screen!=='matchtext'){ try{ render(); }catch(e){} } return ok; }
+// Q51: this window's game is no longer the one that is stored. Nothing more is done with it until the player has said what he wants.
+async function goStale(){
+  if (S.stale) return; S.stale = { gone: rawOf(SAVE_KEY)===null }; $('#toast').classList.remove('show'); if (soon){ clearTimeout(soon); soon = null; } go('conflict');
+  try{ const st = JSON.parse(await Pack.unpack(rawOf(SAVE_KEY))), c = st.clubs[st.userClub]; if (S.stale){ S.stale.what = `${c.name}, season ${st.season}, week ${st.week}`; if (S.screen==='conflict') render(); } }catch(e){} }
+// Looked at whenever something is tapped, and when the window is come back to. On the title screen, with nothing played in this window, the
+// newer game is simply read in; otherwise the player is told. Answers true when what was on the screen is no longer so.
+async function lookAgain(){
+  if (S.stale) return true; if (!movedOn()) return false;
+  if (S.fresh || !S.state){ if (S.screen==='setup') S.setupNames = Array.from(document.querySelectorAll('.mgrname')).map(i=>i.value); await openStored(); return true; }
+  goStale(); return true; }
+
 const SAVE_FAIL_WORDS = 'Your browser\'s storage is full or switched off.';
-function saveWarn(){ return `<div class="savewarn" role="alert"><b>This game is not being saved.</b> ${SAVE_FAIL_WORDS} It will be lost when this page closes unless you export it to a file${S.slotCount? ', or delete a saved game you no longer need' : ''}.<div class="sw-b"><button class="b small" data-a="exportgame">Export to a file</button>${S.screen!=='saves'? '<button class="b small" data-a="saves">Saved games</button>' : ''}</div></div>`; }
+function saveWarn(){ return `<div class="savewarn" role="alert"><b>This game is not being saved.</b> ${S.hold? 'There is no room to put the damaged game out of the way, and it is not written over.' : SAVE_FAIL_WORDS} It will be lost when this page closes unless you export it to a file${S.slotCount? ', or delete a saved game you no longer need' : ''}.<div class="sw-b"><button class="b small" data-a="exportgame">Export to a file</button>${S.screen!=='saves'? '<button class="b small" data-a="saves">Saved games</button>' : ''}</div></div>`; }
 // A copy of the whole game as a file, for keeping outside the browser or carrying to another device. The file holds exactly what a
 // saved game holds (packed the same way), so it is read back by the same code that loads a save.
-function exportName(st){ const u = user(); return `soccer-manager-91-${String(u.short||u.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}-season-${st.season}-week-${st.week}.sm91`; }
-async function exportGame(){ const st = S.state; if (!st) return null; E.saveCurrent(st); const packed = await Pack.pack(serialize(st)); const name = exportName(st);
-  try{ const blob = new Blob([packed], { type: 'application/octet-stream' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>{ try{ URL.revokeObjectURL(url); }catch(e){} }, 15000); return name; }catch(e){ return null; } }
+function exportName(st){ const u = user(); return fileName(u, st); }
+const fileName = (u, st) => `soccer-manager-91-${String(u.short||u.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}-season-${st.season}-week-${st.week}.sm91`;
+function fileOut(text, name){ try{ const blob = new Blob([text], { type: 'application/octet-stream' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>{ try{ URL.revokeObjectURL(url); }catch(e){} }, 15000); return name; }catch(e){ return null; } }
+async function exportGame(){ const st = S.state; if (!st) return null; E.saveCurrent(st); return fileOut(await Pack.pack(serialize(st)), exportName(st)); }
+
+// ---------- Q54, Q55: what a stored game or a file is, found out before anything is done with it ----------
+// Answers { kind: 'game', data, json, found } or { kind: 'none' | 'damaged' | 'newer' | 'foreign' }. The looking is done on a copy
+// (Engine.examineSave): the game in hand, the numbers its next players will be given and its random numbers are not touched.
+async function whatIs(raw){
+  if (raw===null || raw===undefined || raw==='') return { kind: 'none' };
+  let json = null, data = null; try{ json = await Pack.unpack(raw); data = json? JSON.parse(json) : null; }catch(e){ data = null; }
+  if (data===null) return { kind: /^\s*(gz:|\{"season"|\{"v")/.test(String(raw).slice(0,40))? 'damaged' : 'foreign' };
+  if (typeof data!=='object' || !data.players || !Array.isArray(data.clubs) || !data.season) return { kind: 'foreign' };
+  if (data.v && data.v>E.saveVersion()) return { kind: 'newer' };
+  const x = E.examineSave(data); if (x.bad) return { kind: 'damaged', why: x.bad };
+  return { kind: 'game', data, json, found: x.found.any? x.found : null }; }
+const BAD_FILE = { none: 'That file is empty.', foreign: 'That file is not a Soccer Manager \'91 saved game.', damaged: 'That file is a damaged saved game and cannot be opened. Your own game has not been touched.', newer: 'That game was saved by a newer version of the game than this one.', unclear: 'That saved game has a fault that cannot be put right for certain, so it has not been opened. Your own game has not been touched.' };
+const BAD_SLOT = { none: 'There is nothing stored under that name.', damaged: 'That saved game is damaged and cannot be opened. It has been left as it is.', newer: 'That game was saved by a newer version of the game than this one. It has been left as it is.' }; BAD_SLOT.foreign = BAD_SLOT.damaged;
+// Puts a game that has been looked at in play. One harmed by the old fault of Q42 goes to its own screens first (Q49), and until they are
+// done the game in progress is still whatever it was.
+async function putInPlay(x, from){
+  if (x.found){ startRecovery(x, from); return; }
+  if (needsUpgrade(x.data)) await keepBeforeUpgrade(x.json, JSON.parse(x.json));
+  await settle(); S.state = E.restore(x.data); S.hasSave = true; S.fresh = false; S.pendingReview = false; S.results = null; S.md = null; clearManagerUI(); await save(); }
 // Reads a file made by exportGame (or the plain text of a save). Answers null when the game is loaded, or what was wrong.
 async function importGame(file){
   let text = null; try{ text = file.text? await file.text() : await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsText(file); }); }catch(e){ return 'That file could not be read.'; }
-  let st = null, raw = null; try{ raw = await Pack.unpack(String(text||'').trim()); st = raw? JSON.parse(raw) : null; }catch(e){ st = null; }
-  if (!st || typeof st!=='object' || !st.players || !Array.isArray(st.clubs) || !st.season) return 'That file is not a Soccer Manager \'91 saved game.';
-  if (st.v && st.v>E.saveVersion()) return 'That game was saved by a newer version of the game than this one.';
-  if (needsUpgrade(st)) await keepBeforeUpgrade(raw, JSON.parse(raw));
-  try{ st = E.restore(st); }catch(e){ return 'That saved game could not be opened.'; }
-  S.state = st; S.hasSave = true; S.pendingReview = false; S.results = null; clearManagerUI();
-  await save(); return null; }
+  const x = await whatIs(String(text||'').trim()); if (x.kind!=='game') return BAD_FILE[x.kind];
+  if (x.found && x.found.unclear.length) return BAD_FILE.unclear;
+  await putInPlay(x, 'file'); return null; }
+
+// ---------- the list of named saves ----------
 const SLOT_INDEX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slots' : 'sm91-slots';
-async function listSlots(){ try{ const raw = await Store.get(SLOT_INDEX); return raw? JSON.parse(raw) : []; }catch(e){ return []; } }
-async function saveSlot(name){
-  const st = S.state; E.saveCurrent(st);
-  const slots = await listSlots(); const id = Date.now(); const key = SLOT_PREFIX+id;
-  // Answers the new list, or null when the browser would not take the save. Nothing is dropped or listed until the new save is
-  // really stored: a save that failed must never appear in the list, and an older save is never given up for one that failed.
-  if (!(await Store.set(key, serialize(st)))){ await Store.del(key); return null; }
-  const next = [{ id, key, name, club: user().name, manager: st.managerName, managers: E.activeManagers(st).length, season: st.season, week: st.week, ts: id }].concat(slots), dropped = [];
-  while (next.length>8) dropped.push(next.pop());
-  if (!(await Store.set(SLOT_INDEX, JSON.stringify(next)))){ await Store.del(key); delete mem[SLOT_INDEX]; return null; }   // a refused write leaves the old list in storage as it was
-  for (const drop of dropped) await Store.del(drop.key);
-  return next;
-}
+const KEPT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-kept-' : 'sm91-kept-';   // damaged things put out of the way: see keepAside
+const slotOk = s => !!s && typeof s==='object' && Number.isFinite(s.id) && typeof s.key==='string' && s.key.startsWith(SLOT_PREFIX) && typeof s.name==='string';
+function readIndex(raw){ if (raw===null || raw===undefined || raw==='') return { list: [] }; try{ const a = JSON.parse(raw); if (!Array.isArray(a)) return { list: [], damaged: true }; const list = a.filter(slotOk); return { list, damaged: list.length!==a.length }; }catch(e){ return { list: [], damaged: true }; } }
+async function listSlots(){ if (S.heldList) return S.heldList; if (LS) return readIndex(rawOf(SLOT_INDEX)===null? mem[SLOT_INDEX] : rawOf(SLOT_INDEX)).list; try{ const raw = await Store.get(SLOT_INDEX); return raw? JSON.parse(raw) : []; }catch(e){ return []; } }
+// Changes the list, alone (Guard): the list as it is at that moment, with any entry another window has just made. fn answers the new list,
+// or null to leave everything as it is. Answers the new list, or null when nothing was changed or the browser refused.
+async function editSlots(fn){
+  const r = await Guard.run(SLOT_INDEX, was => {
+    const here = rawOf(SLOT_INDEX), a = readIndex(here); if (a.damaged) return { list: null };   // (a damaged list is rebuilt first: healSlots)
+    let list = a.list; if (typeof was==='string' && was!==here) list = list.concat(readIndex(was).list.filter(s=>!list.some(x=>x.id===s.id) && rawOf(s.key)!==null)).sort((x,y)=>y.id-x.id);
+    const next = fn(list); if (!next) return { list: null }; const raw = JSON.stringify(next);
+    try{ localStorage.setItem(SLOT_INDEX, raw); }catch(e){ return { list: null }; } return { list: next, mark: raw }; });
+  return r.list; }
+// Stores a saved game under a name. Answers the new list, or null when the browser would not take it. Nothing is dropped or listed until
+// the new save is really stored: a save that failed must never appear in the list, and an older save is never given up for one that
+// failed. o.kept: a copy the game keeps for itself (before an upgrade or a repair), which pushes nothing out and is never pushed out.
+async function addSlot(json, meta, o){
+  o = o||{}; let id = Date.now(), key = null; const entry = () => Object.assign({ id, key }, meta, { ts: id }, o.kept? { kept: true } : {});
+  if (!LS){ const slots = await listSlots(); key = SLOT_PREFIX+id; if (!(await Store.set(key, json))){ await Store.del(key); return null; } const next = [entry()].concat(slots); if (!(await Store.set(SLOT_INDEX, JSON.stringify(next)))){ await Store.del(key); return null; } return next; }
+  const packed = await Pack.pack(json), out = []; await healSlots();
+  const next = await editSlots(list => { while (list.some(s=>s.id===id) || rawOf(SLOT_PREFIX+id)!==null) id++; key = SLOT_PREFIX+id;
+    try{ localStorage.setItem(key, packed); }catch(e){ return null; } if (rawOf(key)!==packed) return null;
+    const all = [entry()].concat(list), mine = all.filter(s=>!s.kept); if (!o.kept && mine.length>8) out.push(mine[mine.length-1]);   // (the oldest, and never more than one)
+    return all.filter(s=>!out.includes(s)); });
+  if (!next){ if (key) try{ localStorage.removeItem(key); }catch(e){} return null; }
+  for (const s of out) try{ localStorage.removeItem(s.key); }catch(e){} return next; }
+const slotMeta = (st, name) => { const c = st.clubs[st.userClub]; return { name, club: c? c.name : '', manager: st.managerName||'', managers: (st.managers||[1]).filter(m=>!m.retired).length, season: st.season, week: st.week }; };
+async function saveSlot(name){ const st = S.state; E.saveCurrent(st); return addSlot(serialize(st), slotMeta(st, name)); }
+// Answers null when the game is in play (or at its recovery screens), or what was wrong; the stored save is only read.
 async function loadSlot(id){
-  const slots = await listSlots(); const s = slots.find(x=>x.id===id); if (!s) return 'That save has gone.';
-  const raw = await Store.get(s.key); if (!raw) return 'That save is empty.';
-  const st0 = JSON.parse(raw); if (st0.v && st0.v>E.saveVersion()) return 'That game was saved by a newer version of the game than this one.';
-  S.state = E.restore(st0); S.hasSave = true; S.pendingReview = false; S.results = null; clearManagerUI();
-  await save(); return null;
-}
-async function deleteSlot(id){ const slots = await listSlots(); const s = slots.find(x=>x.id===id); if (s) await Store.del(s.key); await Store.set(SLOT_INDEX, JSON.stringify(slots.filter(x=>x.id!==id))); }
+  const s = (await listSlots()).find(x=>x.id===id); if (!s) return 'That save has gone.'; const raw = LS? rawOf(s.key) : await Store.get(s.key), x = await whatIs(raw);
+  if (x.kind!=='game'){ S.slotBad = { id, kind: x.kind }; return BAD_SLOT[x.kind]; }
+  await putInPlay(x, 'slot'); return null; }
+async function deleteSlot(id){
+  if (!LS){ const slots = await listSlots(); const s = slots.find(x=>x.id===id); if (s) await Store.del(s.key); await Store.set(SLOT_INDEX, JSON.stringify(slots.filter(x=>x.id!==id))); return; }
+  let gone = null; await editSlots(list => { gone = list.find(x=>x.id===id); return gone? list.filter(x=>x.id!==id) : null; }); if (gone) try{ localStorage.removeItem(gone.key); }catch(e){} }
+
+// Something damaged put out of the way, whole, so that it can still be exported: written, read back and compared before the original may be
+// written over. Answers false when the browser has no room for it, and then the original stays where it is.
+async function keepAside(raw, what){ if (raw===null || raw===undefined) return true; for (const k of keptList()) if (rawOf(k.key)===raw) return true;
+  let id = Date.now(); while (rawOf(KEPT_PREFIX+id+'-'+what)!==null) id++; const key = KEPT_PREFIX+id+'-'+what; try{ localStorage.setItem(key, raw); if (rawOf(key)===raw) return true; localStorage.removeItem(key); }catch(e){ try{ localStorage.removeItem(key); }catch(e2){} } return false; }
+function keptList(){ const out = []; try{ for (let i=0; i<localStorage.length; i++){ const k = localStorage.key(i), m = k && k.startsWith(KEPT_PREFIX) && /^(\d+)-(damaged|newer|list)$/.exec(k.slice(KEPT_PREFIX.length)); if (m) out.push({ key: k, id: +m[1], what: m[2] }); } }catch(e){} return out.sort((a,b)=>b.id-a.id); }
+const holdDone = async () => { if (!S.hold) return true; if (!(await keepAside(S.hold.raw, S.hold.kind))) return false; S.hold = null; return true; };
+// The list and the saves held against each other (Q54, and Q59's leftovers). A save that is stored but not listed goes back on the list; an
+// entry with nothing stored behind it comes off it; a damaged list is made again from the saves themselves. No save is written or removed.
+async function healSlots(){
+  if (!LS) return; const raw = rawOf(SLOT_INDEX), ix = readIndex(raw), keys = []; try{ for (let i=0; i<localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith(SLOT_PREFIX) && /^\d+$/.test(k.slice(SLOT_PREFIX.length))) keys.push(k); } }catch(e){ return; }
+  const lost = keys.filter(k=>!ix.list.some(s=>s.key===k)), empty = ix.list.filter(s=>rawOf(s.key)===null); if (!ix.damaged && !lost.length && !empty.length){ S.heldList = null; return; }
+  const names = {}; if (ix.damaged){ await Guard.run(SLOT_INDEX, was => { for (const s of readIndex(typeof was==='string'? was : null).list) names[s.key] = s; return {}; }); for (const m of String(raw).match(/\{"id":\d+[^{}]*\}/g)||[]) try{ const s = JSON.parse(m); if (slotOk(s)) names[s.key] = s; }catch(e){} }
+  const back = []; for (const key of lost){ if (names[key]){ back.push(names[key]); continue; } const id = +key.slice(SLOT_PREFIX.length); let st = null; try{ st = JSON.parse(await Pack.unpack(rawOf(key))); }catch(e){ st = null; }
+    back.push(st && Array.isArray(st.clubs) && st.season? Object.assign({ id, key }, slotMeta(st, `Found again: season ${st.season} week ${st.week}`), { ts: id }) : { id, key, name: 'Found again: damaged', club: '', manager: '', managers: 1, season: 0, week: 0, ts: id }); }
+  const merge = list => list.filter(s=>rawOf(s.key)!==null).concat(back.filter(b=>rawOf(b.key)!==null && !list.some(s=>s.key===b.key))).sort((x,y)=>y.id-x.id);
+  if (ix.damaged && !(await keepAside(raw, 'list'))){ S.heldList = merge(ix.list); S.healed = 'list'; return; }   // (no room to keep the damaged list: it is left alone, and the saves are shown all the same)
+  let done = null; if (ix.damaged){ const r = await Guard.run(SLOT_INDEX, () => { if (rawOf(SLOT_INDEX)!==raw) return {}; const next = merge(ix.list), j = JSON.stringify(next); try{ localStorage.setItem(SLOT_INDEX, j); }catch(e){ return { held: next }; } return { list: next, mark: j }; }); done = r.list; S.heldList = r.held||null; }
+  else { done = await editSlots(merge); S.heldList = null; }
+  if (done || S.heldList) S.healed = ix.damaged? 'list' : lost.length? 'back' : 'empty'; }
 function multi(){ return S.state && E.activeManagers(S.state).length>1; }
 function mgr(){ return S.state.managers[S.state.cur]; }
-async function load(){ try{ const raw = await Store.get(SAVE_KEY); if (!raw) return null; const st = JSON.parse(raw); await keepBeforeUpgrade(raw, st); return E.restore(st); }catch(e){ return null; } }
+// The game in progress as the browser has it. S.problem says why there is none to continue when something is stored all the same; that
+// something is never written over until it has been put out of the way (S.hold, holdDone).
+async function openStored(){
+  S.problem = null; S.hold = null; S.found = null; S.state = null; S.hasSave = false; S.fresh = true; S.md = null;
+  const r = await readActive(), raw = r && r.raw!==undefined? r.raw : r, x = await whatIs(raw);
+  if (x.kind==='game'){ await keepBeforeUpgrade(x.json, x.data); try{ S.state = E.restore(x.data); S.hasSave = true; if (x.found) S.found = x; }catch(e){ S.state = null; S.hasSave = false; x.kind = 'damaged'; } }
+  if (x.kind!=='game' && x.kind!=='none'){ S.problem = x.kind==='newer'? 'newer' : 'damaged'; S.hold = { raw, kind: S.problem }; }
+  return S.state; }
+async function load(){ const x = await whatIs(LS? rawOf(SAVE_KEY) : await Store.get(SAVE_KEY)); return x.kind==='game'? E.restore(x.data) : null; }
 // Stage S (section 7.4 and John's section 6 of 17:22): before a saved game from before the substitution rules is upgraded, a copy of it
 // is kept as a named save ("Before substitutions, season N week W"), written, read back and compared. Only then may the upgraded game
 // be saved over the old one; if the copy cannot be made, the old save is left exactly as it is, nothing overwrites it, and every
 // screen says the game is not being saved until the player exports it or the copy is made.
 function needsUpgrade(st){ return !!(E.CFG.SUBS.on && st && !st.subs && (st.v||1) < E.SAVE_VERSION_SUBS); }
+async function keepCopy(json, st, name){   // written, read back and compared; a copy already kept is not made twice
+  for (const s of (await listSlots()).filter(s=>s.kept)) if ((await Store.get(s.key))===json) return s;
+  const list = await addSlot(json, slotMeta(st, name), { kept: true }); if (!list) return null; const s = list[0].kept && list[0].name===name? list[0] : list.find(x=>x.kept && x.name===name);
+  if (s && (await Store.get(s.key))===json) return s; if (s) await deleteSlot(s.id); return null; }
 async function keepBeforeUpgrade(raw, st){
-  if (!needsUpgrade(st)) return true;
-  const id = Date.now(), key = SLOT_PREFIX+id, ok = (await Store.set(key, raw)) && (await Store.get(key))===raw;
-  if (ok){ const slots = await listSlots(), club = st.clubs && st.clubs[st.userClub];
-    const next = [{ id, key, name: `Before substitutions, season ${st.season} week ${st.week}`, club: club? club.name : '', manager: st.managerName||'', managers: (st.managers||[1]).filter(m=>!m.retired).length, season: st.season, week: st.week, ts: id, kept: true }].concat(slots);
-    if (await Store.set(SLOT_INDEX, JSON.stringify(next))){ S.keepOld = false; return true; } }
-  await Store.del(key); S.keepOld = true; return false; }
+  if (!needsUpgrade(st)) return true; const ok = !!(await keepCopy(raw, st, `Before substitutions, season ${st.season} week ${st.week}`)); S.keepOld = !ok; return ok; }
 
 // ---------- app state ----------
 // What each menu remembers while a manager is in it: which tab, which division, the scout's brief and the list it found.
@@ -15702,7 +15940,7 @@ function enter(screen){ if (MENU_DEFAULT[screen]) MENU_DEFAULT[screen](); go(scr
 function clearManagerUI(){
   S.tab = freshTabs();
   S.pid = null; S.from = null; S.fromUnder = undefined; S.cYears = null; S.cWage = null;
-  S.confirmRelease = null; S.confirmRetire = false; S.confirmResign = false; S.confirmQuit = false;
+  disarm(); S.confirmRelease = null; S.confirmRetire = false; S.confirmResign = false; S.confirmQuit = false;
   S.retrainAsk = null; S.learnOpen = null; S.xiMode = 'league'; S.trainOpen = undefined; S.planOpen = undefined;
   S.rep = null; S.oppo = null; S.benchOpen = false; S.pcEdit = null; S.pm = null;
 }
@@ -15712,11 +15950,12 @@ function sel(){ const st = S.state; if (!st.userSel) st.userSel = []; if (!st.eu
 function inEurope(u){ return !!(u.euro && !u.euro.out); }
 function euroComp(k){ return E.CFG.EURO.comps[k]; }
 function fmtEuroTie(t){ if (!t) return ''; if (t.final) return `${euroComp(t.comp).name} final v ${esc(t.opp.name)} (neutral)`; return `${euroComp(t.comp).name} ${E.euroRoundName(t.comp, t.round)}, ${t.g1? '2nd' : '1st'} leg v ${esc(t.opp.name)} (${t.g1? (t.homeFirst? 'A' : 'H') : (t.homeFirst? 'H' : 'A')})${t.g1? `, first leg ${t.homeFirst? t.g1[0]+'-'+t.g1[1] : t.g1[1]+'-'+t.g1[0]}` : ''}`; }
-function toast(msg){ const t = $('#toast'); t.textContent = msg; toastPlace(t); t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('show'), 2200); }
+function toast(msg){ if (S.stale) return; const t = $('#toast'); t.textContent = msg; toastPlace(t); t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('show'), 2200); }
 /* Where the toast shows (presentation only). The old look, and the match screen in either look, keep it where it was, low on the screen. In the new look it sits over the club's name in the header, or at the top of a screen that has no header, so it never covers a figure, a row or a button. */
 function toastPlace(t){ const b = document.body.classList; if (!b.contains('pd') || b.contains('md-wide')){ t.classList.remove('top'); t.style.top = ''; return; } const c = $('.clubbar'); const r = c && c.getBoundingClientRect(); t.classList.add('top'); t.style.top = Math.round(r && r.height? r.top + 3 : 10)+'px'; }
 function go(screen){ if (S.md && (S.md.viewer || S.md.text) && screen!=='matchview' && screen!=='matchtext') Matchday.ui.closeViewer();   // (Stage Q, Q-b5d: the text match is closed as the watched match is)
-  S.retrainAsk = null; if (screen==='pass') clearManagerUI();   // the hand-over screen: the next manager starts clean
+  if (S.stale && screen!=='conflict'){ screen = 'conflict'; S.md = null; }   // (Q51: nothing else is shown until the player has answered)
+  disarm(); S.retrainAsk = null; if (screen==='pass') clearManagerUI();   // the hand-over screen: the next manager starts clean
   S.screen = screen; document.body.classList.toggle('md-wide', screen==='matchview'); render(); $('#main').scrollTop = 0; }
 
 // ---------- Premium Dark (the management reskin; presentation only) ----------
@@ -15727,7 +15966,7 @@ function go(screen){ if (S.md && (S.md.viewer || S.md.text) && screen!=='matchvi
 // Nothing here reads or writes the game: no action, label, figure or saved field is added, removed or changed.
 const PD_THEME = !/[?&]classic\b/.test(location.search);
 const pdOn = () => PD_THEME;
-const PD_NARROW = new Set(['title','setup','hof','pass','weekmulti','standings','fixtures','results','sacked','weekdone','gameover','saves','matchpick','matchresult','report','stats','oppo','prematch','matchtext']);   /* on a wide screen these keep to one centred column */
+const PD_NARROW = new Set(['title','setup','conflict','recover','hof','pass','weekmulti','standings','fixtures','results','sacked','weekdone','gameover','saves','matchpick','matchresult','report','stats','oppo','prematch','matchtext']);   /* on a wide screen these keep to one centred column */
 const PD_HERO = { h1:'hero', icon:'user', flow:true };
 /* Grouping, and nothing else: the page heading stays on top; each <h2> with what follows it, up to the next <h2>,
    goes into one card, and so does whatever comes before the first <h2>. No word, figure or control is added, removed
@@ -15760,7 +15999,7 @@ const ic = (name, cls) => `<svg class="ic${name==='play'? ' fill' : ''}${cls? ' 
 // was the last thing used, focus stays on the control just worked (or moves to the new screen) when the screen is redrawn.
 let KB = false;
 const A11Y_NAMES = { amt:'Amount in pounds', cwage:'Weekly wage in pounds', pname:"Player's name", nick:'Nickname', slotname:'Name for this save' };
-const A11Y_CONFIRMS = new Set(['release','releasereserve','delslot','resign','retire','quit','letgo']);
+const A11Y_CONFIRMS = new Set(['release','releasereserve','delslot','delkept','resign','retire','quit','letgo','start']);
 function focusKey(e){ if (!e || !e.getAttribute) return null; const d = e.dataset || {}; const k = Object.keys(d).sort().map(x=>x+'='+d[x]).join('|'); return (k || e.id)? e.tagName+'|'+k+'|'+(e.id||'') : null; }
 // Stage Q, Q-b5a (Q34): mark a table that is wider than its card, so that the stylesheet can make it fit (presentation only). It measures the table as the
 // browser has laid it out, so it acts only where a table really does not fit, whatever the width of the screen, the scout's grade or the length of a name.
@@ -15784,7 +16023,7 @@ function render(){
   const pd = pdOn(); document.body.classList.toggle('pd', pd);
   main.dataset.s = S.screen; main.dataset.w = PD_NARROW.has(S.screen)? 'n' : '';
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = pd? '#07131E' : '#0055AA';
-  if (!st || S.screen==='title' || S.screen==='setup' || S.screen==='pass' || S.screen==='halftime' || S.screen==='htfirst' || S.screen==='matchview' || S.screen==='matchtext' || S.screen==='matchpick' || ((S.screen==='saves'||S.screen==='help'||S.screen==='hof'||S.screen==='whatsnew') && !st)){
+  if (!st || S.screen==='title' || S.screen==='setup' || S.screen==='pass' || S.screen==='conflict' || S.screen==='recover' || S.screen==='halftime' || S.screen==='htfirst' || S.screen==='matchview' || S.screen==='matchtext' || S.screen==='matchpick' || ((S.screen==='saves'||S.screen==='help'||S.screen==='hof'||S.screen==='whatsnew') && !st)){
     hdr.innerHTML = ''; hdr.style.display='none'; nav.style.display='none';
   } else {
     hdr.style.display=''; nav.style.display='';
@@ -15795,19 +16034,32 @@ function render(){
   }
   const r = SCREENS[S.screen];
   const out = r();
-  main.innerHTML = (S.saveFailed && st && S.screen!=='matchview' && S.screen!=='matchtext' && S.screen!=='matchpick'? saveWarn() : '') + out.main;
+  main.innerHTML = (S.saveFailed && st && S.screen!=='conflict' && S.screen!=='recover' && S.screen!=='setup' && S.screen!=='matchview' && S.screen!=='matchtext' && S.screen!=='matchpick'? saveWarn() : '') + out.main;
   act.innerHTML = out.action || '';
   act.style.display = out.action? '' : 'none';
   a11y(); fitTables();
   if (KB){ let to = null; if (held) for (const e of main.parentNode.querySelectorAll('[data-a],[data-nav],input')) if (focusKey(e)===held && !e.disabled){ to = e; break; } try { (to || main).focus({ preventScroll: !!to }); } catch(e){} }
 }
 
+// Q57: what a new game would replace, on the New game screen, only when there is such a game
+function replaceWarn(){ const st = S.state; if (!S.hasSave || !st) return ''; const u = user();
+  return `<div class="savewarn" role="note" id="replacewarn"><b>A new game replaces your game in progress:</b> ${esc(u.name)}, ${esc(st.managerName)}${multi()? ' and the others' : ''}, season ${st.season}, week ${st.week}. ${S.keptFirst==='yes'? '<b>It is now in Saved games</b>, and you can load it from there.' : S.keptFirst==='no'? `<b>It could not be saved.</b> ${SAVE_FAIL_WORDS} It is still your game in progress. Export it to a file, or go back and delete a saved game you no longer need.` : 'Save it first if you may want it again.'}<div class="sw-b">${S.keptFirst==='yes'? '' : '<button class="b small" data-a="keepfirst">Save it first</button>'}<button class="b small" data-a="exportgame">Export it to a file</button><button class="b small" data-a="title">Go back</button></div></div>`; }
 const SCREENS = {
+  // Q51: the game has been played on, or changed, in another window. The one stored there is safe; this window's is behind.
+  conflict(){
+    const x = S.stale||{};
+    return { main: x.gone? `<div class="title"><div class="logo">Another window</div><p>The game in progress has been removed in another window or tab.</p><p class="dim">This window still has it as it was here. Nothing is stored until you choose.</p>
+      <button class="b" data-a="stalekeep">Keep this window's game</button><button class="b" data-a="exportgame">Export it to a file</button><button class="b" data-a="staletitle">Leave it and go to the title</button></div>`
+      : `<div class="title"><div class="logo">Another window</div><p>Your game has been played on, or changed, in another window or tab.</p>${x.what? `<p class="hot">The latest saved game: ${esc(x.what)}</p>` : ''}<p class="dim">That one is safe. This window is out of date, so it has stopped: nothing here has been saved over it, and anything done here since is not stored.</p>
+      <button class="b" data-a="staleload">Load the latest saved game</button>${S.state? `<button class="b" data-a="exportgame">Export this window's game to a file</button>` : ''}</div>` };
+  },
   title(){
     return { main: `<div class="title"><div class="logo">Soccer<br>Manager <span>'91</span></div><div class="sub">Four divisions. Sixteen players. One overdraft.</div>
       
       ${S.hasSave? `<button class="b" data-a="continue">Continue current game</button>`:''}
       ${S.slotCount? `<button class="b" data-a="saves">Load a saved game</button>` : `<button class="b" data-a="saves">Load a game from a file</button>`}
+      ${S.problem? `<div class="savewarn" role="alert"><b>${S.problem==='newer'? 'Your game in progress was saved by a newer version of the game.' : 'Your game in progress is damaged and cannot be opened.'}</b> ${S.problem==='newer'? 'Open the page again with the network on to bring this one up to date. ' : ''}Nothing has been thrown away: if you start or load another game, this one is put out of the way first, and you can export it to a file.<div class="sw-b"><button class="b small" data-a="exporthold">Export it to a file</button></div></div>` : ''}
+      ${S.healed==='list'? `<p class="savewarn" role="status"><b>The list of saved games was damaged.</b> It has been made again from the saves themselves. None of them was changed.</p>` : ''}
       ${S.storageOff? `<p class="savewarn" role="alert"><b>This browser is not keeping saved games.</b> It may be a private window, or storage may be switched off. You can still play; export your game to a file from Saved games to keep it.</p>` : ''}
       <button class="b" data-a="setup">${S.hasSave?'Start a new game':'Start'}</button>
       <button class="b" data-a="hof">Hall of fame${LADDER_URL? ' and ladder':''}</button>
@@ -15821,7 +16073,7 @@ const SCREENS = {
     return { main: cards(`<h1>Who's managing?</h1><p class="dim">One phone, up to eight managers, everyone starts in Division 4 at a random club. Pass the phone round each week.</p>
       <div class="grid2" style="grid-template-columns:repeat(8,1fr)">${[1,2,3,4,5,6,7,8].map(k=>`<button class="b ${n===k?'on':''}" data-a="setupcount" data-n="${k}" style="padding:10px 0;text-align:center">${k}</button>`).join('')}</div>
       ${Array.from({length:n}).map((_,i)=>`<input class="mgrname" maxlength="18" placeholder="Manager ${i+1}" autocomplete="off" value="${esc((S.setupNames||[])[i]||'')}">`).join('')}
-      ${n===1? modePick : ''}`) + `<button class="b" data-a="start">${n===1? 'Take the job' : 'Start the season'}</button>` };
+      ${n===1? modePick : ''}`) + replaceWarn() + `<button class="b ${S.confirmStart? 'danger on' : ''}" data-a="start">${S.confirmStart? 'Really replace your game? Tap again' : n===1? 'Take the job' : 'Start the season'}</button>` };
   },
   whatsnew(){
     const st = S.state;
@@ -15920,13 +16172,16 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
     const when = ts => { const d = new Date(ts); return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); };
     const cur = st? `<h2>Save this game</h2><p class="dim">Saves the whole game${multi()? ' for every manager':''} as it is right now. Up to eight saves are kept; the oldest is dropped.</p>
       <input id="slotname" maxlength="30" value="${esc(S.slotName||`${user().short}, season ${st.season} week ${st.week}`)}" autocomplete="off"><button class="b" data-a="saveslot">Save</button>` : '';
-    const list = slots.length? slots.map(s=>`<div style="margin:12px 0 4px"><span class="hot">${esc(s.name)}</span><br><span class="dim">${esc(s.club)}, ${esc(s.manager)}${s.managers>1? ' +'+(s.managers-1) : ''}. Season ${s.season}, week ${s.week}. ${when(s.ts)}</span></div>
-      <div class="grid2"><button class="b" data-a="loadslot" data-i="${s.id}">Load</button><button class="b ${S.confirmDel===s.id?'on':''}" data-a="delslot" data-i="${s.id}">${S.confirmDel===s.id? 'Really delete?' : 'Delete'}</button></div>`).join('') : '<p class="dim">No saved games yet.</p>';
+    const list = slots.length? slots.map(s=>`<div style="margin:12px 0 4px"><span class="hot">${esc(s.name)}</span><br><span class="dim">${s.club? `${esc(s.club)}, ${esc(s.manager)}${s.managers>1? ' +'+(s.managers-1) : ''}. Season ${s.season}, week ${s.week}. ` : ''}${when(s.ts)}</span></div>
+      <div class="grid2"><button class="b" data-a="loadslot" data-i="${s.id}">Load</button><button class="b ${S.confirmDel===s.id?'danger on':''}" data-a="delslot" data-i="${s.id}">${S.confirmDel===s.id? 'Really delete? Tap again' : 'Delete'}</button></div>`).join('') : '<p class="dim">No saved games yet.</p>';
+    const bad = S.slotBad && slots.find(s=>s.id===S.slotBad.id)? `<div class="savewarn" role="alert"><b>${esc(slots.find(s=>s.id===S.slotBad.id).name)}:</b> ${BAD_SLOT[S.slotBad.kind].toLowerCase().replace(/^./, c=>c.toUpperCase())}${S.slotBad.kind==='none'? '' : ' You can export it to a file.'}${S.slotBad.kind==='none'? '' : `<div class="sw-b"><button class="b small" data-a="exportslot" data-i="${S.slotBad.id}">Export it to a file</button></div>`}</div>` : '';
+    const heal = S.healed? `<p class="savewarn" role="status">${{ list:'<b>The list of saved games was damaged.</b> It has been made again from the saves themselves. None of them was changed.', back:'<b>A saved game that had dropped off the list is back on it.</b> None of your saves was changed.', empty:'<b>An entry with no saved game behind it has been taken off the list.</b> None of your saves was changed.' }[S.healed]}</p>` : '';
+    const kept = S.kept && S.kept.length? `<h2>Put out of the way</h2><p class="dim">These could not be opened, and are kept as they were. Export one to a file to have it looked at.</p>${S.kept.map(k=>`<div style="margin:12px 0 4px"><span class="hot">${{ damaged:'A damaged game in progress', newer:'A game from a newer version', list:'A damaged list of saves' }[k.what]}</span><br><span class="dim">Kept ${when(k.id)}</span></div><div class="grid2"><button class="b" data-a="exportkept" data-k="${k.key}">Export</button><button class="b ${S.confirmKept===k.key? 'danger on' : ''}" data-a="delkept" data-k="${k.key}">${S.confirmKept===k.key? 'Really delete? Tap again' : 'Delete'}</button></div>`).join('')}` : '';
     const failed = S.slotFailed? `<p class="savewarn" role="alert"><b>Not saved.</b> ${SAVE_FAIL_WORDS} ${slots.length? 'Delete a saved game you no longer need and try again, or export this game to a file.' : 'Export this game to a file to keep it.'}</p>` : '';
     const file = `<h2>Keep a copy outside the browser</h2><p class="dim">${st? 'Export writes the whole game to a file on this device. ' : ''}A file made this way can be loaded here, on this device or another.</p>
       ${st? `<button class="b" data-a="exportgame">Export this game to a file</button>` : ''}<button class="b" data-a="importgame">Load a game from a file</button><input type="file" id="importfile" accept=".sm91,.txt,.json,application/octet-stream,text/plain" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
       ${S.fileMsg? `<p class="${S.fileBad? 'savewarn' : 'dim'}" role="${S.fileBad? 'alert' : 'status'}">${esc(S.fileMsg)}</p>` : ''}`;
-    return { main: cards(`<h1>Saved games</h1>${cur}${failed}<h2>Saved games</h2><p class="dim">Loading one replaces the game in progress. Cowards' corner is open.</p>${list}${file}`),
+    return { main: cards(`<h1>Saved games</h1>${cur}${failed}${bad}${heal}<h2>Saved games</h2><p class="dim">Loading one replaces the game in progress. Cowards' corner is open.</p>${list}${file}${kept}`),
       action: `<button class="b quiet" data-a="${st? 'back' : 'title'}">Back</button>` };
   },
   pass(){
@@ -15989,7 +16244,7 @@ ${recordsOn()? `<h2>Ratings and match reports</h2><p>After each of your matches 
       ${u.build? kv('Builders', `${E.fmt(u.build.seats)} seats, ${u.build.weeksLeft} wk to go`) : ''}
       ${u.safety<E.CFG.CROWD_TROUBLE_BELOW? kv('Ground', u.safety<E.CFG.SAFETY_RESTRICT_BELOW?'capacity restricted':'crowd trouble risk', 'hot bad') : ''}</section>
       ${st.jobOffer!==null? `<section class="card">${jobOfferPanel()}</section>` : ''}
-      <div class="grid2 q4" style="grid-template-columns:repeat(4,1fr);margin-top:12px"><button class="b" data-a="fixtures" style="padding:12px 4px;text-align:center">${ic('cal')}Fixtures</button><button class="b" data-a="results" style="padding:12px 4px;text-align:center">${ic('bars')}Results</button><button class="b" data-a="saves" style="padding:12px 4px;text-align:center">${ic('save')}Saves</button><button class="b danger ${S.confirmResign?'on':''}" data-a="resign" style="padding:12px 4px;text-align:center">${ic('exit')}${S.confirmResign?'Really?':'Resign'}</button></div>
+      <div class="grid2 q4" style="grid-template-columns:repeat(4,1fr);margin-top:12px"><button class="b" data-a="fixtures" style="padding:12px 4px;text-align:center">${ic('cal')}Fixtures</button><button class="b" data-a="results" style="padding:12px 4px;text-align:center">${ic('bars')}Results</button><button class="b" data-a="saves" style="padding:12px 4px;text-align:center">${ic('save')}Saves</button><button class="b danger ${S.confirmResign?'on':''}" data-a="resign" style="padding:12px 4px;text-align:center">${ic('exit')}${S.confirmResign? 'Really resign?':'Resign'}</button></div>
       </div><div>
       
       <section class="card nw"><h2>News</h2>${news.length? `<ul class="news">${news.map(n=>`<li class="${n.kind==='warn'?'warn':''}"><span class="dim">Wk ${n.w}</span> ${esc(n.text)}</li>`).join('')}</ul>` : '<p class="dim">Nothing yet.</p>'}</section>
@@ -16797,7 +17052,7 @@ function contractPanel(p){
   else html += yearsPicker(p) + `<div class="grid3">${[Math.round(ask*0.9/5)*5, ask, Math.round(ask*1.1/5)*5].map(a=>`<button class="b" data-a="setcw" data-amt="${a}">${money(a)}</button>`).join('')}</div><input id="cwage" inputmode="numeric" value="${S.cWage||ask}" autocomplete="off"><button class="b" data-a="contract" data-id="${p.id}">Offer this deal</button>`;
   if (p.years<=1) html += `<button class="b ${p.letGo?'on':''}" data-a="letgo" data-id="${p.id}">${p.letGo? 'Leaving in the summer (tap to keep him)' : 'Let him go when his deal ends'}</button><p class="dim">If you do neither, your assistant re-signs him at about 10% over his ask, provided he is happy enough to stay.</p>`;
   const weeksLeft = Math.max(0, (p.years-1)*E.CFG.WEEKS + (E.CFG.WEEKS - st.week)); const payoff = Math.round(p.wage*weeksLeft*E.CFG.RELEASE_PAYOFF/500)*500;
-  html += `<button class="b ${S.confirmRelease===p.id?'on':''}" data-a="release" data-id="${p.id}">${S.confirmRelease===p.id? 'Really release him?' : `Release now (pay off ${money(payoff)})`}</button>`;
+  html += `<button class="b ${S.confirmRelease===p.id?'danger on':''}" data-a="release" data-id="${p.id}">${S.confirmRelease===p.id? 'Really release him? Tap again' : `Release now (pay off ${money(payoff)})`}</button>`;
   return html;
 }
 function reservePage(p){
@@ -16812,7 +17067,7 @@ function reservePage(p){
       <div class="kv"><span>Would sign for</span><span>${money(wage)} a week, 3 years</span></div>
       <p class="dim">Squad ${u.players.length}/20. He develops slowly in the youth team and faster once he is playing.</p>
       <button class="b" data-a="promote" data-id="${p.id}">Promote to the squad</button>
-      <button class="b ${S.confirmRelease===p.id?'on':''}" data-a="releasereserve" data-id="${p.id}">${S.confirmRelease===p.id? 'Really let him go?' : 'Let him go'}</button>
+      <button class="b ${S.confirmRelease===p.id?'danger on':''}" data-a="releasereserve" data-id="${p.id}">${S.confirmRelease===p.id? 'Really let him go? Tap again' : 'Let him go'}</button>
       <h2>Rename</h2><input id="pname" maxlength="24" value="${esc(p.name)}" autocomplete="off"><button class="b" data-a="renameplayer" data-id="${p.id}">Change his name</button>`, PD_HERO),
     action: `<button class="b quiet" data-a="back">Back</button>` };
 }
@@ -17162,14 +17417,122 @@ function selectionSummary(){ const st=S.state,u=user(); const cnt = ids => (ids|
 // The matchday viewer lives in src/matchday (built into this file); see ARCHITECTURE_MATCHDAY.md.
 
 // ---------- actions ----------
+// ---------- Stage Q, Q-d2: putting right a game harmed by the old fault of Q42 (Q49) ----------
+// John's approval and amendments, 23 December 2026, 17:09 (MATCHDAY-STAGE-Q-D2-REVIEW.md, section 3). Two managers at one club: they agree
+// who stays, and the other accepts a club. A player in two squads: the entries that are wrong go. Everything is done to a copy; the game as
+// it was is kept as a named save of its own, read back and compared; the copy is checked against the original and played on, unseen, to the
+// end of the next season; and only then does it take the place of the game in progress, in one write that another window's cannot cross.
+// Until that write nothing anywhere has changed. What cannot be determined for certain is not repaired at all.
+// The words of these screens are for John's review in Q-d5.
+function startRecovery(x, from){ const c = x.data.clubs[x.data.userClub]; S.rec = { x, from, found: x.found, step: x.found.unclear.length? 'unclear' : x.found.stale.length? 'squads' : 'clubs', moves: [], stale: [], g: 0, queue: [], label: `${c? c.name : ''}, season ${x.data.season}, week ${x.data.week}` }; recFresh(); S.fileBad = false; S.fileMsg = null; go('recover'); }
+// the working copy, as the game was opened (with the squads put right, once that has been agreed)
+function recFresh(){ const R = S.rec; R.work = E.examineSave(R.x.data).state; R.touched = R.stale.length? E.repairSquads(R.work, R.stale) : []; R.moves = []; R.g = 0; R.queue = []; }
+const recName = i => esc(S.rec.work.managers[i].managerName), recList = a => a.length<2? a.join('') : a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function recNext(){ const R = S.rec; if (R.queue.length){ R.i = R.queue[0]; R.step = 'pass'; go('recover'); return; } R.g++; if (R.g<R.found.shared.length){ R.step = 'clubs'; go('recover'); return; } recCommit(); }
+async function recCommit(){
+  const R = S.rec; R.step = 'busy'; go('recover'); await new Promise(r=>setTimeout(r, 40));
+  const fail = (step, why) => { if (why) console.error('the repair was not kept: '+why); if (S.rec===R){ R.step = step; go('recover'); } };
+  let done = null, made = null;
+  try{
+    const before = E.examineSave(R.x.data).state, w = R.work;
+    const wrong = E.recoveryFaults(before, w, R.moves, R.stale); if (wrong.length) return fail('failed', 'it would change '+wrong.join(', '));
+    const kinds = [R.moves.length? 'managers' : null, R.stale.length? 'squads' : null].filter(Boolean);
+    w.repaired = (w.repaired||[]).concat([{ season: w.season, week: w.week, app: APP_VERSION, kinds, players: R.stale.map(z=>z.pid), clubs: R.moves.map(m=>m.from) }]);
+    const again = E.examineSave(JSON.parse(serialize(w))); if (again.bad || again.found.any) return fail('failed', again.bad? again.bad.join(', ') : 'the damage is still there');
+    const t = E.trialSave(again.state); if (t) return fail('failed', 'played on, '+t);
+    // the game as it was, kept first; only then the write
+    const had = (await listSlots()).length; made = await keepCopy(R.x.json, R.x.data, `Before repair, season ${R.x.data.season} week ${R.x.data.week}`); if (!made) return fail('noroom'); R.fresh = (await listSlots()).length>had;
+    await settle(); if (!(await holdDone())){ if (R.fresh) await deleteSlot(made.id); return fail('noroom'); }
+    const r = await putActive(serialize(w)); if (r.stale){ if (R.fresh) await deleteSlot(made.id); S.rec = null; goStale(); return; } if (!r.ok){ if (R.fresh) await deleteSlot(made.id); return fail('noroom'); }
+    done = w;
+  }catch(e){ if (made && R.fresh) try{ await deleteSlot(made.id); }catch(e2){} return fail('failed', e && e.message); }
+  S.state = E.restore(JSON.parse(serialize(done))); S.hasSave = true; S.fresh = false; S.found = null; S.problem = null; S.saveFailed = false; S.pendingReview = false; S.results = null; S.md = null; S.copyName = made.name; S.slots = await listSlots(); S.slotCount = S.slots.length; R.step = 'done'; go('recover');
+}
+async function recAct(a, d){
+  const R = S.rec; if (!R){ go('title'); return; }
+  switch(a){
+    case 'rc-squads': R.stale = R.found.stale; recFresh(); if (R.found.shared.length){ R.step = 'clubs'; go('recover'); } else await recCommit(); break;
+    case 'rc-stay': { const g = R.found.shared[R.g]; if (!g || !g.managers.includes(+d.i)) break; R.queue = g.managers.filter(i=>i!==+d.i); recNext(); break; }
+    case 'rc-here': R.offer = E.recoveryOffer(R.work, R.i); R.step = 'offer'; go('recover'); break;
+    case 'rc-accept': { const from = R.work.managers[R.i].userClub; if (!E.recoveryMove(R.work, R.i, R.offer)){ R.offer = E.recoveryOffer(R.work, R.i); render(); break; } R.moves.push({ i: R.i, from, to: R.offer }); R.queue.shift(); recNext(); break; }
+    case 'rc-back': recFresh(); R.step = 'clubs'; go('recover'); break;
+    case 'rc-later': recFresh(); R.stale = []; R.step = 'later'; go('recover'); break;
+    case 'rc-again': R.stale = []; recFresh(); R.kept = null; R.step = R.found.stale.length? 'squads' : 'clubs'; go('recover'); break;
+    case 'rc-keep': { const k = await keepCopy(R.x.json, R.x.data, `Not repaired, season ${R.x.data.season} week ${R.x.data.week}`); R.kept = k? 'yes' : 'no'; S.slots = await listSlots(); S.slotCount = S.slots.length; render(); break; }
+    case 'rc-export': { const st = R.x.data; toast(fileOut(await Pack.pack(R.x.json), fileName(st.clubs[st.userClub], st))? 'Exported to your downloads.' : 'This browser would not make the file.'); break; }
+    case 'rc-play': { if (R.found.shared.length) break; const x = Object.assign({}, R.x, { found: null }); S.rec = null; if (R.from==='active'){ S.found = null; resumeTurn(); } else { await putInPlay(x, R.from); resumeTurn(); } break; }   // as it is, by his own choice
+    case 'rc-title': { const inPlay = R.from!=='active' && S.state && !S.fresh; S.rec = null; if (inPlay) go('home'); else go('title'); break; }
+    case 'rc-done': S.rec = null; resumeTurn(); break;
+  } }
+const REC_SCREEN = {
+  recover(){
+    const R = S.rec; if (!R) return { main: '' }; const W = R.work, st = R.x.data, f = R.found, exp = `<button class="b" data-a="rc-export">Export the game as it is to a file</button>`, where = `<p class="dim">${esc(R.label)}</p>`, box = (h, body) => ({ main: `<h1>${h}</h1><section class="card">${body}</section>` });
+    if (R.step==='squads') return box(f.stale.length>1? 'Players in the wrong squad' : 'A player in the wrong squad', `${where}<p>A fault in an earlier version of the game left ${f.stale.length>1? 'these players' : 'this player'} in a squad list by mistake. It has been corrected, but this saved game still has it, and the game could stop at the end of a season.</p>
+      ${f.stale.map(x=>{ const p = W.players[x.pid], own = W.clubs[x.owner].name, off = x.from.map(i=>W.clubs[i].name); return `<p><span class="hot">${esc(p.name)}</span> belongs to ${esc(own)}. ${off.length? `He comes off the list of ${esc(recList(off))}.` : 'He is on the list twice, and the second entry goes.'}</p>`; }).join('')}
+      <p class="dim">Nothing else changes: not the player, his contract or his record, and no money. A copy of the game as it was goes into Saved games first.</p>
+      <button class="b" data-a="rc-squads">Put ${f.stale.length>1? 'them' : 'it'} right</button><button class="b quiet" data-a="rc-later">Not now</button>`);
+    if (R.step==='clubs'){ const g = f.shared[R.g], c = W.clubs[g.club], n = g.managers.length;
+      return box(`${n===2? 'Two' : n===3? 'Three' : n} managers, one club`, `${where}<p>A fault in an earlier version of the game put ${recList(g.managers.map(i=>`<span class="hot">${recName(i)}</span>`))} in charge of ${esc(c.name)} together. It has been corrected, but this saved game still has it. While it lasts, some of the club's money is counted ${n===2? 'twice' : 'more than once'}.</p>
+      <p>One of you can stay at ${esc(c.name)}. ${n===2? 'The other takes' : 'The others each take'} a new club. You decide who, together. Nobody is sacked, your careers stay as they are, and nothing changes until ${n===2? 'you both' : 'you all'} agree.</p>
+      ${g.managers.map(i=>`<button class="b" data-a="rc-stay" data-i="${i}">${recName(i)} stays at ${esc(c.name)}</button>`).join('')}<button class="b quiet" data-a="rc-later">Not now</button>`); }
+    if (R.step==='pass') return { main: `<div class="title"><div class="logo">${recName(R.i)}</div><div class="sub">A new club is being offered to you.</div><p class="dim">Pass the phone over. Nobody else should be looking.</p><button class="b" data-a="rc-here">I'm ${recName(R.i)}</button><button class="b" data-a="rc-back">Go back</button></div>` };
+    if (R.step==='offer'){ const m = W.managers[R.i], c = W.clubs[R.offer], old = W.clubs[m.userClub], L = m.loan;
+      return box(`${recName(R.i)}: a new club`, `<p><span class="hot">${esc(c.name)}</span> would like you as their manager.</p><p>Division ${c.div}, ${ordinal(E.tableFor(W, c.div).findIndex(x=>x.id===c.id)+1)}. ${money(c.balance)} in the bank and a ${E.fmt(c.capacity)} seat ground.</p>
+      <p class="dim">Your career record comes with you. ${esc(old.name)} stays as it is, with its players, its youth team, its staff and its money. Your sponsor and season tickets there end, and you choose new ones before next season.</p>
+      ${L? `<p class="savewarn" id="recloan"><b>Your bank loan ends with the move.</b> You still owe ${L.weeksLeft} payments of ${money(L.weekly)}. As whenever a manager changes club, it is cleared, and you pay no more of it.</p>` : '<p class="dim">You have no bank loan to clear.</p>'}
+      <button class="b" data-a="rc-accept">Accept ${esc(c.name)}</button><button class="b quiet" data-a="rc-back">Go back, change nothing</button>`); }
+    if (R.step==='busy') return box('Checking', '<p role="status">The game is being put right on a copy, checked, and played on to the end of next season to be sure. This takes a few seconds. Nothing has been changed yet.</p>');
+    if (R.step==='done') return box('Put right', `${where}${R.stale.map(x=>`<p><span class="hot">${esc(W.players[x.pid].name)}</span> is now only on the list of ${esc(W.clubs[x.owner].name)}.</p>`).join('')}${R.moves.map(m=>`<p><span class="hot">${recName(m.i)}</span> is now the manager of ${esc(W.clubs[m.to].name)}.</p>`).join('')}
+      ${R.touched.length? `<p class="savewarn" role="alert"><b>${recList(R.touched.map(recName))}: look at your team before the next match.</b> A player who was not yours had been picked, and has been left out.</p>` : ''}${R.moves.length? `<p class="dim">${recList(R.moves.map(m=>recName(m.i)))}: pick your team at your new club before the next match.</p>` : ''}
+      <p class="dim">The game as it was is in Saved games, as "${esc(S.copyName||'')}". It is an extra, and none of your own saves was moved.</p><button class="b" data-a="rc-done">Carry on</button>`);
+    if (R.step==='later') return box('Not now', `${where}<p>Nothing has been changed.</p>${f.shared.length? `<p>The game cannot go on while two managers have one club, because the club's money would go on being counted twice. Open it again whenever you are ready to decide.</p>` : '<p>You can play on with the game as it is, but it may stop at the end of a season. You will be asked again next time you open it.</p>'}
+      ${recKeep()}${exp}${f.shared.length? '' : '<button class="b" data-a="rc-play">Play on as it is</button>'}<button class="b" data-a="rc-again">Decide now</button><button class="b quiet" data-a="rc-title">Back</button>`);
+    if (R.step==='unclear') return box('A problem we cannot put right for certain', `${where}<p>This saved game has something wrong with it, and it does not say which part is right. So nothing has been changed.</p><p class="dim">${f.unclear.slice(0,4).map(x=>esc(x)+'.').join(' ')}</p><p>${f.shared.length? 'It cannot be played on, because two managers also have one club.' : 'You can play on, but it may stop at the end of a season.'} Export it to a file first, so that it can be looked at.</p>
+      ${recKeep()}${exp}${f.shared.length? '' : '<button class="b" data-a="rc-play">Play on</button>'}<button class="b quiet" data-a="rc-title">Back</button>`);
+    if (R.step==='noroom') return box('Not put right', `${where}<p class="savewarn" role="alert"><b>There is no room to keep a copy of the game as it was</b>, so nothing has been changed.</p><p>${S.slotCount? 'Delete a saved game you no longer need, or export' : 'Export'} the game to a file, and try again.</p>${exp}<button class="b" data-a="rc-again">Try again</button><button class="b quiet" data-a="rc-title">Back</button>`);
+    return box('Not put right', `${where}<p class="savewarn" role="alert"><b>The repair did not pass its checks</b>, so it has been thrown away and nothing has been changed.</p><p>Export the game to a file, so that it can be looked at.</p>${exp}<button class="b quiet" data-a="rc-title">Back</button>`);
+  } };
+const recKeep = () => S.rec.from==='slot'? '<p class="dim">Your named save is still there, unchanged.</p>' : S.rec.kept==='yes'? '<p class="hot">A copy is in Saved games.</p>' : `${S.rec.kept==='no'? '<p class="savewarn" role="alert"><b>Not saved.</b> There is no room for a copy.</p>' : ''}<button class="b" data-a="rc-keep">Keep a copy in Saved games</button>`;
+
+// ---------- Stage Q, Q-d2: taps that commit something (Q50, Q52) ----------
+// A question that asks "Really?" appears where the finger already is, so the second tap of a double tap would answer it. It is answered only
+// by a tap at least TAP_GAP after it was drawn, and a tap that comes sooner starts the wait again. The question goes when anything else is
+// tapped, when the screen changes and after four seconds, whichever is first; so it is never left armed out of sight.
+const TAP_GAP = 600, clock = () => typeof performance!=='undefined' && performance.now? performance.now() : Date.now();
+let armed = null, realTap = false, lastCommit = -1e9;
+function disarm(){ if (!armed) return; const x = armed; armed = null; clearTimeout(x.t); S[x.flag] = null; }
+function sure(flag, value, words){
+  if (armed && armed.flag===flag && armed.value===value){ if (realTap && clock()-armed.at<TAP_GAP){ armed.at = clock(); return false; } disarm(); return true; }
+  disarm(); S[flag] = value; const x = armed = { flag, value, at: 0, t: 0 }, on = S.screen; render(); if (words) toast(words); x.at = clock();
+  x.t = setTimeout(()=>{ if (armed===x){ disarm(); if (S.screen===on) render(); } }, 4000); return false; }
+const CONFIRMS = { retire:'confirmRetire', quit:'confirmQuit', resign:'confirmResign', release:'confirmRelease', releasereserve:'confirmRelease', delslot:'confirmDel', delkept:'confirmKept', start:'confirmStart' };
+// What commits money, a player, a club or a save. When one of these has been done the screen has usually changed under the finger, so for
+// TAP_GAP another of them is not taken; nothing else waits (menus, tabs, picking the team). A program's own clicks (the game's test tools)
+// are not a finger and are not held back.
+const COMMITS = new Set(['buy','accept','reject','bid','list','unlist','signfree','contract','letgo','promote','academy','sponsor','tickets','loan','repay','safety','build','takesack','walkaway','acceptjob','declinejob','start','saveslot','loadslot','keepfirst','retrainyes','stalekeep','staleload','staletitle','rc-squads','rc-stay','rc-accept','rc-play','rc-done','rc-keep',...Object.keys(CONFIRMS)]);
+// Q53: the choices that are stored as they are made (the others that change the game already saved)
+const CHOICES = new Set(['bid','contract','signfree','buy','accept',/* (a refusal is remembered too) */'toggle','formation','autopick','clearpick','training','focus','trainreset','priority','nopriority','primode','retrain','retrainyes','tactic','planreset','unlist','sb-bench','sb-benchauto','sb-pcadd','sb-pccond','sb-pcrm','sb-cover','sb-htset']);
+async function tapped(a, d, real){
+  const view = a.startsWith('md-') || a.startsWith('mt-') || a==='skipanim';   // the match viewer's own controls: they only show what is already stored
+  if (S.stale && !a.startsWith('stale') && a!=='exportgame'){ go('conflict'); return; }
+  if (real && COMMITS.has(a) && clock()-lastCommit<TAP_GAP) return;
+  if (!view && !S.stale && await lookAgain()){ if (S.stale || a!=='continue'){ if (!S.stale) render(); return; } if (!S.hasSave){ render(); return; } }   // (Q51)
+  if (armed && CONFIRMS[a]!==armed.flag){ const had = S.screen; disarm(); if (a==='exportgame' || a==='importgame') if (S.screen===had) render(); }
+  realTap = !!real; try{ await act(a, d); } finally { realTap = false; if (COMMITS.has(a) && !armed) lastCommit = clock(); }
+  if (CHOICES.has(a)) saveSoon(); }
+
 async function act(a, d){
   const st = S.state;
   if (a.startsWith('sb-')) return subsAct(a, d);
+  if (a.startsWith('rc-')) return recAct(a, d);
   switch(a){
-    case 'setup': go('setup'); setTimeout(()=>{ const i=document.querySelector('.mgrname'); if(i) i.focus(); }, 50); break;
+    case 'setup': S.keptFirst = null; go('setup'); setTimeout(()=>{ const i=document.querySelector('.mgrname'); if(i) i.focus(); }, 50); break;
     case 'setupcount': S.setupNames = Array.from(document.querySelectorAll('.mgrname')).map(i=>i.value); S.setupCount = +d.n; if (S.setupCount>1) S.setupMode = 'classic'; render(); break;
     case 'mode': S.setupNames = Array.from(document.querySelectorAll('.mgrname')).map(i=>i.value); S.setupMode = d.m; render(); break;
+    case 'keepfirst': { if (!st || !S.hasSave) break; S.setupNames = Array.from(document.querySelectorAll('.mgrname')).map(i=>i.value); const made = await saveSlot(`${user().short}, season ${st.season} week ${st.week}`); S.keptFirst = made? 'yes' : 'no'; if (made){ S.slots = made; S.slotCount = made.length; } toast(made? 'Saved.' : 'Not saved.'); render(); break; }   // (Q57)
     case 'start': {
+      S.setupNames = Array.from(document.querySelectorAll('.mgrname')).map(i=>i.value);
+      if (S.hasSave && !sure('confirmStart', true, 'Tap again to replace your game in progress.')) break;   // (Q57)
       const names = Array.from(document.querySelectorAll('.mgrname')).map((i,k)=>i.value.trim() || (S.setupCount>1? 'Manager '+(k+1) : 'The Gaffer'));
       const mode = names.length>1? 'classic' : (S.setupMode||'classic');
       // review aid: ?seed=1991&club=3 starts the same game every time (the club is an index into the shuffled list), so an incident can be found again
@@ -17177,15 +17540,18 @@ async function act(a, d){
       const startYouth = E.CFG.START_YOUTH !== false;   // (UI22, Q-b5e: two starting youth players, an option of game creation that this screen turns on; the engine's test switches leave it out)
       S.state = seedQ!==null && seedQ!=='' && isFinite(+seedQ)? E.newGame({ managers: names, mode, startYouth, seed: +seedQ, userClub: q.get('club')!==null && isFinite(+q.get('club'))? +q.get('club') : undefined }) : E.newGame({ managers: names, mode, startYouth });
       Track.send('game_started', { number_of_managers: names.length, mode });
-      S.hasSave = true; await save(); startTurn(0); break; }
-    case 'continue': resumeTurn(); break;
+      S.problem = null; S.found = null; S.fresh = false; S.setupNames = null; S.hasSave = true; await save(); startTurn(0); break; }
+    case 'continue': if (S.found && S.fresh){ startRecovery(S.found, 'active'); break; } resumeTurn(); break;
+    // Q51: the answers on the "Another window" screen
+    case 'staleload': case 'staletitle': S.stale = null; await openStored(); S.slots = await listSlots(); S.slotCount = S.slots.length; if (a==='staleload' && S.hasSave){ if (S.found) startRecovery(S.found, 'active'); else resumeTurn(); } else go('title'); break;
+    case 'stalekeep': { if (rawOf(SAVE_KEY)!==null){ S.stale = null; goStale(); break; } const mine = S.state; await readActive(); if (Held.raw!==null){ S.stale = null; goStale(); break; } S.stale = null; S.state = mine; if (await save() || !S.stale) resumeTurn(); break; }
     case 'taketurn': if (S.md && S.md.passing) Matchday.ui.afterPass(); else arriveAtTurn(); break;
     case 'ready': if (S.screen==='prematch'){ const p = S.pm; if (!p || p.s!==st.season || p.w!==st.week || p.cur!==st.cur) break; S.pm = null; }   // (Q-b5c: Ready for kick-off on the Pre-match screen is for the week and the manager it was opened for)
       await endTurn(); break;
     case 'nextround': { if (S.pendingReview){ S.pendingReview=false; S.from='afterseason'; go('standings'); } else startTurn(firstActive()); } break;
     case 'standings': S.from = S.screen; go('standings'); break;
-    case 'retire': if (!multi()) break; if (!S.confirmRetire){ S.confirmRetire = true; render(); toast('Tap again to leave the game to the others.'); setTimeout(()=>{ S.confirmRetire=false; if (S.screen==='home') render(); }, 4000); } else { S.confirmRetire=false; E.retireManager(st, st.cur); await save(); toast('Off into the sunset.'); startTurn(firstActive()); } break;
-    case 'quit': if (multi()) { toast('Only the last manager standing can abandon the game.'); break; } if (!S.confirmQuit){ S.confirmQuit = true; render(); toast('Tap again to confirm.'); setTimeout(()=>{ S.confirmQuit=false; if (S.screen==='home') render(); }, 4000); } else { S.confirmQuit=false; await Store.del(SAVE_KEY); S.state=null; S.hasSave=false; go('title'); } break;
+    case 'retire': if (!multi()) break; if (sure('confirmRetire', true, 'Tap again to leave the game to the others.')){ E.retireManager(st, st.cur); await save(); toast('Off into the sunset.'); startTurn(firstActive()); } break;
+    case 'quit': if (multi()) { toast('Only the last manager standing can abandon the game.'); break; } if (sure('confirmQuit', true, 'Tap again to confirm.')) await leaveGame(); break;
     case 'toggle': {
       const id = +d.id; const p = st.players[id]; if (!p) break;
       const ids = sel(); const k = ids.indexOf(id);
@@ -17207,15 +17573,15 @@ async function act(a, d){
     case 'bid': { const amt = readAmount(); if (amt===null){ toast('Enter an amount.'); break; } const rival = E.managerOf(st, st.players[+d.id].club); const err = E.bidForPlayer(st, +d.id, amt); if (err) toast(err); else { toast(rival? `Bid sent to ${rival.managerName}.` : 'Deal done.'); await save(); go(S.from||'transfers'); } break; }
     case 'buy': { const err = E.buyFromList(st, +d.id); if (err) toast(err); else { toast('Signed.'); await save(); if (d.back) go('transfers'); else render(); } break; }
     case 'accept': { const err = E.acceptOffer(st, +d.i); if (err) toast(err); else { toast('Sold.'); await save(); render(); } break; }
-    case 'reject': E.rejectOffer(st, +d.i); render(); break;
+    case 'reject': E.rejectOffer(st, +d.i); await save(); render(); break;
     case 'ttab': S.tab.transfers = d.t; render(); break;
     case 'cyears': S.cWage = readAmount('#cwage'); S.cYears = +d.y; render(); break;
     case 'academy': { const err = E.upgradeAcademy(st); if (err) toast(err); else { toast('Builders booked.'); await save(); render(); } break; }
     case 'promote': { const err = E.promoteReserve(st, +d.id); if (err) toast(err); else { toast('Promoted.'); await save(); if (S.screen==='player') go(S.from||'club'); else render(); } break; }
-    case 'releasereserve': { if (S.confirmRelease!==+d.id){ S.confirmRelease = +d.id; render(); toast('Tap again to let him go.'); setTimeout(()=>{ S.confirmRelease=null; if (S.screen==='player') render(); }, 4000); break; } S.confirmRelease=null; const err = E.releaseReserve(st, +d.id); if (err) toast(err); else { toast('Gone.'); await save(); go(S.from||'club'); } break; }
+    case 'releasereserve': { if (!sure('confirmRelease', +d.id, 'Tap again to let him go.')) break; const err = E.releaseReserve(st, +d.id); if (err) toast(err); else { toast('Gone.'); await save(); go(S.from||'club'); } break; }
     case 'contract': { const yrs = S.cYears || E.wantsYears(st.players[+d.id]); const wage = readAmount('#cwage'); if (wage===null){ toast('Enter a wage.'); break; } const r = E.offerContract(st, +d.id, wage, yrs); toast(r.msg); if (r.ok){ S.cYears = null; S.cWage = null; await save(); } else S.cWage = wage; render(); break; }
     case 'letgo': { const p = st.players[+d.id]; E.letGo(st, p.id, !p.letGo); await save(); render(); toast(p.letGo? `${p.name} will leave when his deal ends.` : `${p.name} is back in your plans.`); break; }
-    case 'release': { if (!S.confirmRelease || S.confirmRelease!==+d.id){ S.confirmRelease = +d.id; render(); toast('Tap again to release him.'); setTimeout(()=>{ S.confirmRelease=null; if (S.screen==='player') render(); }, 4000); break; } S.confirmRelease=null; const err = E.releasePlayer(st, +d.id); if (err) toast(err); else { toast('Released.'); await save(); go(S.from||'squad'); } break; }
+    case 'release': { if (!sure('confirmRelease', +d.id, 'Tap again to release him.')) break; const err = E.releasePlayer(st, +d.id); if (err) toast(err); else { toast('Released.'); await save(); go(S.from||'squad'); } break; }
     case 'signfree': { const yrs = S.cYears || E.wantsYears(st.players[+d.id]); const wage = readAmount('#cwage'); if (wage===null){ toast('Enter a wage.'); break; } const r = E.signFreeAgent(st, +d.id, wage, yrs); toast(r.msg); if (r.ok){ S.cYears = null; await save(); go('transfers'); } else render(); break; }
     case 'scoutdiv': S.tab.scout = {div:+d.d}; render(); break;
     case 'ximode': S.xiMode = d.m; render(); break;
@@ -17248,7 +17614,11 @@ async function act(a, d){
     case 'stats': S.from = 'squad'; enter('stats'); break;
     case 'statsseason': S.tab.statsSeason = d.s; render(); break;
     case 'statssort': S.tab.statsSort = d.s; render(); break;
-    case 'saves': S.from = S.screen==='title'? 'title' : S.screen; S.slots = await listSlots(); S.slotName = null; S.slotFailed = false; S.fileMsg = null; go('saves'); break;
+    case 'saves': S.from = S.screen==='title'? 'title' : S.screen; S.healed = null; await healSlots(); S.slots = await listSlots(); S.slotCount = S.slots.length; S.kept = keptList(); S.slotBad = null; S.slotName = null; S.slotFailed = false; S.fileMsg = null; go('saves'); break;
+    case 'exporthold': if (S.hold) toast(fileOut(S.hold.raw, `soccer-manager-91-${S.hold.kind}-game.sm91`)? 'Exported to your downloads.' : 'This browser would not make the file.'); break;
+    case 'exportslot': { const s = (S.slots||[]).find(x=>x.id===+d.i), raw = s && rawOf(s.key); if (raw!==null && raw!==undefined) toast(fileOut(raw, 'soccer-manager-91-damaged-save.sm91')? 'Exported to your downloads.' : 'This browser would not make the file.'); break; }
+    case 'exportkept': { const k = (S.kept||[]).find(x=>x.key===d.k), raw = k && rawOf(k.key); if (raw!==null && raw!==undefined) toast(fileOut(raw, `soccer-manager-91-${k.what==='list'? 'damaged-list' : k.what+'-game'}.sm91`)? 'Exported to your downloads.' : 'This browser would not make the file.'); break; }
+    case 'delkept': { if (!sure('confirmKept', d.k)) break; if (keptList().some(k=>k.key===d.k)) try{ localStorage.removeItem(d.k); }catch(e){} S.kept = keptList(); render(); break; }
     case 'exportgame': { const name = await exportGame(); S.fileBad = !name; S.fileMsg = name? `Exported as ${name}. Look in this device's downloads.` : 'This browser would not make the file.'; if (S.screen==='saves') render(); else toast(name? 'Exported to your downloads.' : 'This browser would not make the file.'); break; }
     case 'importgame': { const f = $('#importfile'); if (f){ f.value = ''; f.click(); } break; }
     case 'help': S.from = S.screen==='title'? 'title' : S.screen; go('help'); break;
@@ -17265,15 +17635,15 @@ async function act(a, d){
     
     case 'title': S.slots = await listSlots(); S.slotCount = S.slots.length; go('title'); break;
     case 'saveslot': { const name = ($('#slotname')&&$('#slotname').value.trim()) || `Season ${st.season} week ${st.week}`; const made = await saveSlot(name); if (!made){ S.slotName = name; S.slotFailed = true; S.slots = await listSlots(); S.slotCount = S.slots.length; toast('Not saved.'); render(); break; } S.slotFailed = false; S.slots = made; S.slotCount = made.length; toast('Saved.'); render(); break; }
-    case 'loadslot': { const err = await loadSlot(+d.i); if (err){ toast(err); break; } toast('Loaded.'); resumeTurn(); break; }
-    case 'delslot': { if (S.confirmDel!==+d.i){ S.confirmDel = +d.i; render(); setTimeout(()=>{ if (S.confirmDel===+d.i){ S.confirmDel=null; if (S.screen==='saves') render(); } }, 4000); break; } S.confirmDel=null; await deleteSlot(+d.i); S.slots = await listSlots(); S.slotCount = S.slots.length; render(); break; }
+    case 'loadslot': { S.slotBad = null; const err = await loadSlot(+d.i); if (err){ toast(S.slotBad? 'Not loaded.' : err); render(); break; } if (S.rec) break; toast('Loaded.'); resumeTurn(); break; }
+    case 'delslot': { if (!sure('confirmDel', +d.i)) break; await deleteSlot(+d.i); S.slots = await listSlots(); S.slotCount = S.slots.length; render(); break; }
     case 'results': S.from = (S.screen==='weekdone'||S.screen==='weekmulti')? S.screen : 'home'; enter('results'); break;
     case 'rdiv': S.tab.results = +d.d; render(); break;
-    case 'resign': if (!S.confirmResign){ S.confirmResign = true; render(); toast('Tap again to hand in your notice.'); setTimeout(()=>{ S.confirmResign=false; if (S.screen==='home') render(); }, 4000); } else { S.confirmResign=false; E.resign(st); await save(); go('sacked'); } break;
+    case 'resign': if (sure('confirmResign', true, 'Tap again to hand in your notice.')){ E.resign(st); await save(); go('sacked'); } break;
     case 'takesack': { const err = E.takeSackOffer(st); if (err){ toast(err); if (st.gameOver){ await save(); render(); } /* (Q42: the club had gone, and another is offered) */ } else { st.userSel = []; await save(); if (mgr().pendingReview) go('review'); else go('home'); } } break;
     case 'walkaway': {
       if (multi()){ E.retireManager(st, st.cur); if (E.activeManagers(st).length){ await save(); toast('Off into the sunset.'); startTurn(firstActive()); break; } }
-      await Store.del(SAVE_KEY); S.state=null; S.hasSave=false; go('title'); break; }
+      await leaveGame(); break; }
     case 'home': go('home'); break;
     case 'sponsor': { const err = E.chooseSponsor(st, +d.i); if (err) toast(err); else { await save(); render(); } break; }
     case 'tickets': { const err = E.setSeasonTickets(st, +d.m); if (err) toast(err); else { await save(); render(); } break; }
@@ -17326,6 +17696,8 @@ async function act(a, d){
   }
 }
 
+// the game in progress given up (Abandon, or Walk away with nobody left): taken out of the browser, unless another window has played it on (Q51)
+async function leaveGame(){ await settle(); const r = await putActive(null); if (r.stale){ goStale(); return; } S.state = null; S.hasSave = false; S.fresh = true; go('title'); }
 function inMatchday(){ return !!(S.md && (S.screen==='matchpick' || S.screen==='matchview' || S.screen==='matchtext' || S.screen==='matchresult')) || S.screen==='htfirst'; }
 function firstActive(){ const st = S.state; const i = st.managers.findIndex(m=>!m.retired); return i<0? 0 : i; }
 function startTurn(idx){
@@ -17340,12 +17712,16 @@ function arriveAtTurn(){
   else go('home');
 }
 // a game put in play (continued or loaded): its turn, or the half-time it was saved at, with the first manager still to decide
-function resumeTurn(){ const st = S.state; if (st.weekStep){ S.ht = null; htNext(); } else startTurn(st.cur||0); }
+function resumeTurn(){ S.fresh = false; const st = S.state; if (st.weekStep){ S.ht = null; htNext(); } else startTurn(st.cur||0); }
 async function endTurn(){
   const st = S.state; const m = mgr(); m.ready = true; E.saveCurrent(st); await save();
   const next = st.managers.findIndex(x=>!x.retired && !x.ready);
   if (next>=0) startTurn(next); else await playWeek();
 }
+// A season's end in the Hall of fame and on the ladder. Since Q-d2 it is done when the week has been stored, not just before, so that a window
+// which loses to another (Q51) leaves nothing of a season that was never kept. The whole career is worked out afresh each time, so one
+// missed by an interruption between the two is made good at the next season's end, and none is entered twice (Q59).
+async function seasonRecorded(st){ await Guard.run(HOF_KEY, () => { Ladder.record(st); return {}; }); let skipped = false; try{ skipped = !!localStorage.getItem('sm91-nick-skipped'); }catch(e){} if (Ladder.on()){ if (Ladder.nick()) Ladder.submit(st); else if (!skipped) S.nickPrompt = true; } }
 async function playWeek(){
   if (S.weekBusy) return;   // (Stage Q, Q-b5c: a week already being played is not played again by a second tap)
   S.weekBusy = true; try { await playWeekNow(); } finally { S.weekBusy = false; }
@@ -17359,14 +17735,14 @@ async function playWeekNow(){
   if (E.subsOn(st)){ S.htSeen = {}; E.subsWeekStart(st); await save(); return htNext(); }   // Stage S, S-c: the first halves, then half-time (htNext)
   const results = E.advanceWeek(st);
   S.pendingReview = st.season>before;
-  if (st.season>before){ Ladder.record(st); let skipped = false; try{ skipped = !!localStorage.getItem('sm91-nick-skipped'); }catch(e){} if (Ladder.on()){ if (Ladder.nick()) Ladder.submit(st); else if (!skipped) S.nickPrompt = true; } }
   const played = st.season>before? E.CFG.WEEKS : week;
   if (before===1 && played===1) Track.once(st, 'w1', 'week_1_completed', { number_of_managers: st.managers.length });
   if (before===1 && played===5) Track.once(st, 'w5', 'week_5_completed', { number_of_managers: st.managers.length });
   if (st.season>before) Track.once(st, 's'+before, 'season_completed', { season: before, number_of_managers: st.managers.length, division: user().div });
   if (st.season===2 && before===1) Track.once(st, 's2start', 'season_2_started', { number_of_managers: st.managers.length, division: user().div });
   S.results = { results, userMatch: null, week, type: wk.type, cup: wk.cup };
-  await save();
+  await save(); if (S.stale) return;   // (Q51: another window stored the game first; this week was never kept, so it goes no further than here)
+  if (st.season>before) await seasonRecorded(st);
   // the week is resolved and saved; what follows is presentation only (Watch / Instant per match)
   Matchday.ui.startWeek({ first: pmFirst() });   // (Q-b5c: the way of following the first match, where it was chosen on the Pre-match screen)
 }
@@ -17714,39 +18090,44 @@ async function subsAct(a, d){
 async function finishWeek(results, info){
   const st = S.state, before = info.before, week = info.week, wk = info.wk;
   S.pendingReview = st.season>before;
-  if (st.season>before){ Ladder.record(st); let skipped = false; try{ skipped = !!localStorage.getItem('sm91-nick-skipped'); }catch(e){} if (Ladder.on()){ if (Ladder.nick()) Ladder.submit(st); else if (!skipped) S.nickPrompt = true; } }
   const played = st.season>before? E.CFG.WEEKS : week;
   if (before===1 && played===1) Track.once(st, 'w1', 'week_1_completed', { number_of_managers: st.managers.length });
   if (before===1 && played===5) Track.once(st, 'w5', 'week_5_completed', { number_of_managers: st.managers.length });
   if (st.season>before) Track.once(st, 's'+before, 'season_completed', { season: before, number_of_managers: st.managers.length, division: user().div });
   if (st.season===2 && before===1) Track.once(st, 's2start', 'season_2_started', { number_of_managers: st.managers.length, division: user().div });
   S.results = { results, userMatch: null, week, type: wk.type, cup: wk.cup };
-  await save();
+  await save(); if (S.stale) return;   // (Q51: another window stored the game first; this week was never kept, so it goes no further than here)
+  if (st.season>before) await seasonRecorded(st);
   Matchday.ui.startWeek({ first: pmFirst() });
 }
 
 // ---------- matchday viewer ----------
 Matchday.ui.install({ S, SCREENS, E, go, render, esc, $, toast, user, mgr, multi, euroComp, Track, version: APP_VERSION, fullTime: fullTimeHead });
-Object.assign(SCREENS, SUBS_SCREENS);
+Object.assign(SCREENS, SUBS_SCREENS, REC_SCREEN);
 
 // ---------- wiring ----------
 let busy = false;
 document.addEventListener('click', async e => {
-  const n = e.target.closest('[data-nav]'); if (n){ if (S.anim || busy || inMatchday() || S.screen==='halftime') return; enter(n.dataset.nav); return; }
+  if (!S.up) return;
+  const n = e.target.closest('[data-nav]'); if (n){ if (S.anim || busy || inMatchday() || S.screen==='halftime') return; if (await lookAgain()){ if (!S.stale) go('title'); return; } enter(n.dataset.nav); return; }
   const t = e.target.closest('[data-a]'); if (!t) return;
   if (S.anim && t.dataset.a!=='skipanim') return;
   if (busy) return;
   busy = true;
-  try { await act(t.dataset.a, t.dataset); } catch(err){ console.error(err); } finally { busy = false; }
+  try { await tapped(t.dataset.a, t.dataset, e.isTrusted); } catch(err){ console.error(err); } finally { busy = false; }
 });
-document.addEventListener('keydown', e => { if (e.key==='Enter' && S.screen==='setup' && (S.setupCount||1)===1) act('start',{}); });
+document.addEventListener('keydown', async e => { if (e.key!=='Enter' || S.screen!=='setup' || (S.setupCount||1)!==1 || busy || (e.target && e.target.closest && e.target.closest('[data-a]'))) return; busy = true; try { await tapped('start', {}, e.isTrusted); } catch(err){ console.error(err); } finally { busy = false; } });
+// Q51: another window has stored something, or this one has been come back to. A match being watched is left to finish: the next tap after it asks.
+const cameBack = async () => { if (!S.up || busy || S.weekBusy || S.anim || inMatchday() || S.rec) return; busy = true; try { const on = S.screen; if (await lookAgain() && !S.stale && S.screen===on) render(); } catch(e){ console.error(e); } finally { busy = false; } };
+window.addEventListener('storage', async e => { if (e.key===null || e.key===SAVE_KEY) await cameBack(); if (e.key===SLOT_INDEX && S.screen==='saves' && !armed){ S.slots = await listSlots(); S.slotCount = S.slots.length; if (S.screen==='saves' && !(document.activeElement && document.activeElement.id==='slotname')) render(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState==='hidden'){ if (soon) save(); } else cameBack(); }); window.addEventListener('pageshow', cameBack); window.addEventListener('focus', cameBack);
 document.addEventListener('keydown', e => { if (e.key==='Tab' || e.key==='Enter' || e.key===' ') KB = true; const r = e.target; if ((e.key==='Enter' || e.key===' ') && r && r.matches && r.matches('tr.tap, .kv.tap')){ e.preventDefault(); r.click(); } }, true);
 document.addEventListener('pointerdown', () => { KB = false; }, true);
 
 document.addEventListener('change', async e => { const t = e.target; if (!t || t.id!=='importfile' || !t.files || !t.files[0]) return;
-  const err = await importGame(t.files[0]); if (err){ S.fileBad = true; S.fileMsg = err; if (S.screen==='saves') render(); return; }
+  if (await lookAgain() && S.stale) return; const err = await importGame(t.files[0]); if (S.rec) return; if (err){ S.fileBad = true; S.fileMsg = err; if (S.screen==='saves') render(); return; }
   S.fileBad = false; S.fileMsg = null; S.slots = await listSlots(); S.slotCount = S.slots.length; toast(S.saveFailed? 'Loaded from the file. Not saved in this browser.' : 'Loaded from the file.'); resumeTurn(); });
-window.__sm91 = { S, E, render, go, version: APP_VERSION, Store, save, saveSlot, exportGame, importGame };
+window.__sm91 = { S, E, render, go, version: APP_VERSION, Store, save, saveSlot, exportGame, importGame, tapped, lookAgain, Guard, Held };
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && document.querySelector('link[rel="manifest"]')){
   navigator.serviceWorker.register('sw.js').then(reg => {
     const announce = () => { const bar = document.getElementById('updatebar'); if (bar) bar.style.display = 'block'; };
@@ -17758,10 +18139,9 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && docume
 }
 (async function init(){
   S.storageOff = !Store.works();
-  const saved = await load();
-  if (saved){ S.state = saved; S.hasSave = true; }
+  await openStored(); await healSlots(); if (S.healed!=='list') S.healed = null;
   S.slots = await listSlots(); S.slotCount = S.slots.length;
-  go('title');
+  S.up = true; go('title');   // (S.up: the game has been read in, so another window's doings may now be looked at)
   // the match viewer's painted art is decoded now, while the player is on the title screen, so the first match
   // watched opens with its players rather than a wait (the viewer still waits for it if a match is opened at once)
   try { const MD = window.Matchday; const pre = () => { if (MD && MD.renderers && MD.renderers.isometric && MD.renderers.isometric.preload) MD.renderers.isometric.preload(); }; if (window.requestIdleCallback) window.requestIdleCallback(pre, { timeout: 2000 }); else setTimeout(pre, 600); } catch(e){}

@@ -2884,11 +2884,11 @@ function bottomClub(state){
   let free = tb.filter(c=>!offeredToAnother(state, c.id)); if (!free.length) free = tb.filter(c=>!offeredToAnother(state, c.id, false)); if (!free.length) free = tb;
   return free[free.length-1].id;
 }
-function moveManager(state, clubId){
+function moveManager(state, clubId, recovering){
   if (heldByAnother(state, clubId)) return;   // (Q42: the last guard; the callers have already checked)
   const old = state.clubs[state.userClub];
   { const cr = careerOf(state.managers[state.cur]); const last = cr.clubs[cr.clubs.length-1]; if (last && last.id===old.id) last.to = state.season; }
-  old.xi = null; for (const p of squadOf(state,old)) p.listed = null;
+  old.xi = null; if (!recovering) for (const p of squadOf(state,old)) p.listed = null;   // (Q49: when a second manager leaves a club another still runs, that manager's players stay listed)
   if (old.players.length<16 && !state.managers.some(m=>!m.retired && m!==state.managers[state.cur] && m.userClub===old.id)) youthFill(state, old, 16);
   const c = state.clubs[clubId];
   state.userClub = c.id; c.confidence = CFG.CONF_START; c.overdraftWeeks = 0; c.ledger = []; if (c.ledgerCut) delete c.ledgerCut; c.xi = null; c.training = 'normal'; delete c.focus; delete c.priority; delete c.retrain; delete c.trainLog;
@@ -3400,6 +3400,105 @@ function migrate(state){
 }
 function restore(state){ let m=0; for (const id in state.players) m=Math.max(m, +id); nextPlayerId = m+1; migrate(state); if (state.subs && state.subs.rng===undefined) state.subs.rng = subsRngSeed(state); rngUse(state); if (state.managers) setCurrent(state, state.cur||0); return state; }
 
+// ---------- Stage Q, Q-d2: looking at a saved game before it is opened, and the repairs of Q49 ----------
+// (John, 23 December 2026, 17:09, MATCHDAY-STAGE-Q-D2-REVIEW.md.) Nothing here runs on its own: the interface asks. A game with nothing
+// wrong is only read, and opens exactly as before.
+
+// Something done to a COPY of a game, without leaving a mark on the game being played: the numbers players are given next and the random
+// numbers are put back as they were, whatever happens, and not one of the page's own random numbers is drawn.
+function isolated(fn){ const keep = [rngA, rngGame, rngOwn, nextPlayerId]; rngA = 0x51A91; rngGame = null; rngOwn = false; try { return fn(); } finally { [rngA, rngGame, rngOwn, nextPlayerId] = keep; } }
+
+// Is this a whole game? Answers what is wrong, in the order found (nothing, for a sound one). It asks only what the game cannot do without:
+// every value here is used as it stands somewhere in a week.
+function saveFaults(st){
+  const bad = [], no = w => { if (bad.length<8) bad.push(w); }, int = (x,a,b) => Number.isInteger(x) && x>=a && x<=b, num = x => typeof x==='number' && isFinite(x), obj = x => !!x && typeof x==='object' && !Array.isArray(x);
+  if (!obj(st) || !obj(st.players) || !Array.isArray(st.clubs) || !Array.isArray(st.managers)) return ['not a game'];
+  if (!int(st.season,1,100000)) no('season'); if (!int(st.week,1,CFG.WEEKS)) no('week');
+  if (st.clubs.length<CLUB_DATA.length) no('clubs missing');
+  if (!Array.isArray(st.schedule) || st.schedule.length!==CFG.WEEKS || !st.schedule.every(w=>obj(w) && typeof w.type==='string')) no('the list of weeks');
+  const club = x => int(x,0,st.clubs.length-1), div = {};
+  st.clubs.forEach((c,i)=>{ if (!obj(c) || c.id!==i || typeof c.name!=='string' || !Array.isArray(c.players) || !Array.isArray(c.reserves) || !Array.isArray(c.ledger) || !Array.isArray(c.history) || !num(c.balance) || !num(c.capacity) || !int(c.div,0,4) || !obj(c.st) || !obj(c.staff) || !obj(c.cup) || !c.ledger.every(l=>obj(l) && num(l.amount)) || !['p','w','d','l','gf','ga','pts'].every(k=>num(c.st[k]))){ no('club '+i); return; } div[c.div] = (div[c.div]||0)+1; if (c.div>=1 && c.players.length<1) no(c.name+' has no players'); });
+  for (const d of [1,2,3,4]) if (div[d]!==16) no('division '+d);
+  if (!obj(st.fixtures) || ![1,2,3,4].every(d=>Array.isArray(st.fixtures[d]) && st.fixtures[d].every(r=>Array.isArray(r) && r.every(f=>obj(f) && club(f.h) && club(f.a))))) no('fixtures');
+  for (const id in st.players){ const p = st.players[id]; if (!obj(p) || String(p.id)!==id || typeof p.name!=='string' || !['GK','DEF','MID','FWD'].includes(p.pos) || !['skill','age','fitness','injury','goals','apps','wage','value','years','morale'].every(k=>num(p[k])) || !(club(p.club) || int(p.club,-2,-1))){ no('player '+id); if (bad.length>=8) break; } }
+  if (!st.managers.length || !int(st.cur,0,st.managers.length-1)) no('managers');
+  st.managers.forEach((m,i)=>{ if (!obj(m) || !club(m.userClub) || typeof m.managerName!=='string' || !Array.isArray(m.userSel) || !Array.isArray(m.offers) || !Array.isArray(m.transferList) || !Array.isArray(m.news) || !obj(m.career) || !obj(m.trophies) || (!m.retired && !m.gameOver && st.clubs[m.userClub] && !(st.clubs[m.userClub].div>=1))) no('manager '+(i+1)); });
+  if (st.managers.length && st.managers.every(m=>m && m.retired)) no('no manager left');
+  return bad;
+}
+
+// The two kinds of damage a fault of earlier versions could leave (Q42, Q49), told apart from anything that cannot be put right for certain.
+//   shared   clubs with more than one manager still in post: { club, managers: [their places in the game's list] }
+//   stale    a player entered in a squad he does not belong to, or twice in the one he does, his own record being clear: { pid, owner, from: [clubs], twice }
+//   unclear  anything where the record does not say which is right: words for whoever looks into it, and nothing is done
+function inspectSave(st){
+  const out = { shared: [], stale: [], unclear: [] }, by = {}, at = {};
+  st.managers.forEach((m,i)=>{ if (!m.retired && !m.gameOver) (by[m.userClub] = by[m.userClub]||[]).push(i); });
+  for (const id in by) if (by[id].length>1) out.shared.push({ club: +id, managers: by[id] });
+  for (const c of st.clubs) for (const k of ['players','reserves']) for (const id of c[k]) (at[id] = at[id]||[]).push([c.id, k]);
+  for (const id in at){ const p = st.players[id], e = at[id]; if (e.length===1 && p && p.club===e[0][0]) continue;
+    const names = [...new Set(e.map(x=>st.clubs[x[0]].name))].join(' and '), mine = p? e.filter(x=>x[0]===p.club) : [];
+    if (!p) out.unclear.push(`player ${id} has no record, and is listed at ${names}`);
+    else if (!mine.length) out.unclear.push(`${p.name} is listed at ${names}, but his record says ${st.clubs[p.club]? st.clubs[p.club].name : 'he has no club'}`);
+    else if (new Set(mine.map(x=>x[1])).size>1) out.unclear.push(`${p.name} is in both the squad and the youth team of ${st.clubs[p.club].name}`);
+    else out.stale.push({ pid: p.id, owner: p.club, from: [...new Set(e.filter(x=>x[0]!==p.club).map(x=>x[0]))], twice: mine.length>1 }); }
+  for (const id in st.players){ const p = st.players[id]; if (p.club>=0 && !at[id]) out.unclear.push(`${p.name}'s record says ${st.clubs[p.club].name}, which does not list him`); }
+  if (st.weekStep && (out.shared.length || out.stale.length)) out.unclear.push('the game was saved in the middle of a week');
+  // the same damage a second time, in a game that says it has been put right: something else is wrong
+  for (const r of st.repaired||[]){ for (const x of out.stale) if ((r.players||[]).includes(x.pid)) out.unclear.push(`${st.players[x.pid].name} has been put right before`); }
+  out.any = !!(out.shared.length || out.stale.length || out.unclear.length); return out;
+}
+
+// A saved game looked at on a copy: what is wrong with it, if anything, and what it would be once opened. Changes nothing anywhere.
+function examineSave(data){
+  if (!data || typeof data!=='object' || !data.players || typeof data.players!=='object' || !Array.isArray(data.clubs) || !data.season) return { bad: ['not a game'] };
+  return isolated(() => { let st = null; try { st = restore(JSON.parse(JSON.stringify(data))); } catch(e){ return { bad: ['it cannot be read: '+e.message] }; }
+    let bad = null; try { bad = saveFaults(st); } catch(e){ bad = ['it cannot be checked: '+e.message]; } if (bad.length) return { bad };
+    return { bad: null, found: inspectSave(st), state: st }; });
+}
+
+// Q49, the player in two squads: only the entries that are wrong go. Answers the managers whose chosen team held such an entry.
+function repairSquads(st, stale){
+  saveCurrent(st); const touched = [];
+  for (const x of stale){ const p = st.players[x.pid];
+    for (const id of x.from){ const c = st.clubs[id]; for (const k of ['players','reserves']) c[k] = c[k].filter(q=>q!==p.id);
+      st.managers.forEach((m,i)=>{ if (m.retired || m.userClub!==id) return; for (const k of ['userSel','euroSel']) if ((m[k]||[]).includes(p.id)){ m[k] = m[k].filter(q=>q!==p.id); if (!touched.includes(i)) touched.push(i); } }); }
+    if (x.twice){ const c = st.clubs[x.owner]; for (const k of ['players','reserves']) c[k] = c[k].filter((q,i,a)=>q!==p.id || a.indexOf(q)===i); } }
+  setCurrent(st, st.cur); return touched;
+}
+// Q49, two managers at one club: the club that would take the one who leaves (the lowest computer club, as after a sacking), and the move,
+// made only when he has accepted. He is not sacked and nothing says he was. His loan goes, as whenever a manager changes club.
+function recoveryOffer(st, i){ return isolated(() => { restore(st); return withManager(st, i, s => bottomClub(s)); }); }
+function recoveryMove(st, i, clubId){ return isolated(() => { restore(st); return withManager(st, i, s => { const was = s.clubs[s.userClub]; if (!s.managers.some((m,k)=>k!==i && !m.retired && m.userClub===was.id) || isHuman(s, clubId)) return false;
+  moveManager(s, clubId, true); s.userSel = []; s.euroSel = [];
+  news(s, `By agreement you have left ${was.name} and taken over at ${s.clubs[clubId].name}. Your career record comes with you.`, 'job'); return s.userClub===clubId; }); }); }
+
+// Held against the game as it was: everything a repair must leave alone. Answers what is different that should not be (nothing, if all is well).
+function recoveryFaults(before, after, moves, stale){
+  const bad = [], same = (a,b,w) => { if (JSON.stringify(a)!==JSON.stringify(b)) bad.push(w); }, gone = new Map(); saveCurrent(before); saveCurrent(after);
+  for (const x of stale){ for (const id of x.from) gone.set(id, (gone.get(id)||new Set()).add(x.pid)); if (x.twice) gone.set(x.owner, (gone.get(x.owner)||new Set())); }
+  same(before.players, after.players, 'the players'); const to = new Set(moves.map(m=>m.to)), left = new Set(moves.map(m=>m.i));
+  before.clubs.forEach((c,i)=>{ const d = after.clubs[i]; same(c.balance, d.balance, c.name+"'s balance"); const strip = (k, x) => k==='xi' || (to.has(i) && ['ledger','ledgerCut','confidence','overdraftWeeks','training','focus','priority','retrain','trainLog'].includes(k))? undefined : x;
+    const list = q => gone.has(i)? [...new Set(q)].filter(id=>!gone.get(i).has(id)) : q; bad.push(...(JSON.stringify(Object.assign({}, c, { players: list(c.players), reserves: list(c.reserves) }), strip)===JSON.stringify(d, strip)? [] : [c.name])); });
+  before.managers.forEach((m,i)=>{ const n = after.managers[i], wrong = new Set(); for (const [c,s] of gone) if (c===m.userClub) for (const id of s) wrong.add(id);
+    if (!left.has(i)) same(Object.assign({}, m, { userSel: (m.userSel||[]).filter(id=>!wrong.has(id)), euroSel: (m.euroSel||[]).filter(id=>!wrong.has(id)) }), n, m.managerName);
+    else { same(m.trophies, n.trophies, m.managerName+"'s honours"); same(Object.assign({}, m.career, { clubs: null }), Object.assign({}, n.career, { clubs: null }), m.managerName+"'s career"); same((m.career.clubs||[]).map(c=>[c.id,c.name,c.from]), (n.career.clubs||[]).slice(0,(m.career.clubs||[]).length).map(c=>[c.id,c.name,c.from]), m.managerName+"'s clubs"); if (n.gameOver) bad.push(m.managerName+' has been sacked'); } });
+  for (const k of ['season','week','honours','records','fixtures','schedule','cups','euro','cupWinners','freeAgents','gameId']) same(before[k], after[k], k);
+  return bad;
+}
+// Can it be played? A copy is played to the end of the next season with the plainest of decisions, and thrown away. Answers what went wrong, or null.
+function trialSave(state){
+  return isolated(() => { try { const st = restore(JSON.parse(JSON.stringify(state))), end = st.season+2;
+    for (let n=0; st.season<end; n++){ if (n>3*CFG.WEEKS) return 'the seasons do not go on';
+      st.managers.forEach((m,i)=>{ if (m.retired) return; withManager(st, i, s=>{ if (s.gameOver){ for (let k=0; k<3 && s.gameOver; k++) takeSackOffer(s); } const c = s.clubs[s.userClub]; s.managers[i].pendingReview = false;
+        if (s.preseason && s.preseason.pending){ if (!s.preseason.sponsorDone) chooseSponsor(s, 0); if (!s.preseason.ticketsDone) setSeasonTickets(s, 12); } s.userSel = autoSelect(s, c, c.formation).map(x=>x.p.id); s.euroSel = s.userSel.slice(); }); });
+      const pre = activeManagers(st).map(m=>{ const c = st.clubs[m.userClub]; return [c, c.balance, c.ledger[c.ledger.length-1]]; });
+      if (subsOn(st)) subsAdvanceWeek(st); else advanceWeek(st);
+      const f = inspectSave(st); if (f.any) return 'the damage comes back';
+      for (const [c, b, last] of pre){ const i = last? c.ledger.lastIndexOf(last) : -1; if ((last && i<0) || !isHuman(st, c.id)) continue; if (c.balance!==b+c.ledger.slice(i+1).reduce((a,l)=>a+l.amount, 0)) return c.name+"'s money does not add up"; } }
+    return saveFaults(st)[0] || null; } catch(e){ return e.message; } });
+}
+
 // ---------- Exports ----------
 const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, autoSelect, tableFor, squadOf, divClubs, expectedPos,
   subsWeekStart, subsWeekPending, subsWeekView, subsWeekDecide, subsWeekContinue, subsAdvanceWeek, subsFreeze, subsThaw, subsHalfTimeSetting, subsNeedsAttention, weekFixtures, euroFixtures,
@@ -3416,8 +3515,10 @@ const Engine = { CFG, CLUB_DATA, FORMATIONS, newGame, advanceWeek, endSeason, au
   PLAN_KEYS, BALANCED, cleanPlan, planOf, setTactics, resetTactics, clubStyle, styleHint, sidePower, planFor, matchModel, playMatch, scoutReport, scoutGrade, scoutFixture, scoutEuroFixture, clubForm,
   contractAsk, offerContract, releasePlayer, freeAgentsList, signFreeAgent, playerStatus, moraleWord, moraleFactor, available, wantsYears, letGo,
   reservesOf, upgradeAcademy, promoteReserve, releaseReserve,
-  clubRecords, topClubScorers, careerOf, careerScore, careerSummary, SCORE, MODES };
-for (const k of Object.keys(Engine)){ const f = Engine[k]; if (typeof f==='function' && k!=='seedRng' && k!=='restore') Engine[k] = function(state){ rngUse(state); return f.apply(this, arguments); }; }   // (Stage S, S-d reload correction: see rngGame)
+  clubRecords, topClubScorers, careerOf, careerScore, careerSummary, SCORE, MODES,
+  examineSave, inspectSave, saveFaults, repairSquads, recoveryOffer, recoveryMove, recoveryFaults, trialSave, isolated };
+const APART = new Set(['examineSave','inspectSave','saveFaults','recoveryFaults','trialSave','isolated','repairSquads','recoveryOffer','recoveryMove']);   // (Q-d2: these look at a game that is not the one being played)
+for (const k of Object.keys(Engine)){ const f = Engine[k]; if (typeof f==='function' && k!=='seedRng' && k!=='restore' && !APART.has(k)) Engine[k] = function(state){ rngUse(state); return f.apply(this, arguments); }; }   // (Stage S, S-d reload correction: see rngGame)
 if (typeof location!=='undefined' && location && /[?&]rules=1\.7(&|$)/.test(String(location.search||''))){ CFG.TACTICS.on = false; CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; for (const k of Object.keys(CFG.QB5E)) CFG.QB5E[k] = false; CFG.START_YOUTH = false; }   // a test switch for the comparison tools: the rules of 1.7.1
 if (typeof location!=='undefined' && location && /[?&]rules=1\.8(&|$)/.test(String(location.search||''))){ CFG.TRAINING.on = false; CFG.RETRAIN.on = false; CFG.RECORDS.on = false; CFG.SCOUTING.on = false; CFG.FIXES.ET_GOALS_ONCE = false; CFG.FIXES.FREE_AGENT_COUNTERS = false; for (const k of Object.keys(CFG.QB5E)) CFG.QB5E[k] = false; CFG.START_YOUTH = false; }   // the same for the rules of 1.8.0: tactics as they are, training as it was
 if (typeof location!=='undefined' && location && /[?&]rules=qb5d(&|$)/.test(String(location.search||''))){ for (const k of Object.keys(CFG.QB5E)) CFG.QB5E[k] = false; CFG.START_YOUTH = false; }   // a test switch: the rules approved at Q-b5d, without the starting youth players
