@@ -1,0 +1,14 @@
+ok   career 0 (world 1, season 1 week 21): 7 weeks five ways, the same to the last character after every week (matches told 9, watched whole 9)
+ok   career 1 (world 18, season 2 week 28): 11 weeks five ways, the same to the last character after every week (matches told 9, watched whole 9)
+ok   career 2 (world 13, season 1 week 33): 9 weeks five ways, the same to the last character after every week (matches told 10, watched whole 10)
+ok   career 6 (world 7, season 1 week 1, three managers): 8 weeks five ways, the same to the last character after every week (matches told 22, watched whole 22)
+ok   career 10 (world 5, season 2 week 28): 10 weeks five ways, the same to the last character after every week (matches told 12, watched whole 12)
+ALL THE SAME | {"weeks":45,"matches":61,"cup":6,"europe":5,"aet":2,"pens":4,"injuries":35,"cards":162}
+ok   career 3 (world 2, season 2 week 38): 7 weeks five ways, the same to the last character after every week (matches told 7, watched whole 7)
+ok   career 4 (world 22, season 2 week 9): 10 weeks five ways, the same to the last character after every week (matches told 11, watched whole 11)
+ok   career 5 (world 12, season 3 week 1): 12 weeks five ways, the same to the last character after every week (matches told 14, watched whole 14)
+ok   career 7 (world 24, season 4 week 2): 10 weeks five ways, the same to the last character after every week (matches told 10, watched whole 10)
+ok   career 8 (world 63, season 1 week 21): 14 weeks five ways, the same to the last character after every week (matches told 15, watched whole 15)
+ok   career 9 (world 16, season 1 week 21): 7 weeks five ways, the same to the last character after every week (matches told 8, watched whole 8)
+ok   career 11 (world 59, season 2 week 28): 13 weeks five ways, the same to the last character after every week (matches told 13, watched whole 13)
+ALL THE SAME | {"weeks":73,"matches":78,"cup":12,"europe":8,"aet":6,"pens":6,"injuries":47,"cards":212}
