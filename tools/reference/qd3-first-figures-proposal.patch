@@ -1,0 +1,39 @@
+--- a/src/matchday/renderers/isometric.js
++++ b/src/matchday/renderers/isometric.js
+@@ -269,7 +269,7 @@
+     // pixels per metre when following: wider stages get bigger figures (a desktop shows 16, a phone 12)
+     // pixels per metre: 'follow' shows more pitch (16 on a desktop, 12 on a phone); 'close' sits nearer the play (24 / 16)
+     // and drops to the wider scale for a highlight that needs it (chosen by the camera at the cut)
+-    const wideP = () => (canvas && canvas.width >= 700? 16 : ISO.camera.FOLLOW_P), closeP = () => (canvas && canvas.width >= 700? 24 : 16);
++    const wantWide = () => (canvas && canvas.width >= 700? 16 : ISO.camera.FOLLOW_P), wantClose = () => (canvas && canvas.width >= 700? 24 : 16); const readP = new Set(); const usable = (p, other) => (readP.size && !readP.has(p) && readP.has(other)? other : p); const wideP = () => usable(wantWide(), wantClose()), closeP = () => { const c = wantClose(), w = wantWide(); return usable(c, w===c? c : (readP.has(w)? w : 16)); };
+     const followP = (scene, hud) => {
+       state.noShots = !!(hud && hud.fastForward);   // (Stage Q, Q-b4: no cut to the linesman or to a man coming off in a fast-forward; said before the scale is chosen)
+       if (opts.followP) return opts.followP;
+@@ -292,7 +292,7 @@
+       return ISO.camera.fkZoom(scene, P, canvas.width, canvas.height);
+     }
+     // the player sheets of the two scales this stage uses are read into their quick form (isoAssets.prime); never rejects
+-    const readSheets = () => (MD.isoAssets && MD.isoAssets.prime && opts.style!=='none')? Promise.all([closeP(), wideP()].map(s => MD.isoAssets.prime(s))).then(() => {}, () => {}) : Promise.resolve();
++    const readSheets = () => (MD.isoAssets && MD.isoAssets.prime && opts.style!=='none')? Promise.all([wantClose(), wantWide()].map(s => Promise.resolve(MD.isoAssets.prime(s)).then(() => { readP.add(s); }))).then(() => {}, () => {}) : Promise.resolve();
+     function worldFor(P){
+       let wld = worlds.get(P); if (wld) return wld;
+       if (worlds.size >= 2){ const k = worlds.keys().next().value; gone += worlds.get(k).painted(); worlds.get(k).dispose(); worlds.delete(k); }
+@@ -448,6 +448,7 @@
+       // a review build that carries two styles of player art can change between them while a match is on the screen: the
+       // style's sheets are read and the picture is drawn again where it stands (the ground is the same in both and is kept)
+       setStyle(st){ if (!MD.isoAssets || !MD.isoAssets.expects(st) || opts.style==='none') return false; opts.style = st; MD.isoAssets.setStyle(st); readSheets().then(() => { if (canvas && opts.style===st) redraw(); }); redraw(); return true; },
++      sheetsRead(){ return !MD.isoAssets || !MD.isoAssets.prime || opts.style==='none' || (readP.has(wantClose()) && readP.has(wantWide())); },
+       style(){ return opts.style || 'B'; },
+       prepare, warm, expectWave(){ waveBy = nowMs() + 6000; }, aheadCount(){ return ahead.length + (pending? 1 : 0) + (building? 1 : 0) + (warming? 1 : 0); }, tilesPainted(){ let n = 0; for (const wld of worlds.values()) n += wld.painted(); return n + gone; }, worldTiles(){ let n = 0; for (const wld of worlds.values()) n += wld.size(); return n; },
+       render(scene, hud){
+--- a/src/matchday/matchday-ui.js
++++ b/src/matchday/matchday-ui.js
+@@ -380,7 +380,7 @@
+       if (C.Track) C.Track.send('match_watched', { competition: pres.competition.kind, extra: pres.official.extra||'none', view: getView(), reduced_motion: v.reduced, build_ms: v.stat.buildMs });
+     };
+     const ready = (v.renderer && typeof v.renderer.ready==='function')? v.renderer.ready() : null;
+-    if (!ready || (v.renderer.isReady && v.renderer.isReady())) go();
++    if (!ready || (v.renderer.isReady && v.renderer.isReady() && (!v.renderer.sheetsRead || v.renderer.sheetsRead()))) go();
+     else { if (comm) comm.textContent = 'Preparing the ground...'; const cap = root.setTimeout(() => { if (S.md.viewer===v && v.renderer && v.renderer.proceed) v.renderer.proceed(); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, 6000); ready.then(() => { root.clearTimeout(cap); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, () => go()); }
+   }
+   // Mounting a view. If the one asked for cannot start (or has already broken in this match), the next is tried, Pixels

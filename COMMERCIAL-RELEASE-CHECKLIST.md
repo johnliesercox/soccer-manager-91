@@ -41,6 +41,10 @@ I am not a lawyer. Where an item is a legal question, this file records what was
 | 3.12 | **Rollback evidence** (same report, section 7): two games saved by 1.8.0 opened in 1.7.0 with every value, played on and came back | An input to 3.7, not a complete test |
 | 3.13 | **Rollback and the extra saves** (Q-d2 closeout, `MATCHDAY-STAGE-Q-D2-CLOSEOUT.md`, section 7): 1.8.0 can list more than eight saves ("Before repair" copies are extras). The next named save made in 1.7.0 keeps only the newest eight and removes the rest | An input to 3.7: the rollback proposal must say what happens to them |
 | 3.14 | **John's mandatory list for commercial migration** (23 December 2026, 17:09, `MATCHDAY-STAGE-Q-D2-REVIEW.md`, section 8): real-device migration; careers kept if the address changes; a way out of 1.7.0 if needed; recovery and rollback; migrated saves and rollback; Safari on a real device; broader mobile browsers; offline cache isolation (3.11); the Mixpanel validation | Mandatory, Milestone 5; the address and the transfer strategy early in it |
+| 3.15 | **A safe transition from 1.7.0** (John, 24 December 2026, `MATCHDAY-STAGE-Q-D2-APPROVAL.md`): how windows still running 1.7.0 are identified or retired, and how the risk of one overwriting newer progress is minimised. "A warning alone should not be assumed sufficient without assessing the practical customer experience." | Mandatory, Milestone 5, with 3.7 and 3.9 |
+| 3.16 | **The supported browser requirements** (same message), including browsers too old for the full protection of a game open in two windows (Q51) | Mandatory, Milestone 5 |
+| 3.17 | **The installed home-screen game open beside a browser tab, on a real device** (same message; Q51) | Not yet tested; with 3.6 and 3.8 |
+| 3.18 | **Rollback must keep every named save and recovery backup** (same message): "rather than allowing the older eight-save limit to discard a career" | A requirement on 3.7; the evidence is 3.13 |
 
 ## 4. How this file is kept
 
