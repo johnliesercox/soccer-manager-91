@@ -269,12 +269,19 @@
     // pixels per metre when following: wider stages get bigger figures (a desktop shows 16, a phone 12)
     // pixels per metre: 'follow' shows more pitch (16 on a desktop, 12 on a phone); 'close' sits nearer the play (24 / 16)
     // and drops to the wider scale for a highlight that needs it (chosen by the camera at the cut)
-    const wideP = () => (canvas && canvas.width >= 700? 16 : ISO.camera.FOLLOW_P), closeP = () => (canvas && canvas.width >= 700? 24 : 16);
+    // Stage Q, Q-d3, Q62 (John, 24 December 2026: "I would rather see the approved player artwork from the beginning than temporarily
+    // display the old generated figures"). A distance is used only when its sheet of players has been read. The match waits for both of its
+    // stage's (sheetsRead, matchday-ui.js); a phone turned to a size that wants one not yet read goes on at the other one, in the approved
+    // figures, and takes up the new one at a cut, never in the middle of a passage. inUse is what is being drawn from; read, what could be.
+    const wantWide = () => (canvas && canvas.width >= 700? 16 : ISO.camera.FOLLOW_P), wantClose = () => (canvas && canvas.width >= 700? 24 : 16);
+    const read = new Set(); let inUse = new Set(); const takeUp = () => { if (inUse.size!==read.size) inUse = new Set(read); };
+    const usable = P => { if (!inUse.size || inUse.has(P)) return P; let best = null; for (const q of inUse) if (best===null || Math.abs(q - P) < Math.abs(best - P)) best = q; return best; };   // (nothing read at all: as it wants, and the generated figures stand in until something is)
+    const wideP = () => usable(wantWide()), closeP = () => usable(wantClose());
     const followP = (scene, hud) => {
       state.noShots = !!(hud && hud.fastForward);   // (Stage Q, Q-b4: no cut to the linesman or to a man coming off in a fast-forward; said before the scale is chosen)
+      const snapNow = !!(hud && ((hud.sinceCut!==undefined && hud.sinceCut < 0.02) || hud.reducedMotion)); if (snapNow) takeUp();
       if (opts.followP) return opts.followP;
       if (cameraMode!=='close') return wideP();
-      const snapNow = !!(hud && ((hud.sinceCut!==undefined && hud.sinceCut < 0.02) || hud.reducedMotion));
       return scene? ISO.camera.chooseP(state, scene, hud && hud.segment, canvas.width, canvas.height, closeP(), wideP(), snapNow) : closeP();
     };
     // Stage B2, the wider phone camera for a long free kick (John, 5 December 2026, 15:03): "For closer free kicks, please
@@ -292,7 +299,9 @@
       return ISO.camera.fkZoom(scene, P, canvas.width, canvas.height);
     }
     // the player sheets of the two scales this stage uses are read into their quick form (isoAssets.prime); never rejects
-    const readSheets = () => (MD.isoAssets && MD.isoAssets.prime && opts.style!=='none')? Promise.all([closeP(), wideP()].map(s => MD.isoAssets.prime(s))).then(() => {}, () => {}) : Promise.resolve();
+    const sheetIn = P => read.has(P) || !!(MD.isoAssets && MD.isoAssets.planeState && MD.isoAssets.planeState(P, opts.style || 'B')==='ready' && read.add(P));
+    const readSheets = () => { if (!(MD.isoAssets && MD.isoAssets.prime && opts.style!=='none')) return Promise.resolve(); const st = opts.style;
+      return Promise.all([wantClose(), wantWide()].map(P => sheetIn(P) || Promise.resolve(MD.isoAssets.prime(P)).then(ok => { if (!ok || opts.style!==st) return; read.add(P); if (!inUse.size) takeUp(); }))).then(() => {}, () => {}); };   // (the first to be read is used at once: until then there is nothing better than the generated figures)
     function worldFor(P){
       let wld = worlds.get(P); if (wld) return wld;
       if (worlds.size >= 2){ const k = worlds.keys().next().value; gone += worlds.get(k).painted(); worlds.get(k).dispose(); worlds.delete(k); }
@@ -439,16 +448,18 @@
       },
       // the painted art of the style is still decoding: nothing generated is shown in its place, a plain holding frame
       // is drawn instead (the match screen waits for ready() before it starts the clock, so nothing is missed)
-      ready(){ if (!MD.isoAssets || opts.style==='none' || !MD.isoAssets.expects(opts.style || 'B')) return Promise.resolve(); assetLoad(opts.assetUrl); return MD.isoAssets.styleReady(opts.style || 'B').then(readSheets); },   // the clock waits for the sheets of this stage's two scales to be read as well
+      ready(){ if (!MD.isoAssets || opts.style==='none' || !MD.isoAssets.expects(opts.style || 'B')) return Promise.resolve(); assetLoad(opts.assetUrl); return MD.isoAssets.styleReady(opts.style || 'B').then(readSheets).then(() => { if (!playing()) takeUp(); }); },   // the clock waits for the sheets of this stage's two scales to be read as well
       isReady(){ return unpainted || !MD.isoAssets || opts.style==='none' || MD.isoAssets.isReady(opts.style || 'B'); },
       // the painted art has not arrived in time: draw anyway, with the generated figures and stands wherever a painted one
       // is missing (each takes over as it arrives)
-      proceed(){ unpainted = true; if (lastScene) redraw(); },
+      proceed(){ unpainted = true; takeUp(); if (lastScene) redraw(); },
       redraw(){ redraw(); },   // a setting that changes the picture (Names) has changed: draw it again now, playing or paused
       // a review build that carries two styles of player art can change between them while a match is on the screen: the
       // style's sheets are read and the picture is drawn again where it stands (the ground is the same in both and is kept)
-      setStyle(st){ if (!MD.isoAssets || !MD.isoAssets.expects(st) || opts.style==='none') return false; opts.style = st; MD.isoAssets.setStyle(st); readSheets().then(() => { if (canvas && opts.style===st) redraw(); }); redraw(); return true; },
+      setStyle(st){ if (!MD.isoAssets || !MD.isoAssets.expects(st) || opts.style==='none') return false; opts.style = st; read.clear(); inUse = new Set(); MD.isoAssets.setStyle(st); readSheets().then(() => { if (canvas && opts.style===st) redraw(); }); redraw(); return true; },
       style(){ return opts.style || 'B'; },
+      // whether the approved figures of both distances this stage uses can be drawn now (Q62): the clock does not start before, for up to six seconds
+      sheetsRead(){ const ok = !MD.isoAssets || !MD.isoAssets.prime || opts.style==='none' || !MD.isoAssets.expects(opts.style || 'B') || (sheetIn(wantClose()) && sheetIn(wantWide())); if (ok) takeUp(); return ok; },
       prepare, warm, expectWave(){ waveBy = nowMs() + 6000; }, aheadCount(){ return ahead.length + (pending? 1 : 0) + (building? 1 : 0) + (warming? 1 : 0); }, tilesPainted(){ let n = 0; for (const wld of worlds.values()) n += wld.painted(); return n + gone; }, worldTiles(){ let n = 0; for (const wld of worlds.values()) n += wld.size(); return n; },
       render(scene, hud){
         if (!ctx) return;

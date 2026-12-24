@@ -945,7 +945,10 @@
     for (const e of dbEvents){
       if (e.type===EV.CONSULT){
         const inner = e.meet.y? -1 : 1, rx = e.meet.x, ring = { x: rx + (rx > 0.5? -1 : 1)*1.0/B.PX, y: e.meet.y + inner*6.5/B.PY }, span = e.decideAt - e.startAt;
-        const prot = nearPt(e.teamId, (e.subject==='goal' || e.subject==='nogoal' || e.subject==='appeal')? 3 : 2, e.where, e.startAt, [e.subject==='red'? e.playerId : null]);
+        // (Stage Q, Q-d3, Q23; John, 24 December 2026: the man who has the ball stays with it. When he was one of the two nearest he ran over
+        // to protest and took it with him, up to 72 m, and it was back where it had been for the free kick. The next nearest goes.)
+        const struck = e.subject==='red'? dbEvents.find(x => x.type===EV.OFF_BALL && x.recordId===e.recordId) : null;
+        const prot = nearPt(e.teamId, (e.subject==='goal' || e.subject==='nogoal' || e.subject==='appeal')? 3 : 2, e.where, e.startAt, [e.subject==='red'? e.playerId : null, struck? struck.holderId : null]);
         const targets = {}, band = {}, anim = {};
         prot.forEach((id, i) => { targets[id] = { x: Math.max(0.02, Math.min(0.98, ring.x + (i - (prot.length - 1)/2)*1.6/B.PX)), y: ring.y + (i % 2)*0.9*inner/B.PY }; band[id] = B.BAND.RUN; anim[id] = [{ from: 0.8 + 0.3*i, to: span + 0.4, action: 'dismay', extra: { variant: 2 }, aim: { x: rx, y: e.meet.y } }]; });
         windows.push({ from: e.startAt, to: e.decideAt + 0.5, targets, band, anim, kind: 'consult', phase: 'consult', incId: e.id, consult: e, ref: { x: rx, y: e.meet.y? 0.975 : 0.025, band: e.subject==='red'? B.BAND.SPRINT : B.BAND.RUN } });   // (to a linesman who saw what he did not, from wherever play had taken him: at a sprint)

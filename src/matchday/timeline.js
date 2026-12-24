@@ -374,7 +374,10 @@
     // (a goal from the penalty spot needs its foul, its award and its wait after a kick-off: no earlier than 46 s into a half)
     for (const s of p.official.scorers){ const pen = penOfGoal[s.eventId] || null, ms = minuteStart(s.minute, s.period), lo = pen? Math.min(ms + 58, Math.max(goalLo(s.minute, s.period), periodStart(ms) + 46)) : goalLo(s.minute, s.period);
       anchorsList.push({ kind:'goal', second: Math.min(Math.max(ms + 30, lo), periodCap(s.period)), lo, cap: periodCap(s.period), s, fk: fkOfGoal[s.eventId] || null, pen }); }
-    for (const c of p.official.cards) anchorsList.push({ kind:'card', second: Math.min((c.minute-1)*60 + 15, periodCap('regulation')), lo: (c.minute-1)*60 + 2, cap: periodCap('regulation'), c });
+    // (Stage Q, Q-d3, Q63; John, 24 December 2026: "the graphical presentation follows the authoritative match record throughout extra
+    // time". A card is put in the period its minute belongs to, as every other event is. Every card used to be put within the ninety
+    // minutes, so a man the record sends off after his goal in extra time was shown going off before extra time began.)
+    for (const c of p.official.cards){ const per = c.minute > 90 && p.official.extra? 'extraTime' : 'regulation', ms = minuteStart(c.minute, per); anchorsList.push({ kind:'card', second: Math.min(ms + 15, periodCap(per)), lo: ms + 2, cap: periodCap(per), c }); }
     for (const e of FKS) if (e.outcome!=='goal'){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per); anchorsList.push({ kind:'fk', second: Math.min(ms + 42, periodCap(per)), lo: Math.max(ms + 26, periodStart(ms) + 36), cap: periodCap(per), fk: e }); }
     for (const e of PKS) if (e.outcome!=='goal'){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per); const lo = Math.min(ms + 58, Math.max(ms + 30, periodStart(ms) + 46)); anchorsList.push({ kind:'pen', second: Math.min(Math.max(ms + 44, lo), periodCap(per)), lo, cap: periodCap(per), pen: e }); }
     // ---- Stage D, D-a: the record's offsides and goals disallowed (official.incidents), each in its own minute ----
@@ -1751,6 +1754,19 @@
       kickOffFirst();
       t = spell(t, whistleAt, null);
       if (!carrier || sentOff.has(carrier.id) || offNow.has(carrier.id)) carrier = nearest(poss, bAx, bY, bAx, bY, null, false);
+      // Stage Q, Q-d3, Q23 (John, 24 December 2026: "ensure that the revised possession and commentary remain consistent with what is
+      // shown, without changing authoritative match events"). The man struck and the man who strikes him are away from the ball. When the
+      // ball had just gone to one of them, he was drawn at the incident and the ball where it had been won, up to 28 m away, and it
+      // jumped between the two. His nearest team-mate has it instead: in the one event that gave him the ball, its line, and whatever
+      // he did with it since. An official event, or a shot, is never touched: then nothing is changed.
+      if (carrier && (carrier.id===vic.id || carrier.id===off.id)){
+        const was = carrier, WON = [EV.TACKLE, EV.INTERCEPTION], since = []; let gained = null;
+        for (let i = events.length - 1; i >= 0 && events[i].matchSecond > Ti - 14; i--){ const e = events[i]; if (e.playerId!==was.id && e.toPlayerId!==was.id) continue;
+          if (e.provenance==='official' || ![EV.TACKLE, EV.INTERCEPTION, EV.CLEARANCE, EV.PASS, EV.TAKE_ON].includes(e.type)) break;
+          since.push(e); if (e.toPlayerId===was.id || WON.includes(e.type)){ gained = e; break; } }
+        if (gained){ const gave = gained.toPlayerId===was.id? gained.playerId : null; let best = null, bd = Infinity;
+          for (const pl of onPitch(poss)){ if (pl.id===vic.id || pl.id===off.id || pl.id===gave || roleOf(pl)==='GK' || since.some(e => e.toPlayerId===pl.id)) continue; const q = standing(pl, bAx, bY), d = Math.hypot((q.x - bAx)*PX, (q.y - bY)*PY); if (d < bd){ bd = d; best = pl; } }
+          if (best){ for (const e of since){ if (e===gained && gave){ e.toPlayerId = best.id; } else if (e.playerId===was.id) e.playerId = best.id; if (e.text) e.text = e.text.split(was.name).join(best.name); if (e.say) e.say = e.say.split(was.name).join(best.name); } carrier = best; } } }
       // where it happened: between where the two of them stand at the moment (they come together there), in the struck man's frame
       const vt = vic.teamId, vax = vt===poss? bAx : 1 - bAx, sv = standing(vic, vax, bY), so = standing(off, 1 - vax, bY), mx = clampAx((sv.x + 1 - so.x)/2), my = clampY((sv.y + so.y)/2);
       const place = toAbs(attackDir(p, vt, Ti), mx, my); sv.x = mx; sv.y = my;

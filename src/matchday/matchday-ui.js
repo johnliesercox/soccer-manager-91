@@ -380,7 +380,11 @@
       if (C.Track) C.Track.send('match_watched', { competition: pres.competition.kind, extra: pres.official.extra||'none', view: getView(), reduced_motion: v.reduced, build_ms: v.stat.buildMs });
     };
     const ready = (v.renderer && typeof v.renderer.ready==='function')? v.renderer.ready() : null;
-    if (!ready || (v.renderer.isReady && v.renderer.isReady())) go();
+    // (Stage Q, Q-d3, Q62: decoded is not enough. The players' sheets must have been read as well, or the first seconds are played by the old
+    // generated figures. When they have, which is every match but one opened within seconds of loading the game, it starts at once, as before.
+    // At six seconds it starts whatever has been read: from one distance if that is all there is, and only with nothing read at all by the
+    // generated figures, until the first sheet is in.)
+    if (!ready || (v.renderer.isReady && v.renderer.isReady() && (!v.renderer.sheetsRead || v.renderer.sheetsRead()))) go();
     else { if (comm) comm.textContent = 'Preparing the ground...'; const cap = root.setTimeout(() => { if (S.md.viewer===v && v.renderer && v.renderer.proceed) v.renderer.proceed(); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, 6000); ready.then(() => { root.clearTimeout(cap); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, () => go()); }
   }
   // Mounting a view. If the one asked for cannot start (or has already broken in this match), the next is tried, Pixels

@@ -807,7 +807,7 @@ const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qd2b';   // milestone 4, Stage Q, Q-d2: saves, migration and offline; Q44 and Q45 (John, 23 December 2026, 12:08); from Q-d1: Q42, two human managers never run one club (John, 23 December 2026); Q38, a club with no youth coach pays no youth coach wage (John, 22 December 2026). Before: Q-c3, smoothness and memory (the player pictures on shared pages); no change to any picture
+const APP_VERSION = '1.8.0-matchday-qd3';   // milestone 4, Stage Q, Q-d3: the ball after an off-the-ball sending-off (Q23), the approved figures from the first moment (Q62), a red card in extra time (Q63) (John, 24 December 2026). Before: Q-d2: saves, migration and offline; Q44 and Q45 (John, 23 December 2026, 12:08); from Q-d1: Q42, two human managers never run one club (John, 23 December 2026); Q38, a club with no youth coach pays no youth coach wage (John, 22 December 2026). Before: Q-c3, smoothness and memory (the player pictures on shared pages); no change to any picture
 const CHANGELOG = [
   { v:'1.8.0', when:'December 2026', notes:[
     'Three ways to follow a match. Play the match now opens a Pre-match screen, and from there you can watch the match, follow it as a text match in about 50 seconds, or take the instant result. All three give exactly the same result, and you can skip to the result at any time.',

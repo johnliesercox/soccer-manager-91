@@ -27,6 +27,11 @@ const INIT = seed => { let a = seed >>> 0; Math.random = () => { a |= 0; a = a +
     await click('[data-a="play"]', 400); await click('[data-a="pm-watch"]', 300);   // (Stage Q, Q-b5c (UI10; John, 17 December 2026): Play the match opens the Pre-match screen, and Watch the match is pressed there; before, Play played the week and Watch was on the Matchday screen. The match watched is the same.)
     await page.waitForFunction(() => { const v = window.__sm91.S.md && window.__sm91.S.md.viewer; const A = window.Matchday.isoAssets; return v && v.playback && v.playback.state().playing && v.renderer && v.renderer.isReady && v.renderer.isReady() && (!A.planeState || [12, 16, 24].every(s => ['ready', 'old way', 'no sheets', 'not read'].indexOf(A.planeState(s)) >= 0)); }, null, { timeout: 60000 });
     await page.evaluate(() => { const v = window.__sm91.S.md.viewer; if (v.playback.state().playing) v.playback.pause(); }); await sleep(500);
+    // Stage Q, Q-d3 (Q60; John, 24 December 2026: "implement the appropriate artwork-readiness check in the frame comparison tool"). The state
+    // waited for above says 'old way' while a library sheet is still being read, so the first pictures could be taken before the close camera's
+    // figures were in, and were drawn with the generated ones: how many depended on the moment. The renderer's own promise is waited for now.
+    // Five references had been taken that way; MATCHDAY-STAGE-Q-D3-CLOSEOUT.md names them, and tools/reference/qd3 keeps the old file.
+    await page.evaluate(async () => { const r = window.__sm91.S.md.viewer.renderer; await r.ready(); for (let i = 0; r.sheetsRead && !r.sheetsRead() && i < 200; i++) await new Promise(f => setTimeout(f, 50)); });
     const res = await page.evaluate(async () => {
       const v = window.__sm91.S.md.viewer, MD = window.Matchday; const wait = ms => new Promise(r => setTimeout(r, ms)); const frames = {};
       const NAMES = /[?&]pictures=m3\b/.test(location.search)? false : undefined;   // Milestone 4 Stage A2: drawn as Milestone 3 drew it, no name stands over the man on the ball; otherwise the names are part of the picture, as in the game

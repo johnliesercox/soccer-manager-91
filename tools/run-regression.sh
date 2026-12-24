@@ -43,7 +43,7 @@ fi
 SHA="$(git rev-parse --verify "$REF^{commit}" 2>/dev/null)" || { echo "not a commit: $REF"; exit 2; }
 KNOWN="test-phase25.js test-ahead.js test-camera.js"                 # the three known exceptions (STAGE-Q-BACKLOG.md): the setup stopwatch, Q25, Q30
 ALONE="test-phase25.js test-contact.js test-matchday.js test-match-records.js test-style.js"   # the suites that time themselves
-HEAVY="test-qb5b.js test-qd2-fixes.js"   # test-qd2-fixes.js times taps, and the other  needs about 4.9 GB: twice stopped by the machine for want of memory beside another suite (22 and 23 December 2026), so it runs by itself
+HEAVY="test-qb5b.js test-qd2-fixes.js test-qd3-figures.js"   # test-qd2-fixes.js times taps, test-qd3-figures.js a six-second limit, and the other  needs about 4.9 GB: twice stopped by the machine for want of memory beside another suite (22 and 23 December 2026), so it runs by itself
 CI="$OUT/ci"; LOG="$OUT/suites.log"; PRE="$OUT/prerequisites.txt"; mkdir -p "$CI" "$OUT/suites"; : > "$LOG"; : > "$PRE"
 say(){ echo "$@" | tee -a "$PRE"; }
 fail(){ say "PREREQUISITE FAILED: $*"; say "No suite was run."; exit 3; }

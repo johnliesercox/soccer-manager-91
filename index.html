@@ -5130,7 +5130,10 @@ if (typeof module!=='undefined') module.exports = Engine;
     // (a goal from the penalty spot needs its foul, its award and its wait after a kick-off: no earlier than 46 s into a half)
     for (const s of p.official.scorers){ const pen = penOfGoal[s.eventId] || null, ms = minuteStart(s.minute, s.period), lo = pen? Math.min(ms + 58, Math.max(goalLo(s.minute, s.period), periodStart(ms) + 46)) : goalLo(s.minute, s.period);
       anchorsList.push({ kind:'goal', second: Math.min(Math.max(ms + 30, lo), periodCap(s.period)), lo, cap: periodCap(s.period), s, fk: fkOfGoal[s.eventId] || null, pen }); }
-    for (const c of p.official.cards) anchorsList.push({ kind:'card', second: Math.min((c.minute-1)*60 + 15, periodCap('regulation')), lo: (c.minute-1)*60 + 2, cap: periodCap('regulation'), c });
+    // (Stage Q, Q-d3, Q63; John, 24 December 2026: "the graphical presentation follows the authoritative match record throughout extra
+    // time". A card is put in the period its minute belongs to, as every other event is. Every card used to be put within the ninety
+    // minutes, so a man the record sends off after his goal in extra time was shown going off before extra time began.)
+    for (const c of p.official.cards){ const per = c.minute > 90 && p.official.extra? 'extraTime' : 'regulation', ms = minuteStart(c.minute, per); anchorsList.push({ kind:'card', second: Math.min(ms + 15, periodCap(per)), lo: ms + 2, cap: periodCap(per), c }); }
     for (const e of FKS) if (e.outcome!=='goal'){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per); anchorsList.push({ kind:'fk', second: Math.min(ms + 42, periodCap(per)), lo: Math.max(ms + 26, periodStart(ms) + 36), cap: periodCap(per), fk: e }); }
     for (const e of PKS) if (e.outcome!=='goal'){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per); const lo = Math.min(ms + 58, Math.max(ms + 30, periodStart(ms) + 46)); anchorsList.push({ kind:'pen', second: Math.min(Math.max(ms + 44, lo), periodCap(per)), lo, cap: periodCap(per), pen: e }); }
     // ---- Stage D, D-a: the record's offsides and goals disallowed (official.incidents), each in its own minute ----
@@ -6507,6 +6510,19 @@ if (typeof module!=='undefined') module.exports = Engine;
       kickOffFirst();
       t = spell(t, whistleAt, null);
       if (!carrier || sentOff.has(carrier.id) || offNow.has(carrier.id)) carrier = nearest(poss, bAx, bY, bAx, bY, null, false);
+      // Stage Q, Q-d3, Q23 (John, 24 December 2026: "ensure that the revised possession and commentary remain consistent with what is
+      // shown, without changing authoritative match events"). The man struck and the man who strikes him are away from the ball. When the
+      // ball had just gone to one of them, he was drawn at the incident and the ball where it had been won, up to 28 m away, and it
+      // jumped between the two. His nearest team-mate has it instead: in the one event that gave him the ball, its line, and whatever
+      // he did with it since. An official event, or a shot, is never touched: then nothing is changed.
+      if (carrier && (carrier.id===vic.id || carrier.id===off.id)){
+        const was = carrier, WON = [EV.TACKLE, EV.INTERCEPTION], since = []; let gained = null;
+        for (let i = events.length - 1; i >= 0 && events[i].matchSecond > Ti - 14; i--){ const e = events[i]; if (e.playerId!==was.id && e.toPlayerId!==was.id) continue;
+          if (e.provenance==='official' || ![EV.TACKLE, EV.INTERCEPTION, EV.CLEARANCE, EV.PASS, EV.TAKE_ON].includes(e.type)) break;
+          since.push(e); if (e.toPlayerId===was.id || WON.includes(e.type)){ gained = e; break; } }
+        if (gained){ const gave = gained.toPlayerId===was.id? gained.playerId : null; let best = null, bd = Infinity;
+          for (const pl of onPitch(poss)){ if (pl.id===vic.id || pl.id===off.id || pl.id===gave || roleOf(pl)==='GK' || since.some(e => e.toPlayerId===pl.id)) continue; const q = standing(pl, bAx, bY), d = Math.hypot((q.x - bAx)*PX, (q.y - bY)*PY); if (d < bd){ bd = d; best = pl; } }
+          if (best){ for (const e of since){ if (e===gained && gave){ e.toPlayerId = best.id; } else if (e.playerId===was.id) e.playerId = best.id; if (e.text) e.text = e.text.split(was.name).join(best.name); if (e.say) e.say = e.say.split(was.name).join(best.name); } carrier = best; } } }
       // where it happened: between where the two of them stand at the moment (they come together there), in the struck man's frame
       const vt = vic.teamId, vax = vt===poss? bAx : 1 - bAx, sv = standing(vic, vax, bY), so = standing(off, 1 - vax, bY), mx = clampAx((sv.x + 1 - so.x)/2), my = clampY((sv.y + so.y)/2);
       const place = toAbs(attackDir(p, vt, Ti), mx, my); sv.x = mx; sv.y = my;
@@ -9444,7 +9460,10 @@ if (typeof module!=='undefined') module.exports = Engine;
     for (const e of dbEvents){
       if (e.type===EV.CONSULT){
         const inner = e.meet.y? -1 : 1, rx = e.meet.x, ring = { x: rx + (rx > 0.5? -1 : 1)*1.0/B.PX, y: e.meet.y + inner*6.5/B.PY }, span = e.decideAt - e.startAt;
-        const prot = nearPt(e.teamId, (e.subject==='goal' || e.subject==='nogoal' || e.subject==='appeal')? 3 : 2, e.where, e.startAt, [e.subject==='red'? e.playerId : null]);
+        // (Stage Q, Q-d3, Q23; John, 24 December 2026: the man who has the ball stays with it. When he was one of the two nearest he ran over
+        // to protest and took it with him, up to 72 m, and it was back where it had been for the free kick. The next nearest goes.)
+        const struck = e.subject==='red'? dbEvents.find(x => x.type===EV.OFF_BALL && x.recordId===e.recordId) : null;
+        const prot = nearPt(e.teamId, (e.subject==='goal' || e.subject==='nogoal' || e.subject==='appeal')? 3 : 2, e.where, e.startAt, [e.subject==='red'? e.playerId : null, struck? struck.holderId : null]);
         const targets = {}, band = {}, anim = {};
         prot.forEach((id, i) => { targets[id] = { x: Math.max(0.02, Math.min(0.98, ring.x + (i - (prot.length - 1)/2)*1.6/B.PX)), y: ring.y + (i % 2)*0.9*inner/B.PY }; band[id] = B.BAND.RUN; anim[id] = [{ from: 0.8 + 0.3*i, to: span + 0.4, action: 'dismay', extra: { variant: 2 }, aim: { x: rx, y: e.meet.y } }]; });
         windows.push({ from: e.startAt, to: e.decideAt + 0.5, targets, band, anim, kind: 'consult', phase: 'consult', incId: e.id, consult: e, ref: { x: rx, y: e.meet.y? 0.975 : 0.025, band: e.subject==='red'? B.BAND.SPRINT : B.BAND.RUN } });   // (to a linesman who saw what he did not, from wherever play had taken him: at a sprint)
@@ -14481,12 +14500,19 @@ if (typeof module!=='undefined') module.exports = Engine;
     // pixels per metre when following: wider stages get bigger figures (a desktop shows 16, a phone 12)
     // pixels per metre: 'follow' shows more pitch (16 on a desktop, 12 on a phone); 'close' sits nearer the play (24 / 16)
     // and drops to the wider scale for a highlight that needs it (chosen by the camera at the cut)
-    const wideP = () => (canvas && canvas.width >= 700? 16 : ISO.camera.FOLLOW_P), closeP = () => (canvas && canvas.width >= 700? 24 : 16);
+    // Stage Q, Q-d3, Q62 (John, 24 December 2026: "I would rather see the approved player artwork from the beginning than temporarily
+    // display the old generated figures"). A distance is used only when its sheet of players has been read. The match waits for both of its
+    // stage's (sheetsRead, matchday-ui.js); a phone turned to a size that wants one not yet read goes on at the other one, in the approved
+    // figures, and takes up the new one at a cut, never in the middle of a passage. inUse is what is being drawn from; read, what could be.
+    const wantWide = () => (canvas && canvas.width >= 700? 16 : ISO.camera.FOLLOW_P), wantClose = () => (canvas && canvas.width >= 700? 24 : 16);
+    const read = new Set(); let inUse = new Set(); const takeUp = () => { if (inUse.size!==read.size) inUse = new Set(read); };
+    const usable = P => { if (!inUse.size || inUse.has(P)) return P; let best = null; for (const q of inUse) if (best===null || Math.abs(q - P) < Math.abs(best - P)) best = q; return best; };   // (nothing read at all: as it wants, and the generated figures stand in until something is)
+    const wideP = () => usable(wantWide()), closeP = () => usable(wantClose());
     const followP = (scene, hud) => {
       state.noShots = !!(hud && hud.fastForward);   // (Stage Q, Q-b4: no cut to the linesman or to a man coming off in a fast-forward; said before the scale is chosen)
+      const snapNow = !!(hud && ((hud.sinceCut!==undefined && hud.sinceCut < 0.02) || hud.reducedMotion)); if (snapNow) takeUp();
       if (opts.followP) return opts.followP;
       if (cameraMode!=='close') return wideP();
-      const snapNow = !!(hud && ((hud.sinceCut!==undefined && hud.sinceCut < 0.02) || hud.reducedMotion));
       return scene? ISO.camera.chooseP(state, scene, hud && hud.segment, canvas.width, canvas.height, closeP(), wideP(), snapNow) : closeP();
     };
     // Stage B2, the wider phone camera for a long free kick (John, 5 December 2026, 15:03): "For closer free kicks, please
@@ -14504,7 +14530,9 @@ if (typeof module!=='undefined') module.exports = Engine;
       return ISO.camera.fkZoom(scene, P, canvas.width, canvas.height);
     }
     // the player sheets of the two scales this stage uses are read into their quick form (isoAssets.prime); never rejects
-    const readSheets = () => (MD.isoAssets && MD.isoAssets.prime && opts.style!=='none')? Promise.all([closeP(), wideP()].map(s => MD.isoAssets.prime(s))).then(() => {}, () => {}) : Promise.resolve();
+    const sheetIn = P => read.has(P) || !!(MD.isoAssets && MD.isoAssets.planeState && MD.isoAssets.planeState(P, opts.style || 'B')==='ready' && read.add(P));
+    const readSheets = () => { if (!(MD.isoAssets && MD.isoAssets.prime && opts.style!=='none')) return Promise.resolve(); const st = opts.style;
+      return Promise.all([wantClose(), wantWide()].map(P => sheetIn(P) || Promise.resolve(MD.isoAssets.prime(P)).then(ok => { if (!ok || opts.style!==st) return; read.add(P); if (!inUse.size) takeUp(); }))).then(() => {}, () => {}); };   // (the first to be read is used at once: until then there is nothing better than the generated figures)
     function worldFor(P){
       let wld = worlds.get(P); if (wld) return wld;
       if (worlds.size >= 2){ const k = worlds.keys().next().value; gone += worlds.get(k).painted(); worlds.get(k).dispose(); worlds.delete(k); }
@@ -14651,16 +14679,18 @@ if (typeof module!=='undefined') module.exports = Engine;
       },
       // the painted art of the style is still decoding: nothing generated is shown in its place, a plain holding frame
       // is drawn instead (the match screen waits for ready() before it starts the clock, so nothing is missed)
-      ready(){ if (!MD.isoAssets || opts.style==='none' || !MD.isoAssets.expects(opts.style || 'B')) return Promise.resolve(); assetLoad(opts.assetUrl); return MD.isoAssets.styleReady(opts.style || 'B').then(readSheets); },   // the clock waits for the sheets of this stage's two scales to be read as well
+      ready(){ if (!MD.isoAssets || opts.style==='none' || !MD.isoAssets.expects(opts.style || 'B')) return Promise.resolve(); assetLoad(opts.assetUrl); return MD.isoAssets.styleReady(opts.style || 'B').then(readSheets).then(() => { if (!playing()) takeUp(); }); },   // the clock waits for the sheets of this stage's two scales to be read as well
       isReady(){ return unpainted || !MD.isoAssets || opts.style==='none' || MD.isoAssets.isReady(opts.style || 'B'); },
       // the painted art has not arrived in time: draw anyway, with the generated figures and stands wherever a painted one
       // is missing (each takes over as it arrives)
-      proceed(){ unpainted = true; if (lastScene) redraw(); },
+      proceed(){ unpainted = true; takeUp(); if (lastScene) redraw(); },
       redraw(){ redraw(); },   // a setting that changes the picture (Names) has changed: draw it again now, playing or paused
       // a review build that carries two styles of player art can change between them while a match is on the screen: the
       // style's sheets are read and the picture is drawn again where it stands (the ground is the same in both and is kept)
-      setStyle(st){ if (!MD.isoAssets || !MD.isoAssets.expects(st) || opts.style==='none') return false; opts.style = st; MD.isoAssets.setStyle(st); readSheets().then(() => { if (canvas && opts.style===st) redraw(); }); redraw(); return true; },
+      setStyle(st){ if (!MD.isoAssets || !MD.isoAssets.expects(st) || opts.style==='none') return false; opts.style = st; read.clear(); inUse = new Set(); MD.isoAssets.setStyle(st); readSheets().then(() => { if (canvas && opts.style===st) redraw(); }); redraw(); return true; },
       style(){ return opts.style || 'B'; },
+      // whether the approved figures of both distances this stage uses can be drawn now (Q62): the clock does not start before, for up to six seconds
+      sheetsRead(){ const ok = !MD.isoAssets || !MD.isoAssets.prime || opts.style==='none' || !MD.isoAssets.expects(opts.style || 'B') || (sheetIn(wantClose()) && sheetIn(wantWide())); if (ok) takeUp(); return ok; },
       prepare, warm, expectWave(){ waveBy = nowMs() + 6000; }, aheadCount(){ return ahead.length + (pending? 1 : 0) + (building? 1 : 0) + (warming? 1 : 0); }, tilesPainted(){ let n = 0; for (const wld of worlds.values()) n += wld.painted(); return n + gone; }, worldTiles(){ let n = 0; for (const wld of worlds.values()) n += wld.size(); return n; },
       render(scene, hud){
         if (!ctx) return;
@@ -15303,7 +15333,11 @@ if (typeof module!=='undefined') module.exports = Engine;
       if (C.Track) C.Track.send('match_watched', { competition: pres.competition.kind, extra: pres.official.extra||'none', view: getView(), reduced_motion: v.reduced, build_ms: v.stat.buildMs });
     };
     const ready = (v.renderer && typeof v.renderer.ready==='function')? v.renderer.ready() : null;
-    if (!ready || (v.renderer.isReady && v.renderer.isReady())) go();
+    // (Stage Q, Q-d3, Q62: decoded is not enough. The players' sheets must have been read as well, or the first seconds are played by the old
+    // generated figures. When they have, which is every match but one opened within seconds of loading the game, it starts at once, as before.
+    // At six seconds it starts whatever has been read: from one distance if that is all there is, and only with nothing read at all by the
+    // generated figures, until the first sheet is in.)
+    if (!ready || (v.renderer.isReady && v.renderer.isReady() && (!v.renderer.sheetsRead || v.renderer.sheetsRead()))) go();
     else { if (comm) comm.textContent = 'Preparing the ground...'; const cap = root.setTimeout(() => { if (S.md.viewer===v && v.renderer && v.renderer.proceed) v.renderer.proceed(); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, 6000); ready.then(() => { root.clearTimeout(cap); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, () => go()); }
   }
   // Mounting a view. If the one asked for cannot start (or has already broken in this match), the next is tried, Pixels
@@ -15526,7 +15560,7 @@ const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qd2b';   // milestone 4, Stage Q, Q-d2: saves, migration and offline; Q44 and Q45 (John, 23 December 2026, 12:08); from Q-d1: Q42, two human managers never run one club (John, 23 December 2026); Q38, a club with no youth coach pays no youth coach wage (John, 22 December 2026). Before: Q-c3, smoothness and memory (the player pictures on shared pages); no change to any picture
+const APP_VERSION = '1.8.0-matchday-qd3';   // milestone 4, Stage Q, Q-d3: the ball after an off-the-ball sending-off (Q23), the approved figures from the first moment (Q62), a red card in extra time (Q63) (John, 24 December 2026). Before: Q-d2: saves, migration and offline; Q44 and Q45 (John, 23 December 2026, 12:08); from Q-d1: Q42, two human managers never run one club (John, 23 December 2026); Q38, a club with no youth coach pays no youth coach wage (John, 22 December 2026). Before: Q-c3, smoothness and memory (the player pictures on shared pages); no change to any picture
 const CHANGELOG = [
   { v:'1.8.0', when:'December 2026', notes:[
     'Three ways to follow a match. Play the match now opens a Pre-match screen, and from there you can watch the match, follow it as a text match in about 50 seconds, or take the instant result. All three give exactly the same result, and you can skip to the result at any time.',
