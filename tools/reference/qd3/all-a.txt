@@ -1,0 +1,21 @@
+worlds 301 to 303: 540 matches, 74 with a sending-off (76 cards); 470424 contacts audited; out of tolerance 20
+   world 301 week 0 s1-w1-13-1-league t=3089 Terry Foster GOAL kick 0.61 m, seen
+   world 301 week 0 s1-w1-24-16-league t=3174.4 Dennis James PASS kick 37.08 m, 0.4 s after a sending-off, seen
+   world 301 week 0 s1-w1-56-49-league t=3408.1 Kevin Watson CLEARANCE header 2.55 m
+   world 301 week 3 s1-w4-0-1-league t=3089 Clive Green GOAL kick 2.93 m, seen
+   world 301 week 3 s1-w4-36-42-league t=1581.89 Trevor Fox PASS kick 0.69 m, seen
+   world 301 week 3 s1-w4-36-42-league t=4829.3 Steve Quinn GOAL volley 3.55 m, seen
+   world 301 week 4 s1-w5-17-22-league t=5129 Tommy Baker GOAL kick 0.76 m, seen
+   world 302 week 1 s1-w2-52-58-league t=2275.98 Alun Blackmore PASS kick 1.19 m
+   world 302 week 3 s1-w4-36-33-league t=1776.96 Craig Sharp PASS kick 2.69 m
+   world 302 week 3 s1-w4-57-55-league t=3922.8 Nicky Ashcroft CLEARANCE kick 19.93 m
+   world 302 week 4 s1-w5-17-24-league t=3075.11 Scott Robinson PASS kick 0.73 m
+   world 303 week 0 s1-w1-60-53-league t=2481.1 Martin Robertson SHOT_SAVED kick 2.23 m, seen
+   world 303 week 0 s1-w1-57-62-league t=2982.94 Darren Jackson PASS kick 0.8 m, seen
+   world 303 week 2 s1-w3-43-27-cup-lc t=531.7 Lee Cox PASS kick 0.74 m
+   world 303 week 2 s1-w3-39-0-cup-lc t=2424.9 Dale Musgrove SHOT_BLOCKED block 2.34 m, seen
+   world 303 week 2 s1-w3-17-35-cup-lc t=1044.9 Duncan Murphy SHOT_BLOCKED block 1 m
+   world 303 week 3 s1-w4-17-20-league t=3441.28 Dean Morris PASS kick 6.49 m, 3185.3 s after a sending-off
+   world 303 week 3 s1-w4-18-30-league t=2244.9 Stuart Sutton SHOT_BLOCKED block 1.94 m, seen
+   world 303 week 4 s1-w5-62-52-league t=1519.6 Steve Nolan CROSS kick 1.24 m, seen
+   world 303 week 4 s1-w5-64-82-euro-ec t=81.65 Gianluca Giordano PASS kick 0.96 m, seen

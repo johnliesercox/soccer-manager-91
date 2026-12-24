@@ -1,0 +1,17 @@
+worlds 311 to 313: 540 matches, 76 with a sending-off (82 cards); 468382 contacts audited; out of tolerance 16
+   world 311 week 0 s1-w1-32-39-league t=4377.3 Micky Price GOAL volley 1.73 m, seen
+   world 311 week 0 s1-w1-57-58-league t=3531.9 Gerry Tanner SHOT_WIDE kick 0.79 m, seen
+   world 311 week 0 s1-w1-56-55-league t=2814.4 Dave Moore PASS kick 3.85 m, 0.4 s after a sending-off, seen
+   world 311 week 0 s1-w1-56-55-league t=2818.57 Dave Moore PASS kick 3.01 m, 4.6 s after a sending-off
+   world 311 week 1 s1-w2-55-57-league t=548.96 Ray Thornton PASS kick 1.14 m, seen
+   world 311 week 3 s1-w4-19-22-league t=3741.61 Ian Thornton PASS kick 1.23 m, 1962.6 s after a sending-off, seen
+   world 311 week 4 s1-w5-46-33-league t=4195.1 Billy Nixon CLEARANCE header 4.54 m
+   world 311 week 4 s1-w5-44-37-league t=2660 Danny King PASS thigh 0.51 m, seen
+   world 312 week 1 s1-w2-0-3-league t=3261.81 Billy Elliott PASS kick 3.63 m, seen
+   world 312 week 1 s1-w2-11-8-league t=898 Mark Gibson PASS deflect 1.06 m
+   world 312 week 1 s1-w2-24-28-league t=474.4 Robbie Collins PASS kick 36.94 m, 0.4 s after a sending-off, seen
+   world 312 week 1 s1-w2-24-28-league t=1349 Kerry Barker GOAL kick 2.59 m, 875.0 s after a sending-off, seen
+   world 312 week 4 s1-w5-118-88-euro-ec t=3627.8 Morten Sørensen CLEARANCE kick 9.22 m, seen
+   world 313 week 0 s1-w1-14-2-league t=3193 Malcolm Martin PASS kick 1.09 m, seen
+   world 313 week 1 s1-w2-62-63-league t=4135.7 Darren James CLEARANCE kick 1.13 m, seen
+   world 313 week 2 s1-w3-61-23-cup-lc t=4631.8 Bobby Kavanagh PASS kick 1.51 m, 332.8 s after a sending-off

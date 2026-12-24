@@ -1,0 +1,18 @@
+== qc3b round 1
+upright, ordinary highlights: 1423 frames, average 17.6 ms, 99 in 100 within 33 ms, longest 250 ms, over 20 ms 3.79%, over a tenth of a second 2 | to match second 398 | memory after 13.1 MB
+upright, a shoot-out: 1470 frames, average 17.0 ms, 99 in 100 within 33 ms, longest 50 ms, over 20 ms 1.97%, over a tenth of a second 0 | to match second 7250 | memory after 12.5 MB
+upright, ordinary highlights, another match: 1477 frames, average 16.9 ms, 99 in 100 within 33 ms, longest 33 ms, over 20 ms 1.56%, over a tenth of a second 0 | to match second 31 | memory after 13.2 MB
+upright, the shoot-out again: 1483 frames, average 16.9 ms, 99 in 100 within 17 ms, longest 117 ms, over 20 ms 0.67%, over a tenth of a second 1 | to match second 7250 | memory after 13.0 MB
+sideways, ordinary highlights: 1367 frames, average 18.3 ms, 99 in 100 within 33 ms, longest 300 ms, over 20 ms 7.68%, over a tenth of a second 2 | to match second 398 | memory after 13.1 MB
+sideways, a shoot-out: 1393 frames, average 18.0 ms, 99 in 100 within 33 ms, longest 50 ms, over 20 ms 7.47%, over a tenth of a second 0 | to match second 7250 | memory after 12.6 MB
+sideways, ordinary highlights, another match: 1436 frames, average 17.4 ms, 99 in 100 within 33 ms, longest 50 ms, over 20 ms 4.39%, over a tenth of a second 0 | to match second 31 | memory after 13.1 MB
+sideways, the shoot-out again: 1420 frames, average 17.6 ms, 99 in 100 within 33 ms, longest 34 ms, over 20 ms 5.63%, over a tenth of a second 0 | to match second 7250 | memory after 13.1 MB
+== soccer-manager-91 round 1
+upright, ordinary highlights: 1444 frames, average 17.3 ms, 99 in 100 within 33 ms, longest 217 ms, over 20 ms 2.56%, over a tenth of a second 2 | to match second 398 | memory after 13.2 MB
+upright, a shoot-out: 1500 frames, average 16.7 ms, 99 in 100 within 17 ms, longest 33 ms, over 20 ms 0.07%, over a tenth of a second 0 | to match second 7250 | memory after 12.6 MB
+upright, ordinary highlights, another match: 1494 frames, average 16.7 ms, 99 in 100 within 17 ms, longest 33 ms, over 20 ms 0.47%, over a tenth of a second 0 | to match second 31 | memory after 13.3 MB
+upright, the shoot-out again: 1496 frames, average 16.7 ms, 99 in 100 within 17 ms, longest 33 ms, over 20 ms 0.33%, over a tenth of a second 0 | to match second 7250 | memory after 13.0 MB
+sideways, ordinary highlights: 1438 frames, average 17.4 ms, 99 in 100 within 33 ms, longest 333 ms, over 20 ms 2.43%, over a tenth of a second 2 | to match second 398 | memory after 13.2 MB
+sideways, a shoot-out: 1432 frames, average 17.5 ms, 99 in 100 within 33 ms, longest 50 ms, over 20 ms 4.75%, over a tenth of a second 0 | to match second 7250 | memory after 12.6 MB
+sideways, ordinary highlights, another match: 1489 frames, average 16.8 ms, 99 in 100 within 17 ms, longest 33 ms, over 20 ms 0.81%, over a tenth of a second 0 | to match second 31 | memory after 13.2 MB
+sideways, the shoot-out again: 1454 frames, average 17.2 ms, 99 in 100 within 33 ms, longest 50 ms, over 20 ms 3.09%, over a tenth of a second 0 | to match second 7250 | memory after 13.2 MB

@@ -1,0 +1,8 @@
+upright, ordinary highlights: 1800 frames, average 16.7 ms, 99 in 100 within 17 ms, longest 17 ms, over 20 ms 0.00%, over a tenth of a second 0 | to match second 409 | memory after 13.3 MB
+upright, a shoot-out: 1801 frames, average 16.7 ms, 99 in 100 within 17 ms, longest 17 ms, over 20 ms 0.00%, over a tenth of a second 0 | to match second 7260 | memory after 12.6 MB
+upright, ordinary highlights, another match: 1801 frames, average 16.7 ms, 99 in 100 within 17 ms, longest 17 ms, over 20 ms 0.00%, over a tenth of a second 0 | to match second 31 | memory after 13.4 MB
+upright, the shoot-out again: 1801 frames, average 16.7 ms, 99 in 100 within 17 ms, longest 17 ms, over 20 ms 0.00%, over a tenth of a second 0 | to match second 7260 | memory after 13.1 MB
+sideways, ordinary highlights: 1801 frames, average 16.7 ms, 99 in 100 within 17 ms, longest 17 ms, over 20 ms 0.00%, over a tenth of a second 0 | to match second 409 | memory after 12.7 MB
+sideways, a shoot-out: 1801 frames, average 16.7 ms, 99 in 100 within 17 ms, longest 17 ms, over 20 ms 0.00%, over a tenth of a second 0 | to match second 7260 | memory after 12.8 MB
+sideways, ordinary highlights, another match: 1801 frames, average 16.7 ms, 99 in 100 within 17 ms, longest 17 ms, over 20 ms 0.00%, over a tenth of a second 0 | to match second 31 | memory after 13.2 MB
+sideways, the shoot-out again: 1801 frames, average 16.7 ms, 99 in 100 within 17 ms, longest 17 ms, over 20 ms 0.00%, over a tenth of a second 0 | to match second 7260 | memory after 13.2 MB

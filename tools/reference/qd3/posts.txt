@@ -1,0 +1,12 @@
+both sides on Work it in
+      40 matches, 439 left out for another plan
+   phone 360x640 336x396: 462 highlights (255 at the wider scale), 186447 frames: ball in view 99.9%, shots: striker and ball at the strike 100.0% of 309, both posts at the arrival 100.0% of 191, striker and both posts throughout 60.1% of 18621 frames
+   phone 390x664 366x411: 462 highlights (250 at the wider scale), 186447 frames: ball in view 99.9%, shots: striker and ball at the strike 100.0% of 309, both posts at the arrival 100.0% of 191, striker and both posts throughout 66.5% of 18621 frames
+both sides Balanced
+      40 matches, 146 left out for another plan
+   phone 360x640 336x396: 469 highlights (270 at the wider scale), 188558 frames: ball in view 99.8%, shots: striker and ball at the strike 100.0% of 319, both posts at the arrival 100.0% of 202, striker and both posts throughout 61.7% of 19784 frames
+   phone 390x664 366x411: 469 highlights (262 at the wider scale), 188558 frames: ball in view 99.8%, shots: striker and ball at the strike 100.0% of 319, both posts at the arrival 100.0% of 202, striker and both posts throughout 67.9% of 19784 frames
+both sides Shoot on sight
+      40 matches, 746 left out for another plan
+   phone 360x640 336x396: 450 highlights (261 at the wider scale), 179659 frames: ball in view 99.7%, shots: striker and ball at the strike 100.0% of 292, both posts at the arrival 97.9% of 194, striker and both posts throughout 58.1% of 19302 frames
+   phone 390x664 366x411: 450 highlights (254 at the wider scale), 179659 frames: ball in view 99.7%, shots: striker and ball at the strike 100.0% of 292, both posts at the arrival 98.5% of 194, striker and both posts throughout 64.5% of 19302 frames

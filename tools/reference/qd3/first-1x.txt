@@ -1,0 +1,9 @@
+phone upright, 0 s on the club screen: match starts 6.0 s after opening; none | turned in the match: none | read at ms {"12":6153,"16":6007}
+phone upright, 5 s on the club screen: match starts 10.7 s after opening; none | turned in the match: none | read at ms {"12":10685,"16":10685}
+phone upright, 15 s on the club screen: match starts 20.7 s after opening; none | turned in the match: none | read at ms {"12":20652,"16":20652}
+phone sideways, 0 s on the club screen: match starts 6.0 s after opening; 108 frames with generated men, from 0 to 1778 ms | turned in the match: 75 frames with generated men, from 178 to 1404 ms | read at ms {"16":6042,"24":7820}
+phone sideways, 5 s on the club screen: match starts 10.5 s after opening; none | turned in the match: 75 frames with generated men, from 123 to 1345 ms | read at ms {"16":10488,"24":10488}
+phone sideways, 15 s on the club screen: match starts 20.5 s after opening; none | turned in the match: 75 frames with generated men, from 107 to 1326 ms | read at ms {"16":20503,"24":20503}
+desktop, 0 s on the club screen: match starts 5.9 s after opening; 121 frames with generated men, from 0 to 1997 ms | read at ms {"16":5872,"24":7868}
+desktop, 5 s on the club screen: match starts 10.8 s after opening; none | read at ms {"16":10749,"24":10749}
+desktop, 15 s on the club screen: match starts 21.4 s after opening; none | read at ms {"16":21392,"24":21392}
