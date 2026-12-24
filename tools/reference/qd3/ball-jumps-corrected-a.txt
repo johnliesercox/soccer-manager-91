@@ -1,0 +1,4 @@
+worlds 101 to 126: 5200 matches, 108 off-the-ball incidents; the ball jumps in 3
+   world 105 s1-w1-27-24-league incident 4708: 1 jumps, the largest 8 m at 30.8 s from it; has the ball at the whistle 397, struck 439, offender 394; last to have it INTERCEPTION 397@4702
+   world 115 s1-w4-34-33-league incident 2788: 1 jumps, the largest 10 m at 31.0 s from it; has the ball at the whistle 554, struck 533, offender 560; last to have it INTERCEPTION 554@2786
+   world 122 s1-w6-45-40-league incident 3208: 1 jumps, the largest 6 m at 30.8 s from it; has the ball at the whistle 655, struck 643, offender 735; last to have it CLEARANCE 655@3207

@@ -21,3 +21,14 @@
      for (const e of FKS) if (e.outcome!=='goal'){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per); anchorsList.push({ kind:'fk', second: Math.min(ms + 42, periodCap(per)), lo: Math.max(ms + 26, periodStart(ms) + 36), cap: periodCap(per), fk: e }); }
      for (const e of PKS) if (e.outcome!=='goal'){ const per = e.minute > 90? 'extraTime' : 'regulation', ms = minuteStart(e.minute, per); const lo = Math.min(ms + 58, Math.max(ms + 30, periodStart(ms) + 46)); anchorsList.push({ kind:'pen', second: Math.min(Math.max(ms + 44, lo), periodCap(per)), lo, cap: periodCap(per), pen: e }); }
      // ---- Stage D, D-a: the record's offsides and goals disallowed (official.incidents), each in its own minute ----
+@@ -1751,6 +1751,10 @@
+       kickOffFirst();
+       t = spell(t, whistleAt, null);
+       if (!carrier || sentOff.has(carrier.id) || offNow.has(carrier.id)) carrier = nearest(poss, bAx, bY, bAx, bY, null, false);
++      // the man struck and the man who strikes him are away from the ball: when the last ball before it went to one of them, the
++      // team-mate nearest to where it went has it instead
++      if (carrier && (carrier.id===vic.id || carrier.id===off.id)){ const was = carrier, gave = events.filter(e => e.matchSecond > Ti - 12 && e.toPlayerId===was.id).map(e => e.playerId); let best = null, bd = Infinity; for (const pl of onPitch(poss)){ if (pl.id===vic.id || pl.id===off.id || gave.includes(pl.id) || roleOf(pl)==='GK') continue; const q = standing(pl, bAx, bY), d = Math.hypot((q.x - bAx)*PX, (q.y - bY)*PY); if (d < bd){ bd = d; best = pl; } }
++        if (best){ for (let i = events.length - 1; i >= 0 && events[i].matchSecond > Ti - 12; i--){ const e = events[i]; if (e.playerId===best.id || e.toPlayerId===best.id) break; if (e.playerId===was.id) e.playerId = best.id; if (e.toPlayerId===was.id) e.toPlayerId = best.id; if (e.text) e.text = e.text.split(was.name).join(best.name); } carrier = best; } }
+       // where it happened: between where the two of them stand at the moment (they come together there), in the struck man's frame
+       const vt = vic.teamId, vax = vt===poss? bAx : 1 - bAx, sv = standing(vic, vax, bY), so = standing(off, 1 - vax, bY), mx = clampAx((sv.x + 1 - so.x)/2), my = clampY((sv.y + so.y)/2);
+       const place = toAbs(attackDir(p, vt, Ti), mx, my); sv.x = mx; sv.y = my;

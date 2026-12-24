@@ -1,0 +1,21 @@
+Full regression of 85de51640bd62c6bf24253f7556347201558920a
+Finished 2026-12-24 15:39:01. Prerequisites: all seven prepared and checked before the first suite (prerequisites.txt).
+93 suites, 90 passed, 3 did not. 10908 suite-seconds in all.
+
+  test-ahead.js: KNOWN exception (exit 1 87s)
+      FAIL 1164x756: during play, a goal and its wave included, a frame paints one tile at most, almost always (3 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 16)
+      PAINT-AHEAD TESTS FAILED
+
+  test-camera.js: KNOWN exception (exit 1 67s)
+      FAIL phone 360x640: the camera stays within its pan cap (over on 153 frames)
+
+  test-phase25.js: KNOWN exception (exit 1 65s)
+      FAIL scene build under 400ms per match (491)
+      1 FAILURES
+
+Nothing failed outside the three known exceptions.
+
+Checks worth reading even when they pass:
+  test-dev-split.js: 29 passed, 0 failed  (29 when both previews are present)
+  test-style.js: cost: a timeline builds in 9.1 ms with no lean and 18.6 ms leaning (two passes), a small part of the 350 ms a scene take
+  test-hof.js: exit 0 22s

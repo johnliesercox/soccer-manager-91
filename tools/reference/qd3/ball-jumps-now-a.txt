@@ -1,0 +1,15 @@
+worlds 101 to 126: 5200 matches, 108 off-the-ball incidents; the ball jumps in 14
+   world 101 s1-w3-31-12-cup-lc incident 448: 1 jumps, the largest 13 m at 2.9 s from it; has the ball at the whistle 203, struck 506, offender 203 HOLDER IS OFFENDER; last to have it TACKLE 203@445 SHOWN
+   world 102 s1-w4-1-3-league incident 2008: 1 jumps, the largest 23 m at 3.0 s from it; has the ball at the whistle 32, struck 32, offender 50 SAME MAN; last to have it TACKLE 32@2008 SHOWN
+   world 105 s1-w1-27-24-league incident 4708: 1 jumps, the largest 8 m at 30.8 s from it; has the ball at the whistle 397, struck 439, offender 394; last to have it INTERCEPTION 397@4702
+   world 108 s1-w1-34-42-league incident 4288: 1 jumps, the largest 12 m at 2.9 s from it; has the ball at the whistle 560, struck 560, offender 675 SAME MAN; last to have it CLEARANCE 560@4287 SHOWN
+   world 108 s1-w5-127-66-euro-ec incident 3208: 1 jumps, the largest 12 m at 3.0 s from it; has the ball at the whistle 2040, struck 2040, offender 1066 SAME MAN; last to have it CLEARANCE 2040@3205 SHOWN
+   world 111 s1-w3-40-4-cup-lc incident 573: 1 jumps, the largest 14 m at 2.9 s from it; has the ball at the whistle 74, struck 74, offender 648 SAME MAN; last to have it INTERCEPTION 74@573 SHOWN
+   world 115 s1-w4-34-33-league incident 2788: 1 jumps, the largest 10 m at 31.0 s from it; has the ball at the whistle 554, struck 533, offender 560; last to have it INTERCEPTION 554@2786
+   world 116 s1-w5-70-65-euro-ec incident 388: 1 jumps, the largest 11 m at 2.9 s from it; has the ball at the whistle 1051, struck 1051, offender 1131 SAME MAN; last to have it INTERCEPTION 1051@385 SHOWN
+   world 120 s1-w3-10-37-cup-lc incident 1288: 6 jumps, the largest 9 m at 25.9 s from it; has the ball at the whistle 596, struck 608, offender 162; last to have it TACKLE 596@1283 SHOWN
+   world 122 s1-w2-43-32-league incident 4348: 1 jumps, the largest 28 m at 2.9 s from it; has the ball at the whistle 697, struck 697, offender 515 SAME MAN; last to have it TACKLE 697@4345 SHOWN
+   world 122 s1-w6-45-40-league incident 3208: 1 jumps, the largest 6 m at 30.8 s from it; has the ball at the whistle 655, struck 643, offender 735; last to have it CLEARANCE 655@3207
+   world 123 s1-w1-2-5-league incident 3268: 1 jumps, the largest 28 m at 3.0 s from it; has the ball at the whistle 91, struck 91, offender 36 SAME MAN; last to have it TACKLE 91@3268 SHOWN
+   world 123 s1-w5-20-22-league incident 4048: 1 jumps, the largest 9 m at 3.0 s from it; has the ball at the whistle 325, struck 325, offender 367 SAME MAN; last to have it INTERCEPTION 325@4045 SHOWN
+   world 126 s1-w1-48-62-league incident 3568: 1 jumps, the largest 25 m at 3.0 s from it; has the ball at the whistle 1002, struck 1002, offender 773 SAME MAN; last to have it INTERCEPTION 1002@3564 SHOWN
