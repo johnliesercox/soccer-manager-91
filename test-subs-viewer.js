@@ -135,7 +135,10 @@ console.log('8. in the browser');
   // the first-half screen did after Play. That the week stops at half-time is checked below, once the first halves have been played.
   ok(await scr() === 'prematch' && await page.evaluate(() => !window.__sm91.S.state.weekStep) && !!(await page.$('[data-a="pm-htwatch"]')) && !!(await page.$('[data-a="pm-htskip"]')) && !!(await page.$('[data-a="pm-htkeep"]')), 'Play the match opens the Pre-match screen with the three first-half choices, and nothing is played');
   const ev = () => page.evaluate(() => { const v = window.__sm91.S.md && window.__sm91.S.md.viewer; return v? v.pres.events.map(e => e.type + '|' + e.matchSecond + '|' + (e.playerId||'')).join(';') : null; });
-  await page.click('[data-a="pm-htwatch"]'); await sleep(3000);
+  // Stage Q, Q-d3 (Q62; John, 24 December 2026: "I'm happy to accept a slightly longer initial wait when the artwork has not yet loaded").
+  // This page is opened and its match watched within seconds, so the match now waits for the players' artwork first, for up to six seconds. The
+  // clock is waited for instead of a fixed three seconds, with a limit of its own; what is then checked is as it was.
+  await page.click('[data-a="pm-htwatch"]'); await page.waitForFunction(() => { const v = window.__sm91.S.md && window.__sm91.S.md.viewer; return v && v.playback && v.playback.state().playing; }, null, { timeout: 15000 }).catch(() => {}); await sleep(3000);
   ok(await page.evaluate(() => { const ws = window.__sm91.S.state.weekStep; return !!ws && ws.step === 'half'; }), 'the week stops at half-time on the first half');
   const clock = await text('#md-clock'); const e1 = await ev();
   ok(/First half/.test(clock) && !!e1 && !/SECOND_HALF|FULL_TIME/.test(e1), `the first half plays (${clock.trim()}), with nothing of the second half in it`);

@@ -1,0 +1,28 @@
+Full regression of fd03f894683a48488304128997a9758b27f89c79
+Finished 2026-12-24 20:30:25. Prerequisites: all seven prepared and checked before the first suite (prerequisites.txt).
+95 suites, 90 passed, 5 did not. 11035 suite-seconds in all.
+
+  test-ahead.js: KNOWN exception (exit 1 102s)
+      FAIL 1164x756: during play, a goal and its wave included, a frame paints one tile at most, almost always (3 of 2950 frames painted more, none more than 4; without painting ahead the worst frame painted 16)
+      PAINT-AHEAD TESTS FAILED
+
+  test-camera.js: KNOWN exception (exit 1 71s)
+      FAIL phone 360x640: the camera stays within its pan cap (over on 153 frames)
+
+  test-qd2-browser.js: NOT KNOWN (exit 1 459s)
+        FAIL the page is now 1.8.0-matchday-qd3
+        FAIL tapped: this version
+
+  test-subs-viewer.js: NOT KNOWN (exit 1 117s)
+        FAIL the first half plays (00:00  Kick-off), with nothing of the second half in it
+
+  test-phase25.js: KNOWN exception (exit 1 83s)
+      FAIL scene build under 400ms per match (715)
+      1 FAILURES
+
+2 suite(s) failed that are NOT known exceptions.
+
+Checks worth reading even when they pass:
+  test-dev-split.js: 29 passed, 0 failed  (29 when both previews are present)
+  test-style.js: cost: a timeline builds in 10.6 ms with no lean and 19.5 ms leaning (two passes), a small part of the 350 ms a scene tak
+  test-hof.js: exit 0 22s

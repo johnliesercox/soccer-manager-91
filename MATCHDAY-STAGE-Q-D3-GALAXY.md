@@ -1,28 +1,31 @@
 # Galaxy session 2: watching normal matchdays (Q-d3)
 
-**For John. About one hour.** Galaxy S23 Ultra, Chrome. The game in this copy is the approved build, `1.8.0-matchday-qd2b`. None of the
-corrections proposed in `MATCHDAY-STAGE-Q-D3.md` are in it.
+**For John. About one hour.** Galaxy S23 Ultra, Chrome. The game in this copy is the corrected build,
+`1.8.0-matchday-qd3`, with the three corrections you approved on 24 December. It replaces the copy sent earlier that day: please delete
+that one.
 
 **Your existing careers are safe.** It is the same kind of copy as session 1: its own names, nothing sent, ladder and usage counts off.
 The two sessions can be done in either order.
+
+**One copy will do for both.** You can use this file for session 1 as well, with the same eight-manager sample. The strip will then say
+**TEST COPY 2 (qd3)** instead of qd2b.
 
 **How to watch.** Please play as you would on an evening at home, not as an inspection. If you don't notice something, that is the
 answer. Don't look for small differences.
 
 ## The two files
 
-* `sm91-galaxy-test-2.html`: the test copy (16 MB). The strip on the title screen says **TEST COPY 2**.
-* `sample-southampton-cup-tie.sm91`: Southampton, who wear stripes, just before a cup tie that goes to a shoot-out.
+* `sm91-galaxy-test-2.html`: the test copy (16 MB). The strip on the title screen says **TEST COPY 2 (qd3)**.
+* `sample-southampton-cup-tie.sm91`: the same file as before. Southampton, who wear stripes, just before a cup tie that goes to a shoot-out.
 
 Download both to the phone. Open the first from the Files app, choosing Chrome.
 
 ## Part 1. The first match, straight away (5 minutes)
 
 1. Open the copy, start a new game with one manager and get to a match **as quickly as you can**. Watch the first ten seconds.
-   Do the players look right from the first moment?
-2. While that match plays, **turn the phone on its side**. Watch the players for the next few seconds. Do they change?
-
-*This is the fault behind Q60. If you never see it, that tells us how much it matters.*
+   Do the players look right from the first moment? You may see "Preparing the ground..." first. Note roughly how long.
+2. While that match plays, **turn the phone on its side**. The players should stay the same men in the same style. Their size may change
+   once, at the next cut.
 
 ## Part 2. Three matches held upright (20 minutes)
 
@@ -52,8 +55,8 @@ Download both to the phone. Open the first from the Files app, choosing Chrome.
 "Fine" is a complete answer.
 
 ```
-1.  Players right from the first moment?
-2.  Turning the phone: did the players change?  for how long:
+1.  Players right from the first moment?  waited roughly ____ seconds
+2.  Turning the phone: anything odd about the players?
 3-4. Three matches upright: any stop, stutter or jump? where:
      Lost the ball or a goal unclear? where:
 6.  Shoot-out: smooth and clear?
