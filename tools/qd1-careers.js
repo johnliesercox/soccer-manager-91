@@ -31,6 +31,7 @@
 //   stress   one single-player career of 50 seasons
 //   extreme  boundary states put into a game in season 2 and played on for 3 seasons (see EXTREME below)
 //   smoke    two short careers, to try the tool
+//   preview  two kinds of start, one and four managers, two seeds, 5 seasons (Q-d4: with QD1_SUBS=1, the rules-on preview)
 //
 //   node tools/qd1-careers.js <set> <out-dir> [--only n]
 const path = require('path'), fs = require('fs'), zlib = require('zlib');
@@ -45,7 +46,10 @@ if (process.env.QD1_TRACE){ const ring = []; const listsOk = st => { const own =
   for (const k of Object.keys(E)){ const f = E[k]; if (typeof f !== 'function' || ['restore', 'seedRng', 'autoSelect', 'squadOf', 'reservesOf', 'freeAgentsList', 'contractAsk', 'safetyCost', 'overdraftLimit', 'loanMax', 'ticketOf', 'valueFor', 'isHuman', 'activeManagers', 'careerOf', 'careerSummary', 'clubRecords', 'topClubScorers', 'topScorers', 'saveVersion', 'saveCurrent'].includes(k)) continue;
     E[k] = function(){ const st = arguments[0]; const r = f.apply(this, arguments); if (st && st.clubs && st.players){ ring.push(`${k}(${[].slice.call(arguments, 1).map(x => JSON.stringify(x)).join(', ')}) cur=${st.cur} club=${st.userClub} s${st.season}w${st.week} -> ${JSON.stringify(r === undefined ? null : r).slice(0, 80)}`); if (ring.length > 30) ring.shift();
       const bad = listsOk(st); if (bad){ console.log('LISTS BROKEN after ' + k + ': ' + bad + '\n  ' + ring.join('\n  ')); process.exit(3); } } return r; }; } }
-if (E.CFG.SUBS && E.CFG.SUBS.on) throw new Error('the substitution rules are on: this is not the customer build');
+// QD1_SUBS=1 (Q-d4, plan 5.10): the same careers and the same checks with the substitution rules on, as the rules-on preview has them. Without it
+// the tool is what it was, and still refuses to run with the rules on.
+const SUBS = process.env.QD1_SUBS === '1'; if (SUBS) E.CFG.SUBS.on = true; const advance = st => SUBS ? E.subsAdvanceWeek(st) : E.advanceWeek(st);
+if (!SUBS && E.CFG.SUBS && E.CFG.SUBS.on) throw new Error('the substitution rules are on: this is not the customer build');
 
 const NAMES = ['Ann', 'Bob', 'Cat', 'Dan', 'Eve', 'Fay', 'Gus', 'Hal'];
 const MAXM = { classic: 8, skint: 8, relegation: 4, giant: 4, big: 4 };
@@ -189,7 +193,7 @@ function career(cfg){
     // just arrived at is checked from its balance on arrival)
     for (const [id, b] of pre) if (!pre2.has(id)) pre.delete(id); else if (st.clubs[id].ledger.length === 0 && b.last) pre.set(id, pre2.get(id));
     if (st.week === E.CFG.WEEKS && ages){ ages.clear(); for (const id in st.players){ const p = st.players[id]; ages.set(+id, [p.age, p.club, !!p.reserve, p.club >= 0 && E.isHuman(st, p.club)]); } }   // (as the season ends)
-    const res = E.advanceWeek(st) || []; w++;
+    const res = advance(st) || []; w++;
     const lw = st.lastWeek; if (lw){ if (lw.type === 'league') C.weeks.league++; else if (lw.type === 'cup') C.weeks.cup++; else C.weeks.other++; }
     const hum = humanIds(st);
     for (const m of res){ if (m.extra === 'aet') C.extra.aet++; else if (m.extra && /^pens/.test(m.extra)) C.extra.pens++;
@@ -222,7 +226,7 @@ function career(cfg){
           const keepAges = ages; ages = null; playWeek(); playWeek(); ages = keepAges; const aRaw = serialize(st);
           const re = E.restore(keep); E.seedRng(seedHere); const R2 = rngOf(0); R2.set(rs); let w2 = w0;
           const C2 = { fail(){}, finding(){}, counts: {}, sacked: 0, sackOffersTaken: 0, jobsTaken: 0, buys: 0, loans: 0, keepYouth: C.keepYouth, notes: [] };
-          for (let k = 0; k < 2; k++){ stay(re); if (cfg.event && cfg.event.at(re)) cfg.event.run(re, C2, R2); for (let i = 0; i < re.managers.length; i++) if (!re.managers[i].retired) E.withManager(re, i, s => decide(s, R2, i, w2, C2)); E.advanceWeek(re); w2++; }
+          for (let k = 0; k < 2; k++){ stay(re); if (cfg.event && cfg.event.at(re)) cfg.event.run(re, C2, R2); for (let i = 0; i < re.managers.length; i++) if (!re.managers[i].retired) E.withManager(re, i, s => decide(s, R2, i, w2, C2)); advance(re); w2++; }
           const bRaw = serialize(re), a = serialize(E.restore(JSON.parse(aRaw))), b = serialize(E.restore(JSON.parse(bRaw))); C.counts.reloads++;
           if (a !== b){ let k = 0; while (k < a.length && a[k] === b[k]) k++; C.fail(`saved and loaded at the end of season ${season0}: the next two weeks differ (first at character ${k}: ${a.slice(Math.max(0, k - 80), k + 60)} | ${b.slice(Math.max(0, k - 80), k + 60)})`); }
           if (R.get() !== R2.get()) C.fail('the decisions after a reload were not the same');
@@ -276,6 +280,7 @@ function careers(set){
   if (set === 'long-no-youth'){ L.push({ id: 'long-1n', mode: 'classic', managers: 1, seed: 81001, youth: false, seasons: 25 }); L.push({ id: 'long-8n', mode: 'classic', managers: 8, seed: 81002, youth: false, seasons: 25 }); }   // (John, 23 December 2026: the long careers without the starting youth players)
   if (set === 'stress') L.push({ id: 'stress-50', mode: 'classic', managers: 1, seed: 91001, youth: true, seasons: 50 });
   if (set === 'extreme') EXTREME.forEach((ev, k) => L.push({ id: `extreme-${k + 1}`, mode: k % 2 ? 'skint' : 'classic', managers: 1, seed: 61001 + k, youth: true, seasons: 4, event: ev }));
+  if (set === 'preview') for (const mode of ['classic', 'relegation']) for (const mg of [1, 4]) for (const k of [0, 1]) L.push({ id: `preview-${++n}`, mode, managers: mg, seed: 80001 + 97 * k + mg, youth: true, seasons: 5 });   // (Q-d4; with QD1_SUBS=1)
   if (set === 'smoke'){ L.push({ id: 'smoke-1', mode: 'classic', managers: 1, seed: 5, youth: true, seasons: 2 }); L.push({ id: 'smoke-4', mode: 'big', managers: 4, seed: 6, youth: false, seasons: 2 }); }
   return ONLY ? L.filter((x, i) => i + 1 === ONLY) : L;
 }
@@ -283,7 +288,7 @@ function careers(set){
 const results = [], lines = [];
 const say = s => { console.log(s); lines.push(s); };
 const list = careers(SET); if (!list.length) throw new Error('no careers in set ' + SET);
-say(`Q-d1 careers, set "${SET}": ${list.length} careers, the customer rules (every approved rule on, Q38 included; substitution rules off).`);
+say(`Q-d1 careers, set "${SET}": ${list.length} careers, the customer rules (every approved rule on, Q38 included; substitution rules ${SUBS ? 'on: the preview' : 'off'}).`);
 for (const cfg of list){
   const r = career(cfg); results.push(r);
   const sz = r.sizes.length ? r.sizes[r.sizes.length - 1] : null;

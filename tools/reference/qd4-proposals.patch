@@ -1,0 +1,64 @@
+--- a/ui.html
++++ b/ui.html
+@@ -285,6 +285,7 @@
+ body.pd .bal{font-size:18px;font-weight:700;color:var(--amber);font-variant-numeric:tabular-nums;white-space:nowrap}
+ body.pd .bal.neg{color:var(--warn)}
+ body.pd .clubbar{padding:7px 12px 6px;border-bottom:2px solid var(--amber);background:#0C1F30 var(--stad) right bottom/auto 100% no-repeat}
++@media (max-width:374px){body.pd .brand{gap:7px}body.pd .brand .st{letter-spacing:.25px;padding-right:8px}body.pd .brand .bal{font-size:16.5px}}   /* (Q65) */
+ body.pd header .club{color:var(--tx);font-size:20px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;line-height:1.1;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+ body.pd header .club .mg{font-size:12px;font-weight:500;color:var(--tx2);text-transform:none;letter-spacing:0}
+ /* type */
+@@ -753,6 +754,13 @@
+ body.pd.md-wide .action .b.quiet.on,body.pd.md-wide .action .b.quiet.on:hover{background:rgba(255,172,34,.12);color:var(--amber);box-shadow:inset 0 0 0 1.5px var(--amber)}
+ @media (max-width:380px){body.pd .md-controls2 .b{font-size:12px;padding:9px 4px}}
+ @media (max-width:899px) and (orientation:portrait){body.pd.md-wide .action .md-controls .b,body.pd .md-controls2 .b,body.pd.md-wide .action .b[data-a="md-fulltime"]{min-height:44px}}
++/* (Q67) a phone held sideways: the bars give the room back to the page; nothing is taken away */
++@media (orientation:landscape) and (max-height:450px){
++body.pd .brand{padding-top:calc(3px + env(safe-area-inset-top));padding-bottom:3px}body.pd .clubbar{padding:3px 12px}body.pd header .club{font-size:16px}
++body.pd nav button{flex-direction:row;gap:7px;min-height:44px;padding:4px 2px}body.pd nav button .ic{width:18px;height:18px}
++body.pd .pm-act{display:flex;gap:8px;align-items:stretch}body.pd .pm-act .pm-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}body.pd .pm-act .pm-go{flex:3;margin:0}body.pd .pm-act>.b{flex:1;margin:0}
++body.md-wide .md-wrap{position:relative}body.md-wide .md-clock{position:absolute;top:9px;left:calc(50% + 52px);margin:0}
++}
+ </style>
+ </head>
+ <body class="pd">
+@@ -3026,7 +3034,7 @@
+   const now = clock(); tapAt = when>0 && when<=now? when : now;
+   const view = a.startsWith('md-') || a.startsWith('mt-') || a==='skipanim';   // the match viewer's own controls: they only show what is already stored
+   if (S.stale && !a.startsWith('stale') && a!=='exportgame'){ go('conflict'); return; }
+-  if (real && COMMITS.has(a) && tapAt-lastCommit<TAP_GAP) return;
++  if (real && (COMMITS.has(a) || a==='priority') && tapAt-lastCommit<TAP_GAP) return;   // (Q61: "Make him the priority player" comes up where "List him" was)
+   if (!view && !S.stale && await lookAgain()){ if (S.stale || a!=='continue'){ if (!S.stale) render(); return; } if (!S.hasSave){ render(); return; } }   // (Q51)
+   if (armed && CONFIRMS[a]!==armed.flag){ const had = S.screen; disarm(); if (a==='exportgame' || a==='importgame') if (S.screen===had) render(); }
+   realTap = !!real; try{ await act(a, d); } finally { realTap = false; if (COMMITS.has(a) && !armed) lastCommit = clock(); }
+--- a/src/matchday/matchday-ui.js
++++ b/src/matchday/matchday-ui.js
+@@ -367,7 +367,7 @@
+     // renderer draws its holding frame; six seconds at most, after which the match is shown with the generated figures
+     // and stands wherever the painted ones are still missing (they take over as they arrive)
+     const go = () => {
+-      if (S.md.viewer!==v || v.started) return; v.started = true;
++      if (!S.md || S.md.viewer!==v || v.started) return; v.started = true;
+       MD.audio.start();
+       // review aid: ?t=1640 opens the first match watched at that match second (once), so an incident can be found again
+       try { const q = new URLSearchParams(root.location.search||''); const tq = q.get('t'); if (tq!==null && isFinite(+tq) && !MD.ui._seeked){ MD.ui._seeked = true; v.playback.seek(Math.max(0, +tq)); } } catch(e){}
+@@ -385,7 +385,7 @@
+     // At six seconds it starts whatever has been read: from one distance if that is all there is, and only with nothing read at all by the
+     // generated figures, until the first sheet is in.)
+     if (!ready || (v.renderer.isReady && v.renderer.isReady() && (!v.renderer.sheetsRead || v.renderer.sheetsRead()))) go();
+-    else { if (comm) comm.textContent = 'Preparing the ground...'; const cap = root.setTimeout(() => { if (S.md.viewer===v && v.renderer && v.renderer.proceed) v.renderer.proceed(); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, 6000); ready.then(() => { root.clearTimeout(cap); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, () => go()); }
++    else { if (comm) comm.textContent = 'Preparing the ground...'; const cap = root.setTimeout(() => { if (S.md && S.md.viewer===v && v.renderer && v.renderer.proceed) v.renderer.proceed(); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, 6000); ready.then(() => { root.clearTimeout(cap); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, () => go()); }
+   }
+   // Mounting a view. If the one asked for cannot start (or has already broken in this match), the next is tried, Pixels
+   // first: a match is never lost to a broken view. The stored choice of view is not changed by a fallback.
+--- a/src/matchday/timeline.js
++++ b/src/matchday/timeline.js
+@@ -2216,7 +2216,7 @@
+         if (cf){ const b = byId[cf.otherId], f0 = foulEv.matchSecond;
+           official(EV.CONFRONTATION, Math.round((f0 + 0.9)*10)/10, { teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, otherId: b.id, victimId: victim? victim.id : null, minute: cf.minute, recordId: cf.eventId, second: !!cf.second, at: foulEv.at, startAt: Math.round((f0 + 0.9)*10)/10, until: Math.round((stop.second - 0.6)*10)/10,
+             text: b.name + ' squares up to ' + stop.a.c.playerName + ', and players from both sides pile in. The referee steps between them.' }); }
+-        cardAt(stop.a.c, stop.second); t = stop.second + 4; ai++;
++        { const cs = cf? stop.second : Math.max(stop.second, foulEv.matchSecond + 1); cardAt(stop.a.c, cs); t = cs + 4; ai++; }
+         // (Stage Q, Q-b2, passage 1: a booking for a foul within reach of the box: its free kick is delivered into the box, and the
+         // foul, the card and what comes of the kick are one passage. It ends well before whatever the record has next.)
+         if (QP && stop.a.c.card==='yellow' && !cf && poss!==stop.a.c.teamId && fkReach()){ const nx = nextStop(), nxAt = nx? nx.second : end, kickAt = stop.second + 6.5, rq = qrng('fc', stop.second);
