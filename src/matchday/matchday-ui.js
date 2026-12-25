@@ -367,7 +367,7 @@
     // renderer draws its holding frame; six seconds at most, after which the match is shown with the generated figures
     // and stands wherever the painted ones are still missing (they take over as they arrive)
     const go = () => {
-      if (S.md.viewer!==v || v.started) return; v.started = true;
+      if (!S.md || S.md.viewer!==v || v.started) return; v.started = true;
       MD.audio.start();
       // review aid: ?t=1640 opens the first match watched at that match second (once), so an incident can be found again
       try { const q = new URLSearchParams(root.location.search||''); const tq = q.get('t'); if (tq!==null && isFinite(+tq) && !MD.ui._seeked){ MD.ui._seeked = true; v.playback.seek(Math.max(0, +tq)); } } catch(e){}
@@ -385,7 +385,7 @@
     // At six seconds it starts whatever has been read: from one distance if that is all there is, and only with nothing read at all by the
     // generated figures, until the first sheet is in.)
     if (!ready || (v.renderer.isReady && v.renderer.isReady() && (!v.renderer.sheetsRead || v.renderer.sheetsRead()))) go();
-    else { if (comm) comm.textContent = 'Preparing the ground...'; const cap = root.setTimeout(() => { if (S.md.viewer===v && v.renderer && v.renderer.proceed) v.renderer.proceed(); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, 6000); ready.then(() => { root.clearTimeout(cap); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, () => go()); }
+    else { if (comm) comm.textContent = 'Preparing the ground...'; const cap = root.setTimeout(() => { if (S.md && S.md.viewer===v && v.renderer && v.renderer.proceed) v.renderer.proceed(); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, 6000); ready.then(() => { root.clearTimeout(cap); if (comm && comm.textContent==='Preparing the ground...') comm.textContent = ''; go(); }, () => go()); }
   }
   // Mounting a view. If the one asked for cannot start (or has already broken in this match), the next is tried, Pixels
   // first: a match is never lost to a broken view. The stored choice of view is not changed by a fallback.

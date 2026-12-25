@@ -2211,15 +2211,19 @@
         const bookable = DBON && (stop.a.c.card==='yellow' || secondYellow(stop.a.c)), serious = DBON && stop.a.c.card==='red' && !bookable;
         const foulLines = bookable? [' trips ', ' clips the heels of ', ' pulls back ', ' catches '] : serious? [' lunges in two-footed on ', ' goes right through the back of ', ' scythes down ', ' clatters into '] : [' brings down ', ' goes through the back of ', ' catches ', ' clatters into '];
         const foulEv = illus(EV.FOUL, Math.max(t, S2-2), Object.assign({ teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, at: toAbs(attackDir(p, poss, S2), bAx, bY), text: stop.a.c.playerName + foulLines[ri(0, foulLines.length-1)] + (victim? victim.name : 'his man') + '.' }, bookable? { mild: true } : serious? { serious: true } : {}));
+        // (Stage Q, Q-d4, Q68: the card comes after its foul. Its second is the record's stop, as it was, unless play resumed so shortly before
+        // it, at the start of a half or after a substitution, that the foul could only be drawn later: then a second after the foul, or three
+        // when a confrontation comes between. The record's card, its man and its minute are untouched.)
+        const cs = Math.max(stop.second, Math.round((foulEv.matchSecond + (cf? 3 : 1))*10)/10);
         // Stage D, D-b: the record's confrontation before the red card: the man it names squares up to the offender, team-mates of both
         // sides arrive, the referee steps between them; then the record's card, at its own second
         if (cf){ const b = byId[cf.otherId], f0 = foulEv.matchSecond;
-          official(EV.CONFRONTATION, Math.round((f0 + 0.9)*10)/10, { teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, otherId: b.id, victimId: victim? victim.id : null, minute: cf.minute, recordId: cf.eventId, second: !!cf.second, at: foulEv.at, startAt: Math.round((f0 + 0.9)*10)/10, until: Math.round((stop.second - 0.6)*10)/10,
+          official(EV.CONFRONTATION, Math.round((f0 + 0.9)*10)/10, { teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, otherId: b.id, victimId: victim? victim.id : null, minute: cf.minute, recordId: cf.eventId, second: !!cf.second, at: foulEv.at, startAt: Math.round((f0 + 0.9)*10)/10, until: Math.round((cs - 0.6)*10)/10,
             text: b.name + ' squares up to ' + stop.a.c.playerName + ', and players from both sides pile in. The referee steps between them.' }); }
-        cardAt(stop.a.c, stop.second); t = stop.second + 4; ai++;
+        cardAt(stop.a.c, cs); t = cs + 4; ai++;
         // (Stage Q, Q-b2, passage 1: a booking for a foul within reach of the box: its free kick is delivered into the box, and the
         // foul, the card and what comes of the kick are one passage. It ends well before whatever the record has next.)
-        if (QP && stop.a.c.card==='yellow' && !cf && poss!==stop.a.c.teamId && fkReach()){ const nx = nextStop(), nxAt = nx? nx.second : end, kickAt = stop.second + 6.5, rq = qrng('fc', stop.second);
+        if (QP && stop.a.c.card==='yellow' && !cf && poss!==stop.a.c.teamId && fkReach()){ const nx = nextStop(), nxAt = nx? nx.second : end, kickAt = cs + 6.5, rq = qrng('fc', stop.second);
           if (kickAt + 9 <= nxAt - 30 && appetiteNow(stop.second) > 0 && rq() < QB2_STYLE.FK_CARD){ const d0 = attackDir(p, poss, kickAt), id = beginChance(); foulEv.chanceId = id; hardStop = nxAt; stopKind = nx? nx.kind : null;
             const back = deliverFreeKick(poss, d0, foulEv, kickAt, nxAt - 14); endChance(); if (back!==null) t = Math.max(t, back); } }
       } else {

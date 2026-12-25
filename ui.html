@@ -285,6 +285,8 @@ body.pd .st{font-size:10.5px;line-height:1.35;color:var(--tx2);text-align:right;
 body.pd .bal{font-size:18px;font-weight:700;color:var(--amber);font-variant-numeric:tabular-nums;white-space:nowrap}
 body.pd .bal.neg{color:var(--warn)}
 body.pd .clubbar{padding:7px 12px 6px;border-bottom:2px solid var(--amber);background:#0C1F30 var(--stad) right bottom/auto 100% no-repeat}
+@media (max-width:383px){body.pd .brand{gap:7px}body.pd .brand .st{letter-spacing:.25px;padding-right:8px}body.pd .brand .bal{font-size:16.5px}}   /* (Q65) */
+@media (max-width:350px){body.pd .brand{gap:5px;padding-right:9px}body.pd .brand::before{width:22px}body.pd .brand .wm{font-size:12.5px}body.pd .brand .st{letter-spacing:0;padding-right:6px;margin-right:0}body.pd .brand .bal{font-size:15px}}   /* (Q65: the narrowest phones, with the largest sums) */
 body.pd header .club{color:var(--tx);font-size:20px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;line-height:1.1;text-shadow:0 1px 0 rgba(0,0,0,.5)}
 body.pd header .club .mg{font-size:12px;font-weight:500;color:var(--tx2);text-transform:none;letter-spacing:0}
 /* type */
@@ -753,6 +755,13 @@ body.pd.md-wide .action .b.quiet,body.pd.md-wide .action .b.quiet:hover{backgrou
 body.pd.md-wide .action .b.quiet.on,body.pd.md-wide .action .b.quiet.on:hover{background:rgba(255,172,34,.12);color:var(--amber);box-shadow:inset 0 0 0 1.5px var(--amber)}
 @media (max-width:380px){body.pd .md-controls2 .b{font-size:12px;padding:9px 4px}}
 @media (max-width:899px) and (orientation:portrait){body.pd.md-wide .action .md-controls .b,body.pd .md-controls2 .b,body.pd.md-wide .action .b[data-a="md-fulltime"]{min-height:44px}}
+/* (Q67) a phone held sideways: the bars give the room back to the page; nothing is taken away */
+@media (orientation:landscape) and (max-height:450px){
+body.pd .brand{padding-top:calc(3px + env(safe-area-inset-top));padding-bottom:3px}body.pd .clubbar{padding:3px 12px}body.pd header .club{font-size:16px}
+body.pd nav button{flex-direction:row;gap:7px;min-height:44px;padding:4px 2px}body.pd nav button .ic{width:18px;height:18px}
+body.pd .pm-act{display:flex;gap:8px;align-items:stretch}body.pd .pm-act .pm-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}body.pd .pm-act.many .pm-cap{position:static;width:auto;height:auto;clip:auto;flex:2;align-self:center;margin:0;text-align:left}body.pd .pm-act .pm-go{flex:3;margin:0}body.pd .pm-act.four .pm-go{flex:4;grid-template-columns:repeat(4,1fr)}body.pd .pm-act.many .pm-go{flex:2}body.pd .pm-act>.b{flex:0 0 auto;width:auto;margin:0;padding-left:12px;padding-right:14px;font-size:14px;white-space:nowrap}body.pd .pm-act.four .b{font-size:13px;padding-left:4px;padding-right:4px;white-space:nowrap}body.pd .pm-act.four>.b{padding-left:10px;padding-right:12px}body.pd header .club br{display:none}body.pd header .club .mg{margin-left:8px}
+body.md-wide main{padding-top:4px}body.md-wide .md-board{margin-bottom:0;line-height:1}body.md-wide .md-board .s{font-size:23px;line-height:1}body.md-wide .md-clock{margin-bottom:3px;line-height:1.2}body.md-wide .md-controls2{margin-top:5px}body.md-wide .action{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body class="pd">
@@ -807,7 +816,7 @@ const PREVIEW_DEV = typeof window!=='undefined' && window.SM91_PREVIEW==='dev';
 const PREVIEW_ANY = PREVIEW_SUBS || PREVIEW_COMPARE || PREVIEW_DEV, PREVIEW_TAG = PREVIEW_SUBS? 'subsprev' : PREVIEW_COMPARE? 'cmpprev' : 'devbuild';
 const SAVE_KEY = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-save' : 'sm91-save';
 const SLOT_PREFIX = PREVIEW_ANY? 'sm91-' + PREVIEW_TAG + '-slot-' : 'sm91-slot-';
-const APP_VERSION = '1.8.0-matchday-qd3';   // milestone 4, Stage Q, Q-d3: the ball after an off-the-ball sending-off (Q23), the approved figures from the first moment (Q62), a red card in extra time (Q63) (John, 24 December 2026). Before: Q-d2: saves, migration and offline; Q44 and Q45 (John, 23 December 2026, 12:08); from Q-d1: Q42, two human managers never run one club (John, 23 December 2026); Q38, a club with no youth coach pays no youth coach wage (John, 22 December 2026). Before: Q-c3, smoothness and memory (the player pictures on shared pages); no change to any picture
+const APP_VERSION = '1.8.0-matchday-qd4';   // milestone 4, Stage Q, Q-d4: a phone held sideways, the header on narrow phones, a card after its foul, List him pressed twice, the preparation timer (Q67, Q65, Q68, Q61, Q69)
 const CHANGELOG = [
   { v:'1.8.0', when:'December 2026', notes:[
     'Three ways to follow a match. Play the match now opens a Pre-match screen, and from there you can watch the match, follow it as a text match in about 50 seconds, or take the instant result. All three give exactly the same result, and you can skip to the result at any time.',
@@ -3026,7 +3035,7 @@ async function tapped(a, d, real, when){
   const now = clock(); tapAt = when>0 && when<=now? when : now;
   const view = a.startsWith('md-') || a.startsWith('mt-') || a==='skipanim';   // the match viewer's own controls: they only show what is already stored
   if (S.stale && !a.startsWith('stale') && a!=='exportgame'){ go('conflict'); return; }
-  if (real && COMMITS.has(a) && tapAt-lastCommit<TAP_GAP) return;
+  if (real && (COMMITS.has(a) || a==='priority') && tapAt-lastCommit<TAP_GAP) return;   // (Q61: "Make him the priority player" comes up where "List him" was)
   if (!view && !S.stale && await lookAgain()){ if (S.stale || a!=='continue'){ if (!S.stale) render(); return; } if (!S.hasSave){ render(); return; } }   // (Q51)
   if (armed && CONFIRMS[a]!==armed.flag){ const had = S.screen; disarm(); if (a==='exportgame' || a==='importgame') if (S.screen===had) render(); }
   realTap = !!real; try{ await act(a, d); } finally { realTap = false; if (COMMITS.has(a) && !armed) lastCommit = clock(); }
@@ -3393,7 +3402,7 @@ SCREENS.prematch = function(){
     : `<div class="pm-go n3">${b1('pm-watch', 'Watch', 'the match')}${b2('pm-text', 'Text', 'match')}${b2('pm-instant', 'Instant', 'result')}</div>`;   // (Stage Q, Q-b5d: the text match in its middle place)   // (the text match takes the middle place at Q-b5d: John, 17 December 2026, "the Text button should not appear until the text-based match viewer is functional")
   return { main: `<div class="pm" data-s="${st.season}" data-w="${st.week}"><h1 class="pg">Pre-match</h1><p class="pm-sub" data-k="fixture">${comp}. ${where(fx)} <b>${esc(m0.O.name)}</b>.</p>${pmBlock(st, m0)}${also}
     <section class="card pm-team"><div class="pm-h"><span>Your team</span></div>${team}</section>${tail}</div>`,
-    action: `<div class="pm-act${!many && subsNow && ht!=='never'? ' four' : ''}"><p class="pm-cap">${many? 'Nothing is played until every manager is ready.' : 'Nothing has been played yet.'}</p>${go}<button class="b quiet pm-back" data-a="pm-back">&lsaquo;&nbsp; Back to club</button></div>` };
+    action: `<div class="pm-act${many? ' many' : ''}${!many && subsNow && ht!=='never'? ' four' : ''}"><p class="pm-cap">${many? 'Nothing is played until every manager is ready.' : 'Nothing has been played yet.'}</p>${go}<button class="b quiet pm-back" data-a="pm-back">&lsaquo;&nbsp; Back to club</button></div>` };
 };
 // The week is played from the Pre-match screen, once. `how` is what was pressed there. It acts only on the Pre-match screen of the week
 // and the manager it was opened for, and never while a week is already being played, so that a repeated or a rapid tap cannot play a
