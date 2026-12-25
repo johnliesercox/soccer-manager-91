@@ -46,9 +46,11 @@ Download the files to the phone. Open the copies from the Files app, choosing Ch
 
 9. Open `sm91-galaxy-preview-3.html`, start a new game, and play two or three weeks.
 10. Watch a first half. At the team talk, **make a change** and confirm it. Watch the second half. Did the change happen, and was it clear?
-11. In another match, go **Straight to the team talk** and tap **Keep the team**.
+11. In another match, tap **Keep the team** on the screen that offers the first half. In the next, go **Straight to the team talk** and tap
+    **Keep the team** there.
 12. In a third, make a change at the team talk but do not confirm it. Close the tab, open the copy again and tap **Continue**. You should be back
-    at the team talk, and able to finish. *(If this phone does not keep a file's saves, skip this one.)*
+    at the same half-time, with the choice of watching the first half again or going **Straight to the team talk**, and able to finish.
+    (A change you had not confirmed is not kept.) *(If this phone does not keep a file's saves, skip this one.)*
 13. Look at Pre-match and the team talk with the phone on its side.
 
 ## The form
