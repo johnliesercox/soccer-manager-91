@@ -45,6 +45,11 @@ I am not a lawyer. Where an item is a legal question, this file records what was
 | 3.16 | **The supported browser requirements** (same message), including browsers too old for the full protection of a game open in two windows (Q51) | Mandatory, Milestone 5 |
 | 3.17 | **The installed home-screen game open beside a browser tab, on a real device** (same message; Q51) | Not yet tested; with 3.6 and 3.8 |
 | 3.18 | **Rollback must keep every named save and recovery backup** (same message): "rather than allowing the older eight-save limit to discard a career" | A requirement on 3.7; the evidence is 3.13 |
+| 3.19 | **iPhone: the home-screen game has its own, empty storage,** so a career begun in Safari is not seen there; and Safari can delete a site's data after seven days of use without a visit | Raised 25 December 2026 in the Milestone 5 plan; with 3.10 and 3.16 |
+| 3.20 | **GitHub Pages:** not allowed for an online business, a soft limit of 100 GB a month, and on the free plan only from a public repository | Raised 25 December 2026; with 3.9 |
+| 3.21 | **Usage counts, read in the code:** those made offline are lost; an older save can send one twice; a week is counted just before it is stored | Raised 25 December 2026; for the review in 3.14 (Q37) |
+
+The proposed plan for Milestone 5 (25 December 2026) is with John for his review. It is kept in the project, not in this public repository.
 
 ## 4. How this file is kept
 
