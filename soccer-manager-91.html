@@ -6977,8 +6977,9 @@ if (typeof module!=='undefined') module.exports = Engine;
         const foulEv = illus(EV.FOUL, Math.max(t, S2-2), Object.assign({ teamId: stop.a.c.teamId, playerId: stop.a.c.playerId, at: toAbs(attackDir(p, poss, S2), bAx, bY), text: stop.a.c.playerName + foulLines[ri(0, foulLines.length-1)] + (victim? victim.name : 'his man') + '.' }, bookable? { mild: true } : serious? { serious: true } : {}));
         // (Stage Q, Q-d4, Q68: the card comes after its foul. Its second is the record's stop, as it was, unless play resumed so shortly before
         // it, at the start of a half or after a substitution, that the foul could only be drawn later: then a second after the foul, or three
-        // when a confrontation comes between. The record's card, its man and its minute are untouched.)
-        const cs = Math.max(stop.second, Math.round((foulEv.matchSecond + (cf? 3 : 1))*10)/10);
+        // when a confrontation comes between. The record's card, its man and its minute are untouched. Like every correction since 1.7.1 it is off
+        // with the drawing switches off, where test-style.js holds the timelines to the 1.7.1 builder's.)
+        const cs = B2ON? Math.max(stop.second, Math.round((foulEv.matchSecond + (cf? 3 : 1))*10)/10) : stop.second;
         // Stage D, D-b: the record's confrontation before the red card: the man it names squares up to the offender, team-mates of both
         // sides arrive, the referee steps between them; then the record's card, at its own second
         if (cf){ const b = byId[cf.otherId], f0 = foulEv.matchSecond;

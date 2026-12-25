@@ -1,0 +1,9 @@
+'use strict';
+// Stage Q, Q-d4: the copies for John's Galaxy sessions 1, 2 and 3. NOT PART OF THE GAME.
+//   sm91-galaxy-test-3.html     the customer game, as the copies before it (tools/qd2-galaxy-copy.js and qd3-galaxy-copy.js: its own store, nothing
+//                               sent, the Southampton cup tie's numbers fixed); one file for all three sessions
+//   sm91-galaxy-preview-3.html  the rules-on preview behind the same fence, under a store name of its own, for session 3, part 4
+//     node tools/qd4-galaxy-copy.js <customer build> <preview build> <southampton sample> <out dir>
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'); const [IN, PRE, SAMPLE, DIR] = process.argv.slice(2); const A = path.join(DIR, 'sm91-galaxy-test-3.html'), B = path.join(DIR, 'sm91-galaxy-preview-3.html');
+console.log(execFileSync('node', [path.join(__dirname, 'qd3-galaxy-copy.js'), IN, SAMPLE, A], { encoding: 'utf8' }).trim()); let a = fs.readFileSync(A, 'utf8'); const say = "'TEST COPY 2 (qd3). '"; if (!a.includes(say)) throw new Error('the strip is not where it was'); a = a.replace(say, "'TEST COPY 3 (qd4). '").replace('<title>SM91 test copy (Q-d2)</title>', '<title>SM91 test copy 3</title>'); fs.writeFileSync(A, a);
+const from = a.indexOf('<script>/* sm91 test copy'), head = a.slice(from, a.indexOf('</script>', from) + 9).split('sm91-qd2-test:').join('sm91-qd4-preview-test:').replace("'TEST COPY 3 (qd4). '", "'PREVIEW COPY 3 (qd4). '"); let p = fs.readFileSync(PRE, 'utf8'); if (!/window\.SM91_PREVIEW\s*=/.test(p.slice(0, 6000))) throw new Error('that is not the preview'); p = p.replace('<head>', () => '<head>' + head).replace(/<title>[^<]*<\/title>/, '<title>SM91 preview copy 3</title>'); if (!p.includes('sm91-qd4-preview-test:') || p.includes('sm91-qd2-test:')) throw new Error('not made'); fs.writeFileSync(B, p); console.log(B, p.length);
